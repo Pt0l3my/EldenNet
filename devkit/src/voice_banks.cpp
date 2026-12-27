@@ -1,6 +1,7 @@
 #include "en/dk/voice_banks.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <set>
 #include <string>
 #include <utility>
@@ -14,6 +15,7 @@ constexpr std::size_t kStart = 1024;  // of a recording, for its head
 constexpr std::uint64_t kLargestBank = 256ull << 20;
 constexpr std::size_t kMostEvents = 1'000'000;  // of all banks; the game's have some twenty thousand
 constexpr std::int32_t kNineDigits = 999'999'999;
+constexpr std::uint64_t kMostNumber = std::numeric_limits<std::int32_t>::max();
 
 }  // namespace
 
@@ -32,9 +34,12 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
     b.sounds = static_cast<std::uint32_t>(bank->sounds().size()), b.cut_short = bank->cut_short();
     std::map<std::uint32_t, const SoundBank::Recording*> inside;
     for (const auto& r : bank->recordings()) inside.emplace(r.number, &r);
+    const auto first_made = static_cast<std::uint32_t>(out.made_.size());
+    std::vector<std::uint32_t> made_before;  // for each sound, how many made ones stand before it
     for (const auto& s : bank->sounds()) {
+      made_before.push_back(static_cast<std::uint32_t>(out.made_.size()) - first_made);
       if (!s.recorded()) {
-        ++b.made;
+        ++b.made, out.made_.push_back({s.maker(), s.settings});
         continue;
       }
       Recording& r = named.try_emplace(s.recording, Recording{.number = s.recording, .lies = s.lies}).first->second;
@@ -45,9 +50,15 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
       }
     }
     for (const auto& e : bank->events()) {
-      auto& plays = out.events_->try_emplace(e.number, Plays{{}, which}).first->second.recordings;
+      Plays& plays = out.events_->try_emplace(e.number, Plays{.recordings = {}, .made = {}, .bank = which}).first->second;
+      if (!plays.in(which)) plays.others.push_back(which);
+      plays.more = plays.more || e.more;
       for (const std::uint32_t s : e.sounds) {
-        if (bank->sounds()[s].recorded()) plays.push_back(bank->sounds()[s].recording);
+        if (bank->sounds()[s].recorded()) {
+          plays.recordings.push_back(bank->sounds()[s].recording);
+        } else {
+          plays.made.push_back(first_made + made_before[s]);
+        }
       }
     }
     return std::nullopt;
@@ -119,10 +130,32 @@ const VoiceBanks::Plays* VoiceBanks::named_after(std::uint32_t voice) const {
   return e == events_->end() ? nullptr : &e->second;
 }
 
+const VoiceBanks::Plays* VoiceBanks::plays(std::int32_t voice) const {
+  return voice <= 0 ? nullptr : named_after(static_cast<std::uint32_t>(voice));
+}
+
 std::optional<std::span<const std::uint32_t>> VoiceBanks::played(std::int32_t voice) const {
-  const Plays* const plays = voice <= 0 ? nullptr : named_after(static_cast<std::uint32_t>(voice));
-  if (plays == nullptr) return std::nullopt;
-  return std::span<const std::uint32_t>(plays->recordings);
+  const Plays* const own = plays(voice);
+  if (own == nullptr) return std::nullopt;
+  return std::span<const std::uint32_t>(own->recordings);
+}
+
+std::optional<std::int32_t> VoiceBanks::number_of(std::uint32_t event, std::span<const std::int32_t> known) const {
+  const auto it = events_->find(event);
+  if (it == events_->end()) return std::nullopt;
+  std::vector<std::uint64_t> numbers = numbers_of_name(event, sound_name_hash(kVoiceEvent), 9);
+  if (beginning_) {
+    const auto longer = numbers_of_name(event, *beginning_, 10);
+    numbers.insert(numbers.end(), longer.begin(), longer.end());
+  }
+  std::optional<std::int32_t> lowest;
+  for (const std::uint64_t n : numbers) {
+    if (n == 0 || n > kMostNumber || named_after(static_cast<std::uint32_t>(n)) != &it->second) continue;
+    const auto voice = static_cast<std::int32_t>(n);
+    if (std::find(known.begin(), known.end(), voice) != known.end()) return voice;
+    if (!lowest) lowest = voice;
+  }
+  return lowest;
 }
 
 std::vector<VoiceBanks::Event> VoiceBanks::events() const {

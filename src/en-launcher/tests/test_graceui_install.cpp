@@ -64,6 +64,30 @@ struct Pc {
 
 }  // namespace
 
+TEST_CASE("carried GraceUI: one of the same version but another build stays, and is told apart") {
+  Pc pc;
+  release(pc.grace, "0.9.172", kOld);
+  GraceInstall r = pc.run();
+  CHECK(r.step == GraceStep::Kept);
+  CHECK(r.other_build);
+  CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
+  // The way back to the carried one: a file of it gone, and the next start puts it right.
+  write_file(pc.grace / "user" / "settings.toml", "theirs");
+  fs::remove(pc.grace / "graceui.dll");
+  r = pc.run();
+  CHECK(r.step == GraceStep::Repaired);
+  CHECK_FALSE(r.other_build);
+  pc.whole();
+  CHECK(read_file(pc.grace / "user" / "settings.toml") == "theirs");
+  CHECK(pc.run().step == GraceStep::Kept);
+  CHECK_FALSE(pc.run().other_build);
+  // Of a newer version nothing of the kind is said: another build is what a version is.
+  release(pc.grace, "0.9.173", kOld);
+  fs::remove_all(pc.grace / "web");
+  CHECK(pc.run().step == GraceStep::Kept);
+  CHECK_FALSE(pc.run().other_build);
+}
+
 TEST_CASE("carried GraceUI: put in place where there is none, and left alone the next time") {
   Pc pc;
   write_file(pc.carried / "notes.txt", "a file its graceui.toml doesn't list");

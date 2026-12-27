@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <atomic>
 #include <fstream>
+#include <new>
 #include <system_error>
 #include <thread>
 
@@ -28,6 +29,7 @@
 #include "home_window.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
+#include "en/logs/pack.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 #ifndef EN_LAUNCHER_VERSION
@@ -66,6 +68,7 @@ struct Ctx {
   std::optional<fs::path> chosen;
   std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
   HomeWindow* window = nullptr;
+  bool grace_told = false;  // that copy's card said that an older GraceUI lies where a newer one was
   bool crashed = false;  // the game broke off, and not as it was closing
   bool put_right = false;  // an update stopped part way was finished or taken back by this start
 };
@@ -721,6 +724,17 @@ std::optional<ErrorCode> steam_started(const std::string& game_exe) {
   return std::nullopt;
 }
 
+// The GraceUI this start has found or put there, against the newest that ever lay in that copy (proposal 0020 §5).
+// Where it is the older one, the player hears of it once: on the copy's card or, without the window, here.
+void note_graceui(Ctx& c, const fs::path& exe, const GraceVersion& there) {
+  const auto was = c.cfg.newer_graceui(exe, there);
+  const bool told = c.window == nullptr || c.grace_told;
+  if (was) say("graceui was=%s now=%s told=%d", to_text(*was).c_str(), to_text(there).c_str(), told ? 1 : 0);
+  if (was && c.window == nullptr) tell("GraceUI", graceui_older_text(*was, there));
+  const bool news = told ? c.cfg.settle_graceui(exe, there) : c.cfg.see_graceui(exe, there);
+  if (news && c.cfg.file == ConfigFile::Good) save_config(c.p, c.cfg);
+}
+
 int do_start(Ctx& c) {
   if (c.o.read_job) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o);
@@ -798,6 +812,9 @@ int do_start(Ctx& c) {
                   exe->parent_path() / L"GraceUI", c.window == nullptr);
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
+    if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui && gr.version != GraceVersion{}) {
+      note_graceui(c, *exe, gr.version);
+    }
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
@@ -985,6 +1002,10 @@ class Copies {
         static_cast<std::size_t>(std::ranges::count_if(all, [](const CopyFacts& f) { return !f.starters.empty(); })));
     for (std::size_t i = 0; i < all.size(); ++i) say_copy(i, all[i]);
     copies_ = std::move(all);
+    bool news = false;
+    for (const CopyFacts& f : copies_) news = see(f) || news;
+    // A look writes over no file it couldn't read.
+    if (news && c_.cfg.file == ConfigFile::Good) save_config(c_.p, c_.cfg);
   }
   // One more, found or added: true when it wasn't in the list.
   bool add(const fs::path& exe, FoundBy by) {
@@ -992,6 +1013,7 @@ class Copies {
     copies_.push_back(facts(Copy{exe, by}));
     say_copy(copies_.size() - 1, copies_.back());
     c_.cfg.keep(exe);
+    see(copies_.back());
     save_config(c_.p, c_.cfg);
     return true;
   }
@@ -1029,10 +1051,14 @@ class Copies {
   [[nodiscard]] CopyFacts facts(const Copy& f) const {
     return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game);
   }
+  // The GraceUI that lies in it, remembered where it is the newest there so far.
+  bool see(const CopyFacts& f) { return f.grace && c_.cfg.see_graceui(f.exe, *f.grace); }
   // Which it is in the list, what it holds, and its mods by our own words for them: never its place.
   static void say_copy(std::size_t i, const CopyFacts& f) {
-    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s", i + 1, to_string(f.by), to_string(f.has),
-        f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none");
+    const auto back = f.grace_back();
+    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s build=%s was=%s", i + 1, to_string(f.by),
+        to_string(f.has), f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none",
+        f.grace_other ? "other" : "same", back ? to_text(back->was).c_str() : "none");
   }
 
   Ctx& c_;
@@ -1093,6 +1119,82 @@ void open_place(HWND owner, const fs::path& at, const char* what) {
   const auto r = reinterpret_cast<INT_PTR>(  // SAFETY: ShellExecuteW's answer is a number, as documented
       ShellExecuteW(owner, L"open", at.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
   say("open what=%s ok=%d", what, r > 32 ? 1 : 0);
+}
+
+// ---- The Logs page (proposal 0020 §9) ----
+
+// The folders a pack takes from: GraceUI's own logs lie in the copy that was started last, else in the chosen one.
+en::logs::Places log_places(const Ctx& c, const Copies& copies, std::size_t at) {
+  fs::path exe;
+  if (c.cfg.game) {
+    exe = *c.cfg.game;
+  } else if (at < copies.all().size()) {
+    exe = copies.all()[at].exe;
+  }
+  return {c.p.logs.wstring(), c.p.crashes.wstring(), (c.p.en / L"steps").wstring(),
+          exe.empty() ? std::wstring{} : (exe.parent_path() / L"GraceUI" / L"user").wstring()};
+}
+
+void show_logs(HomeWindow& w, const en::logs::Places& places) {
+  const en::logs::There there = en::logs::look(places);
+  w.change([&](home::Look& l) { l.logs.there = home::logs_there(there.files, there.bytes); });
+}
+
+// The folder with the file chosen in it; the folder alone where Windows can't do that.
+void show_file(HWND owner, const fs::path& file) {
+  if (!show_in_folder(file)) return open_place(owner, file.parent_path(), "logs");
+  say("open what=packed ok=1");
+}
+
+void do_pack(HomeWindow& w, const en::logs::Places& places) {
+  const auto going = [&](float part) {
+    w.change([&](home::Look& l) {
+      l.starting = true;
+      l.doing = "Packing the logs\u2026";
+      l.part = part;
+      l.can_cancel = true;
+      l.logs.said.clear();
+    });
+  };
+  going(0);
+  home::LogsPacked said;
+  en::logs::Packed done;
+  int shown = 0;  // in hundredths: the window is drawn anew for each
+  const ULONGLONG from = GetTickCount64();
+  try {
+    en::logs::Ask ask;
+    ask.places = places;
+    ask.label = EN_LAUNCHER_VERSION;
+    ask.stop = [&] {
+      said.stopped = said.stopped || !w.is_open() || w.asked_for(home::Kind::Cancel);
+      return said.stopped;
+    };
+    ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
+      const int now = whole == 0 ? 0 : static_cast<int>(at * 100 / whole);
+      if (now != shown) going(static_cast<float>(shown = now) / 100.0f);
+    };
+    done = en::logs::pack(ask);
+  } catch (const std::bad_alloc&) {  // told as any other failure
+    done.ok = false;
+  }
+  said.ok = done.ok;
+  said.file = done.file;
+  said.files = done.files;
+  said.unread = done.unread;
+  said.left = done.left;
+  said.bytes = done.bytes;
+  say("logs_pack ok=%d stopped=%d files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu",
+      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, done.files, done.unread, done.pictures, done.left,
+      static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(done.bytes),
+      static_cast<unsigned long long>(GetTickCount64() - from));
+  if (!w.is_open()) return;
+  w.change([&](home::Look& l) {
+    l.starting = false;
+    l.can_cancel = false;
+    l.logs.said = home::logs_said(said);
+    l.logs.tone = said.ok ? home::Tone::Good : said.stopped ? home::Tone::Plain : home::Tone::Attention;
+  });
+  if (done.ok) show_file(w.window(), fs::path(places.logs) / widen(done.file));
 }
 
 // The button on a copy's card: EldenNet put there with the GraceUI it carries, or taken out again. Nothing of it while
@@ -1262,7 +1364,7 @@ class Updating {
 
   void take(const fs::path& file) {
     w_.change([](home::Look& l) {
-      l.updates.open = true;
+      l.page = home::Page::Updates;
       l.updates.file.clear();
       l.updates.go.clear();
       l.starting = true;
@@ -1412,7 +1514,7 @@ int do_update(const Ctx& c) {
   // Over an old program that still runs nothing is put: its folder would be of another version than it is.
   update::Done d;
   if (ended) {
-    d = update::put(c.p.exe_dir, home);
+    d = update::put(c.p.exe_dir, home, holds_game(home, c.game) ? GraceFor::Game : GraceFor::Launcher);
   } else {
     d.eldennet.step = HomeStep::Failed;
     d.eldennet.failed_at = "in_use";
@@ -1550,7 +1652,15 @@ int do_home(Ctx& c, std::string note) {
           break;
         }
         case home::Kind::Saves: open_place(window.window(), c.p.backups, "saves"); break;
-        case home::Kind::Logs: open_place(window.window(), c.p.logs, "logs"); break;
+        case home::Kind::Logs: show_logs(window, log_places(c, copies, l.at)); break;
+        case home::Kind::LogsFolder: open_place(window.window(), c.p.logs, "logs"); break;
+        case home::Kind::PackLogs: {
+          const en::logs::Places places = log_places(c, copies, l.at);
+          do_pack(window, places);
+          if (!window.is_open()) return kExitDone;
+          show_logs(window, places);
+          break;
+        }
         case home::Kind::Help: {
           std::error_code ec;
           const fs::path readme = own.home / L"README.txt";
@@ -1581,6 +1691,7 @@ int do_home(Ctx& c, std::string note) {
           }
           c.chosen = f.exe;
           c.crashed = false;
+          c.grace_told = f.grace_back().has_value();
           const int code = do_start(c);
           c.p = own;
           c.chosen.reset();

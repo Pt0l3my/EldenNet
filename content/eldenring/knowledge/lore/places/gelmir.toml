@@ -32,14 +32,14 @@ text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slope
   [[entry.part]]
   id      = "fire"
   topics  = ["molten rock", "lava"]
-  near    = ["mountain burn", "mountain burning", "mountain is on fire"]
+  near    = ["mountain burn", "mountain burning", "mountain is on fire", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous"]
   text    = "Molten rock runs down Mount Gelmir's sides."
 
   # B110: what is left of the war on its slopes.
   [[entry.part]]
   id      = "camps"
   topics  = ["ladder", "rope ladder", "camp on the mountain", "camps on the mountain", "still camp"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "camp"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "camp"]
   lexicon = ["Mount", "Gelmir"]
   text    = "The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below the first of them."
 
@@ -86,17 +86,36 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "volcano_cave"
   topics  = ["volcano cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Volcano", "Cave", "Mount", "Gelmir"]
   text    = "Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of their own."
 
   [[entry.part]]
   id      = "seethewater"
   topics  = ["seethewater cave", "seethewater"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Seethewater", "Cave", "Mount", "Gelmir"]
   text    = "Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal shuts it. Poison fills it, and creatures of the rot live there."
 
   [[entry.part]]
   id      = "grave"
   topics  = ["gelmir hero's grave"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Gelmir", "Hero", "Grave", "Mount"]
   text    = "The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll through it."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.gelmir.traders"
+audience = ["home:gelmir", "home:altus~rumour", "home:volcano_manor~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+subjects = ["region:volcano_manor"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader on the mountain", "trader of mount gelmir"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.gelmir.traders"]
+lexicon = ["Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders."

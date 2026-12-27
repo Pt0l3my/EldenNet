@@ -11,7 +11,7 @@ audience = ["home:mountaintops", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there", "snowy mountains", "snowy mountain"]
-near    = ["snow", "snowing", "cold"]
+near    = ["snow", "snowing", "cold", "who rules", "ruler", "lord of this", "whose land"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
 lexicon = ["Mountaintops", "Giants"]
@@ -25,7 +25,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
   topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands", "to the snowy mountains", "to the snow"]
-  near    = ["this road", "lift"]
+  near    = ["this road", "lift", "out of this land", "out of here", "leave this land", "beyond this land"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
@@ -42,14 +42,14 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "lake"
   topics  = ["frozen lake", "lake on the mountaintops", "first church"]
-  near    = ["lake", "ice"]
+  near    = ["lake", "ice", "church"]
   lexicon = ["Mountaintops", "First", "Church", "Marika"]
   text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
 
   [[entry.part]]
   id      = "castle"
   topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
-  near    = ["castle", "chain"]
+  near    = ["castle", "chain", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here"]
   looks   = ["knights", "armoured", "halberd", "teleporting", "vanishing", "disappearing", "reappearing", "flickering"]
   lexicon = ["Castle", "Sol"]
   text    = "Castle Sol stands in the north of the Mountaintops, past great chains that serve as bridges. The shades of banished knights hold it, each gone from one spot and at once standing in another."
@@ -58,7 +58,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "zamor"
   topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
-  near    = ["town", "the knights", "these knights", "those knights"]
+  near    = ["town", "the knights", "these knights", "those knights", "village", "whose knights"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
@@ -117,19 +117,21 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   [[entry.part]]
   id      = "forlorn"
   topics  = ["cave of the forlorn", "forlorn cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Cave", "Forlorn", "Erdtree"]
   text    = "The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten live in it, and one of them carries a great holy sword."
 
   [[entry.part]]
   id      = "anix_tunnel"
   topics  = ["yelough anix tunnel"]
-  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Yelough", "Anix", "Tunnel", "Ruins"]
-  text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside lords with skin like stone, and something that came from between the stars is at the bottom."
+  text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing stone there beside lords with skin like stone, and something that came from between the stars is at the bottom."
 
   [[entry.part]]
   id      = "snow_tomb"
   topics  = ["snowfield catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Consecrated", "Snowfield", "Catacombs"]
   text    = "The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves walks there, eaten with rot."
 
@@ -148,18 +150,21 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "spiritcaller"
   topics  = ["spiritcaller's cave", "spiritcaller"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Spiritcaller", "Cave", "Mountaintops"]
   text    = "The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal. Snails in it call up shades to fight for them."
 
   [[entry.part]]
   id      = "giants_tomb"
   topics  = ["giants' mountaintop catacombs", "mountaintop catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giants'", "Mountaintop", "Catacombs", "Zamor", "Erdtree"]
   text    = "The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul that grew from the Erdtree's roots lies in the last hall."
 
   [[entry.part]]
   id      = "conquering_grave"
   topics  = ["giant-conquering hero's grave", "giant conquering"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giant-Conquering", "Hero", "Grave", "Mountaintops", "Zamor"]
   text    = "The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's seal bars part of it, and a warrior of Zamor guards the tomb."
 
@@ -168,3 +173,18 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["lord contender's evergaol", "lord contender"]
   lexicon = ["Lord", "Contender", "Evergaol", "Mountaintops", "Tarnished", "Elden"]
   text    = "The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it who once came close to being Elden Lord."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.mountaintops.traders"
+audience = ["home:mountaintops", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader in the snow", "trader of the mountaintops"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.mountaintops.traders"]
+lexicon = ["Mountaintops", "Stargazers'", "Ruins"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins."

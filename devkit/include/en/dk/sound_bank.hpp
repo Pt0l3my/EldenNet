@@ -10,10 +10,12 @@
 //     action     what is done (4 in the high byte: play), and to which entry
 //     event      the numbers of its actions
 //     group      (kinds 5, 6, 7 and 9: one of several sounds, or all of them) its parent
+//     settings   (kinds 16 and 17) of something that makes or changes a sound: what, and what it is told
 //
 // A SoundBank holds no copy of the bank's bytes, and doesn't need them once it is open.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -24,6 +26,7 @@
 namespace en::dk {
 
 inline constexpr std::uint32_t kSoundBankVersion = 135;  // the game's, LIKELY: another's sounds and events aren't read
+inline constexpr std::uint32_t kSilenceMaker = 101;      // LIKELY: the engine's own maker of silence
 
 struct SoundBankLimits {
   std::uint32_t max_entries = 100'000;
@@ -39,16 +42,25 @@ class SoundBank {
     std::uint64_t at = 0;  // in the bank's file
     std::uint32_t bytes = 0;
   };
+  struct Settings {  // of a sound that is made as it plays
+    std::uint32_t bytes = 0;       // 0 when none were found
+    bool apart = false;            // in an entry of their own, with the number that a recording would have
+    std::optional<float> seconds;  // how long, for the maker of silence alone: LIKELY the first of its three numbers
+  };
   struct Sound {
     std::uint32_t number = 0, parent = 0;
     std::uint32_t packer = 0;     // the number of what packed it; the low four bits: 1 a recording, 2 made as it plays
     std::uint32_t recording = 0;  // its number
     Lies lies = Lies::InBank;
+    Settings settings = {};
     [[nodiscard]] bool recorded() const noexcept { return (packer & 15) == 1; }
+    [[nodiscard]] bool made() const noexcept { return (packer & 15) == 2; }
+    [[nodiscard]] std::uint32_t maker() const noexcept { return packer >> 16; }
   };
   struct Event {
     std::uint32_t number = 0;           // the hash of its name: sound_name_hash
     std::vector<std::uint32_t> sounds;  // which of sounds() it plays, each once
+    bool more = false;                  // it plays something else too: an entry that isn't in this bank, or past max_steps
   };
 
   [[nodiscard]] std::uint32_t version() const noexcept { return version_; }

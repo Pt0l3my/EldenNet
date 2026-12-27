@@ -23,13 +23,15 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   [[entry.part]]
   id      = "academy"
   topics  = ["academy", "sorcerer", "sorcery"]
-  near    = ["school"]
-  text    = "An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut."
+  near    = ["school", "that castle", "castle over there", "castle up ahead"]
+  lexicon = ["Academy", "Raya", "Lucaria"]
+  text    = "The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of Liurnia's lake, and its gates are shut."
 
   [[entry.part]]
   id      = "road"
   audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
+  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
   # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
@@ -127,6 +129,7 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   [[entry.part]]
   id      = "lobsters"
   topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+  near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
 
   # B28: a landmark.
@@ -158,7 +161,7 @@ id      = "lore.places.liurnia.highways"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
-near    = ["this road"]
+near    = ["this road", "road lead", "which road"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.highways"]
 lexicon = ["Castle", "Bellum", "Highway", "Grand", "Lift", "Dectus", "Caria", "Manor"]
@@ -170,6 +173,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   [[entry.part]]
   id      = "bellum"
   topics  = ["bellum highway", "road to the lift", "north-east"]
+  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
   text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
 
   [[entry.part]]
@@ -180,7 +184,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   [[entry.part]]
   id      = "soldiers"
   topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison", "liurnia"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "camp"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "camp"]
   text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
 
   # B28: a landmark.
@@ -350,7 +354,7 @@ text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A 
 id      = "lore.places.liurnia.ruins"
 when    = ["true"]
 spoiler = 0
-topics  = ["ruins by the lake", "ruins in the lake", "ruins in the water", "sunken ruins", "drowned ruins", "ruins are those", "old ruins"]
+topics  = ["ruins by the lake", "ruins in the lake", "ruins in the water", "sunken ruins", "drowned ruins"]
 near    = ["ruins"]
 see     = ["lore.places.liurnia.shallows", "lore.places.liurnia.highways"]
 src     = ["lore-note:places.liurnia.ruins"]
@@ -429,27 +433,30 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "stillwater"
   topics  = ["stillwater cave", "stillwater"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Stillwater", "Cave", "Liurnia", "Stormveil"]
   text    = "Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it is poison, and a knight eaten by the scarlet rot holds the far end."
 
   [[entry.part]]
   id      = "lakeside"
   topics  = ["lakeside crystal cave", "lakeside cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Lakeside", "Crystal", "Cave", "Liurnia"]
   text    = "The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights like a hound bars the far end."
 
   [[entry.part]]
   id      = "academy_cave"
   topics  = ["academy crystal cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Academy", "Crystal", "Cave"]
   text    = "The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work there, and warriors made of crystal stand guard."
 
   [[entry.part]]
   id      = "academy_mine"
   topics  = ["raya lucaria crystal tunnel"]
-  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
-  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and smithing stones there, and a warrior made of crystal guards the deepest part."
+  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part."
 
 # B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
 [[entry]]
@@ -465,18 +472,21 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "roads_end"
   topics  = ["road's end catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Road", "End", "Catacombs", "Liurnia"]
   text    = "The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep about in them, and a snail in the last hall calls up shades to fight for it."
 
   [[entry.part]]
   id      = "black_knife"
   topics  = ["black knife catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Black", "Knife", "Catacombs", "Liurnia", "Erdtree"]
   text    = "The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless knight stands before the doors, and skeletons walk inside."
 
   [[entry.part]]
   id      = "cliffbottom"
   topics  = ["cliffbottom catacombs", "cliffbottom"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Cliffbottom", "Catacombs", "Liurnia"]
   text    = "The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there, and a great stone cat guards the last hall."
 
@@ -491,3 +501,42 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["malefactor's evergaol", "malefactor"]
   lexicon = ["Malefactor", "Evergaol", "Liurnia"]
   text    = "The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held in it who stole forbidden fire."
+
+# B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
+[[entry]]
+id      = "lore.places.liurnia.rule"
+audience = ["home:liurnia", "home:stormveil~rumour", "home:altus~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:noble~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["who governs liurnia", "governs the lake country"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+src     = ["lore-note:places.liurnia.rule"]
+lexicon = ["Rennala"]
+content = "base"
+drafted = "assisted"
+review  = "B164-who-rules-here"
+
+  [[entry.part]]
+  id      = "lord"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Liurnia has a queen, Rennala, and she keeps within the academy."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    spoiler = 1
+    text    = "Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.liurnia.traders"
+audience = ["home:liurnia", "home:raya_lucaria", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["traders of liurnia", "trader by the lake"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.liurnia.traders"]
+lexicon = ["Bellum", "Church"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near the far end of the bridge that runs south-east from the academy's gate."

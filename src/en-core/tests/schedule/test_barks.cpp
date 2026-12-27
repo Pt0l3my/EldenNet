@@ -1098,6 +1098,89 @@ TEST_CASE("barks: a fighter's line as the fight goes (O262): one call for one mo
   CHECK(f.prompt(proto::Role::User).find("My arm is numb with it!") != std::string::npos);
 }
 
+TEST_CASE("barks: a fighter's call says that the Tarnished struck first where it was seen, and against them alone") {
+  const auto told = [](bool calm_before, bool other) {
+    Skirmish f;
+    for (ContentFile& p : f.prompts) {
+      if (p.path == "prompts/pool/02_task.j2") p.text += "\nStruck first: <{{ struck_first }}>";
+    }
+    f.live.prompts = f.prompts;
+    f.who(Camp::A).hostile = !calm_before;
+    f.who(Camp::A).hp = 1.0f;
+    f.run_to(3000);
+    f.who(Camp::A).hostile = true;
+    f.who(Camp::A).hp = 0.6f;
+    f.now += 100;
+    const augur::ActorRef by = other ? card_ref(0x777, 0) : augur::ActorRef::player();
+    f.step({f.event(augur::Struck{by, f.who(Camp::A).ref, true, false, 1, 0.4f, 0})});
+    if (f.asked.size() != 1) return std::string("no call");
+    const std::string task = f.prompt(proto::Role::User);
+    const std::size_t at = task.find("Struck first: ");
+    return at == std::string::npos ? std::string("no word") : task.substr(at, task.find('>', at) + 1 - at);
+  };
+  CHECK(told(true, false) == "Struck first: <now>");
+  CHECK(told(false, false) == "Struck first: <>");
+  CHECK(told(true, true) == "Struck first: <>");
+}
+
+TEST_CASE("barks: the moment's own words say who struck first, in the three moments of being struck alone") {
+  const Skirmish f;
+  const Card card = f.soldier();
+  const auto told = [&](const char* trigger, StruckFirst::When when) {
+    FightAsk ask;
+    ask.card = &card;
+    ask.key = PoolKey{card.id, card.hash, card.variants[0].id, trigger, "vs:tarnished"};
+    ask.struck_first = when;
+    const auto sent = fight_messages(f.prompts, ask);
+    REQUIRE(sent.has_value());
+    std::string all;
+    for (const proto::Message& m : *sent) {
+      for (const proto::Part& part : m.parts) all += part.text;
+    }
+    return all;
+  };
+  using enum StruckFirst::When;
+  const std::string first = "The Tarnished, a living warrior, struck first; the speaker had no quarrel with them.";
+  for (const char* trigger : {"struck_hard", "low_hp"}) {
+    CAPTURE(trigger);
+    CHECK(told(trigger, Now).find(first) != std::string::npos);
+    CHECK(told(trigger, Earlier) == told(trigger, Now));
+    CHECK(told(trigger, No).find("struck first") == std::string::npos);
+  }
+  CHECK(told("engaged", Now).find("The moment: the Tarnished, a living warrior, has just struck the speaker") !=
+        std::string::npos);
+  CHECK(told("engaged", Now).find("caught sight") == std::string::npos);
+  CHECK(told("engaged", No).find("has just caught sight of the Tarnished") != std::string::npos);
+  CHECK(told("engaged", Earlier) == told("engaged", No));
+  for (const char* trigger : {"ally_fell", "foe_fell"}) CHECK(told(trigger, Now) == told(trigger, No));
+}
+
+TEST_CASE("barks: a fighter who asks nothing once struck first has a short line there, and asks elsewhere") {
+  const auto questions = [](bool asks, bool struck_first) {
+    Skirmish f;
+    Card c = f.soldier();
+    c.asks_when_struck = asks;
+    f.who(Camp::A).card = &c;
+    f.who(Camp::A).hostile = !struck_first;
+    f.who(Camp::A).hp = 1.0f;
+    f.run_to(3000);
+    f.who(Camp::A).hostile = true;
+    f.who(Camp::A).hp = 0.6f;
+    std::size_t n = 0;
+    for (std::size_t blows = 1; blows <= 40; ++blows) {
+      f.blow(Camp::A);
+      REQUIRE(f.asked.size() == blows);
+      n += f.prompt(proto::Role::User).find("one short question") != std::string::npos ? 1 : 0;
+      f.reply("\"That one bit deep, number " + std::to_string(blows) + ".\"");
+      f.run_to(f.now + 60000);
+    }
+    return n;
+  };
+  CHECK(questions(true, true) > 0);
+  CHECK(questions(false, true) == 0);
+  CHECK(questions(false, false) > 0);
+}
+
 TEST_CASE("barks: no line in a second and a half, a failure or a refused line: one of the fighter's written lines") {
   const auto ends = [](auto how) {
     Skirmish f;

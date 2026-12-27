@@ -706,8 +706,8 @@ says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour
 topic = "mend my sword"
 
 [[alias]]
-says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
-topic = "the road"
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "fear on the road"
 
 [[alias]]
 says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called"]
@@ -942,3 +942,32 @@ topic = "goods in stock"
 [[alias]]
 says  = ["the best thing you have", "that could help me", "what you brought", "runes for something", "you still selling", "browse", "inventory", "shopkeeper"]
 topic = "goods in stock"
+
+[[alias]]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+topic = "lord of stormveil"
+
+[[alias]]
+says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+topic = "other region"
+
+[[alias]]
+says  = ["sword mended", "blade mended", "weapon mended", "armour mended", "sword sharpened", "sword repaired"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["smith near", "smith nearby", "smith close by", "smith live near"]
+topic = "smith around"
+
+# B168: other ways to ask what a land's own lines answer. The topics are `near` words there.
+[[alias]]
+says  = ["buy supplies", "buy arrows", "buy anything", "buy some things", "buy some supplies", "need to buy", "buy food"]
+topic = "buy goods"
+
+[[alias]]
+says  = ["old tombs", "tombs nearby", "tombs near here", "find a tomb", "know of a tomb", "old graves around"]
+topic = "any tombs"
+
+[[alias]]
+says  = ["whose knights", "whose camp", "whose men", "whose troops", "whose army"]
+topic = "whose soldiers"

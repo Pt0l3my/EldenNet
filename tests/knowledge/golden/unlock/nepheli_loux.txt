@@ -275,6 +275,10 @@ known topic fact s0 text lore.peoples.soldiery.militia
 known topic fact s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic fact s0 text lore.places.altus.guard#bridge
+    In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
+known topic fact s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -706,10 +710,14 @@ known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic rumour s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#knights
@@ -796,8 +804,8 @@ known topic rumour s0 text lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
 known topic rumour s0 text lore.places.liurnia.caves#academy_mine
-    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and
-    smithing stones there, and a warrior made of crystal guards the deepest part.
+    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone
+    and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part.
 known topic rumour s0 text lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.
@@ -813,6 +821,8 @@ known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
 known topic rumour s0 text lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic rumour s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic rumour s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
@@ -939,6 +949,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -969,6 +980,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -992,6 +1005,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1022,6 +1036,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1086,6 +1102,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1105,6 +1122,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1131,6 +1150,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1167,6 +1187,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.roads#dragon
     The dragon that used to hunt over Agheel Lake is seen there no more.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1192,6 +1214,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1211,6 +1234,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1236,6 +1261,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1270,6 +1296,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1292,6 +1320,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1313,6 +1342,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1334,6 +1365,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known asked fact s0 text me_family
 - known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1344,6 +1376,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 text lore.places.liurnia.albinauric_village
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s3 text lord
     After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord. Kenneth Haight,
     who holds you for Limgrave's true lord, stands behind it.
@@ -1363,6 +1396,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
@@ -1393,6 +1428,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1435,6 +1472,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 text lore.places.liurnia.albinauric_village
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s2 text heartsick
     You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at
     the albinaurics' village was done at your father's direction.
@@ -1448,6 +1486,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1480,6 +1520,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
@@ -1499,6 +1540,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

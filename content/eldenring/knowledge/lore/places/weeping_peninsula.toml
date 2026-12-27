@@ -22,12 +22,13 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
-  near    = ["bridge"]
-  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it."
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
+  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the road runs south to Morne, and goes no farther."
 
   [[entry.part]]
   id      = "tomb"
   topics  = ["walking tomb", "tomb", "bell", "headless"]
+  near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
 
   [[entry.part]]
@@ -72,6 +73,7 @@ id      = "lore.places.weeping_peninsula.landmarks"
 when    = ["true"]
 spoiler = 0
 topics  = ["tower of return", "tower in the south-west"]
+near    = ["tower"]
 see     = ["lore.places.weeping_peninsula.headland"]
 src     = ["lore-note:places.weeping_peninsula.landmarks"]
 lexicon = ["Tower", "Return", "Weeping", "Peninsula", "Godrick"]
@@ -79,6 +81,14 @@ content = "base"
 drafted = "assisted"
 review  = "B107-ruins-and-towers-by-name"
 text    = "The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there."
+
+  # B162: whose men they are, for one who points at them.
+  [[entry.part]]
+  id      = "soldiers"
+  topics  = ["soldiers on the peninsula", "soldiers of the peninsula", "godrick's soldiers on the bridge"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "soldiers around", "soldiers here", "the guards", "holds the bridge"]
+  lexicon = ["Stormgate"]
+  text    = "The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at the Stormgate."
 
   # B107: a landmark.
   [[entry.part]]
@@ -108,21 +118,23 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "earthbore"
   topics  = ["earthbore cave", "earthbore"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Earthbore", "Cave", "Weeping", "Peninsula"]
   text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
 
   [[entry.part]]
   id      = "tombsward_cave"
   topics  = ["tombsward cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Tombsward", "Cave", "Weeping", "Peninsula"]
   text    = "Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool of poison, and a great poison flower grows inside."
 
   [[entry.part]]
   id      = "morne_tunnel"
   topics  = ["morne tunnel"]
-  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Morne", "Tunnel", "Weeping", "Peninsula", "Tower", "Return", "Misbegotten"]
-  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners dig smithing stones there, and Misbegotten have moved in among them."
+  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners still dig both kinds of smithing stone there, and Misbegotten have moved in among them."
 
   [[entry.part]]
   id      = "tombsward_ruins"
@@ -144,12 +156,14 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "tombsward"
   topics  = ["tombsward catacombs", "tombsward"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Tombsward", "Catacombs", "Church", "Pilgrimage", "Erdtree"]
   text    = "The Tombsward Catacombs are in the hillside south of the Church of Pilgrimage, by the peninsula's lesser Erdtree. A pillar of rock hides their doors, and skeletons walk inside."
 
   [[entry.part]]
   id      = "impaler"
   topics  = ["impaler's catacombs", "impaler"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Impaler", "Catacombs", "Weeping", "Peninsula"]
   text    = "The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula. Imps climb the walls, and one floor rises to press whoever stands on it against spikes."
 
@@ -158,3 +172,41 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["weeping evergaol", "evergaol on the peninsula"]
   lexicon = ["Weeping", "Evergaol", "Peninsula", "Zamor"]
   text    = "The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of Zamor, a town in the far snows, is held in it."
+
+# B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
+[[entry]]
+id      = "lore.places.weeping_peninsula.rule"
+when    = ["true"]
+spoiler = 0
+topics  = ["lord of the peninsula", "rules the peninsula", "rules the weeping peninsula"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+src     = ["lore-note:places.weeping_peninsula.rule"]
+lexicon = ["Godrick", "Castle", "Morne"]
+content = "base"
+drafted = "assisted"
+review  = "B164-who-rules-here"
+
+  [[entry.part]]
+  id      = "lord"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the rising there."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "The Weeping Peninsula was Godrick's, and has had no lord since his death."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.weeping_peninsula.traders"
+audience = ["home:weeping_peninsula", "home:limgrave~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["traders of the peninsula", "trader in the shack"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.weeping_peninsula.traders"]
+lexicon = ["Castle", "Morne"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack at the western end."

@@ -200,8 +200,18 @@ class Analyser {
 
   // After the Recall line a model may put the label before the answer too (e590; 5 of some 7,500 replies, each of them
   // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does. Where it says no
-  // more than "nothing", the word for a Recall line without a find, that goes with it (e592).
+  // more than "nothing", the word for a Recall line without a find, that goes with it (e592). A labelled line with
+  // another line after it is no answer but a note once more, and goes whole (e652: five in 33,644 replies, and none of
+  // the nine answers had one after it): so such a line waits until it is known whether anything follows.
   std::vector<Cp> labelled(std::vector<Cp> c) {
+    bool again = true;
+    while (again) c = label_off(std::move(c), again);
+    return c;
+  }
+
+  // One such label; `again`: its line went with it, so what follows may begin with one more.
+  std::vector<Cp> label_off(std::vector<Cp> c, bool& again) {
+    again = false;
     const std::size_t n = c.size();
     std::vector<Cp> none;
     std::size_t k = 0;
@@ -214,6 +224,7 @@ class Analyser {
     if (k >= n) return open_ ? stop(none) : std::move(c);
     if (c[k].cp != ':') return c;
     ++k;
+    const std::size_t from = k;
     while (k < n && blank_or_mark(c[k].cp)) ++k;
     if (k >= n && open_) return stop(none);
     const Match none_found = match_ci(c, k, "nothing");
@@ -233,6 +244,17 @@ class Analyser {
         if (w >= n && open_) return stop(none);
         k = w;
       }
+    }
+    const auto breaks = [](const Cp& x) { return x.cp == '\n' || x.cp == '\r'; };
+    const auto at = [&](std::size_t i) { return c.begin() + static_cast<std::ptrdiff_t>(i); };
+    if (std::any_of(at(from), at(k), breaks)) {
+      again = true;  // nothing else stood on its line
+    } else if (k < n) {
+      auto next = static_cast<std::size_t>(std::find_if(at(k), c.end(), breaks) - c.begin());
+      while (next < n && blank_or_mark(c[next].cp)) ++next;
+      if (next >= n && open_) return stop(none);
+      again = next < n;
+      if (again) k = next;
     }
     found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, k))});
     c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(k));

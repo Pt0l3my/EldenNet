@@ -166,7 +166,7 @@ std::string recording_path(std::uint32_t number, std::uint8_t place) {
   return out + own + ".wem";
 }
 
-std::string voice_event_name(std::uint32_t voice) { return "Play_v" + digits_of(voice, 9); }
+std::string voice_event_name(std::uint32_t voice) { return std::string(kVoiceEvent) + digits_of(voice, 9); }
 
 std::string text_path(std::string_view language, TextBinder binder, TextLayer layer) {
   std::string out = "/msg/";

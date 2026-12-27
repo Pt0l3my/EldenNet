@@ -150,7 +150,8 @@ known topic fact s0 text lore.places.limgrave.church#anvil
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -279,6 +280,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
+known topic rumour s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.volcano_manor.house
@@ -312,6 +315,7 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 = as @ after_godrick
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -319,11 +323,14 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     graveyard where the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ after_morgott
 = as @ after_godrick
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -331,6 +338,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     graveyard where the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ after_radahn
 = as @ after_godrick
@@ -345,18 +354,22 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 == ranni @ after_rykard
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ ashen
 = as @ after_godrick
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -368,22 +381,28 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ capital_reached
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -395,16 +414,21 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ festival
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ fresh
 = as @ after_godrick
@@ -447,6 +471,7 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -458,6 +483,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
 == ranni @ midway
 = as @ after_godrick
@@ -468,6 +495,7 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s0 text lore.places.volcano_manor.house#kin
 + self - - s2 text service
     You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis
@@ -489,6 +517,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s2 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -528,9 +558,12 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 == ranni @ two_runes
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.

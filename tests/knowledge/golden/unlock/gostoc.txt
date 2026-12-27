@@ -239,6 +239,10 @@ known topic fact s0 text lore.peoples.soldiery.militia
 known topic fact s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic fact s0 text lore.places.altus.guard#bridge
+    In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
+known topic fact s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -297,8 +301,8 @@ known topic fact s0 text lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
 known topic fact s0 text lore.places.limgrave.caves#mine
-    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
-    a troll holds the deepest chamber.
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
+    smithing stone there, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
@@ -317,6 +321,9 @@ known topic fact s0 text lore.places.limgrave.tombs#fringefolk
 known topic fact s0 text lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
+known topic fact s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic fact s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
@@ -610,7 +617,8 @@ known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#knights
@@ -697,8 +705,8 @@ known topic rumour s0 text lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
 known topic rumour s0 text lore.places.liurnia.caves#academy_mine
-    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and
-    smithing stones there, and a warrior made of crystal guards the deepest part.
+    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone
+    and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part.
 known topic rumour s0 text lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.
@@ -714,6 +722,8 @@ known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
 known topic rumour s0 text lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic rumour s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -730,6 +740,9 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.places.weeping_peninsula.traders
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
+    at the western end.
 known topic rumour s0 text lore.powers.dragons.ancient#war
     Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
     before.
@@ -827,6 +840,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -853,6 +867,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -869,6 +885,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -895,6 +912,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -946,6 +965,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -965,6 +985,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -985,6 +1007,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -1022,6 +1045,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1036,6 +1061,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -1055,6 +1081,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1072,6 +1100,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -1102,6 +1131,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1117,6 +1148,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -1138,6 +1170,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1164,6 +1198,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s3 text new_court
     The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
@@ -1201,6 +1236,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1215,6 +1252,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1222,6 +1260,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1234,6 +1274,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
@@ -1253,6 +1294,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

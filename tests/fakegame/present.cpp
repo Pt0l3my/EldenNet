@@ -717,15 +717,8 @@ void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold) 
     return;
   }
   const UINT down = SendInput(1, &in[0], sizeof(INPUT));
-  // When the key went down, on the clock EldenNet's log uses (QPC in milliseconds, en-proto's watch::mono_ms), for
-  // the talk key's latency to the chat box's first frame (NPC §5.1).
-  LARGE_INTEGER f{}, c{};
-  QueryPerformanceFrequency(&f);
-  QueryPerformanceCounter(&c);
-  const auto counter = static_cast<unsigned long long>(c.QuadPart);
-  const auto frequency = static_cast<unsigned long long>(f.QuadPart);
-  status("key_down key=0x%02X qpc_ms=%llu", vk,
-         frequency == 0 ? 0ull : (counter / frequency) * 1000ull + (counter % frequency) * 1000ull / frequency);
+  // When the key went down, for the talk key's latency to the chat box's first frame (NPC §5.1).
+  status("key_down key=0x%02X qpc_ms=%llu", vk, static_cast<unsigned long long>(qpc_ms()));
   // The key is held 60 ms, its messages taken as they come (a game's loop pumps them every frame).
   const ULONGLONG held = GetTickCount64() + 60;
   do {

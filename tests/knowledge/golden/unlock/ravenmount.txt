@@ -195,7 +195,8 @@ known topic fact s0 text lore.peoples.sorcerers.joined
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic fact s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
@@ -289,8 +290,8 @@ known topic fact s0 text lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
 known topic fact s0 text lore.places.liurnia.caves#academy_mine
-    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and
-    smithing stones there, and a warrior made of crystal guards the deepest part.
+    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone
+    and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part.
 known topic fact s0 text lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.
@@ -306,6 +307,11 @@ known topic fact s0 text lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 text lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic fact s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic fact s0 text lore.places.liurnia.traders
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
+    the far end of the bridge that runs south-east from the academy's gate.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -511,6 +517,8 @@ known topic rumour s0 text lore.places.altus.plateau#woodfolk
 known topic rumour s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic rumour s0 text lore.places.altus.guard#bridge
+    In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
@@ -518,11 +526,11 @@ known topic rumour s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 text lore.places.altus.caves#altus_tunnel
-    The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two
-    warriors made of crystal guard the end.
+    South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both
+    kinds of smithing stone there, and two warriors made of crystal guard the end.
 known topic rumour s0 text lore.places.altus.caves#old_tunnel
-    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there,
-    and a troll holds the deepest chamber.
+    In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of
+    smithing stone there, and a troll holds the deepest chamber.
 known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
     The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not
     really there.
@@ -550,6 +558,8 @@ known topic rumour s0 text lore.places.altus.tombs#sainted
 known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic rumour s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -631,11 +641,14 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ after_mohg
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -652,11 +665,14 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ after_morgott
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -689,9 +705,12 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -702,6 +721,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ ashen
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -709,6 +729,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -731,9 +753,12 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -744,12 +769,15 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -770,10 +798,13 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ festival
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -822,12 +853,15 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ late_on
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -848,6 +882,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ midway
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -858,6 +893,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -877,9 +914,12 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 == ravenmount @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

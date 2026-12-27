@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "en/core/live_lines.hpp"
+#include "en/core/struck_first.hpp"
 #include "en/core/serving.hpp"
 #include "en/core/triggers.hpp"
 
@@ -51,6 +52,7 @@ struct FightAsk {
   PoolKey key;                       // the moment's, as its written-ahead lines have it
   FightShape shape = FightShape::Short;
   bool may_name = false;             // the line may call the foe "Tarnished"
+  StruckFirst::When struck_first = StruckFirst::When::No;  // the Tarnished struck them first (struck_first.hpp)
   LiveMoment moment;                 // its state, who is near, what one of its own just said, its own last lines
   std::span<const std::string> said; // what was said in this fight, oldest first
 };

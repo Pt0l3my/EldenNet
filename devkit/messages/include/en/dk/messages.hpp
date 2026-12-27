@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 11;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 13;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -54,6 +54,7 @@ inline constexpr std::uint32_t kMostMillis = 60'000;         // of one recording
 inline constexpr std::uint32_t kMostWhich = 1'000;           // recordings of one voice
 inline constexpr std::uint32_t kMostSamples = kMostRate * (kMostMillis / 1'000);
 inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 10 s at the usual 48,000 a second
+inline constexpr std::size_t kMostSilent = 8;                // voices, in one answer
 inline constexpr std::uint32_t kMostFile = std::uint32_t{32} << 20;  // bytes of a sound file of the player's own
 inline constexpr std::uint32_t kFileRate = 24'000;           // samples a second, of what is made of it
 inline constexpr std::uint32_t kMostFileSamples = kFileRate * 600;
@@ -211,6 +212,13 @@ struct Sound {
   std::uint32_t from = 0;   // the first sample wished
   friend bool operator==(const Sound&, const Sound&) = default;
 };
+// Silent voices of the game's own, to stand for the voice of one person's line, so that it stays up unheard: a line lives
+// as long as its sound (0013 §21.12, proposal 0018). From the files alone.
+struct Silence {
+  std::uint32_t id = 0;
+  std::int32_t voice = 0;  // any of that person's, as their row of the talk sheet has it, above 0
+  friend bool operator==(const Silence&, const Silence&) = default;
+};
 // EldenNet's own shipped text against the English texts of the player's game: where are six words on end the same?
 struct Words {
   std::uint32_t id = 0;
@@ -232,7 +240,7 @@ struct FileSound {
   friend bool operator==(const FileSound&, const FileSound&) = default;
 };
 using Question = std::variant<Open, NoGame, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound, Models, Model, View, Words, File, FileSound>;
+                              Sound, Models, Model, View, Words, File, FileSound, Silence>;
 
 // ---- Answers.
 
@@ -396,6 +404,20 @@ struct SoundFound {
                             // none from `total` on. It stands in no log
   friend bool operator==(const SoundFound&, const SoundFound&) = default;
 };
+// The numbers are for the player's running game alone: in no log and no report.
+struct SilenceFound {
+  // The bank that this voice plays from, or the one that goes by no number and is LIKELY loaded everywhere.
+  enum class Where : std::uint8_t { Own, Common };
+  struct Silent {
+    std::int32_t voice = 0;    // to stand in a row's columns of voices as it is, above 0
+    std::uint32_t millis = 0;  // how long it lasts, from 1 to kMostMillis
+    Where where = Where::Own;
+    friend bool operator==(const Silent&, const Silent&) = default;
+  };
+  std::uint32_t id = 0;
+  std::vector<Silent> voices;  // the longest first, Own before Common; kMostSilent at most, and none when there is none
+  friend bool operator==(const SilenceFound&, const SilenceFound&) = default;
+};
 struct ModelsFound {
   std::uint32_t id = 0;
   std::uint32_t models = 0;            // numbers with a model
@@ -450,7 +472,7 @@ struct WordsFound {
 };
 // How the player's file came through.
 struct FileTaken {
-  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz };  // by what the file holds, never by its name
+  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz, Ogg };  // by what the file holds, never by its name
   std::uint32_t id = 0;
   bool whole = false;  // false: more pieces are to come, and nothing below is known yet
   Kind kind = Kind::Other;
@@ -471,7 +493,7 @@ struct Fault {
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
                             ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
-                            ViewDrawn, WordsFound, FileTaken>;
+                            ViewDrawn, WordsFound, FileTaken, SilenceFound>;
 
 // ---- A message's bytes.
 

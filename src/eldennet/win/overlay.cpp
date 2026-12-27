@@ -43,6 +43,8 @@ namespace w = en::proto::watch;
 using en::shell::Line;
 using en::shell::LogLevel;
 
+constexpr int kPageUpsMost = 40;  // log lines a session for a page whose height over its speaker changed alone
+
 struct OverlayLink {
   en::overlay::Overlay* overlay = nullptr;
   // T6's own, from here on.
@@ -63,6 +65,9 @@ struct OverlayLink {
   bool heights_told = false;        // whether the log has what the known rows' heights came to
   std::string_view page_at;         // Floating Text: where a page was last logged to be, and its state (literals)
   std::string_view floating_state;
+  en::overlay::floating::Statures statures;  // how tall those near are, kept over a snapshot that doesn't say it
+  long page_up_cm = 0;                       // how high over its speaker the page was last logged to stand
+  int page_ups = 0;                          // how often that was told because it had changed alone; kPageUpsMost
   std::uint32_t choice_shown = 0;   // the rollback choice's panel last logged as shown, by its id
   std::size_t choice_focus = 0;     // and its focus as last logged
   // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
@@ -993,10 +998,11 @@ std::uint64_t overlay_events_seen() noexcept { return g_events.seen(); }
 
 // Those near whose head is not where most people's is: taller, by the game's own table, or sitting, kneeling or lying
 // where they are found, by our own (personas.toml's `pose`), as long as they fight nobody.
-std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w) {
+std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w,
+                                                   en::overlay::floating::Statures& kept, std::uint64_t now) {
   namespace fl = en::overlay::floating;
-  std::vector<fl::Tall> out;
-  if (w == nullptr) return out;
+  kept.look(now);  // whether anybody is in it or not: the log says who the newest one had
+  if (w == nullptr) return kept.list(now);
   for (const en::proto::Chr& c : w->chars) {
     fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
     switch (core.pose_of(c)) {
@@ -1006,9 +1012,9 @@ std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, c
       case en::core::Pose::Kneels: is.share = fl::kKneels; break;
       case en::core::Pose::Lies: is.share = fl::kLies; break;
     }
-    if (is.tall_m > fl::kMostM || is.share != 1.0f) out.push_back({c.handle, is});
+    kept.seen(c.handle, is, now);
   }
-  return out;
+  return kept.list(now);
 }
 
 void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* latest, std::uint64_t tripped,
@@ -1096,7 +1102,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         link->heights_told = true;  // whether the game's table says how tall people are, by the rows we know
         log(Line("heights").num("rows", proof->of).num("agree", proof->agree).flag("used", proof->holds()));
       }
-      sf->tall(tall_ones(core, latest));
+      sf->tall(tall_ones(core, latest, link->statures, now));
       // The talk and skip keys: the game's own wherever nobody can be talked with (keys_live).
       const bool live = en::overlay::keys_live(in);
       if (sf->keys(live)) log(Line("keys").flag("live", live), LogLevel::Debug);
@@ -1407,11 +1413,16 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be
       // over one where GraceUI draws no frames for it; told as it changes, once a page is up.
       const std::string_view at = sf->page_over_head() ? "head" : "foot";
-      if (at != link->page_at || sf->floating_state() != link->floating_state) {
+      const long up_cm = std::lround(sf->page_lift() * 100.0f);
+      const bool moved = at != link->page_at || sf->floating_state() != link->floating_state;
+      if (moved || (up_cm != link->page_up_cm && link->page_ups < kPageUpsMost)) {
+        if (!moved) ++link->page_ups;
         link->page_at = at;
         link->floating_state = sf->floating_state();
+        link->page_up_cm = up_cm;
         log(Line("floating").word("page", at).word("state", link->floating_state).flag("body", model.page->body.raw != 0)
-                .num("up_cm", std::lround(sf->page_lift() * 100.0f)));
+                .num("up_cm", up_cm)
+                .flag("seen", link->statures.newest_has(model.page->body)));
       }
     }
     if (en::overlay::Surfaces* sf = o.surfaces()) {

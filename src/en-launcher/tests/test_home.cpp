@@ -214,6 +214,87 @@ TEST_CASE("the window during a start: nothing but Cancel, and that only while it
   CHECK_FALSE(s.key(Key::Escape).has_value());
 }
 
+TEST_CASE("the Logs page: the folder, all of it in one file, and the way back") {
+  Home h = two();
+  h.look.logs.there = logs_there(23, 13'000'000);
+  Seen s{h};
+  CHECK_FALSE(s.has(Kind::PackLogs));
+  CHECK(s.click(Kind::Logs) == Control{Kind::Logs, 0});
+  picture(h, "logs");
+  CHECK(s.says("23 files, 12.4 MB"));
+  CHECK(s.says("Pack all logs puts them into one .7z file"));
+  CHECK(s.says("Your keys and your saves are never in it"));
+  for (const Kind k : {Kind::Copy, Kind::Launch, Kind::Search, Kind::AtOnce, Kind::AddFile, Kind::LookNow}) {
+    CHECK_FALSE(s.has(k));
+  }
+  CHECK_FALSE(s.click(Kind::Logs).has_value());  // it is open already
+  CHECK(s.click(Kind::LogsFolder) == Control{Kind::LogsFolder, 0});
+  CHECK(s.click(Kind::PackLogs) == Control{Kind::PackLogs, 0});
+
+  // Packing: how far, and Cancel alone.
+  h.look.starting = h.look.can_cancel = true;
+  h.look.doing = "Packing the logs\u2026";
+  h.look.part = 0.4f;
+  s.now();
+  picture(h, "logs-busy");
+  CHECK(s.says("Packing the logs"));
+  for (const Kind k : {Kind::PackLogs, Kind::LogsFolder, Kind::Copies}) CHECK_FALSE(s.has(k));
+  CHECK_FALSE(s.click(Kind::Updates).has_value());
+  CHECK(s.key(Key::Escape) == Control{Kind::Cancel, 0});
+  h.look.starting = h.look.can_cancel = false;
+
+  // Every text has its room, the longest that is said among them, and every place lies in the window.
+  LogsPacked longest{true, false, "EldenNet-logs-0.1.0-prealpha.100-2026-12-26-235959.7z", 1234, 12, 345, 1u << 29};
+  h.look.logs.said = logs_said(longest);
+  h.look.logs.tone = Tone::Good;
+  s.now();
+  picture(h, "logs-packed");
+  for (const Place& p : s.v.places) CHECK((p.box.x >= 0 && p.box.right() <= s.v.width && p.box.bottom() <= s.v.height));
+  for (const Paint& p : s.v.paints) {
+    if (p.shape != Shape::Text) continue;
+    CAPTURE(p.text);
+    CHECK(wide(p.face, p.text) <= p.box.w * static_cast<float>(p.lines) + 1);
+  }
+
+  // The keyboard: Tab begins at the button the page is for, and the arrows choose no copy behind it.
+  CHECK_FALSE(s.key(Key::Enter).has_value());
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  CHECK(h.look.at == 0);
+  CHECK_FALSE(s.key(Key::Next).has_value());
+  CHECK(h.focus() == Control{Kind::PackLogs, 0});
+  CHECK(s.key(Key::Enter) == Control{Kind::PackLogs, 0});
+  s.key(Key::Next);
+  CHECK(h.focus() == Control{Kind::LogsFolder, 0});
+
+  // To the other page and to the copies.
+  CHECK(s.now().click(Kind::Updates) == Control{Kind::Updates, 0});
+  CHECK(h.look.page == Page::Updates);
+  CHECK(s.now().click(Kind::Logs) == Control{Kind::Logs, 0});
+  CHECK(s.now().key(Key::Escape) == Control{Kind::Copies, 0});
+  CHECK(s.has(Kind::Launch));
+}
+
+TEST_CASE("the Logs page: what is there, and how a packing went") {
+  CHECK(logs_there(0, 0) == "No log yet");
+  CHECK(logs_there(1, 5) == "1 file, 1 KB");
+  CHECK(logs_there(2, 1024 * 1024 - 1) == "2 files, 1024 KB");
+  CHECK(logs_there(2, 1024 * 1024) == "2 files, 1.0 MB");
+  LogsPacked p{true, false, "EldenNet-logs-1.7z", 23, 0, 0, 3 * 1024 * 1024 + 200 * 1024};
+  CHECK(logs_said(p) == "Packed: EldenNet-logs-1.7z, 3.2 MB, with 23 files in it.");
+  p.unread = 1;
+  p.left = 1;
+  CHECK(logs_said(p) ==
+        "Packed: EldenNet-logs-1.7z, 3.2 MB, with 23 files in it. 1 file couldn't be read. The oldest picture had no room.");
+  p.left = 7;
+  CHECK(logs_said(p).ends_with("The 7 oldest pictures had no room."));
+  p.ok = false;
+  CHECK(logs_said(p) == "The logs couldn't be packed. Look whether the disk is full, then try again.");
+  p.stopped = true;
+  CHECK(logs_said(p) == "The packing was stopped. Nothing of it is left.");
+  CHECK(logs_said({}) == "There is no log to pack yet.");
+  CHECK(logs_said({false, false, {}, 0, 2, 0, 0}) == "Another program holds the logs. Close it, then try again.");
+}
+
 TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or added, and the way back") {
   Home h = two();
   h.look.updates.grace = "0.2.180";
@@ -297,7 +378,7 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   // It doesn't open over a search or a start.
   h.look.searching = true;
   CHECK_FALSE(s.now().click(Kind::Updates).has_value());
-  CHECK_FALSE(h.look.updates.open);
+  CHECK(h.look.page == Page::Copies);
 }
 
 TEST_CASE("a file held over the window: the drop zone glows where it can be let go, and says so where it can't") {
@@ -588,6 +669,46 @@ TEST_CASE("a copy's card names the GraceUI that lies there, and what becomes of 
   f.grace = {0, 3, 0};
   CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.3.0, newer"});
   CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+  f.grace = {0, 2, 179};
+  f.grace_other = true;  // stays, as a mod's own or the player's
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.179, another build"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+}
+
+TEST_CASE("a copy's card says where an older GraceUI lies than the one that was there") {
+  CopyFacts f = facts(HasEldenNet::Same);
+  const auto back = [&] { return f.grace_back(); };
+  f.grace_ours = {0, 2, 184};
+  f.grace = {0, 2, 184};
+  CHECK_FALSE(back());
+  f.grace_most = {0, 2, 184};
+  CHECK_FALSE(back());
+  CHECK(card_of(f).hint.empty());
+  // A zip unpacked by hand over a newer one.
+  f.grace_most = {0, 3, 0};
+  REQUIRE(back());
+  CHECK(card_of(f).hint == "GraceUI was 0.3.0 here, now 0.2.184: if a mod doesn't show, unpack it again");
+  // What Launch puts there counts, and makes it good where that is new enough.
+  f.grace = {0, 2, 170};
+  CHECK(back()->now == GraceVersion{0, 2, 184});
+  f.grace.reset();
+  CHECK(back()->now == GraceVersion{0, 2, 184});
+  f.grace_ours = {0, 3, 0};
+  CHECK_FALSE(back());
+  f.grace_ours = {0, 4, 0};
+  f.grace = {0, 2, 170};
+  CHECK_FALSE(back());
+  // A copy with a newer EldenNet is left to that one.
+  f.has = HasEldenNet::Newer;
+  CHECK(back()->now == GraceVersion{0, 2, 170});
+  // Neither there nor in a download around this program: nothing can be said.
+  f = facts(HasEldenNet::None);
+  f.grace_most = {0, 3, 0};
+  CHECK_FALSE(back());
+  // Beside Seamless Co-op that EldenNet stays off comes first.
+  f.grace = {0, 2, 170};
+  f.mods.known = {Mod::SeamlessCoop};
+  CHECK(card_of(f).hint == "EldenNet stays off while Seamless Co-op runs");
 }
 
 TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
@@ -631,7 +752,9 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   // The start the player picked by hand comes first and is chosen; one gone since is forgotten.
   const fs::path mine = t.path() / "elsewhere" / "mine.bat";
   write_file(mine, "@echo off\n");
-  CopySetting setting{exe, Starter{mine, {}, "", "mine.bat"}};
+  CopySetting setting;
+  setting.exe = exe;
+  setting.starter = Starter{mine, {}, "", "mine.bat"};
   CopyFacts f = read(&setting);
   REQUIRE(f.starters.size() == 1);
   CHECK(f.chosen == 1);
@@ -639,6 +762,26 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   CHECK(f.starters.size() == 1);
   fs::remove(mine);
   CHECK(read(&setting).chosen == 0);
+
+  // GraceUI by the lists in the two folders, and by what launcher.toml keeps of this copy.
+  const auto list = [](const fs::path& at, const std::string& version, char sum) {
+    write_file(at / "GraceUI" / "graceui.toml",
+               "graceui = \"" + version + "\"\nabi = [1, 26]\n[files]\n\"graceui.dll\" = { size = 3, sha256 = \"" +
+                   std::string(64, sum) + "\" }\n");
+  };
+  CHECK_FALSE(read(&setting).grace);
+  CHECK_FALSE(read(&setting).grace_most);
+  list(game, "0.2.184", 'a');
+  list(top, "0.2.184", 'a');
+  CHECK(read(&setting).grace == GraceVersion{0, 2, 184});
+  CHECK_FALSE(read(&setting).grace_other);
+  list(top, "0.2.184", 'b');
+  CHECK(read(&setting).grace_other);
+  list(top, "0.2.185", 'b');
+  CHECK_FALSE(read(&setting).grace_other);
+  CHECK(read(&setting).grace_older());
+  setting.graceui = {0, 3, 0};
+  CHECK(read(&setting).grace_back()->was == GraceVersion{0, 3, 0});
 }
 
 TEST_CASE("the copy the window opens on: the one last started, else the one EldenNet.exe lies in, else the first") {

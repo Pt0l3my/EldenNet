@@ -353,13 +353,15 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   const auto given = [&](ov::SampleFacts::Person& p) {
     const ev::OwnVoices::Person* const o = own.person(p.id);
     if (o == nullptr) return;
-    p.files = static_cast<std::uint32_t>(o->files.size());
-    if (const ev::OwnVoices::File* const x = own.file(p.id, o->use)) {
-      const ev::Stretch at = x->parts[x->part].at;
+    const ev::OwnVoices::File* const x = own.file(o->use);
+    p.file = x != nullptr ? x->number : 0;
+    if (x != nullptr && o->on) {
       p.choice = ov::SampleFacts::Choice::File;
-      p.use_ms = at.to_ms - at.from_ms;
-      p.ready = o->sample != nullptr;
       p.unread = x->unread;
+      if (x->unread) return;  // they speak as without it
+      const ev::Stretch at = x->parts[x->part].at;
+      p.use_ms = at.to_ms - at.from_ms;
+      p.ready = x->sample != nullptr;
     } else if (!o->like.empty()) {
       p.choice = ov::SampleFacts::Choice::Other;
       p.other = o->like;
@@ -381,7 +383,8 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     p.recordings = e.recordings;
     if (e.use) {
       p.use_ms = e.use->millis;
-      p.choice = e.use->player ? ov::SampleFacts::Choice::Player : ov::SampleFacts::Choice::EldenNet;
+      p.picked = e.use->player;
+      p.choice = p.picked ? ov::SampleFacts::Choice::Player : ov::SampleFacts::Choice::EldenNet;
       p.ready = e.sample != nullptr && e.made == e.use->recording;
     }
     p.own_file = std::find(own_files.begin(), own_files.end(), e.id) != own_files.end();
@@ -389,15 +392,13 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     f.people.push_back(std::move(p));
   }
   f.open = b.opened();
-  f.from_folder = put_in_words(f.open);
+  f.from_folder = put_in_words();
   f.lines.clear();
   f.files.clear();
-  if (const ev::OwnVoices::Person* const o = own.person(f.open)) {
-    for (const ev::OwnVoices::File& x : o->files) {
-      const ev::OwnVoices::Part& q = x.parts[x.part];
-      f.files.push_back({x.number, x.length_ms, q.at.from_ms, q.at.to_ms, x.part,
-                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use, x.unread});
-    }
+  for (const ev::OwnVoices::File& x : own.files()) {
+    const ev::OwnVoices::Part& q = x.parts[x.part];
+    f.files.push_back({x.number, x.name, x.length_ms, q.at.from_ms, q.at.to_ms, x.part,
+                       static_cast<std::uint32_t>(x.parts.size()), q.words, x.unread});
   }
   const std::vector<ev::GameLine>* lines = f.open.empty() ? nullptr : b.lines(f.open);
   const ev::SampleBook::Entry* shown = f.open.empty() ? nullptr : b.entry(f.open);
@@ -423,34 +424,39 @@ void samples_asked(ov::Space& space) {
     switch (q.what) {
       case What::Hear:
         if (q.file != 0) {
-          (void)own.hear(q.person, q.file);
+          (void)own.hear(q.file);
         } else {
           b.hear(recording);
         }
         break;
       case What::Use:
-        if (q.file != 0) {
-          (void)own.use(q.person, q.file);
-        } else {
-          (void)own.none(q.person);
-          b.choose(q.person, recording);
-        }
+        (void)own.none(q.person);
+        b.choose(q.person, recording);
         break;
       case What::Back:
         (void)own.none(q.person);
         b.choose_own(q.person);
         break;
+      case What::Choose:
+        (void)own.choose(q.person, q.file);
+        break;
+      case What::Turn:
+        (void)own.turn(q.person, q.on);
+        break;
+      case What::TakeOff:
+        (void)own.take_off(q.person);
+        break;
       case What::Part:
-        (void)own.next_part(q.person, q.file);
+        (void)own.next_part(q.file);
         break;
       case What::Remove:
-        (void)own.remove(q.person, q.file);
+        (void)own.remove(q.file);
         break;
       case What::Like:
         (void)own.like(q.person, q.text);
         break;
       case What::Words:
-        if (const ev::OwnVoices::Person* const p = own.person(q.person)) (void)own.say(q.person, p->use, q.text);
+        if (const ev::OwnVoices::Person* const p = own.person(q.person)) (void)own.say(p->use, q.text);
         break;
       case What::Again:
         b.look_again();

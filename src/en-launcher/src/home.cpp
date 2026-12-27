@@ -111,8 +111,43 @@ const char* no_copy_text() {
 
 }  // namespace
 
+// ---- What the Logs page says ----
+
+namespace {
+
+std::string files_text(std::size_t n) { return n == 1 ? "1 file" : std::to_string(n) + " files"; }
+
+// "12.4 MB", "310 KB"; less than one, "1 KB".
+std::string size_text(std::uint64_t bytes) {
+  constexpr std::uint64_t kKilo = 1024, kMega = kKilo * 1024;
+  if (bytes < kMega) return std::to_string(std::max<std::uint64_t>(1, (bytes + kKilo / 2) / kKilo)) + " KB";
+  const std::uint64_t tenths = (bytes * 10 + kMega / 2) / kMega;
+  return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
+}
+
+}  // namespace
+
+std::string logs_there(std::size_t files, std::uint64_t bytes) {
+  return files == 0 ? "No log yet" : files_text(files) + ", " + size_text(bytes);
+}
+
+std::string logs_said(const LogsPacked& p) {
+  if (p.stopped) return "The packing was stopped. Nothing of it is left.";
+  if (!p.ok) {
+    if (p.files == 0) {
+      return p.unread == 0 ? "There is no log to pack yet." : "Another program holds the logs. Close it, then try again.";
+    }
+    return "The logs couldn't be packed. Look whether the disk is full, then try again.";
+  }
+  std::string out = "Packed: " + p.file + ", " + size_text(p.bytes) + ", with " + files_text(p.files) + " in it.";
+  if (p.unread != 0) out += " " + files_text(p.unread) + " couldn't be read.";
+  if (p.left == 1) out += " The oldest picture had no room.";
+  if (p.left > 1) out += " The " + std::to_string(p.left) + " oldest pictures had no room.";
+  return out;
+}
+
 float Home::wants_middle() const {
-  if (look.updates.open) return kListLeast;
+  if (look.page != Page::Copies) return kListLeast;
   return std::clamp(cards_height(look) + 26.0f + note_height(look) + (kListTop - kHeadBottom), kListLeast, kListMost);
 }
 float Home::wants() const { return kHeadBottom + wants_middle() + kFoot; }
@@ -174,9 +209,11 @@ View Home::view(float height, const Measure& measure) const {
     x -= w;
     const Box b{x - 6, kHeadTop + 30, w + 12, 26};
     d.text({x, kHeadTop + 33, w + 4, 20}, Face::Nav,
-           over(links[i].kind) || here(links[i].kind)            ? kGoldHi
-           : links[i].kind == Kind::Updates && look.updates.open ? kGold
-                                                                 : kMute,
+           over(links[i].kind) || here(links[i].kind) ? kGoldHi
+           : (links[i].kind == Kind::Updates && look.page == Page::Updates) ||
+                   (links[i].kind == Kind::Logs && look.page == Page::Logs)
+               ? kGold
+               : kMute,
            links[i].text);
     if (links[i].kind == Kind::Updates && look.updates.fresh) d.add(Shape::Disc, {b.right() - 3, b.y + 1, 7, 7}, kGoldHi);
     if (here(links[i].kind)) focus_ring(d, b, 3);
@@ -243,22 +280,67 @@ View Home::view(float height, const Measure& measure) const {
       if (here(Kind::Cancel)) focus_ring(d, go, 5);
     }
   };
-  // The order of the Tab key ends the same on both pages.
+  // The order of the Tab key ends the same on every page.
   const auto close_up = [&] {
     for (auto it = nav.rbegin(); it != nav.rend(); ++it) v.places.push_back(*it);
     d.place(Kind::Minimise, minimise);
     d.place(Kind::Close, close);
   };
 
-  if (look.updates.open) {
+  const std::string back = "Back to your copies";
+  const float back_w = d.wide(Face::Button, back) + 30;
+  const Box back_box{kRight - back_w, kListHead, back_w, 32};
+  const auto page_head = [&](const char* title) {
+    d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, title);
+    button(Kind::Copies, back_box, back, !busy);
+  };
+
+  if (look.page == Page::Logs) {
+    page_head("LOGS");
+    const Logs& l = look.logs;
+    const Box here_{kSide, kListTop, kRight - kSide, 138};
+    const Box send{kSide, here_.bottom() + kCardGap, here_.w, foot_top - 16 - here_.bottom() - kCardGap};
+    for (const Box& b : {here_, send}) {
+      d.fill(b, kGround2, 6);
+      d.frame(b, kRule, 6);
+    }
+    const float in = here_.w - 40;
+    d.text({here_.x + 20, here_.y + 14, in, 20}, Face::Label, kMute, "On this PC");
+    d.text({here_.x + 20, here_.y + 36, in, 28}, Face::Name, kHi, l.there);
+    d.text({here_.x + 20, here_.y + 64, in, 20}, Face::Small, kMute,
+           "What EldenNet, this launcher and GraceUI wrote at the last starts, with any crash records and test answers.");
+    const std::string folder = "Open the logs folder";
+    const Box folder_box{here_.x + 20, here_.y + 94, d.wide(Face::Button, folder) + 30, 30};
+    button(Kind::LogsFolder, folder_box, folder, !busy);
+
+    d.text({send.x + 20, send.y + 14, in, 20}, Face::Label, kMute, "To send them");
+    d.text({send.x + 20, send.y + 36, in, 20}, Face::Small, kBody,
+           "Pack all logs puts them into one .7z file and opens the folder it is in. EldenNet sends it to nobody.");
+    d.text({send.x + 20, send.y + 58, in, 20}, Face::Small, kBody,
+           "Everything you and the characters said is in it, so give it only to somebody you trust with that.");
+    if (!l.said.empty()) d.text({send.x + 20, send.y + 90, in, 38}, Face::Small, of(l.tone), l.said, Align::Left, 2);
+
+    foot();
+    if (busy) {
+      doing();
+      if (look.can_cancel) d.place(Kind::Cancel, go);
+    } else {
+      fact(foot_top + 18, true, "Your keys and your saves are never in it");
+      fact(foot_top + 40, true, "Only the last one is kept: a new one takes its place");
+      go_button(Kind::PackLogs, true, "Pack all logs");
+      d.place(Kind::PackLogs, go);
+      d.place(Kind::LogsFolder, folder_box);
+      d.place(Kind::Copies, back_box);
+    }
+    close_up();
+    return v;
+  }
+
+  if (look.page == Page::Updates) {
+    page_head("UPDATES");
     const Updates& u = look.updates;
     const bool calm = !busy;
     const bool may_look = calm && !u.looking;  // GitHub is asked beside the window, and the rest goes on meanwhile
-    d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "UPDATES");
-    const std::string back = "Back to your copies";
-    const float back_w = d.wide(Face::Button, back) + 30;
-    const Box back_box{kRight - back_w, kListHead, back_w, 32};
-    button(Kind::Copies, back_box, back, calm);
 
     // What is here, and what GitHub has.
     const float half = (kRight - kSide - kCardGap) / 2;
@@ -526,11 +608,14 @@ std::optional<Control> Home::press(const Control& c) {
       look.updates.daily = !look.updates.daily;
       return c;
     case Kind::Updates:
-      if (look.updates.open || look.searching || look.starting) return std::nullopt;
-      look.updates.open = true;
+    case Kind::Logs: {
+      const Page to = c.kind == Kind::Logs ? Page::Logs : Page::Updates;
+      if (look.page == to || look.searching || look.starting) return std::nullopt;
+      look.page = to;
       return c;
+    }
     case Kind::Copies:
-      look.updates.open = false;
+      look.page = Page::Copies;
       return c;
     default:
       return c;
@@ -590,7 +675,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
     case Key::Escape:
       if (look.starting) return look.can_cancel ? std::optional<Control>({Kind::Cancel, 0}) : std::nullopt;
       if (look.searching) return Control{Kind::Search, 0};
-      if (look.updates.open) return press({Kind::Copies, 0});
+      if (look.page != Page::Copies) return press({Kind::Copies, 0});
       return Control{Kind::Close, 0};
     case Key::PageUp:
       scroll(-0.8f * v.list.h, v);
@@ -606,7 +691,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
       }
       // Enter starts the chosen copy from wherever the keyboard is in the list, as the button would.
       const bool in_list =
-          !look.updates.open && (!focus_ || focus_->kind == Kind::Copy || focus_->kind == Kind::Choice);
+          look.page == Page::Copies && (!focus_ || focus_->kind == Kind::Copy || focus_->kind == Kind::Choice);
       if (k == Key::Enter && in_list) {
         const bool can = look.at < look.cards.size() && look.cards[look.at].can_start;
         return can ? std::optional<Control>({Kind::Launch, 0}) : std::nullopt;
@@ -617,7 +702,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
     default:
       break;
   }
-  if (look.starting || look.updates.open || look.cards.empty()) return std::nullopt;
+  if (look.starting || look.page != Page::Copies || look.cards.empty()) return std::nullopt;
   // The arrows: up and down among the copies, left and right among the ways to start the chosen one.
   const bool sideways = k == Key::Left || k == Key::Right;
   if (sideways) {

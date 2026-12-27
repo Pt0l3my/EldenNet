@@ -106,9 +106,10 @@ hold what AI › Payloads shows, whole, with the same marks in place of keys, pa
 words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
 read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
 `requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
-there, whose names begin with `dashboard-`. **Pack all logs** on System › Logs puts them into one file with the other
-logs, on this PC and only when you press it. A forget on History › Memories clears the page and deletes these files,
-and a packed one in the same folder. A packed one your browser saved is yours to delete.
+there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
+puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
+clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
+to delete, and so is a copy you put elsewhere.
 
 ## Voices
 
@@ -121,15 +122,16 @@ its file. Your server may have a copy of its own.
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
 They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
 
-**Voice files you add** on Voice › Voice samples, for a character or for yourself, are read by a program beside the
-game. What is kept of them, up to a minute of sound each, lies in `voices\custom` under numbers. It is used as the
-recordings above are, and goes nowhere else. **Remove** deletes it. From the page, EldenNet never learns a file's name.
-A file you put into a character's folder by hand keeps its name there: once used it lies in the folder **taken**, and
-stays until you delete it yourself, also after Remove. No log holds its name. Add a voice only if it is yours, or if
-whoever speaks there agreed.
+**Custom voices** you add on Voice › Custom voice samples are read by a program beside the game. What is kept of them,
+up to a minute of sound each, lies in `voices\custom` under the file's own name, which the pages show you. It is used as
+the recordings above are, and goes nowhere else: your speech server isn't told the name, and no log or report holds it.
+**Remove** on that page deletes it. A file you put into the folder by hand lies in the folder **taken** once it is used,
+and stays until you delete it yourself, also after Remove. Add a voice only if it is yours, or if whoever speaks there
+agreed.
 
 Once you choose a voice for yourself, each line you send in the chat box goes to your speech server too, to be said
-aloud. Without one, only what characters say goes there.
+aloud. Without one, only what characters say goes there. The words you type under **Say it** go to that server as well,
+and are kept nowhere.
 
 ## Your characters' memories
 

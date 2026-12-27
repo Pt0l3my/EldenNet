@@ -20,6 +20,7 @@ struct Head {
   bool present = false;
   std::array<float, 3> joint{};
   bool joint_known = false;
+  float crown_m = 0;  // and how far over the joint the head ends, for a body of that build
 
   friend constexpr bool operator==(const Head&, const Head&) = default;
 };

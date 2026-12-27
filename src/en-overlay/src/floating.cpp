@@ -60,10 +60,42 @@ Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept {
   return it == all.end() ? Stature{} : it->is;
 }
 
-float lift_over_joint(const Style& s) noexcept { return kOverJointM + s.height_m; }
+void Statures::look(std::uint64_t at) noexcept { newest_ = std::max(newest_, at); }
+
+void Statures::seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept {
+  look(at);
+  const auto it = std::find_if(all_.begin(), all_.end(), [&](const One& o) { return o.is.body == body; });
+  if (it != all_.end()) {
+    if (now.tall_m > 0.0f) it->is.is.tall_m = now.tall_m;
+    it->is.is.share = now.share;
+    it->at = at;
+    return;
+  }
+  const One one{Tall{body, now}, at};
+  if (all_.size() < kMost) {
+    all_.push_back(one);
+    return;
+  }
+  *std::min_element(all_.begin(), all_.end(), [](const One& a, const One& b) { return a.at < b.at; }) = one;
+}
+
+bool Statures::newest_has(proto::ChrHandle body) const noexcept {
+  return std::any_of(all_.begin(), all_.end(), [&](const One& o) { return o.is.body == body && o.at == newest_; });
+}
+
+std::vector<Tall> Statures::list(std::uint64_t now) {
+  std::erase_if(all_, [&](const One& o) { return now > o.at + kKeptMs; });
+  std::vector<Tall> out;
+  for (const One& o : all_) {
+    if (o.is.is.tall_m > kMostM || o.is.is.share != 1.0f) out.push_back(o.is);
+  }
+  return out;
+}
+
+float lift_over_crown(const Style& s) noexcept { return kOverCrownM + s.height_m; }
 
 Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept {
-  return h.joint_known ? Hung{h.joint, lift_over_joint(s)} : Hung{h.pos, lift(s, of)};
+  return h.joint_known ? Hung{h.joint, h.crown_m + lift_over_crown(s)} : Hung{h.pos, lift(s, of)};
 }
 
 std::vector<std::u32string> even_lines(std::u32string_view text, std::size_t chars, std::size_t lines) {
@@ -258,6 +290,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
         for (std::size_t k = 0; k < 3; ++k) at.joint[k] += (h->joint[k] - h->pos[k] - at.joint[k]) * follow;
         at.joint_at = now_us;
         at.joint_known = true;
+        at.crown = h->crown_m;
       } else if (at.joint_known && now_us > at.joint_at + kJointKeptUs) {
         at.joint_known = false;
         at.joint = {};
@@ -288,7 +321,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
       const auto seen = [&](const proto::RenderFeed& f) {
         const proto::Head* h = barks::head_of(f, it.body);
         const std::array<float, 3>& pos = h != nullptr && h->present ? h->pos : at.pos;
-        const float up = at.joint_known ? it.lift_joint_m : it.lift_m;
+        const float up = at.joint_known ? at.crown + it.lift_joint_m : it.lift_m;
         return barks::project(f, {pos[0] + at.joint[0], pos[1] + at.joint[1] + up, pos[2] + at.joint[2]},
                               d.width / d.height);
       };

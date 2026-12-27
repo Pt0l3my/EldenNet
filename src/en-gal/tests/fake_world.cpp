@@ -739,9 +739,12 @@ void FakeWorld::build_image(const WorldOptions& options) {
           "fields = { pose = { off = 0x18, ty = \"ptr\", group = \"world\" } }\n"
           "\n[class.figure_pose]\ncopy_size = 0x30\nstatus = \"lead\"\n"
           "fields = { joints = { off = 0x28, ty = \"ptr\", group = \"world\" } }\n"
-          "\n[class.joints]\ncopy_size = 0\nstatus = \"lead\"\n[class.joints.fields]\n"
-          "neck = { off = 0x60, ty = \"mat4f\", far = true, group = \"world\" }\n"
-          "head = { off = 0x90, ty = \"mat4f\", far = true, group = \"world\" }\n";
+          "\n[joints]\nrow_size = 0x30\n"
+          "[[joints.body]]\nmodel = 0\nneck = 2\nhead = 3\nneck_mm = [95, 115]\nup_mm = [250, 2200]\n"
+          "aside_mm = 1000\ncrown_mm = 200\nstatus = \"lead\"\n"
+          // A giant, whose joints are counted another way.
+          "[[joints.body]]\nmodel = 4711\nneck = 1\nhead = 0\nneck_mm = [900, 1000]\nup_mm = [3000, 7000]\n"
+          "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"lead\"\n";
     }
   }
   clock_bits_ = options.clock_bits;
@@ -952,6 +955,15 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   if (!npcs.empty()) {
     mem.put<std::uint64_t>(hud + 0x10, npc_handles.back());
     mem.put<std::int32_t>(hud + 0x18, 9100);
+  }
+}
+
+void FakeWorld::crowd(std::size_t people) {
+  while (npcs.size() < people) {
+    const auto i = static_cast<std::uint32_t>(npcs.size());
+    npcs.push_back(make_character(i % 3 == 0 ? "npc" : i % 3 == 1 ? "beast" : "chr", i + 1, 400, 380,
+                                  103.0f + static_cast<float>(i), 200.0f));
+    npc_handles.push_back(handle_of(i + 1, generation_));
   }
 }
 

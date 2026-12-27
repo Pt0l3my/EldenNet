@@ -143,6 +143,10 @@ when    = ["since('searching')"]
 spoiler = 2
 
 [[belongs.tie]]
+to      = "lore.places.underground.traders#siofra"
+when    = ["since('searching')"]
+
+[[belongs.tie]]
 to      = "lore.places.underground.rivers#city"
 when    = ["since('after_star')"]
 spoiler = 2

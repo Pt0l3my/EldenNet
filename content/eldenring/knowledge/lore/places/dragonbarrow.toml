@@ -39,6 +39,7 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
   id      = "tower"
   audience = ["home:dragonbarrow", "home:caelid~rumour"]
   topics  = ["divine tower", "tower of caelid"]
+  subjects = ["region:caelid"]               # B159: it is seen from all Caelid
   near    = ["tower"]
   lexicon = ["Divine", "Tower", "Caelid"]
   text    = "The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it."
@@ -49,7 +50,7 @@ id      = "lore.places.dragonbarrow.sanctum"
 when    = ["true"]
 spoiler = 0
 topics  = ["bestial sanctum", "sanctum"]
-near    = ["temple"]
+near    = ["temple", "church"]
 see     = ["lore.places.dragonbarrow.heights"]
 src     = ["lore-note:places.dragonbarrow.sanctum"]
 lexicon = ["Bestial", "Sanctum", "Dragonbarrow"]
@@ -83,6 +84,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "barrow_cave"
   topics  = ["dragonbarrow cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Dragonbarrow", "Cave", "Erdtree"]
   text    = "Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two beastmen with blades live at the back."
 
@@ -91,3 +93,18 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["sellia evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
   text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.dragonbarrow.traders"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.dragonbarrow.traders"]
+lexicon = ["Dragonbarrow"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "A trader lives alone in a shack at the western end of the Dragonbarrow."

@@ -52,6 +52,7 @@ proto::Expected<std::vector<proto::Message>, std::string> fight_messages(std::sp
                                                                         const FightAsk& ask) {
   const nlohmann::json one = {{"shape", to_string(ask.shape)},
                               {"may_name", ask.may_name},
+                              {"struck_first", word(ask.struck_first)},
                               {"state", ask.moment.state},
                               {"near", ask.moment.mates},
                               {"just_now", ask.moment.just_now},

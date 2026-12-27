@@ -273,6 +273,34 @@ TEST_CASE("launcher.toml: the copies the player knows of, each with what starts 
   CHECK(again.config == odd.config);
 }
 
+TEST_CASE("launcher.toml: the newest GraceUI that lay in a copy, until the player's start takes an older one") {
+  LauncherConfig c;
+  const std::filesystem::path one = "one/eldenring.exe", two = "two/eldenring.exe";
+  CHECK_FALSE(c.newer_graceui(one, {0, 1, 0}));
+  CHECK(c.see_graceui(one, {0, 2, 184}));
+  CHECK_FALSE(c.see_graceui(one, {0, 2, 184}));
+  CHECK(c.see_graceui(one, {0, 3, 0}));
+  CHECK_FALSE(c.see_graceui(one, {0, 2, 184}));  // an older one lies there now: what was isn't forgotten for it
+  CHECK(c.newer_graceui(one, {0, 2, 184}) == GraceVersion{0, 3, 0});
+  CHECK_FALSE(c.newer_graceui(one, {0, 3, 0}));
+  CHECK_FALSE(c.newer_graceui(two, {0, 2, 184}));  // what a mod brought into one copy is nothing to another
+  c.see_graceui(two, {0, 2, 184});
+  c.keep(two).starter = Starter{"two/start.cmd", {}, "", ""};
+
+  const ConfigRead back = read_config(config_text(c));
+  CHECK(back.problems.empty());
+  CHECK(back.config == c);
+  CHECK(back.config.newer_graceui(one, {0, 2, 184}) == GraceVersion{0, 3, 0});
+
+  CHECK(c.settle_graceui(one, {0, 2, 184}));
+  CHECK_FALSE(c.settle_graceui(one, {0, 2, 184}));
+  CHECK_FALSE(c.newer_graceui(one, {0, 2, 184}));
+  // Not a version: as if none had been seen, and the copy stays.
+  const ConfigRead odd = read_config("schema = 3\n[[copies]]\nexe = \"one/eldenring.exe\"\ngraceui = \"0.3\"\n");
+  REQUIRE(odd.config.copies.size() == 1);
+  CHECK_FALSE(odd.config.copies[0].graceui);
+}
+
 TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and what it found") {
   LauncherConfig c;
   CHECK(c.look_daily);  // the owner, 2026-12-26: "allow the daily look with a tick to turn off"

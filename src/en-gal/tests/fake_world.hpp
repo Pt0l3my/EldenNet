@@ -79,6 +79,9 @@ class FakeWorld {
   void set_hour(std::uint8_t hour);
   void set_flag(std::uint32_t id, bool on);
 
+  // So many others in all, each a body of its own; `near` has room for 48.
+  void crowd(std::size_t people);
+
   std::uint64_t player = 0;
   std::vector<std::uint64_t> npcs;
   std::vector<std::uint64_t> npc_handles;

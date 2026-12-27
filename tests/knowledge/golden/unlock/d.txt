@@ -415,8 +415,8 @@ known topic fact s0 text lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
 known topic fact s0 text lore.places.limgrave.caves#mine
-    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
-    a troll holds the deepest chamber.
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
+    smithing stone there, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
@@ -435,6 +435,9 @@ known topic fact s0 text lore.places.limgrave.tombs#fringefolk
 known topic fact s0 text lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
+known topic fact s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -914,6 +917,8 @@ known topic rumour s0 text lore.places.altus.shaded_castle#lords
 known topic rumour s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic rumour s0 text lore.places.altus.guard#bridge
+    In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
@@ -921,11 +926,11 @@ known topic rumour s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 text lore.places.altus.caves#altus_tunnel
-    The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two
-    warriors made of crystal guard the end.
+    South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both
+    kinds of smithing stone there, and two warriors made of crystal guard the end.
 known topic rumour s0 text lore.places.altus.caves#old_tunnel
-    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there,
-    and a troll holds the deepest chamber.
+    In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of
+    smithing stone there, and a troll holds the deepest chamber.
 known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
     The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not
     really there.
@@ -953,6 +958,11 @@ known topic rumour s0 text lore.places.altus.tombs#sainted
 known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic rumour s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
+known topic rumour s0 text lore.places.altus.traders
+    On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
+    trades keeps a shack in the north of the capital's outskirts.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -977,8 +987,8 @@ known topic rumour s0 text lore.places.caelid.highway#church
 known topic rumour s0 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 known topic rumour s0 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there.
-    Its door on Limgrave's side opens only from within.
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners still dig both kinds of
+    smithing stone there. Its door on Limgrave's side opens only from within.
 known topic rumour s0 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1014,6 +1024,10 @@ known topic rumour s0 text lore.places.caelid.tombs#lesser_tree
 known topic rumour s0 text lore.places.caelid.tombs#war_dead
     The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there,
     Radahn's soldiers against Malenia's.
+known topic rumour s0 v0 lore.places.caelid.rule#lord
+    Caelid is the general Radahn's land, and his soldiers hold it in his name.
+known topic rumour s0 text lore.places.caelid.traders
+    In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -1025,6 +1039,8 @@ known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
 known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
+known topic rumour s0 text lore.places.dragonbarrow.traders
+    A trader lives alone in a shack at the western end of the Dragonbarrow.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -1044,6 +1060,8 @@ known topic rumour s0 text lore.places.gelmir.caves#seethewater
 known topic rumour s0 text lore.places.gelmir.caves#grave
     The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
     through it.
+known topic rumour s0 text lore.places.gelmir.traders
+    Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
 known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
@@ -1076,7 +1094,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#warden
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
@@ -1097,6 +1116,11 @@ known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
+known topic rumour s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic rumour s0 text lore.places.liurnia.traders
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
+    the far end of the bridge that runs south-east from the academy's gate.
 known topic rumour s0 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 known topic rumour s0 text lore.places.mountaintops.snows#way
@@ -1130,6 +1154,8 @@ known topic rumour s0 text lore.places.mountaintops.caves#conquering_grave
 known topic rumour s0 text lore.places.mountaintops.caves#contender
     The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
     who once came close to being Elden Lord.
+known topic rumour s0 text lore.places.mountaintops.traders
+    On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -1166,6 +1192,11 @@ known topic rumour s0 text lore.places.underground.rivers#aqueduct
     The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
+known topic rumour s0 text lore.places.underground.traders#siofra
+    By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
+    outside.
+known topic rumour s0 text lore.places.underground.traders#ainsel
+    By the Ainsel a trader camps in the large stone ruins in the south-west.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
@@ -1176,7 +1207,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
-    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the
+    road runs south to Morne, and goes no farther.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
     A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
@@ -1191,6 +1223,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
     The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks
     The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
+known topic rumour s0 text lore.places.weeping_peninsula.landmarks#soldiers
+    The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at
+    the Stormgate.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
@@ -1204,7 +1239,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
     and a great poison flower grows inside.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#morne_tunnel
     The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners
-    dig smithing stones there, and Misbegotten have moved in among them.
+    still dig both kinds of smithing stone there, and Misbegotten have moved in among them.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_ruins
     The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead
     there.
@@ -1217,6 +1252,12 @@ known topic rumour s0 text lore.places.weeping_peninsula.tombs#impaler
 known topic rumour s0 text lore.places.weeping_peninsula.tombs#weeping_gaol
     The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of
     Zamor, a town in the far snows, is held in it.
+known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    rising there.
+known topic rumour s0 text lore.places.weeping_peninsula.traders
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
+    at the western end.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1348,6 +1389,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -1363,6 +1405,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 
@@ -1374,8 +1418,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
@@ -1408,6 +1455,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -1424,6 +1473,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1432,6 +1483,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     dynasty to begin.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1453,8 +1506,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
@@ -1485,17 +1541,23 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1513,8 +1575,10 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
@@ -1537,6 +1601,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1545,6 +1611,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1563,6 +1631,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -1581,11 +1651,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -1606,9 +1680,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
@@ -1652,6 +1729,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -1682,6 +1761,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
     it only for one who shows a second, secret token.
@@ -1694,8 +1775,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
-    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside
-    lords with skin like stone, and something that came from between the stars is at the bottom.
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
+    stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
@@ -1707,6 +1788,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     dynasty to begin.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1732,6 +1815,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -1750,11 +1835,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -1773,8 +1862,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
@@ -1813,6 +1905,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -1829,6 +1923,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
     it only for one who shows a second, secret token.
@@ -1841,8 +1937,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
-    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside
-    lords with skin like stone, and something that came from between the stars is at the bottom.
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
+    stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
@@ -1854,6 +1950,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     dynasty to begin.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
@@ -1876,6 +1974,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -1894,11 +1994,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 
@@ -1983,6 +2087,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -1995,6 +2100,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -2027,6 +2134,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -2043,10 +2152,14 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.

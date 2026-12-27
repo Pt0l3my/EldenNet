@@ -214,8 +214,8 @@ known topic fact s0 text lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
 known topic fact s0 text lore.places.limgrave.caves#mine
-    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
-    a troll holds the deepest chamber.
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
+    smithing stone there, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
@@ -234,6 +234,9 @@ known topic fact s0 text lore.places.limgrave.tombs#fringefolk
 known topic fact s0 text lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
+known topic fact s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -420,8 +423,8 @@ known topic rumour s0 text lore.places.caelid.highway#church
 known topic rumour s0 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 known topic rumour s0 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there.
-    Its door on Limgrave's side opens only from within.
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners still dig both kinds of
+    smithing stone there. Its door on Limgrave's side opens only from within.
 known topic rumour s0 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -459,6 +462,8 @@ known topic rumour s0 text lore.places.caelid.tombs#lesser_tree
 known topic rumour s0 text lore.places.caelid.tombs#war_dead
     The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there,
     Radahn's soldiers against Malenia's.
+known topic rumour s0 v0 lore.places.caelid.rule#lord
+    Caelid is the general Radahn's land, and his soldiers hold it in his name.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
@@ -484,7 +489,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
+    Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -515,7 +521,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
-    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the
+    road runs south to Morne, and goes no farther.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
     A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
@@ -530,6 +537,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
     The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks
     The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
+known topic rumour s0 text lore.places.weeping_peninsula.landmarks#soldiers
+    The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at
+    the Stormgate.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
@@ -543,7 +553,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
     and a great poison flower grows inside.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#morne_tunnel
     The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners
-    dig smithing stones there, and Misbegotten have moved in among them.
+    still dig both kinds of smithing stone there, and Misbegotten have moved in among them.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_ruins
     The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead
     there.
@@ -556,6 +566,11 @@ known topic rumour s0 text lore.places.weeping_peninsula.tombs#impaler
 known topic rumour s0 text lore.places.weeping_peninsula.tombs#weeping_gaol
     The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of
     Zamor, a town in the far snows, is held in it.
+known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
+known topic rumour s0 text lore.places.weeping_peninsula.traders
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
+    at the western end.
 known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 known topic rumour s0 text lore.powers.crucible.knights#lord
@@ -582,6 +597,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -595,6 +611,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -604,6 +622,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -617,6 +636,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -625,6 +646,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -637,6 +659,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -659,6 +683,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
@@ -680,6 +705,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.limgrave.roads#dragon
     The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -702,6 +729,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -717,6 +745,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -739,6 +769,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s0 v0 lore.powers.grace.road#on
     The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
     the Stormgate.
@@ -749,6 +780,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    rising there.
 
 == darriwil @ lake_no_rune
 = as @ after_godrick
@@ -756,6 +790,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
@@ -768,6 +803,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    rising there.
 
 == darriwil @ late_on
 = as @ after_godrick
@@ -776,6 +814,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -791,6 +830,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.rule#lord
+    Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -802,6 +843,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -816,6 +858,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    rising there.
 
 == darriwil @ two_runes
 = as @ after_godrick

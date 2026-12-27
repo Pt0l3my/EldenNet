@@ -362,6 +362,18 @@ std::int32_t count_voices_for(const Install& game, const GameFiles& files, const
   for (std::size_t i = 0; i < c.people.size(); ++i) {
     give({EN_DK_TALLY_ENOUGH, {named(persons[i])}, {static_cast<std::uint32_t>(c.people[i])}});
   }
+  const auto step = [](std::size_t n) { return static_cast<std::int32_t>(n); };
+  for (const VoiceCount::Made& m : c.made_so) {
+    give({EN_DK_TALLY_MADE, {named(m.maker), named(m.settings), m.apart ? 1 : 0, step(m.length)}, {m.sounds, m.banks, m.rows}});
+  }
+  for (const VoiceCount::Packed& p : c.packed) {
+    give({EN_DK_TALLY_PACKED, {step(p.thin), step(p.packet), step(p.length)}, {p.sounds, p.banks, p.rows}});
+  }
+  for (std::size_t i = 0; i < c.silent.size(); ++i) {
+    const VoiceCount::Silent& s = c.silent[i];
+    if (s.sounds != 0) give({EN_DK_TALLY_SILENT, {step(i)}, {s.sounds, s.banks, s.rows, s.people, s.common}});
+  }
+  if (c.learnt != 0) give({EN_DK_TALLY_LEARNT, {}, {c.learnt}});
   return give.done();
 }
 

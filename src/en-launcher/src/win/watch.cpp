@@ -895,9 +895,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       const std::vector<TaskRow> rows = tasks->rows(now);
       // Where EldenNet's own Mark holds the key, a press still confirms the step, by the Mark it leaves.
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
-      const std::string save_line(saves ? saves->line() : std::string_view{});
-      panel.show(rows, !panel_footer.empty() ? panel_footer : !save_line.empty() ? save_line : gathered_line, key_works,
-                 note, asks, more_buttons(more, rows));
+      // The foot: the list's own word, else how the compare of the saves stands.
+      const std::string foot = panel_footer.empty() && saves ? std::string(saves->line()) : panel_footer;
+      panel.show(rows, foot.empty() ? gathered_line : foot, key_works, note, asks, more_buttons(more, rows));
       if (st::Share* const sh = plan.steps_share) {
         // The same words in the game's own picture, over GraceUI's menu too, whichever window is in front. The panel's
         // own window stands in only until the picture has them (steps_place.hpp).
@@ -911,7 +911,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           if (notes) line = note_line(notes->book, notes->key, false);
           if (!line.empty() && tasks->current() == plan.steps_start.before.size()) line += list_note_text();
 #endif
-          text = st::to_text(steps_view(rows, panel_footer, hotkey, more, std::move(line)));
+          text = st::to_text(steps_view(rows, foot, hotkey, more, std::move(line)));
         }
         if (text != share_said) {
           st::put(*sh, text);

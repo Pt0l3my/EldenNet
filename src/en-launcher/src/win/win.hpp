@@ -156,6 +156,8 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 // The copies of the game known without a search: Steam's, the one EldenNet lies in, and those launcher.toml keeps.
 [[nodiscard]] std::vector<Copy> known_copies(const std::optional<std::string>& steam, const Paths& p,
                                              const LauncherConfig& cfg, const GameSpec& game);
+// Whether this very folder is the game's own, its program in it.
+[[nodiscard]] bool holds_game(const fs::path& folder, const GameSpec& game);
 // The game's executable name, for the list of processes.
 [[nodiscard]] std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
                                         const GameSpec& game);

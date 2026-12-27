@@ -44,7 +44,7 @@ struct Stand {
     i.group = static_cast<std::uint32_t>(id);
     i.body = who;
     i.lift_m = lift(Style{});
-    i.lift_joint_m = lift_over_joint(Style{});
+    i.lift_joint_m = lift_over_crown(Style{});
     i.alpha = alpha;
     i.alpha_next = next;
     return i;
@@ -122,6 +122,31 @@ TEST_CASE("floating: a giant's words stand over their head, and most people's al
   CHECK(tall_of({{kB, {3.0f}}, {kA, {4.5f}}}, kA) == Stature{4.5f});
   CHECK(tall_of({{kB, {3.0f}}}, kA) == Stature{});
   CHECK(tall_of({}, kA) == Stature{});
+
+  // A height read once stays with its body: where a later look can't tell it, and for five seconds where none has it.
+  Statures all;
+  all.seen(kA, {7.2f}, 1000);
+  all.seen(kB, {}, 1000);
+  CHECK(all.list(1000) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.newest_has(kB));
+  all.seen(kA, {}, 1100);
+  CHECK(all.newest_has(kA));
+  CHECK_FALSE(all.newest_has(kB));
+  CHECK(all.list(1100) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.list(1100 + Statures::kKeptMs) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.list(1101 + Statures::kKeptMs).empty());
+  all.seen(kA, {7.2f}, 8000);
+  all.look(8100);  // a snapshot with nobody in it: the game was at its list of who is near
+  CHECK_FALSE(all.newest_has(kA));
+  CHECK(all.list(8100) == std::vector<Tall>{{kA, {7.2f}}});
+  // How somebody rests is as last told, their height beside it.
+  all.seen(kA, {7.2f, kSeat}, 9000);
+  all.seen(kA, {0.0f, 1.0f}, 9100);
+  CHECK(all.list(9100) == std::vector<Tall>{{kA, {7.2f, 1.0f}}});
+  // Never more than its room: the one unseen longest goes.
+  for (std::uint64_t i = 0; i < Statures::kMost; ++i) all.seen(proto::ChrHandle{0x9000 + i}, {3.0f}, 9200 + i);
+  CHECK(all.list(9400).size() == Statures::kMost);
+  CHECK(tall_of(all.list(9400), kA) == Stature{});
 }
 
 TEST_CASE("floating: the words of one who sits, kneels or lies stand over their head as they are") {
@@ -142,6 +167,7 @@ TEST_CASE("floating: the words hang from the head's own joint where it is read, 
   CHECK(without.lift_m == lift(Style{}));
   h.joint = {3.1f, 11.48f, 4.0f};  // one who stands
   h.joint_known = true;
+  h.crown_m = 0.2f;
   const Hung with = hung(h, Style{}, {});
   CHECK(with.from == h.joint);
   CHECK(std::abs(with.from[1] + with.lift_m - (without.from[1] + without.lift_m)) < 0.1f);
@@ -149,13 +175,16 @@ TEST_CASE("floating: the words hang from the head's own joint where it is read, 
   h.joint[1] = 10.65f;
   CHECK(hung(h, Style{}, {0.0f, kGround}).from[1] + hung(h, Style{}, {}).lift_m == doctest::Approx(11.1f));
   CHECK(hung(h, Style{100, 0.5f, false}, {}).lift_m == doctest::Approx(with.lift_m + 0.5f));
+  // A giant's head ends far over its joint: the words clear it by the same gap.
+  h.crown_m = 1.1f;
+  CHECK(hung(h, Style{}, {7.2f, kSeat}).lift_m == doctest::Approx(1.35f));
 }
 
 TEST_CASE("floating: the words come down with a head that sits down, softly, and keep it through a frame without") {
   Stand s;
   const auto at = [](float up, bool known = true) {
     proto::RenderFeed cam = camera_feed();
-    (void)cam.heads.try_push_back(proto::Head{kA, {0.0f, -1.93f, 5.0f}, true, {0.0f, -1.93f + up, 5.0f}, known});
+    (void)cam.heads.try_push_back(proto::Head{kA, {0.0f, -1.93f, 5.0f}, true, {0.0f, -1.93f + up, 5.0f}, known, 0.2f});
     return cam;
   };
   std::uint64_t us = kNow * 1000;

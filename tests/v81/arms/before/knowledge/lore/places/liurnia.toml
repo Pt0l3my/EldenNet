@@ -1,0 +1,492 @@
+# The library: places / liurnia (proposal 0006 §3; B5, what the grassland says of the lands beyond). Our own words,
+# written from the research note docs/authoring/lore/places/liurnia.md and never from the game's text: the lake country
+# as it is spoken of south of the castle, by people who have not been there. What is found inside it waits for its own
+# batch. Places are named as the map names them (O191). Everything of B5 is spoiler 0. Reviewed by the owner on
+# 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.liurnia.lake_country"
+audience = ["home:liurnia", "kind:sorcery", "heard"]
+subjects = ["region:raya_lucaria"]
+when    = ["true"]
+spoiler = 0
+topics  = ["liurnia", "lake country", "beyond the castle"]
+see     = ["lore.places.limgrave.castle"]
+src     = ["lore-note:places.liurnia.lake_country"]
+lexicon = ["Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B5-beyond"
+text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers."
+
+  [[entry.part]]
+  id      = "academy"
+  topics  = ["academy", "sorcerer", "sorcery"]
+  near    = ["school"]
+  text    = "An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut."
+
+  [[entry.part]]
+  id      = "road"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+  topics  = ["road north", "into liurnia", "through the castle"]
+  text    = "The only road into Liurnia runs through Stormveil Castle."
+
+  # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
+  # someone it has met before (a memory criterion, proposal 0008), as Kalé's does.
+  [[entry.part]]
+  id      = "cliff_path"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+  topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
+  text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
+
+# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open. Whose the manor is,
+# and the towers beyond it, are not here.
+[[entry]]
+id      = "lore.places.liurnia.manor"
+audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:noble~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["caria manor", "carian manor", "manor in the north"]
+near    = ["manor", "the manor"]
+see     = ["lore.places.liurnia.lake_country"]
+src     = ["lore-note:places.liurnia.manor"]
+lexicon = ["Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Caria Manor stands on the heights in the north-west of Liurnia."
+
+  # B27: the house's knights, as the lake country tells of them.
+  [[entry.part]]
+  id      = "knights"
+  audience = ["home:liurnia", "kind:sorcery~rumour", "kind:soldier~rumour"]
+  topics  = ["royal knights", "knights of the manor", "royal house"]
+  near    = ["the knights", "these knights", "those knights"]
+  text    = "The knights of the lake country's royal house were few, and fought with sword and sorcery together."
+
+  # B38: whose seat it is; left out of B11 for want of a source.
+  [[entry.part]]
+  id      = "seat"
+  topics  = ["whose manor", "royal house", "rennala's house", "carian royal"]
+  lexicon = ["Caria", "Manor", "Rennala"]
+  text    = "Caria Manor is the seat of the lake country's royal house, and that house is Rennala's."
+
+  # B85: the siege that failed.
+  [[entry.part]]
+  id      = "siege"
+  audience = ["home:liurnia", "home:raya_lucaria~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+  topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate", "at the gate of the manor", "died at the manor"]
+  lexicon = ["Caria", "Manor"]
+  text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
+
+[[entry]]
+id      = "lore.places.liurnia.lift"
+audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["grand lift", "great lift", "dectus", "medallion", "get to the capital", "way to the capital", "road to the capital", "reach the capital", "to the plateau", "reach the plateau", "up to altus"]
+looks   = ["elevator", "statues", "huge", "two", "platform", "cliff"]
+near    = ["lift"]
+see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
+src     = ["lore-note:places.liurnia.lift"]
+lexicon = ["Grand", "Lift", "Dectus", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who brings both halves of its medallion."
+
+# B16 (the lake country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
+# (O194). All of it opens, like B11's, or while the Tarnished stands in Liurnia (O198); the lake's soldiers, its
+# lobsters and the ways to the academy are filed here for that. What befell the village under the cliffs, the mad
+# village in the north-east and the sealed tower in the lake are not here.
+[[entry]]
+id      = "lore.places.liurnia.shallows"
+when    = ["true"]
+spoiler = 0
+topics  = ["lake", "shallows", "wading", "drowned town", "crossing the lake"]
+see     = ["lore.places.liurnia.lake_country", "lore.beasts.shore_and_marsh.shallows"]
+src     = ["lore-note:places.liurnia.shallows"]
+lexicon = ["Academy", "Gate", "Town", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it."
+
+  [[entry.part]]
+  id      = "gate_town"
+  topics  = ["academy gate town", "gate town", "town under the academy"]
+  near    = ["town"]
+  text    = "Academy Gate Town lies half under water at the foot of the academy's rock."
+
+  [[entry.part]]
+  id      = "descent"
+  topics  = ["way down to the lake", "cliffs behind the castle", "south shore"]
+  text    = "From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake."
+
+  [[entry.part]]
+  id      = "lobsters"
+  topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+  text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "irith"
+  topics  = ["church of irith", "church by the cliffs"]
+  near    = ["church"]
+  lexicon = ["Church", "Irith"]
+  text    = "The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "rose"
+  topics  = ["rose church", "church of roses", "roses", "isle"]
+  near    = ["church"]
+  lexicon = ["Rose", "Church"]
+  text    = "The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "boilprawn"
+  topics  = ["prawn", "boilprawn", "shack in the lake", "food"]
+  near    = ["shack"]
+  lexicon = ["Boilprawn", "Shack"]
+  text    = "The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns."
+
+[[entry]]
+id      = "lore.places.liurnia.highways"
+when    = ["true"]
+spoiler = 0
+topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
+near    = ["this road"]
+see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
+src     = ["lore-note:places.liurnia.highways"]
+lexicon = ["Castle", "Bellum", "Highway", "Grand", "Lift", "Dectus", "Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle."
+
+  [[entry.part]]
+  id      = "bellum"
+  topics  = ["bellum highway", "road to the lift", "north-east"]
+  text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
+
+  [[entry.part]]
+  id      = "west"
+  topics  = ["west shore", "road to the manor", "north-west"]
+  text    = "West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west shore."
+
+  [[entry.part]]
+  id      = "soldiers"
+  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison", "liurnia"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "camp"]
+  text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "belfries"
+  topics  = ["belfries", "bell towers", "belfry", "waygates"]
+  lexicon = ["Four", "Belfries"]
+  text    = "The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far off."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "study_hall"
+  topics  = ["study hall", "divine tower", "tower of liurnia"]
+  near    = ["tower"]
+  lexicon = ["Carian", "Study", "Hall", "Divine", "Tower"]
+  text    = "The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine Tower of Liurnia."
+
+  # B37: a landmark.
+  [[entry.part]]
+  id      = "wayside_church"
+  topics  = ["bellum church", "church by the highway"]
+  near    = ["church"]
+  lexicon = ["Bellum", "Church", "Highway"]
+  text    = "Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers camped near it."
+
+[[entry]]
+id      = "lore.places.liurnia.church_of_vows"
+when    = ["true"]
+spoiler = 0
+topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
+near    = ["church"]
+see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
+src     = ["lore-note:places.liurnia.church_of_vows"]
+lexicon = ["Church", "Vows"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has wronged another."
+
+  [[entry.part]]
+  id      = "wedding"
+  audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:learned~rumour", "kind:faithful~rumour"]
+  topics  = ["wedding", "vows", "queen's marriage", "radagon", "married here", "got married", "wed here", "who was wed", "lake's queen wed", "wed your queen"]
+  text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
+
+  [[entry.part]]
+  id      = "dew"
+  audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
+  text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
+
+[[entry]]
+id      = "lore.places.liurnia.albinauric_village"
+when    = ["true"]
+spoiler = 0
+topics  = ["village of the albinaurics", "albinauric village", "village under the cliffs"]
+near    = ["village"]
+see     = ["lore.peoples.albinaurics.made_folk"]
+src     = ["lore-note:places.liurnia.albinauric_village"]
+lexicon = ["Village", "Albinaurics"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake."
+
+  # B18: what befell it. Who did it, and why, are level 3 and are not here.
+  [[entry.part]]
+  id      = "fate"
+  audience = ["home:liurnia~rumour", "kind:learned~rumour"]
+  topics  = ["village put to the sword", "slaughter", "what happened to the village"]
+  text    = "The Village of the Albinaurics has been put to the sword, and almost none of its people are left."
+
+[[entry]]
+id      = "lore.places.liurnia.jarburg"
+audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
+when    = ["true"]
+spoiler = 0
+topics  = ["jarburg", "village of jars", "jar village"]
+near    = ["village", "jars"]
+see     = ["lore.peoples.jars.living_jars"]
+src     = ["lore-note:places.liurnia.jarburg"]
+lexicon = ["Jarburg"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia."
+
+# O198's change (2026-12-05): how the academy's rock is reached, and its key, filed with the lake country, where they
+# are seen and spoken of, so that they open for a Tarnished who stands by the lake. The key is not called by the game's
+# name for it, which stands among the search words only; a second key, and where it lies, are not here.
+[[entry]]
+id      = "lore.places.liurnia.academy_ways"
+when    = ["true"]
+spoiler = 0
+topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
+near    = ["bridge", "gate"]
+see     = ["lore.places.raya_lucaria.academy", "lore.places.liurnia.shallows"]
+src     = ["lore-note:places.liurnia.academy_ways"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate."
+
+  [[entry.part]]
+  id      = "key"
+  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates", "kind of key", "spare key", "what key", "the key look", "open the gates"]
+  text    = "The academy's key is a piece of glintstone that answers to the seal on its gates."
+
+  [[entry.part]]
+  id      = "key_where"
+  audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
+  topics  = ["where a key lies", "islet", "sleeping dragon"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.islet_dragon')"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep."
+
+# B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
+[[entry]]
+id      = "lore.places.liurnia.three_sisters"
+when    = ["true"]
+spoiler = 0
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower"]
+near    = ["tower"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:places.liurnia.three_sisters"]
+lexicon = ["Three", "Sisters", "Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "The Three Sisters are three towers on a high shelf of land behind Caria Manor."
+
+[[entry]]
+id      = "lore.places.liurnia.frenzy_tower"
+when    = ["true"]
+spoiler = 0
+topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light", "tower of fire", "fire on that tower"]
+looks   = ["eye", "burning", "yellow", "flame", "eyeball", "glowing", "top", "fire", "screaming"]
+near    = ["tower", "yellow fire"]
+see     = ["lore.places.liurnia.lift", "lore.powers.frenzy.yellow_madness"]
+src     = ["lore-note:places.liurnia.frenzy_tower"]
+lexicon = ["Frenzy-Flaming", "Tower", "Grand", "Lift", "Dectus"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of whoever stayed in its sight."
+
+  [[entry.part]]
+  id      = "village"
+  topics  = ["frenzied flame village", "mad village", "frenzied village"]
+  near    = ["village"]
+  lexicon = ["Frenzied", "Flame", "Village"]
+  text    = "Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind."
+
+  [[entry.part]]
+  id      = "church"
+  topics  = ["church of inhibition", "church on the hill"]
+  near    = ["church"]
+  lexicon = ["Church", "Inhibition", "Frenzied", "Flame", "Village"]
+  text    = "The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village."
+
+# B107: the ruins and towers of the lake country by name; what lies under them is not said.
+[[entry]]
+id      = "lore.places.liurnia.ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["ruins by the lake", "ruins in the lake", "ruins in the water", "sunken ruins", "drowned ruins", "ruins are those", "old ruins"]
+near    = ["ruins"]
+see     = ["lore.places.liurnia.shallows", "lore.places.liurnia.highways"]
+src     = ["lore-note:places.liurnia.ruins"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B107-ruins-and-towers-by-name"
+text    = "Old ruins stand in the shallows and along the shores of Liurnia's lake."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "laskyar"
+  topics  = ["laskyar ruins", "laskyar"]
+  lexicon = ["Laskyar", "Ruins"]
+  text    = "The Laskyar Ruins stand in the southern shallows of Liurnia's lake: pillars and broken halls with water about them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "purified"
+  topics  = ["purified ruins"]
+  lexicon = ["Purified", "Ruins"]
+  text    = "The Purified Ruins stand near the east shore of Liurnia's lake, and soldiers hold them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "kingsrealm"
+  topics  = ["kingsrealm ruins", "kingsrealm"]
+  lexicon = ["Kingsrealm", "Ruins", "Caria", "Manor"]
+  text    = "The Kingsrealm Ruins lie in the north-west of Liurnia, near the road to Caria Manor."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "converted"
+  topics  = ["converted tower"]
+  lexicon = ["Converted", "Tower"]
+  text    = "The Converted Tower stands past the marsh in the south-west of Liurnia, with its back wall broken down."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "fringe"
+  topics  = ["converted fringe tower", "fringe tower"]
+  lexicon = ["Converted", "Fringe", "Tower"]
+  text    = "The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["lookout tower", "highway lookout tower", "watchtower"]
+  text    = "A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."
+
+# B123: where to go, asked in the lake country, which lies north of the castle that a newcomer is sent to first.
+[[entry]]
+id      = "lore.places.liurnia.rays"
+audience = ["all"]
+when    = ["region('liurnia') && !flag('boss.rennala')"]
+spoiler = 1
+topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way", "head first", "go first", "where do i start", "where to start"]
+src     = ["lore-note:powers.grace.guidance"]
+lexicon = ["Stormveil", "Castle", "Academy", "Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B123-which-way-from-here"
+text    = "Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of Raya Lucaria, whose queen holds a Great Rune."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.liurnia.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of liurnia", "caves in liurnia", "mines of liurnia", "mines in liurnia"]
+src     = ["lore-note:places.liurnia.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "stillwater"
+  topics  = ["stillwater cave", "stillwater"]
+  lexicon = ["Stillwater", "Cave", "Liurnia", "Stormveil"]
+  text    = "Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it is poison, and a knight eaten by the scarlet rot holds the far end."
+
+  [[entry.part]]
+  id      = "lakeside"
+  topics  = ["lakeside crystal cave", "lakeside cave"]
+  lexicon = ["Lakeside", "Crystal", "Cave", "Liurnia"]
+  text    = "The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights like a hound bars the far end."
+
+  [[entry.part]]
+  id      = "academy_cave"
+  topics  = ["academy crystal cave"]
+  lexicon = ["Academy", "Crystal", "Cave"]
+  text    = "The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work there, and warriors made of crystal stand guard."
+
+  [[entry.part]]
+  id      = "academy_mine"
+  topics  = ["raya lucaria crystal tunnel"]
+  lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
+  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone there, and a warrior made of crystal guards the deepest part."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.liurnia.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of liurnia", "tombs in liurnia", "catacombs of liurnia", "catacombs in liurnia"]
+src     = ["lore-note:places.liurnia.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "roads_end"
+  topics  = ["road's end catacombs"]
+  lexicon = ["Road", "End", "Catacombs", "Liurnia"]
+  text    = "The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep about in them, and a snail in the last hall calls up shades to fight for it."
+
+  [[entry.part]]
+  id      = "black_knife"
+  topics  = ["black knife catacombs"]
+  lexicon = ["Black", "Knife", "Catacombs", "Liurnia", "Erdtree"]
+  text    = "The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless knight stands before the doors, and skeletons walk inside."
+
+  [[entry.part]]
+  id      = "cliffbottom"
+  topics  = ["cliffbottom catacombs", "cliffbottom"]
+  lexicon = ["Cliffbottom", "Catacombs", "Liurnia"]
+  text    = "The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there, and a great stone cat guards the last hall."
+
+  [[entry.part]]
+  id      = "cuckoo_gaol"
+  topics  = ["cuckoo's evergaol"]
+  lexicon = ["Cuckoo", "Evergaol", "Liurnia", "Erdtree", "Caria"]
+  text    = "Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a troll who was a knight of Caria."
+
+  [[entry.part]]
+  id      = "malefactor"
+  topics  = ["malefactor's evergaol", "malefactor"]
+  lexicon = ["Malefactor", "Evergaol", "Liurnia"]
+  text    = "The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held in it who stole forbidden fire."

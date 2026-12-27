@@ -5,6 +5,8 @@
 
 #include <map>
 #include <span>
+#include <string>
+#include <tuple>
 
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/sha256.hpp"
@@ -200,7 +202,7 @@ TEST_CASE("the new version takes the old one's place, and what isn't EldenNet's 
   write_file(pc.home / "EldenNet" / "note.txt", "the player's too");
   const Given g = pc.give(download("0.3.0"));
   REQUIRE(update::usable(g.verdict));
-  const update::Done d = update::put(g.top, pc.home, said_version);
+  const update::Done d = update::put(g.top, pc.home, GraceFor::Launcher, said_version);
   CHECK(d.ok());
   CHECK(d.eldennet.step == HomeStep::Updated);
   CHECK(d.eldennet.from == "0.2.0");
@@ -218,9 +220,36 @@ TEST_CASE("the new version takes the old one's place, and what isn't EldenNet's 
   write_file(pc.file, download("0.3.0"));
   const Given again = update::take_in(pc.file, pc.home, "0.3.0", said_version);
   CHECK(again.verdict == Verdict::Same);
-  CHECK(update::put(again.top, pc.home, said_version).eldennet.step == HomeStep::Repaired);
+  CHECK(update::put(again.top, pc.home, GraceFor::Launcher, said_version).eldennet.step == HomeStep::Repaired);
   CHECK(read_file(pc.home / "EldenNet" / "eldennet.dll") == "0.3.0 dll");
   CHECK(update::take_in(pc.file, pc.home, "0.4.0", said_version).verdict == Verdict::Older);
+}
+
+TEST_CASE("an update's GraceUI: over any in the launcher's own folder, and never over a newer one in the game's") {
+  // Invented versions, above any floor of EldenNet's for a long while.
+  const auto with_grace = [](Files files, const std::string& version) {
+    const std::string dll = "graceui " + version;
+    files["GraceUI/graceui.dll"] = dll;
+    files["GraceUI/graceui.toml"] = "graceui = \"" + version + "\"\nabi = [1, 26]\n[files]\n\"graceui.dll\" = " +
+                                    "{ size = " + std::to_string(dll.size()) + ", sha256 = \"" + sha_hex(dll) +
+                                    "\" }\n";
+    return files;
+  };
+  const Files files = with_grace(files_of("0.3.0"), "0.9.172");
+  for (const auto& [whose, there, stays] : {std::tuple{GraceFor::Game, "0.9.173", true},
+                                            std::tuple{GraceFor::Game, "0.9.171", false},
+                                            std::tuple{GraceFor::Launcher, "0.9.173", false}}) {
+    CAPTURE(there);
+    Pc pc;
+    for (const auto& [name, bytes] : with_grace({}, there)) write_file(grace_path(pc.home, name), bytes);
+    const Given g = pc.give(download(files, sums_of(files)));
+    REQUIRE(update::usable(g.verdict));
+    const update::Done d = update::put(g.top, pc.home, whose, said_version);
+    CHECK(d.whole());
+    CHECK(d.graceui.step == (stays ? GraceStep::Kept : GraceStep::Updated));
+    CHECK(read_file(pc.home / "GraceUI" / "graceui.dll") == std::string("graceui ") + (stays ? there : "0.9.172"));
+    CHECK(read_file(pc.home / "EldenNet.exe") == "0.3.0 program");
+  }
 }
 
 TEST_CASE("what is said after an update: never less than what stayed as it was") {

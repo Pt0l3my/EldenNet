@@ -11,6 +11,13 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-27 `tests/pages/golden/voice.samples-1920x1080.txt` and `tests/pages/world/topics.json`: the row that the page
+  opens on, the player's own, has its data in the fixture now; and Say it stands in a section of its own, How it
+  sounds, which is there only while a voice is in use (Grace's GR174).
+- 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of the six states: GraceUI 0.2.185. A button
+  that can't be used now is drawn half as strong and says why under the mouse; and Voice has the page Custom voice
+  samples, with one collection for everybody, while a character's page has one of them, or none (O277). What is in use
+  is told once somebody is chosen in the list, and not as three empty lines before.
 - 2026-12-26 `tests/pages/golden/{voice.samples,voice.tts,voice.tts.world}-1920x1080.txt`: the line under the title of
   Voice samples speaks of the player's own files too (O277).
 - 2026-12-26 `tests/pages/world/topics.json`: a character's page on Voice samples has their own folder, with the

@@ -238,7 +238,7 @@ TEST_CASE("one line as the fight goes: the game's own call, its sampling, and on
   const PoolSet set = parsed(one_text(
       "who = [\"istvan\"]\nmoments = [\"engaged\"]\nagainst = [\"tarnished\", \"other\"]\n"
       "shapes = [\"threat\", \"call\"]\nstate = \"badly hurt\"\nnear = 2\njust_now = \"Behind you.\"\n"
-      "ring = [\"Stand.\"]\nrecent = [\"Come, then.\"]\nmay_name = true"));
+      "ring = [\"Stand.\"]\nrecent = [\"Come, then.\"]\nmay_name = true\nstruck_first = \"now\""));
   const PoolAsks asks = made(set);
   REQUIRE(asks.items().size() == 4);
   CHECK(asks.items()[0].id == "o-istvan-engaged-t-threat");
@@ -268,6 +268,7 @@ TEST_CASE("one line as the fight goes: the game's own call, its sampling, and on
       ask.key = *key;
       ask.shape = shape;
       ask.may_name = at == 0;  // against the Tarnished, and never in a call
+      ask.struck_first = at < 2 ? en::core::StruckFirst::When::Now : en::core::StruckFirst::When::No;
       ask.moment.state = "badly hurt";
       ask.moment.mates = 2;
       ask.moment.just_now = "Behind you.";
@@ -319,6 +320,7 @@ TEST_CASE("one line as the fight goes: what the game would never ask is refused"
   CHECK(refused("near = \"two\"").find("ask.near") != std::string::npos);
   CHECK(refused("just_now = \"Behind you.\"").find("ask.just_now") != std::string::npos);
   CHECK(refused("may_name = 1").find("ask.may_name") != std::string::npos);
+  CHECK(refused("struck_first = true").find("ask.struck_first") != std::string::npos);
   CHECK(refusal(small_text() + "\nshapes = [\"cry\"]\n").find("one = true") != std::string::npos);
   // Lines at rest are no part of a fight.
   const auto calm = PoolAsks::make(parsed(one_text(

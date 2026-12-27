@@ -158,6 +158,20 @@ TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or non
   CHECK(has_problem(refused.error(), "seed.engaged[0]: implies an earlier meeting"));
   CHECK(has_problem(refused.error(), "seed.engaged[0]: names the Tarnished"));
   CHECK(has_problem(refused.error(), "seed.foe_fell[1]"));
+  // Unless the [seed] lets it call on that name; which is the persona's own to say, and only where it fights.
+  std::string calls(kCombat);
+  calls.replace(calls.find("Down it goes."), 13, "Tell Ranni it fell.");
+  calls += "lexicon = [\"Ranni\"]\n";
+  CHECK(identity_of(shipped_with({over(std::string(kPath), blaidd_with(calls))})).has_value());
+  auto peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("lexicon = [\"Ranni\"]\n"))}));
+  REQUIRE_FALSE(peaceful.has_value());
+  CHECK(has_problem(peaceful.error(), "seed.lexicon: only a persona who fights"));
+  // Nor does one who never fights say that it asks nothing once struck first; and it is a yes or a no.
+  const auto silent = std::string(kCombat) + "asks_when_struck = false\n";
+  CHECK(load_content(shipped_with({over(std::string(kPath), blaidd_with(silent))})).has_value());
+  peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("asks_when_struck = false\n"))}));
+  REQUIRE_FALSE(peaceful.has_value());
+  CHECK(has_problem(peaceful.error(), "seed.asks_when_struck: only a persona who fights"));
 }
 
 TEST_CASE("pool persona: its card: its stages as variants, its own name, its seeds, no ambient lines, its hash") {
@@ -202,6 +216,13 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   titled.title = "the Grey Hound";
   REQUIRE(persona_bark_card(titled));
   CHECK(persona_bark_card(titled)->lexicon == std::vector<std::string>{"Blaidd", "Grey Hound"});
+  // So do the names its [seed] lets it call on in a fight.
+  Persona calls = p;
+  calls.record["seed"]["lexicon"] = nlohmann::json::array({"Weir Mother", "Long Tide"});
+  CHECK(persona_bark_card(calls)->lexicon == std::vector<std::string>{"Blaidd", "Weir Mother", "Long Tide"});
+  CHECK(persona_bark_card(calls)->asks_when_struck);
+  calls.record["seed"]["asks_when_struck"] = false;
+  CHECK_FALSE(persona_bark_card(calls)->asks_when_struck);
 }
 
 TEST_CASE("pool persona: its key prints and parses back; a character's key still does not") {

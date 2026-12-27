@@ -1,0 +1,34 @@
+# A flag state of V81's talks (docs/lore/reviews/V81 on docs/lore): the preacher on the plateau, looking for his master.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v81_plateau"
+journey = 1
+region = "altus"
+reached = [
+  "limgrave",
+  "weeping_peninsula",
+  "stormhill",
+  "stormveil",
+  "roundtable",
+  "liurnia",
+  "raya_lucaria",
+  "underground",
+  "caelid",
+  "dragonbarrow",
+  "altus",
+]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"boss.rennala" = true
+"runes.ge2" = true
+"story.festival_on" = true
+"boss.radahn" = true
+"story.star_fell" = true
+"runes.ge3" = true
+"corhyn.left_hold" = true

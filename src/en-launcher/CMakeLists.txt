@@ -8,8 +8,9 @@
 # - eldennet-launcher (Windows builds): processes, injection, the watch block, the dev console and the Mark (src/win/).
 # - eldennet-dashboard (Windows builds): the dashboard with the game closed (src/dash/, with dash.hpp's rules).
 # It depends on en-gal's offline part only (the PE reader, builds.toml's gate and the reports' vocabularies; ARCH §2.3),
-# and through it on en-proto, whose watch block it shares with EldenNet in the game: never on en-core, en_shell or any
-# other module of ours, which the link rules below refuse when the build is configured.
+# and through it on en-proto, whose watch block it shares with EldenNet in the game; the launcher's program also on
+# en-logs, which packs the logs: never on en-core, en_shell or any other module of ours, which the link rules below refuse
+# when the build is configured.
 set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/blake3.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/sha256.cpp
@@ -71,7 +72,7 @@ if(WIN32)
     ${_en_manifest_source})
   # The report's vocabulary, with which the launcher lints the read-only round's report after its session (--read), is
   # en-gal's offline part's (lodestar.hpp), which en_launcher_core brings.
-  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi winhttp)
+  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core en_logs comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi winhttp)
   # The foes watch's pictures of the game's window (plan 19; the owner's O221, Engine's K264): compiled only into the
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.
@@ -115,9 +116,9 @@ if(WIN32)
 endif()
 
 # ARCH §2.3: the launcher and its core link en-gal's offline part, en-proto and the header-only libraries, and no other
-# target of the build (cmake/link_rules.cmake). en_gal_game, the in-game part, is not among them either.
+# target of the build (cmake/link_rules.cmake); the launcher itself en-logs too, which packs the logs. en_gal_game, the in-game part, is not among them either.
 en_link_rule(en_launcher_core ALLOW en_gal en_proto en_third_party)
-en_link_rule(eldennet-launcher ALLOW en_launcher_core en_gal en_proto en_third_party)
+en_link_rule(eldennet-launcher ALLOW en_launcher_core en_gal en_logs en_proto en_third_party)
 en_link_rule(eldennet-dashboard ALLOW en_launcher_core en_gal en_proto en_third_party)
 
 if(EN_BUILD_TESTS)

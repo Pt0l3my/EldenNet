@@ -17,6 +17,7 @@ see = [
   "person.eleonora", "person.garris", "person.gilika", "person.godefroy", "person.goldmask", "person.magnus",
   "person.rileigh", "person.tricia", "beast.lansseax",
   "place.caves_of_altus",
+  "people.traders_of_altus",
 ]
 opens = "start"
 
@@ -44,6 +45,7 @@ see = [
   "place.mistwood", "power.scarlet_rot", "material.mushrooms", "material.dull_yellow_flowers", "person.millicent",
   "person.polyanna", "person.anastasia",
   "place.caves_of_caelid",
+  "people.traders_of_caelid",
 ]
 opens = "start"
 
@@ -127,7 +129,10 @@ title = "Dragonbarrow"
 themes = ["dragons", "danger"]
 regions = ["dragonbarrow"]
 entries = ["lore.places.dragonbarrow.heights"]
-see = ["beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll", "place.caves_of_the_dragonbarrow"]
+see = [
+  "beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll",
+  "place.caves_of_the_dragonbarrow", "people.trader_of_the_dragonbarrow",
+]
 opens = "start"
 
 [[record]]
@@ -161,6 +166,7 @@ see = [
   "person.shardbearers", "event.shattering", "place.altus_plateau", "place.fort_laiedd", "place.hermit_village",
   "place.volcano_manor", "material.stones_of_gas_and_acid", "person.azur", "person.ghiza",
   "place.caves_of_gelmir",
+  "people.trader_of_mount_gelmir",
 ]
 opens = "start"
 
@@ -226,6 +232,7 @@ see = [
   "place.roads_of_limgrave", "place.mistwood", "place.stormhill", "place.stormveil_castle", "place.church_of_elleh",
   "place.murkwater_gorge", "place.coast_of_limgrave", "place.summonwater_village", "place.fort_haight",
   "place.weeping_peninsula", "power.tarnished",
+  "people.traders_of_limgrave",
 ]
 opens = "start"
 
@@ -396,6 +403,7 @@ see = [
   "place.jarburg", "place.academy_of_raya_lucaria", "power.glintstone_sorcery", "person.hyetta", "person.adan",
   "person.alecto", "person.bols", "person.miriam", "person.ravenmount", "person.vyke", "beast.makar",
   "place.caves_of_liurnia",
+  "people.traders_of_liurnia",
 ]
 opens = "start"
 
@@ -525,6 +533,7 @@ see = [
   "person.arghanthy", "person.aureliette", "person.fire_giant", "person.juno_hoslow", "person.niall",
   "beast.borealis", "event.war_with_the_giants",
   "place.caves_of_the_mountaintops",
+  "people.trader_of_the_mountaintops",
 ]
 opens = "start"
 
@@ -609,7 +618,7 @@ entries = ["lore.places.underground.rivers"]
 see = [
   "people.people_of_the_night", "place.murkwater_gorge", "power.erdtree", "material.healing_herbs",
   "material.mushrooms", "material.stones_of_gas_and_acid", "person.devin", "beast.astel", "beast.regal_ancestor",
-  "people.clay_priests",
+  "people.clay_priests", "people.traders_under_the_earth",
 ]
 opens = "start"
 
@@ -655,6 +664,7 @@ see = [
   "people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave",
   "place.ruins_of_the_peninsula",
   "place.caves_of_the_peninsula",
+  "people.traders_of_the_peninsula",
 ]
 opens = "start"
 

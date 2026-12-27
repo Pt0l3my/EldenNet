@@ -1,0 +1,9 @@
+schema = 3
+game = 'invented/one/game.exe'
+[[copies]]
+exe = 'invented/one/game.exe'
+graceui = "0.2.184"
+[[copies]]
+exe = 'invented/two/game.exe'
+graceui = "1023.1023.4095"
+starter = 'invented/two/other.exe'

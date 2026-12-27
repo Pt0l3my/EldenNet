@@ -31,12 +31,6 @@ HasEldenNet eldennet_in(const fs::path& dir, const fs::path& top, const std::str
   return *order > 0 ? HasEldenNet::Newer : *order < 0 ? HasEldenNet::Older : HasEldenNet::Same;
 }
 
-std::optional<CopyFacts::GraceVersion> grace_in(const fs::path& dir) {
-  const auto listed = read_graceui_manifest(dir / "GraceUI" / "graceui.toml");
-  if (!listed) return std::nullopt;
-  return listed->version;
-}
-
 std::string starter_name(const Starter& s) { return s.name.empty() ? path_to_utf8(s.file.filename()) : s.name; }
 
 }  // namespace
@@ -59,8 +53,13 @@ const char* to_string(HasEldenNet h) noexcept {
   return "none";
 }
 
-std::string to_text(const CopyFacts::GraceVersion& v) {
-  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
+std::optional<CopyFacts::GraceBack> CopyFacts::grace_back() const {
+  if (!grace_most) return std::nullopt;
+  // Launch puts EldenNet's own there where that is the newer, and leaves a copy with a newer EldenNet to that one.
+  std::optional<GraceVersion> now = grace;
+  if (has != HasEldenNet::Newer && grace_ours && (!now || *now < *grace_ours)) now = grace_ours;
+  if (!now || *now >= *grace_most) return std::nullopt;
+  return GraceBack{*grace_most, *now};
 }
 
 bool has_eldennet(const fs::path& exe, const fs::path& top, const VersionOf& version_of) {
@@ -89,8 +88,12 @@ CopyFacts read_copy(const Copy& copy, const fs::path& top, const std::string& ve
   f.has = eldennet_in(copy.exe.parent_path(), top, version, version_of, f.version);
   f.starters = find_starters(copy.exe);
   f.mods = find_mods(copy, f.starters);
-  f.grace = grace_in(copy.exe.parent_path());
-  f.grace_ours = grace_in(top);
+  const auto there = read_graceui_manifest(copy.exe.parent_path() / "GraceUI" / "graceui.toml");
+  const auto ours = read_graceui_manifest(top / "GraceUI" / "graceui.toml");
+  if (there) f.grace = there->version;
+  if (ours) f.grace_ours = ours->version;
+  f.grace_other = there && ours && another_build(*ours, *there);
+  if (setting != nullptr) f.grace_most = setting->graceui;
   std::error_code ec;
   if (setting != nullptr && setting->starter && may_start(setting->starter->file, game) &&
       fs::is_regular_file(setting->starter->file, ec)) {
@@ -115,7 +118,12 @@ home::Card card_of(const CopyFacts& f) {
   c.mods.insert(c.mods.end(), f.mods.others.begin(), f.mods.others.end());
   if (f.grace) {
     const bool newer = f.grace_ours && *f.grace > *f.grace_ours;
-    c.mods.push_back("GraceUI " + to_text(*f.grace) + (f.grace_older() ? ", older" : newer ? ", newer" : ""));
+    c.mods.push_back("GraceUI " + to_text(*f.grace) +
+                     (f.grace_older() ? ", older" : newer ? ", newer" : f.grace_other ? ", another build" : ""));
+  }
+  if (const auto back = f.grace_back()) {
+    c.hint = "GraceUI was " + to_text(back->was) + " here, now " + to_text(back->now) +
+             ": if a mod doesn't show, unpack it again";
   }
   if (std::find(f.mods.known.begin(), f.mods.known.end(), Mod::SeamlessCoop) != f.mods.known.end()) {
     c.hint = "EldenNet stays off while Seamless Co-op runs";

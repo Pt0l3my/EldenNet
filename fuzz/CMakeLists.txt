@@ -35,7 +35,7 @@ en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a m
 en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
 target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
 en_fuzz_target(settings en_shell)   # the shell's settings.toml: read, and the pages' values written back into it
-en_fuzz_target(archive en_shell)    # the archive of all logs, packed and read back
+en_fuzz_target(archive en_logs)     # the archive of all logs, packed and read back
 en_fuzz_target(launcher_zip en_launcher_core)  # the launcher's reader of a download's zip file, and its inflating
 en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; launcher.toml, read back
 en_fuzz_target(launcher_files en_launcher_core)   # Steam's texts, the launcher's record, a test's answers so far
@@ -67,7 +67,7 @@ target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/
 en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
 en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
 en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it
-en_fuzz_target(dk_voice_file en_devkit_voice_files)  # the player's own sound files, with dr_mp3 behind them
+en_fuzz_target(dk_voice_file en_devkit_voice_files)  # the player's own sound files, with their decoders
 en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)

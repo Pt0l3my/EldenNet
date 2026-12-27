@@ -42,7 +42,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose", "joints"};
+    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -247,13 +247,11 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // table calls it confirmed (Engine's K830); a job reads it as it is.
     {Cls::Character, "switched_on", Kind::Bit, kWorld, true},
     // Round 55's tapes, leads: the way from a character to the table of its body's joints, one row of three times four
-    // floats each (its turn, and its place in the world's axes), and the rows of the neck and of the head of the common
-    // human body (model 0). Read for the words over somebody's head alone (render_feed), with checks of their own.
+    // floats each (its turn, and its place in the world's axes). Which rows are whose neck and head, [joints] says, a
+    // body a row. Read for the words over somebody's head alone (render_feed), with checks of their own.
     {Cls::Character, "figure", Kind::Ptr, kWorld, true},
     {Cls::Figure, "pose", Kind::Ptr, kWorld, true},
     {Cls::FigurePose, "joints", Kind::Ptr, kWorld, true},
-    {Cls::Joints, "neck", Kind::Mat4, kWorld, true},
-    {Cls::Joints, "head", Kind::Mat4, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

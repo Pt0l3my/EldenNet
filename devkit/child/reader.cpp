@@ -17,6 +17,7 @@
 #include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "en/dk/silent_voices.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 #include "shipped_texts.hpp"
@@ -656,6 +657,19 @@ messages::Answer Reader::reply(const messages::Sound& question) {
   }
   out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
   out.sound = some_of(sound->samples, question.from);
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Silence& question) {
+  using Where = messages::SilenceFound::Where;
+  static_assert(kLongestSilence == messages::kMostMillis);
+  const auto known = named_banks();  // with the longer numbers' names, whatever was asked before
+  if (!known) return messages::Fault{question.id, known.error()};
+  messages::SilenceFound out;
+  out.id = question.id;
+  for (const SilentVoice& v : silent_voices(**known, question.voice, messages::kMostSilent, *talks_->spoken)) {
+    out.voices.push_back({v.voice, v.millis, v.own ? Where::Own : Where::Common});
+  }
   return out;
 }
 

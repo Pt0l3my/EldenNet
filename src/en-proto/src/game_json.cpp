@@ -334,7 +334,7 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
 void read(const json& j, const At& at, Head& out) {
   out = Head{};
   Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present)("joint", out.joint)(
-      "joint_known", out.joint_known)
+      "joint_known", out.joint_known)("crown_m", out.crown_m)
       .done();
 }
 
@@ -732,7 +732,8 @@ void to_json(json& j, const Head& v) {
        {"pos", numbers(v.pos)},
        {"present", v.present},
        {"joint", numbers(v.joint)},
-       {"joint_known", v.joint_known}};
+       {"joint_known", v.joint_known},
+       {"crown_m", v.crown_m}};
 }
 void from_json(const json& j, Head& v) { detail::read_root(j, "Head", v); }
 

@@ -1,0 +1,13 @@
+# The replies of v84-lake-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I have no name for it to give you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would do well to ask further on."
+first_token_ms = 600
+chunk_ms = 40

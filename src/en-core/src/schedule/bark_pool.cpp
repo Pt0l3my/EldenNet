@@ -590,6 +590,7 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
   context["recent"] = strings(in.recent.subspan(from));
   context["count"] = in.one != nullptr ? std::size_t{1} : std::size_t{kPoolBatchLines};
   context["reminder"] = std::string(in.reminder);
+  context["struck_first"] = "";  // a batch is written ahead of any fight (struck_first.hpp)
   if (in.one != nullptr) context.update(*in.one);
   return prompt_messages(std::move(mine), kPoolFolder, context);
 }

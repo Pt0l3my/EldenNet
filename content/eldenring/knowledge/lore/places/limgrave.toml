@@ -10,7 +10,8 @@ schema = 1
 id      = "lore.places.limgrave.roads"
 when    = ["true"]
 spoiler = 0
-topics  = ["grassland", "gate", "coast", "the road", "this road", "that road", "which road", "old road", "a road", "any road"]
+topics  = ["grassland", "gate", "coast", "old road", "road in limgrave", "road below"]
+near    = ["the road", "this road", "that road", "which road", "a road", "any road", "road go", "road lead"]
 see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.limgrave.roads"]
 lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
@@ -21,12 +22,16 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "lie"
+  subjects = ["region:weeping_peninsula"]    # B158: the bridge is theirs too
   topics  = ["east", "south", "lake", "bridge", "headland"]
+  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
   text    = "East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["soldiers", "camp", "ruins", "gate", "gatefront ruins", "gatefront", "limgrave"]
+  subjects = ["region:stormhill"]     # B157: the ruins at hand on the hill above too
+  topics  = ["soldiers", "camp", "gate", "gatefront ruins", "gatefront", "limgrave"]
+  near    = ["ruins", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
@@ -92,7 +97,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 [[entry]]
 id      = "lore.places.limgrave.castle"
 audience = ["home:stormhill", "home:stormveil", "heard"]
-subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
+subjects = ["region:stormveil", "region:stormhill", "boss:godrick", "w:castle_fallen"] # B158: seen from the hill
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "castle on the cliffs", "storm"]
@@ -106,7 +111,8 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler", "lord of the castle", "castle's lord", "lord here", "lord of stormveil", "lord of this castle", "who is the lord", "who is your lord", "lord like", "who rules"]
+  topics  = ["lord of the castle", "castle's lord", "lord of stormveil"]
+  near    = ["who rules", "ruler", "lord of this", "who is the lord", "who is your lord", "lord like", "in charge here", "whose land"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
@@ -133,7 +139,8 @@ id      = "lore.places.limgrave.church"
 subjects = ["npc:kale", "npc:ranni"]
 when    = ["true"]
 spoiler = 0
-topics  = ["church", "ruin", "shelter"]
+topics  = ["church", "shelter"]
+near    = ["ruin"]
 src     = ["lore-note:places.limgrave.church"]
 lexicon = ["Church", "Elleh"]
 content = "base"
@@ -163,6 +170,7 @@ text    = "A shallow river runs out of Agheel Lake in a gorge, between rock wall
   [[entry.part]]
   id      = "waylaid"
   topics  = ["river cave", "murkwater cave", "robber", "robbed", "waylaid"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Murkwater", "Cave"]
   text    = "Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it."
 
@@ -181,6 +189,7 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
   [[entry.part]]
   id      = "dens"
   topics  = ["shore cave", "coastal cave", "demi-human", "at dusk", "after dusk"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Coastal", "Cave"]
   text    = "Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk."
 
@@ -192,6 +201,7 @@ subjects = ["npc:d"]
 when    = ["true"]
 spoiler = 0
 topics  = ["summonwater", "drowned village", "ruined village", "village of the dead"]
+near    = ["village"]
 see     = ["lore.beasts.the_dead.risen"]
 src     = ["lore-note:places.limgrave.summonwater"]
 lexicon = ["Summonwater", "Village"]
@@ -328,19 +338,21 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "groveside"
   topics  = ["groveside cave", "groveside"]
+  near    = ["cave"]
   lexicon = ["Groveside", "Cave", "Church", "Elleh"]
   text    = "Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the back of it."
 
   [[entry.part]]
   id      = "mine"
   topics  = ["limgrave tunnels", "limgrave tunnel"]
-  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Limgrave", "Tunnels", "Agheel", "Lake"]
-  text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and a troll holds the deepest chamber."
+  text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of smithing stone there, and a troll holds the deepest chamber."
 
   [[entry.part]]
   id      = "highroad"
   topics  = ["highroad cave", "highroad"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Highroad", "Cave", "Limgrave"]
   text    = "Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of stone guards the last chamber."
 
@@ -358,29 +370,51 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "stormfoot"
   topics  = ["stormfoot catacombs", "stormfoot"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Stormfoot", "Catacombs", "Church", "Elleh"]
   text    = "The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone pillar breathes fire down the passage."
 
   [[entry.part]]
   id      = "murkwater"
   topics  = ["murkwater catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Murkwater", "Catacombs", "Agheel", "Lake"]
   text    = "The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the graves waits in the last hall."
 
   [[entry.part]]
   id      = "deathtouched"
+  subjects = ["region:stormhill"]
   topics  = ["deathtouched catacombs", "deathtouched"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Deathtouched", "Catacombs", "Stormhill"]
   text    = "The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and bow. One that falls gets up again, unless it is struck once more where it lies."
 
   [[entry.part]]
   id      = "fringefolk"
   topics  = ["fringefolk hero's grave", "fringefolk"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Fringefolk", "Hero", "Grave", "First", "Step", "Church", "Elleh"]
   text    = "The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An imp's seal shuts its door, and a great chariot rolls up and down its passages."
 
   [[entry.part]]
   id      = "stormhill_gaol"
+  subjects = ["region:stormhill"]
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
   text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+# B165: where the land's traders are to be found. The one in the Church of Elleh has a line of his own (B63).
+[[entry]]
+id      = "lore.places.limgrave.traders"
+audience = ["home:limgrave", "home:stormhill~rumour", "home:weeping_peninsula~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+subjects = ["region:stormhill"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader on the shore", "trader in the mistwood"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.limgrave.traders"]
+lexicon = ["Coastal", "Cave", "Fort", "Haight", "Saintsbridge", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by the road just east of the Saintsbridge."

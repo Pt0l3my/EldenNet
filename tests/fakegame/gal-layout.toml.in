@@ -87,6 +87,19 @@ status = "confirmed"
 neck = { off = 0xEA0, ty = "mat4f", far = true, group = "world" }
 head = { off = 0xED0, ty = "mat4f", far = true, group = "world" }
 
+# Whose table counts its joints so: the bodies of model 0, as the game's own layout has them.
+[joints]
+row_size = 0x30
+[[joints.body]]
+model = 0
+neck = 78
+head = 79
+neck_mm = [95, 115]
+up_mm = [250, 2200]
+aside_mm = 1000
+crown_mm = 200
+status = "confirmed"
+
 [class.player_character]
 rtti = "FG::PlayerActor"
 copy_size = 0x80

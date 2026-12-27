@@ -11,6 +11,7 @@ subjects = ["boss:godrick", "w:castle_fallen", "npc:gostoc"]
 when    = ["true"]
 spoiler = 0
 topics  = ["inside the castle", "within stormveil", "into the castle", "stormveil castle"]
+near    = ["tower", "wall", "the soldiers", "these soldiers", "those soldiers", "whose soldiers", "the guards", "garrison"]
 see     = ["lore.places.limgrave.castle", "lore.figures.golden_lineage.godrick"]
 src     = ["lore-note:places.stormveil.within"]
 lexicon = ["Castle"]
@@ -22,6 +23,7 @@ text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers a
   [[entry.part]]
   id      = "gate"
   topics  = ["main gate", "side way", "way in"]
+  near    = ["gate"]
   text    = "The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the cliff."
 
   # Shows what is done in the castle. It waited for one Great Rune until B46 (O235).

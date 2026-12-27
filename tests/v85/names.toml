@@ -1,0 +1,117 @@
+# V85, the names: D's other lines with the two names on his card (docs/lore/reviews/V85 on docs/lore). Our own set.
+#   eldennet-engine eval --set tests/v85/names.toml --jobpack <folder>
+schema = 1
+name   = "v85_names"
+kind   = "pool"
+pack   = "v85-names"
+seed   = 20261232
+seeds  = 4
+one    = true
+
+# d, by_the_village
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+# d, comrade
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]

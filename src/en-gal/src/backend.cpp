@@ -422,6 +422,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
     seen_count_ = 0;
+    kept_n_ = 0;
     called_ = Called{};
   }
   if (mode_ == ReadMode::Full) {
@@ -448,7 +449,11 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (up) (void)test_groups(gt, true);
   // Last of the frame's parts, so that a tight budget drops it first and nothing else (Engine's K771).
-  if (mode_ == ReadMode::Full && ok(Group::World)) read_followed(gt, out);
+  if (mode_ == ReadMode::Full && ok(Group::World)) {
+    const std::size_t near = seen_count_;
+    read_followed(gt, out);
+    keep_missed(gt, out, near);
+  }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
@@ -931,15 +936,15 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t stride = b_.stride_of(Cls::NearEntry);
   // ARCH §6.6 #4: bounds that make sense (aligned, the end not before the start, a whole number of entries, no
   // more than a megabyte of them; an empty list may be two nulls) or a fault. A list longer than a snapshot walks
-  // is no fault: the game's held 119 in the open world (WHY§572). It is nearest first, so its first kWalkEntries
-  // are walked and the rest are farther.
+  // is no fault: the game's held 119 in the open world (WHY§572). Its first kWalkMost entries are looked at, and of
+  // those within reach the nearest kWalkEntries are read.
   if (!begin || !end || stride == 0 || (*begin == 0 && *end != 0) || *begin % 8 != 0 || *end < *begin ||
       (*end - *begin) % stride != 0 || *end - *begin > kMaxNearListBytes) {
     fault(Group::World);
     return;
   }
   near_all_ = static_cast<std::uint32_t>((*end - *begin) / stride);
-  const std::uint32_t count = std::min(near_all_, kWalkEntries);
+  const std::uint32_t count = std::min(near_all_, kWalkMost);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
     remember(Group::World, instance(Item::Characters) + vec->off, *begin);
@@ -951,25 +956,53 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     fault(Group::World);
     return;
   }
-  const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
+  const std::uint32_t keep = most_near();
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  std::uint32_t examined = 0, mismatched = 0;
+  // Those within reach, nearest first by our own sorting. This reader runs beside the game, and catches the list between
+  // being filled anew and being sorted: in 31 of 6,838 lists on the rounds' tapes somebody beyond 40 m stood before one
+  // within (Lodestar 55), and a walk that ended there would lose everybody after them (K1150).
+  struct Near {
+    float dist = 0;
+    std::uint32_t place = 0;  // in the list, for two as far
+    std::uint64_t at = 0;
+  };
+  std::array<Near, kWalkMost> all{};
+  std::uint32_t there = 0;
   float last = std::numeric_limits<float>::lowest();  // whoever stands at hand is told at less than zero
-  for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
+  for (std::uint32_t k = 0; k < count; ++k) {
     const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
     const auto chr = entry.ptr(b_.field(Fld::NearChr));
     const auto dist = entry.f32(b_.field(Fld::NearDistance));
     if (!chr || !dist || *chr == 0 || *chr % 8 != 0 || !std::isfinite(*dist)) {
+      if (k < kWalkEntries) soft(Group::World);
+      continue;
+    }
+    if (*dist <= within) {
+      if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
+      all[there++] = Near{*dist, k, *chr};
+    }
+    last = std::max(last, *dist);
+  }
+  std::sort(all.begin(), all.begin() + there, [](const Near& x, const Near& y) {
+    return x.dist != y.dist ? x.dist < y.dist : x.place < y.place;
+  });
+  // Caught as the game sorts it in place, the list can name one body twice, and another not at all (keep_missed's).
+  std::uint32_t once = 0;
+  for (std::uint32_t k = 0; k < there; ++k) {
+    const auto told = all.begin() + once;
+    if (std::any_of(all.begin(), told, [&](const Near& o) { return o.at == all[k].at; })) {
       soft(Group::World);
       continue;
     }
-    if (*dist > within) break;  // the list is nearest first: the rest are farther
+    all[once++] = all[k];
+  }
+  there = once;
+  std::uint32_t examined = 0, mismatched = 0;
+  for (std::uint32_t k = 0; k < std::min(there, kWalkEntries) && out.chars.size() < keep; ++k) {
     ++examined;
-    if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
-    last = std::max(last, *dist);
     bool mismatch = false;
-    const auto c = object(gt, Group::World, Cls::Character, *chr, kChr, &mismatch);
+    const auto c = object(gt, Group::World, Cls::Character, all[k].at, kChr, &mismatch);
     if (!c) {
       if (!mismatch) return;  // a copy fault: a hard fault for world, counted; the walk stops
       ++mismatched;
@@ -977,13 +1010,15 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       continue;
     }
     proto::Chr ch;
-    const Body got = read_chr(gt, *c, out, *dist, ch, true);
+    const Body got = read_chr(gt, *c, out, all[k].dist, ch, true);
     if (got == Body::Stop) return;
     if (got == Body::Skip) {
       soft(Group::World);
       continue;
     }
-    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{ch.handle.raw, *chr};
+    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) {
+      seen_[seen_count_++] = Seen{ch.handle.raw, all[k].at, ch.dist_m};
+    }
   }
   // More than a quarter of the entries examined mismatching in one tick is a hard fault for world (ARCH §6.5).
   if (examined > 0 && mismatched * 4 > examined) fault(Group::World);
@@ -2164,21 +2199,14 @@ bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
 
 namespace {
 
-// The common human body: the player, and most people one can talk to. Another body's joints are counted another way.
-constexpr std::int64_t kCommonBody = 0;
-// How far its neck's joint is from its head's, whoever wears it: 103 to 108 mm in 2,192 looks (Lodestar's round 55).
-constexpr float kNeckFromM = 0.095f, kNeckToM = 0.115f;
-// Where the head can be over the feet: 0.65 m for one who sat on the ground, 1.54 for the tallest who stood.
-constexpr float kHeadLowM = 0.25f, kHeadHighM = 2.2f, kHeadAsideM = 1.0f;
-
 // One row of the table: three times four floats, the last of each its place, the others a turn. Nothing where the turn
 // is none (three equal lengths at right angles).
-std::optional<std::array<float, 3>> joint_of(const ObjView& row, const FieldLayout* f) {
+std::optional<std::array<float, 3>> joint_of(const std::array<float, 12>& row) {
   std::array<std::array<float, 3>, 3> a{};
   std::array<float, 3> at{};
   for (std::size_t r = 0; r < 3; ++r) {
-    for (std::size_t i = 0; i < 3; ++i) a[r][i] = row.f32(f, 4 * r + i).value_or(NAN);
-    at[r] = row.f32(f, 4 * r + 3).value_or(NAN);
+    for (std::size_t i = 0; i < 3; ++i) a[r][i] = row[4 * r + i];
+    at[r] = row[4 * r + 3];
   }
   const auto dot = [&](std::size_t p, std::size_t q) { return a[p][0] * a[q][0] + a[p][1] * a[q][1] + a[p][2] * a[q][2]; };
   const float size = dot(0, 0);
@@ -2193,16 +2221,20 @@ std::optional<std::array<float, 3>> joint_of(const ObjView& row, const FieldLayo
 
 }  // namespace
 
-std::optional<std::array<float, 3>> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
-                                                          const std::array<float, 3>& feet) {
-  for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints, Fld::JointNeck, Fld::JointHead}) {
+std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
+                                                       const std::array<float, 3>& feet) {
+  const auto& known = d_.layout().joints();
+  if (!known) return std::nullopt;
+  for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints}) {
     if (b_.field(f) == nullptr || (!opts_.joint_leads && !confirmed(f))) return std::nullopt;
   }
   const auto none = [&](JointLook why) {
     ++joint_looks_[static_cast<std::size_t>(why)];
     return std::nullopt;
   };
-  if (chr.integer(b_.field(Fld::ChrModel)) != kCommonBody) return none(JointLook::OtherBody);
+  const JointBody* const body = known->of(chr.integer(b_.field(Fld::ChrModel)).value_or(-1));
+  const bool told = body != nullptr && (opts_.joint_leads || body->status == LayoutStatus::Confirmed);
+  if (!told) return none(JointLook::OtherBody);
   const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
     const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
     if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
@@ -2210,18 +2242,23 @@ std::optional<std::array<float, 3>> ErBackend::head_joint(const GameThread& gt, 
   };
   const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
   const auto pose = next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
-  const auto joints = next(pose, Fld::PoseJoints, Cls::Joints, kRenderJoints);
-  if (!joints) return none(JointLook::NoTable);
-  const auto neck = joint_of(*joints, b_.field(Fld::JointNeck)), head = joint_of(*joints, b_.field(Fld::JointHead));
+  const auto joints = pose ? pose->ptr(b_.field(Fld::PoseJoints)) : std::nullopt;
+  if (!joints || *joints == 0 || *joints % 8 != 0) return none(JointLook::NoTable);
+  const auto row = [&](std::uint32_t at) {
+    return reader_.copy<std::array<float, 12>>(gt, Group::World, *joints + std::uint64_t{at} * known->row_size);
+  };
+  const auto neck_row = row(body->neck), head_row = row(body->head);
+  if (!neck_row || !head_row) return none(JointLook::NoTable);
+  const auto neck = joint_of(*neck_row), head = joint_of(*head_row);
   if (!neck || !head) return none(JointLook::NoTurn);
   const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
   const std::array<float, 3>&h = *head, &n = *neck;
   const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
-  if (!(long_m >= kNeckFromM && long_m <= kNeckToM)) return none(JointLook::Neck);
-  if (!(up >= kHeadLowM && up <= kHeadHighM)) return none(JointLook::Height);
-  if (!(length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= kHeadAsideM)) return none(JointLook::Aside);
+  if (!(long_m >= body->neck_from_m && long_m <= body->neck_to_m)) return none(JointLook::Neck);
+  if (!(up >= body->low_m && up <= body->high_m)) return none(JointLook::Height);
+  if (!(length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= body->aside_m)) return none(JointLook::Aside);
   ++joint_looks_[static_cast<std::size_t>(JointLook::Good)];
-  return head;
+  return HeadAt{h, body->crown_m};
 }
 
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
@@ -2252,7 +2289,8 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
           if (const auto joint = head.present ? head_joint(gt, *c, head.pos) : std::nullopt) {
-            head.joint = *joint;
+            head.joint = joint->at;
+            head.crown_m = joint->crown_m;
             head.joint_known = true;
           }
         }

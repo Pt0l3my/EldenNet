@@ -72,6 +72,7 @@ struct SamplePerson {
   std::vector<std::uint32_t> rows;
   std::uint32_t talk_code = 0;  // 0: none known
   bool own = false;             // the player wrote them: no log names them
+  bool operator==(const SamplePerson&) const = default;
 };
 
 class SampleBook {

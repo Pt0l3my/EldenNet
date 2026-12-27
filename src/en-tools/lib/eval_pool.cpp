@@ -143,8 +143,8 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
   if (asks == nullptr || asks->empty() || asks->size() > 200) return proto::Unexpected{std::string("ask: 1 to 200")};
   static constexpr std::array<std::string_view, 8> kKeys = {"who",     "card",    "variant", "stage",
                                                             "moments", "against", "recent",  "note"};
-  static constexpr std::array<std::string_view, 6> kOneKeys = {"shapes",   "state", "near",
-                                                               "just_now", "ring",  "may_name"};
+  static constexpr std::array<std::string_view, 7> kOneKeys = {"shapes", "state",    "near",        "just_now",
+                                                               "ring",   "may_name", "struck_first"};
   for (const toml::node& n : *asks) {
     const toml::table* t = n.as_table();
     if (t == nullptr) return proto::Unexpected{at_line(n, "ask: each a table")};
@@ -226,6 +226,12 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
       return proto::Unexpected{at_line(n, "ask.may_name: true or false")};
     }
     a.may_name = (*t)["may_name"].value_or(false);
+    if (t->contains("struck_first")) {
+      using When = core::StruckFirst::When;
+      const auto said = (*t)["struck_first"].value_or(std::string());
+      if (said != "now" && said != "earlier") return proto::Unexpected{at_line(n, "ask.struck_first: now or earlier")};
+      a.struck_first = said == "now" ? When::Now : When::Earlier;
+    }
     if (mates == 0 && std::find(a.shapes.begin(), a.shapes.end(), core::FightShape::Call) != a.shapes.end()) {
       return proto::Unexpected{at_line(n, "ask.shapes: a call only with one of its own near")};
     }
@@ -361,6 +367,7 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
               ask.shape = shape;
               ask.may_name = a.may_name && against == "tarnished" && shape != core::FightShape::Call;
               ask.moment = a.moment;
+              if (against == "tarnished") ask.struck_first = a.struck_first;
               ask.said = a.recent;
               problem = add(core::fight_messages(content.pack.others, ask), core::to_string(shape));
               if (!problem.empty()) break;

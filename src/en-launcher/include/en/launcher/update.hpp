@@ -102,8 +102,9 @@ struct Done {
   [[nodiscard]] bool ok() const noexcept { return in_place(eldennet.step); }
   [[nodiscard]] bool whole() const noexcept;  // and the GraceUI that came with it, or none came
 };
-// `top`: the unpacked download, which this program lies in. `home`: the folder of the one that is replaced.
-[[nodiscard]] Done put(const std::filesystem::path& top, const std::filesystem::path& home,
+// `top`: the unpacked download, which this program lies in. `home`: the folder of the one that is replaced, and `whose`
+// it is: the GraceUI in the game's own folder may be another mod's, and a newer one stays there.
+[[nodiscard]] Done put(const std::filesystem::path& top, const std::filesystem::path& home, GraceFor whose,
                        const VersionOf& version_of = our_version);
 [[nodiscard]] std::string text(const Done& d);
 

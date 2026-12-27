@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 40,
+  "minor": 41,
   "categories": [
     {
       "id": "home",
@@ -28,6 +28,7 @@
       "pages": [
         "voice.tts",
         "voice.samples",
+        "voice.custom",
         "voice.stt"
       ]
     },
@@ -3467,18 +3468,19 @@
       "id": "voice.samples",
       "category": "voice",
       "name": "Voice samples",
-      "description": "The voice each character has: a recording of your own game, or a file you add.",
+      "description": "The voice each character has: a recording of your own game, or a custom voice of yours.",
       "help": {
-        "purpose": "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, a voice of your own.",
+        "purpose": "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, one of your custom voices.",
         "steps": [
-          "Choose a character, or You: what is in use stands first, then your own files, then their recordings in your game.",
+          "Choose a character, or You: the voice in use stands first, then a custom voice, then their recordings in your game.",
           "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
+          "Choose a voice lists what you added under Custom voice samples. Its switch turns it on and off for this character.",
           "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
-          "Add a voice file in the browser on this PC. EldenNet takes the best few seconds of it; Another part has the next best.",
           "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours."
         ]
       },
       "related": [
+        "voice.custom",
         "voice.tts"
       ],
       "increment": "0.4",
@@ -3505,12 +3507,16 @@
           }
         },
         "empty": "Nobody's recordings have been read yet.",
-        "none": "Choose a character to see their recordings."
+        "none": "Choose a character to see their voice."
       },
       "sections": [
         {
           "id": "now",
           "title": "In use",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "sentence"
+          },
           "blocks": [
             {
               "kind": "component",
@@ -3537,18 +3543,27 @@
                   "id": "back",
                   "label": "Back to EldenNet's choice",
                   "command": "voice.back",
-                  "key": "id",
+                  "key": "back",
                   "tone": "secondary"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "sounds",
+          "title": "How it sounds",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "tried"
+          },
+          "blocks": [
             {
               "kind": "component",
               "component": "computed_sentence",
               "topic": "voice.person",
               "props": {
-                "field": "tried",
-                "empty": "Try it has your speech server say a sentence in this voice."
+                "field": "tried"
               }
             },
             {
@@ -3567,21 +3582,35 @@
           ]
         },
         {
-          "id": "files",
-          "title": "Your own voice files",
-          "description": "Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
+          "id": "custom",
+          "title": "Custom voice sample",
+          "description": "One of the voices you added under Custom voice samples. While it is on, it is the only one used.",
           "shown_with": {
             "topic": "voice.person",
-            "field": "files"
+            "field": "custom"
           },
+          "actions": [
+            {
+              "id": "choose",
+              "label": "Choose a voice",
+              "command": "voice.choose",
+              "key": "id",
+              "choices_from": "voice.library",
+              "chosen": {
+                "topic": "voice.person",
+                "member": "file"
+              },
+              "tone": "primary"
+            }
+          ],
           "blocks": [
             {
               "kind": "component",
               "component": "table",
               "topic": "voice.person",
               "props": {
-                "field": "files",
-                "empty": "No file of yours yet."
+                "field": "custom",
+                "empty": "None chosen."
               },
               "row_actions": [
                 {
@@ -3592,43 +3621,9 @@
                   "tone": "secondary"
                 },
                 {
-                  "id": "use",
-                  "label": "Use",
-                  "command": "voice.use",
-                  "key": "id",
-                  "tone": "primary"
-                },
-                {
-                  "id": "remove",
+                  "id": "off",
                   "label": "Remove",
-                  "command": "voice.remove",
-                  "key": "id",
-                  "tone": "destructive",
-                  "confirm": "Remove this file from EldenNet? The one you added it from stays where it is."
-                }
-              ]
-            },
-            {
-              "kind": "upload",
-              "command": "voice.add",
-              "key": "id",
-              "several": true,
-              "submit": "Add file",
-              "accept": ".wav, .mp3, .xwm, .fuz"
-            },
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "voice.person",
-              "props": {
-                "field": "folder",
-                "empty": "No folder yet."
-              },
-              "row_actions": [
-                {
-                  "id": "folder",
-                  "label": "Open the folder",
-                  "command": "voice.folder",
+                  "command": "voice.take_off",
                   "key": "id",
                   "tone": "secondary"
                 }
@@ -3639,7 +3634,7 @@
         {
           "id": "part",
           "title": "The part in use",
-          "description": "A voice is made from a few seconds of your file. Some servers come closer to it when they are told what is said there.",
+          "description": "Answers are made from a few seconds of your file.",
           "shown_with": {
             "topic": "voice.person",
             "field": "part"
@@ -3651,17 +3646,37 @@
               "topic": "voice.person",
               "props": {
                 "field": "part",
-                "empty": "None of your files is in use."
+                "empty": "It has one part."
               },
               "row_actions": [
                 {
                   "id": "next",
                   "label": "Another part",
                   "command": "voice.part",
-                  "key": "id",
+                  "key": "part",
                   "tone": "secondary"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "says",
+          "title": "What it says",
+          "description": "Some speech servers come closer to a voice when they are told what is said in it.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "says"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice.person",
+              "props": {
+                "field": "says",
+                "empty": "Not written yet."
+              }
             },
             {
               "kind": "form",
@@ -3701,7 +3716,7 @@
                   "id": "use",
                   "label": "Use",
                   "command": "voice.use",
-                  "key": "id",
+                  "key": "use",
                   "tone": "primary"
                 }
               ]
@@ -3736,7 +3751,7 @@
                   "id": "use",
                   "label": "Use",
                   "command": "voice.use",
-                  "key": "id",
+                  "key": "use",
                   "tone": "primary"
                 }
               ],
@@ -3757,6 +3772,123 @@
                     "key": "ms",
                     "label": "Length",
                     "direction": "descending"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "voice.custom",
+      "category": "voice",
+      "name": "Custom voice samples",
+      "description": "Voices you bring yourself, for any character and for you.",
+      "help": {
+        "purpose": "Add sound files of a voice, and keep them in one place. Under Voice samples, any character, or You, can be given one.",
+        "steps": [
+          "Add voice files in the browser on this PC: drop them, or press Add file. Several at once are fine.",
+          "EldenNet makes each ready by itself: it takes the best few seconds of somebody speaking. Another part has the next best.",
+          "In the game, Open the folder shows where files can be put by hand. They are taken while this page is open.",
+          "Then open Voice samples, choose a character, and press Choose a voice.",
+          "Remove deletes a voice from this PC. Whoever spoke with it has their own voice again."
+        ]
+      },
+      "related": [
+        "voice.samples",
+        "voice.tts"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "add",
+          "title": "Add voices",
+          "description": "WAV, MP3, OGG, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
+          "blocks": [
+            {
+              "kind": "upload",
+              "command": "voice.add",
+              "file_name": "name",
+              "several": true,
+              "submit": "Add file",
+              "accept": ".wav, .mp3, .ogg, .xwm, .fuz"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.custom",
+              "props": {
+                "field": "folder",
+                "empty": "No folder yet."
+              },
+              "row_actions": [
+                {
+                  "id": "folder",
+                  "label": "Open the folder",
+                  "command": "voice.folder",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Your voices",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.custom",
+              "props": {
+                "field": "files",
+                "empty": "No voice yet."
+              },
+              "row_actions": [
+                {
+                  "id": "hear",
+                  "label": "Hear",
+                  "command": "voice.hear",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "next",
+                  "label": "Another part",
+                  "command": "voice.part",
+                  "key": "part",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "voice.remove",
+                  "key": "id",
+                  "tone": "destructive",
+                  "confirm": "Remove this voice from this PC? Whoever speaks with it has their own voice again. Your original file, wherever you took it from, is untouched."
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "name",
+                    "used"
+                  ],
+                  "label": "Find a voice"
+                },
+                "sort": [
+                  {
+                    "key": "at",
+                    "label": "As added",
+                    "direction": "ascending"
+                  },
+                  {
+                    "key": "name",
+                    "label": "Name",
+                    "direction": "ascending"
                   }
                 ]
               }
@@ -3974,6 +4106,15 @@
       "shape": "state",
       "family": true,
       "private": true
+    },
+    {
+      "id": "voice.custom",
+      "shape": "state",
+      "private": true
+    },
+    {
+      "id": "voice.library",
+      "shape": "state"
     },
     {
       "id": "wizard",
@@ -4230,6 +4371,9 @@
     "voice.use",
     "voice.back",
     "voice.again",
+    "voice.choose",
+    "voice.turn",
+    "voice.take_off",
     "voice.part",
     "voice.words",
     "voice.remove",

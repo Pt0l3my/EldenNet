@@ -40,7 +40,7 @@ en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party
 # People's voices in the player's own files (0013 §21): the way from a line to its recording, and which of a person's
 # recordings make a sample of their voice. For the reader's own process and the counts, and never for the game's (K887).
 add_library(en_devkit_voices STATIC src/sound_bank.cpp src/recording.cpp src/vorbis_set_up.cpp src/voice_banks.cpp
-  src/voice_people.cpp src/voice_names.cpp)
+  src/voice_people.cpp src/voice_names.cpp src/silent_voices.cpp)
 en_dll_module(en_devkit_voices)
 target_include_directories(en_devkit_voices PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_voices PUBLIC en_devkit)
@@ -53,12 +53,12 @@ target_link_libraries(en_devkit_sound PUBLIC en_devkit_voices en_devkit PRIVATE 
 en_link_rule(en_devkit_sound ALLOW en_devkit_voices en_devkit en_vorbis en_proto en_gal en_third_party)
 en_link_never(en_devkit_counts REACHES en_devkit_sound en_vorbis)
 
-# The player's own sound files (proposal 0022), with dr_mp3 behind them. For the reader's own process alone, as above.
-add_library(en_devkit_voice_files STATIC src/voice_file.cpp src/one_rate.cpp)
+# The player's own sound files (proposal 0022), with dr_mp3, libogg and libvorbis behind them. For the reader's own process alone, as above.
+add_library(en_devkit_voice_files STATIC src/voice_file.cpp src/ogg_sound.cpp src/one_rate.cpp)
 en_dll_module(en_devkit_voice_files)
 target_include_directories(en_devkit_voice_files PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(en_devkit_voice_files PUBLIC en_devkit PRIVATE en_mp3)
-en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_proto en_gal en_third_party)
+target_link_libraries(en_devkit_voice_files PUBLIC en_devkit PRIVATE en_mp3 en_vorbis)
+en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_vorbis en_proto en_gal en_third_party)
 en_link_never(en_devkit_counts REACHES en_devkit_voice_files en_mp3)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
@@ -187,8 +187,8 @@ if(EN_BUILD_TESTS)
     tests/invented_talk.cpp
     tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_people.cpp
-    tests/test_speaker_count.cpp tests/test_voice_names.cpp
-    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/test_voice_file.cpp
+    tests/test_speaker_count.cpp tests/test_voice_names.cpp tests/test_silent_voices.cpp
+    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/invented_ogg.cpp tests/test_voice_file.cpp
     tests/test_model_count.cpp tests/test_model_view.cpp tests/test_material.cpp tests/test_colour_count.cpp tests/test_model_colours.cpp
     tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests
@@ -198,7 +198,7 @@ if(EN_BUILD_TESTS)
     en_devkit en_dk_messages en_vorbis_encoder en_vorbis en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_material*,*test_colour_count*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voice*,*test_own_words*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_material*,*test_colour_count*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voice*,*test_silent_voices*,*test_own_words*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)

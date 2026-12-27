@@ -90,6 +90,7 @@ struct WorldState {
   std::uint64_t phase_frames = 0;
   std::uint64_t world_frames = 0;
   std::uint32_t generation = 0;
+  std::uint32_t near_how = 0;  // --near-list: how the list of who is near stands
   FG::PlayerActor* player = nullptr;
   std::vector<FG::Actor*> npcs;
   std::vector<NpcMotion> motion;
@@ -630,7 +631,8 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.parts = parts;
 }
 
-void rebuild_near() {
+// `how`: --near-list's (program.hpp); 0, the list as the game leaves it.
+void rebuild_near(std::uint32_t how = 0) {
   WorldState& w = state();
   auto* roster = get<FG::ActorRosterImp>(fg_get_roster);
   if (roster == nullptr) return;
@@ -660,7 +662,11 @@ void rebuild_near() {
     }
   }
   std::sort(begin, begin + n, [](const FG::NearEntry& l, const FG::NearEntry& r) { return l.distance < r.distance; });
-  roster->f.near_end = begin + n;
+  if (how == 1 && n > 1) {
+    begin[n - 1].distance = 90.0f;
+    std::rotate(begin, begin + n - 1, begin + n);
+  }
+  roster->f.near_end = how == 2 ? begin : begin + n;
   if (options().sets != 0) fill_sets(roster, w.npcs);
 }
 
@@ -1891,7 +1897,18 @@ void FG::MotionTask::run(const FrameInfo* frame) {
       fakegame::status("lock_on frame=%llu on=%d", static_cast<unsigned long long>(frame->frame), on ? 1 : 0);
     }
   }
-  fakegame::rebuild_near();
+  // --near-list: with a line at each change.
+  std::uint32_t how = 0;
+  const std::uint64_t listed = o.near_list.empty() ? 0 : fakegame::script_frame(frame->frame);
+  for (std::size_t i = 0; i + 2 < o.near_list.size(); i += 3) {
+    if (listed >= o.near_list[i] && listed < o.near_list[i + 1]) how = o.near_list[i + 2];
+  }
+  if (w.near_how != how) {
+    w.near_how = how;
+    fakegame::status("near_list frame=%llu how=%u qpc_ms=%llu", static_cast<unsigned long long>(frame->frame), how,
+                     static_cast<unsigned long long>(fakegame::qpc_ms()));
+  }
+  fakegame::rebuild_near(how);
 }
 
 void FG::SettleTask::run(const FrameInfo* frame) {

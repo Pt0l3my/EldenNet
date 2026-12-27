@@ -108,14 +108,37 @@ struct Tall {
 };
 [[nodiscard]] Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept;  // most people's where not told
 
+// The same from one snapshot to the next. How tall a body is never changes while it is loaded, so a height read once
+// stays with it: where a later snapshot can't tell it, and for a while where one doesn't have the body at all. Without
+// that the words over a giant fall into its lap and rise again (the owner's session of 2026-12-26, two pictures of one
+// answer two seconds apart). One thread, T6.
+class Statures {
+ public:
+  static constexpr std::uint64_t kKeptMs = 5000;  // for somebody no snapshot has
+  static constexpr std::size_t kMost = 128;       // bodies at once; past them the one unseen longest goes
+
+  void look(std::uint64_t at) noexcept;  // a snapshot came, also one with nobody in it
+  void seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept;  // height 0: not known now
+  [[nodiscard]] std::vector<Tall> list(std::uint64_t now);  // those whose head isn't where most people's is
+  [[nodiscard]] bool newest_has(proto::ChrHandle body) const noexcept;  // the newest snapshot told of them
+
+ private:
+  struct One {
+    Tall is;
+    std::uint64_t at = 0;
+  };
+  std::vector<One> all_;
+  std::uint64_t newest_ = 0;
+};
+
 // Where the words over somebody hang: a place, and metres over it. Over the joint of their head where the feed tells it,
 // so that the words come down with whoever sits, crouches or falls, and else over the place on the ground.
 struct Hung {
   std::array<float, 3> from{};
   float lift_m = 0;
 };
-inline constexpr float kOverJointM = 0.45f;  // 0.2 to the top of the head, and the gap: 1.93 for one who stands
-[[nodiscard]] float lift_over_joint(const Style& s) noexcept;
+inline constexpr float kOverCrownM = 0.25f;  // the gap over the top of the head: 1.93 for one who stands
+[[nodiscard]] float lift_over_crown(const Style& s) noexcept;
 [[nodiscard]] Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept;
 
 // `text` in lines of at most `chars` code points and as even as its words allow, never more than `lines` (what does not
@@ -133,7 +156,7 @@ struct Item {
   std::uint32_t group = 0;  // blocks of one group are drawn over each other (a page's cross-fade)
   proto::ChrHandle body;
   float lift_m = 0;        // over their place on the ground
-  float lift_joint_m = 0;  // over their head's joint, in the frames that know it
+  float lift_joint_m = 0;  // over the top of their head, in the frames that know its joint
   float width = 0;  // of the text within 5 m, its shadow left out
   float height = 0;
   float alpha = 0;       // at the sheet's at_us, and
@@ -239,6 +262,7 @@ class Follower {
     std::array<float, 3> joint{};
     std::uint64_t joint_at = 0;
     bool joint_known = false;
+    float crown = 0;
     bool placed = false;  // it was drawn in the frame before, and
     float x = 0;          // there
     float y = 0;

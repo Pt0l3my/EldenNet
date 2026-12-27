@@ -97,6 +97,7 @@ void Barks::clear() {
   state_.clear();
   engaged_at_.clear();
   squad_of_.clear();
+  struck_first_.clear();
   native_was_ = false;
   native_ended_.reset();
 }
@@ -486,9 +487,13 @@ bool Barks::ask(const Pending& p, const PaceRequest& r, const BarkActor& sp, con
                   p.trigger->id, p.vs_other ? "vs:other" : "vs:tarnished"};
   a.moment = live_moment(sp, w, fight_->heard);
   a.moment.ring = live_.ring(sp.handle, w.now.mono);
+  if (!p.vs_other) a.struck_first = struck_first_.of(sp.handle, w.now.mono);
   // The program's choices for this moment, which its event fixes: the same in a replay.
   LineRng rng = line_rng(p.event, ~sp.handle.raw, w.journey, root_);
   a.shape = fight_shape(*p.trigger->reaction, a.moment.mates, rng);
+  if (a.shape == FightShape::Ask && a.struck_first != StruckFirst::When::No && !card->asks_when_struck) {
+    a.shape = FightShape::Short;
+  }
   a.may_name = !p.vs_other && a.shape != FightShape::Call && rng.below(4) == 0;
   std::erase_if(said_, [&](const auto& s) { return w.now.mono - s.second > kFightSaidMs; });
   std::vector<std::string> said;
@@ -816,7 +821,8 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   if (native_was_ && !w.native_talk) native_ended_ = w.now.mono;
   native_was_ = w.native_talk;
   if (!w.native_talk_ended) w.native_talk_ended = native_ended_;
-  // Who has been in a fight lately, and each handle's squad.
+  // Who has been in a fight lately, each handle's squad, and whom the Tarnished struck first.
+  struck_first_.step(w.actors, w.now.mono);
   for (BarkActor& a : w.actors) {
     if (a.engaged) engaged_at_[a.handle.raw] = std::max<Mono>(w.now.mono, 1);
     if (const auto it = engaged_at_.find(a.handle.raw); it != engaged_at_.end()) {
