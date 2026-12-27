@@ -1954,7 +1954,9 @@ Lodestar's next trial puts such a number into one person's rows and looks how lo
 - **For the sounds of the expansion's own names** the same with ten digits behind their beginning (§21.10).
 - **Both columns take the same number,** the man's and the woman's: in 10,235 of 10,308 rows they are the same anyway.
 - **The number is for the player's running game alone:** in memory, in no log, no report and no file. A log may have the length and own or common.
-- **Still open:** whether the common bank is there in play, and whether 5 to 15 s are enough. The trial tells both.
+- **Seen in play (Lodestar 62, its package 69; one person, three lines):** the common bank is there. A line whose voice leads to one of its silent sounds isn't heard, nothing else sounds, none is skipped, and
+  it stands as long as the sound lasts, within 0.07 s (y1.205). As both sounds lay in the common bank, they LIKELY do for everybody.
+- **Still open:** whether 5 to 15 s are enough for the words that stand there instead.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
