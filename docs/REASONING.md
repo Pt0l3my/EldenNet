@@ -29595,6 +29595,11 @@ still names the person or the place.
 - And (Quarry's QS78): names to keep back are the names that we thought of, and a tester may have put anything into the
   folder, a save packed by hand among it. So the caller may say which files are their own (`Ask::takes`); the others
   stay out and are counted, for the tester to be told.
+- And (O281, for EldenNet's own lists): where there is no Downloads folder, such an archive stands in the logs folder,
+  beside what Pack all logs makes. A forget clears that folder of what was said, so there it takes every `EldenNet-*.7z`,
+  by whatever name; the next Pack all logs still replaces only its own. In the Downloads folder nothing is ever removed.
+  Of a list's folder only the launcher's own names go in (`shot-*.jpg`, the answers, the notes): the first try took
+  every picture there, one that a tester had put beside them too.
 
 ### 2082. A short opening joined to the next sentence makes the speech model run past the line's end
 
