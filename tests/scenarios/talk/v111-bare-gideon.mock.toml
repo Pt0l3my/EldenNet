@@ -1,0 +1,8 @@
+# The replies of v111-bare-gideon.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A few have gone out."
+first_token_ms = 600
+chunk_ms = 40

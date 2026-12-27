@@ -1,0 +1,68 @@
+# roderika: asked for news and other everyday things (V111, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v111-news-roderika"
+persona = "roderika"
+overrides = "pilot-overrides"
+mock = "v111-news-roderika.mock.toml"
+
+[world]
+param = 81402
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v48_stormhill"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Any news?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["the road through his castle, which lies open now"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why is there so much light?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["All that gold comes from the Erdtree"]

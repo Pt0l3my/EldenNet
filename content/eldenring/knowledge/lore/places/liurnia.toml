@@ -635,3 +635,33 @@ content = "base"
 drafted = "assisted"
 review  = "B194-each-in-its-own-place"
 text    = "Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.liurnia.talk"
+subjects = ["region:raya_lucaria"]
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of liurnia", "talk by the lake"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.liurnia.talk"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of liurnia"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk by the lake is, as ever, of the academy, and of why its gates are shut."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    spoiler = 1
+    text    = "The talk by the lake is of the academy's queen, who has been brought low in her own hall."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk by the lake, as everywhere, is of the burning of the Erdtree."

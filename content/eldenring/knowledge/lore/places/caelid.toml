@@ -367,3 +367,33 @@ content = "base"
 drafted = "assisted"
 review  = "B191-the-way-out-from-inside"
 text    = "The way out of Caelid is west: the highway runs over the border there into Limgrave."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.caelid.talk"
+subjects = ["region:dragonbarrow"]
+audience = ["home:caelid", "home:dragonbarrow", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of caelid", "talk in caelid"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.caelid.talk"]
+lexicon = ["Caelid", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of caelid"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    spoiler = 1
+    text    = "The talk in Caelid is of the great general's death, and of the rot that is there still."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk in Caelid, as everywhere, is of the burning of the Erdtree."

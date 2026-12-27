@@ -697,7 +697,7 @@ topic = "ballista"
 
 # B48: the widest questions, as a newcomer asks them.
 [[alias]]
-says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days"]
+says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days", "any legends", "something interesting"]
 topic = "old tale"
 
 [[alias]]
@@ -795,7 +795,7 @@ says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weap
 topic = "strengthen weapon"
 
 [[alias]]
-says  = ["red ghost", "red man", "red spirit", "broke into my world"]
+says  = ["red ghost", "red man", "red spirit", "broke into my world", "people invade", "invade me", "invading me"]
 topic = "invader"
 
 [[alias]]
@@ -859,7 +859,8 @@ says  = ["ring that was broken", "ring was broken"]
 topic = "broken ring"
 
 [[alias]]
-says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men"]
+says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men", "with giants", "giants pulling", "those giants",
+  "are giants"]
 topic = "troll"
 
 [[alias]]
@@ -965,10 +966,6 @@ topic = "to claim"
 [[alias]]
 says  = ["any villages", "villages left", "other villages", "people left", "anyone left"]
 topic = "so few people"
-
-[[alias]]
-says  = ["with giants", "giants pulling", "those giants", "are giants"]
-topic = "troll"
 
 [[alias]]
 says  = ["whose flag", "that flag", "whose banner", "that banner", "the flags", "the banners"]
@@ -1345,10 +1342,6 @@ says  = ["town with no people", "town with nobody", "town without people"]
 topic = "empty town"
 
 [[alias]]
-says  = ["people invade", "invade me", "invading me"]
-topic = "invader"
-
-[[alias]]
 says  = ["secret lift"]
 topic = "hidden snowfield"
 
@@ -1393,3 +1386,8 @@ topic = "good armour"
 [[alias]]
 says  = ["who lives here", "anyone live here", "anybody live here", "who lives in this land"]
 topic = "who else lives"
+
+# B196: words of the gold overhead, kept out of the line's own, where they would weigh on what else stands overhead.
+[[alias]]
+says  = ["sky gold", "sky so gold", "sky look gold", "sky golden", "golden sky", "gold sky", "so much light", "so bright"]
+topic = "gold over the land"

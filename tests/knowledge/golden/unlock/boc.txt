@@ -110,8 +110,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, or at a site of grace.
 known topic fact s0 text lore.customs.daily.weather
-    Rain comes and goes in the south, and on the Weeping Peninsula it falls more days than not. The wind hardly drops on
-    Stormhill, and in the far north-east the snow lies all year.
+    Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
+    The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
@@ -363,6 +363,8 @@ known topic fact s0 text lore.places.limgrave.wayside#siofra_well
 known topic fact s0 text lore.places.limgrave.way_out
     Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
     north-east, and south over the long bridge to the Weeping Peninsula.
+known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -374,6 +376,8 @@ known topic fact s0 text lore.powers.erdtree.tree#within
 known topic fact s0 text lore.powers.erdtree.tree#keepers
     Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
     nobody near.
+known topic fact s0 text lore.powers.erdtree.light
+    All that gold comes from the Erdtree, which shines over nearly every part of the land.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -779,6 +783,8 @@ known topic rumour s0 text lore.peoples.sorcerers.starcallers
 known topic rumour s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
     trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
+known topic rumour s0 v0 lore.places.altus.talk#now
+    The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -859,6 +865,8 @@ known topic rumour s0 text lore.places.caelid.wayside#gateway
     dogs roam there.
 known topic rumour s0 text lore.places.caelid.way_out
     The way out of Caelid is west: the highway runs over the border there into Limgrave.
+known topic rumour s0 v0 lore.places.caelid.talk#now
+    The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
 known topic rumour s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic rumour s0 text lore.places.gelmir.traders
@@ -866,6 +874,8 @@ known topic rumour s0 text lore.places.gelmir.traders
 known topic rumour s0 text lore.places.gelmir.way_out
     From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
     Bridge of Iniquity, to the Altus Plateau.
+known topic rumour s0 v0 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -899,6 +909,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 known topic rumour s0 text lore.places.liurnia.traders
     In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
     the south-east of the academy, where the bridge from its gate comes to an end.
+known topic rumour s0 v0 lore.places.liurnia.talk#now
+    The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic rumour s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic rumour s0 text lore.places.raya_lucaria.academy
@@ -997,6 +1009,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.wayside#fourth_church
 known topic rumour s0 text lore.places.weeping_peninsula.wayside#forest_tower
     The Forest Lookout Tower stands on the edge of a cliff in the north of the Weeping Peninsula, a little south-west of
     the Bridge of Sacrifice. Soldiers keep about it.
+known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
@@ -1053,6 +1067,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -1065,8 +1081,12 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1082,6 +1102,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -1099,8 +1121,12 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1115,6 +1141,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -1128,6 +1155,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 
@@ -1135,11 +1164,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1151,15 +1183,22 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 = as @ after_godrick
 - known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
 - known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.smarag#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1167,6 +1206,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     more.
 + known topic fact s0 v1 lore.places.limgrave.sentinel_road#rider
     The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
++ known topic fact s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1181,30 +1222,43 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.roads#dragon
     The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == boc @ capital_reached
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1215,17 +1269,26 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 == boc @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1242,24 +1305,35 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     alone.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == boc @ festival
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1267,6 +1341,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1276,11 +1352,15 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ fresh
 = as @ after_godrick
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
++ known topic fact s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 + known topic fact s0 v0 lore.powers.grace.road#on
     From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
     Great Rune.
@@ -1297,11 +1377,15 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ lake_no_rune
 = as @ after_godrick
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
++ known topic fact s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
@@ -1329,7 +1413,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic fact s0 v0 lore.figures.as_found.varre#seen
 - known topic fact s0 v0 lore.figures.as_found.yura#seen
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
@@ -1340,10 +1426,15 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.figures.dragons.makar#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.caves#caelem
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + self - - s0 text us_tree
     It was this Tarnished who broke the spell that had made a small tree of you.
 + known topic fact s1 text met_first
@@ -1370,6 +1461,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic fact s0 v1 lore.places.limgrave.tombs#stormhill_gaol
     The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
     in it no more. It is an empty ring of stone in the west of Stormhill.
++ known topic fact s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1406,6 +1499,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.caves#caelem
@@ -1414,8 +1509,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     watch.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1425,10 +1526,13 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == boc @ midway
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
@@ -1438,10 +1542,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
++ known topic fact s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1471,6 +1579,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1485,11 +1595,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

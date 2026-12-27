@@ -388,6 +388,8 @@ known topic fact s0 text lore.places.liurnia.way_out
     Grand Lift of Dectus or a steep climb through the cliffs.
 known topic fact s0 text lore.places.liurnia.wading
     Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across.
+known topic fact s0 v0 lore.places.liurnia.talk#now
+    The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -402,6 +404,8 @@ known topic fact s0 text lore.powers.erdtree.tree#within
 known topic fact s0 text lore.powers.erdtree.tree#keepers
     Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
     nobody near.
+known topic fact s0 text lore.powers.erdtree.light
+    All that gold comes from the Erdtree, which shines over nearly every part of the land.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -478,6 +482,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.string
     String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
     doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
+known topic fact s0 text lore.things.wayside.walking_tombs
+    Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -685,6 +691,8 @@ known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
     There is talk among warriors of a festival of arms at Redmane Castle.
 known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic rumour s0 v0 lore.places.caelid.talk#now
+    The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
@@ -698,6 +706,8 @@ known topic rumour s0 text lore.places.dragonbarrow.way_out
 known topic rumour s0 text lore.places.gelmir.way_out
     From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
     Bridge of Iniquity, to the Altus Plateau.
+known topic rumour s0 v0 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -715,6 +725,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
+known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
@@ -745,6 +757,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.places.volcano_manor.house#kin
     Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
+known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
 known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 known topic rumour s0 text lore.powers.crucible.knights#lord
@@ -772,13 +786,17 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -794,18 +812,24 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 
 == ravenmount @ after_morgott
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -821,12 +845,15 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 
 == ravenmount @ after_radahn
 = as @ after_godrick
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -837,16 +864,21 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 
 == ravenmount @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -862,17 +894,25 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.dragons.smarag#seen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 v1 lore.figures.dragons.smarag#seen
     The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic fact s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -892,18 +932,29 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == ravenmount @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -918,14 +969,22 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic fact s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -945,17 +1004,28 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == ravenmount @ festival
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -974,6 +1044,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 + known topic fact s0 v0 lore.powers.grace.road#on
     The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
     the Stormgate.
@@ -984,6 +1055,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 
 == ravenmount @ lake_no_rune
 = as @ after_godrick
@@ -991,6 +1065,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
@@ -1003,6 +1078,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 
 == ravenmount @ late_on
 = as @ after_godrick
@@ -1015,7 +1093,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic rumour s0 v0 lore.figures.dragons.greyll#seen
@@ -1024,8 +1104,12 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
 - known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s0 text lore.places.stormveil.peril
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
@@ -1052,6 +1136,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic fact s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1084,20 +1170,30 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == ravenmount @ midway
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s1 v1 lore.places.limgrave.talk#now
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s0 v0 lore.figures.as_found.hyetta#seen
@@ -1107,6 +1203,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1125,16 +1223,22 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 
 == ravenmount @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
+- known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

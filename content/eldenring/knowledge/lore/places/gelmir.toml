@@ -176,3 +176,33 @@ content = "base"
 drafted = "assisted"
 review  = "B191-the-way-out-from-inside"
 text    = "From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the Bridge of Iniquity, to the Altus Plateau."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.gelmir.talk"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the mountain", "talk on the mountain"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.gelmir.talk"]
+lexicon = ["Mount", "Gelmir", "Volcano", "Manor", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the mountain"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "The talk on Mount Gelmir is of the death of the lord of Volcano Manor."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree."

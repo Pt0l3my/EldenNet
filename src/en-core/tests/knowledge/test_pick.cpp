@@ -1082,6 +1082,20 @@ std::string folk_asked(const UnitsWorld& w, std::vector<std::string> player, con
 }
 }  // namespace
 
+TEST_CASE("B196: a search word with a full stop holds only where a sentence ends in it") {
+  const UnitsWorld w = folk_world(folk_entry("figures.test_folk.tidings", "any tidings.", "", "A sluice broke upstream."));
+  for (const char* asked : {"Any tidings?", "any tidings", "Hello. Any tidings, friend?", "Have you any tidings for me?",
+                            "Any tidings today? I came far.", "Well, any tidings yet!"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "tidings");
+  }
+  for (const char* asked : {"Any tidings of the castle?", "Any tidings from the miller, friend?", "Tidings?",
+                            "Have you many tidings?"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}).empty());
+  }
+}
+
 TEST_CASE("B142: somebody described by their looks and not named") {
   const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");
   const UnitsWorld w = folk_world(wat);

@@ -359,3 +359,33 @@ content = "base"
 drafted = "assisted"
 review  = "B192-directions-that-hold-everywhere"
 text    = "The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.altus.talk"
+subjects = ["region:leyndell"]
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the plateau", "talk on the plateau"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.altus.talk"]
+lexicon = ["Altus", "Plateau", "Leyndell", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the plateau"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau is of the king's death, and of who will hold Leyndell now."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree."
