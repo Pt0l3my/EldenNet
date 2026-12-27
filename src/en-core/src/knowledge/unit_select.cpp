@@ -1594,6 +1594,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     answers(*u, 0);
   }
   for (Candidate& c : topic) out.push_back(std::move(c.line));
+  // A line that describes somebody and leaves out the name is lost on a smaller model when they are asked for by it
+  // (WHY 2073). Once the Tarnished has said the name in this talk, the line says whose it is, and never before.
+  for (KnowledgeLine& l : out) {
+    const auto u = std::find_if(open.begin(), open.end(), [&](const OpenUnit& o) { return o.id == l.id; });
+    if (u == open.end() || u->named.empty()) continue;
+    const std::vector<std::string> name = topic_words(u->named);
+    const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
+                      std::any_of(talk.player.begin(), talk.player.end(),
+                                  [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
+    if (said) l.text += " That is " + u->named + ".";
+  }
   return out;
 }
 
