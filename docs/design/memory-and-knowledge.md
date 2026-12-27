@@ -1149,6 +1149,10 @@ the last trimmed first. `kb.groups` gives a template the three groups in this or
   It needs every character's file, so `--npc` leaves it out.
   *Since 2026-12-26 (Lore's sheet B151):* KN21 warns where a character's `knows` and `knows_when` come to more than six
   lines together: they stand in every one of their turns, and a turn has room for ten.
+  *Since 2026-12-27 (WHY§2074):* KN22 warns of a key of the light check (O223) that stands in its own character's
+  profile, or in a line they may tell at the first of the test states: such a key guards nothing. It is named by its
+  short id alone; `tests/knowledge/light_open.toml` holds those that stand there on purpose, and one of them that
+  stands nowhere any more is named too.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

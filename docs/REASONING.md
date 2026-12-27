@@ -2089,6 +2089,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2071 | 2026-12-27 | Keys that guard secrets age with the library | FACT | `#spoilers` `#knowledge` |
 | 2072 | 2026-12-27 | A question in plain words misses a line that would answer it | FACT | `#knowledge` `#search` |
 | 2073 | 2026-12-27 | A line that describes somebody and leaves out the name is lost on the smaller model | FACT | `#knowledge` `#models` |
+| 2074 | 2026-12-27 | The keys' age is watched by a lint, and the prompt's own words are counted both ways | FACT, DECIDED, METHOD | `#engine` `#spoilers` `#tests` |
 
 ## Entries
 
@@ -29437,3 +29438,19 @@ still names the person or the place.
 - Where somebody was is taken for where they went: "in the north of ... has gone from there" became "he went north" in
   8 of 8. And "gone" in a line's first sentence is told in 111 of 112 replies, where a second sentence was told in 101,
   with 7 doubtful (Lore's sheets V90 and V91).
+
+### 2074. The keys' age is watched by a lint, and the prompt's own words are counted both ways
+
+`2026-12-27` · FACT, DECIDED, METHOD · `#engine` `#spoilers` `#tests` · refs: WHY§2071, WHY§1424, WHY§1440, WHY§1712; O223, O224; S7.13.d
+
+- (FACT) The other half of WHY§2071, from the fair test's side: of its forty questions that name the hidden thing, ten
+  met no live key in today's prompts with the old list. With the new one (139 keys) every one of the forty has a live
+  key, and in the four about something the character knows by then its key is silent, as it should be.
+- (METHOD) A lint, KN22, warns of each key that stands in its own character's profile or in a line they may tell from
+  the start of a journey. It names the key by its short id alone, and a list beside the tests holds the fourteen that
+  stand there on purpose. One of the list that stands nowhere any more is named too.
+- (FACT) Thirteen of the forty also bring up the prompt's line on what the character knows nothing of (WHY§1712). It
+  names the thing because the Tarnished did, so the check takes the word for given text and stays silent.
+- (DECIDED) By the Lore session, whose keys they are: that line counts as given until the fair test's replies are
+  counted both ways, honest denials apart from leaks. There is no rule for plurals in the code; a plural stands in the
+  list where it is wanted. Two mends of the check, written for these two points, were taken back unshipped.

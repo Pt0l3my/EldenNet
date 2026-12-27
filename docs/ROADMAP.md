@@ -990,6 +990,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     session's e269), so a stored sentence naming one is left out and counted; that one catch is a fair one.
     Later (audit of 2026-12-27): nobody has read a result of the fair test (Q6), so this stays open for it, and for the
     owner's default after it.
+    Later (2026-12-27, WHY§2071, WHY§2074): a new list of keys (139 for the 40 characters) takes the old one's place,
+    since the library had grown past many of them, and a lint (KN22) warns when a key has become common knowledge. The
+    fair test's 124 questions are held against today's prompts, and its four jobpacks go to the owner with the next
+    package. The count is made both ways, honest denials apart from leaks: more than a few plain denials in a hundred
+    turned aside is a question for the owner before the check stays on.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
