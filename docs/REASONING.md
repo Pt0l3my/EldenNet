@@ -2105,6 +2105,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2087 | 2026-12-27 | Whether a name is new is asked of the whole content, and an everyday word must be in it | METHOD | `#lore` `#recall` `#tests` |
 | 2088 | 2026-12-27 | A rule that denies must be held against everything that exists, not only against what we hold | METHOD | `#lore` `#recall` `#tests` |
 | 2089 | 2026-12-27 | A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk | FACT | `#lore` `#prompt` `#memory` `#models` |
+| 2090 | 2026-12-27 | What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game | FACT | `#memory` `#store` `#privacy` |
+| 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
 
 ## Entries
 
@@ -27992,6 +27994,8 @@ it has seen, not from one that time has probably brought about.
 - METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
   the one place that knows both the core and the voices.
 - Left to an ear: whether a comma sounds better than dots inside a sentence.
+- Later (2026-12-27, WHY§2082): the rule that joined a word or two alone to the next sentence is withdrawn. Joined, they
+  made the speech model run past the line's end; every sentence is asked for by itself now.
 
 ### 1955. A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on
 
@@ -29507,6 +29511,9 @@ still names the person or the place.
 - Built (engine wip/b34): a slow sample counts as far from eight seconds, by its letters a second. One that EldenNet
   chose, and with which two of the last five lines ran on while the others' didn't, gives way to the next, twice at the
   most. What the player chose stays. Whether it's enough is for the next evening to show.
+- Later (2026-12-27, WHY§2082): the slow sample was at most a part of it. The lines that came late had a short opening
+  joined to the next sentence. The exchange of a sample by EldenNet itself is taken out again; brisker samples are
+  still chosen first.
 
 ### 2076. What stands on another program's screen has an end of its own
 
@@ -29649,6 +29656,8 @@ still names the person or the place.
 - The same case found the next one of its kind: a refusal went out as "not_found" or "read_only", words that no list
   of GraceUI's holds, so it took the answer for a fault and the player would have read "Something went wrong" in place
   of the reason. A word of ours alone goes out as "not_now" now, and the reason beside it says the rest.
+- Later the same day: to be exact, GraceUI refuses such an answer and says so in its log; the command then runs out
+  after its ten seconds, and only then does the player read those words.
 
 ### 2085. What a memory deleted by hand must take with it
 
@@ -29719,3 +29728,35 @@ still names the person or the place.
 - A recall line that names the thing is no sign that the reply will use it: the smaller named it in 27 of 32 replies
   of two people and used it in 5. Nothing is built on this account. A plain fact cures what a character should not
   know, and does little for what they should. (Lore's sheets V96, V97 and V98.)
+
+### 2090. What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game
+
+`2026-12-27` · FACT · `#memory` `#store` `#privacy` · refs: O282, WHY§2085, MEM§9.5
+
+- Quarry read a single delete with a real file on the disk and looked for the deleted word afterwards. It was still
+  there in four ways, each shown by a test that failed first (test/one-memory 97bbfb36b).
+- In the write-ahead file: a Forget ends by emptying it, a single change didn't. It does now.
+- In freed pages: `secure_delete = FAST` wipes what is overwritten and leaves a page that is let go as it was, and a
+  journal over about 1 KB lies partly in such pages. After a whole Forget the word was counted three times in the
+  closed file, so every package so far left some. It is ON now for a journey's file. What was freed before stays until
+  the page is used again: a VACUUM would clear it at once, and none is built.
+- In a line of their own already asked for with the old memory in its prompt: it was still said. It is dropped now, as
+  at a Forget.
+- In this session's own copy of the talk, which a prompt takes while the file hasn't answered yet: that copy goes too.
+- A delete is tried by looking for the word in every place it was ever written to, not by asking the table it was
+  deleted from.
+
+### 2091. A page check that passes what the menu refuses: the check and the menu must ask the same question
+
+`2026-12-27` · METHOD · `#pages` `#graceui` · refs: O278, GraceUI D508
+
+- The topic that holds the people for the menu's search was called `names`. GraceUI's page lint passed it. GraceUI
+  itself refused the whole space, and the game would have shown a menu without one page of EldenNet's.
+- The rule is that no page draws that topic. The lint looks at the topics that a page names; the menu takes any word
+  in a page's data that equals the topic's id, and one block on another page has a field called `names`.
+- It was found only because the pages were opened in GraceUI's own viewer before a build. The unit tests and both
+  lints were green.
+- The topic is `search.people` now, a word nothing else is called by, and a test asks what the menu asks. Grace has it
+  for the lint.
+- After every new use of GraceUI's page data, the pages are opened in its viewer once before anything is built on
+  them.

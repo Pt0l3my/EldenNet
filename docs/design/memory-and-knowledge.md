@@ -1636,7 +1636,7 @@ SQLite's amalgamation (public domain), pinned at adoption and used through its C
 | `busy_timeout` | 2000 | 2000 | 500 |
 | `temp_store` / `cache_size` | MEMORY / −8192 | MEMORY / −2048 | MEMORY / −2048 |
 | `wal_autocheckpoint` / `journal_size_limit` | 1000 / 4 MB | 1000 / 4 MB | 1000 / 4 MB |
-| `secure_delete` | FAST (forget, §9.5) | OFF | OFF |
+| `secure_delete` | ON (forget, §9.5; FAST until 2026-12-27, WHY§2090) | OFF | OFF |
 | `trusted_schema` | OFF | OFF | OFF |
 | `mmap_size` | 0 | 0 | 0 |
 | `application_id` | `0x454E5054` | `0x454E504C` | `0x454E4447` |
@@ -1921,7 +1921,7 @@ A journal version written after the cut in wall time, but whose evidence all lie
 
 ### 9.5 Forgetting (History › Memories in F5's menu, PAGES §4.6.5; NPC §10.6)
 
-Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = FAST`.
+Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = ON` (FAST until 2026-12-27: it leaves a freed page's bytes in the file, WHY§2090).
 
 | Action | Deletes (current journey `j`) | Keeps |
 |---|---|---|
@@ -1961,6 +1961,9 @@ item, text}` words one memory of P's anew, or without a text takes it away. The 
   asked for again on what P then holds. Refused like a Forget while someone talks or memory is busy; an item P no longer
   has is answered as gone, and nothing is written.
 - The limits are the memory job's own: 900 bytes for the summary, 200 for the rest, 32 for the name.
+- The old words leave the file and the running game too (WHY§2090): the journal file is emptied after the change as
+  after a Forget, a line of P's own asked for before it is dropped, and this session's own copy of the talk goes, which
+  a prompt takes while the file's isn't there.
 
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 
