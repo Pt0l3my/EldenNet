@@ -68,7 +68,7 @@ kind = "thing"
 title = "Flasks of tears"
 themes = ["grace"]
 entries = ["lore.things.flasks.tears"]
-see = ["power.tarnished", "power.grace"]
+see = ["power.tarnished", "power.grace", "thing.crystal_tears"]
 opens = "start"
 
 [[record]]
@@ -249,4 +249,49 @@ title = "Stakes of Marika"
 themes = ["travel", "grace"]
 entries = ["lore.things.wayside.stakes"]
 see = ["thing.statues_that_point_to_catacombs"]
+opens = "start"
+
+[[record]]
+id = "thing.crystal_tears"
+kind = "thing"
+title = "Crystal tears"
+themes = ["grace"]
+entries = ["lore.things.flasks.crystal_tears"]
+see = ["thing.flasks_of_tears", "power.erdtree"]
+opens = "start"
+
+[[record]]
+id = "thing.rune_arcs"
+kind = "thing"
+title = "Rune arcs"
+themes = ["grace"]
+entries = ["lore.things.keys_and_tokens.rune_arcs"]
+see = ["power.elden_ring"]
+opens = "start"
+
+[[record]]
+id = "thing.bell_bearings"
+kind = "thing"
+title = "Bell bearings"
+themes = ["trade"]
+entries = ["lore.things.keys_and_tokens.bell_bearings"]
+see = ["person.twin_maidens", "people.hunter_of_merchants"]
+opens = "start"
+
+[[record]]
+id = "thing.glowing_skulls"
+kind = "thing"
+title = "Glowing skulls"
+themes = ["travel"]
+entries = ["lore.things.wayside.skulls"]
+see = ["custom.runes_as_coin"]
+opens = "start"
+
+[[record]]
+id = "thing.great_carriages"
+kind = "thing"
+title = "Great carriages"
+themes = ["travel"]
+entries = ["lore.customs.roads.carriages"]
+see = ["people.trolls"]
 opens = "start"

@@ -88,7 +88,10 @@ kind = "custom"
 title = "Runes as coin"
 themes = ["trade", "grace"]
 entries = ["lore.customs.trade.runes_as_coin"]
-see = ["custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet"]
+see = [
+  "custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet",
+  "thing.glowing_skulls",
+]
 opens = "start"
 
 [[record]]

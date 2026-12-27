@@ -646,6 +646,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic fact s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
+    Plateau.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -860,6 +863,15 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic fact s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic fact s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
+    golden mask.
++ known topic fact s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -890,6 +902,15 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic fact s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic fact s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
+    mask.
++ known topic fact s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

@@ -54,6 +54,9 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
     until one of the two is dead.
+known topic fact s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -279,7 +282,7 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     together again.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
-known topic rumour s0 text lore.figures.as_found.jerren
+known topic rumour s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -570,6 +573,12 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s3 text lore.figures.further_on.corhyn_in_the_snow
+    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
+    mask.
++ known topic fact s3 text lore.figures.further_on.millicent_in_the_snow
+    A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
+    alone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -637,6 +646,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -644,6 +654,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s2 v1 lore.figures.as_found.jerren#seen
+    An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He
+    has gone from there since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general

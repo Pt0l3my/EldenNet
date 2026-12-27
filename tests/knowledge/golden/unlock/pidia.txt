@@ -74,6 +74,9 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
     until one of the two is dead.
+known topic fact s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -97,37 +100,37 @@ known topic fact s0 text lore.customs.war.fighting#saddle
 known topic fact s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
-known topic fact s0 text lore.figures.as_found.bernahl
+known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
-known topic fact s0 text lore.figures.as_found.patches
+known topic fact s0 v0 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
-known topic fact s0 text lore.figures.as_found.blaidd
+known topic fact s0 v0 lore.figures.as_found.blaidd#seen
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
-known topic fact s0 text lore.figures.as_found.rya
+known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
-known topic fact s0 text lore.figures.as_found.varre
+known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic fact s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
-known topic fact s0 text lore.figures.as_found.yura
+known topic fact s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
     kill their own kind, and warned travellers of the dragon there.
-known topic fact s0 text lore.figures.as_found.alexander
+known topic fact s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
-known topic fact s0 text lore.figures.as_found.thops
+known topic fact s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
-known topic fact s0 text lore.figures.as_found.boggart
+known topic fact s0 v0 lore.figures.as_found.boggart#seen
     A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
     shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
@@ -475,6 +478,9 @@ known topic fact s0 text lore.things.wayside.marker_stones
 known topic fact s0 text lore.things.wayside.lights
     Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
     keep both hands for a fight.
+known topic fact s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 known topic rumour s0 text lore.beasts.horrors.iron_women
     Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
     man up inside them.
@@ -486,7 +492,7 @@ known topic rumour s0 text lore.customs.daily.painters
 known topic rumour s0 text lore.figures.as_found.gostoc
     Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
     of a side way in.
-known topic rumour s0 text lore.figures.as_found.boc
+known topic rumour s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
@@ -696,13 +702,22 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     graveyard where the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
+    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
++ known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
+    Plateau.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 
 == pidia @ after_radahn
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -749,9 +764,12 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 
 == pidia @ erdtree_burned
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic fact s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -759,6 +777,12 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
+    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
+    mask.
++ known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
+    A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
+    alone.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 
@@ -792,9 +816,46 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 
 == pidia @ late_on
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic fact s0 v0 lore.figures.as_found.blaidd#seen
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
+- known topic fact s0 v0 lore.figures.as_found.varre#seen
+- known topic fact s0 v0 lore.figures.as_found.yura#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
+- known topic fact s0 v0 lore.figures.as_found.thops#seen
+- known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.boc#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s1 v1 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
++ known topic fact s2 v1 lore.figures.as_found.blaidd#seen
+    A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on
+    since.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.varre#seen
+    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    there of late.
++ known topic fact s1 v1 lore.figures.as_found.yura#seen
+    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
+    own kind. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
++ known topic fact s2 v1 lore.figures.as_found.thops#seen
+    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
++ known topic fact s2 v1 lore.figures.as_found.boggart#seen
+    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
+    He has gone on since.
++ known topic fact s3 v1 lore.figures.as_found.hyetta#seen
+    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
+    She has gone on since.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -802,14 +863,38 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.figures.as_found.boc#seen
+    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
+    golden mask.
++ known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
++ known topic rumour s2 text lore.figures.further_on.boggart
+    A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 
 == pidia @ midway
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
-+ known topic fact s0 text lore.figures.as_found.hyetta
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
++ known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
 + known topic fact s2 text lore.figures.carian.rennala#three
@@ -828,6 +913,15 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
+    mask.
++ known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 

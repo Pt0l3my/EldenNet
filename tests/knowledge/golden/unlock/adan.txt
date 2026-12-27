@@ -94,14 +94,14 @@ known topic fact s0 text lore.customs.war.fighting#unseen
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
-known topic fact s0 text lore.figures.as_found.rya
+known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
-known topic fact s0 text lore.figures.as_found.thops
+known topic fact s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
-known topic fact s0 text lore.figures.as_found.boggart
+known topic fact s0 v0 lore.figures.as_found.boggart#seen
     A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
     shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
@@ -845,12 +845,25 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == adan @ late_on
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
+- known topic fact s0 v0 lore.figures.as_found.thops#seen
+- known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.thops#seen
+    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
++ known topic fact s2 v1 lore.figures.as_found.boggart#seen
+    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
+    He has gone on since.
++ known topic fact s3 v1 lore.figures.as_found.hyetta#seen
+    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
+    She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -872,6 +885,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == adan @ midway
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
@@ -879,7 +893,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
-+ known topic fact s0 text lore.figures.as_found.hyetta
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

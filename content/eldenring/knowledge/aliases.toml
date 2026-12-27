@@ -1019,3 +1019,16 @@ topic = "any tombs"
 [[alias]]
 says  = ["whose knights", "whose camp", "whose men", "whose troops", "whose army"]
 topic = "whose soldiers"
+
+# Questions on sights and sounds of the road (B170).
+[[alias]]
+says  = ["red ones", "glowing red man", "red figure", "red people", "red tarnished", "somebody red"]
+topic = "red phantom"
+
+[[alias]]
+says  = ["rings that bell", "who rings the bell", "hear a bell", "bell ringing", "sound of a bell", "ringing that bell"]
+topic = "tolling bell"
+
+[[alias]]
+says  = ["find armour", "find armor", "buy armour", "buy armor", "new armour", "new armor"]
+topic = "buy goods"

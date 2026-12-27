@@ -120,10 +120,10 @@ known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
 known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
     Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
-known topic fact s0 text lore.figures.as_found.bernahl
+known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
-known topic fact s0 text lore.figures.as_found.alexander
+known topic fact s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
     The Elden Ring had a queen for its bearer, and her name is Marika.
@@ -319,6 +319,9 @@ known topic rumour s0 text lore.beasts.vermin.scarabs
 known topic rumour s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic rumour s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
@@ -608,6 +611,9 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 known topic rumour s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
+known topic rumour s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 
 == roderika @ after_godrick
 = as @ fresh
@@ -699,12 +705,16 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 
 == roderika @ after_radahn
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -865,6 +875,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 + known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
++ known topic fact s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
++ known topic fact s0 text lore.things.keys_and_tokens.bell_bearings
+    A bell bearing is what remains of a dead merchant's trade. The Twin Maidens at the Roundtable Hold take it, and sell
+    from then on what its owner sold.
 + known topic fact s3 text lore.figures.the_hold.dung_eater#cries
     Wherever the Dung Eater sits, spirits cry out in dread. A spirit tuner hears them from across the hall.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -983,6 +999,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - self - - s0 text no_gift
 - self - - s0 text name_unsaid
 - self - - s1 text companions
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -1003,6 +1021,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     with him.
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1090,6 +1114,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 + known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
++ known topic fact s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
++ known topic fact s0 text lore.things.keys_and_tokens.bell_bearings
+    A bell bearing is what remains of a dead merchant's trade. The Twin Maidens at the Roundtable Hold take it, and sell
+    from then on what its owner sold.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -1098,6 +1128,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - self - - s0 text no_gift
 - self - - s0 text name_unsaid
 - self - - s1 text companions
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -1105,6 +1137,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic rumour s0 text lore.powers.fingers.two_fingers
 + self - - s1 text by_the_fire
     You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for.
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1174,6 +1212,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 + known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
++ known topic fact s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
++ known topic fact s0 text lore.things.keys_and_tokens.bell_bearings
+    A bell bearing is what remains of a dead merchant's trade. The Twin Maidens at the Roundtable Hold take it, and sell
+    from then on what its owner sold.
 
 == roderika @ two_runes
 = as @ fresh

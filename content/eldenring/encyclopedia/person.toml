@@ -181,7 +181,7 @@ id = "person.rya"
 kind = "person"
 title = "Rya"
 themes = ["outcasts"]
-entries = ["lore.figures.as_found.rya", "lore.figures.manor.rya"]
+entries = ["lore.figures.as_found.rya", "lore.figures.further_on.rya", "lore.figures.manor.rya"]
 see = ["place.volcano_manor"]
 opens = "part"
 
@@ -388,7 +388,10 @@ id = "person.corhyn"
 kind = "person"
 title = "Corhyn"
 themes = ["faith"]
-entries = ["lore.figures.the_hold.corhyn"]
+entries = [
+  "lore.figures.the_hold.corhyn", "lore.figures.further_on.corhyn_on_the_road",
+  "lore.figures.further_on.corhyn_in_the_capital", "lore.figures.further_on.corhyn_in_the_snow",
+]
 see = ["place.roundtable_hold", "power.erdtree", "power.golden_order", "person.goldmask"]
 opens = "part"
 
@@ -446,7 +449,7 @@ kind = "person"
 title = "The Twin Maidens"
 themes = ["trade"]
 entries = ["lore.figures.the_hold.twin_maidens"]
-see = ["place.roundtable_hold"]
+see = ["place.roundtable_hold", "thing.bell_bearings"]
 opens = "start"
 
 [[record]]
@@ -497,7 +500,7 @@ title = "Varré"
 themes = ["travel", "outcasts"]
 entries = ["lore.figures.as_found.varre"]
 see = ["place.roads_of_limgrave"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "varre"
@@ -521,7 +524,7 @@ title = "Boc"
 themes = ["craft", "outcasts"]
 entries = ["lore.figures.as_found.boc"]
 see = ["people.demi_humans", "place.roads_of_limgrave"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "boc"
@@ -531,9 +534,9 @@ id = "person.boggart"
 kind = "person"
 title = "Boggart"
 themes = ["trade", "outcasts"]
-entries = ["lore.figures.as_found.boggart"]
+entries = ["lore.figures.as_found.boggart", "lore.figures.further_on.boggart"]
 see = ["place.lake_of_liurnia", "beast.beasts_of_shore_and_marsh"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "boggart"
@@ -607,8 +610,11 @@ kind = "person"
 title = "Millicent"
 themes = ["rot"]
 regions = ["caelid"]
+entries = [
+  "lore.figures.further_on.millicent_on_the_plateau", "lore.figures.further_on.millicent_in_the_snow",
+]
 see = ["power.scarlet_rot", "place.caelid"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "millicent"
@@ -682,7 +688,7 @@ title = "Thops"
 themes = ["sorcery"]
 entries = ["lore.figures.as_found.thops"]
 see = ["place.academy_of_raya_lucaria", "people.sorcerers_of_the_academy", "power.teachers_of_sorcery_and_prayer"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "thops"
@@ -694,7 +700,7 @@ title = "Yura"
 themes = ["war", "travel"]
 entries = ["lore.figures.as_found.yura"]
 see = ["people.land_of_reeds", "place.murkwater_gorge", "people.bloody_fingers"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "yura"
