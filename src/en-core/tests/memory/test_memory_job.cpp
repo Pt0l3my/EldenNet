@@ -381,6 +381,36 @@ TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model
                     [](const Keepsake& x) { return x.id == "k2"; }));  // the protected keepsake, re-inserted
 }
 
+// The page deletes and rewords a memory by its number in every version kept (O282), and lived entries cite by it.
+TEST_CASE("memory job: a memory's number is never given again, though the newest ones have gone") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  proto::JournalVersion kept;  // eight were made; the player deleted the last, and the lightest had left the list
+  kept.persona = "kale";
+  kept.version = 4;
+  kept.summary = "Wren came by the church.";
+  kept.keepsakes = R"([{"id":"k1","text":"They came in out of the rain.","basis":"seen","weight":0.5}])";
+  kept.next_keepsake = 9;
+  in.journal = journal_of(kept);
+  REQUIRE(in.journal.has_value());
+  const json one = json::array({keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"})});
+  const auto v = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(v.has_value());
+  REQUIRE(v->journal.keepsakes.size() == 2);
+  CHECK(v->journal.keepsakes[1].id == "k9");
+  CHECK(v->next_keepsake == 10);
+  // The next talk adds none, and the one after it goes on from there.
+  in.journal = v->journal;
+  std::erase_if(in.journal->keepsakes, [](const Keepsake& k) { return k.id == "k9"; });
+  const auto none = validate_reply(reply(json::array(), "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(none.has_value());
+  CHECK(none->next_keepsake == 10);
+  in.journal = none->journal;
+  const auto w = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(w.has_value());
+  CHECK(w->journal.keepsakes.back().id == "k10");
+}
+
 TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the character's name never leaks untold") {
   const Shipped s;
   const JobInput in = s.input(evidence());

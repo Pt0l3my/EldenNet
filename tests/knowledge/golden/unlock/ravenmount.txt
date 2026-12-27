@@ -704,6 +704,8 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
 known topic rumour s0 text lore.places.stormveil.peril
     In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
     war hawks attack along the cliff.
+known topic rumour s0 text lore.places.stormveil.beyond
+    Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge

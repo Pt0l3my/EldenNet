@@ -780,6 +780,8 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
 known topic rumour s0 text lore.places.stormveil.peril
     In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
     war hawks attack along the cliff.
+known topic rumour s0 text lore.places.stormveil.beyond
+    Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
 known topic rumour s0 text lore.places.underground.traders#siofra
     By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
     outside.
