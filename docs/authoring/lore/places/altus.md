@@ -90,3 +90,7 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+- **Later (B172, 2026-12-27):** `shaded_castle#holder`. [WIKI s0] The hall of the Shaded Castle is held by a knight
+  wound about with red briars, Elemer of the Briar. Told by the plateau's folk, and as rumour by those of Mount Gelmir,
+  of the capital and by the hunters. Once `boss.shaded_lord` stands: he is dead (level 2). Left out: that he hunts for
+  bells, and what he did before.

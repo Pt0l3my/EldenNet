@@ -237,7 +237,33 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Versions:** a second one from `hyetta.at_door` on: they have left the place (B171).
 - **Leaves out:** what the fruit is, what the light is, and whose face she has.
 
+### edgar: as his land knows him
+- **Held to be so:**
+  - [seen] Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the
+    castle's servants rose.
+- **Rests on:** his persona's summary and first stages; the wiki on Castle Morne and on Edgar: he holds out on the
+  castle's wall.
+- **Who would know it, and from when:** `home:weeping_peninsula`; `home:limgrave`, `kind:soldier` and `kind:trader` as
+  rumour; from the start. He is named, unlike the others here: a commander's name goes with his post.
+- **Versions:** a second one, of level 1, from `edgar.at_body` on: he has left the castle.
+- **Leaves out:** his daughter, why he left, and what he becomes.
+
+### goldmask: as anyone finds him
+- **Held to be so:**
+  - [seen] At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great
+    golden mask. He holds out his arms, and answers no one.
+- **Rests on:** the stages of his disciple's persona, and `further_on`'s lines on the two of them.
+- **Who would know it, and from when:** `home:altus`; `kind:guided`, `kind:traveller` and `kind:trader` as rumour; from
+  the start until `corhyn.in_capital`. From then on `further_on` tells of him beside his disciple. The disciple himself
+  seeks him, and asks the Tarnished: a tie keeps this line from him until `corhyn.found_master`, so that nobody's
+  hearsay tells him first.
+- **Versions:** none.
+- **Leaves out:** his name, whom he studies, and what he finds.
+
 **B171 (2026-12-27), the second wordings.** Fourteen of these people leave the place of their line. From their own step
 on, the line says that they were there for a time and have gone. Rests on the stages of their persona files, whose
 places come from the wiki and from the game's own scripts. It never says where they went: nobody on the road knows, and
 the lines of `further_on`, `manor`, `carian`, `the_hold` and `road` tell it to those who do.
+
+**B173 (2026-12-27), gone in one sentence.** Sixteen second wordings, the fourteen of B171 and the two of B77, say in
+their first sentence that the person has gone. The facts, the steps and the levels stay.
