@@ -512,3 +512,63 @@ question is the same kind of window. She did begin anew after the title and a lo
 **For the takeover, the end of a talk is told so:** the talk goes on while the window of a list or a question is up (the
 menus' kinds, 0x80004), or while `npc_menu` is neither 0 nor all ones; from there on, two seconds without a line end it.
 "Not 0" alone would hold for ever after a question inside a talk, because the number stays at all ones there.
+
+## 9. A person turned to the player (the owner's "Try turning people", 2026-12-27)
+
+The yes (Engine's K1326, at O261 and O268): reading for what turns a standing body, then one package on a test character
+in which one standing person at peace is turned to the Tarnished for moments and turned back, within O268's bounds. Not in
+it: a call of the game's own code, a hook, anybody seated, lying or in a fight, and the turn in EldenNet itself.
+
+### 9.1 Which way is left
+
+- **(b), the scripts' plain order, turns nobody it was watched on** (FACT, round 56): Boc, Miriel and Rennala through the
+  very choices that give it, their heading the same to the last digit from the first look to the last.
+- **(c), a wanted heading, was not found** (rounds 52 and 56).
+- **So (d), the body's heading itself.** Section 2.2 did not propose it, because the feet will slide. The owner now judges
+  that by eye.
+
+### 9.2 Where the heading stands
+
+From the recordings of rounds 52 to 60, read again on 2026-12-27:
+
+| Place | What it holds | How sure |
+|---|---|---|
+| motion part, +0x50 | the heading as an upright quaternion (0, y, 0, w), 16 bytes. A character walks the way of its heading turned by 180°: 0 looks along the negative third axis (in 792 of 874 strides of players and others; most of the rest are two who were moved another way) | FACT |
+| motion part, +0x60 | the same. While somebody turns, it is that of the same look or lies behind it, three times as often as ahead | FACT for the counts; that it follows +0x50 is LIKELY |
+| the part at slot 24, +0x3A0 and +0x3B0 | two copies more. The first is nearly always +0x50's of the same look, the second about half the time | FACT for the counts; that they follow is LIKELY |
+
+What no recording can tell: whether the game works +0x50 out anew from something else at each step. Then a write there is
+undone within a frame. The trial counts that.
+
+### 9.3 The trial
+
+- **Two ways in one package,** so that a second round isn't needed for the second: first +0x50 alone; then all four
+  copies together. The walk round the person and the talk use the second, which has the better chance.
+- **The movement.** It starts and ends softly: at most 120° a second, gained and lost at 240° a second each second, the
+  shorter way round. A half turn takes two seconds. The person is turned again only when the player has got more than 30°
+  off, as they walk.
+- **The file that writes does the steps itself,** about a thousand a second, each at most 3° from the one before. It is
+  told whose heading, where it stands and which way to face, and nothing more often than ten times a second.
+- **What it looks at before each write:** the person's handle on the body, the word that leads to each part, plain memory,
+  and that what stands there is an upright heading within 5° of ours, or the one that stood there at rest. Anything else
+  is the game's own turn, or somebody else's memory: it lets go.
+- **How it ends.** At the step's end the person turns back as softly, and the 16 bytes that stood there go back to the
+  last bit. At once, in one write: the End key, a danger, the person hurt, a loading screen, the page for quitting, our
+  own silence for two seconds, 60 seconds in all, and the person moved by more than 30 cm.
+- **Whom:** the one the game offers a talk with, or who speaks as the step begins (the offer goes when a talk opens),
+  alive, at peace, and in no pose of rest (the number of their animation not 700 to 799). Varre at The First Step, with
+  a test character. How far off they are is measured from where the two stand: the list's own number is none while a
+  talk is offered or held, and it ended round 57's looks too soon.
+
+### 9.4 What it shows
+
+| Question | Told by |
+|---|---|
+| Does the heading stay where it is put? | the counts of each copy: found as ours, as at rest, as something else |
+| Do the copies follow by themselves? | the first way, from the tape: the other three copies while +0x50 alone is written |
+| Does it show, and how does it look: the feet, the head, the robe? | the owner's eye, and the steady pictures |
+| Does it go on while they speak, and does the talk stay as it is? | the turn within a talk already heard |
+| Is anything left of it? | the heading at the end and after a loading screen, on the tape |
+
+If neither way stays, the heading is worked out elsewhere. Then the ways left are a call of the game's own code, or an
+animation of the game's with the turn in it, asked for by a number. Both are new questions to the owner.

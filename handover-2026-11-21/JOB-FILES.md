@@ -445,6 +445,7 @@ program knows its five places, and a file can't name another.
 | `trial = "text"`, `"voice"`, `"both"` | those lines are spoken without their text, their voice, or either | a step of the tester's, after one that learns |
 | `trial = "hush"`, `"hush_far"`, `"hush_both"` | the voice's number of those lines leads to one that no sound has, near their own, far from any, or the near one and no text (package 67) | a step of the tester's, after one that learns |
 | `save = "first"`, `"again"`, `"changed"`, `"back"` | the game's save written in this step is kept (`first`) or compared with that one | a step of the tester's |
+| `trial = "turn"`, `"turn_all"` | the body of the one the game offers a talk with is turned to the player and followed as they walk, by the first place of its heading or by all four; softly back at the end (package 74; first-writes section 9) | a wait of at most 30 s |
 
 A trial comes only after the first press. What the launcher says of a save is "the same", "not the same" or "not told",
 in the step's answer and in its log. Where `again` was not "the same", `changed` and `back` are "not told" (K952). In every
