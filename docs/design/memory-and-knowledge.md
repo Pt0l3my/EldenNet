@@ -941,8 +941,8 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
 
 | Level | Fields | Rule (load or lint) |
 |---|---|---|
-| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708) |
-| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
+| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708), `named` the one it leaves out (2026-12-27, WHY§2073) |
+| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` or `named` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
 | Version | `when`, `spoiler`, `text`, `lexicon` | **the last in file order whose criteria hold is given** (O172); with none, the part is silent |
 | `tales` | beside a library `text` | 2026-12-24 (O246, WHY§1715): 2 to 4 sentences, each one thing that some say of what no one knows; each fits with its text under 300 characters. Who holds the text holds one of them, always the same one; the encyclopedia tells them all |
 | Segment | `id`, `when`, `block`, `mode`, `certainty`, `spoiler`, `topics`, `lexicon`, `priority`, `ephemeral`, `text`, `link`, `news`, `from`, `by`, `basis`, `evidence`, `over`; parts | `block`: `known` (block 7, the default), `self` (block 3) or `news` (block 5b through `known(P)`, §12.2); `link` and `mode` in `known` only |
@@ -1061,6 +1061,11 @@ text or its topics, without those any question has. They choose nothing and give
   that hold it; the words of a text must come to 0.8, and with looks among them to 1.0. Once the newest line has found
   somebody, nobody else comes by their looks. Three looks or more take even the last place of a full turn. A name of
   `aliases.toml` is refused among them (KN20), and another entry's search word is a warning.
+- **A name left out (since 2026-12-27; Lore's sheet V91; WHY§2073):** most texts on people say what a stranger sees
+  of them and give no name. Such a text may hold `named`. Once the Tarnished has said that name in this talk, the line
+  ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
+  added after the choice and changes no score. The name must be one of the line's search words and stand in none of
+  its versions (KN17). Whoever goes by two names gets the key for neither, or the line would tie one to the other.
 - **Whom a line points at (since 2026-12-26; Lore's sheet B138):** "Who is his mother?" holds no search word that
   pairs a name with a matter. The newest line is read once more with the one name it points at in the place of the
   word that points, and a phrase that reaches over that name counts as if the line had named it.
@@ -1149,6 +1154,10 @@ the last trimmed first. `kb.groups` gives a template the three groups in this or
   It needs every character's file, so `--npc` leaves it out.
   *Since 2026-12-26 (Lore's sheet B151):* KN21 warns where a character's `knows` and `knows_when` come to more than six
   lines together: they stand in every one of their turns, and a turn has room for ten.
+  *Since 2026-12-27 (WHY§2074):* KN22 warns of a key of the light check (O223) that stands in its own character's
+  profile, or in a line they may tell at the first of the test states: such a key guards nothing. It is named by its
+  short id alone; `tests/knowledge/light_open.toml` holds those that stand there on purpose, and one of them that
+  stands nowhere any more is named too.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

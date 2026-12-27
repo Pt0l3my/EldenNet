@@ -2084,6 +2084,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2066 | 2026-12-27 | What must be told belongs in the first sentence of its line | LIKELY | `#knowledge` `#models` `#recall` |
 | 2067 | 2026-12-27 | A name among the search words alone is unknown to the model | FACT | `#knowledge` `#models` |
 | 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
+| 2069 | 2026-12-27 | A stand-in changed for one package is run through every case that uses the changed thing | METHOD | `#tests` `#lodestar` |
+| 2070 | 2026-12-27 | Two in three characters are listed by how they look, so a search by their name found nobody | FACT | `#pages` `#voices` |
+| 2071 | 2026-12-27 | Keys that guard secrets age with the library | FACT | `#spoilers` `#knowledge` |
+| 2072 | 2026-12-27 | A question in plain words misses a line that would answer it | FACT | `#knowledge` `#search` |
+| 2073 | 2026-12-27 | A line that describes somebody and leaves out the name is lost on the smaller model | FACT | `#knowledge` `#models` |
+| 2074 | 2026-12-27 | The keys' age is watched by a lint, and the prompt's own words are counted both ways | FACT, DECIDED, METHOD | `#engine` `#spoilers` `#tests` |
+| 2075 | 2026-12-27 | A voice sample said very slowly makes the voice late | LIKELY | `#voice` |
+| 2076 | 2026-12-27 | What stands on another program's screen has an end of its own | METHOD | `#launcher` `#testing` |
 
 ## Entries
 
@@ -27277,6 +27285,10 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   still rises has not been named.
 - Later (2026-12-26, Engine Support, WHY§1928): counted by who asked for the memory, neither EldenNet's nor GraceUI's
   part keeps growing. The 2 MB an hour are Wine's and the stand-in game's.
+- Later (2026-12-27, Engine Support): the soak for 60 rounds, 2 h 5 min, at engine c6a612fab, on the way to prealpha.18:
+  224 visits of the browser, 60 memories written, no error, and it passes. The heap 30.9 MB after two minutes, 36.2
+  after forty and 37.7 at the end, the last hour adding 1.1 MB. It starts 4.5 MB higher than on the 25th and rises as it
+  did then. Handles, threads, the frame's mean and the launcher's 11.9 MB don't move.
 
 ### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
 
@@ -29341,6 +29353,8 @@ still names the person or the place.
   of them 39 of 64 lacked the leaving. The note isn't the whole cause, for another speaker's notes lacked it too and 7
   of 8 replies told it.
 - The lines now begin with the leaving (B173), and V91 tries them.
+- Later (2026-12-27, V91): it holds. With the leaving in the first sentence the smaller model tells of it in 55 of 56
+  replies and the larger in 56 of 56, so this is a FACT.
 
 ### 2067. A name among the search words alone is unknown to the model
 
@@ -29363,3 +29377,124 @@ still names the person or the place.
   crowd out better lines.
 - METHOD: a rare word may lose its weight through one new line that holds it, and the lines beside an old answer then
   fall out. So a new line's everyday words are worth a comparison over all test questions.
+
+### 2069. A stand-in changed for one package is run through every case that uses the changed thing
+
+`2026-12-27` · METHOD · `#tests` `#lodestar` · refs: WHY 1948, O268
+
+- By the Lodestar session. For its package 68 it moved the two jumps of the stand-in game's clock, so that a watch begun
+  late would see the clock rise first, and showed the mend with the case that had failed. It didn't reckon how long that
+  watch may wait: 12 to 20 s, once. The new jumps lay 12 s apart, both fell into the wait, and the last stage of a check
+  of several hours went red for it. The program was sound.
+- What it cost: the package needed a ruling, because a second check would have taken some four hours. It went by an
+  exception for this one package, which only reads the game: the fault was shown to lie in the stand-in, with the
+  package's programs unchanged, red two of two before the mend and green three of three after. The tool's rule stands as
+  it was, and a package that writes to the game goes with the tool's own yes alone.
+- What to do: before the long check, list the cases that use the changed thing (here two, both with the clock's jumps)
+  and run each in Debug and in Release. And hold two events of a test further apart than the longest wait seen between
+  two readings.
+- Later (2026-12-27, by the Lodestar session): the same night the next package's check went red too, for a merge after
+  which only the package's own targets had been built. After a merge, build every target once for Windows, going on past
+  errors (`ninja -k 0`), before the long check begins.
+
+### 2070. Two in three characters are listed by how they look, so a search by their name found nobody
+
+`2026-12-27` · FACT · `#pages` `#voices` · refs: O278, O270, WHY 2060, PAGES§4.8
+
+- The owner looked for one character on Voice samples and found nobody. The first answer was that she is listed by the
+  name of a first meeting, and that two of our people have a second name of this kind.
+- Counted over all the files before building: of the 127 people EldenNet plays, 85 are listed under words that don't hold
+  their name at all, nearly all of them because the game names them only when they are met or fought ("the ..."). A stage
+  of the profile tells another name for two people, one of them among the 85; for the rest only our file's name has it.
+- So the search takes the words of the file's name as well (`Core::other_names`). Without the count the mend would have
+  helped one of the 85, and the owner's "probably many more" would have stood.
+- Built on wip/b34: the names go to the page in a member that no column draws. A test walks through everybody and asks
+  that each is found by the name of their file.
+
+### 2071. Keys that guard secrets age with the library
+
+`2026-12-27` · FACT · `#spoilers` `#knowledge` · refs: O235, WHY 1435, KN22
+
+- The owner's word on spoilers (O235) opened much of the library two days after the light check's keys were frozen.
+  Held against each character's own open lines, 72 of the 177 keys stood in one at the start of a journey, and nobody
+  had looked.
+- A key guards a thing that is held back, so whatever changes what is held back must bring the keys up again.
+- On their form: a single everyday word catches harmless talk ("I possess no such medicine"), and a phrase that tells
+  the thing doesn't. Over 29,000 replies that we hold, the old keys fire in 140 and the new in 34, and all thirteen
+  marked leaks are still among them. That is a fitted measure: the fair test, with replies that neither list has seen,
+  decides (Lore's sheet L1, section 14).
+
+### 2072. A question in plain words misses a line that would answer it
+
+`2026-12-27` · FACT · `#knowledge` `#search` · refs: WHY 2057, WHY 2060
+
+- Of 122 questions as a newcomer to the game would put them, with no name in them, 24 brought none of eight speakers a
+  line. For 14 of those the library had the answer, and the question shared no search word with it. A few rows of other
+  ways to say a thing closed that, without a word of new text. The sweep that found it takes a minute and needs no
+  model, so it is worth doing for each stretch of the journey.
+- Two things did harm on the way. An everyday word in a new line took that word's weight in older lines ("sky", "heal",
+  "good"), so an older line fell out of a question it had answered. And a link between two pages of the encyclopedia
+  pulls the smaller matter into every talk of the bigger one. Both show only when the picks over all test questions are
+  compared before and after (Lore's sheets B174 and B175).
+
+### 2073. A line that describes somebody and leaves out the name is lost on the smaller model
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: WHY 2066, WHY 2067
+
+- The library tells what a stranger sees of somebody, and no name. Asked for three people by name, with the right line
+  in the prompt, the smaller model said that it knew nobody of that name in 28 of 32 replies, and with "That is ..." at
+  the end of the line in none.
+- The larger model found the person by itself every time, and with the name in the line it gave the name away to a
+  player who hadn't said it (2 of 8). So the name belongs in the prompt only once the player has said it.
+- Where somebody was is taken for where they went: "in the north of ... has gone from there" became "he went north" in
+  8 of 8. And "gone" in a line's first sentence is told in 111 of 112 replies, where a second sentence was told in 101,
+  with 7 doubtful (Lore's sheets V90 and V91).
+- Later the same day (engine wip/b34): built as a key of the library's entries, `named` (MEM §12). Lore sets it by hand,
+  person by person, and for nobody who goes by two names.
+
+### 2074. The keys' age is watched by a lint, and the prompt's own words are counted both ways
+
+`2026-12-27` · FACT, DECIDED, METHOD · `#engine` `#spoilers` `#tests` · refs: WHY§2071, WHY§1424, WHY§1440, WHY§1712; O223, O224; S7.13.d
+
+- (FACT) The other half of WHY§2071, from the fair test's side: of its forty questions that name the hidden thing, ten
+  met no live key in today's prompts with the old list. With the new one (139 keys) every one of the forty has a live
+  key, and in the four about something the character knows by then its key is silent, as it should be.
+- (METHOD) A lint, KN22, warns of each key that stands in its own character's profile or in a line they may tell from
+  the start of a journey. It names the key by its short id alone, and a list beside the tests holds the fourteen that
+  stand there on purpose. One of the list that stands nowhere any more is named too.
+- (FACT) Thirteen of the forty also bring up the prompt's line on what the character knows nothing of (WHY§1712). It
+  names the thing because the Tarnished did, so the check takes the word for given text and stays silent.
+- (DECIDED) By the Lore session, whose keys they are: that line counts as given until the fair test's replies are
+  counted both ways, honest denials apart from leaks. There is no rule for plurals in the code; a plural stands in the
+  list where it is wanted. Two mends of the check, written for these two points, were taken back unshipped.
+
+### 2075. A voice sample said very slowly makes the voice late
+
+`2026-12-27` · LIKELY · `#voice` · refs: O270, WHY 2012, WHY 2062
+
+- In the owner's evening with prealpha.18 a guide's words came fast and her voice seconds after them. One sentence took
+  the server 6.2 s for 5.1 s of sound; the one before it had no voice after more than ten seconds, when the talk had
+  ended. Others in the same evening had theirs in 0.8 s as a rule.
+- The sample EldenNet had chosen for her holds 45 letters in 7.5 s, 6 a second: the nearest to eight seconds, which was
+  the only thing the rule asked for. Over 10,693 lines and 123 samples that the owner's speech server has counted, a
+  line was made anew or came far too slowly for about 11 in 100 where the sample had 6 to 10 letters a second, and for
+  about 1 in 100 from 13 up. From a slow sample the speech model runs on past the end of the sentence, and the server
+  makes the line again.
+- A sentence whose talk ended before its voice came left no line in the log. It says `failed=stopped` now, with how long
+  the server had had it: what is late enough is dropped, so the worst waits were the ones that nobody could count.
+- Built (engine wip/b34): a slow sample counts as far from eight seconds, by its letters a second. One that EldenNet
+  chose, and with which two of the last five lines ran on while the others' didn't, gives way to the next, twice at the
+  most. What the player chose stays. Whether it's enough is for the next evening to show.
+
+### 2076. What stands on another program's screen has an end of its own
+
+`2026-12-27` · METHOD · `#launcher` `#testing` · refs: O265, WHY 1986, WHY 2031, WHY 2045
+
+- The tester's note is written in the game's own picture now, as the owner asked. The launcher's field is there without
+  being seen: it has the keyboard and does all the editing, and the list draws its words, their lines and the mark.
+- The first pictures of it showed an empty box that went on saying "Your note waits" after the note was kept. The case
+  had passed: it asked for the note in its file, for the log's lines and for the answers, and all were right. The fault
+  stood in the picture alone. The case looks for the box in five frames now, there while a note is and gone after it.
+- So a case for something that is drawn asks the picture both ways, for when it is there and for when it is gone.
+- The list can't be dragged by the mouse: over the menu GraceUI has the pointer, beside it the game has. F7 moves it to
+  the other side.

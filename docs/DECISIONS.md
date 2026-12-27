@@ -1995,6 +1995,9 @@ in-game work goes on from today. Engine agrees.
 
 **Follows from.** O100, O49, O89 to O92; proposal 0005 §9.4, §9.6, §10; ARCH §2, §6; DESIGN §2.1, §16.1; WHY§302 to §305.
 
+*Later (2026-12-27, O280):* one exception to "writes nothing to it", by the owner's yes: the place and the visibility of
+the game's own compass, once they have been found and tested. All else stays as decided here.
+
 ## O102
 
 **May `gal/` hold bytes cut from the game?** · *2026-11-21 · Decided by the owner, as recommended*
@@ -6596,6 +6599,9 @@ the player opens that person. A person or a great foe the game never voices has 
   why one stays silent. Where two share a number of the game's, both get its lines, EldenNet chooses for each, and the
   page says that it isn't sure all of these are theirs, never with whom they share it. A reader that fails is no "none":
   it is asked again, and nothing of the failure is kept.
+- Later (2026-12-27, WHY§2075): among those longer than 3 seconds and shorter than 10, one said very slowly is chosen
+  only where there is nothing better, and one that keeps making the voice late is replaced by itself. The owner had the
+  words fast and the voice seconds after them. What EldenNet chose before is chosen anew; what the player chose stays.
 
 ## O271
 
@@ -6743,7 +6749,7 @@ sizes are in `src/en-launcher/icon`. The game's own ring and its runes are FromS
 
 ## O276
 
-**Do we sign our programs, and in whose name?** · *2026-12-26 · Open*
+**Do we sign our programs, and in whose name?** · *2026-12-26 · Decided by the owner, 2026-12-27*
 
 **Question.** Windows and antivirus programs doubt a program that nobody has signed. Defender stopped `graceui.dll` of
 prealpha.14 on a guess (WHY§2015). The design signs the programs "when a certificate exists" (DESIGN K4, ARCH §12.1),
@@ -6760,7 +6766,15 @@ each false alarm is reported to Microsoft by hand.
 **Recommendation.** (a), applied for in time for the first public release, and (c) until then. Not (b): the owner's name
 stays out of everything published.
 
-**What it changes.** The release's build and its page; the risk K4; GraceUI's release in the same way.
+**Decision** (2026-12-27). (c), none. The free signing needs a person to apply and to stand for the project with their
+own identity, and the owner won't. EldenNet and GraceUI stay unsigned; no application was written or sent. It is not
+asked again unless the owner brings it up.
+
+**Owner's words.** "but that would mean I would have to sign it with my ID. not going to do that."
+
+**What it changes.** The release's build and its page say that the programs carry no signature of Windows' kind; the
+risk K4 rests on the version details, the checksums and one page to download from (WHY§2015); GraceUI's release in the
+same way. The checksums' own signature (minisign, ARCH §12.1) names nobody and isn't touched by this.
 
 **Follows from.** O22, O269, K4.
 
@@ -6807,7 +6821,7 @@ their files' names, which stay on the PC as the files do.
 
 ## O278
 
-**May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Open*
+**May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Decided by the owner*
 
 **Question.** The lists of characters show everybody by the name they give at a first meeting (SP3, SP4; G5, G8). Two of
 them are known to most players by a later one. The owner typed that name on Voice samples and found nobody, though the
@@ -6819,10 +6833,22 @@ found by the name that is shown alone.
 
 **Recommendation.** (a). Whoever types that name knows it already, and an empty list reads as a fault.
 
-**Owner's words.** "ranni is also not part of the voice sample list, and probably many more" (2026-12-27, on
-prealpha.17).
+**Decision** (2026-12-27). (a), as recommended.
 
-**What it changes.** The searches of Voice samples and of Characters › Named NPCs; PAGES SP3 and SP4 get a note.
+**Owner's words.** "ranni is also not part of the voice sample list, and probably many more" (2026-12-27, on
+prealpha.17); and, to the question, "yes".
+
+**What we settle ourselves, unless the owner says otherwise.** The other names are those a character tells at any stage,
+the game's own, and the words of our file's name for them: 85 of the 127 are listed by how they look until the game has
+named them (WHY§2070). A few letters are enough, as for any search, so letters typed at random may match a name that
+isn't shown. The search of the Encyclopedia is left as it is, since its entries open with the journey.
+*Note (2026-12-27, by the Lore session, agreed).* Three files belong to somebody whom players also know by a wholly
+different name that the search doesn't hold. They get no key for it: three are not worth one. And a name that everybody
+hears in the first hour must never lead to somebody who hides behind another: a newcomer would type it, and the search
+would give the secret away.
+
+**What it changes.** The searches of Voice samples, Custom voice samples (who speaks with a voice), Characters › Named
+NPCs and History › Conversations; PAGES SP3 and SP4 get a note; two guides say so.
 
 **Follows from.** O270; GraceUI's G5 and G8.
 
@@ -6855,3 +6881,40 @@ would be a question of its own.
 **What it changes.** Lodestar's package 69; proposal 0018's step on the voice, once it has been played.
 
 **Follows from.** O267, O268; DataPiler's DP65.
+
+## O280
+
+**May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*
+
+**Question.** The owner asked Grace for "a settings for the compass": a switch that shows or hides it, and its place on
+the screen, set by eye. The compass is the game's own, so its place and visibility are values in the running game, and
+O101 says that v1 writes nothing to it. May EldenNet change these two values, and nothing else?
+
+**What the owner was told** (by Grace, 2026-12-27). That EldenNet has only read the game so far and this would be the
+first exception; that the save and the game's files are left alone; that nobody knows yet whether the place can be
+found; that it takes at least one or two small test packages; and that a mistake while testing could crash the game.
+
+**Options.** (a) EldenNet writes the compass's place and visibility, and nothing else of the game. (b) A compass of our
+own in a GraceUI panel; the game's own then stays on the screen unless the whole HUD is off.
+
+**Recommendation.** (a).
+
+**Decision.** (a). It covers the place and the visibility of the compass, in the running game: no other part of the
+HUD, no call into the game's code, no file and no save. Anything beyond that is a new question.
+
+**Owner's words.** "can you add a settings for the compass: 1. hide/show toggle 2. X and Y paramater to move it. there
+would be a button to click for this and then the UI would hide itself and show X and Y values with arrow buttons, one
+tap is 1 value in each direction. then holding would make the movement faster (gradually in 3 second max rate reached),
+then pressing enter completes it and user goes back in graceUI."; of a mod they had seen, "don't want to use this, I
+want this setting to be a clean implementation from GraceUI, not a modengine based one"; and, to the question, "Allow
+compass changes" (all 2026-12-27, to Grace)
+
+**Who does what.** Lodestar looks for the place, by reading first, and plans the test packages with Engine. Grace builds
+the placing on the screen as a part of the protocol that any mod can use. The switch and the two numbers are EldenNet's
+settings under Settings › Interface, beside Floating Text, and EldenNet does the writing. Off, or with the numbers at 0,
+EldenNet writes nothing, and what it changed goes back when the feature is turned off.
+
+**What it changes.** O101's "writes nothing to it" gets this one exception (its note); O268 and O279 were for test
+packages alone.
+
+**Follows from.** O101; GraceUI's G16; GR178 and GR179.

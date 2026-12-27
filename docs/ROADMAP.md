@@ -990,6 +990,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     session's e269), so a stored sentence naming one is left out and counted; that one catch is a fair one.
     Later (audit of 2026-12-27): nobody has read a result of the fair test (Q6), so this stays open for it, and for the
     owner's default after it.
+    Later (2026-12-27, WHY§2071, WHY§2074): a new list of keys (139 for the 40 characters) takes the old one's place,
+    since the library had grown past many of them, and a lint (KN22) warns when a key has become common knowledge. The
+    fair test's 124 questions are held against today's prompts, and its four jobpacks go to the owner with the next
+    package. The count is made both ways, honest denials apart from leaks: more than a few plain denials in a hundred
+    turned aside is a question for the owner before the check stays on.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
@@ -1889,6 +1894,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O276, ARCH§12.1, WHY§2015
   - gives: Later (2026-12-26, WHY§2015): the packer takes no file that doesn't say whose it is or whose checksum is
     wrong. Whose name signs the programs waits on O276.
+    Later (2026-12-27, O276): nobody's. The programs stay unsigned, for good; what is left of this part is the CI's.
 - d One hook library in the process, GraceUI's; EldenNet's imports and symbols free of any; two consumers each way round; a second GraceUI copy idling [done]
   - refs: G15, GraceUI:DESIGN§10, WHY§581, WHY§583, WHY§590
   - gives: on 2026-11-24, with Grace (the owner's request): dll_checks.py (no hook library's symbol, imports against a
@@ -4202,6 +4208,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     not hidden, in prealpha.17. Left: the owner's word that nothing covers the list any more.
     Done (2026-12-27): prealpha.17's log has the old window taken down nine seconds after the start and never back, and
     the owner played on with the list and named no cover.
+    Later (2026-12-27, WHY§2076; engine wip/b34): the owner asked for the note's box in this list too, and whatever else
+    the old window still had. The tester writes in the list, over the menu and beside the game, sees there what a key
+    has done, and moves the list to the other side with F7. The research packages show the same list from the next one
+    on (Lodestar's part). For the package after prealpha.18.
 
 ### S13.3 GraceUI 0.4
 
@@ -5562,6 +5572,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Payloads carries the session's figures, and on GraceUI 0.2.158 a reaction has its wait beside its switch, Home is
     in two columns and a conversation is a transcript. On GraceUI 0.2.159 Playthrough is Named NPCs' first tab, there
     only for somebody met on the journey chosen (WHY§1680, WHY§1681).
+- j The game's own compass: shown or hidden, and moved to where the player wants it [next]
+  - refs: O280, O101, PAGES§4.6
+  - gives: the owner's wish of 2026-12-27, with their yes to EldenNet's writing these two values and nothing else.
+    First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
+    placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
+    and Y under Settings › Interface, and all as it was once the feature is off.
 
 ### S15.2 GraceUI 0.6
 
@@ -5861,6 +5877,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, engine wip/b33, WHY§2062): a line that nobody asked for waits up to twenty seconds for its
     voice, and a sentence that ran on or came out silent is asked for once more. The owner had read a guide's line and
     not heard it.
+    Later the same day (O278, WHY§2070; engine wip/b34): the lists of people find somebody by a name not told yet, or by
+    the name of our file where they are listed by how they look, and still show the first one alone. Three pages beside
+    this one have it too: Custom voice samples, Named NPCs and Conversations. For the package after prealpha.18.
+    Later the same day (WHY§2075; engine wip/b34): in prealpha.18 a guide's voice came seconds after her words. LIKELY
+    from a sample said very slowly: the choice looks at that now, and one that keeps making lines late is replaced by
+    itself. For the same package. Left: the owner's ear.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
