@@ -1400,6 +1400,39 @@ TEST_CASE("B167: the dead are not around, and a person without a story is where 
   CHECK_FALSE(comes("stormhill"));
 }
 
+TEST_CASE("B172: the dragon of the land at hand is found by the plain word, and no other land's is") {
+  // Each has a profile and no persona file: its one stage names no place, so it is where the line says.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const auto dragons = [&](const std::string& speaker, const std::string& line, const std::string& region) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      std::string out;
+      const std::string of = "lore.figures.dragons.";
+      const std::size_t who = units_subject(w, speaker);
+      for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, w.knowledge.derive(fs), talk)) {
+        if (l.id.starts_with(of) && l.score >= 4) out += (out.empty() ? "" : " ") + l.id.substr(of.size());
+      }
+      return out;
+    });
+  };
+  const std::string line = "A dragon attacked me near here.";
+  CHECK(dragons("gowry", line, "caelid") == "ekzykes#seen");
+  CHECK(dragons("kale", line, "limgrave") == "");
+  CHECK(dragons("kale", "Who is Ekzykes?", "limgrave") == "ekzykes#seen");
+}
+
+TEST_CASE("B172: he who seeks his master is told nothing of him by hearsay") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const std::string line = "Where can I find Goldmask?";
+  CHECK(among(found_people(w, "kale", line, "altus"), "goldmask"));
+  CHECK_FALSE(among(found_people(w, "corhyn", line, "altus"), "goldmask"));
+  CHECK(among(found_people(w, "corhyn", line, "altus", {"corhyn.found_master"}), "goldmask"));
+}
+
 TEST_CASE("B167: a stage past the end of a person's list reads as their last one") {
   // The view and the content come from one build, so this never happens in the game; it must not read past the end.
   const UnitsWorld w = units_world();

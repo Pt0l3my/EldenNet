@@ -222,6 +222,9 @@ known topic fact s0 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+    On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
+    Its name is Greyll.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
@@ -252,8 +255,8 @@ known topic rumour s0 text lore.peoples.omens.horned
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, Greyoll, who lay down long ago
+    by the fort there.
 known topic rumour s0 text lore.places.dragonbarrow.heights#fort
     Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
 known topic rumour s0 text lore.places.dragonbarrow.heights#tower
@@ -578,9 +581,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.greyll#seen
 + known topic fact s2 v1 lore.figures.as_found.jerren#seen
-    An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He
-    has gone from there since.
+    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -596,6 +599,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.greyll#seen
+    The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 

@@ -88,7 +88,7 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   topics  = ["soldiers on the peninsula", "soldiers of the peninsula", "godrick's soldiers on the bridge"]
   near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "soldiers around", "soldiers here", "the guards", "holds the bridge"]
   lexicon = ["Stormgate"]
-  text    = "The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at the Stormgate."
+  text    = "The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are Godrick's, like those at the Stormgate."
 
   # B107: a landmark.
   [[entry.part]]

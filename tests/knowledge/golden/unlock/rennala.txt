@@ -350,7 +350,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 
 == rennala @ midway
 = as @ after_godrick

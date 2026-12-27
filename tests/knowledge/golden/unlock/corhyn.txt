@@ -68,6 +68,9 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -1592,6 +1595,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 = as @ fresh
 - known topic fact s0 text taught
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.altus.rule#lord
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
@@ -1612,6 +1616,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     but for what is written in a prayer book that is brought here.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
@@ -1672,6 +1679,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic fact s2 text lore.figures.as_found.goldmask
+    At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
+    mask. He holds out his arms, and answers no one.
 + known topic fact s3 text lore.figures.the_hold.gideon#left
     Gideon Ofnir has gone from the Roundtable Hold.
 + known topic fact s2 text lore.figures.the_hold.fia#left

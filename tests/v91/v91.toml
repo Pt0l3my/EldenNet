@@ -1,0 +1,45 @@
+# V91: those who have left, told in one sentence (B173); a person asked for by name, with the name in the line and
+# without; and Kalé, who asks no price for news (docs/lore/reviews/V91 on docs/lore). `known` ends each line with the
+# name of the one it tells of. `free` takes news out of what he sells.
+#   eldennet-engine eval --set tests/v91/v91.toml --jobpack <folder>
+schema = 1
+name = "v91"
+
+[arm.known]
+overrides = "arms/known"
+
+[arm.free]
+overrides = "arms/free"
+
+[[run]]
+pack = "v91-by-name"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-kale.toml"
+arms = ["positive", "known"]
+repeat = 8
+
+[[run]]
+pack = "v91-by-name"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-thops.toml"
+arms = ["positive", "known"]
+repeat = 8
+
+[[run]]
+pack = "v91-by-name"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v91-named-kale.toml"
+arms = ["positive", "known"]
+repeat = 8
+
+[[run]]
+pack = "v91-by-name"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-kale.toml"
+arms = ["free"]
+turns = [1, 2, 3]
+repeat = 8

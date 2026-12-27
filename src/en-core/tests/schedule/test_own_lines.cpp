@@ -59,6 +59,7 @@ struct Road {
   bool both_with = false;     // the warden too travels along with none
   bool engaged = false;
   bool unseen = false;  // the keeper is out of the Tarnished's view
+  bool page_free = true;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
   bool native_talk = false;
@@ -241,7 +242,7 @@ struct Road {
     in.own.ui = ui;
     in.own.llm = llm;
     in.own.speech = live;
-    in.own.page_free = true;
+    in.own.page_free = page_free;
     in.own.parts = &parts;
     in.own.host = host();
     in.own.decisions = decisions;
@@ -2057,6 +2058,22 @@ TEST_CASE("own lines: said aloud: nobody waits for a line of their own, so it wa
   CHECK(r.now <= 14500);
   r.ack_page();
   CHECK(r.voice->played.size() == 1);
+}
+
+TEST_CASE("own lines: said aloud: a line that had to wait before is still said, its voice made or not") {
+  Road r;
+  r.voice.emplace();
+  r.voice->make_ms = 60000;
+  r.at(1000);
+  r.dist = 7.0f;
+  r.page_free = false;  // the game's own text stands in the lower third
+  for (Mono t = 1100; t <= 14000; t += 100) r.at(t, {r.came_near()});
+  CHECK_FALSE(r.page);
+  r.page_free = true;
+  for (Mono t = 14100; !r.page && t < 45000; t += 100) r.at(t);
+  REQUIRE(r.page);
+  CHECK(r.now > 14100 + Voiced::kWaitMs);
+  CHECK(r.now <= 1200 + kOwnReadyMs);
 }
 
 TEST_CASE("own lines: said aloud: a line with a time to be said by is said by then, its voice made or not") {

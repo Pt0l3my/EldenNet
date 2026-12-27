@@ -574,8 +574,9 @@ kind = "person"
 title = "Edgar"
 themes = ["war", "rule"]
 regions = ["weeping_peninsula"]
+entries = ["lore.figures.as_found.edgar"]
 see = ["place.weeping_peninsula", "people.misbegotten", "person.irina"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "edgar"
@@ -988,6 +989,7 @@ kind = "person"
 title = "Goldmask"
 themes = ["faith"]
 regions = ["altus"]
+entries = ["lore.figures.as_found.goldmask"]
 see = ["place.altus_plateau", "power.golden_order", "person.corhyn"]
 opens = "start"
 
