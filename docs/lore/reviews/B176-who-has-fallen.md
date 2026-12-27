@@ -34,7 +34,8 @@ Those of level 2 and 3 go to the Engine for the second reading.
   brings the dragon of the frozen lake.
 - A test talk in the lake country after three of the falls, `b176-fallen-thops`: each prompt holds the second wording
   and not the first.
-- The late test state holds the ten falls, so each second wording is given to somebody. Lint: no errors and no
-  warnings there. In the test talks' own states there are 14 more warnings, as seven of the ten hold in none of them. In the encyclopedia eight records now open in part, as their second wordings wait for the fall.
+- The late test state holds the ten falls, so each second wording is given to somebody. Lint: no errors and no warnings
+  there. In the test talks' own states there are 14 more warnings, as seven of the ten hold in none of them. In the
+  encyclopedia eight records now open in part, as their second wordings wait for the fall.
 - Every line's source against the research notes: 350 sources. Nineteen of them had no section there (B28, B85, B103,
   B104, B107, B136). They have one now, and seventeen were read again against the wiki's pages; no line had to change.
