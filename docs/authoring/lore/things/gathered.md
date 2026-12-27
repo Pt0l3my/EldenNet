@@ -82,7 +82,7 @@ line here copies one or follows its wording. Ids are `lore-note:things.gathered.
 
 ### grave_violets: grave violets
 - **Held to be so:**
-  - [seen] A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple
+  - [seen] A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple
     flowers, and grow in graveyards and catacombs.
 - **Rests on:** the wiki on Grave Violet, Rancor Pot.
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`,
@@ -175,9 +175,10 @@ line here copies one or follows its wording. Ids are `lore-note:things.gathered.
 
 ### string: string
 - **Held to be so:**
-  - [seen] Plain string, tied about a pot or a packet of grease, makes the thing quicker to use. Demi-humans often have
-    some on them.
-- **Rests on:** the wiki on String.
+  - [seen] A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a
+    string can be flung behind one's back. Demi-humans often have some string on them.
+- **Rests on:** the wiki on String, Drawstring Fire Grease and Roped Fire Pot. (Until 2026-12-27 this said that a string
+  makes a pot quicker to use, which is wrong of pots.)
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`; from the start.
 - **Versions:** none.
 - **Leaves out:** the exact recipes and numbers.
