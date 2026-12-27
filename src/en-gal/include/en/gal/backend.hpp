@@ -515,6 +515,7 @@ class ErBackend final : public proto::GameBackend {
   // they do and only from what the budget has left. False while the ask before is still being answered.
   // An ask for lines or answers with no ids makes the proofs of the sheet and the tables, and is answered once.
   // Nothing that goes wrong here counts against a group: the names never wait on the talk's words, nor fall with them.
+  // From the first ask on, the snapshot also says which entry of a talk's list was chosen last (Ui::talk_entry).
   [[nodiscard]] bool ask_talk(const proto::TalkAsk& ask) noexcept;
   [[nodiscard]] bool talk_busy() const noexcept { return talk_busy_; }
   // What a reading had to tell; no other tells more until these are taken.
@@ -609,6 +610,7 @@ class ErBackend final : public proto::GameBackend {
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  [[nodiscard]] std::optional<std::uint32_t> talk_entry(const proto::GameThread& gt);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is
@@ -1012,6 +1014,7 @@ class ErBackend final : public proto::GameBackend {
   std::optional<TalkTables> talk_;  // none: the layout has no [talk_words]
   proto::TalkAsk talk_ask_;
   bool talk_busy_ = false;
+  bool talk_asked_ = false;  // once at least
   std::size_t talk_at_ = 0;       // the ids answered so far
   std::uint8_t talk_tries_ = 0;   // of the next one
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
