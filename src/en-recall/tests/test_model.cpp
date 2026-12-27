@@ -3,12 +3,14 @@
 #include <doctest.h>
 
 #include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <iterator>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
 
+#include "../src/kernels.hpp"
 #include "en/recall/model.hpp"
 
 using namespace en::recall;
@@ -58,6 +60,27 @@ TEST_CASE("a small net gives the numbers its reference gives, by either way of m
   }
 }
 
+TEST_CASE("both ways of multiplying give the same, however wide a row and however large its numbers") {
+  for (const std::size_t in : {1u, 15u, 16u, 384u, 528u, 529u, 544u, 1536u, 4096u, 4097u}) {
+    for (const int w : {127, -127}) {
+      constexpr std::size_t kRows = 5;  // four at a time, and one alone
+      const std::vector<float> x(kRows * in, 2.0F);
+      const std::vector<std::int8_t> row(in, static_cast<std::int8_t>(w));
+      const float scale = 0.5F, bias = 3.0F;
+      std::vector<float> plain(kRows), best(kRows);
+      plain_kernels().multiply(x.data(), kRows, in, row.data(), &scale, &bias, 1, plain.data());
+      best_kernels().multiply(x.data(), kRows, in, row.data(), &scale, &bias, 1, best.data());
+      CAPTURE(in);
+      CAPTURE(w);
+      const float sum = static_cast<float>(w) * static_cast<float>(in) + bias;
+      for (std::size_t t = 0; t < kRows; ++t) {
+        CHECK(plain[t] == doctest::Approx(sum).epsilon(0.0001));
+        CHECK(best[t] == doctest::Approx(sum).epsilon(0.0001));
+      }
+    }
+  }
+}
+
 TEST_CASE("a text longer than the net's places is cut at its end, its closing piece kept") {
   const auto m = Model::open(fixture("tiny.model"));
   REQUIRE(m);
@@ -97,6 +120,16 @@ TEST_CASE("a file that isn't whole is refused, wherever it ends") {
     CAPTURE(said);
     CHECK_FALSE(Model::open(other));
   }
+}
+
+TEST_CASE("a head that speaks of more than any PC holds is refused before room is made for it") {
+  std::string head = R"({"net":"bert","cut":"wordpiece","name":"x","words":1,"dims":1048576,"places":1048576,)"
+                     R"("inner":1,"heads":1,"layers":1,"pieces":1,"at":{"words":0,"places":1048640}})";
+  std::string file = "ENRECALL" + std::string("\x01\0\0\0", 4);
+  const auto size = static_cast<std::uint32_t>(head.size());
+  for (int k = 0; k < 4; ++k) file += static_cast<char>((size >> (8 * k)) & 0xFF);
+  file += head + std::string((1u << 20) + 4096, '\0');
+  CHECK_NOTHROW(CHECK_FALSE(Model::open(file)));
 }
 
 TEST_CASE("what is kept of a text is one byte a number, and is as alike as the text was") {

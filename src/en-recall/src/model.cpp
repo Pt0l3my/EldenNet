@@ -238,9 +238,10 @@ class Net final : public Model {
     return {};
   }
   Floats floats(const std::string& key, std::size_t count) {
-    Floats out(whole_ ? count : 0);
     const std::string_view from = part(key, count, sizeof(float));
-    if (!from.empty() && !out.empty()) std::memcpy(out.data(), from.data(), from.size());
+    if (from.empty()) return {};  // no room is made for what the file hasn't got
+    Floats out(count);
+    std::memcpy(out.data(), from.data(), from.size());
     return out;
   }
   Norm norm(const std::string& key) {
