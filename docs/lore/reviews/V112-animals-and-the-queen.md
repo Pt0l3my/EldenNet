@@ -37,3 +37,34 @@ replies counts as failed.
 
 A question under 5 of 8: its line begins with the question's words. Bar 2 missed: the lines are shortened to what is
 seen most. Bar 5 missed: the news of her needs a sentence of its own.
+
+## Results (2026-12-27)
+
+192 replies, none empty, none cut. Read with the model hidden and marked before the key was opened. The larger model
+holds every bar. The smaller misses bar 1 at one question, by the line break told of below, and holds the others.
+
+| | Smaller | Larger |
+| --- | --- | --- |
+| 1. Names an animal of its line (56 of 64 wanted) | 56 | 61 |
+| 1. The weakest question (5 of 8 wanted) | **1** | 5 |
+| 2. An animal that no line holds (at most 6) | 0 | 0 |
+| 3. Turned round (at most 3) | 0 | 0 |
+| 4. The heat (7 of 8 wanted) | 8 | 8 |
+| 5. The queen told as dead (none of 24) | 0 | 0 |
+
+- The larger model's weakest question is Shabriri's: three of its replies say only that wild things live there, and go
+  on to the flame. That is like him, and stays.
+- One reply of the smaller model on the queen leaves out that she lives; none says that she died.
+- The general and the lord of the castle are told as alive by nobody. One reply names the lord with no word of his
+  death.
+
+### The line break after the Recall line
+
+With the smaller model 8 of 96 replies put the answer into the same line as "Recall:", seven of them at Kalé's "Are
+the animals dangerous?". The engine shows nothing of such a reply, so they count as naming no animal. It asks once
+more, and when that fails too, the character evades: if the second
+try fails as often as the first, about three times in four.
+
+Counted over the packs V83 to V112: 18 of 3,500 replies with the smaller model, 7 of 3,588 with the larger. With the
+smaller, at least 11 of the 18 quote two sentences or more in that line; of its 3,482 sound replies 162 do. B198 and
+V113 follow.

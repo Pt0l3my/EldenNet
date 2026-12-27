@@ -32,3 +32,11 @@ over both models. Without it a trader made up news in 7 of 16, and 3 more were d
 strangers. With it he made up none, and told the line in 15. One who trades in secrets turned the question round and
 made nothing up either way, and one whose standing news held a death told that. So what everybody may be asked gets a
 standing line, and the more readily a character talks, the more it is needed. Lore's sheet V111.
+
+**2026-12-27 · METHOD · A note quoted in two sentences swallows the answer after it.** `#lore #prompt #recall`
+Sentences of one's own after a "Recall:" line need its line break, or the player sees nothing. Over 7,088 replies of
+thirty packs it was missing in 25: 18 with the smaller model, at least 11 of them after a line that quotes two
+sentences or more, where 162 of its 3,482 sound replies do so. At one question whose whole answer was two short
+sentences it was missing in 7 of 8, and the second asking would likely fail as often. A new library line that answers
+one plain question is written as one sentence until V113 shows more. A reader of replies must count such a reply as none,
+though the text looks right (V112).
