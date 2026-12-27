@@ -131,6 +131,7 @@ core::MeaningSearch search_of(const std::shared_ptr<const recall::Model>& model)
   m.least = model->least();
   m.twin = model->twin();
   m.line = [model](std::string_view line) { return model->embed(line, recall::Side::Asked); };
+  m.bound = [model](std::span<const float> line) { return model->bound(line); };
   m.like = [](std::span<const float> line, std::string_view kept) { return recall::likeness(line, kept); };
   m.alike = [](std::string_view a, std::string_view b) { return recall::likeness(a, b); };
   return m;
@@ -253,6 +254,7 @@ proto::Expected<RecallBuild, std::string> build_recall(const RecallSet& set, con
     auto opened = recall::Model::open(std::move(*bytes));
     if (!opened) return proto::Unexpected{"the search model: " + opened.error()};
     model = std::move(*opened);
+    model->learn_everyday();  // as the game does, a second or two after the start
   }
   const auto text = whole(set.scenario, kFileMax);
   if (!text) return proto::Unexpected{std::string("the scenario can't be read")};
