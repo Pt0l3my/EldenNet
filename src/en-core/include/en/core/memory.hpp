@@ -112,6 +112,8 @@ struct WeightWord {
 };
 inline constexpr std::array<WeightWord, 4> kWeightWords = {
     {{"passing", 0.0, 0.3}, {"kept", 0.45, 0.5}, {"weighty", 0.6, 0.65}, {"never forgotten", 0.7, 0.9}}};
+// From here on nothing but the player takes a memory away: the memory model may not say that it is over.
+inline constexpr double kNeverForgotten = kWeightWords.back().from;
 [[nodiscard]] std::string_view weight_word(double weight) noexcept;
 [[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
 
