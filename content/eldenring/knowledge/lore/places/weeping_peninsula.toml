@@ -29,7 +29,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   id      = "tomb"
   topics  = ["walking tomb", "tomb", "tolling bell", "headless"]
   near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
-  text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
+  text    = "In the west of the Weeping Peninsula a great tomb of stone walks on legs of its own, tolling a bell, and headless knights keep near it."
 
   [[entry.part]]
   id      = "castle"
@@ -197,7 +197,7 @@ review  = "B164-who-rules-here"
   id      = "lord"
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the rising there."
+    text    = "Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the rising there."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1

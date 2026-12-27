@@ -168,7 +168,7 @@ lexicon = ["Castle", "Bellum", "Highway", "Grand", "Lift", "Dectus", "Caria", "M
 content = "base"
 drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
-text    = "A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle."
+text    = "A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum Highway and the Grand Lift of Dectus."
 
   [[entry.part]]
   id      = "bellum"
@@ -562,7 +562,7 @@ lexicon = ["Bellum", "Church"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near the far end of the bridge that runs south-east from the academy's gate."
+text    = "In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to the south-east of the academy, where the bridge from its gate comes to an end."
 
 # B180: huts, wells, towers and other places that the map names and no line did.
 [[entry]]

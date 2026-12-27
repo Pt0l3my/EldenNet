@@ -122,8 +122,8 @@ known topic rumour s0 text lore.places.altus.plateau#stormcaller
 known topic rumour s0 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
 known topic rumour s0 text lore.places.altus.guard
-    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
-    lead them.
+    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead
+    them, and they take every stranger for an enemy.
 known topic rumour s0 text lore.places.altus.guard#bridge
     In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
 known topic rumour s0 text lore.places.altus.caves#sages
@@ -185,7 +185,7 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
@@ -278,8 +278,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -424,7 +424,8 @@ known topic fact s0 text lore.places.liurnia.shallows#rose
 known topic fact s0 text lore.places.liurnia.shallows#boilprawn
     The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 known topic fact s0 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 known topic fact s0 text lore.places.liurnia.highways#bellum
     The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
 known topic fact s0 text lore.places.liurnia.highways#west
@@ -510,8 +511,8 @@ known topic fact s0 text lore.places.liurnia.tombs#royal_grave
 known topic fact s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic fact s0 text lore.places.liurnia.traders
-    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
-    the far end of the bridge that runs south-east from the academy's gate.
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
+    the south-east of the academy, where the bridge from its gate comes to an end.
 known topic fact s0 text lore.places.liurnia.wayside#ainsel_well
     The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem
     before it. A lift in it goes far down.
@@ -775,8 +776,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
@@ -792,8 +793,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s1 text lore.places.liurnia.rays
@@ -877,8 +878,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen

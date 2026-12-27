@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["A highway runs east through the south of Caelid"]
+prompt_has = ["The southern one runs east along the edge of the great swamp"]
 
 [[step]]
 do = "esc"
@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_has = ["one road trader camps where the highway forks in the south"]
+prompt_has = ["One road trader camps in the south of Caelid, where the highway forks"]

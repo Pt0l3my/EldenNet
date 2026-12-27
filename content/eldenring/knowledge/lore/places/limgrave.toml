@@ -117,11 +117,11 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   near    = ["who rules", "ruler", "lord of this", "who is the lord", "who is your lord", "lord like", "in charge here", "whose land"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
+    text    = "The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open."
+    text    = "Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open."
 
   [[entry.part]]
   id      = "warden"

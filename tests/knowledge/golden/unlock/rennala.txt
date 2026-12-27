@@ -77,8 +77,8 @@ known topic fact s0 text lore.places.liurnia.academy_ways#key
 known topic fact s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 known topic fact s0 text lore.places.liurnia.traders
-    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
-    the far end of the bridge that runs south-east from the academy's gate.
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
+    the south-east of the academy, where the bridge from its gate comes to an end.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -161,7 +161,8 @@ known topic rumour s0 text lore.places.liurnia.shallows#rose
 known topic rumour s0 text lore.places.liurnia.shallows#boilprawn
     The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 known topic rumour s0 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 known topic rumour s0 text lore.places.liurnia.highways#bellum
     The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
 known topic rumour s0 text lore.places.liurnia.highways#west

@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Folk are afraid of the roads after dark", "in country that swarms with demi-humans"]
+prompt_has = ["Folk are afraid of the roads after dark", "they take every stranger for an enemy"]
 
 [[step]]
 do = "esc"
