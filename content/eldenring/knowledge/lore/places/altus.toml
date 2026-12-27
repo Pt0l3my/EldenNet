@@ -135,7 +135,7 @@ text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the ca
   [[entry.part]]
   id      = "bridge"
   topics  = ["bridge to the capital", "bridge on the plateau"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "further on", "road go", "out of this land"]
   text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
@@ -337,7 +337,7 @@ audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour",
 when    = ["true"]
 spoiler = 0
 topics  = ["dangers of the plateau", "dangers of altus"]
-near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
 src     = ["lore-note:places.altus.peril"]
 lexicon = ["Altus", "Plateau", "Lux", "Ruins"]
 content = "base"

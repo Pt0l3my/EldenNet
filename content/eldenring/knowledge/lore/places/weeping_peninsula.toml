@@ -22,7 +22,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "further on", "road go", "out of this land"]
   text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the road runs south to Morne, and goes no farther."
 
   [[entry.part]]
@@ -55,7 +55,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "ailing"
   topics  = ["ailing village", "sick village", "mad villagers"]
-  near    = ["village"]
+  near    = ["village", "who else lives"]
   lexicon = ["Ailing", "Village"]
   text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
 
@@ -101,6 +101,7 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   [[entry.part]]
   id      = "forest_ruins"
   topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
+  near    = ["who else lives"]
   lexicon = ["Weeping", "Peninsula"]
   text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."
 

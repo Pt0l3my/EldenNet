@@ -24,7 +24,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   id      = "lie"
   subjects = ["region:weeping_peninsula"]    # B158: the bridge is theirs too
   topics  = ["east", "south", "lake", "bridge", "headland"]
-  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
+  near    = ["out of this land", "out of here", "leave this land", "beyond this land", "further on", "beyond here"]
   text    = "East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]

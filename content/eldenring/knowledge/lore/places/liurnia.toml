@@ -173,7 +173,7 @@ text    = "A highway follows the east shore of Liurnia's lake north, from the cl
   [[entry.part]]
   id      = "bellum"
   topics  = ["bellum highway", "road to the lift", "north-east"]
-  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
+  near    = ["out of this land", "out of here", "leave this land", "beyond this land", "further on", "beyond here"]
   text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
 
   [[entry.part]]
