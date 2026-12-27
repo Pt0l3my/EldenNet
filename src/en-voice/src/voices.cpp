@@ -113,7 +113,10 @@ void Voices::let_go(Piece& p) {
   SpeechNote note = p.asked;
   note.fault = Fault::Stopped;
   note.took_ms = since(p.since_ms);
-  if (with_server) note.alone_ms = since(std::max(p.since_ms, last_made_ms_));  // it has one of ours at a time
+  if (with_server) {
+    note.alone_ms = since(std::max(p.since_ms, last_made_ms_));  // it has one of ours at a time
+    last_made_ms_ = ms_;                                         // and from now on the next one
+  }
   notes_.push_back(std::move(note));
 }
 
