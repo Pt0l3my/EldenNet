@@ -2079,6 +2079,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2061 | 2026-12-27 | A file that is still there by its name may be another file | FACT | `#logs` `#privacy` |
 | 2062 | 2026-12-27 | A line nobody asked for waits for its voice, and a sentence that failed is asked for once more | FACT | `#voices` `#pacing` |
 | 2063 | 2026-12-27 | Not every head stands in a plain turn, and a check that refuses everybody must say what it saw | LIKELY | `#layout` `#floating` |
+| 2064 | 2026-12-27 | A part of the roadmap stayed open for a rest that already had a part of its own | METHOD | `#roadmap` `#process` |
 
 ## Entries
 
@@ -29294,3 +29295,18 @@ still names the person or the place.
   cause. The log now holds the last refused look's numbers beside the counts (`joint_seen`).
 - (METHOD) A check that has met two people is a guess about the third. Its refusals are logged with the numbers they
   were made on, from the first package on.
+
+### 2064. A part of the roadmap stayed open for a rest that already had a part of its own
+
+`2026-12-27` · METHOD · `#roadmap` `#process` · refs: roadmap S6.3.v, S10.1.m, S13.2.t; docs/ops/release.md
+
+- (FACT) 36 parts stood as active or next. Held against the code, the log and the owner's evenings, 20 of them were
+  done, overtaken, or waiting for somebody we don't have. Many had been kept open by one sentence, "left: the check in
+  the game", though that check is a part of its own in the version's exit list or in S14.1.a.
+- (FACT) The other way about, the owner's newest wish, worked on every day, had no status and so counted as planned
+  (S13.2.t).
+- (METHOD) A part is done when what its title says is done. What only play, testers or a later version can show goes to
+  the part that asks for it, by name, in the same commit. A part that nobody can work on now is planned, with what it
+  waits for in one line; "active" is for what somebody has in hand.
+- (METHOD) Nobody looks again at a part that waits for another when that one is done: eight planned or waiting parts
+  were built or overtaken as well. Whoever closes a part looks through what names it.
