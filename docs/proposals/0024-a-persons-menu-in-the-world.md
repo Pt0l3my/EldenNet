@@ -139,3 +139,40 @@ inside talks.
 4. A merchant's goods to look at on our own screen (§6), if the game's own shop opened that way isn't enough.
 
 Each stands by itself.
+
+## 9. The owner's next word: a talk's questions too, and nothing by the game's own windows
+
+*2026-12-27, evening; typed to Lodestar after a round in which a question inside a talk had opened by itself:*
+
+> "I would also like the choices to be rendered as floating 2D UI panel just like what I proposed before. I'd like to
+> replace NPC related interactions with that design, and it's going to be all handled by what the player says to the AI
+> model. for example in Ranni's first encounter, there will be either the floating 2D UI shown or nothing (if set hidden
+> in settings). The in-dialogue choices will be still shown in the chatbox, so the player will be able to see them
+> always somehow. and answer as such. but what I would like to achieve is to only interact via AI when it comes to NPCs
+> and not through traditional game UI and menus."
+
+What this adds to the sections above:
+
+- **A question inside a talk** is shown on the floating screen as a person's list is (§4).
+- **A setting hides the screen.** The choices are always in the chat box, whether it is shown or not, so nobody is ever
+  left before a question that they can't see.
+- **The player's own words answer it.** The decisions model matches them to one of the answers, or to none. A choice can
+  settle a quest for good, so words that fit neither bring a question back from the person, never a guess; a click or a
+  number key on an answer is always taken as it is.
+- **The game's own window for it isn't seen any more.** §4 has our screen going away when the game's is up; here the
+  game's gives way. This changes what O267 left alone ("the dialogue choices must be left alone"), at the owner's own
+  wish.
+
+What it rests on, and what is known of it:
+
+- That a question is up can be read, and it waits: one stood open for 222 seconds until it was answered. So there is
+  time to speak.
+- Which answer is marked, whether a list goes round at its end, and what makes the game's window seen are not known.
+  Lodestar writes one reading job for the three; it changes nothing.
+- While the game's window is up, no key typed into our chat box may reach it, for a letter could choose an answer.
+- When no model answers, or our screen can't be drawn, the game's own window has to be there. So hiding it is the last
+  thing to be switched on and the first to be let go.
+
+Two things in it need a yes of their own before anything is tried, each with a package and what could go wrong: the
+game's keys pressed for the player (§7), and the game's own window put out of sight. Neither is taken as given by the
+words above. The first step stays the reading of the rows (O285), without which nobody can answer by speaking.

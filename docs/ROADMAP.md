@@ -5647,6 +5647,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day: the screen is decided (GraceUI's G54), and the owner wishes for more: that a person begins with
     one of their rows, that the player's own words find a row, and that quests go on that way. Recommended for the last:
     the game's own keys pressed for the player, so that the game plays the row itself (0024 §7), as a question of its own.
+    That evening the wish grew (0024 §9): a question inside a talk on the same screen, a setting that hides the screen,
+    the choices always in the chat box, the player's own words as the answer, and the game's own window out of sight.
 
 ### S15.2 GraceUI 0.6
 

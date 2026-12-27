@@ -6481,6 +6481,11 @@ belongs to its speaker, with its text at none and its voice led to a silent reco
 of all voices is what is left if they fail. What is said above of foes and of those without a profile holds for that way
 alone.
 
+*Note (2026-12-27).* This left the game's dialogue choices alone, in the owner's words of 25 December. That evening they
+wrote what they wish for in the end: the choices on a floating screen or in the chat box, answered by what the player
+says, and not through the game's own window (proposal 0024 §9). Until that has its own yes and has been tried, the
+choices stay the game's, as decided here.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
@@ -7081,3 +7086,9 @@ but nobody could then speak of their rows before the player pressed the key; (c)
 **Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
 
 **Follows from.** DP52, O41; proposal 0024 §3.
+
+*Note (2026-12-27).* The owner's wish has grown the same evening (proposal 0024 §9): a question inside a talk on the
+floating screen too, a setting that hides the screen, the choices always in the chat box, and the player's own words as
+the answer, "and not through traditional game UI and menus". The rows' and answers' titles are what all of it rests on,
+so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
+sight, are questions of their own.
