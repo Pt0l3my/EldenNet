@@ -3685,6 +3685,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same night (WHY§2110, WHY§2112, engine feat/support d0b895179): small talk brings back far less, with each
     net's own margin, and R7 is on the head of the package after prealpha.20: both builds, every Linux suite, the
     eval's set and the four recall cases on the stand-in game pass. Left: the package and the owner's round.
+    That night (WHY§2111, engine ea295c59): it is with the owner in 0.1.0-prealpha.21, with GraceUI 0.2.193, in seven
+    steps of its list; 34 cases passed on the packed files. The third pack for their models went beside it.
 
 ### S12.2 GraceUI 0.3
 
@@ -4187,6 +4189,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     works as ever. Silence alone doesn't end a talk: an open list is silent as well. A choice inside a talk is
     package 72, with the owner since the evening. Engine Support plans the part that hides the lines in EldenNet
     itself, a file of its own that holds all that EldenNet may write into the game, loaded for its switch alone.
+    That night (engine ea295c59): 0.1.0-prealpha.21 has the switch in its dry form: the game's talk runs as made, and
+    the log holds which lines were named before the game began them and when a version of each would have been ready.
+    Two steps of the owner's list turn it on for one talk and off again.
     Later that evening: package 72 is played, and a choice inside a talk opens after hidden lines too. What had to be
     learnt from tests is learnt; when a talk is over stands in WHY§2095. Next is EldenNet's own part, and a package of
     its own kind that hides lines goes to the owner as a question first.
