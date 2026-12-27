@@ -29470,6 +29470,10 @@ still names the person or the place.
 - (DECIDED) By the Lore session, whose keys they are: that line counts as given until the fair test's replies are
   counted both ways, honest denials apart from leaks. There is no rule for plurals in the code; a plural stands in the
   list where it is wanted. Two mends of the check, written for these two points, were taken back unshipped.
+- Later the same day (Lore's 31): the key `named` (WHY 2073) puts a name into the prompt once the Tarnished has said it,
+  and from then on the check is silent on it. That is right for the name, but for one character it was the only word that
+  guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line is held
+  against the list before it goes in.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
