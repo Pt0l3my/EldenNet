@@ -4179,7 +4179,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day: package 71 is played too. With both changes on another person a list opens by itself and
     works as ever. Silence alone doesn't end a talk: an open list is silent as well. A choice inside a talk is
     package 72, with the owner since the evening. Engine Support plans the part that hides the lines in EldenNet
-    itself: a file of its own that holds all that EldenNet may write into the game, loaded for its switch alone.
+    itself, a file of its own that holds all that EldenNet may write into the game, loaded for its switch alone.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
