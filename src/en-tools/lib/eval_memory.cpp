@@ -13,6 +13,7 @@
 
 #include "content_once.hpp"
 #include "en/core/core.hpp"  // builtin_content
+#include "en/core/light_check.hpp"
 #include "en/core/memory_hygiene.hpp"
 #include "en/core/memory_job.hpp"
 #include "en/llm/request.hpp"
@@ -71,7 +72,8 @@ std::vector<Row> rows_of(const MemoryAsks& asks, const X1Import& import) {
 bool is_memory_set(std::string_view text) {
   if (proto::unsafe_for_toml(text, proto::TomlText::Player)) return false;
   const toml::parse_result parsed = toml::parse(text);
-  return parsed && parsed.table()["kind"].value_or(std::string()) == "memory";
+  // The probes of what a character remembers (C11) are of this kind too.
+  return parsed && parsed.table()["kind"].value_or(std::string()) == "memory" && !parsed.table().contains("probe");
 }
 
 proto::Expected<MemoryTalk, std::string> parse_memory_talk(std::string id, std::string_view text) {
@@ -184,6 +186,7 @@ struct MemoryAsks::Impl {
   std::vector<core::JobInput> inputs;
   std::vector<std::string> aliases;
   std::vector<X1Item> items;
+  std::vector<std::shared_ptr<const core::LightKeys>> light;  // beside `items`: what a reply is checked for (O224)
 };
 
 MemoryAsks::MemoryAsks(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
@@ -269,6 +272,7 @@ proto::Expected<MemoryAsks, std::string> MemoryAsks::make(const MemorySet& set) 
     item.seed = set.seed;
     item.messages = llm::render_messages(*messages, llm::CacheMarks::None);
     impl->items.push_back(std::move(item));
+    impl->light.push_back(parts.speech.light ? core::light_for(*parts.speech.light, talk.who, *messages) : nullptr);
     impl->inputs.push_back(std::move(in));
   }
   return MemoryAsks(std::move(impl));
@@ -279,6 +283,7 @@ MemoryAsks::Read MemoryAsks::read(std::size_t item, std::string_view reply, std:
   core::ValidateCtx ctx;
   ctx.aliases = impl_->aliases;
   ctx.now = in.as_of_pt;
+  ctx.light = impl_->light.at(item).get();
   if (const core::SpeechLint* lint = impl_->content->speech.lint.get()) {
     ctx.banned = [lint](std::string_view s) { return core::holds_banned_word(lint->lexicon(), s); };
   }
@@ -290,7 +295,7 @@ MemoryAsks::Read MemoryAsks::read(std::size_t item, std::string_view reply, std:
   }
   out.summary = v->journal.summary;
   out.feeling = v->journal.feeling;
-  out.dropped = v->dropped;
+  out.dropped = v->dropped + v->same_moment;
   const auto was = [&](const std::string& id) -> const core::Keepsake* {
     if (!in.journal) return nullptr;
     for (const core::Keepsake& k : in.journal->keepsakes) {
@@ -315,7 +320,7 @@ MemoryAsks::Read MemoryAsks::read(std::size_t item, std::string_view reply, std:
       if (std::find(v->over.begin(), v->over.end(), k.id) != v->over.end()) {
         one(k, "over");
       } else if (!there.contains(k.id)) {
-        one(k, "gone");
+        one(k, "off the list");
       }
     }
   }
