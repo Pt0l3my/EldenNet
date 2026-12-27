@@ -27283,6 +27283,10 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   still rises has not been named.
 - Later (2026-12-26, Engine Support, WHY§1928): counted by who asked for the memory, neither EldenNet's nor GraceUI's
   part keeps growing. The 2 MB an hour are Wine's and the stand-in game's.
+- Later (2026-12-27, Engine Support): the soak for 60 rounds, 2 h 5 min, at engine c6a612fab, on the way to prealpha.18:
+  224 visits of the browser, 60 memories written, no error, and it passes. The heap 30.9 MB after two minutes, 36.2
+  after forty and 37.7 at the end, the last hour adding 1.1 MB. It starts 4.5 MB higher than on the 25th and rises as it
+  did then. Handles, threads, the frame's mean and the launcher's 11.9 MB don't move.
 
 ### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
 
