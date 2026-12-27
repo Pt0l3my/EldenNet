@@ -220,8 +220,9 @@ class StorePath {
   [[nodiscard]] const MemoryBundle* bundle(std::string_view persona) const;
   // Whose numbers the search by meaning reads (Core::set_meaning); empty: there is no search. The store makes them in
   // its idle time and tells nobody: a bundle with a memory that has none of this model's yet is asked for again a
-  // second later, then after twice as long each time, kNumbersAsked times at most. The one held stands until then.
-  void set_search_model(std::string model) { search_model_ = std::move(model); }
+  // second later, then after twice as long each time, kNumbersAsked times at most. The one held stands until then. With
+  // another model than before, every bundle held is such a one.
+  void set_search_model(std::string model);
   static constexpr Mono kNumbersMs = 1000;
   static constexpr std::uint32_t kNumbersAsked = 8;
   // The mark of a line of the game's own that was told (memory.hpp's MemoryBundle::told), under the playthrough's own
@@ -331,6 +332,7 @@ class StorePath {
     std::optional<Mono> at;   // when it is asked for again
     std::uint32_t asked = 0;  // how often it was
   };
+  void ask_for_numbers(const std::string& persona, const MemoryBundle& m);
   std::map<std::string, Unnumbered, std::less<>> unnumbered_;  // set_search_model
   std::string search_model_;
   std::map<std::string, proto::MemoryJob, std::less<>> jobs_;  // this journey's open jobs, by persona

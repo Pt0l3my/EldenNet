@@ -136,6 +136,9 @@ enum class JobFailure : std::uint8_t {
 };
 // "empty", "parse", "truncated", "summary", "provider", "name".
 [[nodiscard]] const char* to_string(JobFailure f) noexcept;
+// The failure of a request that ended without a reply to read: one cut short or empty is asked for again with its own
+// reminder, any other as it was.
+[[nodiscard]] JobFailure failure_of(proto::ErrorClass e) noexcept;
 // The reminder appended on the retry after a failure of that class (ours).
 [[nodiscard]] std::string_view retry_reminder(JobFailure f) noexcept;
 
