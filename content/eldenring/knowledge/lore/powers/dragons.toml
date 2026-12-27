@@ -51,13 +51,13 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   [[entry.part]]
   id      = "cult"
   audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
-  topics  = ["dragon cult", "knights' lightning", "dragon priestess", "lansseax"]
+  topics  = ["dragon cult", "knights' lightning", "knights throw lightning", "dragon priestess", "lansseax"]
   text    = "After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human shape taught them as a priestess."
 
   # Where he is and what he waits for are not here.
   [[entry.part]]
   id      = "lord"
   audience = ["kind:learned~rumour"]
-  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax", "old tale", "before the erdtree"]
+  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax", "old tale", "before the erdtree", "before the tree", "older than the tree", "oldest thing", "oldest place", "first of all"]
   lexicon = ["Lord"]
   text    = "It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons."

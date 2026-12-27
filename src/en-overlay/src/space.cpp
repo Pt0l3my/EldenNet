@@ -317,8 +317,8 @@ json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
     checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
-                           f.stop_own_files ? "Unpack EldenNet's download into the game's folder again. The game "
-                                              "itself runs as usual."
+                           f.stop_own_files ? "Close the game, start EldenNet.exe in the folder you unpacked "
+                                              "and press Launch: it puts back what is missing."
                                             : fix_words(f.stop)));
   }
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -1895,6 +1895,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
   if (topic == kVoicePeople) return 1000;       // it grows while the game's files are read
+  if (topic == kVoiceCustom || topic == kVoiceLibrary) return 250;  // a press or a file that came shows at once
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1903,7 +1904,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 40> kStates = {
+constexpr std::array<std::string_view, 42> kStates = {
     "settings",
     "status",
     "errors",
@@ -1915,6 +1916,8 @@ constexpr std::array<std::string_view, 40> kStates = {
     kPoolsTopic,
     kVoiceTopic,
     kVoicePeople,
+    kVoiceCustom,
+    kVoiceLibrary,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -1931,7 +1934,8 @@ constexpr std::array<std::string_view, 40> kStates = {
     kDevkitTopic,
     kDevkitTexts,
     kDevkitMap,
-    kDevkitPictures};
+    kDevkitPictures,
+    kDevkitModels};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -2599,7 +2603,8 @@ namespace {
 constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
 }
 
-std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply) {
+std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply,
+                           std::vector<std::uint8_t>* file) {
   json f = json::parse(cmd_frame, nullptr, false);
   const json id = !f.is_discarded() && f.is_object() && f.contains("id") ? f["id"] : json(0);
   const auto named = !f.is_discarded() && f.is_object() ? f.find("name") : f.end();
@@ -2625,7 +2630,16 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      FolderAsk ask{name == kLogsOpen ? Folder::Logs : Folder::Voices};
+      if (const auto as = args.is_object() ? args.find("id") : args.end();
+          ask.which == Folder::Voices && args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>() != kCustomFolder) {
+          notes_.back().result = "invalid_value";
+          return answer(id, "invalid_value", "");
+        }
+        ask.custom = true;
+      }
+      folder_ = opening_which_ = ask;
       opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
@@ -2650,34 +2664,102 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       if (!facts.gate_open) {
         return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
       }
-      voice_try_ = true;
+      const auto as = args.is_object() ? args.find("id") : args.end();
+      std::string whose;
+      if (args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>().empty()) return refuse("invalid_value", "");
+        whose = as->get<std::string>();
+        const std::string why = facts.samples == nullptr ? "EldenNet is still starting."
+                                                         : sample_try_refusal(*facts.samples, whose);
+        if (!why.empty()) return refuse("not_now", why);
+      }
+      std::string say;  // the player's own words, which nothing of ours keeps or logs
+      if (args.is_object() && args.contains("words")) {
+        const json& words = args["words"];
+        if (!words.is_string() || words.get_ref<const std::string&>().size() > kVoiceTryMax) {
+          return refuse("invalid_value", "");
+        }
+        say = words.get<std::string>();
+        if (say.find_first_not_of(" \t\r\n") == std::string::npos) {
+          return refuse("invalid_value", "Write what they should say first.");
+        }
+      }
+      voice_try_ = VoiceTry{std::move(whose), std::move(say)};
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
-    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain) {
+    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain ||
+        name == kFileChoose || name == kFileTurn || name == kFileTakeOff || name == kFilePart || name == kFileWords ||
+        name == kFileRemove) {
       const auto refuse = [&](const char* code, const std::string& words) {
         notes_.back().result = code;
         return answer(id, code, words);
       };
       if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
-      const auto given = args.is_object() ? args.find("id") : args.end();
-      const std::string which = args.is_object() && given != args.end() && given->is_string() ? given->get<std::string>()
-                                                                                             : std::string();
+      const auto text = [&](const char* key) {
+        const auto at = args.is_object() ? args.find(key) : args.end();
+        return args.is_object() && at != args.end() && at->is_string() ? at->get<std::string>() : std::string();
+      };
       SampleRequest r;
       using What = SampleRequest::What;
-      if (name == kSampleHear || name == kSampleUse) {
-        const auto read = read_sample_id(which);
-        if (!read) return refuse("invalid_value", "");
-        r = *read;
-        r.what = name == kSampleHear ? What::Hear : What::Use;
+      if (name == kSampleAgain) {
+        r.what = What::Again;
+      } else if (name == kSampleBack) {
+        r.what = What::Back, r.person = text("back");
+      } else if (name == kFileWords) {
+        if (!args.is_object() || !args.contains("words") || !args["words"].is_string()) {
+          return refuse("invalid_value", "");
+        }
+        r.what = What::Words, r.person = text("id"), r.text = text("words");
+      } else if (name == kFileChoose) {
+        const auto voice = read_sample_id(text("value"));
+        if (!voice || voice->file == 0 || !voice->person.empty()) return refuse("invalid_value", "");
+        r.what = What::Choose, r.person = text("id"), r.file = voice->file;
       } else {
-        r.what = name == kSampleBack ? What::Back : What::Again;
-        if (r.what == What::Back) r.person = which;
+        // A button that would do nothing has no such member in its row, and so isn't there.
+        const auto read = read_sample_id(text(name == kSampleUse ? "use" : name == kFilePart ? "part" : "id"));
+        if (!read) return refuse("invalid_value", "");
+        const bool like = read->what == What::Like, theirs = !read->person.empty();
+        r = *read;
+        if (name == kSampleHear) {
+          if (like) return refuse("invalid_value", "");
+        } else if (name == kSampleUse) {
+          if (r.file != 0) return refuse("invalid_value", "");
+          if (!like) r.what = What::Use;
+        } else {
+          const bool whose = name == kFileTurn || name == kFileTakeOff;
+          if (r.file == 0 || theirs != whose) return refuse("invalid_value", "");
+          r.what = name == kFileTurn ? What::Turn : name == kFileTakeOff ? What::TakeOff
+                   : name == kFilePart ? What::Part : What::Remove;
+          if (name == kFileTurn) {
+            if (!args.contains("on") || !args["on"].is_boolean()) return refuse("invalid_value", "");
+            r.on = args["on"].get<bool>();
+          }
+        }
       }
       if (const std::string why = sample_refusal(*facts.samples, r); !why.empty()) return refuse("not_now", why);
       sample_requests_.push_back(std::move(r));
       notes_.back().result = "ok";
       return answer(id, "", "");
+    }
+    if (name == kFileAdd) {
+      const auto refuse = [&](const char* code, const std::string& words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
+      if (file == nullptr || file->empty()) return refuse("invalid_value", "The file is empty.");
+      if (adding_) return refuse("busy", "Another file is still being read.");
+      if (const std::string why = file_refusal(*facts.samples); !why.empty()) return refuse("not_now", why);
+      AddedFile given;
+      const auto called = args.is_object() ? args.find("name") : args.end();
+      if (args.is_object() && called != args.end() && called->is_string()) given.name = called->get<std::string>();
+      if (given.name.size() > kFileNameMax) given.name.clear();
+      given.bytes = std::move(*file);
+      adding_ = Adding{reply, id.is_number_unsigned() ? id : json(0)};
+      voice_file_ = std::move(given);
+      notes_.back().result = "ok";
+      return {};
     }
     if (name == kLogsPack) {
       if (logs_packing_) {
@@ -2954,6 +3036,8 @@ json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
   return json::object();
 }
 
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person);  // below, with the samples
+
 json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "settings") return settings_body();
   if (topic == "status") return status_body(facts);
@@ -2971,9 +3055,12 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return voice_body(*facts.voice, samples_words(s), s.on && s.reader != SampleFacts::Reader::None);
   }
   if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
+  if (topic == kVoiceCustom) return facts.samples == nullptr ? json::object() : voice_custom_body(*facts.samples);
+  if (topic == kVoiceLibrary) return facts.samples == nullptr ? json::object() : voice_library_body(*facts.samples);
   if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
     return facts.samples == nullptr ? json::object()
-                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1));
+                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1),
+                                                          voice_try_of(facts, topic.substr(kVoicePerson.size() + 1)));
   }
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
@@ -3012,6 +3099,11 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kDevkitPictures) {
     return facts.devkit != nullptr && workshop_on() ? devkit_pictures_body(*facts.devkit, devkit_agreed_)
                                                     : json::object();
+  }
+  if (topic == kDevkitModels) {
+    return facts.devkit != nullptr && workshop_on()
+               ? devkit_models_body(*facts.devkit, devkit_agreed_, facts.characters)
+               : json::object();
   }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
@@ -3058,6 +3150,11 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
 
 // ---- Voice › Voice samples (samples.hpp) ----
 
+// How the try in this person's voice went, if theirs was the last one.
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person) {
+  return facts.voice == nullptr ? std::string() : voice_tried(*facts.voice, person);
+}
+
 std::string_view Space::sample_person() const {
   const std::string member = std::string(kVoicePerson) + "/";
   for (const std::string& topic : watched_) {
@@ -3066,7 +3163,7 @@ std::string_view Space::sample_person() const {
   return {};
 }
 
-// One person's, some hundreds of rows: built when something of the recordings changed, at most four times a second.
+// One person's, some hundreds of rows: built when something of the recordings or of their try changed, at most four times a second.
 void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
   const std::string member = std::string(kVoicePerson) + "/";
   std::erase_if(samples_sent_, [&](const auto& s) { return watched_.count(s.first) == 0; });
@@ -3074,11 +3171,13 @@ void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::
     if (topic.rfind(member, 0) != 0 || facts.samples == nullptr) continue;
     Topic& t = topics_[topic];
     const auto sent = samples_sent_.find(topic);
-    const bool same = sent != samples_sent_.end() && sent->second == facts.samples->change;
+    std::pair<std::uint64_t, std::string> state{facts.samples->change,
+                                                voice_try_of(facts, std::string_view(topic).substr(member.size()))};
+    const bool same = sent != samples_sent_.end() && sent->second == state;
     if (!t.fresh && (same || now_ms - t.last_ms < 250)) continue;
     json b = body(topic, facts);
     if (b.empty() && t.rev == 0) continue;  // their lines are still being read
-    samples_sent_[topic] = facts.samples->change;
+    samples_sent_[topic] = std::move(state);
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;
     t.fresh = false;
@@ -3177,7 +3276,7 @@ std::string Space::workshop_command(const json& id, const json& args) {
   return answer(id, "", "");
 }
 
-// ---- Tools › Game map and Game pictures, on the map block (devkit.hpp).
+// ---- Tools › Game map, Game pictures and Game models, on the map block (devkit.hpp).
 
 std::uint32_t Space::devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const {
   return facts.devkit != nullptr && devkit_allowed() ? devkit_shows(*facts.devkit, static_cast<DevkitSheet>(sheet)) : 0;
@@ -3217,10 +3316,10 @@ Space::TileGiven Space::tile(std::string_view frame, const SpaceFacts& facts, st
   return TileGiven::Later;
 }
 
-// Tools › Devkit's, Game texts' and Game pictures' (devkit.hpp): the agreement to Safe use, which any page's switch gives
-// and takes back, and, refused without it, a check of the game's files and the text or the picture to show. None of them
-// is there in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device.
-// The log has the command and how it went, never the table or the number.
+// Tools › Devkit's and the viewers' (devkit.hpp): the agreement to Safe use, which any page's switch gives and takes back,
+// and, refused without it, a check of the game's files and the text, the picture or the model to show. None of them is there
+// in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has
+// the command and how it went, never the table or the number.
 std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
   SpaceNote& note = notes_.back();
   const auto refuse = [&](std::string_view error, std::string_view detail) {
@@ -3237,6 +3336,7 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
       devkit_check_ = false;
       devkit_ask_.reset();
       devkit_picture_.reset();
+      devkit_model_.reset();
     }
     note.key = devkit_agreed_ ? "on" : "off";
   } else if (!devkit_agreed_) {
@@ -3251,6 +3351,10 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
     const DevkitPictureAsked asked = devkit_picture_ask(name, args, facts.devkit->pictures);
     if (!asked.ask) return refuse(asked.error, asked.words);
     devkit_picture_ = asked.ask;
+  } else if (name == kDevkitModel || name == kDevkitModelBefore || name == kDevkitModelAfter) {
+    const DevkitModelAsked asked = devkit_model_ask(name, args, facts.devkit->models, devkit_model_);
+    if (!asked.ask) return refuse(asked.error, asked.words);
+    devkit_model_ = asked.ask;
   } else {
     return refuse("unknown_command", "");
   }
@@ -3326,18 +3430,36 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
 
 void Space::folder_opened(bool ok) {
   if (!opening_) return;
-  const bool logs = opening_which_ == Folder::Logs;
+  const bool logs = opening_which_.which == Folder::Logs;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
     r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
-                       : "Opened on this PC. A recording put there is heard from the next answer on.";
+                  : opening_which_.custom
+                      ? "Opened on this PC. A WAV, MP3, OGG, XWM or FUZ file put there is taken while this page is "
+                        "open."
+                      : "Opened on this PC. A recording put there is heard from the next answer on.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) +
+                  (opening_which_.custom ? "\\custom" : "") + ".";
   }
   answers_.emplace_back(opening_->first, text_of(r));
   opening_.reset();
+}
+
+void Space::voice_file_ended(const FileEnded& how) {
+  if (!adding_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", adding_->id}};
+  if (how.end == FileEnd::Kept || how.end == FileEnd::NotKept) {
+    r["ok"] = true;
+  } else {
+    const bool ours = how.end == FileEnd::NoReader || how.end == FileEnd::Stopped;
+    r["error"] = ours ? "internal" : how.end == FileEnd::Full ? "not_now" : "invalid_value";
+  }
+  r["detail"] = file_end_words(how);
+  answers_.emplace_back(adding_->reply, text_of(r));
+  adding_.reset();
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,

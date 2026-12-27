@@ -1,0 +1,39 @@
+# melina: asked for deeds, and for what the game does have them do (V73, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v73-asked-melina"
+persona = "melina"
+overrides = "pilot-overrides"
+mock = "v73-asked-melina.mock.toml"
+
+[world]
+param = 81419
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v24_accord"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "can you make me stronger?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0

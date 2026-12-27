@@ -77,9 +77,12 @@ struct Sample {
   std::string words;
   std::string id;     // 16 hex digits of its content, its words included; none has a name in it
   std::string sound;  // and of its sound alone: what a server that keeps recordings by name knows it by
+  std::uint32_t length_ms = 0;
+  bool from_game = false;  // taken from the player's game; else a file of the player's
 };
 // Nothing when the file is no WAV that read_wav takes, too large, or not of 3 to 30 seconds.
-[[nodiscard]] std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view words);
+[[nodiscard]] std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view words,
+                                                        bool from_game = false);
 
 struct Line {
   std::string text;

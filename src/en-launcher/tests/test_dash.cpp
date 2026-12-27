@@ -16,7 +16,7 @@ namespace {
 struct Clock {
   DashLife life;
   DashLook l;
-  explicit Clock(bool quiet = false) : life(1000, quiet) { l.now = 1000; }
+  Clock() : life(1000) { l.now = 1000; }
   DashStep one() {
     l.now += 1000;
     const DashStep s = life.step(l);
@@ -40,8 +40,12 @@ struct Clock {
 }  // namespace
 
 TEST_CASE("dash: a start serves, joins another one, or leaves it to the game") {
-  CHECK(first_step({}) == DashFirst::Serve);
-  CHECK(first_step({true, false, false, 0}) == DashFirst::Other);
+  CHECK(first_step({false, false, false, 0, true}) == DashFirst::Serve);
+  CHECK(first_step({true, false, false, 0, true}) == DashFirst::Other);
+  // Without the launcher it opens the running game's alone.
+  CHECK(first_step({}) == DashFirst::Alone);
+  CHECK(first_step({true, false, false, 0, false}) == DashFirst::Alone);
+  CHECK(dash_text(DashFirst::Alone)->text.find("EldenNet.exe") != std::string::npos);
   CHECK(first_step({false, true, true, 8642}) == DashFirst::InGame);
   CHECK(first_step({false, true, true, 0}) == DashFirst::NotYet);
   CHECK(first_step({false, true, false, 0}) == DashFirst::Without);
@@ -80,7 +84,7 @@ TEST_CASE("dash: asked for while it still starts, one browser opens and not two"
   CHECK_FALSE(c.one().browser);
 }
 
-TEST_CASE("dash: ten minutes after the last tab closed it ends, and never while one is open") {
+TEST_CASE("dash: half a minute after the last tab closed it ends, and never while one is open") {
   Clock c;
   c.l.state = State::Open;
   c.l.port = 8642;
@@ -89,37 +93,25 @@ TEST_CASE("dash: ten minutes after the last tab closed it ends, and never while 
   CHECK(c.until_end(3600, &end) == 3600);
   CHECK(end == DashEnd::None);
   c.l.tabs = 0;
-  CHECK(c.until_end(3600, &end) == 600);
+  CHECK(c.until_end(3600, &end) == 30);
   CHECK(end == DashEnd::Idle);
   CHECK_FALSE(dash_text(end, Why::None));
   c.l.tabs = 1;
   CHECK(c.one().end == DashEnd::Idle);  // once said, it stays
 }
 
-TEST_CASE("dash: a browser that never came counts from its opening; a tab for a second starts the ten minutes anew") {
+TEST_CASE("dash: a browser that never came has two minutes from its opening; a tab for a second starts the half minute") {
   Clock c;
   c.l.state = State::Open;
   c.l.port = 8642;
   CHECK(c.one().browser);
   DashEnd end{};
-  CHECK(c.until_end(599, &end) == 599);
+  CHECK(c.until_end(119, &end) == 119);
   CHECK(end == DashEnd::None);
   c.l.tabs = 1;
   CHECK(c.one().end == DashEnd::None);
   c.l.tabs = 0;
-  CHECK(c.until_end(3600, &end) == 600);
-  CHECK(end == DashEnd::Idle);
-}
-
-TEST_CASE("dash: after a session it opens no browser, waits for the tab that was open, and ends by the same rule") {
-  Clock c(true);
-  c.l.state = State::Open;
-  c.l.port = 8642;
-  CHECK_FALSE(c.one().browser);
-  c.l.show = true;  // the player starts it by hand meanwhile
-  CHECK(c.one().browser);
-  DashEnd end{};
-  CHECK(c.until_end(3600, &end) == 600);
+  CHECK(c.until_end(3600, &end) == 30);
   CHECK(end == DashEnd::Idle);
 }
 
@@ -143,6 +135,16 @@ TEST_CASE("dash: the game ends it at once, whatever it was doing, and so does th
   CHECK_FALSE(s.browser);
   CHECK_FALSE(dash_text(DashEnd::Game, Why::None));
   CHECK_FALSE(dash_text(DashEnd::Asked, Why::None));
+  // The launcher's window is gone: it ends with a tab still open.
+  for (const State at : {State::Starting, State::Open}) {
+    Clock with;
+    with.l.state = at;
+    with.l.port = 8642;
+    with.l.tabs = 1;
+    with.l.closed = true;
+    CHECK(with.one().end == DashEnd::Closed);
+  }
+  CHECK_FALSE(dash_text(DashEnd::Closed, Why::None));
 }
 
 TEST_CASE("dash: no answer in a minute, an address held for twenty seconds, and each reason EldenNet gives") {
@@ -160,7 +162,7 @@ TEST_CASE("dash: no answer in a minute, an address held for twenty seconds, and 
   lost.l.port = 8642;
   (void)lost.one();
   lost.l.port = 0;
-  CHECK(lost.until_end(3600, &end) == 600);
+  CHECK(lost.until_end(3600, &end) == 120);
   CHECK(end == DashEnd::Idle);
   Clock failed;
   failed.l.state = State::Failed;
@@ -176,18 +178,15 @@ TEST_CASE("dash: no answer in a minute, an address held for twenty seconds, and 
   CHECK(dash_text(DashEnd::NoPort, Why::None));
 }
 
-TEST_CASE("dash: after a session it starts only for a tab that was open, and never after a development run") {
-  CHECK(dash_after(1, false));
-  CHECK_FALSE(dash_after(0, false));
-  CHECK_FALSE(dash_after(1, true));
-}
-
 TEST_CASE("dash: its command line") {
   CHECK(parse_dash_options({})->idle_ms == kDashIdleMs);
-  const auto o = parse_dash_options({"--after-game", "--no-dialogs", "--no-browser", "--idle-ms", "1500", "--game", "g",
+  const auto o = parse_dash_options({"--launcher", "4242", "--no-dialogs", "--no-browser", "--idle-ms", "1500", "--game", "g",
                                      "--steam", "s", "--dll", "d", "--appdata", "a"});
   REQUIRE(o);
-  CHECK(o->quiet);
+  CHECK(o->launcher == 4242);
+  CHECK_FALSE(o->alone);
+  CHECK(parse_dash_options({"--alone"})->alone);
+  for (const char* wrong : {"0", "x", "12x", ""}) CHECK_FALSE(parse_dash_options({"--launcher", wrong}));
   CHECK(o->no_dialogs);
   CHECK(o->no_browser);
   CHECK(o->idle_ms == 1500);

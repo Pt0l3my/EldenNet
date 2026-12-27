@@ -147,6 +147,7 @@ seeks = ["Find the recusants, and have his revenge on them"]
 
 [[stages]]
 id = "joined"
+summary = "A young knight of House Hoslow, a proud house, earnest and unsure in manner, a guest of the Volcano Manor."   # B125: for whom a line is
 when = "passed('diallos.joined')"       # en-0076 (tracks.md §14): he sits in the Manor
 at = "volcano_manor"
 road = "You came after the house that killed your servant, and it talked you round. You sit in the Volcano Manor's drawing room, one of its own."

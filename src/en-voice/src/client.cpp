@@ -169,13 +169,15 @@ ServerAddress check_server(std::string_view typed) {
   return {std::move(plain), false};
 }
 
-std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view words) {
+std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view words, bool from_game) {
   if (wav.size() > kSampleMaxBytes) return nullptr;
   const std::optional<Sound> sound = read_wav(wav);
   if (!sound || sound->seconds() < kSampleMinS || sound->seconds() > kSampleMaxS) return nullptr;
   auto out = std::make_shared<Sample>();
   out->wav = write_wav(*sound);  // one plain form, whatever the file's
   out->words = std::string(words);
+  out->length_ms = static_cast<std::uint32_t>(std::lround(sound->seconds() * 1000));
+  out->from_game = from_game;
   const auto digits = [](std::string_view a, std::string_view b) {
     proto::Blake3 hash;
     hash.update(a);
@@ -272,7 +274,8 @@ struct Client::Impl {
     if (config.fault == Fault::Stopped || config.fault == Fault::TimedOut) return config.fault;
     if (const json c = config.object(); config.fault == Fault::None && c.is_object()) {
       const std::string said = c.contains("api_prefix") ? words_of(c["api_prefix"]) : std::string();
-      if (plain_name(said, 40, "/")) {
+      // Without its first slash it would run on from the address, and name another port or another PC.
+      if ((said.empty() || said.starts_with('/')) && plain_name(said, 40, "/")) {
         const Got info = get(said + "/info", soon);
         if (info.fault == Fault::Stopped || info.fault == Fault::TimedOut) return info.fault;
         const json i = info.object();

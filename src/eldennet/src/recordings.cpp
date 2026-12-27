@@ -22,13 +22,13 @@ constexpr std::uint32_t kPiece = static_cast<std::uint32_t>(msg::kMostSayings);
 
 }  // namespace
 
-Recordings::Recordings(ReaderProcess& process, std::string label, std::string game)
-    : reader_(process, std::move(label), std::move(game), kOpenMs) {}
+Recordings::Recordings(ReaderProcess& process, ReaderProcess& files, std::string label, std::string game)
+    : reader_(process, label, std::move(game), kOpenMs), files_(files, std::move(label)) {}
 
 std::uint32_t Recordings::add(When when, decltype(Ask::of) of) {
-  refs_ = refs_ == 0xFFFF'FFFFu ? 1 : refs_ + 1;
+  (void)next_ref();
   if (!off_.empty() || waiting_.size() >= kMostWaiting) {
-    heard_.push_back({refs_, off_.empty() ? std::string_view("full") : off_});
+    tell_why(refs_, off_.empty() ? std::string_view("full") : off_);
     return refs_;
   }
   // Behind the last one that is waited for as this is.
@@ -42,7 +42,51 @@ std::uint32_t Recordings::who(When when) { return add(when, std::monostate{}); }
 std::uint32_t Recordings::says(std::uint32_t key, When when) { return add(when, key); }
 std::uint32_t Recordings::sound(Recording recording, When when) { return add(when, recording); }
 
+std::uint32_t Recordings::file(std::string bytes) {
+  files_.add(next_ref(), std::move(bytes));
+  tell_files();
+  return refs_;
+}
+
+std::optional<Recordings::Heard> Recordings::take_heard(std::uint32_t ref) {
+  const auto at = std::ranges::find(heard_, ref, &Heard::ref);
+  if (at == heard_.end()) return std::nullopt;
+  Heard out = std::move(*at);
+  heard_.erase(at);
+  return out;
+}
+
+void Recordings::tell_why(std::uint32_t ref, std::string_view why) {
+  Heard h;
+  h.ref = ref;
+  h.what = why;
+  heard_.push_back(std::move(h));
+}
+
+void Recordings::tell_files() {
+  for (PlayerFiles::Told& t : files_.take_told()) {
+    Note n;
+    n.what = What::File;
+    n.ms = t.ms;
+    n.exit = t.exit;
+    Heard h;
+    h.ref = t.ref;
+    if (auto* file = std::get_if<PlayerFile>(&t.what)) {
+      n.how = msg::to_string(file->why);
+      n.kind = to_string(file->kind);
+      n.count = file->millis;
+      h.what = std::move(*file);
+    } else {
+      n.how = std::get<std::string_view>(t.what);
+      h.what = n.how;
+    }
+    if (!t.dropped) heard_.push_back(std::move(h));
+    notes_.push_back(n);
+  }
+}
+
 void Recordings::drop(std::uint32_t ref) {
+  files_.drop(ref);
   std::erase_if(waiting_, [ref](const Ask& a) { return a.ref == ref; });
   if (now_ && now_->ref == ref) now_->dropped = true;
 }
@@ -63,9 +107,9 @@ void Recordings::stopped(const Said& said, std::uint64_t now_ms) {
   stopped_ = true;
   stopped_ms_ = now_ms;
   if (said.for_good || starts_ >= kMostStarts) off_ = said.why;
-  if (now_ && !now_->dropped) heard_.push_back({now_->ref, said.why});
+  if (now_ && !now_->dropped) tell_why(now_->ref, said.why);
   now_.reset();
-  for (const Ask& a : waiting_) heard_.push_back({a.ref, said.why});
+  for (const Ask& a : waiting_) tell_why(a.ref, said.why);
   waiting_.clear();
 }
 
@@ -81,6 +125,7 @@ void Recordings::start(std::uint64_t now_ms) {
 }
 
 void Recordings::close(std::uint64_t now_ms) {
+  files_.close(now_ms);
   now_.reset();
   waiting_.clear();
   if (!reader_.runs()) return;
@@ -94,6 +139,8 @@ void Recordings::close(std::uint64_t now_ms) {
 }
 
 void Recordings::step(bool may, std::uint64_t now_ms) {
+  files_.step(now_ms);
+  tell_files();
   read(now_ms);
   const auto next = [&] { return !waiting_.empty() && (may || waiting_.front().when == When::Soon); };
   if (!reader_.runs()) {
@@ -254,6 +301,7 @@ std::string_view to_string(What what) noexcept {
     case What::Who: return "who";
     case What::Says: return "says";
     case What::Sound: return "sound";
+    case What::File: return "file";
     case What::Stopped: return "stopped";
     case What::Closed: return "closed";
   }

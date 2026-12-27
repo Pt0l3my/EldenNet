@@ -21,9 +21,10 @@ It is built in two parts (the first in-game build, part 7):
 It depends on en-gal's offline part (the PE reader, `builds.toml`'s gate and the read-only round's report vocabulary,
 `lodestar.hpp`'s; ARCH §2.3's dotted edge), and through it on en-proto, whose watch block (`watch.hpp`) it
 shares with EldenNet in the game, and whose `ffi_guard` starts its entries (R3: `wWinMain` and its window-enumeration
-callback, component `Launcher`). Never on en-core or eldennet's en_shell: `en_link_rule` (`cmake/link_rules.cmake`)
-stops the configuration if `en_launcher_core` or `eldennet-launcher` reaches any target of the build but en-gal's
-offline part, en-proto and the header-only libraries, and names the chain that reaches it.
+callback, component `Launcher`). The launcher's program also links en-logs, which packs the logs for its window's Logs
+page as it does for the menu's (proposal 0020 §9). Never on en-core or eldennet's en_shell: `en_link_rule`
+(`cmake/link_rules.cmake`) stops the configuration if `en_launcher_core` or `eldennet-launcher` reaches any target of the
+build but these and the header-only libraries, and names the chain that reaches it.
 
 ## The command line
 
@@ -42,7 +43,7 @@ development and tests:
 `--help` prints the list. Arguments that are no option (Proton's forwarded `%command%`, ARCH §4.9) are set aside and
 counted; everything after `--` goes to the game (the tests' fake game takes its options so). Exit codes: 0 done (the
 game started and ended, whatever its own exit), 1 a spike's runs did not all pass its rule, 2 a usage error, 3 nothing
-could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 25 E15);
+could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 27 E17);
 E12, GraceUI's pre-flight, is told and never ends the launcher.
 
 The development options are built into every launcher and listed apart: they change nothing unless given. `--also`
@@ -57,11 +58,33 @@ its own) finds the game beside itself and nowhere else:
 
 - **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
   one above, or the one Steam names), and nothing is written.
+- **E16**: Windows starts this copy of the game only as administrator (its number 740), and a second try with
+  `__COMPAT_LAYER=RunAsInvoker` didn't get round it. Where it is this Windows user's own tick on `eldenring.exe`, the
+  answer **Turn it off and start** takes it off; else **Start as administrator** starts the launcher once more that way,
+  with the same options, and the first one ends.
+- **E17**: a start of the player's own did not bring the chosen copy of the game (below), so EldenNet joined none.
 - Both programs load Windows' libraries from Windows' own folder alone (`/DEPENDENTLOADFLAG:0x800` and
   `SetDefaultDllDirectories`), since the game's folder is where other mods put DLLs under those names. The packer refuses
   a program without it.
 
 A development build runs from its build folder with `--game` or `--steam`, as before.
+
+## A start of the player's own (O271, proposal 0020 §4; `join.hpp`, `win/join.cpp`)
+
+`launcher.toml` may name, for a copy of the game (`[[copies]]`), a start file or program of the player's own: a mod
+loader's. A plain start of that copy then goes through it, after the same checks and with the saves copied first:
+
+- The file runs as the player would run it, in its own folder: a `.bat` or `.cmd` by Windows' interpreter, a program
+  with the arguments kept for it. Nothing in it or beside it is changed.
+- A job object tells of each process it begins, and a look through the running processes, five times a second, finds a
+  game that Steam starts for it. The wait lasts while anything of the file's runs, and 45 s more.
+- Only the chosen copy is joined. Another copy, the anti-cheat's starter, no game at all, or one that runs as
+  administrator end in E17, which says which it was; a game that came up all the same plays on without EldenNet.
+- The launcher makes its watch block at once and then waits until `kernel32.dll` stands in the game's list of modules:
+  its own first thread has run by then, and whatever the loader wrote into the new process before that is done. A thread
+  of ours begun earlier would make Windows set the process up too soon. From there on it is a start like EldenNet's own.
+- Where the loader brings `eldennet.dll` itself, nothing is loaded twice, and the DLL finds the block and begins no
+  watcher of its own.
 
 ## What a start does (ARCH §4.2 to §4.6)
 
@@ -111,7 +134,9 @@ A development build runs from its build folder with `--game` or `--steam`, as be
 8. **Without EAC** (ARCH §4.5), for each run: the env method, the default since O269, sets `SteamAppId` and `SteamGameId`
    in the game's environment, and no file of ours lies beside the game. A game that ends by itself within 60 s with no
    window is taken for one that wants the file: `appid_method = "file"` is kept in `launcher.toml` and the game started
-   once more (`appid method=env held=0 run_ms=…`). The file method writes `1245620` into `steam_appid.txt` beside the
+   once more (`appid method=env held=0 run_ms=…`), after a look once a second for 8 s whether Steam has started it by
+   itself meanwhile: then the launcher says E04, or E03, and starts none beside it (`steam_started guarded=…
+   after_s=…`). The file method writes `1245620` into `steam_appid.txt` beside the
    game if it is absent (recorded in `launcher-state.toml` as ours), uses one that holds the id as it is, and leaves
    one with anything else alone, starting that run with the environment instead; it cannot write: E06. Ours
    is removed once the game's window shows (or after 120 s), at the game's exit, or never (`remove_after`), and only
@@ -151,17 +176,18 @@ part is `src/dash/main.cpp` with the launcher's own `win/` files.
 
 - **One at a time.** A second start asks the first to open the browser, and ends. While the game runs with EldenNet
   in it, a start opens the game's own dashboard; with the game but no EldenNet, it says so.
-- **Its end.** Ten minutes after the last tab closed, or at once when the game starts: the address and the files are
-  the game's then. EldenNet has 5 s to close its files. The launcher asks it to end before the pre-flight, and waits up
-  to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
-- **After a session** the launcher starts it with `--after-game` if a browser tab was open on the game's dashboard
-  (`dash_tabs` of the watch block), so that the tab goes on working; no browser is opened then.
+- **Its end.** Half a minute after the last tab closed (two minutes for the first one to come), or at once when the game
+  starts: the address and the files are the game's then. EldenNet has 5 s to close its files. The launcher asks it to end
+  before the pre-flight, and waits up to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
+- **Only with the launcher** (the owner, 2026-12-26). The launcher's window starts it, with `--launcher PID`, and it ends
+  as that process does, however it ends. Started by hand it says where the dashboard is opened, and nothing starts it
+  after a session.
 - **What it says.** One dialog for what stands in the way (no game folder, no GraceUI, another program at the address),
   in `dash_text`'s words. Its log is `dashboard-program.log`; EldenNet's own there is `dashboard.log`.
 
 ```text
 eldennet-dashboard [--game PATH] [--dll PATH] [--steam DIR] [--appdata DIR]
-tests: [--no-dialogs] [--no-browser] [--idle-ms N]    the launcher's: [--after-game]
+tests: [--no-dialogs] [--no-browser] [--idle-ms N] [--alone]    the launcher's: [--launcher PID]
 ```
 
 Exit codes: 0 done, 2 a usage error, 3 it could not serve.

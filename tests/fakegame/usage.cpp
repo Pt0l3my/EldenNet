@@ -85,6 +85,7 @@ void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand) {
          static_cast<unsigned long long>(heap_bytes() / 1024), handle_count(), thread_count(),
          frames != 0 ? sum_ms / static_cast<double>(frames) : 0.0, max_ms, static_cast<unsigned long long>(cpu - cpu_before));
   status_flush();
+  blocks_round(frame);
   sum_ms = max_ms = 0.0;
   frames = 0;
   cpu_before = cpu;

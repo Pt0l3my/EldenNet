@@ -104,15 +104,16 @@ inline std::optional<toml::table> table_of(Findings& f, const ContentFile& file)
 
 // What every such file says of itself: its version of the format, its revision and its provenance.
 inline void read_head(Findings& f, const toml::table& t, PersonaLayer& layer) {
-  const auto s = t["schema"].value<std::int64_t>();
+  // Exactly: the library's looser reading casts a number like 4e62 to a whole one unchecked.
+  const auto s = t["schema"].value_exact<std::int64_t>();
   if (!s || *s < kLayerSchema) {
     f.add("", -1, true, LayerProblem::BadSchema);
   } else if (*s > kLayerSchema) {
     f.add("", -1, true, LayerProblem::NewerSchema);
   }
   if (const toml::node* n = t.get("rev")) {
-    const auto rev = n->value<std::int64_t>();
-    if (!n->is_integer() || !rev || *rev < 0 || *rev > std::numeric_limits<std::uint32_t>::max()) {
+    const auto rev = n->value_exact<std::int64_t>();
+    if (!rev || *rev < 0 || *rev > std::numeric_limits<std::uint32_t>::max()) {
       f.add("", -1, true, LayerProblem::WrongType);
     } else {
       layer.rev = static_cast<std::uint32_t>(*rev);

@@ -10,12 +10,14 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/setup.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "devkit_fixture.hpp"
 #include "fake_grace.hpp"
+#include "samples_fixture.hpp"
 
 using namespace en::overlay;
 
@@ -53,7 +55,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(r.outcome == Outcome::Connected);
   CHECK(g.id == "eldennet");
   CHECK(g.name == "EldenNet");
-  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 171));  // GraceUI 0.2.171: protocol 1.39's pages (D464)
+  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 185));  // GraceUI 0.2.185: protocol 1.41's pages (D502)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
@@ -571,11 +573,11 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(n->notices_only());
   CHECK(ac.register_calls == 0);
 
-  // The floor's version, GraceUI 0.2.171, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
+  // The floor's version, GraceUI 0.2.185, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
   // set_hotkey_enabled, D280): the space and the view as with the vendored header's, since EldenNet calls no slot
   // after 1.9's but behind its has_cap.
   fake::Grace floor;
-  floor.version = GRACEUI_VERSION_PACK(0, 2, 171);
+  floor.version = GRACEUI_VERSION_PACK(0, 2, 185);
   floor.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, set_hotkey_enabled));
   auto f = connect(floor, with_space(), r);
   REQUIRE(f != nullptr);
@@ -784,6 +786,62 @@ TEST_CASE("overlay: the packed logs go to the browser with their answer, once, o
   CHECK(o->answer_later(space) == 1);
   CHECK(parsed(g.answers[second])["error"] == "internal");
   CHECK_FALSE(g.files.contains(second));
+  CHECK(g.answer_refused == 0);
+}
+
+TEST_CASE("overlay: a voice file from the browser comes whole with its command, once, and its answer waits (O277)") {
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  Space space(described(false, GameTalk::None).settings);
+  SampleFacts samples = en::overlay::test::files_world();
+  SpaceFacts facts;
+  facts.samples = &samples;
+  std::vector<std::uint8_t> bytes(300'000);
+  for (std::size_t i = 0; i < bytes.size(); ++i) bytes[i] = static_cast<std::uint8_t>(i * 7);
+  const auto send = [&](const nlohmann::json& args, std::vector<std::uint8_t> file, std::uint64_t now) {
+    const std::uint64_t reply = g.upload("voice.add", args.dump(), std::move(file));
+    (void)o->step(status(), &space, &facts, now);
+    return reply;
+  };
+  const auto detail = [&](std::uint64_t reply) { return parsed(g.answers.at(reply)).value("detail", std::string()); };
+  const nlohmann::json named{{"name", "Old Marrec.mp3"}}, nameless = nlohmann::json::object();
+  const std::uint64_t first = send(named, bytes, 1000);
+  CHECK(g.answers.empty());
+  const auto file = space.take_voice_file();
+  REQUIRE(file);
+  CHECK(file->name == "Old Marrec.mp3");
+  CHECK(file->bytes == bytes);
+  CHECK_FALSE(space.take_voice_file());
+  // One at a time: the next is told so while the first is read.
+  CHECK(detail(send(named, bytes, 1100)) == "Another file is still being read.");
+  space.voice_file_ended({FileEnd::Kept, "Old Marrec 2", 58'000, true, true});
+  CHECK(o->answer_later(space) == 1);
+  CHECK(parsed(g.answers.at(first))["ok"] == true);
+  CHECK(detail(first) ==
+        "Added as “Old Marrec 2”. Its best 0:58 are kept. Only its first ten minutes were read.");
+  space.voice_file_ended({FileEnd::NoVoice, {}});  // nothing waits
+  CHECK(o->answer_later(space) == 0);
+
+  const std::uint64_t mine = send(nameless, bytes, 1200);
+  const auto unnamed = space.take_voice_file();
+  REQUIRE(unnamed);
+  CHECK(unnamed->name.empty());
+  space.voice_file_ended({FileEnd::NoVoice, {}});
+  CHECK(o->answer_later(space) == 1);
+  CHECK(parsed(g.answers.at(mine))["error"] == "invalid_value");
+  CHECK(detail(mine) == "Nobody is heard speaking in it for 3 seconds on end.");
+
+  while (samples.files.size() < kFilesMost) samples.files.push_back(samples.files.back());
+  CHECK(detail(send(named, bytes, 1500)) == "200 voices are the most EldenNet keeps. Remove one first.");
+  samples = en::overlay::test::files_world();
+  // A command of that name with no file, which GraceUI itself refuses to bring.
+  const std::uint64_t bare = g.command("voice.add", R"({"name":"a.wav"})");
+  (void)o->step(status(), &space, &facts, 1600);
+  CHECK(detail(bare) == "The file is empty.");
+  CHECK_FALSE(space.take_voice_file());
+  CHECK(g.uploads.empty());
   CHECK(g.answer_refused == 0);
 }
 

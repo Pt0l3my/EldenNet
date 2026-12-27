@@ -115,6 +115,17 @@ PhaseA ErBackend::prove_talk(const GameThread& gt) {
   return PhaseA::Passed;
 }
 
+void ErBackend::talk_look(const GameThread& gt) {
+  if (inert_ || !talk_busy_ || talk_told_n_ != 0) return;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  talk_alone_ = true;
+  read_talk(gt);
+  talk_alone_ = false;
+}
+
 void ErBackend::read_talk(const GameThread& gt) {
   struct Quiet {
     bool& on;
@@ -147,7 +158,8 @@ void ErBackend::read_talk(const GameThread& gt) {
   const bool off = !talk_ || !book_.live(Group::Text) || !book_.live(Group::Params);
   if (!off) {
     // Until the names have passed their own tests in this world a table may be one that the game is still filling.
-    if (!ok(Group::Text) || !book_.phase_b(Group::Text) || !ok(Group::Params) || !room_for(kProving)) return;
+    const bool tested = talk_alone_ || (ok(Group::Text) && book_.phase_b(Group::Text) && ok(Group::Params));
+    if (!tested || !room_for(kProving)) return;
   }
   const PhaseA proved = off ? PhaseA::Failed : prove_talk(gt);
   if (proved == PhaseA::Running) return;

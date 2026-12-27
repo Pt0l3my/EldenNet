@@ -1,0 +1,110 @@
+# Package 64's first job: where a character's head is (Engine's K915: the words over somebody float too high, and do not
+# follow the head as the speaker sits, crouches or jumps). Reading alone. A walk from each body's own object through its
+# pointers keeps every place within reach of the feet where a joint or a mark could stand, and how each moves
+# (lodestar_trial.hpp's PointsSeek; its file lodestar-points.bin holds offsets and millimetres, never a byte of the game's
+# as it stands). Which of them is the head is told by the player's own poses: sitting takes it down by about half, a crouch
+# a little, a jump lifts it with the body; and it has to lie the same way behind somebody who sits, behind somebody who
+# stands, and again after a load.
+# Beside it: the near bodies' own objects and their thirteenth parts, which hold a body's height (a lead), and the numbers
+# of the animations they rest in (Engine asked for the merchant's).
+# Places: the players' wiki, read 2026-12-25; both people were met there in rounds 48 and 52.
+schema = 1
+id = "p64-head"
+what = "where the head is: sit, crouch, jump"
+
+[seek]
+points = true
+bodies = true
+fields = ["animation.number", "vitals.noticed", "menus.screen_state"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[step]]
+do = "Load a character at the grace Church of Elleh"
+detail = "ABOUT 7 MINUTES, no fight, no talk. BRING: a character for whom White Mask Varre still stands at the start of Limgrave (the one of package 62 will do). WHERE: the grace Church of Elleh, Limgrave, inside the ruined church. Stand beside the grace, on foot. When you can move, press Pause."
+button = "I stand at the church"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stand still beside the grace"
+detail = "Hands off: no step and no camera. The program looks for your character's head meanwhile."
+
+[[step]]
+do = "Rest at the grace, and stay seated"
+detail = "Use the grace, so that your character sits down. Leave its menu open and choose nothing. When your character sits, press Pause."
+button = "My character sits"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stay seated"
+
+[[step]]
+do = "Leave the grace and stand"
+detail = "Close the grace's menu, so that your character gets up. When it stands still, press Pause."
+button = "My character stands"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Crouch, and stay crouched"
+detail = "Crouch as for sneaking, and do not walk. When your character is down, press Pause."
+button = "My character crouches"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stay crouched, without a step"
+
+[[step]]
+do = "Stand up, then jump five times on the spot"
+detail = "Get up from the crouch and wait two seconds. Then jump five times straight up, without touching the direction keys, about one jump every two seconds. After the last one, press Pause."
+button = "I jumped five times"
+expect = ["looks"]
+
+[[step]]
+do = "Stand one step in front of Kale, the merchant"
+detail = "WHO: Merchant Kale, who sits by his fire with his donkey beside him. WHERE: in the same church, a few steps from the grace. Do NOT talk to him. Stand one step from him, on foot. When you stand still, press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stay in front of Kale, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Travel to The First Step, and stand before Varre"
+detail = "WHO: White Mask Varre, who STANDS, in white robes and a smooth white mask. WHERE: beside the grace The First Step, the first one in the open, south of the church. Travel there by the MAP (the loading matters). Stand one step from him, NO TALK. When you stand still, press Pause. Not there? Press Pause and stay by the grace."
+button = "I stand before Varre"
+expect = ["looks"]
+
+[[step]]
+wait = 90
+title = "Stay in front of Varre, still"
+detail = "The longest wait. The program looks for your head once more after the loading, and then for his."
+
+[[step]]
+do = "Crouch for five seconds, then stand up"
+detail = "Where you are, before Varre. Crouch, count to five, stand up, count to five. Then press Pause."
+button = "I crouched and stood up"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

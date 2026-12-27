@@ -5,6 +5,8 @@
 // Windows drawing: nothing of it is in the game.
 #include "win.hpp"
 
+#include <shellapi.h>
+
 #include <algorithm>
 
 #include "en/proto/ffi_guard.hpp"
@@ -148,7 +150,7 @@ HFONT panel_font(int points, int dpi, bool bold) {
 TaskPanel::~TaskPanel() { close(); }
 
 bool TaskPanel::open(HWND beside) {
-  if (hwnd_ != nullptr) return true;
+  if (open_) return true;
   WNDCLASSW wc{};
   wc.lpfnWndProc = panel_proc;
   wc.hInstance = GetModuleHandleW(nullptr);
@@ -168,10 +170,15 @@ bool TaskPanel::open(HWND beside) {
   const HMONITOR monitor = beside != nullptr ? MonitorFromWindow(beside, MONITOR_DEFAULTTOPRIMARY)
                                              : MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
   if (monitor != nullptr && GetMonitorInfoW(monitor, &mi)) area = mi.rcWork;
-  const int width = MulDiv(kWidth, dpi_, 96);
+  const int right = area.right - MulDiv(kRight, dpi_, 96), top = area.top + MulDiv(kTop, dpi_, 96);
+  open_ = make(RECT{right - MulDiv(kWidth, dpi_, 96), top, right, top + MulDiv(200, dpi_, 96)});
+  return open_;
+}
+
+bool TaskPanel::make(const RECT& at) {
+  place_ = at;
   hwnd_ = CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, kClass, L"EldenNet: the round's tasks",
-                          WS_POPUP | WS_BORDER, area.right - width - MulDiv(kRight, dpi_, 96),
-                          area.top + MulDiv(kTop, dpi_, 96), width, MulDiv(200, dpi_, 96), nullptr, nullptr,
+                          WS_POPUP | WS_BORDER, at.left, at.top, at.right - at.left, at.bottom - at.top, nullptr, nullptr,
                           GetModuleHandleW(nullptr), nullptr);
   if (hwnd_ == nullptr) return false;
   SetWindowLongPtrW(hwnd_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));  // SAFETY: on_panel's own
@@ -179,13 +186,74 @@ bool TaskPanel::open(HWND beside) {
   return true;
 }
 
+RECT TaskPanel::place() const noexcept {
+  RECT now = place_;
+  if (hwnd_ != nullptr) GetWindowRect(hwnd_, &now);
+  return now;
+}
+
 void TaskPanel::close() {
   if (hwnd_ != nullptr) DestroyWindow(hwnd_);
   hwnd_ = nullptr;
+  open_ = false;
+  resting_ = false;
   if (title_font_ != nullptr) DeleteObject(title_font_);
   if (text_font_ != nullptr) DeleteObject(text_font_);
   title_font_ = nullptr;
   text_font_ = nullptr;
+}
+
+void TaskPanel::rest(bool on) {
+  if (!open_ || on == resting_) return;
+  if (on) {
+    place_ = place();  // where the tester dragged it, if they did
+    if (hwnd_ != nullptr) DestroyWindow(hwnd_);
+    hwnd_ = nullptr;
+    button_ = note_at_ = RECT{0, 0, 0, 0};
+    more_at_.clear();
+  } else {
+    if (!make(place_)) return;  // tried again at the next turn
+    fit();
+    // Painted at once: left to the loop's next turn, it stood there blank for a moment.
+    RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW);
+  }
+  resting_ = on;
+}
+
+int TaskPanel::count() noexcept {
+  int n = 0;
+  for (HWND w = nullptr; n < 64 && (w = FindWindowExW(nullptr, w, kClass, nullptr)) != nullptr;) ++n;
+  return n;
+}
+
+void TaskPanel::raise() noexcept {
+  if (hwnd_ == nullptr || resting_) return;
+  SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+TaskPanel::Stands TaskPanel::stands(DWORD game_pid) const noexcept {
+  Stands out;
+  if (hwnd_ == nullptr) return out;
+  out.there = IsWindowVisible(hwnd_) != FALSE;
+  out.on_top = (GetWindowLongPtrW(hwnd_, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+  QUERY_USER_NOTIFICATION_STATE state{};
+  out.full_screen = SUCCEEDED(SHQueryUserNotificationState(&state)) && state == QUNS_RUNNING_D3D_FULL_SCREEN;
+  RECT mine{};
+  if (GetWindowRect(hwnd_, &mine) == FALSE) return out;
+  const POINT middle{(mine.left + mine.right) / 2, (mine.top + mine.bottom) / 2};
+  int steps = 0;  // windows come and go while they are walked: never for ever
+  for (HWND w = GetWindow(hwnd_, GW_HWNDPREV); w != nullptr && steps < 512; w = GetWindow(w, GW_HWNDPREV), ++steps) {
+    RECT r{};
+    if (IsWindowVisible(w) == FALSE || GetWindowRect(w, &r) == FALSE || PtInRect(&r, middle) == FALSE) continue;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(w, &pid);
+    if (pid == game_pid) {
+      out.over = 'g';
+      break;
+    }
+    out.over = 'o';  // often another program's invisible layer: told, and looked past for the game's own
+  }
+  return out;
 }
 
 int TaskPanel::header_height() const noexcept { return MulDiv(kHeader, dpi_, 96); }
@@ -210,7 +278,7 @@ std::optional<More> TaskPanel::in_more(int x, int y) const noexcept {
 
 void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note,
                      bool asks, const std::vector<MoreButton>& more) {
-  if (hwnd_ == nullptr) return;
+  if (!open_) return;
   // What the panel says, as one text: it is painted again only when that changes (once a second while a timer runs).
   std::string said(footer);
   said += key_works ? "|k" : "|c";
@@ -233,7 +301,11 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
   note_ = widen(note);
   asks_ = asks;
   more_ = more;
-  // Its height follows what it holds.
+  fit();
+}
+
+void TaskPanel::fit() {
+  if (hwnd_ == nullptr) return;
   const HDC dc = GetDC(hwnd_);
   const int height = layout(dc, nullptr);
   ReleaseDC(hwnd_, dc);
@@ -243,8 +315,7 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
     SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, now.right - now.left, height + 2,
                  SWP_NOMOVE | SWP_NOACTIVATE);
   } else {
-    // Still on top: another window may have taken the place.
-    SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    raise();  // still on top: another window may have taken the place
   }
   InvalidateRect(hwnd_, nullptr, FALSE);
 }

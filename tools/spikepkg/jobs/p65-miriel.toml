@@ -1,0 +1,78 @@
+# Package 65's first job: the game's own order "turn to face" at work, on somebody who stands (O261;
+# docs/ops/spikes/2026-12-25-first-writes.md, section 2.3, step 3). Reading alone. Round 52 showed that ordinary talks
+# turn heads only, and D's half turn is an animation of his own scene. By the game's talk scripts (Quarry's list) Miriel
+# has the plain order, the one all who turn have, and an animation only once it is done. The questions: which word
+# changes before the first stride; where the heading that he is to take is kept; whether he turns back.
+# So his object, all his parts and what stands behind each are copied, as in p62-turn. He is asked three times: from
+# behind, from the side, and after a loading, since his script counts.
+# And the proof of the talk's sheet and its texts by EldenNet's own reader (talk_words; Engine's K934): counts alone.
+# Places: the players' wiki, read 2026-12-26.
+schema = 1
+id = "p65-miriel"
+what = "Miriel spoken to from behind: does his body turn"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "speech_a.offer_kind", "menus.subtitle_talk",
+          "menus.screen_state", "menus.open_kinds", "animation.number"]
+talk_words = true
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at the grace Church of Vows"
+detail = "ABOUT 6 MINUTES, no fight. WHO: any character with this grace. WHERE: the grace Church of Vows, in the ruined church on the heights in the east of Liurnia. NOT LIT? Follow the road north along the eastern heights of Liurnia to the church. When you can move at the grace, press Pause."
+button = "I am at the Church of Vows"
+expect = ["looks"]
+
+[[step]]
+do = "Stand right behind Miriel, without talking"
+detail = "WHO: Miriel, Pastor of Vows, the giant tortoise with a bishop's hat. WHERE: inside the church, a few steps from the grace. Go round to his BACK, as close as the game still offers the talk, NO TALK KEY, his whole body in view, and press Pause. Is no talk offered at his back? Then stand at his side, as far back as it is."
+button = "I am behind Miriel"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Miriel, still"
+
+[[step]]
+do = "Talk to Miriel from behind, and stand still"
+detail = "Press the talk key where you are, and keep your feet still. Watch: does his whole body turn to you, or only his head? When his list opens, close it again. When he is silent and you can move, press Pause."
+button = "Miriel has finished"
+expect = ["looks", "line"]
+
+[[step]]
+wait = 20
+title = "Stand still: does he turn back?"
+
+[[step]]
+do = "Talk to Miriel from his side"
+detail = "Go to his SIDE, a quarter round him from where he looks now, one step away. Press the talk key and keep your feet still. When his list opens, choose the entry that lets him tell you something, if there is one, and then close the list. When you can move, press Pause."
+button = "I talked from his side"
+expect = ["looks", "line"]
+
+[[step]]
+do = "Travel to Church of Vows once, and go behind him"
+detail = "Open the map and travel to this same grace, Church of Vows: the loading sets him up anew. Then go to his BACK again, NO TALK KEY. Does he stand as he did at first? Press Pause."
+button = "I am behind Miriel again"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Miriel from behind once more"
+detail = "Press the talk key and keep your feet still. Does he turn this time as he did the first time? Close his list. When you can move, press Pause."
+button = "Miriel has finished"
+expect = ["looks", "line"]
+
+[[step]]
+wait = 10
+title = "Stand still behind Miriel"

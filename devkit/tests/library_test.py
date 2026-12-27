@@ -388,21 +388,54 @@ class Cave(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
-def level(low, high, height, climb=0.0):
+def shape(pieces, worn=None, bare=()):
+    """A model's file, of pieces that are each its corners and its triangles' numbers of them. `worn`: the name of the one
+    material that all of them have but those numbered in `bare`; each corner then lies in a picture where its own first two
+    numbers say."""
+    count, data, meshes, sets, buffers = len(pieces), b"", b"", b"", b""
+    each, materials = 16 if worn else 12, 1 if worn else 0
+    # behind the material, the meshes, their sets, their corners, and the one layout
+    lists = 0x80 + 32 * materials + (48 + 32 + 32) * count + 16
+    for i, (corners, numbers) in enumerate(pieces):
+        at = len(data)
+        data += b"".join(struct.pack("<3f", *c) + (struct.pack("<2h", int(c[0] * 2048), int(c[1] * 2048)) if worn else b"")
+                         for c in corners)
+        meshes += struct.pack("<II24x", 0, 9 if i in bare else 0) + struct.pack("<4I", 1, lists + 8 * i, 1, lists + 8 * i + 4)
+        sets += struct.pack("<IBBHII4I", 0, 0, 1, 0, len(numbers), len(data), 12, 0, 16, 0)
+        buffers += struct.pack("<8I", i, 0, each, len(corners), 0, 0, each * len(corners), at)
+        data += struct.pack("<%dH" % len(numbers), *numbers)
+        data += bytes(-len(data) % 16)
+    name = (worn or "").encode("utf-16-le") + b"\0\0" if worn else b""
+    names_at = lists + 8 * count + 20 * (1 + materials)
+    start = names_at + len(name)
+    start += -start % 16
+    head = b"FLVER\0L\0" + struct.pack("<II", 0x2001A, start) + struct.pack("<6I", len(data), 0, materials, 0, count, count)
+    head += struct.pack("<6f", *(0.0,) * 6) + bytes(8) + struct.pack("<BBHI", 16, 1, 0, 0)
+    head = (head + struct.pack("<III", count, 1, 0)).ljust(0x80, b"\0")
+    head += struct.pack("<8I", 0, names_at, 0, 0, 0, 0, 0, 0) * materials + meshes + sets + buffers
+    head += struct.pack("<4I", 1 + materials, 0, 0, lists + 8 * count)
+    head += b"".join(struct.pack("<II", i, i) for i in range(count)) + struct.pack("<5I", 0, 0, 2, 0, 0)
+    head += struct.pack("<5I", 0, 12, 0x15, 5, 0) * materials + name
+    return head.ljust(start, b"\0") + data
+
+
+def material(pictures):
+    """A material's file: its pictures, each a kind and a path."""
+    at, names, records = 56 + 48 * len(pictures), b"", b""
+    for pair in pictures:
+        places = []
+        for word in pair:
+            places.append(at + len(names))
+            names += word.encode("utf-16-le") + b"\0\0"
+        records += struct.pack("<QQIff20x", *places, 5, 1.0, 1.0)
+    return b"MAB\0" + struct.pack("<IQQIII20x", 2, 0, 0, 77, 0, len(pictures)) + records + names
+
+
+def level(low, high, height, climb=0.0, worn=None):
     """A model's file: one rectangle from `low` to `high`, both east and north, its corners against the clock; level, or
     climbing eastwards by `climb` for each metre."""
     corners = [(low[0], low[1]), (high[0], low[1]), (high[0], high[1]), (low[0], high[1])]
-    data = b"".join(struct.pack("<3f", x, height + x * climb, z) for x, z in corners)
-    data += struct.pack("<6H", 0, 1, 2, 0, 2, 3) + bytes(4)
-    head = b"FLVER\0L\0" + struct.pack("<II", 0x2001A, 0x140) + struct.pack("<6I", len(data), 0, 0, 0, 1, 1)
-    head += struct.pack("<6f", *(0.0,) * 6) + bytes(8) + struct.pack("<BBHI", 16, 1, 0, 0) + struct.pack("<III", 1, 1, 0)
-    head = head.ljust(0x80, b"\0")
-    lists = 0x80 + 48 + 32 + 32 + 16                 # the mesh, its set of triangles, its corners, their layout
-    head += bytes(32) + struct.pack("<4I", 1, lists, 1, lists + 4)
-    head += struct.pack("<IBBHII4I", 0, 0, 1, 0, 6, 48, 12, 0, 16, 0)
-    head += struct.pack("<8I", 0, 0, 12, 4, 0, 0, 48, 0)
-    head += struct.pack("<4I", 1, 0, 0, lists + 8) + struct.pack("<II", 0, 0) + struct.pack("<5I", 0, 0, 2, 0, 0)
-    return head.ljust(0x140, b"\0") + data
+    return shape([([(x, height + x * climb, z) for x, z in corners], [0, 1, 2, 0, 2, 3])], worn)
 
 
 def masks_of(rows):
@@ -500,7 +533,8 @@ def load(path):
                                      ctypes.c_void_p, ctypes.POINTER(TalkCount)]
     for call in (lib.en_dk_count_talks, lib.en_dk_count_voices, lib.en_dk_count_speakers):
         call.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), TAKE_TALLY, ctypes.c_void_p]
-    lib.en_dk_count_models.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_TALLY, ctypes.c_void_p]
+    lib.en_dk_count_models.argtypes = lib.en_dk_count_colours.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_TALLY,
+                                                                          ctypes.c_void_p]
     lib.en_dk_named_steps.restype = ctypes.c_int32
     lib.en_dk_named_steps.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), ctypes.POINTER(StepKind), ctypes.c_uint32,
                                       TAKE_STEP, ctypes.c_void_p, ctypes.POINTER(NamedCount)]
@@ -602,12 +636,14 @@ def named_hash(name):
 
 def sound_bank(lines):
     """A bank of voices: for each (voice, recording) an event, what it does, and the sound that lies in a file of its own. A
-    name in the voice's place is the event's own."""
+    name in the voice's place is the event's own, and seconds in the recording's a sound made as silence."""
     entries = b""
     for i, (voice, recording) in enumerate(lines):
         n = 5_000 + 10 * i
+        sound = (struct.pack("<IIBIIB", n, 0x40001, 2, recording, 1_234, 1) if isinstance(recording, int) else
+                 struct.pack("<IIBIIBI3f", n, 0x650002, 0, n, 0, 0, 12, recording, 0, 0))
         for kind, content in (
-                (2, struct.pack("<IIBIIB", n, 0x40001, 2, recording, 1_234, 1) + bytes(3) + bytes(17)),
+                (2, sound + bytes(3) + bytes(17)),
                 (3, struct.pack("<IHI", n + 1, 0x403, n) + bytes(5)),
                 (4, struct.pack("<IBI", named_hash(voice if isinstance(voice, str) else "Play_v%09d" % voice), 1, n + 1))):
             entries += struct.pack("<BI", kind, len(content)) + content
@@ -624,7 +660,8 @@ def recording(seconds, channels=1):
     return b"RIFF" + struct.pack("<I", len(inner)) + inner
 
 
-VOICE_FILES = {"/enus/vc123.bnk": sound_bank([(5_000, 123_456), (5_001, 654_321), (5_010, 777_777), ("Rustle_7", 654_321)]),
+VOICE_FILES = {"/enus/vc123.bnk": sound_bank([(5_000, 123_456), (5_001, 654_321), (5_010, 777_777), ("Rustle_7", 654_321),
+                                                  (5_990, 8.5)]),
                "/enus/wem/12/123456.wem": recording(6), "/enus/wem/65/654321.wem": recording(2, 2)}
 
 
@@ -648,7 +685,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 20 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 22 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -1040,7 +1077,7 @@ CAVE_FILES = {"/map/mapstudio/m12_01_00_00.msb.dcx": placement(
 
 
 def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, people=((7, 712_000_010),), stop_after=0, most=200):
-    """What one of the four counts answers, and its tallies as (what, of, n), without the noughts at their ends."""
+    """What one of the five counts answers, and its tallies as (what, of, n), without the noughts at their ends."""
     rows, whole = [], []
 
     def short(numbers):
@@ -1051,14 +1088,15 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
     def take(_context, tally):
         t = tally.contents
-        if t.what == 55:  # how long it took, never the same twice
+        if t.what in (55, 83):  # how long it took, never the same twice
             t.n[:] = [0] * len(t.n)
         rows.append((t.what, short(t.of), short(t.n)))
         whole.append(ctypes.string_at(ctypes.addressof(t), ctypes.sizeof(t)))
         return 1 if len(rows) == stop_after else 0
 
-    if which == "models":
-        return lib.en_dk_count_models(game, most, TAKE_TALLY(take), None), rows, whole
+    if which in ("models", "colours"):
+        count = lib.en_dk_count_models if which == "models" else lib.en_dk_count_colours
+        return count(game, most, TAKE_TALLY(take), None), rows, whole
     ask = CountAsk((ctypes.c_uint32 * len(maps))(*maps), (Line * len(lines))(*(Line(r, (a, b)) for r, a, b in lines)),
                    (ctypes.c_int32 * len(texts))(*texts), (PersonTalk * len(people))(*people),
                    len(maps), len(lines), len(texts), len(people))
@@ -1068,8 +1106,8 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
-           "models": (6, "9b8f93e215c05691")}
+COUNTED = {"talks": (118, "b73f8fda6608c7fb"), "voices": (20, "8f74dd9dc7a1b89d"), "speakers": (124, "549ab16335499076"),
+           "models": (6, "9b8f93e215c05691"), "colours": (17, "5b9ab7b855140ab9")}
 
 
 def steps(lib, game, check):
@@ -1182,13 +1220,17 @@ def counts(lib, game, check):
         r for r in rows for n in r[1] if n in {*range(5_000, 5_020), 777, *TEXTS} or n >= 712_000_000])
 
     got, rows, _ = tallies(lib, game, "voices", maps, people=people)
-    want = [(20, (), (1,)), (21, (), (1,)), (22, (135,), (1, 12, 4, 4)), (23, (), (1, 2)), (24, (), (3, 0, 0, 3, 1)),
+    want = [(20, (), (1, 0, 0, 1)), (21, (), (1,)), (22, (135,), (1, 15, 5, 5)), (23, (), (1, 2)), (24, (), (3, 0, 0, 3, 1)),
             (25, (), (2,)), (26, (0xFFFF, 1, 48_000), (1,)), (26, (0xFFFF, 2, 48_000), (1,)), (27, (), (1,)), (27, (2,), (1,)),
             (28, (MALFORMED,), (2,)), (29, (), (3, 3, 3, 2, 2, 1)), (29, (1,), (2, 1, 1, 1, 1, 1)),
-            (30, (7,), (2,)), (30, (8,), (1,)), (30, (9,), ()), (30, (10,), ())]
+            (30, (7,), (2,)), (30, (8,), (1,)), (30, (9,), ()), (30, (10,), ()),
+            # One made as silence, of 8.5 s, that no row leads to; of the four people two have a voice in its bank.
+            (31, (101, 12, 0, 2), (1, 1)), (32, (0, 3), (1, 1, 1)), (32, (0, 3, 2), (1, 1, 1)),
+            *((33, (k,) if k else (), (1, 1, 0, 2)) for k in range(3))]
     check("counts voices: %d %s" % (got, rows), got == OK and rows == want)
     got, rows, _ = tallies(lib, game, "voices", (MAP,), people=())
-    check("voices without people: %d" % got, got == OK and rows == want[:-4])
+    check("voices without people: %d" % got, got == OK and rows == [
+        (what, of, n[:2] if what == 33 else n) for what, of, n in want if what != 30])
 
     got, rows, _ = tallies(lib, game, "speakers", maps, people=people)
     # 5000 alone has a recording of one channel; CAVE_FILES has a body with the talk 1, which begins like it, and like 5.
@@ -1208,15 +1250,21 @@ def counts(lib, game, check):
     check("counts models: %d %s" % (got, rows), got == OK and rows == [
         (40, (), (2, 2, 1)), (41, (), (4, 2, 4, 2)), (42, (), (1,)), (43, (0, MALFORMED), (1,)), (44, (), (1, 1, 0, 0, 1)),
         (45, (), (0, 0, 1))])
+    got, rows, _ = tallies(lib, game, "colours")
+    check("counts colours: %d %s" % (got, rows), got == OK and rows == [
+        (70, (0, NOT_FOUND), ()), (70, (1,), (2,)), (70, (2, NOT_FOUND), ()), (71, (), (2, 1)), (72, (), (2, 2, 1)),
+        (73, (), (2, 2, 1, 0, 1)), (74, (), (1,)), (75, (0, UNSUPPORTED), (1,)), (75, (1, MALFORMED), (1,)),
+        (76, (0x15, 0, 1), (1, 2)), (77, (1,), (1, 1)), (78, (), (1, 2, 1)), (79, (1,), (1, 2)), (80, (0, 2), (1, 2)),
+        (81, (1, 8, 8, 1), (1,)), (82, (1,), (1,)), (83, (), ())])
     for which, counted in COUNTED.items():
         _, rows, whole = tallies(lib, game, which)
         check("as library_check counts: %s" % ((len(rows), digest_bytes(b"".join(whole))),),
               (len(rows), digest_bytes(b"".join(whole))) == counted)
         got, rows, _ = tallies(lib, game, which, stop_after=2)
         check("stops at a count of %s" % which, got == STOPPED and len(rows) == 2)
-        got = {"most": 201} if which == "models" else {"maps": ()}
+        got = {"most": 201} if which in ("models", "colours") else {"maps": ()}
         check("no count of %s" % which, tallies(lib, game, which, **got)[:2] == (WRONG_CALL, []))
-    check("no models", tallies(lib, game, "models", most=0)[0] == WRONG_CALL)
+    check("no models", all(tallies(lib, game, which, most=0)[0] == WRONG_CALL for which in ("models", "colours")))
     for wrong in ({"lines": LINES[::-1]}, {"lines": LINES[:1] * 2}, {"lines": ()}, {"texts": [2, 1]}, {"maps": (100_000_000,)},
                   {"people": ((1, 1),) * 1_025}):
         check("a wrong list: %s" % (str(wrong)[:60],), tallies(lib, game, "talks", **wrong)[:2] == (WRONG_CALL, []))
@@ -1417,7 +1465,10 @@ def main():
         files["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder([
             ("t712000010.esd", talk_script(SPEAKS)), ("t712000011.esd", talk_script(SPEAKS_TOO))])
         files.update(VOICE_FILES)
-        files["/chr/c0010.chrbnd.dcx"] = h.binder([("x\\c0010.hkx", b"none"), ("x\\c0010.flver", level((0, 0), (1, 1), 1))])
+        files["/chr/c0010.chrbnd.dcx"] = h.binder([("x\\c0010.hkx", b"none"), ("x\\c0010.flver", level((0, 0), (1, 1), 1, worn="x:\\y\\Coat.matxml"))])
+        files["/material/allmaterial_dlc01.matbinbnd.dcx"] = h.binder([
+            ("x\\coat.matbin", material([("Normal", "x\\chr\\c0010\\n.tif"), ("Albedo", "x\\chr\\c0010\\Tile.tif")])),
+            ("x\\other.matbin", b"MAB\0" + bytes(60))])
         files["/chr/c4321.chrbnd.dcx"] = b"no binder at all" * 9
         files["/chr/c0010_h.texbnd.dcx"] = h.binder([("x\\c0010.tpf", tile(FIRST))])
         files["/chr/c9998_l.texbnd.dcx"] = h.binder([("x\\c9998.tpf", tile(SECOND)), ("x\\c9998.txt", b"no pack")])
@@ -1445,7 +1496,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 20 label 0."))
+            check("loads", lines[0].startswith("abi 22 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -1484,7 +1535,7 @@ def main():
             (("forms", ICONS, 200), "forms 0 places 5 0 0 packs 5 numbers 4 others 1 opened 4 unread 1 why 4 images 3 odd 0 "
              "why 0 largest %d forms 2 calls 2 sum " % len(tile(FIRST)) +
              digest_bytes(b"".join(struct.pack("<6I", *f) for f in ICON_FORMS))),
-            *((("count", which, 200 if which == "models" else SPEAK_MAP), "count 0 calls %d sum %s" % counted)
+            *((("count", which, 200 if which in ("models", "colours") else SPEAK_MAP), "count 0 calls %d sum %s" % counted)
               for which, counted in COUNTED.items()),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
             (("tile", 307, 5, 4), "tile 6 then 0 size 2x2 bytes 16 seen 4 sum " + digest_bytes(small)),

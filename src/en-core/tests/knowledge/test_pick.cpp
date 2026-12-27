@@ -63,6 +63,7 @@ struct Moment {
   std::vector<std::string> since;
   std::string cued;
   std::size_t lines = kKnowledgeLinesDefault;
+  std::string reply;  // the speaker's own last line
 };
 
 SituationEvent event(std::string kind, std::string subject, std::string object = {}) {
@@ -100,6 +101,7 @@ auto with_talk(const UnitsWorld& w, const Moment& m, const std::string& state, U
   TurnTalk talk;
   talk.situation = &now;
   talk.player = m.player;
+  talk.npc_last = m.reply;
   talk.shown_last = m.shown;
   talk.since = m.since;
   talk.cued = m.cued;
@@ -639,9 +641,9 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // Off without the key, and at 0.
   CHECK(asked(world(""), {"What is that brindled thing like a quern?"}) == kPost);
   CHECK(asked(world("described = 0\n"), {"What is that brindled thing like a quern?"}) == kPost);
-  // Two words that many of the library's units hold say too little: twice one by the root of 11 is 0.603, of 12 0.577.
-  CHECK(asked(world("described = 3\n", 10), {"What is that brindled thing like a quern?"}) == bridge);
-  CHECK(asked(world("described = 3\n", 11), {"What is that brindled thing like a quern?"}) == kPost);
+  // Two words that many of the library's units hold say too little: twice one by the root of 6 is 0.816, of 7 0.756.
+  CHECK(asked(world("described = 3\n", 5), {"What is that brindled thing like a quern?"}) == bridge);
+  CHECK(asked(world("described = 3\n", 6), {"What is that brindled thing like a quern?"}) == kPost);
 }
 
 TEST_CASE("B79: a question that points back keeps the lines of the turn before") {
@@ -673,4 +675,857 @@ TEST_CASE("B79: a question that points back keeps the lines of the turn before")
   CHECK(asked(w, {"What of the watch, do they mean harm?"}, {kStranger}) == watch);
   // It opens nothing: a line that is closed by now does not come back.
   CHECK(asked(w, {"Do they mean harm?"}, {"lore.things.none"}) == kPost);
+}
+
+TEST_CASE("B138: a question that points back finds the search words that pair its name with a matter") {
+  const auto page = [](const std::string& kind, const std::string& id, const std::string& title) {
+    return "[[record]]\nid = \"" + kind + "." + id + "\"\nkind = \"" + kind + "\"\ntitle = \"" + title +
+           "\"\nthemes = [\"travel\"]\nopens = \"start\"\n[[record.note]]\nid = \"base\"\ntext = \"" + title +
+           " is known here.\"\n";
+  };
+  const auto world = [&](const std::string& back) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", ",
+            "\"wat's mother\", \"where is wat\", \"who broke the causeway\", ");
+      after(files, kBridgeFile, "  id     = \"watch\"\n  topics = [", "\"nan's mother\", \"where is nan\", ");
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + back;
+      }
+      files.push_back({std::string(kBookThemesFile), "schema = 1\nthemes = [\"travel\"]\n", ContentOrigin::Shipped});
+      files.push_back({std::string(kBookDir) + "person.toml",
+                       "schema = 1\n" + page("person", "wat", "Wat") + page("person", "nan", "Nan") +
+                           page("person", "bet", "Bet"),
+                       ContentOrigin::Shipped});
+      files.push_back({std::string(kBookDir) + "place.toml",
+                       "schema = 1\n" + page("place", "causeway", "The causeway"), ContentOrigin::Shipped});
+    });
+  };
+  const UnitsWorld w = world("back = [\"he\", \"his\", \"her\", \"she\", \"it\", \"they\"]\n");
+  const auto gives = [](const UnitsWorld& of, std::vector<std::string> player, const std::string& reply = {}) {
+    Moment m;
+    m.player = std::move(player);
+    m.reply = reply;
+    const std::string all = pick(of, m);
+    // What the newest line names gives 4, what was said before 2.
+    const auto named = [&](const std::string& id) {
+      const auto at = all.find(id + "=");
+      return at != std::string::npos && std::stoi(all.substr(at + id.size() + 1)) >= 4;
+    };
+    return std::string(named(kStranger) ? "wat" : "") + (named(kWatch) ? "nan" : "");
+  };
+  CHECK(gives(w, {"Who is Wat's mother?"}) == "wat");  // by name, as ever
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?"}) == "wat");
+  CHECK(gives(w, {"What is the causeway?", "Who broke it?"}) == "wat");
+  // The bare name brings no more than it did, and without the list of such words nothing is read again.
+  CHECK(gives(w, {"Who is Wat?", "Is he old?"}).empty());
+  CHECK(gives(world(""), {"Who is Wat?", "Who is his mother?"}).empty());
+  // "it" is no person, and "he" no place.
+  CHECK(gives(w, {"Who is Wat?", "Who is its mother?"}).empty());
+  CHECK(gives(w, {"Is Wat on the causeway?", "Who is his mother?"}) == "wat");
+  CHECK(gives(w, {"Is Wat on the causeway?", "Who broke it?"}) == "wat");
+  // Two that it could be: no guess, whoever has named them.
+  CHECK(gives(w, {"Did Wat fight Nan?", "Who is his mother?"}).empty());
+  CHECK(gives(w, {"Who rules here?", "Who is his mother?"}, "Wat and Nan do.").empty());
+  // What the line names itself before it points goes first; then the line before; then what the speaker has named.
+  CHECK(gives(w, {"Who is Wat?", "What of Nan, who is her mother?"}) == "nan");
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?"}, "Nan's man.") == "wat");
+  CHECK(gives(w, {"Who rules here?", "Who is his mother?"}, "Wat does.") == "wat");
+  // Over a line that points itself: the same word goes on about the same one, another is someone named since.
+  CHECK(gives(w, {"Who is Wat?", "Where is he?", "Who is his mother?"}, "He went with Nan.") == "wat");
+  // Someone's kin: once the speaker has said who, "she" is the mother and "he" the son. Written down before the rule.
+  struct Row {
+    std::vector<std::string> player;
+    std::string reply;
+    std::string meant;
+  };
+  const std::vector<Row> rows = {
+      {{"Who is Wat's mother?", "Where is she?"}, "Nan is.", "nan"},
+      {{"Who is Wat's mother?", "Where is he?"}, "Nan is.", "wat"},
+      {{"Who is Wat's father?", "Where is he?"}, "Nan is.", "nan"},
+      {{"Who is Wat's old teacher?", "Where is she?"}, "Nan was.", "nan"},
+      {{"Who is the mother of Wat?", "Where is she?"}, "Nan is.", "nan"},
+      {{"Who is Wat's lord?", "Where is he?"}, "Nan is.", "nan"},
+      {{"Who is Wat's mother?", "Where is she?"}, "I never learned that.", ""},
+      {{"Who is Wat's mother?", "Where is she?"}, "Nan or Bet, by what they say.", ""},
+      {{"Who is Wat's sister?", "Who is their mother?"}, "Nan is.", "nan"},
+      {{"Who is Wat?", "Who is his father?", "Where is he?"}, "Nan is.", "nan"},
+      {{"Who is Wat?", "Who is his mother?", "Where is he?"}, "Nan is.", "wat"},
+      {{"Who is Wat?", "Who is his mother?", "Where is she?"}, "Nan is.", "nan"},
+      {{"Who is Wat?", "Who is his father?", "Where is he?"}, "Nobody knows.", ""},
+      {{"Who is Wat?", "Is his castle old?", "Where is he?"}, "It is.", "wat"},
+      {{"Is Wat's castle old?", "Where is he?"}, "It is.", "wat"},
+      {{"Who did Wat fight?", "Where is he?"}, "Nan.", ""},
+      {{"Who did Wat fight?", "Where is he?"}, "Nobody at all.", "wat"},
+      {{"Who is Wat?", "Where is he?"}, "He fought Nan once.", "wat"},
+      {{"Tell me who Wat is.", "Where is he?"}, "He fought Nan once.", "wat"},
+      {{"Who is Wat?", "Who rules here?", "Where is he?"}, "Nan does.", ""},
+      {{"Who is Wat?", "I see.", "Where is he?"}, "Good.", "wat"},
+      {{"Who is Wat?", "Who is your mother?", "Where is she?"}, "Nan is.", "nan"},
+      {{"Who is Wat's sister, and where is she?"}, "", ""},
+      {{"What did Wat's sister say, and where is he?"}, "", "wat"},
+  };
+  for (const Row& r : rows) {
+    CAPTURE(r.player.front());
+    CAPTURE(r.player.back());
+    CAPTURE(r.reply);
+    CHECK(gives(w, r.player, r.reply) == r.meant);
+  }
+}
+
+TEST_CASE("B140: a thing that stands in every land is the one at hand") {
+  // Two keeps in lands without shipped places: the Greykeep answers to the bare word everywhere, as the first lands'
+  // places do, the Redkeep and its guard to theirs in their own land alone. There, too, is a mill the speaker can't
+  // tell of.
+  const auto place = [](const std::string& id, const std::string& more, const std::string& says) {
+    return "[[entry]]\nid = \"lore.places." + id + "\"\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n" +
+           "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" + more + "text = \"" + says + "\"\n";
+  };
+  const auto world = [&](const std::string& keep, const std::string& at = "here") {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"redkeep\", \"greykeep\", \"milby\"]\n";
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"keeps\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow.redkeep\", \"lore.places.shadow_legacy.greykeep\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::string base = "at = \"limgrave\"\n";
+        const std::size_t from = f.text.find(base);
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, base.size(), "at = \"" + at + "\"\n");
+      }
+      const std::string all = "audience = [\"all\"]\n";
+      const std::string grey = "topics = [\"greykeep\", \"castle\", \"soldiers\", \"mill on the cliff\"]\n";
+      const std::string guard = "  [[entry.part]]\n  id = \"guard\"\n  topics = [\"red guard\"]\n";
+      const std::string mill = "audience = [\"tie:lore.places.shadow.redkeep\"]\ntopics = [\"milby\", \"old mill\"]\n";
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       "schema = 1\n" + place("shadow_legacy.greykeep", all + grey, "A keep of grey stone."),
+                       ContentOrigin::Shipped});
+      files.push_back({"knowledge/lore/places/shadow.toml",
+                       "schema = 1\n" +
+                           place("shadow.redkeep", all + "topics = [\"redkeep\", \"red walls\"]\n" + keep,
+                                 "A keep of red stone.") +
+                           guard + (keep.empty() ? "" : "  near = [\"the soldiers\"]\n") +
+                           "  text = \"Its guard wears red.\"\n" +
+                           place("shadow.milby", mill + (keep.empty() ? "" : "near = [\"mill\"]\n"), "A mill."),
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, std::vector<std::string> player, const std::string& region,
+                        std::vector<std::string> beside = {}) {
+    Moment m;
+    m.region = region;
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!region.empty()) fs.region = region;
+      fs.beside = std::move(beside);
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      // Whom the talk itself brings (4 in the newest line, 2 before), not what stands around.
+      const auto score = [&](const std::string& id) {
+        const auto at = (" " + all + " ").find(" " + id + "=");
+        return at == std::string::npos ? 0 : std::stoi(all.substr(at + id.size() + 1));
+      };
+      std::string out;
+      if (score("lore.places.shadow_legacy.greykeep") >= 4) out += "grey";
+      if (score("lore.places.shadow.redkeep") >= 4) out += "red";
+      if (score("lore.places.shadow.redkeep#guard") >= 4) out += "guard";
+      return out;
+    });
+  };
+  const std::string words = "near = [\"castle\", \"keep\"]\n";
+  const UnitsWorld w = world(words);
+  const UnitsWorld without = world("");
+  // As it was: the bare word is the Greykeep's in every land, and the Redkeep needs its name.
+  CHECK(asked(without, {"Who holds the castle?"}, "shadow") == "grey");
+  CHECK(asked(without, {"What is the Redkeep?"}, "shadow") == "redguard");
+  // In its own land the castle is the one at hand, and what stands in another keeps silent on it.
+  CHECK(asked(w, {"What is that castle?"}, "shadow") == "redguard");
+  CHECK(asked(w, {"Who are the soldiers?"}, "shadow") == "guard");
+  // In the Greykeep's land and in a third, all is as it was.
+  CHECK(asked(w, {"What is that castle?"}, "shadow_legacy") == "grey");
+  CHECK(asked(w, {"Who holds the castle?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is that a keep?"}, "snowfield").empty());
+  // A soldier in general is nobody's guard: the Greykeep's bare word still finds it.
+  CHECK(asked(w, {"Were you a soldier?"}, "shadow") == "grey");
+  // By name, a place of another land answers wherever the two stand.
+  CHECK(asked(w, {"What is the Greykeep?"}, "shadow") == "grey");
+  CHECK(asked(w, {"What is the castle called Greykeep?"}, "shadow") == "grey");
+  // The talk goes before the ground: they spoke of the Greykeep, so "that castle" is that one.
+  CHECK(asked(w, {"Have you been to the Greykeep?", "Who holds that castle?"}, "shadow") == "grey");
+  CHECK(asked(w, {"Have you been to the Redkeep?", "Who holds that castle?"}, "shadow") == "redguard");
+  // The land isn't known: none read, the nearest site of grace alone, or the speaker's own place is another. As it was.
+  CHECK(asked(w, {"What is that castle?"}, "") == "grey");
+  CHECK(asked(w, {"What is that castle?"}, "shadow", {"limgrave"}) == "grey");
+  CHECK(asked(world(words, "limgrave"), {"What is that castle?"}, "shadow") == "grey");
+  CHECK(asked(world(words, "shadow"), {"What is that castle?"}, "shadow", {"limgrave"}) == "redguard");
+  // A longer phrase of another land's place takes its word with it, and the mill the speaker can't tell of is still
+  // not the one they know elsewhere.
+  CHECK(asked(w, {"Who owns the mill on the cliff?"}, "shadow") == "grey");
+  CHECK(asked(w, {"Is there a mill?"}, "shadow").empty());
+  // B158: what is pointed at stands before them both, so it is no thing of another land, where this one has none too.
+  for (const char* pointing : {"What is that castle over there?", "What is that castle?", "What are these old castles?",
+                               "What is the castle up ahead?", "Is there a castle near here?",
+                               "Who are those soldiers in the road?", "What castle is that?", "Is that a castle?",
+                               "Whose castle is that over there?"}) {
+    CAPTURE(pointing);
+    CHECK(asked(w, {pointing}, "snowfield").empty());
+    CHECK(asked(w, {pointing}, "") == "grey");  // the land isn't known
+  }
+  // Not so what was told of, what has a name, what the talk had gone to before, and no word that only joins.
+  CHECK(asked(w, {"What is that castle you told me of?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is that the castle you told me of?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"What is that castle, the Greykeep?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Have you been to the Greykeep?", "Who holds that castle?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"I heard that soldiers hold it."}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
+}
+
+TEST_CASE("B159: no place of another land comes along beside what is pointed at") {
+  // A line on turrets in general, told everywhere, that leads to a keep in one land.
+  const auto entry = [](const std::string& id, const std::string& topics, const std::string& more,
+                        const std::string& says) {
+    return "schema = 1\n[[entry]]\nid = \"lore." + id + "\"\nwhen = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\n" +
+           "src = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" +
+           "topics = " + topics + "\n" + more + "text = \"" + says + "\"\n";
+  };
+  // The encyclopedia has a page on them too, so the bare word names it ("church" does so in the shipped one).
+  const auto world = [&](bool book) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      if (book) {
+        files.push_back({std::string(kBookThemesFile), "schema = 1\nthemes = [\"travel\"]\n", ContentOrigin::Shipped});
+        files.push_back({std::string(kBookDir) + "custom.toml",
+                         std::string("schema = 1\n[[record]]\nid = \"custom.turret\"\nkind = \"custom\"\n") +
+                             "title = \"Turret\"\nthemes = [\"travel\"]\nopens = \"start\"\n" +
+                             "entries = [\"lore.customs.turrets.turrets\"]\n",
+                         ContentOrigin::Shipped});
+      }
+      for (ContentFile& f : files) {
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"turrets\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow_legacy.greykeep\", \"lore.customs.turrets.turrets\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::size_t from = f.text.find("at = \"limgrave\"\n");
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, std::string("at = \"limgrave\"\n").size(), "at = \"here\"\n");
+      }
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       entry("places.shadow_legacy.greykeep", "[\"greykeep\", \"grey walls\"]", "",
+                             "A keep of grey stone."),
+                       ContentOrigin::Shipped});
+      files.push_back({"knowledge/lore/customs/turrets.toml",
+                       entry("customs.turrets.turrets", "[\"turret\", \"old turrets\"]",
+                             "see = [\"lore.places.shadow_legacy.greykeep\"]\n", "Turrets are built to be seen."),
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto comes = [&](const UnitsWorld& w, const std::string& line, const std::string& region,
+                         const std::string& id) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk)).find(id + "=") !=
+             std::string::npos;
+    });
+  };
+  const std::string keep = "lore.places.shadow_legacy.greykeep";
+  for (const bool book : {false, true}) {
+    CAPTURE(book);
+    const UnitsWorld w = world(book);
+    for (const char* line : {"What is that turret over there?", "Do you like turrets?"}) {
+      CAPTURE(line);
+      CHECK(comes(w, line, "snowfield", "lore.customs.turrets.turrets"));
+      CHECK(comes(w, line, "shadow_legacy", keep));  // its own land
+    }
+    CHECK(comes(w, "Do you like turrets?", "snowfield", keep));  // nothing is pointed at
+    CHECK(comes(w, "Do you like turrets, these days?", "snowfield", keep));  // or nothing that a line tells of
+    CHECK_FALSE(comes(w, "What is that turret over there?", "snowfield", keep));
+    CHECK_FALSE(comes(w, "Is that a turret?", "snowfield", keep));
+  }
+}
+
+TEST_CASE("B140: `near` is not for a thing that stands in no land") {
+  std::string errors;
+  for (const std::string& e : units_errors([](std::vector<ContentFile>& files) {
+         after(files, kBridgeFile, kBridgeId, "near = [\"span\"]\n");
+       })) {
+    errors += e + "\n";
+  }
+  CHECK(errors.find("only a place, or a person found in a land, has words of its own land") != std::string::npos);
+}
+
+namespace {
+// People and things nobody ships, for the looks (Lore's B142), in words the shipped library has nowhere.
+std::string folk_entry(const std::string& id, const std::string& topic, const std::string& more, const std::string& says) {
+  return "[[entry]]\nid = \"lore." + id + "\"\nspoiler = 0\ntopics = [\"" + topic + "\", \"old " + topic +
+         "\"]\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" + more +
+         (more.find("when = ") == std::string::npos ? "when = [\"true\"]\n" : "") +
+         (more.find("audience = ") == std::string::npos ? "audience = [\"all\"]\n" : "") + "text = \"" + says + "\"\n";
+}
+constexpr const char* kLooks = "looks = [\"wimpled\", \"gnomon\", \"brindled\", \"quern\"]\n";
+
+// The speaker is told all of it, but with `told` off.
+UnitsWorld folk_world(const std::string& figures, const std::string& things = {}, bool told = true) {
+  std::string links;
+  const std::string both = figures + things;
+  for (std::size_t at = both.find("\nid = "); told && at != std::string::npos; at = both.find("\nid = ", at + 1)) {
+    links += (links.empty() ? "" : ", ") + both.substr(at + 6, both.find('\n', at + 1) - at - 6);
+  }
+  return units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == "knowledge/npcs/test_stake.toml" && !links.empty()) {
+        f.text += "\n[[segment]]\nid = \"folk\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\nlink = [" + links + "]\n";
+      }
+      if (f.path == kAliasesPath) f.text = "schema = 1\ndescribed = 3\n";
+      if (f.path != "personas/test_stake.toml") continue;
+      const std::string base = "at = \"limgrave\"\n";
+      const std::size_t from = f.text.find(base);
+      REQUIRE(from != std::string::npos);
+      f.text.replace(from, base.size(), "at = \"here\"\n");
+    }
+    files.push_back({"knowledge/lore/figures/test_folk.toml", "schema = 1\n" + figures, ContentOrigin::Shipped});
+    if (!things.empty()) {
+      files.push_back({"knowledge/lore/things/test_quarry.toml", "schema = 1\n" + things, ContentOrigin::Shipped});
+    }
+  });
+}
+
+// The lines of the tests' own people and things that a turn holds, by the last part of their ids, in order.
+std::string folk_asked(const UnitsWorld& w, std::vector<std::string> player, const std::string& region = {},
+                       std::size_t lines = kKnowledgeLinesDefault) {
+  Moment m;
+  m.region = region;
+  m.lines = lines;
+  m.player = std::move(player);
+  return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+    FlagState fs = read;
+    if (!region.empty()) fs.region = region;
+    std::string out;
+    const std::size_t speaker = units_subject(w, "test_stake");
+    for (const KnowledgeLine& line : w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk)) {
+      if (line.id.find(".test_folk.") == std::string::npos && line.id.find(".test_quarry.") == std::string::npos) continue;
+      out += (out.empty() ? "" : " ") + line.id.substr(line.id.rfind('.') + 1);
+    }
+    return out;
+  });
+}
+}  // namespace
+
+TEST_CASE("B142: somebody described by their looks and not named") {
+  const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");
+  const UnitsWorld w = folk_world(wat);
+  const UnitsWorld without = folk_world(folk_entry("figures.test_folk.wat", "wat", "", "Wat keeps a sluice."));
+  // Two of the looks, their endings aside; or one of them with a word of the text.
+  CHECK(folk_asked(without, {"Who was that wimpled man with a quern?"}).empty());
+  CHECK(folk_asked(w, {"Who was that wimpled man with a quern?"}) == "wat");
+  CHECK(folk_asked(w, {"Who was that man with querns and gnomons?"}) == "wat");
+  CHECK(folk_asked(w, {"Who was that wimpled man at the sluice?"}) == "wat");
+  // One look alone is not enough, nor the same one twice, and only a question asks.
+  CHECK(folk_asked(w, {"Who was that wimpled man?"}).empty());
+  CHECK(folk_asked(w, {"Who was so wimpled, with a wimple?"}).empty());
+  CHECK(folk_asked(w, {"I met a wimpled man with a quern."}).empty());
+  // A look is no search word, and the prompt never holds one.
+  CHECK(folk_asked(w, {"Do you own a quern?"}).empty());
+  for (const LoreEntry& e : w.knowledge.knowledge_files().entries) {
+    if (e.id != "lore.figures.test_folk.wat") continue;
+    CHECK(e.parts.front().looks.size() == 4);
+    CHECK(e.topics.size() == 2);
+    CHECK(e.parts.front().versions.front().text == "Wat keeps a sluice.");
+  }
+}
+
+TEST_CASE("B142: looks find nothing that couldn't be told anyway") {
+  const auto world = [](const std::string& more, bool told = true) {
+    return folk_world(folk_entry("figures.test_folk.wat", "wat", kLooks + more, "Wat keeps a sluice."), {}, told);
+  };
+  const std::string who = "Who was that wimpled man with a gnomon and a brindled quern?";
+  CHECK(folk_asked(world(""), {who}) == "wat");
+  CHECK(folk_asked(world("when = [\"runes >= 2\"]\n"), {who}).empty());              // not yet
+  CHECK(folk_asked(world("audience = [\"tie:lore.figures.test_folk.wat\"]\n", false), {who}).empty());  // not theirs to know
+}
+
+TEST_CASE("B142: whoever the line names is the one asked about") {
+  const std::string people = folk_entry("figures.test_folk.nan", "nan", "", "Nan keeps a weir.") +
+                             folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");
+  const std::string things = folk_entry("things.test_quarry.derrick", "derrick", "", "A derrick stands idle.") +
+                             folk_entry("things.test_quarry.hod", "hod", "looks = [\"mottled\", \"trefoil\"]\n", "A hod lies there.");
+  const UnitsWorld w = folk_world(people, things);
+  // A person named shuts out who else would come by their looks, however many of them the line tells.
+  CHECK(folk_asked(w, {"Was Nan the wimpled one with a gnomon and a brindled quern?"}) == "nan");
+  // Not who comes by the words of their text, as ever, nor a thing.
+  CHECK(folk_asked(folk_world(people + folk_entry("figures.test_folk.bet", "bet", "", "Bet has a wimpled gnomon.")),
+                   {"Did Nan see that wimpled gnomon?"}) == "nan bet");
+  CHECK(folk_asked(w, {"Was it Nan who had that mottled trefoil?"}) == "nan hod");
+  // A thing or a place named leaves the question who that was open; so does a person of an earlier line, who comes after.
+  CHECK(folk_asked(w, {"Who was that wimpled man with a quern, by the derrick?"}) == "derrick wat");
+  CHECK(folk_asked(w, {"Who is Nan?", "Who was that wimpled man with a quern?"}) == "wat nan");
+}
+
+TEST_CASE("B142: of two who fit the same words, the one of the land at hand") {
+  const auto fit = [](const std::string& id, const std::string& region, const std::string& looks) {
+    return folk_entry("figures.test_folk." + id, id, looks + "subjects = [\"region:" + region + "\"]\n", "Somebody's kin.");
+  };
+  const UnitsWorld w = folk_world(fit("ann", "shadow", kLooks) + fit("bet", "shadow_legacy", kLooks) +
+                                  fit("cob", "snowfield", kLooks));
+  const std::string who = "Who was that wimpled man with a quern?";
+  CHECK(folk_asked(w, {who}) == "ann bet cob");  // the land isn't known: as they stand
+  CHECK(folk_asked(w, {who}, "shadow") == "ann bet cob");
+  CHECK(folk_asked(w, {who}, "shadow_legacy") == "bet ann cob");
+  CHECK(folk_asked(w, {who}, "snowfield") == "cob ann bet");
+  // Words that fit many say too little of any: twice one by the root of 4 is 1, of 5 is 0.89. A third word mends it.
+  const auto many = [&](int n) {
+    std::string people;
+    for (int i = 0; i < n; ++i) people += fit(std::string("one") + static_cast<char>('a' + i), "shadow", kLooks);
+    return folk_world(people);
+  };
+  CHECK(folk_asked(many(4), {who}) == "onea oneb onec");
+  CHECK(folk_asked(many(5), {who}).empty());
+  CHECK(folk_asked(many(5), {"Who was that wimpled man with a gnomon and a quern?"}) == "onea oneb onec");
+  // Whoever fits more of the words goes first, wherever they are.
+  const UnitsWorld more = folk_world(fit("ann", "shadow", kLooks) + fit("bet", "shadow_legacy", "looks = [\"wimpled\", \"quern\"]\n"));
+  CHECK(folk_asked(more, {"Who was that wimpled man with a quern and a gnomon?"}, "shadow_legacy") == "ann bet");
+}
+
+TEST_CASE("B142: in a turn full of what the talk named, three looks take the last place") {
+  std::string things;
+  for (int i = 0; i < 12; ++i) {
+    things += folk_entry("things.test_quarry.pit_" + std::string(1, static_cast<char>('a' + i)), "zinc", "", "A pit.");
+  }
+  const UnitsWorld w = folk_world(folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice."), things);
+  // Every place of the turn is taken, all but the speaker's own by what the line names.
+  const std::string all = folk_asked(w, {"Is there zinc?"});
+  REQUIRE(all.starts_with("pit_a pit_b pit_c pit_d pit_e pit_f pit_g pit_h"));
+  // Two looks: none of them gives way. Three: only the last does.
+  CHECK(folk_asked(w, {"Who was that wimpled man with a quern, near the zinc?"}) == all);
+  const std::string sure = folk_asked(w, {"Who was that wimpled man with a gnomon and a quern, near the zinc?"});
+  CHECK(sure == all.substr(0, all.rfind(' ')) + " wat");
+}
+
+TEST_CASE("B142: where the speaker's standing lines take the whole turn, looks bring nobody") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) f.text = "schema = 1\ndescribed = 3\n";
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      f.text += "\n[[segment]]\nid = \"folk\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n"
+                "link = [\"lore.figures.test_folk.wat\"]\n";
+      for (const char* id : {"one", "two", "three", "four"}) {
+        f.text += "\n[[segment]]\nid = \"stands_" + std::string(id) +
+                  "\"\nmode = \"always\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\ntopics = []\n"
+                  "text = \"I hold post " + id + ".\"\n";
+      }
+    }
+    files.push_back({"knowledge/lore/figures/test_folk.toml",
+                     "schema = 1\n" + folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice."),
+                     ContentOrigin::Shipped});
+  });
+  // The setting's least: four lines, and the speaker has four that always stand.
+  const std::vector<std::string> asks = {"Who was that wimpled man with a gnomon and a quern?"};
+  CHECK(folk_asked(w, asks) == "wat");
+  CHECK(folk_asked(w, asks, {}, 5) == "wat");
+  CHECK(folk_asked(w, asks, {}, 4).empty());
+}
+
+TEST_CASE("B142: the shipped library knows its people by their looks") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&](const std::string& question) {
+    Moment m;
+    m.player = {question};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  // Questions of a reader who had not seen the words.
+  CHECK(asked("Who's the skinny one-armed fellow sneaking around the castle gate?").find(" lore.figures.as_found.gostoc=0") !=
+        std::string::npos);
+  CHECK(asked("Who is that little hairy fellow who turned into a bush?").find(" lore.figures.as_found.boc#seen=0") !=
+        std::string::npos);
+  CHECK(asked("Ran into a sorcerer with a towering hat and a thin sword. Who was that?").find(" lore.figures.as_found.rogier#seen=0") !=
+        std::string::npos);
+  // Small talk finds nobody by them.
+  CHECK(asked("Is it always this quiet?").find("lore.figures.") == std::string::npos);
+  CHECK(asked("How do you pass the time?").find("lore.figures.") == std::string::npos);
+}
+
+TEST_CASE("B142: `looks` are single words, and go with a text") {
+  const auto errors = [](const std::string& more) {
+    std::string out;
+    for (const std::string& e : units_errors([&](std::vector<ContentFile>& files) { after(files, kBridgeFile, kBridgeId, more); })) {
+      out += e + "\n";
+    }
+    return out;
+  };
+  CHECK(errors("looks = [\"mossy\", \"arched\"]\n").empty());
+  const std::string wrong = errors("looks = [\"mossy\", \"Arched\", \"two words\", \"ox\", \"mossy\"]\n");
+  CHECK_MESSAGE(wrong.find("looks[1]") != std::string::npos, wrong);
+  CHECK(wrong.find("looks[2]") != std::string::npos);
+  CHECK(wrong.find("looks[3]: is not one word of three small letters or more") != std::string::npos);
+  CHECK(wrong.find("looks[4]: stands there twice") != std::string::npos);
+  CHECK(wrong.find("Arched") == std::string::npos);  // no value of the file
+}
+
+TEST_CASE("B155: the name of a cave, a tomb or a ruin is read whole") {
+  const auto asked_of = [](const UnitsWorld& w, const char* who, const std::string& question) {
+    Moment m;
+    m.player = {question};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, who), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const auto has = [](const std::string& lines, const char* id) {
+    return lines.find(" " + std::string(id) + "=") != std::string::npos;
+  };
+  const char* const stormfoot = "lore.places.limgrave.tombs#stormfoot";
+  const char* const murkwater = "lore.places.limgrave.tombs#murkwater";
+  const char* const at_large = "lore.customs.burial.rites#catacombs";
+  const char* const old_tunnel = "lore.places.altus.caves#old_tunnel";
+  const char* const tunnel = "lore.places.altus.caves#altus_tunnel";
+  const UnitsWorld w = units_world();
+  // Neither what is told of catacombs at large, nor the other tombs of the land.
+  const std::string named = asked_of(w, "kale", "I mean to go into the Stormfoot Catacombs. What should I watch for?");
+  CHECK(has(named, stormfoot));
+  CHECK_FALSE(has(named, at_large));
+  CHECK_FALSE(has(named, murkwater));
+  // A name within a longer one isn't said; said by itself, it is.
+  const std::string older = asked_of(w, "kale", "Where is the Old Altus Tunnel?");
+  CHECK(has(older, old_tunnel));
+  CHECK_FALSE(has(older, tunnel));
+  CHECK(has(asked_of(w, "kale", "Where is the Altus Tunnel?"), tunnel));
+  const std::string both = asked_of(w, "kale", "Is the Old Altus Tunnel near the Altus Tunnel?");
+  CHECK(has(both, old_tunnel));
+  CHECK(has(both, tunnel));
+  // What the line says beside the name counts as ever, the same word too.
+  CHECK(has(asked_of(w, "kale", "What are catacombs?"), at_large));
+  const std::string kind_too = asked_of(w, "kale", "Is the Stormfoot Catacombs like all catacombs?");
+  CHECK(has(kind_too, stormfoot));
+  CHECK(has(kind_too, at_large));
+  const std::string like_it = asked_of(w, "kale", "Are there many tombs like the Stormfoot Catacombs?");
+  CHECK(has(like_it, stormfoot));
+  CHECK(has(like_it, at_large));
+  // Words that run into the name go with it, and so do those that would describe another place of the land.
+  CHECK_FALSE(has(asked_of(w, "kale", "I mean to go into the Road's End Catacombs."), "lore.places.limgrave.roads"));
+  CHECK_FALSE(has(asked_of(w, "kale", "What do miners dig for in the Old Altus Tunnel?"), tunnel));
+  // What several lines answer to is no name: these are all the ruins of the lake.
+  const std::string of_the_lake = asked_of(w, "kale", "What are those ruins in the lake?");
+  CHECK(has(of_the_lake, "lore.places.liurnia.ruins"));
+  CHECK(has(of_the_lake, "lore.places.liurnia.ruins#converted"));
+  // One who can't tell of the place still has what is told of its kind.
+  const std::string unknown = asked_of(w, "thops", "What is in the War-Dead Catacombs?");
+  CHECK_FALSE(has(unknown, "lore.places.caelid.tombs#war_dead"));
+  CHECK(has(unknown, at_large));
+  // Without the list the words count one by one.
+  const UnitsWorld loose = units_world_with([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path != kAliasesPath) continue;
+      const std::size_t from = f.text.find("\nwhole = [");
+      REQUIRE(from != std::string::npos);
+      f.text.erase(from + 1, f.text.find('\n', from + 1) - from - 1);
+    }
+  });
+  const std::string before =
+      asked_of(loose, "kale", "I mean to go into the Stormfoot Catacombs. What should I watch for?");
+  CHECK(has(before, stormfoot));
+  CHECK(has(before, at_large));
+  CHECK(has(asked_of(loose, "kale", "Where is the Old Altus Tunnel?"), tunnel));
+}
+
+TEST_CASE("B156: who asks for smithing stones hears of the mine at hand") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&](const std::string& question, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = {question};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const std::string mine = " lore.places.limgrave.caves#mine=";
+  CHECK(asked("Where can I find smithing stones?", "limgrave").find(mine) != std::string::npos);
+  CHECK(asked("What is that mine over there?", "limgrave").find(mine) != std::string::npos);
+  // What the stones are for is no question about a place, and in another land that mine is far off.
+  CHECK(asked("What are smithing stones for?", "limgrave").find(mine) == std::string::npos);
+  CHECK(asked("Where can I find smithing stones?", "caelid").find(mine) == std::string::npos);
+}
+
+TEST_CASE("B157: ruins are those at hand") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&](const char* who, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = {"What are those old ruins?"};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, who), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const auto has = [](const std::string& lines, const char* id) {
+    return lines.find(" lore.places." + std::string(id) + "=") != std::string::npos;
+  };
+  CHECK(has(asked("kale", "limgrave"), "limgrave.roads#soldiers"));
+  CHECK_FALSE(has(asked("kale", "limgrave"), "liurnia.ruins"));
+  CHECK(has(asked("roderika", "stormhill"), "limgrave.roads#soldiers"));  // the Gatefront Ruins lie below the hill
+  CHECK(has(asked("thops", "liurnia"), "liurnia.ruins"));
+  CHECK_FALSE(has(asked("thops", "liurnia"), "limgrave.roads#soldiers"));
+}
+
+// ---- B167: who else is around here ----
+
+// The people of `figures.as_found` that a question brings to `speaker` in a region, once these steps have passed. With
+// `past_the_end` the view names a stage that nobody has.
+std::string found_people(const UnitsWorld& w, const std::string& speaker, const std::string& line,
+                         const std::string& region, const std::vector<std::string>& steps = {},
+                         bool past_the_end = false) {
+  Moment m;
+  m.player = {line};
+  m.region = region;
+  return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+    FlagState fs = read;
+    if (region.empty()) {
+      fs.region.reset();
+    } else {
+      fs.region = region;
+    }
+    for (const std::string& step : steps) {
+      const auto i = w.knowledge.catalogue().find(step);
+      REQUIRE_MESSAGE(i.has_value(), step);
+      fs.bits[*i] = 1;
+      if (*i < fs.passed.size()) fs.passed[*i] = 1;
+    }
+    std::string out;
+    const std::string of = "lore.figures.as_found.";
+    const std::size_t who = units_subject(w, speaker);
+    WorldView view = w.knowledge.derive(fs);
+    if (past_the_end) std::fill(view.personas.begin(), view.personas.end(), std::size_t{999});
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, view, talk)) {
+      if (l.id.starts_with(of)) out += (out.empty() ? "" : " ") + l.id.substr(of.size());
+    }
+    return out;
+  });
+}
+
+bool among(const std::string& found, const std::string& one) {
+  // A line with a second wording stands in a part of its own.
+  return (" " + found + " ").find(" " + one + " ") != std::string::npos ||
+         (" " + found + " ").find(" " + one + "#seen ") != std::string::npos;
+}
+
+TEST_CASE("B167: who else is around here is whoever of this land is there still") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  // Where each of them is once they have gone on: a step of theirs that takes them off this ground.
+  const std::vector<std::pair<std::string, std::string>> gone = {
+      {"bernahl", "bernahl.at_manor"}, {"kenneth", "kenneth.in_court"}, {"patches", "patches.lake"},
+      {"roderika", "roderika.in_hold"}, {"blaidd", "blaidd.sworn"}, {"varre", "varre.audience"},
+      {"yura", "yura.near_academy"}, {"alexander", "alexander.tunnel"}};
+  std::vector<std::string> all;
+  for (const auto& [who, step] : gone) all.push_back(step);
+  for (const char* line : {"Who else lives around here?", "Have you met anyone around here?", "Who else is out here?",
+                           "Does anyone live near here?", "Is there anyone here who can help me?"}) {
+    CAPTURE(line);
+    const std::string now = found_people(w, "kale", line, "limgrave");
+    CAPTURE(now);
+    CHECK(among(now, "blaidd"));
+    CHECK(among(now, "yura"));
+    for (const char* far : {"iji", "gowry", "jerren", "boggart", "gostoc", "miriel", "thops", "rya"}) {
+      CHECK_FALSE(among(now, far));
+    }
+    // One who has gone on is no longer around, and the others are.
+    const std::string later = found_people(w, "kale", line, "limgrave", {"blaidd.sworn"});
+    CHECK_FALSE(among(later, "blaidd"));
+    CHECK(among(later, "yura"));
+    // All of them gone: nobody, and nobody of another land instead (the Engine's K1168).
+    CHECK(found_people(w, "kale", line, "limgrave", all) == "");
+  }
+  for (const auto& [who, step] : gone) {
+    CAPTURE(who);
+    CHECK_FALSE(among(found_people(w, "kale", "Who else lives around here?", "limgrave", {step}), who));
+  }
+}
+
+TEST_CASE("B167: a person is found by name and by look wherever they went, and the talk may be of another land") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const std::vector<std::string> gone = {"blaidd.sworn"};
+  CHECK(among(found_people(w, "kale", "Do you know Blaidd?", "limgrave", gone), "blaidd"));
+  CHECK(among(found_people(w, "kale", "Do you know Blaidd?", "limgrave"), "blaidd"));
+  // "In Caelid" isn't here, and where the land isn't known nobody is said to be near.
+  CHECK(found_people(w, "kale", "Have you met anyone in Caelid?", "limgrave") == "");
+  CHECK(found_people(w, "kale", "Who else lives around here?", "") == "");
+}
+
+TEST_CASE("B167: the dead are not around, and a person without a story is where the line says") {
+  const auto world = [](const char* state) {
+    return units_world_with([state](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path != "personas/blaidd.toml") continue;
+        f.text += std::string("\n[[stages]]\nid = \"on_the_ground\"\nwhen = \"flag('yura.dragon_dead')\"\n") +
+                  "at = \"limgrave\"\nstate = \"" + state + "\"\nroad = \"He is by the old ruins in the Mistwood.\"\n";
+      }
+    });
+  };
+  const char* const line = "Who else lives around here?";
+  const std::vector<std::string> then = {"blaidd.sworn", "yura.dragon_dead"};
+  CHECK(among(found_people(world("awake"), "kale", line, "limgrave", then), "blaidd"));
+  CHECK_FALSE(among(found_people(world("senseless"), "kale", line, "limgrave", then), "blaidd"));
+
+  // A line on a character that has no stages. Its id comes before the others', of whom Kalé holds a full turn.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    files.push_back({"knowledge/lore/figures/an_old_man.toml",
+                     std::string("schema = 1\n[[entry]]\nid = \"lore.figures.an_old_man.warden\"\n") +
+                         "about = \"test_tollwarden\"\nwhen = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\n" +
+                         "subjects = [\"region:limgrave\"]\ntopics = [\"toll\", \"tollgate\"]\n" +
+                         "near = [\"who else lives\"]\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\n" +
+                         "drafted = \"assisted\"\nreview = \"test\"\n" +
+                         "text = \"An old man takes the toll by the gate.\"\n",
+                     ContentOrigin::Shipped});
+  });
+  const auto comes = [&](const std::string& region) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk))
+                 .find("lore.figures.an_old_man.warden") != std::string::npos;
+    });
+  };
+  CHECK(comes("limgrave"));
+  CHECK_FALSE(comes("stormhill"));
+}
+
+TEST_CASE("B167: a stage past the end of a person's list reads as their last one") {
+  // The view and the content come from one build, so this never happens in the game; it must not read past the end.
+  const UnitsWorld w = units_world();
+  const std::string line = "Who else lives around here?";
+  CHECK_FALSE(among(found_people(w, "kale", line, "limgrave", {}, true), "blaidd"));
+  CHECK(among(found_people(w, "kale", line, "limgrave"), "blaidd"));
+}
+
+// The lines of one file of `figures` that "Where can I find X?" brings to a road trader, each with its wording's number,
+// once these steps have passed; and the stage that the person is in then, by its place in their file.
+std::pair<std::string, std::size_t> told_of(const UnitsWorld& w, const std::string& file, const std::string& who,
+                                            const std::vector<std::string>& steps) {
+  Moment m;
+  m.player = {"Where can I find " + who + "?"};
+  m.region = "limgrave";
+  return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+    FlagState fs = read;
+    for (const std::string& step : steps) {
+      const auto i = w.knowledge.catalogue().find(step);
+      REQUIRE_MESSAGE(i.has_value(), step);
+      fs.bits[*i] = 1;
+      if (*i < fs.passed.size()) fs.passed[*i] = 1;
+    }
+    std::string out;
+    const std::string of = "lore.figures." + file + ".";
+    const std::size_t kale = units_subject(w, "kale");
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(kale, fs, w.knowledge.derive(fs), talk)) {
+      if (!l.id.starts_with(of)) continue;
+      out += (out.empty() ? "" : " ") + l.id.substr(of.size()) + (l.version < 0 ? "" : ":" + std::to_string(l.version));
+    }
+    return std::pair{out, w.knowledge.active_stage(units_subject(w, who), fs)};
+  });
+}
+
+TEST_CASE("B169: each is told of where their own stage has them, in one line, and nowhere once they have gone on") {
+  const UnitsWorld w = units_world();
+  // The steps come one after another, as a journey takes them. A step with a minus goes out again.
+  struct Row {
+    const char* who;
+    std::vector<std::string> steps;
+    std::size_t stage;
+    std::string line;
+  };
+  const std::vector<Row> rows = {
+      {"corhyn", {}, 0, ""},
+      {"corhyn", {"corhyn.left_hold"}, 1, "corhyn_on_the_road#seen:0"},
+      {"corhyn", {"corhyn.found_master"}, 2, "corhyn_on_the_road#seen:1"},
+      {"corhyn", {"corhyn.on_bridge", "corhyn.in_capital"}, 2, ""},  // the next step has come, and he still stands there
+      {"corhyn", {"-corhyn.on_bridge"}, 3, "corhyn_in_the_capital"},
+      {"corhyn", {"corhyn.not_gone", "corhyn.riddle_answered", "corhyn.in_snow"}, 4, ""},  // one number; not gone yet
+      {"corhyn", {"-corhyn.not_gone"}, 5, "corhyn_in_the_snow"},
+      {"corhyn", {"story.erdtree_burned", "corhyn.in_ash"}, 6, ""},
+      {"corhyn", {"corhyn.lost"}, 7, ""},
+      {"millicent", {}, 0, ""},
+      {"millicent", {"millicent.healed"}, 1, ""},
+      {"millicent", {"millicent.at_shack"}, 2, ""},
+      {"millicent", {"millicent.went_on"}, 3, "millicent_on_the_plateau#seen:0"},
+      {"millicent", {"millicent.armed"}, 4, "millicent_on_the_plateau#seen:1"},
+      {"millicent", {"millicent.at_windmill"}, 5, "millicent_on_the_plateau#seen:2"},
+      {"millicent", {"millicent.in_snows"}, 6, "millicent_in_the_snow"},
+      {"millicent", {"millicent.at_tree"}, 7, ""},
+      {"millicent", {"millicent.sisters_beaten"}, 8, ""},
+      {"rya", {}, 0, ""},
+      {"rya", {"rya.invited"}, 1, ""},
+      {"rya", {"rya.on_plateau"}, 2, "rya"},
+      {"rya", {"rya.at_home"}, 3, ""},
+      {"rya", {"rya.true_shape"}, 4, ""},
+      {"boggart", {}, 0, ""},
+      {"boggart", {"boggart.prawn_seller"}, 1, ""},
+      {"boggart", {"boggart.at_moat"}, 2, "boggart"},
+      {"boggart", {"boggart.dying"}, 3, ""}};
+  std::string who;
+  std::vector<std::string> so_far;
+  for (const Row& row : rows) {
+    if (who != row.who) so_far.clear();
+    who = row.who;
+    for (const std::string& step : row.steps) {
+      if (step.starts_with("-")) {
+        std::erase(so_far, step.substr(1));
+      } else {
+        so_far.push_back(step);
+      }
+    }
+    CAPTURE(who);
+    CAPTURE(row.stage);
+    const auto [told, stage] = told_of(w, "further_on", who, so_far);
+    CHECK(stage == row.stage);
+    CHECK(told == row.line);
+  }
+}
+
+TEST_CASE("B171: whoever has left the place of their line is told of as gone, and Patches as back") {
+  const UnitsWorld w = units_world();
+  const std::vector<std::pair<std::string, std::vector<std::string>>> gone = {
+      {"bernahl", {"bernahl.at_manor"}}, {"patches", {"patches.lake"}}, {"roderika", {"roderika.in_hold"}},
+      {"blaidd", {"blaidd.sworn"}}, {"rya", {"rya.on_plateau"}}, {"varre", {"varre.audience"}},
+      {"yura", {"yura.near_academy"}}, {"boc", {"boc.collapsed"}}, {"alexander", {"alexander.tunnel"}},
+      {"thops", {"thops.dead"}}, {"boggart", {"boggart.at_moat"}}, {"jerren", {"jerren.at_the_body"}}};
+  for (const auto& [who, steps] : gone) {
+    CAPTURE(who);
+    CHECK(told_of(w, "as_found", who, {}).first == who + "#seen:0");
+    CHECK(told_of(w, "as_found", who, steps).first == who + "#seen:1");
+    CHECK(told_of(w, "as_found", who, steps).second != 0);  // their own stage has moved on with it
+  }
+  CHECK(told_of(w, "as_found", "patches", {"patches.lake", "patches.manor"}).first == "patches#seen:1");
+  for (const char* back : {"patches.ambush_again", "patches.last_shop", "patches.begged_off"}) {
+    CAPTURE(back);
+    CHECK(told_of(w, "as_found", "patches", {"patches.lake", "patches.manor", back}).first == "patches#seen:2");
+  }
+}
+
+TEST_CASE("B167: only a person found in a land has `near` words") {
+  const auto errors = [](const std::string& more) {
+    std::string all;
+    for (const std::string& e : units_errors_adding(
+             "knowledge/lore/figures/by_the_road.toml",
+             "schema = 1\n[[entry]]\nid = \"lore.figures.by_the_road.warden\"\n" + more +
+                 "when = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\ntopics = [\"toll\", \"tollgate\"]\n"
+                 "near = [\"who else lives\"]\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\n"
+                 "review = \"test\"\ntext = \"An old man takes the toll by the gate.\"\n")) {
+      all += e + "\n";
+    }
+    return all;
+  };
+  const std::string says = "only a place, or a person found in a land, has words of its own land";
+  CHECK(errors("about = \"test_tollwarden\"\n").find(says) != std::string::npos);
+  CHECK(errors("subjects = [\"region:limgrave\"]\n").find(says) != std::string::npos);
+  CHECK(errors("about = \"test_tollwarden\"\nsubjects = [\"region:limgrave\"]\n") == "");
 }

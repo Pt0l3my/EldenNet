@@ -99,6 +99,24 @@ std::uint32_t removed(const Run& r, Removed what) {
 
 }  // namespace
 
+TEST_CASE("step 6: a direction written as a sentence of its own is no speech, and goes from the subtitle too") {
+  const Run r = whole("Growl. Leave this hall.");
+  CHECK(texts(r) == V{"Leave this hall."});
+  CHECK(removed(r, Removed::Narration) == 6);
+  for (const char* gone : {"A sigh.", "A long sigh...", "Chuckles softly.", "SIGHS.", "A deep bow.", "A slight bow.", "A pause.",
+                           "Hiss!"}) {
+    CAPTURE(gone);
+    CHECK(whole(gone).sentences.empty());
+    CHECK(bytewise(gone).sentences.empty());
+  }
+  for (const char* kept : {"Bow!", "Pause!", "Sigh all you like.", "A bow and three arrows.", "Laughs are cheap.",
+                           "A soldier's sigh.", "Gasps, and then nothing.", "Growl, dog!", "A low, long sigh.", "A bow.",
+                           "A short bow.", "A great bow."}) {
+    CAPTURE(kept);
+    CHECK(texts(whole(kept)) == V{kept});
+  }
+}
+
 TEST_CASE("step 7: sentences end at a terminator run and closing quotes before white space or the stream's end") {
   CHECK(texts(whole("The ford is low. Cross at dawn! Will you? Good.")) ==
         V{"The ford is low.", "Cross at dawn!", "Will you?", "Good."});
@@ -217,6 +235,13 @@ TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, 
   CHECK(texts(whole("Recall: x\nRecall: nothing. I've no more to say.")) == V{"I've no more to say."});
   CHECK(texts(whole("Recall: x\nRecall: nothing here is yours. Go.")) == V{"Nothing here is yours.", "Go."});
   CHECK(whole("Recall: x\nRecall: nothing.\n").sentences.empty());
+  // A labelled line with another after it is a note once more, however many there are; the last one is the answer.
+  CHECK(texts(whole("Recall: x\nRecall: the ford, and who holds it.\nAye. No.")) == V{"Aye.", "No."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing. The ford is far.\n\n**Aye.**")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: the ford.\n**Recall:** the weir.\nAye.")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: the ford.\nRecall: aye, the weir.")) == V{"Aye, the weir."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing\nRecall: Aye.\n")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall:\nAye.\nNo.")) == V{"Aye.", "No."});  // the label alone, then the answer
   // Not a Recall line: another word, no colon, or later in the reply.
   CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
   CHECK(texts(whole("Recall the ford? Aye.")) == V{"Recall the ford?", "Aye."});
@@ -318,6 +343,15 @@ TEST_CASE("step 5: a leading Name:, and quotation marks at a sentence's edges") 
   CHECK(texts(whole("reed-cutter: Low water.", names)) == V{"Low water."});
   CHECK(texts(whole("Old Ferry-Hand: Low water.")) == V{"Low water."});  // the general pattern
   CHECK(texts(whole("Low water. Brannoch: again.", names)) == V{"Low water.", "Brannoch: again."});  // first only
+  // The character's own words before a colon are no name (the known set, 2026-12-26: a reply began in the middle).
+  for (const std::string own : {"So it is said: thou art come from afar.", "Know this: Brannoch holds the weir.",
+                                "Listen: the wind has turned.", "Hear me: Go no further."}) {
+    CAPTURE(own);
+    CHECK(texts(whole(own, names)) == V{own});
+    CHECK(whole(own, names).sentences == bytewise(own, names).sentences);
+  }
+  CHECK(texts(whole("Keeper of the Weir: Low water.")) == V{"Low water."});
+  CHECK(texts(whole("Brannoch: low water.", names)) == V{"low water."});  // their own name, whatever follows
   const Run quoted = whole("\"The weir holds. Mostly.\"");
   CHECK(texts(quoted) == V{"The weir holds.", "Mostly."});
   CHECK(removed(quoted, Removed::Quotes) == 2);

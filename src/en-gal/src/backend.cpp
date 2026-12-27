@@ -21,6 +21,11 @@ using roles::Enum;
 using roles::Fld;
 using roles::Item;
 
+const char* to_string(JointLook l) noexcept {
+  static constexpr const char* k[kJointLooks] = {"good", "other_body", "no_table", "no_turn", "neck", "height", "aside"};
+  return static_cast<std::size_t>(l) < kJointLooks ? k[static_cast<std::size_t>(l)] : "none";
+}
+
 const char* to_string(ReadMode m) noexcept {
   switch (m) {
     case ReadMode::Full: return "full";
@@ -254,6 +259,11 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
       continue;
     }
+    if (slot != kRenderChr && &f == b_.field(Fld::ChrFigure)) {
+      // The way to a body's joints is asked for by the render feed alone.
+      std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
+      continue;
+    }
     if (!menu_leads_ && &f == b_.field(Fld::NpcMenu)) {
       // Likewise the far lead of the game's menus (set_menu_leads).
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
@@ -412,6 +422,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
     seen_count_ = 0;
+    kept_n_ = 0;
     called_ = Called{};
   }
   if (mode_ == ReadMode::Full) {
@@ -438,7 +449,11 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (up) (void)test_groups(gt, true);
   // Last of the frame's parts, so that a tight budget drops it first and nothing else (Engine's K771).
-  if (mode_ == ReadMode::Full && ok(Group::World)) read_followed(gt, out);
+  if (mode_ == ReadMode::Full && ok(Group::World)) {
+    const std::size_t near = seen_count_;
+    read_followed(gt, out);
+    keep_missed(gt, out, near);
+  }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
@@ -868,6 +883,11 @@ ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, cons
   ch.team = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrTeam)).value_or(0));
   ch.block = proto::BlockId{static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrBlock)).value_or(0))};
   ch.on_screen = c.bit(b_.field(Fld::ChrOnScreen)).value_or(false);
+  // Asked only while a great foe's fight is on, where a helper's team may be the only thing that tells; and never of the
+  // spirits, who have a set of their own.
+  if (called_.foe != 0 && call_told(false) && set_of(ch.handle.raw) != d_.layout().chr_sets()->summoned) {
+    ch.called = called_by(ch.kind, ch.team, c.bit(b_.field(Fld::ChrSwitchedOn)));
+  }
   if (const auto h = c.u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
   if (combat) {
     if (const auto h = c.u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
@@ -916,15 +936,15 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t stride = b_.stride_of(Cls::NearEntry);
   // ARCH §6.6 #4: bounds that make sense (aligned, the end not before the start, a whole number of entries, no
   // more than a megabyte of them; an empty list may be two nulls) or a fault. A list longer than a snapshot walks
-  // is no fault: the game's held 119 in the open world (WHY§572). It is nearest first, so its first kWalkEntries
-  // are walked and the rest are farther.
+  // is no fault: the game's held 119 in the open world (WHY§572). Its first kWalkMost entries are looked at, and of
+  // those within reach the nearest kWalkEntries are read.
   if (!begin || !end || stride == 0 || (*begin == 0 && *end != 0) || *begin % 8 != 0 || *end < *begin ||
       (*end - *begin) % stride != 0 || *end - *begin > kMaxNearListBytes) {
     fault(Group::World);
     return;
   }
   near_all_ = static_cast<std::uint32_t>((*end - *begin) / stride);
-  const std::uint32_t count = std::min(near_all_, kWalkEntries);
+  const std::uint32_t count = std::min(near_all_, kWalkMost);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
     remember(Group::World, instance(Item::Characters) + vec->off, *begin);
@@ -936,25 +956,53 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     fault(Group::World);
     return;
   }
-  const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
+  const std::uint32_t keep = most_near();
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  std::uint32_t examined = 0, mismatched = 0;
-  float last = -1.0f;
-  for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
+  // Those within reach, nearest first by our own sorting. This reader runs beside the game, and catches the list between
+  // being filled anew and being sorted: in 31 of 6,838 lists on the rounds' tapes somebody beyond 40 m stood before one
+  // within (Lodestar 55), and a walk that ended there would lose everybody after them (K1150).
+  struct Near {
+    float dist = 0;
+    std::uint32_t place = 0;  // in the list, for two as far
+    std::uint64_t at = 0;
+  };
+  std::array<Near, kWalkMost> all{};
+  std::uint32_t there = 0;
+  float last = std::numeric_limits<float>::lowest();  // whoever stands at hand is told at less than zero
+  for (std::uint32_t k = 0; k < count; ++k) {
     const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
     const auto chr = entry.ptr(b_.field(Fld::NearChr));
     const auto dist = entry.f32(b_.field(Fld::NearDistance));
     if (!chr || !dist || *chr == 0 || *chr % 8 != 0 || !std::isfinite(*dist)) {
+      if (k < kWalkEntries) soft(Group::World);
+      continue;
+    }
+    if (*dist <= within) {
+      if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
+      all[there++] = Near{*dist, k, *chr};
+    }
+    last = std::max(last, *dist);
+  }
+  std::sort(all.begin(), all.begin() + there, [](const Near& x, const Near& y) {
+    return x.dist != y.dist ? x.dist < y.dist : x.place < y.place;
+  });
+  // Caught as the game sorts it in place, the list can name one body twice, and another not at all (keep_missed's).
+  std::uint32_t once = 0;
+  for (std::uint32_t k = 0; k < there; ++k) {
+    const auto told = all.begin() + once;
+    if (std::any_of(all.begin(), told, [&](const Near& o) { return o.at == all[k].at; })) {
       soft(Group::World);
       continue;
     }
-    if (*dist > within) break;  // the list is nearest first: the rest are farther
+    all[once++] = all[k];
+  }
+  there = once;
+  std::uint32_t examined = 0, mismatched = 0;
+  for (std::uint32_t k = 0; k < std::min(there, kWalkEntries) && out.chars.size() < keep; ++k) {
     ++examined;
-    if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
-    last = std::max(last, *dist);
     bool mismatch = false;
-    const auto c = object(gt, Group::World, Cls::Character, *chr, kChr, &mismatch);
+    const auto c = object(gt, Group::World, Cls::Character, all[k].at, kChr, &mismatch);
     if (!c) {
       if (!mismatch) return;  // a copy fault: a hard fault for world, counted; the walk stops
       ++mismatched;
@@ -962,13 +1010,15 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       continue;
     }
     proto::Chr ch;
-    const Body got = read_chr(gt, *c, out, *dist, ch, true);
+    const Body got = read_chr(gt, *c, out, all[k].dist, ch, true);
     if (got == Body::Stop) return;
     if (got == Body::Skip) {
       soft(Group::World);
       continue;
     }
-    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{ch.handle.raw, *chr};
+    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) {
+      seen_[seen_count_++] = Seen{ch.handle.raw, all[k].at, ch.dist_m};
+    }
   }
   // More than a quarter of the entries examined mismatching in one tick is a hard fault for world (ARCH §6.5).
   if (examined > 0 && mismatched * 4 > examined) fault(Group::World);
@@ -1898,7 +1948,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
                 one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
                 felled[done.near_one_n - 1] = *by;
               }
-              if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
+              if (near_leads_ && one.distance <= opts_.keep_within_m) {  // (below zero: the one at hand)
                 // What a job asks of each: as the table has it, lead or not.
                 one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
@@ -2147,6 +2197,85 @@ bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
   return view && view_of(b_, *view, out.view, out.fov_rad, out.aspect);
 }
 
+namespace {
+
+// One row of the table: three times four floats, the last of each its place, the others its turn and its size.
+struct JointRow {
+  std::array<float, 3> at{}, size{};  // the lengths of the three
+  float lean = 0.0f;                  // the most that two of them are off the right angle, as a cosine
+};
+JointRow joint_row(const std::array<float, 12>& row) {
+  JointRow j;
+  const auto dot = [&row](std::size_t p, std::size_t q) {
+    return row[4 * p] * row[4 * q] + row[4 * p + 1] * row[4 * q + 1] + row[4 * p + 2] * row[4 * q + 2];
+  };
+  for (std::size_t r = 0; r < 3; ++r) j.at[r] = row[4 * r + 3], j.size[r] = std::sqrt(dot(r, r));
+  for (std::size_t p = 0; p < 3; ++p) {
+    const std::size_t q = (p + 1) % 3;
+    if (const float by = j.size[p] * j.size[q]; by > 0.0f) j.lean = std::max(j.lean, std::fabs(dot(p, q)) / by);
+  }
+  return j;
+}
+// Whether anything stands there at all. The three needn't be of one length nor at right angles: a body made taller or
+// broader than the common one draws its joints with it. In the owner's evening with 0.1.0-prealpha.17 not one of 12,788
+// looks at people of the common body held to that, though the player and one other had (WHY§2063). What tells a head
+// from something else is where it stands: a neck's length from the neck, over the feet and near them.
+bool stands(const JointRow& j) {
+  return finite3(j.at) && std::all_of(j.size.begin(), j.size.end(), [](float s) { return s > 0.1f && s < 10.0f; });
+}
+std::int32_t thousandths(float v) {
+  return std::isfinite(v) ? static_cast<std::int32_t>(std::clamp(v, -999.0f, 999.0f) * 1000.0f) : 999'999;
+}
+
+}  // namespace
+
+std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
+                                                       const std::array<float, 3>& feet) {
+  const auto& known = d_.layout().joints();
+  if (!known) return std::nullopt;
+  for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints}) {
+    if (b_.field(f) == nullptr || (!opts_.joint_leads && !confirmed(f))) return std::nullopt;
+  }
+  const auto none = [&](JointLook why) {
+    ++joint_looks_[static_cast<std::size_t>(why)];
+    return std::nullopt;
+  };
+  const JointBody* const body = known->of(chr.integer(b_.field(Fld::ChrModel)).value_or(-1));
+  const bool told = body != nullptr && (opts_.joint_leads || body->status == LayoutStatus::Confirmed);
+  if (!told) return none(JointLook::OtherBody);
+  const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
+    const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
+    if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
+    return object(gt, Group::World, c, *at, slot, nullptr, false);
+  };
+  const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
+  const auto pose = next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
+  const auto joints = pose ? pose->ptr(b_.field(Fld::PoseJoints)) : std::nullopt;
+  if (!joints || *joints == 0 || *joints % 8 != 0) return none(JointLook::NoTable);
+  const auto row = [&](std::uint32_t at) {
+    return reader_.copy<std::array<float, 12>>(gt, Group::World, *joints + std::uint64_t{at} * known->row_size);
+  };
+  const auto neck_row = row(body->neck), head_row = row(body->head);
+  if (!neck_row || !head_row) return none(JointLook::NoTable);
+  const JointRow neck = joint_row(*neck_row), head = joint_row(*head_row);
+  const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
+  const std::array<float, 3>&h = head.at, &n = neck.at;
+  const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
+  const float aside = length(h[0] - feet[0], 0.0f, h[2] - feet[2]);
+  const auto refused = [&](JointLook why) {
+    joint_seen_ = {thousandths(head.size[0]), thousandths(head.size[1]), thousandths(head.size[2]),
+                   thousandths(head.lean),    thousandths(long_m),       thousandths(up),
+                   thousandths(aside)};
+    return none(why);
+  };
+  if (!stands(neck) || !stands(head)) return refused(JointLook::NoTurn);
+  if (!(long_m >= body->neck_from_m && long_m <= body->neck_to_m)) return refused(JointLook::Neck);
+  if (!(up >= body->low_m && up <= body->high_m)) return refused(JointLook::Height);
+  if (!(aside <= body->aside_m)) return refused(JointLook::Aside);
+  ++joint_looks_[static_cast<std::size_t>(JointLook::Good)];
+  return HeadAt{h, body->crown_m};
+}
+
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
                                                         proto::RenderFeed& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
@@ -2158,7 +2287,7 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   out.camera_ok = camera_now(gt, out);
   out.heads.clear();
   for (const proto::ChrHandle h : want) {
-    proto::Head head{h, {}, false};
+    proto::Head head{h};
     for (std::size_t k = 0; k < seen_count_; ++k) {
       if (seen_[k].handle != h.raw) continue;
       bool mismatch = false;
@@ -2174,6 +2303,11 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
         if (mot) {
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
+          if (const auto joint = head.present ? head_joint(gt, *c, head.pos) : std::nullopt) {
+            head.joint = joint->at;
+            head.crown_m = joint->crown_m;
+            head.joint_known = true;
+          }
         }
       }
       break;

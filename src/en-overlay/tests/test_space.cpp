@@ -546,7 +546,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
-                                        "voice.tts", "voice.samples", "voice.stt", "map", "behaviour.acts"});
+                                        "voice.tts", "voice.samples", "voice.custom", "voice.stt", "map",
+                                        "behaviour.acts"});
   // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
   std::vector<std::string> later;
   for (const json& p : pages["pages"]) {
@@ -599,8 +600,11 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again"}));
-  // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
+                                          "voice.choose", "voice.turn", "voice.take_off", "voice.part",
+                                          "voice.words", "voice.remove", "voice.add"}));
+  // The floor's minor, GraceUI 0.2.185's (D264: register_pages refuses a newer one): 1.41's window to choose from (D502),
+  // on 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -611,7 +615,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 39);
+  CHECK(pages["minor"] == 41);
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -634,7 +638,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.named", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"});
+                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples",
+                                         "voice.custom"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -645,7 +650,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // not GraceUI's reserved one, and every destructive action, a row's included, has its confirmation's text.
   CHECK(pages["space"] != "graceui");
   for (const json& t : pages["topics"]) CHECK(t["id"] != "pages");
-  int row_actions = 0;
+  int uploads = 0, row_actions = 0;
   int forms = 0;
   for (const json& p : pages["pages"]) {
     for (const json& a : p.value("actions", json::array())) {
@@ -658,22 +663,32 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
                  command == "memory.forget_npc" || command.starts_with("voice.")));
-          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command.starts_with("voice.")));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" || command == "voice.remove"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
         if (b["kind"] == "form") {
           ++forms;
-          CHECK((b["command"] == "providers.add" || b["command"] == "report.build"));
+          const std::string command = b["command"].get<std::string>();
+          CHECK((command == "providers.add" || command == "report.build" || command.starts_with("voice.")));
+          CHECK(b.contains("key") == command.starts_with("voice."));  // about the character who is chosen
+        }
+        if (b["kind"] == "upload") {
+          ++uploads;
+          CHECK(b["command"] == "voice.add");
+          CHECK_FALSE(b.contains("key"));  // for nobody yet: a voice is given to them on their own page
+          CHECK(b["file_name"] == "name");
+          CHECK(b["several"] == true);
         }
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Hear, Use and
-  // Back.
-  CHECK(row_actions == 10);
-  CHECK(forms == 3);
+  // Three on each of the two tables of Models and servers, Memories' Forget this character, eight on Voice samples and
+  // four on Custom voice samples.
+  CHECK(row_actions == 19);
+  CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
+  CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
   std::vector<std::string> topics;
@@ -748,7 +763,7 @@ TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy,
   REQUIRE(told["checks"].size() == 1);
   CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
   CHECK(told["checks"][0]["detail"].get<std::string>() ==
-        "Unpack EldenNet's download into the game's folder again. The game itself runs as usual.");
+        "Close the game, start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is missing.");
   const json status = s.body("system.status", f);
   CHECK(status.dump().find("not supported yet") == std::string::npos);
   CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
@@ -827,7 +842,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"chat.stay", false},
                 {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
-                {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
+                {"range.talk_m", 25}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
                 {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
@@ -835,7 +850,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
+                {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
@@ -856,11 +871,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 99);
+  CHECK(s.values().size() == 100);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 99);
+  CHECK(body["description"].size() == 100);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -2949,7 +2964,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(notes[0].topic == "logs.open");
   CHECK(notes[0].result == "ok");
   CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   CHECK_FALSE(s.take_folder());
   CHECK(s.take_answers().empty());
   s.folder_opened(true);
@@ -2962,7 +2977,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(s.take_answers().empty());
   // One that did not open says where the folder is.
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
@@ -3526,10 +3541,13 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  topics["voice.people"] = s.body("voice.people", f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);
+    SampleFacts you = *f.samples;  // the row that the page opens on
+    you.open = kVoiceYou, you.lines.clear();
+    topics["voice.person/" + you.open] = samples_person_body(you, you.open);
   }
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
@@ -3608,7 +3626,7 @@ json fixture_topics(const char* state) {
     (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
     for (const std::string_view topic :
          {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap,
-          en::overlay::kDevkitPictures}) {
+          en::overlay::kDevkitPictures, en::overlay::kDevkitModels}) {
       topics[std::string(topic)] = s.body(topic, f);
     }
     // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions
@@ -3789,7 +3807,7 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
         json::array({"chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
   CHECK((*page)["sections"][1]["blocks"][0]["keys"] ==
-        json::array({"features.labels", "floating.size", "floating.height", "floating.name"}));  // the box's focus unmoved
+        json::array({"features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {

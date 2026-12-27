@@ -46,19 +46,20 @@ struct UnaskedTask {
 // The motive's line (NPC §7.8's table): `beckon` is the stage's (stage_talk), `subject` the rotation's (autonomy; empty
 // when the persona has no subjects), `speaker` the heard line's speaker as block 9 names it (answer), or the other
 // persona that came near (greet_npc: "{{ other }} is near you."), the land's name (new_land) or the name of whom the
-// Tarnished spoke with (talk_ended); of a visit, the whole line, its moment's words (visits.hpp).
+// Tarnished spoke with (talk_ended); of a visit, the whole line, its moment's words (visits.hpp). `afar`: the Tarnished
+// stands farther off than kNearByM, seen and not at hand (greet_player, stage_talk; e630).
 // saw_victory's line for a companion who comes at the graces, told of it at the next one: `foe`, the name on the great
 // foe's bar, or none.
 [[nodiscard]] std::string late_fall_line(std::string_view foe);
 [[nodiscard]] std::string late_land_line(std::string_view land);  // new_land's for her, by the land's name
 [[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject,
-                                      std::string_view speaker = {});
+                                      std::string_view speaker = {}, bool afar = false);
 // The whole task for a motive: its line, its addressee (the Tarnished for a greeting, quest business and a companion's
 // two; for autonomy `to`, or no one; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker; for a greeting
 // to another persona, that persona, `speaker` or `to`; for a remark on a deed `to`, or no one) and n.
 [[nodiscard]] UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                                        std::uint32_t reply_words_max, std::string_view speaker = {},
-                                       std::string_view to = {});
+                                       std::string_view to = {}, bool afar = false);
 
 // The seed key a failed live line falls back to (NPC §5.9, §7.8): `greet` for a greeting, `beckon` for quest business;
 // none for autonomy, an answer, a greeting to another persona and a remark on a deed (NPC §9.1: persona live), whose

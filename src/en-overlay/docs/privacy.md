@@ -1,7 +1,8 @@
 # Privacy
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
-but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server.
+but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server, and
+one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off.
 
 ## What EldenNet keeps on this PC
 
@@ -24,12 +25,25 @@ of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
-which of its notices you have read, how it tells the game its Steam number, and whether it left a `steam_appid.txt`
-beside the game.
+which of its notices you have read, how it tells the game its Steam number, whether it left a `steam_appid.txt`
+beside the game, whether it looks for a new version by itself, the day it last looked and the version it found.
 
 GraceUI keeps its own settings, such as the menu's size and your key bindings, in a `user` folder inside its folder in
 the game's folder. Where the game does not start without it, the launcher leaves a small file, `steam_appid.txt`, beside
 the game until its window shows.
+
+## Looking for a new version
+
+Once a day at most, as its window opens, the launcher asks GitHub, encrypted, for the list of EldenNet's published
+versions. It asks also when you press **Look for a new version** on its Updates page. The request names EldenNet and
+nothing else: not your version, nothing of this PC, and no account. Like any service on the internet, GitHub sees the
+network address your connection comes from. Nothing is downloaded: what the launcher finds, it tells you.
+
+To turn it off, open **Updates** in the launcher's window and take away the tick at **Look for a new version by itself,
+once a day**. GitHub is then asked only when you press the button.
+
+**Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file you then give the
+launcher is read on this PC alone.
 
 ## The logs
 
@@ -53,10 +67,10 @@ the name of a friend, or a street.
 
 ## Crash records
 
-When the game ends badly, the launcher keeps a record: the kind of end, its codes, EldenNet's last status, the names of
-the program files loaded into the game, how long the session lasted and the marks a tester made. A record holds no
-memory dump, no path, no user or account name and no text of yours or the game's. It never leaves this PC, and the
-launcher explains the newest one at its next start.
+When the game ends badly, the launcher keeps a record: the kind of end, its codes, the places in the programs that led
+to it (a program's name and a number), EldenNet's last status, the names of the program files loaded into the game, how
+long the session lasted and the marks a tester made. A record holds no memory dump, no path, no user or account name and
+no text of yours or the game's. It never leaves this PC, and the launcher explains the newest one at its next start.
 
 ## Recordings
 
@@ -76,9 +90,10 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
-Tools › Devkit, Game texts, Game map and Game pictures, in the browser while the game is closed and with Developer
-views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
-and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
+Tools › Devkit, Game texts, Game map, Game pictures and Game models, in the browser while the game is closed and with
+Developer views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to
+you alone and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no
+file.
 
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
@@ -91,9 +106,10 @@ hold what AI › Payloads shows, whole, with the same marks in place of keys, pa
 words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
 read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
 `requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
-there, whose names begin with `dashboard-`. **Pack all logs** on System › Logs puts them into one file with the other
-logs, on this PC and only when you press it. A forget on History › Memories clears the page and deletes these files,
-and a packed one in the same folder. A packed one your browser saved is yours to delete.
+there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
+puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
+clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
+to delete, and so is a copy you put elsewhere.
 
 ## Voices
 
@@ -105,6 +121,17 @@ its file. Your server may have a copy of its own.
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
 They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
+
+**Custom voices** you add on Voice › Custom voice samples are read by a program beside the game. What is kept of them,
+up to a minute of sound each, lies in `voices\custom` under the file's own name, which the pages show you. It is used as
+the recordings above are, and goes nowhere else: your speech server isn't told the name, and no log or report holds it.
+**Remove** on that page deletes it. A file you put into the folder by hand lies in the folder **taken** once it is used,
+and stays until you delete it yourself, also after Remove. Add a voice only if it is yours, or if whoever speaks there
+agreed.
+
+Once you choose a voice for yourself, each line you send in the chat box goes to your speech server too, to be said
+aloud. Without one, only what characters say goes there. The words you type under **Say it** go to that server as well,
+and are kept nowhere.
 
 ## Your characters' memories
 

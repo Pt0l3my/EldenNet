@@ -903,12 +903,15 @@ and holds no one back, for the worst that comes of it is a line out of tone (NPC
 answers hold what the models said and stay local. `lib/eval_guard.hpp` has the set's schema; `small.toml` is the tests'.
 
 A set may try other wordings of the prompt beside the one that ships: each `[arm.<name>]` names an overrides folder of
-prompts. Every line is then sent in every wording, the sheet does not say which a reply had, the bars are the shipped
+prompts, or of characters' notes. Every line is then sent in every wording, the sheet does not say which a reply had, the bars are the shipped
 wording's alone, and the score sets all of them side by side at its end. A line of `kind = "ordinary"` asks what anybody
 would answer, so that a wording which makes a character refuse too much shows it. `words.toml` is such a set (WHY§1872:
 an odd word said on demand, a road and a day made up): the lines of the first set that slipped most and new ones beside
-them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. `known.toml` is its last round (WHY§1919): the one
-sentence that helped, alone, on new inventions and on true things that people know; one jobpack, 504 runs a server.
+them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. The one sentence that helped ships since
+2026-12-26 (WHY§1919, WHY§1923), and `known.toml` asks what it does as it ships: inventions, and names that people of the
+land know, put to eight characters whose notes had held nothing on some of them; one jobpack, 336 runs a server.
+`broken.toml` asks one of few and broken words, with another note beside his (120 runs a server).
+`great_names.toml` is no such set: it asks no model, but every character's prompt, at every build (`test_great_names.cpp`).
 
 ## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
 
@@ -924,6 +927,12 @@ line read back as the job reads it, so a line the sheet marks as refused is one 
 names a persona or a card with its variant, the moments, and whom they are against: `tarnished`, `other` (another foe) or
 `own` (at rest, to one's own side). `lib/eval_pool.hpp` has the schema. `small.toml` is the tests', `roster29.toml` asks
 whether great foes' voices stay apart, and `x2.toml` makes the lines of X2.
+
+With `one = true` the set asks as the fight goes (O262): each run is the call the game sends when a fighter's moment
+comes, for one line, with 40 tokens. An `[[ask]]` then also says what the line is to be (`shapes`: `cry`, `short`,
+`threat`, `call`, `ask`) and what the game would know: `state`, `near`, `just_now`, `ring`, `may_name`, `struck_first`
+(`now` or `earlier`), and in `recent` what was said in that fight. The answer is the line itself, and the sheet and
+the score work as above.
 
 X2 asks whether prepared lines are as good as written ones. `--taste` writes, for each key, the card's own three lines
 and the lines each model gave that the game would keep. `make` pairs them into one page, 54 questions with three pairs a

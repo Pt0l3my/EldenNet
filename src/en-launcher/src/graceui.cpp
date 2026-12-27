@@ -19,7 +19,7 @@ namespace pin = proto::graceui_pin;
 using Refusal = proto::Unexpected<std::string>;
 
 // "a.b.c", each a number within GRACEUI_VERSION_PACK's bits (10, 10 and 12).
-bool parse_version(std::string_view s, std::array<std::uint16_t, 3>& out) {
+bool parse_version(std::string_view s, GraceVersion& out) noexcept {
   const std::array<std::uint32_t, 3> max = {1023, 1023, 4095};
   std::size_t part = 0;
   std::uint32_t value = 0;
@@ -119,6 +119,16 @@ std::optional<std::string> read_file(const std::filesystem::path& p, std::size_t
 
 }  // namespace
 
+std::string to_text(const GraceVersion& v) {
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
+}
+
+std::optional<GraceVersion> read_grace_version(std::string_view text) noexcept {
+  GraceVersion v{};
+  if (!parse_version(text, v)) return std::nullopt;
+  return v;
+}
+
 proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view text) {
   if (text.size() > kGraceTomlMaxBytes) return Refusal{"graceui.toml is too large"};
   if (proto::unsafe_for_toml(text, proto::TomlText::Player)) return Refusal{"graceui.toml cannot be read safely"};
@@ -130,8 +140,9 @@ proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view t
   if (!version || !parse_version(*version, m.version)) return Refusal{"graceui.toml names no version"};
   const toml::array* abi = t["abi"].as_array();
   if (abi == nullptr || abi->size() != 2) return Refusal{"graceui.toml names no ABI"};
-  const auto major = (*abi)[0].value<std::int64_t>();
-  const auto minor = (*abi)[1].value<std::int64_t>();
+  // Exactly: the library's looser reading casts a number like 4e62 to a whole one unchecked.
+  const auto major = (*abi)[0].value_exact<std::int64_t>();
+  const auto minor = (*abi)[1].value_exact<std::int64_t>();
   if (!major || !minor || *major < 0 || *minor < 0 || *major > 1023 || *minor > 1023) {
     return Refusal{"graceui.toml names no ABI"};
   }
@@ -147,7 +158,7 @@ proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view t
     if (!inside_folder(f.name)) return Refusal{"graceui.toml lists a file outside its folder"};
     const toml::table* entry = value.as_table();
     if (entry == nullptr) return Refusal{"graceui.toml lists a file without its size and hash"};
-    const auto size = (*entry)["size"].value<std::int64_t>();
+    const auto size = (*entry)["size"].value_exact<std::int64_t>();
     const auto sha = (*entry)["sha256"].value<std::string_view>();
     if (!size || *size < 0 || !sha || !parse_hex(*sha, f.sha256)) {
       return Refusal{"graceui.toml lists a file without its size and hash"};
@@ -278,13 +289,14 @@ proto::Expected<GraceManifest, std::string> read_graceui_manifest(const std::fil
   return read_graceui_toml(*text);
 }
 
+bool another_build(const GraceManifest& one, const GraceManifest& other) {
+  return one.version == other.version && !graceui_differs(one, other).empty();
+}
+
 std::string graceui_differs(const GraceManifest& want, const GraceManifest& have) {
-  const auto version = [](const std::array<std::uint16_t, 3>& v) {
-    return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
-  };
   if (have.version != want.version) {
-    return "the game's GraceUI is version " + version(have.version) + ", and this package carries " +
-           version(want.version);
+    return "the game's GraceUI is version " + to_text(have.version) + ", and this package carries " +
+           to_text(want.version);
   }
   if (have.abi_major != want.abi_major || have.abi_minor != want.abi_minor) {
     return "the game's GraceUI speaks ABI " + std::to_string(have.abi_major) + "." + std::to_string(have.abi_minor) +
@@ -293,25 +305,22 @@ std::string graceui_differs(const GraceManifest& want, const GraceManifest& have
   for (const GraceFile& w : want.files) {
     const auto h =
         std::find_if(have.files.begin(), have.files.end(), [&](const GraceFile& f) { return f.name == w.name; });
-    if (h == have.files.end()) return "both are version " + version(want.version) + ", but the game's lacks " + w.name;
+    if (h == have.files.end()) return "both are version " + to_text(want.version) + ", but the game's lacks " + w.name;
     if (h->size != w.size || h->sha256 != w.sha256) {
-      return "both are version " + version(want.version) + ", but their " + w.name + " differ";
+      return "both are version " + to_text(want.version) + ", but their " + w.name + " differ";
     }
   }
   for (const GraceFile& h : have.files) {
     const auto w =
         std::find_if(want.files.begin(), want.files.end(), [&](const GraceFile& f) { return f.name == h.name; });
     if (w == want.files.end()) {
-      return "both are version " + version(want.version) + ", but the game's has " + h.name + " besides";
+      return "both are version " + to_text(want.version) + ", but the game's has " + h.name + " besides";
     }
   }
   return {};
 }
 
 std::string graceui_problem(const GraceReport& r) {
-  const auto version = [](const std::array<std::uint16_t, 3>& v) {
-    return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
-  };
   switch (r.result) {
     case GraceCheck::Ok: return "nothing is wrong";
     case GraceCheck::NoFolder: return "there is no GraceUI folder beside the game";
@@ -325,7 +334,7 @@ std::string graceui_problem(const GraceReport& r) {
       return "this GraceUI speaks ABI " + std::to_string(r.abi_major) + ", and EldenNet needs ABI " +
              std::to_string(pin::kAbiMajor);
     case GraceCheck::TooOld:
-      return "this GraceUI is version " + version(r.version) + ", and EldenNet needs " + version(pin::kFloor) +
+      return "this GraceUI is version " + to_text(r.version) + ", and EldenNet needs " + to_text(pin::kFloor) +
              " or newer";
   }
   return "GraceUI could not be checked";

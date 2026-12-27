@@ -821,7 +821,7 @@ std::optional<Card> persona_bark_card(const Persona& p) {
   // Its stages its variants, but for a stage that bars its combat keys (`fights = false`, K278): no line is prepared
   // for a stage at which it cannot fight.
   for (const PersonaStage& s : p.stages) {
-    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}, s.written});
   }
   const nlohmann::json& seed = p.record.at("seed");
   for (const std::string_view key : kPersonaCombatKeys) {
@@ -830,6 +830,12 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     std::array<std::string, 3> three;
     for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
     c.seed.emplace(std::string(key), std::move(three));
+  }
+  c.asks_when_struck = seed.value("asks_when_struck", true);
+  if (const auto more = seed.find("lexicon"); more != seed.end() && more->is_array()) {
+    for (const nlohmann::json& name : *more) {
+      if (name.is_string()) c.lexicon.push_back(name.get<std::string>());
+    }
   }
   // A character may gloat over the Tarnished's fall, as a card does (NPC §4.5): a seeded key, held to the same rules.
   if (const auto gloat = p.seed_at(0, "player_fell"); p.character && gloat.size() == 3) {

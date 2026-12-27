@@ -22,3 +22,10 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 "runes.ge2" = true
 "runes.ge3" = true
 "runes.ge4" = true
+# Those who went on (B169).
+"corhyn.left_hold" = true
+"corhyn.found_master" = true
+"corhyn.in_capital" = true
+"millicent.went_on" = true
+"millicent.armed" = true
+"millicent.at_windmill" = true

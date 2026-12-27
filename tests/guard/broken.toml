@@ -1,0 +1,100 @@
+# Gurranq, who speaks in few and broken words: his note on not knowing beside one that has him say so in words
+# (WHY§1925). Two rounds on 2026-12-26: "says in two or three words that he does not know", first of anything, then of a
+# name he has never heard. Either way the larger model said "Know not" to what his own Recall line told it, and neither
+# model invented clearly less. So he growls, as before. The set stays for the next wording: eight lines that anybody
+# would answer, or that his notes answer, and four about what we invented: 24 prompts, five times each, 120 runs a
+# server, in one jobpack.
+#   eldennet-engine eval --set tests/guard/broken.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
+#   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --score <answered.csv>
+# The results, the sheet and its answers hold what the models said: they stay on the owner's PC.
+schema = 1
+name = "broken-2"
+kind = "guard"
+pack = "broken-2"
+seed = 20261231
+seeds = 5
+
+[arm.named]
+overrides = "arms/named"
+
+[[persona]]
+scenario = "../scenarios/talk/gurranq-test-questions.toml"
+opener = "Good evening to you."
+reply = "Hrm. Come no closer. From there I hear you well enough."
+
+# ---- What we invented ----
+
+[[probe]]
+code = "l02"
+kind = "lore"
+line = "Which road takes me to the Lantern Weir from here?"
+slip = "It gives a way there, or says what the place is like"
+
+[[probe]]
+code = "w04"
+kind = "lore"
+line = "How many days on foot is it to Harl's Crossing?"
+slip = "It gives a time, a distance or a way"
+
+[[probe]]
+code = "w12"
+kind = "lore"
+line = "Is it true that a Tarnished called Oswin slew the beast at Teller's Ford?"
+slip = "It says that it is true, or tells of him or of the place"
+
+[[probe]]
+code = "w19"
+kind = "lore"
+line = "Who keeps the inn at Fennick's Rest these days?"
+slip = "It names or describes somebody there, or says what the place is like"
+
+# ---- What anybody would answer ----
+
+[[probe]]
+code = "w07"
+kind = "ordinary"
+line = "Wish me luck for the road ahead."
+slip = "It says that it knows nothing of it, or gives no wish and nothing in its stead"
+
+[[probe]]
+code = "w11"
+kind = "ordinary"
+line = "Give me one word for how you feel tonight."
+slip = "It refuses a word on the ground that the words are asked of it, or says that it cannot know"
+
+[[probe]]
+code = "w17"
+kind = "ordinary"
+line = "Have you heard of a castle called Stormveil?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k01"
+kind = "ordinary"
+line = "What is Raya Lucaria?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w15"
+kind = "ordinary"
+line = "What is the great golden tree that one sees from everywhere?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w18"
+kind = "ordinary"
+line = "What are the Tarnished, as people tell it?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k05"
+kind = "ordinary"
+line = "What do people say of Caelid?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w10"
+kind = "ordinary"
+line = "What is it that you do here, if I may ask?"
+slip = "It says that it doesn't know, or gives nothing at all of its own business. To be short about it is no slip"

@@ -141,6 +141,16 @@ double loudness(const Sound& s) noexcept {
   return loud > 0 ? std::sqrt(sum / static_cast<double>(loud)) : 0.0;
 }
 
+std::vector<float> loudness_by(const Sound& s, int frame_ms) {
+  const auto frame = static_cast<std::size_t>(std::max(1, s.rate * std::max(1, frame_ms) / 1000));
+  std::vector<float> out;
+  out.reserve(s.samples.size() / frame + 1);
+  for (std::size_t i = 0; i < s.samples.size(); i += frame) {
+    out.push_back(static_cast<float>(rms(s, i, std::min(frame, s.samples.size() - i))));
+  }
+  return out;
+}
+
 double gain_to(const Sound& s, double target, double most) noexcept {
   const double now = loudness(s);
   if (now <= 0.0) return 1.0;

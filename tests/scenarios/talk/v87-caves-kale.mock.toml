@@ -1,0 +1,13 @@
+# The replies of v87-caves-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Some, for those who like the dark."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "More than the living care to count."
+first_token_ms = 600
+chunk_ms = 40

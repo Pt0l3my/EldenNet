@@ -1,0 +1,13 @@
+# A zip file's marks, the few values its fields take, and the names every download has.
+file="PK\x03\x04"
+listed="PK\x01\x02"
+end="PK\x05\x06"
+stored="\x00\x00"
+deflated="\x08\x00"
+sizes_after="\x08\x00\x08\x00"
+unix_link="\x00\x00\x00\xa0"
+top="EldenNet/"
+program="EldenNet/EldenNet.exe"
+sums="EldenNet/EldenNet/SHA256SUMS"
+up="../"
+device="CON"

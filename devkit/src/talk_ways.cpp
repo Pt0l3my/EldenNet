@@ -19,7 +19,6 @@ using How = WayAsk::How;
 using Number = WayAsk::Number;
 using Part = WayAsk::Part;
 
-constexpr std::int64_t kAsksFlag = 15;  // the question whether a flag is set
 
 bool holds(std::span<const std::int32_t> sorted, std::int64_t n) {
   return n >= INT32_MIN && n <= INT32_MAX && std::binary_search(sorted.begin(), sorted.end(), static_cast<std::int32_t>(n));

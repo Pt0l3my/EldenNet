@@ -1,0 +1,23 @@
+# The replies of v78-caves-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Wolves, and worse at the back."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "North and west of the old church."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Bats overhead, and a golem at the end."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only talk. Bones that walk, they say."
+first_token_ms = 600
+chunk_ms = 40

@@ -356,11 +356,17 @@ struct Chr {
   // Not among those the game lists as near: found by its handle, since a great foe's bar, the talk or the set of the
   // summoned names it (Engine's K767). It may stand anywhere, and may have fallen.
   bool followed = false;
+  // Called to the great foe's fight under way, by the reader's own sign for it: a helper called there may keep an
+  // ordinary type all along, and then only the team tells (Lodestar's round 53). `is_called` asks for either.
+  bool called = false;
   BlockId block;
   std::array<float, 3> pos{};
 
   friend constexpr bool operator==(const Chr&, const Chr&) = default;
 };
+
+// Whether this body is one called to a fight, by its type or by the reader's word: a phantom of whoever it is.
+[[nodiscard]] constexpr bool is_called(const Chr& c) noexcept { return c.called || c.kind == kChrTypeWhiteSummonNpc; }
 
 // The watched event flags (MEM §6.2): bit i answers the watch list's id i; `valid` is 0 where the id's group does not
 // exist, and the id then reads false (ARCH §6.9).

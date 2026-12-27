@@ -37,18 +37,23 @@ commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "pr
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder",
-            "voice.hear", "voice.use", "voice.back", "voice.again"]
+            "voice.hear", "voice.use", "voice.back", "voice.again", "voice.choose", "voice.turn", "voice.take_off",
+            "voice.part", "voice.words", "voice.remove", "voice.add"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
-# And the archive of all logs, which a slow disk and long logs hold up (O258).
-slow_commands = ["profile.draft", "logs.pack"]
+# And the archive of all logs, which a slow disk and long logs hold up (O258); and a voice file, which is read in a
+# process of its own and judged (O277).
+slow_commands = ["profile.draft", "logs.pack", "voice.add"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
 # removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not); and, by the owner's O112
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear"]
+                      "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
+                      "voice.add"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
+# Each comes with one file (GraceUI D226): a sound file of a voice that the player brings (O277).
+file_commands = ["voice.add"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
@@ -180,6 +185,17 @@ id = "voice.person"
 shape = "state"
 family = true
 private = true
+
+# Voice › Custom voice samples (O277): the player's own files, by their names. And what a window to choose from shows of
+# them: names and lengths alone, as GraceUI takes no private topic for a choice (GR170); it keeps, logs and searches none.
+[[topic]]
+id = "voice.custom"
+shape = "state"
+private = true
+
+[[topic]]
+id = "voice.library"
+shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
 # for and whether it asks to be shown; and its last step's sentence and check list.
@@ -503,7 +519,7 @@ pages = ["ai.models", "ai.payloads", "ai.director"]
 id = "voice"
 name = "Voice"
 icon = "voice"
-pages = ["voice.tts", "voice.samples", "voice.stt"]
+pages = ["voice.tts", "voice.samples", "voice.custom", "voice.stt"]
 
 [[category]]
 id = "characters"
@@ -708,6 +724,17 @@ default = false
 label = "Floating Text names"
 help = "Shows who is speaking, above their words, once you know the name. Takes effect at once."
 synonyms = ["floating", "subtitles", "name", "speaker", "who", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "floating.bold"
+type = "bool"
+default = false
+label = "Floating Text in bold"
+help = "Bold letters are easier to read over grass, snow and a bright sky. Takes effect at once."
+synonyms = ["floating", "subtitles", "bold", "thick", "font", "heads"]
 home = "settings.interface"
 effect = "now"
 availability = "live"
@@ -1853,13 +1880,13 @@ availability = "live"
 [[setting]]
 key = "range.talk_m"
 type = "number"
-default = 8
+default = 25
 min = 3
-max = 16
+max = 30
 step = 0.5
 unit = "m"
 label = "Greeting distance"
-help = "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line."
+help = "From how far away people notice you, speak up to you and hear you. You hear them from there too. Beyond 8 metres they must be in view. Takes effect from the next line."
 synonyms = ["range", "distance", "talk", "talking distance", "near", "reach", "greet"]
 home = "behaviour.pacing"
 effect = "next_moment"
@@ -2233,7 +2260,7 @@ blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "
 id = "lines"
 title = "Floating Text"
 description = "What people say, over their heads."
-blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name"] }]
+blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"] }]
 
 [[page.sections]]
 id = "game_talk"
@@ -2282,7 +2309,7 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 [[page.tabs]]
 id = "provider"
 name = "Where models run"
-sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
+sections = [{ id = "where", title = "Where models run", description = "Characters speak through AI models. Choose who runs them: you can change it at any time.", blocks = [{ kind = "shortcuts", keys = ["ai.where"] }, { kind = "component", component = "computed_sentence", topic = "ai.status" }] }, { id = "cloud", title = "In the cloud", shown_with = { topic = "ai.where", field = "cloud" }, description = "EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "services", empty = "No service yet: add one under Another service." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this service and its key? The jobs it does go to another one, if there is one. If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "another", title = "Another service", shown_with = { topic = "ai.where", field = "cloud" }, description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.", collapsed = true, blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }] }, { id = "own", title = "Your own servers", shown_with = { topic = "ai.where", field = "own" }, description = "LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { field = "own", empty = "Nothing answers on this PC yet. Start your server, or give its address below." }, row_actions = [{ id = "look", label = "Look again", command = "models.list", key = "id", tone = "secondary" }, { id = "use", label = "Use for every job", command = "providers.use", key = "id", tone = "secondary", confirm = "Give every job to this one? What you chose for each job goes." }, { id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this server? The jobs it does go to another one, if there is one." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "http://127.0.0.1:1234" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add server" }] }]
 
 [[page.tabs]]
 id = "selftest"
@@ -2346,7 +2373,7 @@ blocks = [{ kind = "component", component = "table", topic = "providers", props 
 id = "another"
 title = "Another service"
 shown_with = { topic = "ai.where", field = "cloud" }
-description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced."
+description = "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers."
 collapsed = true
 blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "base_url", label = "Address", max = 200, example = "https://api.example.com/v1" }, { id = "name", label = "Name, if you like", max = 40 }], submit = "Add service" }]
 
@@ -3413,7 +3440,7 @@ help.steps = [
   "Characters speak with the voices of your own game: Voice samples shows them all, and lets you choose. A recording of yours in the folder, under Recordings, goes before the game's.",
   "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
   "When the server fails or is too slow, the words show as they do without it.",
-  "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right.",
+  "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds. Say it, under Voice samples, lets you hear a spelling first.",
 ]
 
 [[page.sections]]
@@ -3437,24 +3464,26 @@ blocks = [{ kind = "component", component = "table", topic = "voice", props = { 
 actions = [{ id = "folder", label = "Open the folder", command = "voice.folder", tone = "secondary" }]
 
 # Voice › Voice samples (O270; GraceUI's GR131): the master list is everyone with recordings, the detail one person's:
-# the one in use, and all of them to hear and to choose from. Read from the player's own files, sent nowhere but to
-# their speech server, and only the one in use.
+# the one voice in use, the custom voice they were given (O277, as the owner had it changed on 2026-12-26), and all of
+# their recordings to hear and to choose from. Read from the player's own files, sent nowhere but to their speech
+# server, and only the one in use. A button that would do nothing isn't drawn: its row lacks the key.
 [[page]]
 id = "voice.samples"
 category = "voice"
 name = "Voice samples"
-description = "The recordings your own game holds of each character, and the one their voice is made from."
+description = "The voice each character has: a recording of your own game, or a custom voice of yours."
 increment = "0.4"
 live = true
-related = ["voice.tts"]
-help.purpose = "See and hear what your game holds of each character's voice, and choose the recording their answers are made from."
+related = ["voice.custom", "voice.tts"]
+help.purpose = "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, one of your custom voices."
 help.steps = [
-  "Choose a character: the recording in use stands first, and all of theirs below it, with the words and the length.",
+  "Choose a character, or You: the voice in use stands first, then a custom voice, then their recordings in your game.",
   "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
+  "Choose a voice lists what you added under Custom voice samples. Its switch turns it on and off for this character.",
+  "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
   "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours.",
-  "A file of your own in the recordings' folder, under Text-to-speech, goes before all of these.",
 ]
-master = { topic = "voice.people", key = "id", detail = "voice.person", label = "Characters", group = "group", filter_bar = { search = { columns = ["name"], label = "Find a character" } }, empty = "Nobody's recordings have been read yet.", none = "Choose a character to see their recordings." }
+master = { topic = "voice.people", key = "id", detail = "voice.person", label = "Characters", group = "group", filter_bar = { search = { columns = ["name"], label = "Find a character" } }, empty = "Nobody's recordings have been read yet.", none = "Choose a character to see their voice." }
 
 [[page.actions]]
 id = "again"
@@ -3465,6 +3494,7 @@ tone = "secondary"
 [[page.sections]]
 id = "now"
 title = "In use"
+shown_with = { topic = "voice.person", field = "sentence" }
 
 [[page.sections.blocks]]
 kind = "component"
@@ -3476,22 +3506,159 @@ kind = "component"
 component = "table"
 topic = "voice.person"
 props = { field = "now", empty = "None is in use." }
-row_actions = [{ id = "back", label = "Back to EldenNet's choice", command = "voice.back", key = "id", tone = "secondary" }]
+row_actions = [{ id = "try", label = "Try it", command = "voice.try", key = "id", tone = "primary" }, { id = "back", label = "Back to EldenNet's choice", command = "voice.back", key = "back", tone = "secondary" }]
+
+# How it sounds: what became of Try it, and any words in that voice, for how a name sounds and how a spelling of it
+# would (names.txt). There while a voice is in use.
+[[page.sections]]
+id = "sounds"
+title = "How it sounds"
+shown_with = { topic = "voice.person", field = "tried" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "voice.person"
+props = { field = "tried" }
+
+[[page.sections.blocks]]
+kind = "form"
+command = "voice.try"
+key = "id"
+fields = [{ id = "words", label = "Or words of your own", max = 200 }]
+submit = "Say it"
+
+# One of the player's custom voices for this character: chosen in GraceUI's window, on and off by its switch. Remove
+# takes it off them; the voice itself stays in the collection.
+[[page.sections]]
+id = "custom"
+title = "Custom voice sample"
+description = "One of the voices you added under Custom voice samples. While it is on, it is the only one used."
+shown_with = { topic = "voice.person", field = "custom" }
+actions = [{ id = "choose", label = "Choose a voice", command = "voice.choose", key = "id", choices_from = "voice.library", chosen = { topic = "voice.person", member = "file" }, tone = "primary" }]
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.person"
+props = { field = "custom", empty = "None chosen." }
+row_actions = [{ id = "hear", label = "Hear", command = "voice.hear", key = "id", tone = "secondary" }, { id = "off", label = "Remove", command = "voice.take_off", key = "id", tone = "secondary" }]
+
+# Of that voice: which few seconds of it answers are made from, where there are more, and what is said there.
+[[page.sections]]
+id = "part"
+title = "The part in use"
+description = "Answers are made from a few seconds of your file."
+shown_with = { topic = "voice.person", field = "part" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.person"
+props = { field = "part", empty = "It has one part." }
+row_actions = [{ id = "next", label = "Another part", command = "voice.part", key = "part", tone = "secondary" }]
+
+[[page.sections]]
+id = "says"
+title = "What it says"
+description = "Some speech servers come closer to a voice when they are told what is said in it."
+shown_with = { topic = "voice.person", field = "says" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "voice.person"
+props = { field = "says", empty = "Not written yet." }
+
+[[page.sections.blocks]]
+kind = "form"
+command = "voice.words"
+key = "id"
+fields = [{ id = "words", label = "What it says", max = 600, prose = true }]
+submit = "Save the words"
+
+[[page.sections]]
+id = "others"
+title = "Another's voice"
+description = "Or speak with the voice of somebody you know."
+shown_with = { topic = "voice.person", field = "others" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.person"
+props = { field = "others", empty = "Nobody has a voice yet." }
+row_actions = [{ id = "use", label = "Use", command = "voice.use", key = "use", tone = "primary" }]
 
 [[page.sections]]
 id = "samples"
-title = "Recordings"
+title = "Recordings in your game"
+shown_with = { topic = "voice.person", field = "samples" }
 
 [[page.sections.blocks]]
 kind = "component"
 component = "table"
 topic = "voice.person"
 props = { field = "samples", empty = "No recording of theirs." }
-row_actions = [{ id = "hear", label = "Hear", command = "voice.hear", key = "id", tone = "secondary" }, { id = "use", label = "Use", command = "voice.use", key = "id", tone = "primary" }]
+row_actions = [{ id = "hear", label = "Hear", command = "voice.hear", key = "id", tone = "secondary" }, { id = "use", label = "Use", command = "voice.use", key = "use", tone = "primary" }]
 
 [page.sections.blocks.filter_bar]
 search = { columns = ["words"], label = "Find words" }
 sort = [{ key = "at", label = "The game's order", direction = "ascending" }, { key = "ms", label = "Length", direction = "descending" }]
+
+# Voice › Custom voice samples (O277; proposal 0022, as the owner had it changed on 2026-12-26): the voices the player
+# brings, one collection for everybody. They stay on the PC and go to the player's own speech server alone.
+[[page]]
+id = "voice.custom"
+category = "voice"
+name = "Custom voice samples"
+description = "Voices you bring yourself, for any character and for you."
+increment = "0.4"
+live = true
+related = ["voice.samples", "voice.tts"]
+help.purpose = "Add sound files of a voice, and keep them in one place. Under Voice samples, any character, or You, can be given one."
+help.steps = [
+  "Add voice files in the browser on this PC: drop them, or press Add file. Several at once are fine.",
+  "EldenNet makes each ready by itself: it takes the best few seconds of somebody speaking. Another part has the next best.",
+  "In the game, Open the folder shows where files can be put by hand. They are taken while this page is open.",
+  "Then open Voice samples, choose a character, and press Choose a voice.",
+  "Remove deletes a voice from this PC. Whoever spoke with it has their own voice again.",
+]
+
+[[page.sections]]
+id = "add"
+title = "Add voices"
+description = "WAV, MP3, OGG, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone."
+
+[[page.sections.blocks]]
+kind = "upload"
+command = "voice.add"
+file_name = "name"
+several = true
+submit = "Add file"
+accept = ".wav, .mp3, .ogg, .xwm, .fuz"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.custom"
+props = { field = "folder", empty = "No folder yet." }
+row_actions = [{ id = "folder", label = "Open the folder", command = "voice.folder", key = "id", tone = "secondary" }]
+
+[[page.sections]]
+id = "files"
+title = "Your voices"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.custom"
+props = { field = "files", empty = "No voice yet." }
+row_actions = [{ id = "hear", label = "Hear", command = "voice.hear", key = "id", tone = "secondary" }, { id = "next", label = "Another part", command = "voice.part", key = "part", tone = "secondary" }, { id = "remove", label = "Remove", command = "voice.remove", key = "id", tone = "destructive", confirm = "Remove this voice from this PC? Whoever speaks with it has their own voice again. Your original file, wherever you took it from, is untouched." }]
+
+[page.sections.blocks.filter_bar]
+search = { columns = ["name", "used"], label = "Find a voice" }
+sort = [{ key = "at", label = "As added", direction = "ascending" }, { key = "name", label = "Name", direction = "ascending" }]
 
 [[page]]
 id = "voice.stt"

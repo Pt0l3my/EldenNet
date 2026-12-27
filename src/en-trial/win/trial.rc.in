@@ -1,0 +1,32 @@
+// eldennet-trial.dll's version resource: whose it is, what it is for, its version and its licence, as every file of
+// ours says (WHY 2015: an antivirus stopped the one that did not). It is a special build (VS_FF_SPECIALBUILD, 0x20):
+// the package of the trials alone carries it (O268).
+1 VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x20
+FILEOS 0x40004
+FILETYPE 0x2
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080904B0"
+    BEGIN
+      VALUE "CompanyName", "EldenNet"
+      VALUE "FileDescription", "EldenNet: test trials for Elden Ring, offline only"
+      VALUE "FileVersion", "@PROJECT_VERSION@.0"
+      VALUE "InternalName", "eldennet-trial"
+      VALUE "LegalCopyright", "MIT licence"
+      VALUE "OriginalFilename", "eldennet-trial.dll"
+      VALUE "ProductName", "EldenNet"
+      VALUE "ProductVersion", "@EN_VERSION_LABEL@"
+      VALUE "SpecialBuild", "trial"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0809, 1200
+  END
+END

@@ -58,6 +58,7 @@ std::string tried_words(const VoiceFacts& f) {
   if (f.try_trouble != VoiceTrouble::None) return voice_trouble_words(f.try_trouble);
   std::string s = "Made in " + seconds(f.try_took_ms) + ", " + seconds(f.try_length_ms) + " long";
   s += f.no_device ? ", but Windows has no sound device to play it on." : ": you should hear it now.";
+  if (f.tried_as.empty()) s += " The voice is just one of those there are: Voice samples has a Try it for each character.";
   if (!f.on) s += " In play nobody speaks, though: Spoken voices is off.";
   return s;
 }
@@ -123,6 +124,10 @@ std::string voice_trouble_words(VoiceTrouble trouble) {
   return {};
 }
 
+std::string voice_tried(const VoiceFacts& f, std::string_view person) {
+  return f.tried_as == person ? tried_words(f) : std::string();
+}
+
 json voice_body(const VoiceFacts& f, std::string_view game, bool waits) {
   json rows = json::array();
   for (const VoiceFile& v : f.files) {
@@ -135,7 +140,7 @@ json voice_body(const VoiceFacts& f, std::string_view game, bool waits) {
                                json{{"id", "state"}, {"label", "State"}}})},
       {"rows", std::move(rows)}};
   json tried = json::object();
-  if (std::string s = tried_words(f); !s.empty()) tried["sentence"] = std::move(s);
+  if (std::string s = voice_tried(f, {}); !s.empty()) tried["sentence"] = std::move(s);
   json names = json::object();
   if (f.names != 0) {
     names["sentence"] = std::to_string(f.names) + (f.names == 1 ? " name is" : " names are") +

@@ -19,11 +19,17 @@ struct Known {  // of a recording
   std::optional<VoiceBanks::Place> place;
   bool head = false;
   std::size_t length = kVoiceLengths;  // which step; past the last for none
+  std::optional<std::array<std::size_t, 2>> packed;  // of Vorbis with a length: the steps of kThinSteps and kPacketSteps
 };
+
+std::size_t length_step(double seconds) {
+  return static_cast<std::size_t>(std::upper_bound(kVoiceSteps.begin(), kVoiceSteps.end(), seconds) -
+                                  kVoiceSteps.begin());
+}
 
 class Counter {
  public:
-  Counter(const Install& game, const VoiceCountAsk& ask, const VoiceBanks& banks)
+  Counter(const Install& game, const VoiceCountAsk& ask, VoiceBanks& banks)
       : game_(game), ask_(ask), banks_(banks), known_(banks.recordings().size()) {
     out_.bank_archives.resize(game.archives()), out_.file_archives.resize(game.archives());
   }
@@ -54,6 +60,7 @@ class Counter {
     check();
     ways();
     people();
+    silent();
     return std::move(out_);
   }
 
@@ -82,8 +89,14 @@ class Counter {
       ++out_.no_length;
       return std::nullopt;
     }
-    k.length = static_cast<std::size_t>(
-        std::upper_bound(kVoiceSteps.begin(), kVoiceSteps.end(), head->seconds()) - kVoiceSteps.begin());
+    k.length = length_step(head->seconds());
+    if (const auto& v = head->vorbis; v && head->data_bytes >= v->first_at) {
+      const double thin = static_cast<double>(head->data_bytes - v->first_at) / head->seconds();
+      const auto step = [](const auto& steps, auto n) {  // the first that is no less
+        return static_cast<std::size_t>(std::lower_bound(steps.begin(), steps.end(), n) - steps.begin());
+      };
+      k.packed = {step(kThinSteps, thin), step(kPacketSteps, v->largest)};
+    }
     ++out_.lengths[k.length];
     return std::nullopt;
   }
@@ -155,9 +168,91 @@ class Counter {
     }
   }
 
+  // What nobody hears, and what is so thin that it might be. Every sound belongs to a kind, and a silent one also to each of
+  // out_.silent that it is long enough for.
+  void silent() {
+    std::vector<std::int32_t> voices;
+    for (const VoicedRow& row : ask_.rows) voices.insert(voices.end(), row.voices.begin(), row.voices.end());
+    out_.learnt = banks_.learn(voices);
+
+    std::vector<Kind> kinds(kVoiceLengths);
+    const auto is_of = [&kinds](std::vector<std::uint32_t>& own, std::uint32_t kind) {
+      own.push_back(kind), ++kinds[kind].sounds;
+    };
+    const auto is_silent = [&](std::vector<std::uint32_t>& own, std::size_t length) {
+      for (std::uint32_t i = 0; i <= length; ++i) is_of(own, i);
+    };
+    const auto number_of = [&kinds](auto& numbers, const auto& key) {
+      const auto [at, first] = numbers.try_emplace(key, static_cast<std::uint32_t>(kinds.size()));
+      if (first) kinds.emplace_back();
+      return at->second;
+    };
+    std::map<std::tuple<std::uint32_t, std::uint32_t, bool, std::size_t>, std::uint32_t> made_kinds;
+    std::map<std::array<std::size_t, 3>, std::uint32_t> packed_kinds;
+    std::vector<std::vector<std::uint32_t>> of_made(banks_.made().size()), of_recording(known_.size());
+    for (std::size_t i = 0; i < of_made.size(); ++i) {
+      const VoiceBanks::Made& m = banks_.made()[i];
+      const std::size_t length = m.settings.seconds ? length_step(*m.settings.seconds) : kVoiceLengths;
+      is_of(of_made[i], number_of(made_kinds, std::tuple(m.maker, m.settings.bytes, m.settings.apart, length)));
+      if (m.settings.seconds) is_silent(of_made[i], length);
+    }
+    for (std::size_t i = 0; i < known_.size(); ++i) {
+      const Known& k = known_[i];
+      if (!k.packed) continue;
+      is_of(of_recording[i], number_of(packed_kinds, std::array{(*k.packed)[0], (*k.packed)[1], k.length}));
+      if ((*k.packed)[1] == 0) is_silent(of_recording[i], k.length);
+    }
+
+    const auto those = [&](const VoiceBanks::Plays& plays, std::set<std::uint32_t>& into) {
+      for (const std::uint32_t r : plays.recordings) into.insert(of_recording[r].begin(), of_recording[r].end());
+      for (const std::uint32_t m : plays.made) into.insert(of_made[m].begin(), of_made[m].end());
+    };
+    for (const auto& [name, plays] : banks_.every()) {
+      std::set<std::uint32_t> found;
+      those(plays, found);
+      for (const std::uint32_t k : found) kinds[k].banks.insert(plays.bank);
+    }
+    std::map<std::int32_t, std::set<std::uint32_t>> homes;  // by the row: the banks of its voices
+    for (const VoicedRow& row : ask_.rows) {
+      std::set<std::uint32_t> found;
+      for (const std::int32_t voice : row.voices) {
+        const VoiceBanks::Plays* const plays = banks_.plays(voice);
+        if (plays == nullptr) continue;
+        those(*plays, found);
+        homes[row.row].insert(plays->bank);
+      }
+      for (const std::uint32_t k : found) ++kinds[k].rows;
+    }
+    const auto reached = [&kinds](std::uint32_t kind) {
+      const Kind& k = kinds[kind];
+      return VoiceCount::Reached{k.sounds, static_cast<std::uint32_t>(k.banks.size()), k.rows};
+    };
+    for (const auto& [key, kind] : made_kinds) {
+      const auto& [maker, settings, apart, length] = key;
+      out_.made_so.push_back({reached(kind), maker, settings, apart, length});
+    }
+    for (const auto& [key, kind] : packed_kinds) out_.packed.push_back({reached(kind), key[0], key[1], key[2]});
+    for (std::uint32_t i = 0; i < kVoiceLengths; ++i) {
+      out_.silent[i] = {reached(i), 0, 0};
+      for (const std::uint32_t b : kinds[i].banks) out_.silent[i].common += banks_.banks()[b].number == kMainVoiceBank;
+      for (const std::vector<std::int32_t>& rows : ask_.people) {
+        out_.silent[i].people += std::any_of(rows.begin(), rows.end(), [&](std::int32_t row) {
+          const auto own = homes.find(row);
+          return own != homes.end() && std::any_of(own->second.begin(), own->second.end(),
+                                                   [&](std::uint32_t b) { return kinds[i].banks.contains(b); });
+        });
+      }
+    }
+  }
+
+  struct Kind {  // of sounds
+    std::uint32_t sounds = 0, rows = 0;
+    std::set<std::uint32_t> banks;
+  };
+
   const Install& game_;
   const VoiceCountAsk& ask_;
-  const VoiceBanks& banks_;
+  VoiceBanks& banks_;
   std::vector<Known> known_;  // as banks_.recordings()
   VoiceCount out_;
   std::map<std::tuple<std::uint16_t, std::uint16_t, std::uint32_t>, std::uint32_t> forms_;
@@ -166,7 +261,7 @@ class Counter {
 }  // namespace
 
 proto::Expected<VoiceCount, Fault> count_voices(const Install& game, const VoiceCountAsk& ask) {
-  const auto banks = VoiceBanks::open(game);
+  auto banks = VoiceBanks::open(game);
   if (!banks) return proto::Unexpected{banks.error()};
   return Counter(game, ask, *banks).all();
 }

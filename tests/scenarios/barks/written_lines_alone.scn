@@ -1,0 +1,31 @@
+# One who says only his written lines in a fight (`fights = "written"`, NPC §9.11): no call goes out for him. The bound
+# shade's own body, let out of its gaol, strikes the Tarnished and speaks in his written words; the model of this scene
+# would have answered with a line of its own, as it does for the recusant who strikes afterwards. Our own places.
+route written-lines-alone
+mode core
+model echo
+seeds 5
+step 250
+end 90000
+table shipped
+check s3.observer
+check s3.detector.persona:dung_eater
+check s3.detector.persona:bernahl
+flags on
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      set_flag prisoner.key_given on
+at 0      set_flag prisoner.freed on
+at 5000   spawn body param=523230000 team=6 pos=0,0,6 hp=5000/5000
+at 8000   hit body -> player dmg=100
+at 20000  hit player -> body dmg=1500
+at 25000  hit body -> player dmg=100
+at 40000  despawn body
+at 60000  spawn other param=523260000 team=6 pos=0,0,6 hp=5000/5000
+at 62000  hit other -> player dmg=100
+
+expect line speaker=body trigger=engaged within 5000..8000
+expect line speaker=body trigger=struck_hard within 20000..22000
+expect no line speaker=body has=long_watch
+expect line speaker=other trigger=engaged has=long_watch within 60000..63000

@@ -158,6 +158,20 @@ TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or non
   CHECK(has_problem(refused.error(), "seed.engaged[0]: implies an earlier meeting"));
   CHECK(has_problem(refused.error(), "seed.engaged[0]: names the Tarnished"));
   CHECK(has_problem(refused.error(), "seed.foe_fell[1]"));
+  // Unless the [seed] lets it call on that name; which is the persona's own to say, and only where it fights.
+  std::string calls(kCombat);
+  calls.replace(calls.find("Down it goes."), 13, "Tell Ranni it fell.");
+  calls += "lexicon = [\"Ranni\"]\n";
+  CHECK(identity_of(shipped_with({over(std::string(kPath), blaidd_with(calls))})).has_value());
+  auto peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("lexicon = [\"Ranni\"]\n"))}));
+  REQUIRE_FALSE(peaceful.has_value());
+  CHECK(has_problem(peaceful.error(), "seed.lexicon: only a persona who fights"));
+  // Nor does one who never fights say that it asks nothing once struck first; and it is a yes or a no.
+  const auto silent = std::string(kCombat) + "asks_when_struck = false\n";
+  CHECK(load_content(shipped_with({over(std::string(kPath), blaidd_with(silent))})).has_value());
+  peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("asks_when_struck = false\n"))}));
+  REQUIRE_FALSE(peaceful.has_value());
+  CHECK(has_problem(peaceful.error(), "seed.asks_when_struck: only a persona who fights"));
 }
 
 TEST_CASE("pool persona: its card: its stages as variants, its own name, its seeds, no ambient lines, its hash") {
@@ -202,6 +216,13 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   titled.title = "the Grey Hound";
   REQUIRE(persona_bark_card(titled));
   CHECK(persona_bark_card(titled)->lexicon == std::vector<std::string>{"Blaidd", "Grey Hound"});
+  // So do the names its [seed] lets it call on in a fight.
+  Persona calls = p;
+  calls.record["seed"]["lexicon"] = nlohmann::json::array({"Weir Mother", "Long Tide"});
+  CHECK(persona_bark_card(calls)->lexicon == std::vector<std::string>{"Blaidd", "Weir Mother", "Long Tide"});
+  CHECK(persona_bark_card(calls)->asks_when_struck);
+  calls.record["seed"]["asks_when_struck"] = false;
+  CHECK_FALSE(persona_bark_card(calls)->asks_when_struck);
 }
 
 TEST_CASE("pool persona: its key prints and parses back; a character's key still does not") {
@@ -505,7 +526,7 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
       {"dung_eater", {"in_the_hold", "key_given", "dead"}},
       {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",
                   "forsaken", "burnt"}},
-      {"bernahl", {}}, {"edgar", {}}, {"jerren", {}}, {"shabriri", {}}};
+      {"bernahl", {"dead"}}, {"edgar", {"dead"}}, {"jerren", {}}, {"shabriri", {}}};
   for (const auto& [who, stages] : barred) {
     CAPTURE(who);
     const std::size_t i = persona_index(pack, who);
@@ -594,8 +615,12 @@ TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only wh
   CHECK(has_problem(problems(with_stage(fights, "sworn", "", seven)), "stages[2].seed: a stage's combat keys are all eight"));
   // A stage's set where the persona has none of its own.
   CHECK(has_problem(problems(with_stage(calm, "sworn", "", kCombat)), "combat keys at a stage need the persona's own"));
-  // `fights`: only false, only where the persona fights, never beside a set of the stage's own.
-  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = true\n")), "fights: written only as false"));
+  // `fights`: false or "written", only where the persona fights; false never beside a set of the stage's own.
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = true\n")), "fights: only false or \"written\""));
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = \"some\"\n")), "fights: must be one of written"));
+  CHECK(has_problem(problems(with_stage(calm, "sworn", "fights = \"written\"\n")), "fights: only a persona who fights"));
+  CHECK(has_problem(problems("fights = \"written\"\n" + calm), "fights: only a persona who fights"));
+  CHECK(has_problem(problems("fights = false\n" + fights), "fights: must be a string"));
   CHECK(has_problem(problems(with_stage(calm, "sworn", "fights = false\n")), "fights: only a persona who fights"));
   CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = false\n", kCombat)),
                     "fights: a stage that bars the combat keys carries none of its own"));
@@ -611,6 +636,38 @@ TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only wh
   const Identity id = loaded(files);
   const Card& c = *id.persona_card(persona_index(pack, "blaidd"));
   CHECK(c.variant_seed.empty());  // the same lines as the persona's own
+}
+
+TEST_CASE("pool persona: with its written lines alone, at a stage or for good, nothing is read or made ready for it") {
+  const auto card_with = [](const std::string& text) {
+    const std::vector<ContentFile> files = shipped_with({over(std::string(kPath), text)});
+    const ContentPack pack = pack_of(files);
+    return *loaded(files).persona_card(persona_index(pack, "blaidd"));
+  };
+  const auto written = [](const Card& c) {
+    std::vector<std::string> out;
+    for (const CardVariant& v : c.variants) {
+      if (v.written) out.push_back(v.id);
+    }
+    return out;
+  };
+  const std::string fights = blaidd_with(kCombat);
+  const Card none = card_with(fights);
+  CHECK(written(none).empty());
+  // Its own set beside it is allowed: those are the written lines there.
+  const Card one = card_with(with_stage(fights, "sworn", "fights = \"written\"\n", kCombat));
+  CHECK(written(one) == std::vector<std::string>{"sworn"});
+  CHECK(one.variants.size() == none.variants.size());
+  const Card all = card_with("fights = \"written\"\n" + fights);
+  CHECK(written(all).size() == none.variants.size());
+
+  PoolPath path;
+  path.attach(true);
+  path.set_cards(std::vector<Card>{one});
+  path.saw(one, "sworn");
+  CHECK(path.asked() == 0);
+  path.saw(one, one.variants.front().id);
+  CHECK(path.asked() == 1);
 }
 
 TEST_CASE("pool character: its prompt is its bio's block, never its later truths, and it gloats where its bio seeds it") {

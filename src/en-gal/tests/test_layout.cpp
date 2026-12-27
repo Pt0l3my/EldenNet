@@ -678,6 +678,44 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
   CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
 }
 
+TEST_CASE("layout: whose joints are the neck and the head is told by body, each once, with bounds that can hold") {
+  const std::string bodies =
+      "[joints]\nrow_size = 0x30\n[[joints.body]]\nmodel = 0\nneck = 78\nhead = 79\nneck_mm = [95, 115]\n"
+      "up_mm = [250, 2200]\naside_mm = 1000\ncrown_mm = 200\nstatus = \"confirmed\"\n"
+      "[[joints.body]]\nmodel = 4711\nneck = 12\nhead = 9\nneck_mm = [900, 1000]\nup_mm = [3000, 7000]\n"
+      "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"confirmed\"\n[param_list]\n";
+  const auto with = [&](const std::string& from, const std::string& to) {
+    std::string t = bodies;
+    if (!from.empty()) t.replace(t.find(from), from.size(), to);
+    return changed("[param_list]\n", t);
+  };
+  const auto read = load_layout(gated(), with("", ""), kNeeds, LayoutMode::Release);
+  REQUIRE(read.has_value());
+  REQUIRE(read->joints().has_value());
+  CHECK(read->joints()->row_size == 0x30);
+  const JointBody* const giant = read->joints()->of(4711);
+  REQUIRE(giant != nullptr);
+  CHECK(giant->neck == 12);
+  CHECK(giant->head == 9);
+  CHECK(giant->neck_from_m == doctest::Approx(0.9f));
+  CHECK(giant->high_m == doctest::Approx(7.0f));
+  CHECK(giant->crown_m == doctest::Approx(1.1f));
+  CHECK(read->joints()->of(4490) == nullptr);
+  CHECK_FALSE(read->has_leads());
+  CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: joints.body[0]",
+                  "is a lead, which a release build refuses"));
+  const std::string first = "layout.toml: joints.body[0]";
+  CHECK(has_error(refusal(with("model = 4711", "model = 0")), "layout.toml: joints.body[1].model", "a row already"));
+  CHECK(has_error(refusal(with("head = 79", "head = 78")), first, "one joint for the neck and the head"));
+  CHECK(has_error(refusal(with("[95, 115]", "[115, 95]")), first + ".neck_mm", "the least and the most"));
+  CHECK(has_error(refusal(with("[95, 115]", "[95]")), first + ".neck_mm", "the least and the most"));
+  CHECK(has_error(refusal(with("row_size = 0x30", "row_size = 0x34")), "layout.toml: joints.row_size", "of 16"));
+  for (const char* line : {"row_size = 0x30\n", "neck = 78\n", "up_mm = [250, 2200]\n", "crown_mm = 200\n"}) {
+    CAPTURE(line);
+    CHECK_FALSE(load_layout(gated(), with(line, ""), kNeeds, LayoutMode::Dev).has_value());
+  }
+}
+
 TEST_CASE("layout: the characters' sets are read whole, and a table that a reader could not follow is refused") {
   const std::string manager =
       "[class.characters]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.characters.fields]\n"

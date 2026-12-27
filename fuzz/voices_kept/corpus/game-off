@@ -1,0 +1,42 @@
+€{
+ "schema": 1,
+ "game": "1.16.1",
+ "people": {
+  "wrenna": {
+   "voice": 7,
+   "which": 3,
+   "millis": 8000,
+   "player": true,
+   "made": {
+    "voice": 7,
+    "which": 3
+   }
+  },
+  "speaker-9": {
+   "name": "Somebody"
+  }
+ },
+ "speakers": [
+  {
+   "key": 7,
+   "rows": [
+    1,
+    2
+   ],
+   "talks": [
+    70
+   ],
+   "recordings": 5,
+   "fitting": 2
+  },
+  {
+   "key": 9,
+   "rows": [
+    5
+   ],
+   "talks": [],
+   "recordings": 1,
+   "fitting": 0
+  }
+ ]
+}

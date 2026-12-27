@@ -9,7 +9,8 @@ id      = "lore.peoples.soldiery.hosts"
 audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
 when    = ["true"]
 spoiler = 0
-topics  = ["soldiers", "colours", "army", "lord's host", "great host"]
+topics  = ["soldiers", "whose colours", "what colours", "wear the colours", "army", "lord's host", "great host"]
+looks   = ["armoured", "helmets", "spears", "shields", "swords", "patrolling", "banner", "torches", "green", "red", "coat"]
 src     = ["lore-note:peoples.soldiery.hosts"]
 content = "base"
 drafted = "assisted"
@@ -21,6 +22,19 @@ text    = "Each lord's soldiers still wear his colours and hold his ground, long
   topics  = ["masterless", "sword for hire", "mercenary", "fort"]
   text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
 
+# B144: what every stranger sees along the road. Apart from the hosts, whose words would bring it into any talk of knights.
+[[entry]]
+id      = "lore.peoples.soldiery.up_again"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stay dead", "stay down", "come back after", "came back after", "came back again", "keep coming back", "back at their posts", "same soldiers", "already killed", "killed them all"]
+src     = ["lore-note:peoples.soldiery.up_again"]
+content = "base"
+drafted = "assisted"
+review  = "B144-what-a-stranger-asks"
+text    = "Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has not worked as it should since the Ring broke."
+
 # B39: The hired riders by name. Apart from the hosts, whose lines would bring this one along.
 [[entry]]
 id      = "lore.peoples.soldiery.kaiden"
@@ -28,6 +42,7 @@ audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", 
 when    = ["true"]
 spoiler = 0
 topics  = ["kaiden", "northern rider", "northern horsemen"]
+looks   = ["rider", "horseback", "curved", "sword", "furry", "fur", "helmet", "braids", "shouting"]
 src     = ["lore-note:peoples.soldiery.kaiden"]
 lexicon = ["Kaiden"]
 content = "base"
@@ -42,6 +57,7 @@ audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", 
 when    = ["true"]
 spoiler = 0
 topics  = ["pumpkin", "pumpkin head", "round helm", "helmed madman"]
+looks   = ["huge", "big", "pumpkin", "round", "metal", "head", "helmet", "hammer", "flail", "headbutt", "muscular", "shirtless", "crying", "banging"]
 src     = ["lore-note:peoples.soldiery.helmed"]
 content = "base"
 drafted = "assisted"
@@ -54,7 +70,8 @@ id      = "lore.peoples.soldiery.banished"
 audience = ["kind:warrior", "kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["banished knight", "exiled knight", "knight in exile"]
+topics  = ["banished knight", "exiled knight", "knight in exile", "calls the wind", "call the wind", "calls up wind", "sword of wind", "wind from his sword", "swords make wind"]
+looks   = ["old", "armoured", "heavy", "helmet", "beard", "knight", "wind", "lightning", "frost", "swords", "gusts", "halberd"]
 see     = ["lore.peoples.soldiery.hosts"]
 src     = ["lore-note:peoples.soldiery.banished"]
 content = "base"
@@ -69,6 +86,7 @@ audience = ["kind:warrior", "kind:soldier", "kind:robber", "kind:traveller~rumou
 when    = ["true"]
 spoiler = 0
 topics  = ["vulgar militia", "militiaman", "militia", "jagged blade", "small men"]
+looks   = ["short", "small", "dwarf", "crouching", "hooded", "cloak", "hood", "halberd", "saw", "jumping", "hiding", "sneaky", "stubby"]
 src     = ["lore-note:peoples.soldiery.militia"]
 content = "base"
 drafted = "assisted"

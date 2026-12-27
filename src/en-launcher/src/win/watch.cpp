@@ -11,11 +11,14 @@
 #include "en/launcher/appid.hpp"
 #include "en/launcher/observer_tasks.hpp"
 #include "en/launcher/s0.hpp"
+#include "en/launcher/save_compare.hpp"
+#include "en/launcher/steps_place.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
 
 namespace w = proto::watch;
+namespace st = proto::steps;
 
 namespace {
 
@@ -55,6 +58,35 @@ constexpr int kNoteHotkey = 0x454F;  // and the note box's
 constexpr int kPictureHotkey = 0x4552;  // and the tester's own picture's
 #endif
 constexpr int kWrongHotkey = 0x4550, kSkipHotkey = 0x4551;  // "it went wrong" and "skip" (answers.hpp)
+
+#if defined(EN_LAUNCHER_SHOTS)
+// The list out of the game's own picture for as long as a picture of the game is taken, as the panel's window is left
+// out of it: EldenNet draws nothing in its place once asked, and counts each frame without it. Three such frames have
+// taken the last one with it off the screen; where none come, a sixth of a second is enough.
+class ListAway {
+ public:
+  explicit ListAway(proto::steps::Share* share) : share_(share) {
+    if (share_ == nullptr || !proto::steps::in_picture(*share_, mono_ms())) {
+      share_ = nullptr;
+      return;
+    }
+    const std::uint32_t before = share_->gone.load(std::memory_order_acquire);
+    share_->away.store(1, std::memory_order_release);
+    for (const std::uint64_t at = mono_ms();
+         share_->gone.load(std::memory_order_acquire) - before < 3 && mono_ms() - at < 160;) {
+      Sleep(4);
+    }
+  }
+  ~ListAway() {
+    if (share_ != nullptr) share_->away.store(0, std::memory_order_release);
+  }
+  ListAway(const ListAway&) = delete;
+  ListAway& operator=(const ListAway&) = delete;
+
+ private:
+  proto::steps::Share* share_;
+};
+#endif
 
 std::wstring object_name(std::wstring_view prefix, DWORD pid) { return std::wstring(prefix) + std::to_wstring(pid); }
 
@@ -111,6 +143,26 @@ WatchBlock::~WatchBlock() {
   }
 }
 
+std::optional<StepsShare> StepsShare::make(DWORD pid) {
+  StepsShare s;
+  s.mapping_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                                  static_cast<DWORD>(st::kShareSize), object_name(st::kSharePrefix, pid).c_str());
+  if (s.mapping_ == nullptr || GetLastError() == ERROR_ALREADY_EXISTS) return std::nullopt;
+  void* view = MapViewOfFile(s.mapping_, FILE_MAP_ALL_ACCESS, 0, 0, st::kShareSize);
+  if (view == nullptr) return std::nullopt;
+  s.share_ = ::new (view) st::Share();  // constructed in the zeroed pages, as the block is
+  st::prepare(*s.share_, pid);
+  return std::optional<StepsShare>(std::move(s));
+}
+
+StepsShare::StepsShare(StepsShare&& o) noexcept
+    : mapping_(std::exchange(o.mapping_, nullptr)), share_(std::exchange(o.share_, nullptr)) {}
+
+StepsShare::~StepsShare() {
+  if (share_ != nullptr) UnmapViewOfFile(share_);
+  if (mapping_ != nullptr) CloseHandle(mapping_);
+}
+
 void WatchBlock::ack_crash() const {
   block_->crash.state.store(static_cast<std::uint32_t>(w::CrashState::Taken), std::memory_order_release);
   SetEvent(ack_);
@@ -135,6 +187,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   if (plan.console || listed) {
     hotkey = RegisterHotKey(nullptr, kMarkHotkey, MOD_NOREPEAT, VK_PAUSE) != 0;
     say("mark hotkey=pause registered=%d", hotkey ? 1 : 0);
+    // A list's Pause stays the launcher's: GraceUI's hotkeys rest while its menu is open, and a step may ask for that
+    // menu (WHY§1984). EldenNet then asks GraceUI for none; said before the ring is, which it would ask for one by.
+    const auto keep_pause = [&] {
+      if (plan.steps_share != nullptr) plan.steps_share->pause_held.store(hotkey ? 1 : 0, std::memory_order_release);
+    };
+    keep_pause();
     if (hotkey || plan.read) {
       w::launcher_holds(b.marks);
       ring = true;
@@ -146,6 +204,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         say("mark hotkey=pause released=1 source=%s", w::to_string(w::mark_source(b.marks)));
       }
     }
+    keep_pause();
   }
   std::uint32_t marks_seen = b.marks.count.load(std::memory_order_acquire);
   const auto own_mark = [&](std::uint64_t at) {
@@ -190,6 +249,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
                                     : observer_who(plan.spike);
   std::optional<TaskList> tasks;
   TaskPanel panel;
+  std::uint64_t stands_at = 0;  // how the panel stands on the screen: looked at once a second, told when it changes
+  std::optional<std::pair<TaskPanel::Stands, unsigned>> stands_told;
   bool panel_placed = false;
   std::uint64_t placed_at = 0;
   std::string panel_footer;
@@ -204,6 +265,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     left_seen = left;
     say(left ? "round left" : "round stirred");
   };
+  std::string share_said;         // the list's words as last written for the game's picture
+  bool in_front = true;           // the game's window is, or one of the launcher's own (the note box)
+  StepsPlace steps_place;         // whether the list stands in the game's picture or in the panel's window
+  std::optional<bool> in_game;    // the picture has the list: as last told
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     TaskRow row = tasks->rows(at)[tasks->current()];
@@ -224,8 +289,20 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     say("answers wrote=0");
     console_line("Your answers could not be written to their file.", who);
   };
+  std::optional<StepSaves> saves;  // a job of the trials: what the game's saves say, step by step (O268)
+  if (plan.job != nullptr && plan.compare_saves) saves.emplace(*plan.compare_saves, *plan.job);
   const auto task_done = [&](const TaskList::Change& c, const char* by, std::uint64_t at) {
     if (!c.changed) return;
+    const std::string_view save = saves ? saves->ends(c.task, at) : std::string_view{};
+    if (!save.empty()) {
+      say("task save=\"%s\"", std::string(save).c_str());
+      const SaveFacts& f = saves->facts();
+      say("save_facts files=%u wrote=%d read=%d first=%d sealed_kb=%zu twice=%d moved=%d stood=%d", f.files,
+          f.wrote ? 1 : 0, f.read ? 1 : 0, f.first ? 1 : 0, f.sealed_kb, f.twice ? 1 : 0, f.moved ? 1 : 0,
+          saves->stood_then() ? 1 : 0);
+      say("save_blocks sealed=%zu apart=%zu apart_sealed=%zu unseen=%d failed=%u", f.blocks.sealed, f.blocks.apart,
+          f.blocks.apart_sealed, f.unseen ? 1 : 0, f.failed);
+    }
     const TaskRow row = tasks->rows(at)[c.task];
     if (row.answer == Answer::Wrong || row.answer == Answer::Skipped) {
       say("task n=%zu of=%zu by=%s mark=%d answer=%s", c.task + 1, tasks->size(), by, c.mark ? 1 : 0,
@@ -233,7 +310,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     } else {
       say("task n=%zu of=%zu by=%s mark=%d", c.task + 1, tasks->size(), by, c.mark ? 1 : 0);
     }
-    answers_add(answer_line(row, c.task + 1, tasks->size(), by, log_ms()));
+    answers_add(answer_line(row, c.task + 1, tasks->size(), by, log_ms(), save));
     if (c.mark && ring) own_mark(at);
     tell_task(at);
   };
@@ -397,6 +474,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
       return ShotVerdict::Covered;
     }
+    const ListAway away(plan.steps_share);  // for a picture alone: a covered window gets none, and the list stays
     const ShotTaken t = take_shot(game, file, s.plan.limits().side, false);
     if (!t.ok) {
       s.plan.failed();
@@ -418,12 +496,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const std::uint32_t side = s.plan.limits().side;
     // The launcher's own panel lies over the game's window: the system is asked to leave it out of copies of the
     // screen, for as long as a picture takes. Where it will not, the panel covers the game's window like any other.
-    if (panel.is_open() && panel.window() != s.panel_asked) {
+    if (panel.window() != nullptr && panel.window() != s.panel_asked) {
       s.panel_asked = panel.window();
       s.panel_out = OutOfPictures(s.panel_asked).window();
       say("shots panel_out=%d", s.panel_out != nullptr ? 1 : 0);
     }
-    if (!panel.is_open()) s.panel_asked = s.panel_out = nullptr;
+    if (panel.window() == nullptr) s.panel_asked = s.panel_out = nullptr;
     const w::Moment m = w::last_moment(b);
     const w::Look look = w::last_look(b);
     const bool stale = unlooked(s, look, now);
@@ -440,6 +518,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         s.test_at = now + 3000;
         const OutOfPictures out(s.panel_out);
         const ShotCover cover = window_cover(game, out.window());
+        // Asked for a picture alone: a covered window is tried again for as long as it is covered, and the list would
+        // go out every three seconds.
+        std::optional<ListAway> away;
+        if (cover != ShotCover::Covered) away.emplace(plan.steps_share);
         if (cover == ShotCover::Covered) {
           waits = ShotVerdict::Covered;
           if (!s.covered_said) {
@@ -559,7 +641,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       (void)picture(*shots, game, w::kMomentNote, notes->open.ms, now, w::last_look(b));
       shots_tell();
     }
-    const bool made = notes->box.open(panel.window(), game, note_heading(notes->open.about, wrong));
+    const RECT beside = panel.place();
+    const bool made = notes->box.open(panel.is_open() ? &beside : nullptr, game, note_heading(notes->open.about, wrong));
     const bool front = made && notes->box.to_front();
     say("note open=%d front=%d step=%zu about=%zu", made ? 1 : 0, front ? 1 : 0, notes->open.during,
         notes->open.about);
@@ -687,6 +770,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (const auto c = copy_crash(b)) {
         say("crash code=0x%08X thread=%s module=%s offset=0x%llX chained=%d", c->code, w::to_string(c->thread),
             c->module.c_str(), static_cast<unsigned long long>(c->offset), c->chained ? 1 : 0);
+        for (std::size_t i = 0; i < c->calls.size(); ++i) {
+          say("crash_call n=%zu module=%s offset=0x%llX", i + 1,
+              c->calls[i].module.empty() ? "none" : c->calls[i].module.c_str(),
+              static_cast<unsigned long long>(c->calls[i].offset));
+        }
       }
       wb.ack_crash();
     }
@@ -737,6 +825,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     }
     if (tasks) {
       task_done(tasks->tick(now), "time", now);
+      if (saves) {
+        saves->now(tasks->current(), now);
+        saves->change(w::change_stands(b.probe_change.load(std::memory_order_acquire), now), now);
+        saves->poll(now);
+      }
       if (!panel_placed && panel.is_open()) {
         // Once the game's window shows, the panel moves to its monitor.
         if (const HWND game = main_window(pid)) {
@@ -802,8 +895,53 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       const std::vector<TaskRow> rows = tasks->rows(now);
       // Where EldenNet's own Mark holds the key, a press still confirms the step, by the Mark it leaves.
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
-      panel.show(rows, panel_footer.empty() ? gathered_line : panel_footer, key_works, note, asks,
-                 more_buttons(more, rows));
+      // The foot: the list's own word, else how the compare of the saves stands.
+      const std::string foot = panel_footer.empty() && saves ? std::string(saves->line()) : panel_footer;
+      panel.show(rows, foot.empty() ? gathered_line : foot, key_works, note, asks, more_buttons(more, rows));
+      if (st::Share* const sh = plan.steps_share) {
+        // The same words in the game's own picture, over GraceUI's menu too, whichever window is in front. The panel's
+        // own window stands in only until the picture has them (steps_place.hpp).
+#if defined(EN_LAUNCHER_SHOTS)
+        if (const DWORD front = process_in_front(); front != 0) in_front = front == pid || front == GetCurrentProcessId();
+#endif
+        std::string text;
+        if (panel.is_open() && !steps_place.given_up()) {
+          std::string line;
+#if defined(EN_LAUNCHER_SHOTS)
+          if (notes) line = note_line(notes->book, notes->key, false);
+          if (!line.empty() && tasks->current() == plan.steps_start.before.size()) line += list_note_text();
+#endif
+          text = st::to_text(steps_view(rows, foot, hotkey, more, std::move(line)));
+        }
+        if (text != share_said) {
+          st::put(*sh, text);
+          share_said = text;
+        }
+        sh->beat_ms.store(now, std::memory_order_relaxed);
+        const HWND game = main_window(pid);
+        const StepsPlace::Seen seen{.in_picture = !text.empty() && st::in_picture(*sh, now),
+                                    .minimised = game != nullptr && IsIconic(game) != 0, .in_front = in_front};
+        const bool window = steps_place.window(seen, now);
+        panel.rest(!window);
+        if (panel.is_open() && in_game != !window) {
+          in_game = !window;
+          say("panel in_game=%d minimised=%d given_up=%d windows=%d", window ? 0 : 1, seen.minimised ? 1 : 0,
+              steps_place.given_up() ? 1 : 0, TaskPanel::count());
+        }
+      }
+      if (panel.is_open() && !panel.resting() && now - stands_at >= 1000) {
+        stands_at = now;
+        const TaskPanel::Stands stands = panel.stands(pid);
+        if (!stands.there || !stands.on_top || stands.over != '-') panel.raise();
+        const HWND game = main_window(pid);
+        const unsigned mode = game != nullptr ? game_window_flags(game).mode : 9u;
+        if (!stands_told || *stands_told != std::pair{stands, mode}) {
+          stands_told = std::pair{stands, mode};
+          say("panel there=%d on_top=%d over=%s full_screen=%d window_mode=%u", stands.there ? 1 : 0,
+              stands.on_top ? 1 : 0, stands.over == 'g' ? "game" : stands.over == 'o' ? "other" : "none",
+              stands.full_screen ? 1 : 0, mode);
+        }
+      }
       // A list's tester plays on after its last step: a minute later the panel is out of their way. The keys stay.
       const std::uint32_t stays_s = plan.steps_pace_s != 0 ? plan.steps_pace_s : kListStaysS;
       if (plan.steps != nullptr && panel.is_open() && panel_placed && rows.back().state == TaskState::Now &&
@@ -860,6 +998,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       window_seen = true;
       window_last = now;
       say("window after_ms=%llu", static_cast<unsigned long long>(now - t0));
+      if (plan.on_window) plan.on_window();
       take_modules(false);
     } else if (window_seen && main_window(pid) != nullptr) {
       window_last = now;

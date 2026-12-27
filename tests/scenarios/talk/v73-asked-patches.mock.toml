@@ -1,0 +1,48 @@
+# The replies of v73-asked-patches.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That road is yours to walk."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My place is not on the road today."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A purse is a private matter."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest is the best that I know of."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask that of few, I should think."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The bridge is no walk of mine."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have two eyes and a road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Good wishes are the lightest pack."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is a thing we may speak of."
+first_token_ms = 600
+chunk_ms = 40

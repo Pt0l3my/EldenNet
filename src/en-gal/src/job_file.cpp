@@ -187,6 +187,13 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   }
   out.bodies = seek.boolean("bodies", false).value_or(false);
   if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
+  out.points = seek.boolean("points", false).value_or(false);
+  if (const auto from = seek.integer("points_from", false, 8, 0xFF8)) {
+    if (*from % 8 != 0) errors.add(seek.where("points_from"), "must be a multiple of 8");
+    if (!out.points) errors.add(seek.where("points_from"), "needs points");
+    out.points_from = static_cast<std::uint32_t>(*from);
+  }
+  out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
 }
 
@@ -249,6 +256,8 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "bar") return Ask{Expect::Bar, 0};
   if (text == "struck") return Ask{Expect::Struck, 0};
   if (text == "fewer") return Ask{Expect::Fewer, 0};
+  if (text == "points:player") return Ask{Expect::Player, 0};
+  if (text == "points:talker") return Ask{Expect::Talker, 0};
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -259,7 +268,77 @@ std::optional<Ask> ask_of(std::string_view text) {
   return Ask{of_field ? Expect::Field : Expect::Changed, n - 1};
 }
 
-void read_step(const toml::table& t, const std::string& path, Errors& errors, JobFile& out) {
+template <class T, std::size_t N>
+std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& words, std::string_view word) {
+  for (const auto& [said, value] : words) {
+    if (said == word) return value;
+  }
+  return std::nullopt;
+}
+
+constexpr std::array<std::pair<std::string_view, Trial>, 9> kTrials{{{"look", Trial::Look},
+                                                                     {"row", Trial::Row},
+                                                                     {"learn", Trial::Learn},
+                                                                     {"text", Trial::Text},
+                                                                     {"voice", Trial::Voice},
+                                                                     {"both", Trial::Both},
+                                                                     {"hush", Trial::Hush},
+                                                                     {"hush_far", Trial::HushFar},
+                                                                     {"hush_both", Trial::HushBoth}}};
+constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
+                                                                       {"again", SaveLook::Again},
+                                                                       {"changed", SaveLook::Changed},
+                                                                       {"back", SaveLook::Back}}};
+
+// A step's part in a trial (O268). What a file may ask for is these words alone; where anything lies is never its to say.
+void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobFile& before, Step& step) {
+  if (!s.has("trial") && !s.has("save")) return;
+  if (!options.allow_write) {
+    errors.add(s.where(s.has("trial") ? "trial" : "save"),
+               "needs the owner's word: the start file does not carry --allow-write");
+  }
+  const auto had = [&](const auto& is) { return std::any_of(before.steps.begin(), before.steps.end(), is); };
+  if (const auto word = s.text("trial", false)) {
+    const auto trial = one_of(kTrials, *word);
+    if (!trial) {
+      errors.add(s.where("trial"), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
+      return;
+    }
+    step.trial = *trial;
+    if (before.marks() == 0) errors.add(s.where("trial"), "is only for a step after the first press");
+    if (*trial == Trial::Look) {
+      if (!step.wait || step.seconds > kMaxLookS) {
+        errors.add(s.where("trial"), "look is only for a wait of at most " + std::to_string(kMaxLookS) + " seconds");
+      }
+    } else if (step.wait) {
+      errors.add(s.where("trial"), "is only for a step of the tester's, but for look");
+    }
+    if (*trial != Trial::Look && *trial != Trial::Row && *trial != Trial::Learn &&
+        !had([](const Step& p) { return p.trial == Trial::Learn; })) {
+      errors.add(s.where("trial"), "needs an earlier step that learns the talk");
+    }
+  }
+  if (const auto word = s.text("save", false)) {
+    const auto save = one_of(kSaves, *word);
+    if (!save) {
+      errors.add(s.where("save"), "must be first, again, changed or back");
+      return;
+    }
+    step.save = *save;
+    if (step.wait) errors.add(s.where("save"), "is only for a step of the tester's");
+    const bool first = had([](const Step& p) { return p.save == SaveLook::First; });
+    if ((*save == SaveLook::First) == first) {
+      errors.add(s.where("save"), first ? "has a first one already" : "needs an earlier step with the first one");
+    }
+  }
+  // The question of the compare is asked while a row is changed, and only then.
+  if ((step.trial == Trial::Row) != (step.save == SaveLook::Changed)) {
+    errors.add(s.where("trial"), "row and the save \"changed\" go together");
+  }
+}
+
+void read_step(const toml::table& t, const std::string& path, const ReadOptions& options, Errors& errors,
+               JobFile& out) {
   Table s(t, path, errors);
   Step step;
   step.wait = s.has("wait");
@@ -293,6 +372,7 @@ void read_step(const toml::table& t, const std::string& path, Errors& errors, Jo
     }
     if (!step.mark) errors.add(s.where("expect"), "is only for a step that ends with a mark");
   }
+  read_trial(s, options, errors, out, step);
   s.done();
   out.steps.push_back(std::move(step));
 }
@@ -401,6 +481,11 @@ bool JobFile::needs_word() const noexcept {
          std::any_of(fields.begin(), fields.end(), [](const LayoutAsk& f) { return layout_rule(f.field).needs_word; });
 }
 
+bool JobFile::writes() const noexcept {
+  return std::any_of(steps.begin(), steps.end(),
+                     [](const Step& s) { return s.trial != Trial::None || s.save != SaveLook::None; });
+}
+
 bool is_job_id(std::string_view id) noexcept {
   const auto plain = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
   if (id.empty() || id.size() > kMaxId || !plain(id.front()) || !plain(id.back())) return false;
@@ -421,10 +506,11 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
   each(root, "watch", false, kMaxWatches, errors,
        [&](const toml::table& t, const std::string& path) { read_watch(t, path, errors, options, out); });
   each(root, "step", true, kMaxSteps, errors,
-       [&](const toml::table& t, const std::string& path) { read_step(t, path, errors, out); });
+       [&](const toml::table& t, const std::string& path) { read_step(t, path, options, errors, out); });
   read_end(root, errors, out);
   root.done();
   if (!errors.empty()) return Unexpected{errors.take()};
+  if (out.points && out.watches.empty()) errors.add("seek.points", "needs a [[watch]]");
   // The totals, once every part is right by itself.
   if (const std::uint32_t marks = out.marks(); marks == 0 || marks > kMaxMarks) {
     errors.add("step", "must have 1 to " + std::to_string(kMaxMarks) + " steps that end with a mark");
@@ -444,6 +530,9 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if (a.what == Expect::Fewer && (!out.items || out.items->list.len == 0)) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the list of goods, and [seek.items] gives none");
+      }
+      if ((a.what == Expect::Player || a.what == Expect::Talker) && !out.points) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a body's points, and seek.points is not set");
       }
     }
   }

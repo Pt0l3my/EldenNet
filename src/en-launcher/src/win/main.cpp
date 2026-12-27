@@ -6,12 +6,18 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <fstream>
+#include <new>
 #include <system_error>
+#include <thread>
 
 #include "en/launcher/appid.hpp"
 #include "en/launcher/backup.hpp"
 #include "en/launcher/blake3.hpp"
+#include "en/launcher/copies.hpp"
+#include "en/launcher/eldennet_install.hpp"
+#include "en/launcher/place.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
@@ -19,8 +25,11 @@
 #include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
+#include "en/launcher/update.hpp"
+#include "home_window.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
+#include "en/logs/pack.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 #ifndef EN_LAUNCHER_VERSION
@@ -37,6 +46,7 @@ constexpr int kExitDone = 0;
 constexpr int kExitSpikeFailed = 1;
 constexpr int kExitUsage = 2;
 constexpr int kExitCannot = 3;
+constexpr int kStopped = -1;  // the player pressed Cancel: back to the window, never the program's exit
 constexpr std::size_t kCrashRecordsKept = 20;
 
 struct List {  // --steps: a package's list of steps, and the sum of its bytes
@@ -46,6 +56,7 @@ struct List {  // --steps: a package's list of steps, and the sum of its bytes
 
 struct Ctx {
   Options o;
+  std::vector<std::string> args;  // as given: for a start once more, as administrator (E16)
   Paths p;
   LauncherConfig cfg;
   GameSpec game = elden_ring();
@@ -53,7 +64,26 @@ struct Ctx {
   std::optional<CheckedJob> job;
   std::optional<List> steps;  // --steps: the package's list, once read
   std::optional<JobRun> job_run;
+  // A start from the launcher's window (O271), or of the copy it remembers: which one, and the window while it is open.
+  std::optional<fs::path> chosen;
+  std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
+  HomeWindow* window = nullptr;
+  bool grace_told = false;  // that copy's card said that an older GraceUI lies where a newer one was
+  bool crashed = false;  // the game broke off, and not as it was closing
+  bool put_right = false;  // an update stopped part way was finished or taken back by this start
 };
+
+// The line under the window's list while a start goes on, and whether the player wants it stopped.
+void now_doing(const Ctx& c, const std::string& doing, float part, bool can_cancel) {
+  if (c.window == nullptr) return;
+  c.window->change([&](home::Look& l) {
+    l.starting = true;
+    l.doing = doing;
+    l.part = part;
+    l.can_cancel = can_cancel;
+  });
+}
+bool wants_stop(const Ctx& c) { return c.window != nullptr && c.window->asked_for(home::Kind::Cancel); }
 
 // ---- Files of the launcher's own ----
 
@@ -235,9 +265,9 @@ void check_read_reports(const fs::path& folder) {
 
 // The file read, held to the hash its package gave and to the reader's rules. A refusal is told on the console, a line
 // a problem, and in the log; nothing is started.
-std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, bool allow_sheet) {
+std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, const Options& o) {
   const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
-  auto checked = text ? check_job(*text, want, allow_sheet)
+  auto checked = text ? check_job(*text, want, gal::job::ReadOptions{o.allow_sheet, o.allow_write})
                       : proto::Expected<CheckedJob, std::string>(proto::Unexpected{
                             std::string("the job file cannot be read, or is larger than a job file may be")});
   if (checked) {
@@ -285,8 +315,9 @@ struct Run {
   RunResult result;
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
-  std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
   bool no_window = false;      // the game ended by itself and never showed a window
+  bool handed_on = false;      // this program was started once more, as administrator, and goes on there
+  bool stopped = false;        // the player pressed Cancel before the game was there
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -349,8 +380,8 @@ ListFolder make_steps_folder(const Ctx& c) {
   return out;
 }
 
-Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe, const std::string& build,
-             bool inject_dll, AppidMethod method, RemoveAfter remove_after) {
+Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe, const std::string& build,
+             bool inject_dll, AppidMethod method, RemoveAfter remove_after, const Starter* starter) {
   Run out;
   out.result.run = run;
   const std::string started_stamp = local_stamp();
@@ -372,9 +403,12 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   }
 
   // Starting without EAC (ARCH §4.5).
-  bool env_appid = method == AppidMethod::Env;
+  // A start of the player's own gives the game its number itself.
+  bool env_appid = method == AppidMethod::Env && starter == nullptr;
   std::optional<AppidRecord> created;
-  if (method == AppidMethod::File) {
+  if (starter != nullptr) {
+    say("appid method=starter");
+  } else if (method == AppidMethod::File) {
     const AppidPrepared prep = prepare_appid_file(exe.parent_path(), c.game.appid, started_stamp);
     say("appid method=file step=%s", to_string(prep.step));
     if (prep.step == AppidStep::Unwritable) {
@@ -397,21 +431,69 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   };
 
   if (env_appid) env.appid = c.game.appid;
-  const Started s = start_game(exe, c.o.game_args, env);
+  Started s;
+  if (starter != nullptr) {
+    now_doing(c, "Starting " + narrow(starter->file.filename().wstring()) + ", and waiting for the game it brings\u2026",
+              0.6f, true);
+    const Joined j = join_game(*starter, exe, [&] { return wants_stop(c); });
+    say("joined end=%.*s by_job=%d found_ms=%llu code=%lu", static_cast<int>(to_string(j.end).size()),
+        to_string(j.end).data(), j.by_job ? 1 : 0, static_cast<unsigned long long>(j.found_ms), j.code);
+    if (j.end != JoinEnd::Game) {
+      out.result.outcome = RunOutcome::StartFailed;
+      if (j.end == JoinEnd::Stopped) {
+        out.stopped = true;
+        return out;
+      }
+      out.error_exit = fail(ErrorCode::E17, join_problem(j.end, narrow(starter->file.filename().wstring()), j.code));
+      return out;
+    }
+    s.pi.hProcess = j.process;
+    s.pi.dwProcessId = j.pid;
+  } else {
+    now_doing(c, "Starting Elden Ring\u2026", 0.7f, false);
+    s = start_game(exe, c.o.game_args, env);
+  }
+  if (!s.ok() && s.error == ERROR_ELEVATION_REQUIRED && !is_admin() && admin_tick(exe) &&
+      ask(ErrorCode::E16, error_text(ErrorCode::E16, {}, kTickToRemove), kTickToRemove)) {
+    const bool gone = remove_admin_tick(exe);
+    say("admin_tick removed=%d", gone ? 1 : 0);
+    if (gone) s = start_game(exe, c.o.game_args, env);
+  }
   if (!s.ok()) {
-    say("started ok=0 error=%lu", s.error);
+    say("started ok=0 error=%lu as_invoker=%d", s.error, s.as_invoker ? 1 : 0);
     drop_appid();
     out.result.outcome = RunOutcome::StartFailed;
-    out.error_exit = fail(ErrorCode::E09, "CreateProcessW", s.error);
+    const ErrorCode e = is_admin() ? ErrorCode::E09 : start_failure(s.error);
+    if (e != ErrorCode::E16) {
+      out.error_exit = fail(e, "CreateProcessW", s.error);
+      return out;
+    }
+    // Windows wants an administrator for this copy, whatever start_game tried: that way, if the player says so.
+    out.error_exit = exit_code(e);
+    if (ask(e, error_text(e))) {
+      // The window has the player's word already: that start goes on with the copy it remembers.
+      std::vector<std::string> args = c.args;
+      if (c.window != nullptr) {
+        std::erase(args, "--window");
+        args.push_back("--no-window");
+      }
+      out.handed_on = start_again_as_admin(args);
+      say("again as_admin=%d", out.handed_on ? 1 : 0);
+    }
     return out;
   }
   const DWORD pid = s.pi.dwProcessId;
   const InjectAt at = inject_dll ? c.o.inject_at : InjectAt::Suspended;
-  out.result.mode = inject_dll ? to_string(at) : "vanilla";
-  say("started ok=1 run=%u mode=%s inject=%d also=%zu eldennet=%d", run, inject_dll ? to_string(at) : "vanilla",
-      inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0);
+  const char* const mode = !inject_dll ? "vanilla" : starter != nullptr ? "joined" : to_string(at);
+  out.result.mode = mode;
+  say("started ok=1 run=%u mode=%s inject=%d also=%zu eldennet=%d as_invoker=%d", run,
+      mode, inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
+  // The way of a package's steps into the game's own picture: made before EldenNet is loaded, which looks for it once.
+  const bool shares_steps = wb && ours && c.steps && !c.steps->file.steps.empty();
+  const std::optional<StepsShare> steps_share = shares_steps ? StepsShare::make(pid) : std::nullopt;
+  if (shares_steps && !steps_share) say("steps share=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
     // What EldenNet reads at its start, before anything is loaded: the spike, and the read-only round (--read), which
     // it answers.
@@ -423,6 +505,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
         job.id = c.job->job.id;
         job.again = c.job_run->again;
         job.sheet = c.o.allow_sheet;
+        job.write = c.o.allow_write;
         job.sum = w::job_sum(c.job->text);
         job.sha256 = c.job->sha256_bytes;
         w::set_job(wb->block(), job);
@@ -437,6 +520,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   if (ours) dlls.push_back(dll_path(c));
   const auto load_all = [&]() -> std::optional<Injected> {
     for (const fs::path& d : dlls) {
+      if (starter != nullptr && module_loaded(pid, d.filename())) {
+        say("inject dll=%s already=1", dll_label(d).c_str());  // the loader's own configuration names it
+        continue;
+      }
       const Injected inj = inject(s.pi.hProcess, pid, d);
       say("inject dll=%s ok=%d step=\"%.*s\" code=%lu", dll_label(d).c_str(), inj.ok ? 1 : 0,
           static_cast<int>(inj.step.size()), inj.step.data(), inj.code);
@@ -448,7 +535,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     // A half-loaded game never runs on (ARCH §4.6): it is ended, and E10 says which step failed.
     TerminateProcess(s.pi.hProcess, kClosedByLauncher);
     WaitForSingleObject(s.pi.hProcess, 10000);
-    CloseHandle(s.pi.hThread);
+    if (s.pi.hThread != nullptr) CloseHandle(s.pi.hThread);
     CloseHandle(s.pi.hProcess);
     drop_appid();
     out.result.outcome = RunOutcome::InjectFailed;
@@ -462,13 +549,26 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     abandon("watch block", GetLastError());
     return out;
   }
+  if (starter != nullptr) {
+    // The block stands from here on, so eldennet.dll begins no watcher of its own where the loader brings it.
+    const std::uint64_t t = mono_ms();
+    const bool ready = wait_for_libraries(s.pi.hProcess, pid, 60000);
+    say("joined ready=%d wait_ms=%llu", ready ? 1 : 0, static_cast<unsigned long long>(mono_ms() - t));
+    if (!ready) {
+      CloseHandle(s.pi.hProcess);
+      out.result.outcome = RunOutcome::StartFailed;
+      out.error_exit =
+          fail(ErrorCode::E17, join_problem(JoinEnd::NotReady, narrow(starter->file.filename().wstring())));
+      return out;
+    }
+  }
   if (at == InjectAt::Suspended) {
     if (const auto failed = load_all()) {
       abandon(failed->step, failed->code);
       return out;
     }
   }
-  if (ResumeThread(s.pi.hThread) == static_cast<DWORD>(-1)) {
+  if (s.pi.hThread != nullptr && ResumeThread(s.pi.hThread) == static_cast<DWORD>(-1)) {
     abandon(kStepResume, GetLastError());
     return out;
   }
@@ -492,8 +592,15 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     }
   }
 
+  now_doing(c, "Elden Ring is starting. This window goes when the game's own shows.", 0.9f, false);
   WatchPlan plan;
   plan.console = c.o.console;
+  plan.on_window = [&c] {
+    if (c.window == nullptr) return;
+    set_owner(nullptr);
+    c.window->close();
+    say("window closed=1 at=game");
+  };
   plan.read = c.o.read && inject_dll;
   plan.read_pace_s = c.o.read_pace_s;
   plan.read_pace_ms = c.o.read_pace_ms;
@@ -501,6 +608,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   if (c.job) {
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
+    if (c.o.allow_write) plan.compare_saves = c.p.saves;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;
@@ -509,6 +617,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     ListFolder folder = make_steps_folder(c);
     plan.steps_pace_s = c.o.steps_pace_s;
     plan.steps_start = std::move(folder.start);
+    if (steps_share) plan.steps_share = &steps_share->share();
     if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
 #if defined(EN_LAUNCHER_SHOTS)
     if (folder.path) {
@@ -540,7 +649,6 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid = created;
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
-  out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
   out.no_window = !res.window_seen && !res.closed_by_us && !res.timed_out &&
                   (res.record.kind == EndKind::Clean || res.record.kind == EndKind::Exit);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
@@ -558,11 +666,12 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   rec.build = build;
   rec.started = started_stamp;
   rec.ended = local_stamp();
-  rec.mode = inject_dll ? to_string(at) : "vanilla";
+  rec.mode = mode;
   rec.spike = c.o.spike;
   const bool kept = worth_keeping(rec);
   if (kept) keep_record(c.p, rec, pid);
-  CloseHandle(s.pi.hThread);
+  c.crashed = rec.kind == EndKind::Crash && !rec.after_window;
+  if (s.pi.hThread != nullptr) CloseHandle(s.pi.hThread);
   CloseHandle(s.pi.hProcess);
 
   RunResult& r = out.result;
@@ -592,9 +701,43 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
 
 // ---- The actions ----
 
+// The saves copied (ARCH §4.4), and the one line on it: for a start, for --backup-only and for the watch.
+BackupReport backup_now(const Ctx& c) {
+  const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
+  say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
+      b.empty, b.removed, b.problems.size());
+  return b;
+}
+
+// The game as Steam starts it by itself, after it sent this launcher's own start away: that takes some seconds, so it
+// is looked for once in each, and the launcher's second start doesn't run into it.
+std::optional<ErrorCode> steam_started(const std::string& game_exe) {
+  constexpr int kLooks = 8;
+  for (int second = 1; second <= kLooks; ++second) {
+    Sleep(1000);
+    const auto now = list_processes();
+    const bool guarded = running(now, "start_protected_game.exe");
+    if (!guarded && !running(now, game_exe)) continue;
+    say("steam_started guarded=%d after_s=%d", guarded ? 1 : 0, second);
+    return guarded ? ErrorCode::E04 : ErrorCode::E03;
+  }
+  return std::nullopt;
+}
+
+// The GraceUI this start has found or put there, against the newest that ever lay in that copy (proposal 0020 §5).
+// Where it is the older one, the player hears of it once: on the copy's card or, without the window, here.
+void note_graceui(Ctx& c, const fs::path& exe, const GraceVersion& there) {
+  const auto was = c.cfg.newer_graceui(exe, there);
+  const bool told = c.window == nullptr || c.grace_told;
+  if (was) say("graceui was=%s now=%s told=%d", to_text(*was).c_str(), to_text(there).c_str(), told ? 1 : 0);
+  if (was && c.window == nullptr) tell("GraceUI", graceui_older_text(*was, there));
+  const bool news = told ? c.cfg.settle_graceui(exe, there) : c.cfg.see_graceui(exe, there);
+  if (news && c.cfg.file == ConfigFile::Good) save_config(c.p, c.cfg);
+}
+
 int do_start(Ctx& c) {
   if (c.o.read_job) {
-    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
+    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o);
     if (!c.job) return kExitUsage;
   }
   if (c.o.steps) {
@@ -613,7 +756,9 @@ int do_start(Ctx& c) {
   }
 #endif
   explain_last_crash(c.p);
-  const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
+  now_doing(c, "Checking this copy of the game\u2026", 0.2f, true);
+  const Found found = c.chosen ? Found{c.chosen, "window", 0, 0}
+                               : find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
       found.manifests);
   const std::optional<fs::path> exe = found.exe ? found.exe : ask_for_game(c.p, c.cfg, c.game);
@@ -654,7 +799,7 @@ int do_start(Ctx& c) {
   // The dashboard's program (O232) ends before the game starts, and before GraceUI's files are replaced: it holds the
   // dashboard's address, the characters' files and graceui.dll.
   end_dashboard();
-  if (!proxies.empty()) tell("Other mods detected", "Other mods detected: " + proxy_list + ".");
+  if (!proxies.empty() && c.window == nullptr) tell("Other mods detected", "Other mods detected: " + proxy_list + ".");
   // GraceUI (ARCH §4.3; GraceUI D83, D88): Game\GraceUI\graceui.toml readable, every listed file matching its size and
   // SHA-256, the ABI major EldenNet speaks and a version at least its floor. What fails is told in E12, and the game
   // starts all the same: EldenNet runs headless until GraceUI is installed again. A development run (--read, a
@@ -663,10 +808,13 @@ int do_start(Ctx& c) {
   // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
     if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
-      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.home / L"GraceUI",
-                  exe->parent_path() / L"GraceUI");
+      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.carried.value_or(c.p.home / L"GraceUI"),
+                  exe->parent_path() / L"GraceUI", c.window == nullptr);
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
+    if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui && gr.version != GraceVersion{}) {
+      note_graceui(c, *exe, gr.version);
+    }
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
@@ -710,13 +858,12 @@ int do_start(Ctx& c) {
   }
 
   // Save backups (ARCH §4.4).
+  if (wants_stop(c)) return kStopped;
+  now_doing(c, "Copying your saves\u2026", 0.45f, true);
   if (c.o.no_backup) {
     say("backup skipped=1");
   } else {
-    const BackupReport b =
-        back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
-    say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
-        b.empty, b.removed, b.problems.size());
+    const BackupReport b = backup_now(c);
     // The read-only round (--read) never goes on without a backup: it calls nothing, but a development build in the
     // game goes with a backup.
     const bool development = c.o.read;
@@ -743,43 +890,52 @@ int do_start(Ctx& c) {
     }
   }
 
+  if (wants_stop(c)) return kStopped;
+  // A start of the player's own (O271): what they chose for this copy, in a plain start alone. A research round, a spike
+  // and a start with options of its own start the game themselves.
+  const CopySetting* const chosen = c.cfg.copy(*exe);
+  const bool plain = !c.o.vanilla && !c.o.read && c.o.spike == w::Spike::None && c.o.game_args.empty() &&
+                     c.o.inject_at == InjectAt::Suspended;
+  const Starter* const starter = plain && chosen != nullptr && chosen->starter ? &*chosen->starter : nullptr;
+  std::error_code gone;
+  if (starter != nullptr && (!may_start(starter->file, c.game) || !fs::is_regular_file(starter->file, gone))) {
+    return fail(ErrorCode::E17, join_problem(JoinEnd::NotStarted, narrow(starter->file.filename().wstring()),
+                                             ERROR_FILE_NOT_FOUND));
+  }
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
   // A start that the game ends by itself this soon, with no window shown, was refused by Steam's own check.
   constexpr std::uint64_t kNoWindowMs = 60000;
-  const bool may_fall_back = method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None;
+  const bool may_fall_back =
+      method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None && starter == nullptr;
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
   const std::string spike_log = c.o.spike == w::Spike::None
                                     ? std::string{}
                                     : std::string(w::to_string(c.o.spike)) + "-" + local_stamp() + ".jsonl";
   std::vector<RunResult> results;
   for (std::uint32_t run = 1; run <= runs; ++run) {
-    Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after);
+    Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after, starter);
+    if (r.handed_on) return kExitDone;
+    if (r.stopped) return kStopped;
     if (may_fall_back && r.no_window && r.error_exit == 0 && r.result.run_ms < kNoWindowMs) {
       // The number in the environment did not hold (O269; proposal 0019 §3.4): this start and every later one take the
       // file. Where Steam has started the game its own way meanwhile, the player closes that one first.
       say("appid method=env held=0 run_ms=%llu", static_cast<unsigned long long>(r.result.run_ms));
       c.cfg.appid_method = AppidMethod::File;
       save_config(c.p, c.cfg);
-      Sleep(2000);
-      const auto now = list_processes();
-      if (running(now, "start_protected_game.exe")) return fail(ErrorCode::E04);
-      if (running(now, narrow(exe->filename().wstring()))) return fail(ErrorCode::E03);
-      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after);
+      if (const std::optional<ErrorCode> e = steam_started(narrow(exe->filename().wstring()))) return fail(*e);
+      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after, nullptr);
     }
     if (r.start_vanilla && c.o.spike == w::Spike::None) {
       say("start_without_eldennet=1");
-      r = run_once(c, run, runs, *exe, g.build, false, method, remove_after);
+      r = run_once(c, run, runs, *exe, g.build, false, method, remove_after, starter);
     }
     say("run n=%u outcome=%s end=%s exit_code=0x%08X record=%d crash_filter=%d run_ms=%llu", run,
         to_string(r.result.outcome), to_string(r.result.end), r.result.exit_code, r.result.record_kept ? 1 : 0,
         r.result.crash_filter ? 1 : 0, static_cast<unsigned long long>(r.result.run_ms));
     results.push_back(r.result);
     if (!spike_log.empty()) append_line(c.p.spikes / widen(spike_log), to_json(r.result, c.o.spike).dump());
-    if (c.o.spike == w::Spike::None) {
-      dashboard_after(c.p, c.o, r.tabs, c.o.read);
-      return r.error_exit != 0 ? r.error_exit : kExitDone;
-    }
+    if (c.o.spike == w::Spike::None) return r.error_exit != 0 ? r.error_exit : kExitDone;
     if (run < runs) Sleep(2000);  // the game's own processes and files settle between runs
   }
   const Tally t = tally(results);
@@ -788,6 +944,797 @@ int do_start(Ctx& c) {
   say("tally spike=%s %s passed=%d", w::to_string(c.o.spike), tally_line(t).c_str(), ok ? 1 : 0);
   if (s0_run(c.o.spike)) console_line(s0_end_text(c.o.spike, t, ok), s0_who(c.o.spike));
   return ok ? kExitDone : kExitSpikeFailed;
+}
+
+// ---- The launcher's window (O271; proposal 0020) ----
+
+// EldenNet put into the chosen copy where it isn't yet; from there on this start takes everything of EldenNet's from that
+// copy. What stands in the way comes back as a sentence, empty when nothing does.
+std::string put_eldennet(Ctx& c, const fs::path& exe) {
+  end_dashboard();  // it runs from a copy's own folder, open in the browser or not, and Windows won't move that then
+  const HomeInstall r = install_eldennet(c.p.exe_dir, exe.parent_path());
+  say("eldennet step=%s from=%s to=%s aside=%d at=%s", to_string(r.step), r.from.empty() ? "none" : r.from.c_str(),
+      r.to.empty() ? "none" : r.to.c_str(), r.aside.empty() ? 0 : 1, *r.failed_at ? r.failed_at : "none");
+  // Around a build's own program there is no download to put anywhere: eldennet.dll beside it serves, as ever.
+  if (r.step == HomeStep::Own || r.step == HomeStep::NotCarried) return {};
+  if (!in_place(r.step)) return eldennet_install_text(r);
+  c.carried = c.p.exe_dir / L"GraceUI";
+  c.p.home = exe.parent_path() / kHomeName;
+  if (!c.o.gal) c.p.gal = c.p.home / L"gal";
+  return {};
+}
+
+// Another EldenNet.exe started, which goes on in this one's place; the system's error where it can't be.
+DWORD start_program(const fs::path& program, std::vector<std::string> args, const Options& o) {
+  if (o.appdata) args.insert(args.end(), {"--appdata", *o.appdata});
+  std::wstring line = L"\"" + program.wstring() + L"\" " + command_line(args);
+  STARTUPINFOW si{};
+  si.cb = sizeof si;
+  PROCESS_INFORMATION pi{};
+  const BOOL ok = CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                                 program.parent_path().c_str(), &si, &pi);
+  if (!ok) return std::max<DWORD>(GetLastError(), 1);
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return 0;
+}
+
+// A copy with a newer EldenNet than this one: its own program takes over, and starts it.
+bool start_newer(const fs::path& exe, const Options& o) {
+  const fs::path program = exe.parent_path() / kProgramFile;
+  if (!is_ours(program)) return false;
+  const DWORD error = start_program(program, {"--no-window"}, o);
+  say("newer started=%d error=%lu", error == 0 ? 1 : 0, error);
+  return error == 0;
+}
+
+// The window's list and its answers, kept in step: what the player chose in it stays chosen as the list is read again.
+class Copies {
+ public:
+  Copies(Ctx& c, HomeWindow& w) : c_(c), w_(w) {}
+
+  void read(const std::vector<Copy>& found) {
+    std::vector<CopyFacts> all;
+    for (const Copy& f : found) all.push_back(facts(f));
+    say("copies found=%zu ready=%zu with_starter=%zu", all.size(),
+        static_cast<std::size_t>(std::ranges::count_if(
+            all, [](const CopyFacts& f) { return f.has == HasEldenNet::Own || f.has == HasEldenNet::Same; })),
+        static_cast<std::size_t>(std::ranges::count_if(all, [](const CopyFacts& f) { return !f.starters.empty(); })));
+    for (std::size_t i = 0; i < all.size(); ++i) say_copy(i, all[i]);
+    copies_ = std::move(all);
+    bool news = false;
+    for (const CopyFacts& f : copies_) news = see(f) || news;
+    // A look writes over no file it couldn't read.
+    if (news && c_.cfg.file == ConfigFile::Good) save_config(c_.p, c_.cfg);
+  }
+  // One more, found or added: true when it wasn't in the list.
+  bool add(const fs::path& exe, FoundBy by) {
+    if (find(exe) < copies_.size()) return false;
+    copies_.push_back(facts(Copy{exe, by}));
+    say_copy(copies_.size() - 1, copies_.back());
+    c_.cfg.keep(exe);
+    see(copies_.back());
+    save_config(c_.p, c_.cfg);
+    return true;
+  }
+  void read_again(std::size_t i) {
+    const std::size_t was = copies_[i].chosen;
+    copies_[i] = facts(Copy{copies_[i].exe, copies_[i].by});
+    copies_[i].chosen = std::min(was, copies_[i].starters.size());
+  }
+  [[nodiscard]] std::size_t find(const fs::path& exe) const {
+    std::size_t i = 0;
+    while (i < copies_.size() && !same_copy(copies_[i].exe, exe)) ++i;
+    return i;
+  }
+  [[nodiscard]] std::vector<CopyFacts>& all() { return copies_; }
+  [[nodiscard]] const std::vector<CopyFacts>& all() const { return copies_; }
+
+  // The cards made anew, on the window's side of the lock, so that a choice made meanwhile isn't lost.
+  void show(const std::function<void(home::Look&)>& more = {}) {
+    w_.change([&](home::Look& l) {
+      take(l);
+      if (more) more(l);
+      cards(l);
+    });
+  }
+  void take(const home::Look& l) {
+    for (std::size_t i = 0; i < std::min(copies_.size(), l.cards.size()); ++i) copies_[i].chosen = l.cards[i].chosen;
+  }
+  void cards(home::Look& l) const {
+    l.cards.clear();
+    for (const CopyFacts& f : copies_) l.cards.push_back(card_of(f));
+    l.at = std::min(l.at, l.cards.empty() ? 0 : l.cards.size() - 1);
+  }
+
+ private:
+  [[nodiscard]] CopyFacts facts(const Copy& f) const {
+    return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game);
+  }
+  // The GraceUI that lies in it, remembered where it is the newest there so far.
+  bool see(const CopyFacts& f) { return f.grace && c_.cfg.see_graceui(f.exe, *f.grace); }
+  // Which it is in the list, what it holds, and its mods by our own words for them: never its place.
+  static void say_copy(std::size_t i, const CopyFacts& f) {
+    const auto back = f.grace_back();
+    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s build=%s was=%s", i + 1, to_string(f.by),
+        to_string(f.has), f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none",
+        f.grace_other ? "other" : "same", back ? to_text(back->was).c_str() : "none");
+  }
+
+  Ctx& c_;
+  HomeWindow& w_;
+  // The EldenNet this download holds, by its own word: the one a copy is measured by, and the one Install puts there.
+  const std::string carried_ =
+      our_version(c_.p.exe_dir / kHomeName / L"eldennet.dll").value_or(EN_LAUNCHER_VERSION);
+  std::vector<CopyFacts> copies_;
+};
+
+void say_note(Copies& copies, std::string text, home::Tone tone) {
+  copies.show([&](home::Look& l) {
+    l.starting = false;
+    l.note = std::move(text);
+    l.note_tone = tone;
+  });
+}
+
+// "Search this PC", until it is through or the player has enough. False when they closed the window over it.
+bool search_pc(Ctx& c, HomeWindow& w, Copies& copies) {
+  copies.show([](home::Look& l) {
+    l.searching = true;
+    l.note = "Looking through your drives for Elden Ring\u2026";
+    l.note_tone = home::Tone::Plain;
+  });
+  bool stopped = false, closed = false;
+  std::size_t more = 0;
+  const std::uint64_t t0 = mono_ms();
+  constexpr unsigned kDepth = 4;
+  constexpr std::size_t kMostFolders = 400000;
+  const SearchDone done = search_copies(
+      c.o.search_root ? std::vector<fs::path>{path_from_utf8(*c.o.search_root)} : fixed_drives(), c.game, kDepth, kMostFolders,
+      [&] {
+        stopped = stopped || w.asked_for(home::Kind::Search);
+        closed = closed || w.asked_for(home::Kind::Close) || !w.is_open();
+        return !stopped && !closed;
+      },
+      [&](const fs::path& exe) {
+        if (!copies.add(exe, FoundBy::Search)) return;
+        ++more;
+        copies.show([&](home::Look& l) { l.note = "Looking through your drives. New so far: " + std::to_string(more) + "."; });
+      });
+  say("search folders=%zu whole=%d stopped=%d found=%zu ms=%llu", done.folders, done.whole ? 1 : 0, stopped ? 1 : 0, more,
+      static_cast<unsigned long long>(mono_ms() - t0));
+  copies.show([&](home::Look& l) {
+    l.searching = false;
+    l.note = more == 0 ? stopped ? "The search was stopped. Nothing new was found."
+                                 : "The search found no other copy. \"Add a folder\u2026\" takes one it didn't reach."
+                       : more == 1 ? "The search found 1 more copy."
+                                   : "The search found " + std::to_string(more) + " more copies.";
+  });
+  return !closed;
+}
+
+void open_place(HWND owner, const fs::path& at, const char* what) {
+  std::error_code ec;
+  if (fs::path place = at; !fs::exists(place, ec)) fs::create_directories(place, ec);
+  const auto r = reinterpret_cast<INT_PTR>(  // SAFETY: ShellExecuteW's answer is a number, as documented
+      ShellExecuteW(owner, L"open", at.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+  say("open what=%s ok=%d", what, r > 32 ? 1 : 0);
+}
+
+// ---- The Logs page (proposal 0020 §9) ----
+
+// The folders a pack takes from: GraceUI's own logs lie in the copy that was started last, else in the chosen one.
+en::logs::Places log_places(const Ctx& c, const Copies& copies, std::size_t at) {
+  fs::path exe;
+  if (c.cfg.game) {
+    exe = *c.cfg.game;
+  } else if (at < copies.all().size()) {
+    exe = copies.all()[at].exe;
+  }
+  return {c.p.logs.wstring(), c.p.crashes.wstring(), (c.p.en / L"steps").wstring(),
+          exe.empty() ? std::wstring{} : (exe.parent_path() / L"GraceUI" / L"user").wstring()};
+}
+
+void show_logs(HomeWindow& w, const en::logs::Places& places) {
+  const en::logs::There there = en::logs::look(places);
+  w.change([&](home::Look& l) { l.logs.there = home::logs_there(there.files, there.bytes); });
+}
+
+// The folder with the file chosen in it; the folder alone where Windows can't do that.
+void show_file(HWND owner, const fs::path& file) {
+  if (!show_in_folder(file)) return open_place(owner, file.parent_path(), "logs");
+  say("open what=packed ok=1");
+}
+
+void do_pack(HomeWindow& w, const en::logs::Places& places) {
+  const auto going = [&](float part) {
+    w.change([&](home::Look& l) {
+      l.starting = true;
+      l.doing = "Packing the logs\u2026";
+      l.part = part;
+      l.can_cancel = true;
+      l.logs.said.clear();
+    });
+  };
+  going(0);
+  home::LogsPacked said;
+  en::logs::Packed done;
+  int shown = 0;  // in hundredths: the window is drawn anew for each
+  const ULONGLONG from = GetTickCount64();
+  try {
+    en::logs::Ask ask;
+    ask.places = places;
+    ask.label = EN_LAUNCHER_VERSION;
+    ask.stop = [&] {
+      said.stopped = said.stopped || !w.is_open() || w.asked_for(home::Kind::Cancel);
+      return said.stopped;
+    };
+    ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
+      const int now = whole == 0 ? 0 : static_cast<int>(at * 100 / whole);
+      if (now != shown) going(static_cast<float>(shown = now) / 100.0f);
+    };
+    done = en::logs::pack(ask);
+  } catch (const std::bad_alloc&) {  // told as any other failure
+    done.ok = false;
+  }
+  said.ok = done.ok;
+  said.file = done.file;
+  said.files = done.files;
+  said.unread = done.unread;
+  said.left = done.left;
+  said.bytes = done.bytes;
+  say("logs_pack ok=%d stopped=%d files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu",
+      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, done.files, done.unread, done.pictures, done.left,
+      static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(done.bytes),
+      static_cast<unsigned long long>(GetTickCount64() - from));
+  if (!w.is_open()) return;
+  w.change([&](home::Look& l) {
+    l.starting = false;
+    l.can_cancel = false;
+    l.logs.said = home::logs_said(said);
+    l.logs.tone = said.ok ? home::Tone::Good : said.stopped ? home::Tone::Plain : home::Tone::Attention;
+  });
+  if (done.ok) show_file(w.window(), fs::path(places.logs) / widen(done.file));
+}
+
+// The button on a copy's card: EldenNet put there with the GraceUI it carries, or taken out again. Nothing of it while
+// that copy's game runs, for Windows holds the files then.
+void do_act(const fs::path& top, HomeWindow& w, Copies& copies, std::size_t i) {
+  const CopyFacts f = copies.all()[i];
+  const bool out = card_of(f).act == home::Act::Remove;
+  if (running(list_processes(), narrow(f.exe.filename().wstring()))) {
+    say("act %s=0 why=game_running", out ? "remove" : "install");
+    return say_note(copies, "Elden Ring is running. Close it first, then try again.", home::Tone::Attention);
+  }
+  w.change([&](home::Look& l) {
+    l.note.clear();
+    l.starting = true;
+    l.doing = out ? "Taking EldenNet out of this copy\u2026" : "Putting EldenNet into this copy\u2026";
+    l.part = 0.5f;
+    l.can_cancel = false;
+  });
+  end_dashboard();  // it may run from this very copy, and hold its files
+  std::string text;
+  bool good = false;
+  if (out) {
+    const HomeLeave r = remove_eldennet(top, f.exe.parent_path());
+    say("eldennet remove=%s", to_string(r));
+    good = r == HomeLeave::Gone || r == HomeLeave::YoursLeft || r == HomeLeave::NotThere;
+    text = eldennet_remove_text(r);
+  } else {
+    const HomeInstall r = install_eldennet(top, f.exe.parent_path());
+    say("eldennet step=%s from=%s to=%s aside=%d at=%s", to_string(r.step), r.from.empty() ? "none" : r.from.c_str(),
+        r.to.empty() ? "none" : r.to.c_str(), r.aside.empty() ? 0 : 1, *r.failed_at ? r.failed_at : "none");
+    good = in_place(r.step);
+    text = r.step == HomeStep::NotCarried
+               ? "This EldenNet.exe has no download around it to install from. Unpack the whole download, and start "
+                 "the EldenNet.exe in it."
+               : eldennet_install_text(r);
+    if (good) put_graceui(top / L"GraceUI", f.exe.parent_path() / L"GraceUI", false);
+  }
+  copies.read_again(i);
+  say_note(copies, text, good ? home::Tone::Good : home::Tone::Attention);
+}
+
+int do_start(Ctx& c);
+
+// ---- The Updates page (O274; proposal 0021) ----
+
+// An update of this very EldenNet that was stopped part way, finished or taken back before anything is asked of its
+// folder. Not while the new version is at it: that one starts this program when it is through.
+void put_right(Ctx& c) {
+  const fs::path& top = c.p.exe_dir;
+  if (!left_part_way(top)) return;
+  std::error_code ec;
+  const fs::path updater = top / update::kUnpackFolder / kHomeName / kProgramFile;
+  const bool busy = std::ranges::any_of(list_processes(), [&](const ProcessEntry& p) {
+    if (p.pid == GetCurrentProcessId()) return false;
+    const auto file = file_of(p.pid);
+    return file && fs::equivalent(*file, updater, ec);
+  });
+  const bool ours = !busy && recover_eldennet(top);
+  const bool grace = !busy && recover_graceui(top / L"GraceUI");
+  say("recover eldennet=%d graceui=%d busy=%d", ours ? 1 : 0, grace ? 1 : 0, busy ? 1 : 0);
+  if (!ours && !grace) return;
+  c.put_right = true;
+  c.p.home = home_of(top);
+  if (!c.o.gal) c.p.gal = c.p.home / L"gal";
+}
+
+class Updating {
+ public:
+  Updating(Ctx& c, HomeWindow& w, fs::path home)
+      : c_(c), w_(w), home_(std::move(home)), put_right_(c.put_right) {}
+
+  // What the last update came to, told once, and what it left cleared away: its program may still be on its way out.
+  void after_one(Copies& copies) {
+    const bool put_right = std::exchange(put_right_, false);
+    std::error_code ec;
+    if (fs::exists(home_ / update::kUnpackFolder, ec)) {
+      const auto told = update::told(home_);
+      bool gone = false;
+      for (int i = 0; i < 40 && !gone; ++i) {
+        gone = update::clear(home_);
+        if (!gone) Sleep(100);
+      }
+      say("update told=%s cleared=%d", !told ? "none" : told->good ? "good" : "bad", gone ? 1 : 0);
+      if (told) return say_note(copies, told->text, told->good ? home::Tone::Good : home::Tone::Attention);
+    }
+    if (of_two_versions(home_)) {
+      say("update left=two_versions");
+      return say_note(copies, "EldenNet.exe and the folder EldenNet beside it are of two versions. Put the zip file of the "
+                              "newer one in place on the Updates page, or unpack it into a new folder.",
+                      home::Tone::Attention);
+    }
+    if (!put_right) return;
+    say_note(copies, "An update was cut short, and this start put that right. You have EldenNet " EN_LAUNCHER_VERSION ".",
+             home::Tone::Good);
+  }
+
+  // The window has opened: what an earlier look found is said again, and today's look begins where none has been yet and
+  // the player lets the launcher look by itself. The day is written down before anybody is asked: where it can't be kept,
+  // nobody is, or every window would ask.
+  void opened() {
+    const update::Found known = update::seen(c_.cfg.newest_seen, EN_LAUNCHER_VERSION, c_.cfg.looked_on);
+    if (!known.title.empty()) {
+      page_ = known.page;
+      w_.change([&](home::Look& l) {
+        show(l, known);
+        say_newer(l, c_.cfg.newest_seen);
+      });
+    }
+    if (update::look_is_due(c_.cfg.look_daily, c_.cfg.looked_on, update::day_of(local_stamp())) && note_day()) ask(true);
+  }
+
+  // The page's button. It counts as the day's look too.
+  void look_now() {
+    if (asking_) return;
+    (void)note_day();
+    ask(false);
+  }
+  [[nodiscard]] bool asking() const { return asking_ != nullptr; }
+
+  // The answer, once it is there.
+  void answered() {
+    if (!asking_ || !asking_->there.load(std::memory_order_acquire)) return;
+    const std::shared_ptr<Asking> was = std::exchange(asking_, nullptr);
+    const Answer& a = was->answer;
+    auto list = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
+    const update::Release* const r = list ? update::newest(*list) : nullptr;
+    say("releases by=%s status=%lu listed=%d newest=%s ms=%llu", was->daily ? "day" : "player", a.status,
+        list ? static_cast<int>(list->size()) : -1, r != nullptr ? r->version.c_str() : "none",
+        static_cast<unsigned long long>(was->ms));
+    const update::Found f = update::text(list, EN_LAUNCHER_VERSION, a.status);
+    const bool newer = r != nullptr && compare_versions(r->version, EN_LAUNCHER_VERSION).value_or(0) > 0;
+    std::string gone;  // said of a version that isn't the newest any more
+    const bool told = list.has_value();
+    if (told) {
+      list_ = std::move(list);
+      const std::string seen = newer ? r->version : std::string{};
+      if (seen != c_.cfg.newest_seen) {
+        gone = update::is_out(c_.cfg.newest_seen);
+        c_.cfg.newest_seen = seen;
+        (void)save_config(c_.p, c_.cfg);
+      }
+    }
+    // The launcher's own look that came to nothing says nothing: the player asked for none, and what is known stands.
+    const bool quiet = was->daily && !list_;
+    if (!quiet) page_ = f.page;
+    w_.change([&](home::Look& l) {
+      l.updates.looking = false;
+      if (!quiet) show(l, f);
+      if (told) l.updates.fresh = newer;  // an answer that didn't come changes nothing of what is known
+      if (!gone.empty() && l.note == gone) l.note.clear();
+      if (newer && was->daily) say_newer(l, c_.cfg.newest_seen);
+      if (given_) show_given(l);  // whether that file is one of GitHub's can be said now
+    });
+  }
+
+  void daily(bool on) {
+    c_.cfg.look_daily = on;
+    say("updates daily=%d kept=%d", on ? 1 : 0, save_config(c_.p, c_.cfg) ? 1 : 0);
+  }
+
+  void open_page() const {
+    if (page_.empty()) return;
+    const auto r = reinterpret_cast<INT_PTR>(  // SAFETY: ShellExecuteW's answer is a number, as documented
+        ShellExecuteW(w_.window(), L"open", widen(page_).c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+    say("open what=release ok=%d", r > 32 ? 1 : 0);
+  }
+
+  void take(const fs::path& file) {
+    w_.change([](home::Look& l) {
+      l.page = home::Page::Updates;
+      l.updates.file.clear();
+      l.updates.go.clear();
+      l.starting = true;
+      l.doing = "Checking the file\u2026";
+      l.part = 0.4f;
+      l.can_cancel = false;
+    });
+    given_ = update::take_in(file, home_, EN_LAUNCHER_VERSION);
+    say("update file=%s fault=%s version=%s", update::to_string(given_->verdict), zip::to_string(given_->fault),
+        given_->version.empty() ? "none" : given_->version.c_str());
+    w_.change([&](home::Look& l) {
+      l.starting = false;
+      show_given(l);
+    });
+  }
+
+  // The new program started, which goes on once this one has ended. False: it stays, and the page says why.
+  bool put(const Copies& copies) {
+    if (!given_ || !update::usable(given_->verdict)) return false;
+    const auto stay = [&](const char* why, std::string text) {
+      say("update put=0 why=%s", why);
+      w_.change([&](home::Look& l) {
+        l.updates.file = std::move(text);
+        l.updates.file_tone = home::Tone::Attention;
+      });
+      return false;
+    };
+    std::error_code ec;
+    if (!fs::exists(home_ / kHomeName / kSumsFile, ec)) {
+      return stay("no_download", "This EldenNet.exe has no download around it to replace. Unpack the file into a folder "
+                                 "of its own, and start the EldenNet.exe in it.");
+    }
+    if (!is_ours(home_ / kProgramFile)) {  // renamed: the new one would find nothing to take the place of
+      return stay("renamed", "This program isn't called EldenNet.exe any more. Close it, give it that name again, then "
+                             "start it and give the file once more.");
+    }
+    if (!fs::exists(given_->top / kProgramFile, ec)) {  // another window of this program has cleared the folder away
+      given_.reset();
+      w_.change([](home::Look& l) { l.updates.go.clear(); });
+      return stay("gone", "What was unpacked from the file is gone: another window of EldenNet may have cleared it away. "
+                          "Give the file once more.");
+    }
+    const auto processes = list_processes();
+    for (const CopyFacts& f : copies.all()) {
+      if (!running(processes, narrow(f.exe.filename().wstring()))) continue;
+      return stay("game_running", "Elden Ring is running. Close it first, then press the button again.");
+    }
+    for (const ProcessEntry& p : processes) {
+      if (p.pid == GetCurrentProcessId()) continue;
+      const auto file = file_of(p.pid);
+      if (!file || !fs::equivalent(*file, home_ / kProgramFile, ec)) continue;
+      return stay("still_running", "EldenNet is still busy with a game that has just ended, or another window of it is "
+                                   "open. Close it or wait a moment, then press the button again.");
+    }
+    end_dashboard();
+    const DWORD error = start_program(
+        given_->top / kProgramFile,
+        {"--update-to", path_to_utf8(home_), "--after", std::to_string(GetCurrentProcessId())}, c_.o);
+    if (error != 0) {
+      say("update put=0 why=not_started error=%lu", error);
+      return stay("not_started", "Windows didn't start the new version. Unpack the file into a folder of its own, and "
+                                 "start the EldenNet.exe in it.");
+    }
+    say("update put=1 to=%s", given_->version.c_str());
+    return true;
+  }
+
+  // The window closes with a file that was looked at and not put in place: it isn't kept.
+  void leave() const {
+    if (given_) (void)update::clear(home_);
+  }
+
+ private:
+  // One question to GitHub, on a thread of its own, which touches nothing but this. The program may end before it does.
+  struct Asking {
+    bool daily = false;
+    Answer answer;
+    std::uint64_t ms = 0;
+    std::atomic<bool> there{false};
+  };
+  void ask(bool daily) {
+    auto a = std::make_shared<Asking>();
+    a->daily = daily;
+    asking_ = a;
+    w_.change([](home::Look& l) { l.updates.looking = true; });
+    std::thread([a = std::move(a), port = c_.o.releases_port] {
+      const std::uint64_t t0 = mono_ms();
+      a->answer = ask_releases(port);
+      a->ms = mono_ms() - t0;
+      a->there.store(true, std::memory_order_release);
+    }).detach();
+  }
+  bool note_day() {
+    c_.cfg.looked_on = update::day_of(local_stamp());
+    return save_config(c_.p, c_.cfg);
+  }
+  static void show(home::Look& l, const update::Found& f) {
+    l.updates.there = f.title;
+    l.updates.there_detail = f.detail;
+    l.updates.can_open = !f.page.empty();
+  }
+  // The mark at the page's name, and a sentence over the copies where nothing else is said there.
+  static void say_newer(home::Look& l, const std::string& version) {
+    l.updates.fresh = true;
+    if (!l.note.empty()) return;
+    l.note = update::is_out(version);
+    l.note_tone = home::Tone::Good;
+  }
+  void show_given(home::Look& l) const {
+    const std::vector<update::Release>* const list = list_ ? &*list_ : nullptr;
+    l.updates.file = update::text(*given_, EN_LAUNCHER_VERSION, list);
+    l.updates.file_tone = update::usable(given_->verdict) ? home::Tone::Good : home::Tone::Attention;
+    l.updates.go = given_->verdict == update::Verdict::Newer  ? "Update"
+                   : given_->verdict == update::Verdict::Same ? "Repair"
+                                                              : "";
+  }
+
+  Ctx& c_;
+  HomeWindow& w_;
+  fs::path home_;  // the folder this EldenNet.exe lies in
+  std::shared_ptr<Asking> asking_;  // while GitHub is asked
+  std::optional<std::vector<update::Release>> list_;
+  std::string page_;
+  std::optional<update::Given> given_;
+  bool put_right_;  // still to be said
+};
+
+// The new version, in the folder it was unpacked into: it waits for the old program to end, puts itself in its place, and
+// starts what stands there then, whose window says how it went.
+int do_update(const Ctx& c) {
+  const fs::path home = path_from_utf8(*c.o.update_to);
+  std::error_code ec;
+  if (!fs::equivalent(c.p.exe_dir, home / update::kUnpackFolder / kHomeName, ec) || !is_ours(home / kProgramFile)) {
+    say("update ok=0 why=place");
+    return kExitUsage;
+  }
+  bool ended = true;
+  if (c.o.after_pid != 0) {
+    const auto file = file_of(c.o.after_pid);
+    // Its number can have gone to another program by now, which is nothing to wait for.
+    if (file && fs::equivalent(*file, home / kProgramFile, ec)) {
+      const HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, c.o.after_pid);
+      ended = h == nullptr || WaitForSingleObject(h, 30000) == WAIT_OBJECT_0;
+      if (h != nullptr) CloseHandle(h);
+    }
+  }
+  // Over an old program that still runs nothing is put: its folder would be of another version than it is.
+  update::Done d;
+  if (ended) {
+    d = update::put(c.p.exe_dir, home, holds_game(home, c.game) ? GraceFor::Game : GraceFor::Launcher);
+  } else {
+    d.eldennet.step = HomeStep::Failed;
+    d.eldennet.failed_at = "in_use";
+  }
+  const std::string text = update::text(d);
+  say("update ok=%d ended=%d step=%s from=%s to=%s aside=%d at=%s graceui=%s", d.ok() ? 1 : 0, ended ? 1 : 0,
+      to_string(d.eldennet.step), d.eldennet.from.empty() ? "none" : d.eldennet.from.c_str(),
+      d.eldennet.to.empty() ? "none" : d.eldennet.to.c_str(), d.eldennet.aside.empty() ? 0 : 1,
+      *d.eldennet.failed_at ? d.eldennet.failed_at : "none", to_string(d.graceui.step));
+  const bool told = update::tell(home, {d.whole(), text});
+  const DWORD error = start_program(home / kProgramFile, {"--window"}, c.o);
+  say("update started=%d error=%lu", error == 0 ? 1 : 0, error);
+  if (error != 0 || !told) tell("EldenNet", text);
+  return d.ok() ? kExitDone : kExitCannot;
+}
+
+// The window: the copies, how the chosen one is started, Launch; and again after a start that came to nothing or a game
+// that broke off. The program ends when the player closes it, or with the game it started.
+int do_home(Ctx& c, std::string note) {
+  if (note.empty()) note = config_note(c.cfg.file);
+  HomeWindow window;
+  Copies copies(c, window);
+  const Paths own = c.p;  // as this program was started: a start may take EldenNet's folder from the chosen copy
+  copies.read(known_copies(c.o.steam, c.p, c.cfg, c.game));
+  Updating updates(c, window, own.exe_dir);
+  const auto carried = read_graceui_manifest(own.exe_dir / L"GraceUI" / L"graceui.toml");
+  for (;;) {
+    home::Look look;
+    look.version = EN_LAUNCHER_VERSION;
+    if (carried) look.updates.grace = to_text(carried->version);
+    look.steam = c.o.no_steam_check || steam_running(list_processes());
+    look.at_once = c.cfg.at_once;
+    look.updates.daily = c.cfg.look_daily;
+    look.updates.looking = updates.asking();
+    look.note = note;
+    look.note_tone = home::Tone::Attention;
+    look.at = first_choice(copies.all(), c.cfg);
+    copies.cards(look);
+    if (!window.open(look, own.exe_dir / L"GraceUI" / L"fonts")) {
+      // No window can be made here: the start goes on as it did before there was one.
+      c.window = nullptr;
+      return do_start(c);
+    }
+    c.window = &window;
+    set_owner(window.window());
+    explain_last_crash(c.p);
+    updates.after_one(copies);
+    if (const auto file = std::exchange(c.o.file, std::nullopt)) updates.take(path_from_utf8(*file));
+    updates.opened();
+
+    bool again = false;
+    while (!again) {
+      const auto asked = window.next(updates.asking() ? 100 : 1000);
+      if (!window.is_open()) return kExitDone;
+      updates.answered();
+      const home::Look l = window.look();
+      if (!asked) {
+        const bool steam = c.o.no_steam_check || steam_running(list_processes());
+        if (steam != l.steam) window.change([&](home::Look& x) { x.steam = steam; });
+        continue;
+      }
+      switch (asked->kind) {
+        case home::Kind::Close: {
+          copies.take(l);
+          if (c.cfg.at_once != l.at_once) {
+            c.cfg.at_once = l.at_once;
+            save_config(c.p, c.cfg);
+          }
+          updates.leave();
+          say("window closed=1 at=player");
+          set_owner(nullptr);
+          return kExitDone;
+        }
+        case home::Kind::Copy:
+        case home::Kind::Choice: copies.show(); break;
+        case home::Kind::Act:
+          copies.take(l);
+          if (asked->index < copies.all().size()) do_act(own.exe_dir, window, copies, asked->index);
+          break;
+        case home::Kind::Copies: copies.show(); break;
+        case home::Kind::LookNow: updates.look_now(); break;
+        case home::Kind::Daily: updates.daily(l.updates.daily); break;
+        case home::Kind::OpenRelease: updates.open_page(); break;
+        case home::Kind::AddFile:
+          if (const auto file = pick_zip(window.window())) updates.take(*file);
+          break;
+        case home::Kind::Dropped:
+          if (const auto file = window.dropped()) updates.take(*file);
+          break;
+        case home::Kind::PutInPlace:
+          if (!updates.put(copies)) break;
+          set_owner(nullptr);
+          return kExitDone;
+        case home::Kind::Search:
+          if (!search_pc(c, window, copies)) return kExitDone;
+          break;
+        case home::Kind::Add: {
+          const auto folder = pick_folder(window.window());
+          if (!folder) break;
+          const auto exe = resolve_game_path(*folder, c.game);
+          const bool fresh = exe && copies.add(*exe, FoundBy::Remembered);
+          say("add found=%d new=%d", exe ? 1 : 0, fresh ? 1 : 0);
+          copies.show([&](home::Look& x) {
+            x.note = exe ? "" : "There is no Elden Ring in that folder. Show the one that holds \"Game\", or \"Game\" itself.";
+            x.note_tone = home::Tone::Attention;
+            if (exe) x.at = copies.find(*exe);
+          });
+          break;
+        }
+        case home::Kind::Other: {
+          if (l.at >= copies.all().size()) break;
+          CopyFacts& f = copies.all()[l.at];
+          const auto file = pick_starter(window.window(), f.exe.parent_path());
+          if (!file) break;
+          const bool ok = may_start(*file, c.game);
+          say("starter picked=1 ok=%d", ok ? 1 : 0);
+          copies.show([&](home::Look& x) {
+            if (ok) take_starter(f, Starter{*file, {}, {}, path_to_utf8(file->filename())});
+            x.note = ok ? "" : "EldenNet doesn't start that file. Pick your mod loader, or the start file that came with it.";
+            x.note_tone = home::Tone::Attention;
+          });
+          break;
+        }
+        case home::Kind::Dashboard: {
+          Paths at = own;  // the chosen copy's own EldenNet where it has one, else the one of this program
+          if (l.at < copies.all().size() && copies.all()[l.at].has == HasEldenNet::Same) {
+            at.home = copies.all()[l.at].exe.parent_path() / kHomeName;
+          }
+          if (!open_dashboard(at, c.o)) {
+            copies.show([](home::Look& x) {
+              x.note = "The dashboard's program isn't in this folder, or didn't start.";
+              x.note_tone = home::Tone::Attention;
+            });
+          }
+          break;
+        }
+        case home::Kind::Saves: open_place(window.window(), c.p.backups, "saves"); break;
+        case home::Kind::Logs: show_logs(window, log_places(c, copies, l.at)); break;
+        case home::Kind::LogsFolder: open_place(window.window(), c.p.logs, "logs"); break;
+        case home::Kind::PackLogs: {
+          const en::logs::Places places = log_places(c, copies, l.at);
+          do_pack(window, places);
+          if (!window.is_open()) return kExitDone;
+          show_logs(window, places);
+          break;
+        }
+        case home::Kind::Help: {
+          std::error_code ec;
+          const fs::path readme = own.home / L"README.txt";
+          if (fs::exists(readme, ec)) open_place(window.window(), readme, "help");
+          break;
+        }
+        case home::Kind::Launch: {
+          copies.take(l);
+          if (l.at >= copies.all().size()) break;
+          const CopyFacts f = copies.all()[l.at];
+          CopySetting& kept = c.cfg.keep(f.exe);
+          kept.starter = f.chosen == 0 ? std::nullopt : std::optional<Starter>(f.starters[f.chosen - 1]);
+          c.cfg.game = f.exe;
+          c.cfg.at_once = l.at_once;
+          save_config(c.p, c.cfg);
+          say("launch by=window has=%s starter=%d at_once=%d", to_string(f.has), f.chosen == 0 ? 0 : 1, l.at_once ? 1 : 0);
+          if (f.has == HasEldenNet::Newer) {
+            if (start_newer(f.exe, c.o)) return kExitDone;
+            say_note(copies, "The newer EldenNet in that copy didn't start. Start the EldenNet.exe in its Game folder.",
+                     home::Tone::Attention);
+            break;
+          }
+          now_doing(c, f.has == HasEldenNet::None ? "Putting EldenNet into this copy\u2026" : "Checking EldenNet\u2026", 0.08f,
+                    false);
+          if (const std::string problem = put_eldennet(c, f.exe); !problem.empty()) {
+            say_note(copies, problem, home::Tone::Attention);
+            break;
+          }
+          c.chosen = f.exe;
+          c.crashed = false;
+          c.grace_told = f.grace_back().has_value();
+          const int code = do_start(c);
+          c.p = own;
+          c.chosen.reset();
+          c.carried.reset();
+          // GitHub's answer to a question that was still out as the player pressed Launch: kept for the next window, since
+          // nobody asks again today.
+          updates.answered();
+          const bool still = window.is_open();
+          say("home code=%d open=%d crashed=%d", code, still ? 1 : 0, c.crashed ? 1 : 0);
+          if (!still && !c.crashed) return code;
+          window.forget();
+          copies.read_again(l.at);
+          if (still) {
+            say_note(copies, code == kStopped ? "The start was stopped." : "Elden Ring was not started, or closed at once.",
+                     code == kStopped ? home::Tone::Plain : home::Tone::Attention);
+            break;
+          }
+          // The game broke off: the window comes back, and says what is known of it.
+          note = "Elden Ring broke off. You can start it again from here.";
+          window.close();
+          again = true;
+          break;
+        }
+        default: break;
+      }
+    }
+  }
+}
+
+// The copy the player ticked "start this copy at once" for, or handed over with --no-window: no window is shown, unless
+// EldenNet can't be put there.
+int do_remembered(Ctx& c) {
+  const auto exe = resolve_game_path(*c.cfg.game, c.game);
+  if (!exe) return do_home(c, "The copy of the game that was started last isn't there any more.");
+  // Taken out of it since: nothing goes back in without the player's word. A build's own program has none to put there.
+  std::error_code ec;
+  if (fs::exists(c.p.exe_dir / kHomeName / kSumsFile, ec) && !has_eldennet(*exe, c.p.exe_dir)) {
+    say("home at_once=1 has=none");
+    return do_home(c, "EldenNet isn't in the copy that was started last any more. Install it there, then press Launch.");
+  }
+  if (const std::string problem = put_eldennet(c, *exe); !problem.empty()) return do_home(c, problem);
+  c.chosen = *exe;
+  return do_start(c);
 }
 
 int do_watch(const Ctx& c) {
@@ -803,6 +1750,9 @@ int do_watch(const Ctx& c) {
     return kExitCannot;
   }
   say("watch ok=1 block_created=%d", wb->created() ? 1 : 0);
+  // The start was another loader's, so nobody has copied the saves yet (ARCH §4.11). The game is at its beginning and
+  // EldenNet has its block already, so neither waits; a copy that fails is a line in the log and stops nothing.
+  if (!c.o.no_backup) (void)backup_now(c);
   WatchPlan plan;
   plan.console = c.o.console;
   WatchResult res = watch_game(h, c.o.watch_pid, *wb, plan);
@@ -814,14 +1764,13 @@ int do_watch(const Ctx& c) {
   rec.build = "unknown";
   rec.mode = "watch";
   if (worth_keeping(rec)) keep_record(c.p, rec, c.o.watch_pid);
-  dashboard_after(c.p, c.o, wb->block().dash_tabs.load(std::memory_order_acquire), false);
   return kExitDone;
 }
 
-// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet a job that needs the
-// owner's word is refused here as it would be there.
+// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet or --allow-write a job that
+// needs the owner's word is refused here as it would be there.
 int do_check_job(const Ctx& c) {
-  const auto job = load_job(*c.o.check_job, "", c.o.allow_sheet);
+  const auto job = load_job(*c.o.check_job, "", c.o);
   if (!job) return kExitUsage;
   console_line(job_line(*job), "EldenNet job: ");
   std::size_t n = 0;
@@ -844,9 +1793,7 @@ int do_check_steps(const Ctx& c) {
 }
 
 int do_backup_only(const Ctx& c) {
-  const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
-  say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
-      b.empty, b.removed, b.problems.size());
+  const BackupReport b = backup_now(c);
   if (!b.ok()) return fail(ErrorCode::E07, b.problems.front());
   return kExitDone;
 }
@@ -918,6 +1865,7 @@ int run_launcher() {
   }
   Ctx c;
   c.o = *parsed;
+  c.args = std::move(args);
   open_output(c.o.console);
   set_dialogs(!c.o.no_dialogs, c.o.yes);
   if (c.o.action == Action::Help) {
@@ -939,19 +1887,29 @@ int run_launcher() {
   if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
   // A research package is one of its own, wherever it was unpacked. Out of its place, a start leaves no file.
   const bool research = c.o.read || c.o.spike != w::Spike::None;
-  if (c.o.action == Action::Start && !research && !c.o.game && !c.o.steam && !in_its_place(c.p, c.game)) {
+  // The window (O271): a start by a double click, or with --window. Every other option says how to start already.
+  const bool home = c.o.action == Action::Start && !research && (c.o.window || c.o.no_window || c.args.empty());
+  if (c.o.action == Action::Start && !research && !home && !c.o.game && !c.o.steam && !in_its_place(c.p, c.game)) {
     return exit_code(ErrorCode::E15);
   }
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job", "check_steps"};
+                                           "check_job", "check_steps", "update"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
+  if (c.o.action == Action::Start && !research) put_right(c);
   int code = kExitDone;
   switch (c.o.action) {
     case Action::Start:
-      code = do_start(c);
+      if (home) {
+        const bool shift = GetAsyncKeyState(VK_SHIFT) < 0;  // held at the start: the window, whatever was ticked
+        const bool at_once = c.cfg.game && !c.o.window && (c.o.no_window || (c.cfg.at_once && !shift));
+        say("home at_once=%d", at_once ? 1 : 0);
+        code = at_once ? do_remembered(c) : do_home(c, {});
+      } else {
+        code = do_start(c);
+      }
       break;
     case Action::BackupOnly:
       code = do_backup_only(c);
@@ -970,6 +1928,9 @@ int run_launcher() {
       break;
     case Action::CheckSteps:
       code = do_check_steps(c);
+      break;
+    case Action::Update:
+      code = do_update(c);
       break;
     case Action::Help:
       break;

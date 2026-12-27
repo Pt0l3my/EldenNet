@@ -30,6 +30,15 @@ struct Mesh {
   bool other_first = false;  // a buffer without positions stands before the one that has them
   std::uint32_t weighted = 0;
   std::int32_t joint = 0;
+  // Behind the position: a corner's spots as they are stored, two numbers each, `spots_each` of them one after the other.
+  std::vector<std::int16_t> spots = {};
+  std::uint32_t spot_form = 0x15, spots_each = 1;  // the member's type; one of 16 or 0x16 holds two of them
+  bool spots_apart = false;                        // in a buffer of their own, behind the one with the positions
+  std::uint32_t material = 0;
+};
+struct ModelMaterial {
+  std::string file;
+  std::vector<en::dk::MaterialPicture> pictures = {};
 };
 struct ModelSpec {
   std::vector<Mesh> meshes = {};
@@ -38,8 +47,15 @@ struct ModelSpec {
   std::uint32_t dummies = 0, materials = 0, bones = 0;
   en::dk::Box box = {};
   std::vector<en::dk::Model::Joint> joints = {};  // these instead of `bones` empty ones
+  std::vector<ModelMaterial> worn = {};           // these instead of `materials` empty ones
 };
 Bytes model(const ModelSpec& spec);
+
+struct MaterialSpec {
+  std::vector<en::dk::MaterialPicture> pictures = {};
+  std::uint32_t numbers = 3, version = 2;
+};
+Bytes material(const MaterialSpec& spec);
 
 struct PlacedModel {
   std::uint32_t type = 0;

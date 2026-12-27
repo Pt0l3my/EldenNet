@@ -58,6 +58,7 @@
 #include "en/core/pair_near.hpp"
 #include "en/core/schedule.hpp"
 #include "en/core/serving.hpp"
+#include "en/core/struck_first.hpp"
 #include "en/core/triggers.hpp"
 #include "en/proto/ui.hpp"
 
@@ -242,6 +243,7 @@ class Barks {
   std::map<std::uint64_t, Pending> pending_;  // by the request's id
   std::vector<Display> displays_;
   std::map<std::uint64_t, Mono> engaged_at_;          // the last time each handle was in a fight
+  StruckFirst struck_first_;                          // whom the Tarnished struck first (struck_first.hpp)
   std::map<std::uint64_t, augur::SquadId> squad_of_;  // each handle's last squad (a victim has left its own)
   std::uint64_t next_request_ = 1;
   std::uint32_t next_view_ = 1;

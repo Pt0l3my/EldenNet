@@ -71,6 +71,18 @@ TEST_CASE("voices: what is said is the sentence without its quotation marks, a d
   CHECK(to_say("").empty());
 }
 
+TEST_CASE("voices: dots are a pause, and what a voice would spell is said or left out") {
+  CHECK(to_say("No. ...The ford is shut.") == "No. The ford is shut.");  // two sentences in one request
+  CHECK(to_say("wait..., come") == "wait, come");
+  CHECK(to_say("Off my ground, grr!") == "Off my ground!");
+  CHECK(to_say("Grrr. Tch. Come, then.") == "Come, then.");
+  CHECK(to_say("He gave a grrr of his own.") == "He gave a grrr of his own.");  // a word of the sentence
+  CHECK(to_say("DON'T. I'M COLD.") == "Don't. I'm cold.");
+  CHECK(to_say("I, D, and a friend") == "I, D, and a friend");
+  CHECK(to_say("Kal\xC3\xA9, MIND the step") == "Kal\xC3\xA9, mind the step");
+  CHECK(to_say("Hnngh!").empty());
+}
+
 TEST_CASE("voices: a sentence is made, waits for its Play, sounds and is done; those after it follow") {
   Stage s;
   s.server.reads = "voice_ref";
@@ -105,6 +117,8 @@ TEST_CASE("voices: a sentence is made, waits for its Play, sounds and is done; t
   REQUIRE(notes.size() == 2);
   CHECK(notes[0].fault == Fault::None);
   CHECK(notes[0].letters == 17);
+  CHECK(notes[0].of == Of::File);
+  CHECK(notes[0].sample_ms >= 3000);
   CHECK(s.voices.notes().empty());
 }
 
@@ -139,12 +153,56 @@ TEST_CASE("voices: a sound that runs on far past its sentence is left out, and t
     REQUIRE(s.comes(id, At::Failed));
   }
   const std::vector<SpeechNote> notes = s.voices.notes();
-  REQUIRE(notes.size() == 4);
-  CHECK(notes[3].fault == Fault::TooLarge);
+  REQUIRE(notes.size() == 8);  // each asked for twice
+  CHECK_FALSE(notes[6].again);
+  CHECK(notes[7].again);
+  CHECK(notes[7].fault == Fault::TooLarge);
   CHECK_FALSE(s.voices.resting());
   s.server.sound_ms = 2'000;
   s.order(What::Make, 5, 100, "The ford is shut.");
   CHECK(s.comes(5, At::Ready));
+}
+
+TEST_CASE("voices: a sound that ran on is asked for once more; a server that broke down was asked twice already") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  s.server.wait_ms = 300;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  std::vector<SpeechNote> notes;
+  const auto told = [&] {
+    for (int i = 0; i < 800 && notes.empty(); ++i) {
+      s.voices.poll(s.ms());
+      notes = s.voices.notes();
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return !notes.empty();
+  };
+  REQUIRE(told());
+  s.server.sound_ms = 2'000;
+  CHECK(notes[0].fault == Fault::TooLarge);
+  CHECK_FALSE(notes[0].again);
+  CHECK(s.line(1)->at == At::Making);  // it isn't given up
+  REQUIRE(s.comes(1, At::Ready));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].fault == Fault::None);
+  CHECK(notes[0].again);
+  s.server.status = 500;
+  s.order(What::Make, 3, 100, "The ford is shut.");
+  REQUIRE(s.comes(3, At::Failed));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);  // by the client's own second try, and by no more than that
+  CHECK(notes[0].fault == Fault::Server);
+  // Wanted no longer: said so in the log, and not asked for again.
+  s.order(What::Make, 2, 100, "The ford is shut.");
+  s.order(What::Drop, 2, 100);
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].fault == Fault::Stopped);
+  CHECK_FALSE(s.comes(2, At::Making, 700));
+  CHECK(s.voices.notes().empty());
+  CHECK_FALSE(s.voices.resting());
 }
 
 TEST_CASE("voices: a server that fails three times on end rests, and nobody has a voice until it has") {
@@ -209,6 +267,68 @@ TEST_CASE("voices: a recording is heard as it is, without a server, and the next
   CHECK(s.voices.trial().at == Trial::At::None);
 }
 
+TEST_CASE("voices: a try as a character is made from their sample, and as nobody from the first there is") {
+  Stage s;
+  Cast c = s.cast();
+  c.on = false;  // the page tries with the switch off too
+  c.samples["miller"] = make_sample(write_wav(tone(5)), "Another's words.", true);
+  s.voices.use(c);
+  const auto said_with = [&](std::string_view as) {
+    s.voices.try_it("This is a try.", as);
+    CHECK(s.voices.trial().persona == as);
+    for (int i = 0; i < 800 && s.voices.trial().at == Trial::At::Running; ++i) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      s.voices.poll(s.ms());
+    }
+    CHECK(s.voices.trial().note.fault == Fault::None);
+    CHECK(s.voices.trial().persona == as);
+    const std::lock_guard lock(s.server.mutex);
+    return s.server.asked.empty() ? json() : s.server.asked.back();
+  };
+  const json wren = said_with("wren"), miller = said_with("miller"), nobody = said_with("");
+  CHECK(wren["input"] == "This is a try.");
+  CHECK(wren.dump() != miller.dump());
+  CHECK(miller.dump().find("Another's words.") != std::string::npos);
+  CHECK(wren.dump().find("The words of it.") != std::string::npos);
+  CHECK(nobody == miller);
+}
+
+TEST_CASE("voices: a line tells whose voice it was asked for in, so that a log shows which recordings a server refuses") {
+  const auto tried = [](auto&& change, std::string_view as) {
+    Stage s;
+    Cast c = s.cast();
+    change(c);
+    s.voices.use(c);
+    s.voices.try_it("This is a try.", as);
+    return s.voices.trial().at == Trial::At::Done ? s.voices.trial().note : [&] {
+      for (int i = 0; i < 800 && s.voices.trial().at == Trial::At::Running; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        s.voices.poll(s.ms());
+      }
+      return s.voices.trial().note;
+    }();
+  };
+  const auto game = [](Cast& c) { c.samples["wren"] = make_sample(write_wav(tone(5)), "Its words.", true); };
+  CHECK(tried([](Cast&) {}, "wren").of == Of::File);
+  const SpeechNote taken = tried(game, "wren");
+  CHECK(taken.of == Of::Game);
+  CHECK(taken.sample_ms == 5000);
+  const SpeechNote unsent = tried(
+      [&](Cast& c) {
+        game(c);
+        c.server.base.clear();
+      },
+      "wren");
+  CHECK(unsent.fault == Fault::Address);
+  CHECK(unsent.of == Of::Game);
+  CHECK(tried([](Cast& c) { c.everyone = make_sample(write_wav(tone(4)), "For all."); }, "miller").of == Of::Everyone);
+  const auto named = [](Cast& c) { c.samples.clear(), c.everyone_voice = "narrator"; };
+  CHECK(tried(named, "miller").of == Of::Named);
+  CHECK(tried(named, "miller").sample_ms == 0);
+  CHECK(tried([](Cast& c) { c.samples.clear(); }, "miller").of == Of::Any);
+  CHECK(of_name(Of::Game) == "game");
+}
+
 TEST_CASE("voices: the player's own try says one sentence and tells how it went") {
   Stage s;
   s.voices.try_it("This is a try.");
@@ -225,4 +345,16 @@ TEST_CASE("voices: the player's own try says one sentence and tells how it went"
   CHECK(s.voices.trial().note.length_ms > 100);
   CHECK_FALSE(s.voices.mixer().silent());
   CHECK(s.voices.now().lines.empty());
+}
+
+TEST_CASE("voices: the player has the voice they chose for themself, never the one that is everybody's") {
+  Stage s;
+  Cast c = s.cast();
+  c.people.emplace_back(proto::kPlayerVoice);
+  c.everyone_voice = "harbour";
+  s.voices.use(c);
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller"});
+  c.samples.emplace(std::string(proto::kPlayerVoice), c.samples.at("wren"));  // another's
+  s.voices.use(c);
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller", "you"});
 }

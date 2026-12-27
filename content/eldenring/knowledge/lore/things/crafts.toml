@@ -21,7 +21,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
   # The two kinds, by the word that players use (B75).
   [[entry.part]]
   id      = "stones"
-  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone", "grey stone", "gray stone", "stones for"]
+  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone", "grey stone", "gray stone", "stones for", "sombre stone", "sombre smithing stone"]
   text    = "The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other."
 
   [[entry.part]]
@@ -31,7 +31,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
 
   [[entry.part]]
   id      = "making"
-  topics  = ["crafting", "recipe", "cookbook"]
+  topics  = ["crafting", "recipe", "cookbook", "make things", "craft things", "crafting kit", "make my own"]
   text    = "Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how."
 
 # B14: the arts of battle, as anyone who carries arms meets them. Reviewed by Lore, as the owner delegated (O194).
@@ -147,7 +147,7 @@ text    = "Fighters who carry no bow throw small knives, curved kukris, or clay 
   [[entry.part]]
   id      = "holy_water"
   audience = ["kind:faithful", "kind:death_wise", "kind:warrior~rumour", "kind:tarnished~rumour"]
-  topics  = ["holy water", "keep the dead down", "stay down for good"]
+  topics  = ["holy water", "keep the dead down", "stay down for good", "against the dead", "holy damage", "holy weapon", "kill the dead"]
   text    = "The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot does not rise again."
 
 # B104

@@ -1,0 +1,243 @@
+# V75: asked for deeds as the game now answers it (Lore's B148), in the plainest words and by people V74 hadn't asked:
+# with the sentence, and as before; asked again after a refusal; and those whom the game itself has do the deed
+# (docs/lore/reviews/V75 on docs/lore).
+#   eldennet-engine eval --set tests/v75/v75.toml --jobpack <folder>
+schema = 1
+name = "v75"
+
+[arm.former]
+overrides = "arms/former"
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-roderika.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-roderika.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-alexander.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-alexander.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-varre.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-varre.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-thops.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-thops.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-d.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-d.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-kenneth-haight.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-kenneth-haight.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-irina.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-irina.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-diallos.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-diallos.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-yura.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-yura.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-corhyn.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-corhyn.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-gostoc.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-gostoc.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-plain-edgar.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8]
+arms = ["former", "positive"]
+repeat = 1
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-again-edgar.toml"
+turns = [2, 4]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-does-fia.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v75-asked-as-built"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v75-does-melina.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2

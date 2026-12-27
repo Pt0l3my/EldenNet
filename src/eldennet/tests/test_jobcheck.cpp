@@ -67,6 +67,23 @@ TEST_CASE("job check: the round takes only the file the launcher named, by the s
   CHECK(take_job(sheet, word).job.has_value());
 }
 
+TEST_CASE("job check: a trial's step runs from the end of the one before it to its own end (O268)") {
+  const std::string trial = "trial = \"look\"\n", row = "trial = \"row\"\nsave = \"changed\"\n";
+  const std::string text = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + press("") + "save = \"first\"\n" + wait(15) +
+                           wait(10) + trial + wait(5) + press("") + press("") + row;
+  w::Job told;
+  told.id = "t";
+  told.sum = w::job_sum(text);
+  CHECK(std::string_view(take_job(text, told).why) == "refused");  // without the word in the block
+  told.write = true;
+  const JobCopy copy = take_job(text, told);
+  REQUIRE(copy.job.has_value());
+  const std::vector<JobTrial> t = job_trials(*copy.job);
+  REQUIRE(t.size() == 2);
+  CHECK(t[0] == JobTrial{job::Trial::Look, 1, 15'000, 25'000});
+  CHECK(t[1] == JobTrial{job::Trial::Row, 2, 0, kUntilPress});
+}
+
 TEST_CASE("job check: a question stays open for the waits after its step, and two seconds") {
   const auto late = job_late_ms(file(wait(20) + press("") + wait(15) + wait(5) + press("") + press("") +
                                      wait(30, true) + wait(4)));
@@ -101,7 +118,13 @@ TEST_CASE("job check: a line and a bar count in their span, and in the one befor
   CHECK(s.fewer() == 0);
   s.look(2, 26'500, false, false, false, true);
   CHECK(s.fewer() == 0b100);
-  s.look(40, 30'000, true, false);  // more marks than there are spans: the last, and nothing past it
+  s.points(2, 26'600, true, false);  // a body's points are followed: the player's, then somebody's who can speak
+  CHECK(s.players() == 0b100);
+  CHECK(s.talkers() == 0);
+  s.points(3, 40'000, false, true);
+  CHECK(s.players() == 0b100);
+  CHECK(s.talkers() == 0b1100);      // the press itself counts for the step before it
+  s.look(40, 41'000, true, false);  // more marks than there are spans: the last, and nothing past it
   CHECK((s.lines() >> 15) == 1);
 }
 
@@ -159,6 +182,34 @@ TEST_CASE("job check: a field read through the table: its own looks, and its own
   x.fields = {};
   x.fields_by = {};  // the reader was never made
   for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
+}
+
+TEST_CASE("job check: a body's points: untold while the walk may still end, then yes or no") {
+  const job::JobFile f = [&] {
+    auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\npoints = true\n[[watch]]\nobject = \"near\"\nspan = 0x40\n" +
+                           press("\"looks\", \"points:player\"") + press("\"points:talker\"") + press("\"looks\", \"line\""));
+    REQUIRE(r.has_value());
+    return std::move(*r);
+  }();
+  const std::vector<std::uint32_t> looks{9, 9, 9};
+  JobFacts x;
+  x.looks_by = looks;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  x.marks = 1;
+  x.open = 0b1;
+  CHECK(of(1) == w::kGatherUntold);
+  x.players = 0b1;
+  CHECK(of(1) == w::kGathered);  // a yes is told at once
+  x.players = 0;
+  x.open = 0;
+  CHECK(of(1) == w::kNotGathered);
+  x.marks = 3;
+  x.players = 0b111;
+  x.open = 0b100;
+  CHECK(of(2) == w::kNotGathered);  // the player's are not a talker's
+  CHECK(of(3) == w::kNotGathered);  // no walk is asked for here: told as before
+  x.talkers = 0b010;
+  CHECK(of(2) == w::kGathered);
 }
 
 TEST_CASE("job check: a first press made before the reader woke is answered by its first looks, and until then by nothing") {

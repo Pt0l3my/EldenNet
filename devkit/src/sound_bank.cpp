@@ -1,6 +1,8 @@
 #include "en/dk/sound_bank.hpp"
 
 #include <algorithm>
+#include <bit>
+#include <cmath>
 #include <map>
 #include <optional>
 #include <set>
@@ -13,6 +15,7 @@ namespace {
 
 constexpr std::uint8_t kSound = 2, kAction = 3, kEvent = 4;
 constexpr bool group(std::uint8_t kind) { return kind == 5 || kind == 6 || kind == 7 || kind == 9; }
+constexpr bool settings(std::uint8_t kind) { return kind == 16 || kind == 17; }
 constexpr std::uint32_t kPlays = 4;       // in the high byte of what an action does
 constexpr std::size_t kMostParents = 32;  // a sound's, one within the other
 
@@ -25,6 +28,11 @@ struct Reader {
   void pass(std::uint64_t count) {
     right = right && little::fits(bytes, at, count);
     if (right) at += count;
+  }
+  little::Bytes piece(std::uint32_t count) {
+    const std::uint64_t from = at;
+    pass(count);
+    return right ? bytes.subspan(static_cast<std::size_t>(from), count) : little::Bytes{};
   }
   template <class T>
   T take() {
@@ -54,6 +62,19 @@ struct Reader {
 
 }  // namespace
 
+namespace {
+// What a maker is told, from its own entry or the sound's.
+SoundBank::Settings told(std::uint32_t packer, little::Bytes bytes, bool apart) {
+  constexpr float kLongest = 86'400;  // a day: anything longer is no length
+  SoundBank::Settings out{.bytes = static_cast<std::uint32_t>(bytes.size()), .apart = apart, .seconds = {}};
+  if (packer >> 16 == kSilenceMaker && bytes.size() == 12) {
+    const auto seconds = std::bit_cast<float>(little::u32(bytes, 0));
+    if (std::isfinite(seconds) && seconds >= 0 && seconds <= kLongest) out.seconds = seconds;
+  }
+  return out;
+}
+}  // namespace
+
 struct SoundBankReader {
   little::Bytes all;
   const SoundBankLimits& limits;
@@ -61,6 +82,7 @@ struct SoundBankReader {
   // By an entry's number: what an action plays, a sound's or a group's parent, which of the sounds it is.
   std::map<std::uint32_t, std::uint32_t> targets, parents, sounds;
   std::vector<std::pair<std::uint32_t, std::vector<std::uint32_t>>> events;  // with their actions
+  std::map<std::uint32_t, std::pair<std::uint32_t, SoundBank::Settings>> apart;  // whose they are, and what they say
 
   std::optional<Fault> read() {
     if (!little::begins(all, "BKHD")) return Fault{FaultKind::Malformed, 0, 0, 0};
@@ -89,6 +111,7 @@ struct SoundBankReader {
     }
     if (entries && out.version_ == kSoundBankVersion) {
       if (const auto fault = read_entries(entries->first, entries->second)) return fault;
+      settle();
       follow();
     }
     return std::nullopt;
@@ -136,7 +159,7 @@ struct SoundBankReader {
       const auto lies = r.take<std::uint8_t>();
       s.recording = r.take<std::uint32_t>();
       r.pass(4 + 1);
-      if ((s.packer & 15) == 2) r.pass(r.take<std::uint32_t>());
+      if (s.made()) s.settings = told(s.packer, r.piece(r.take<std::uint32_t>()), false);
       s.parent = r.parent();
       r.right = r.right && lies <= 2;
       if (r.right) {
@@ -155,11 +178,24 @@ struct SoundBankReader {
       std::vector<std::uint32_t> actions;
       for (std::uint32_t i = 0; r.right && i < count; ++i) actions.push_back(r.take<std::uint32_t>());
       if (r.right) events.emplace_back(number, std::move(actions));
+    } else if (settings(kind)) {
+      const auto whose = r.take<std::uint32_t>();
+      const little::Bytes bytes = r.piece(r.take<std::uint32_t>());
+      if (r.right) apart.try_emplace(number, whose, told(whose, bytes, true));
     } else if (group(kind)) {
       const std::uint32_t parent = r.parent();
       if (r.right) parents.emplace(number, parent);
     }
     out.odd_ += !r.right;
+  }
+
+  // A made sound that says nothing itself has its settings in an entry of the same maker.
+  void settle() {
+    for (SoundBank::Sound& s : out.sounds_) {
+      if (!s.made() || s.settings.bytes != 0) continue;
+      const auto at = apart.find(s.recording);
+      if (at != apart.end() && at->second.first == s.packer) s.settings = at->second.second;
+    }
   }
 
   // From each event to the sounds it plays: the one that an action names, or all below the group that it names.
@@ -202,7 +238,7 @@ struct SoundBankReader {
 };
 
 proto::Expected<SoundBank, Fault> open_sound_bank(std::span<const std::byte> bank, const SoundBankLimits& limits) {
-  SoundBankReader reader{bank, limits, {}, {}, {}, {}, {}};
+  SoundBankReader reader{bank, limits, {}, {}, {}, {}, {}, {}};
   if (const auto fault = reader.read()) return proto::Unexpected{*fault};
   return std::move(reader.out);
 }

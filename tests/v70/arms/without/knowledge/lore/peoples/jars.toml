@@ -1,0 +1,53 @@
+# The library: peoples / jars (proposal 0006 §3; B3). Our own words, written from the research note
+# docs/authoring/lore/peoples/jars.md and never from the game's text: living jars as soldiers and travellers know
+# them. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md; PL12). Since B46 what is past,
+# or simply so, waits on nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.jars.living_jars"
+audience = ["race:living_jar", "kind:warrior~rumour", "kind:folk~rumour"]
+subjects = ["npc:alexander"]
+when    = ["true"]
+spoiler = 0
+topics  = ["living jar", "jar", "clay", "pots with arms", "pots with legs", "walking pot", "big pot", "giant pot"]
+src     = ["lore-note:peoples.jars.living_jars"]
+content = "base"
+drafted = "assisted"
+review  = "I1-the-first-inside-texts"
+text    = "Living jars are great clay vessels that walk and fight, and some of them talk."
+inside  = "You are a living jar: one of the clay vessels that walk and fight."
+
+  [[entry.part]]
+  id      = "warriors"
+  topics  = ["warrior jar", "great champions", "champions in", "champions inside", "great warriors"]
+  text    = "Living jars seek out battle, and honour great warriors."
+  inside  = "Your kind seeks out battle, and honours great warriors."
+
+  [[entry.part]]
+  id      = "filled"
+  topics  = ["whose remains", "what remains", "inside a jar", "inside the jar", "what a jar holds", "inside you", "carry inside", "in your jar", "what is in you", "hollow", "your lid", "filled with"]
+  text    = "A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each."
+  inside  = "A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each."
+
+  [[entry.part]]
+  id      = "poachers"
+  topics  = ["poacher", "smash", "jar hunter"]
+  text    = "Poachers break living jars for what is inside them."
+  inside  = "Poachers break your kind open for what you carry within."
+
+  # B23: what passes from jar to jar. It looks ahead to the end of a jar's road. The jars' own, and the learned as
+  # hearsay.
+  [[entry.part]]
+  id      = "handed_on"
+  audience = ["race:living_jar", "kind:learned~rumour"]
+  topics  = ["handed on", "jar to jar", "what a jar inherits", "if you break", "when you break", "if you crack", "when a jar breaks", "when you die", "shatters", "left of you"]
+  text    = "What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it."
+  inside  = "What a jar of your kind holds does not end with it: another jar may take it in, and the old fighters' ambition with it."
+
+  # B49: whom the jars look for.
+  [[entry.part]]
+  id       = "potentate"
+  audience = ["race:living_jar", "home:liurnia~rumour", "kind:learned~rumour"]
+  topics   = ["potentate", "keeper of the jars", "looks after the jars"]
+  text     = "Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth."

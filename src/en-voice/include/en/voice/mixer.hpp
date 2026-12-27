@@ -18,6 +18,9 @@ namespace en::voice {
 
 inline constexpr int kMixRate = 48000;
 inline constexpr double kNearM = 2.0;    // as loud as it gets
+// How soon a voice grows softer with each metre: at 25 m, from where somebody may call out to the Tarnished, a third is
+// left. An open space would leave less, but then nobody would hear them over the game (the owner, 2026-12-26).
+inline constexpr double kFarther = 0.08;
 inline constexpr double kFadesM = 35.0;  // from here it fades away,
 inline constexpr double kGoneM = 50.0;   // and here nothing is left
 

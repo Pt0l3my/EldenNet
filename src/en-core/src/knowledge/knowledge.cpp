@@ -111,13 +111,15 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // "here"), unless one of the phrases of `here_not` says that they mean the person ("doing here") or somewhere else
 // ("your land"). `self_words` ask after the speaker's own person in a line that says "you", once the phrases of
 // `self_not` are set aside ("how long until"). `kin` asks after the speaker's own people, `back` points at what was just
-// spoken of.
+// spoken of. `whole` names the kinds of place ("cave", "catacombs") whose names are read whole: the words within one
+// say nothing of anything else.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 12> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 13> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
+                                          list("whole", 0, 16, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
@@ -1163,7 +1165,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"here_words", &k.here_words_},
                                  std::pair{"here_not", &k.here_not_}, std::pair{"kin", &k.kin_},
                                  std::pair{"self_words", &k.self_words_}, std::pair{"self_not", &k.self_not_},
-                                 std::pair{"back", &k.back_}}) {
+                                 std::pair{"back", &k.back_}, std::pair{"whole", &k.whole_}}) {
           for (const std::string& phrase : strings_at(*t, key)) {
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }
@@ -1345,8 +1347,15 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     KnowledgePersona info;
     info.id = p.id;
     const nlohmann::json& rec = p.record;
+    if (const auto own = rec.find("private"); own != rec.end() && own->is_object()) {
+      if (const auto ties = own->find("ties"); ties != own->end() && ties->is_array()) {
+        for (const nlohmann::json& tie : *ties) {
+          if (tie.is_string()) info.others.push_back(tie.get<std::string>());
+        }
+      }
+    }
     const auto rs = rec.find("stages");
-    std::string at, named, hears = "all", road, where;
+    std::string at, named, hears = "all", road, where, state;
     std::vector<std::pair<std::string, std::string>> where_in;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
@@ -1370,6 +1379,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         si.road = road;
         si.where = where;
         si.where_in = where_in;
+        if (st.contains("state")) state = json_string(st, "state");
+        si.dead = state == "senseless";
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;
@@ -3400,6 +3411,8 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       }
       append(o.topics, entry.topics);
       append(o.topics, part.topics);
+      append(o.at_hand, entry.at_hand);
+      append(o.at_hand, part.at_hand);
       append(o.lexicon, entry.lexicon);
       append(o.lexicon, part.lexicon);
       append(o.lexicon, part.versions[p->version].lexicon);

@@ -16,6 +16,11 @@ see = [
 ]
 opens = "start"
 
+  # B129
+  [[record.note]]
+  id = "blood"
+  text = "The blood of an albinauric sets thick and hard, and it is taken from their dead. It goes into pots: one lures people away with a pale shape, another keeps whoever it hits from healing by a flask."
+
 [[record]]
 id = "people.people_of_the_night"
 kind = "people"
@@ -24,6 +29,11 @@ themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers", "people.clay_priests"]
 opens = "start"
+
+  # B129
+  [[record.note]]
+  id = "husk"
+  text = "The living silver leaves hard shells lying about the cities under the earth. A grease that strengthens a shield is made with them, and a perfume that lets friends strike harder."
 
 [[record]]
 id = "people.fire_monks"
@@ -62,7 +72,16 @@ kind = "people"
 title = "Common folk"
 themes = ["outcasts"]
 entries = ["lore.peoples.commoners.folk"]
-see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy"]
+see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy", "custom.what_folk_fear", "people.miners"]
+opens = "start"
+
+[[record]]
+id = "people.miners"
+kind = "people"
+title = "Miners"
+themes = ["danger", "sorcery"]
+entries = ["lore.peoples.commoners.miners"]
+see = ["people.common_folk", "power.glintstone_sorcery"]
 opens = "start"
 
 [[record]]
@@ -82,8 +101,8 @@ themes = ["war", "outcasts"]
 entries = ["lore.peoples.giants.trolls"]
 see = [
   "person.queen_marika", "person.godfrey", "people.soldiers_of_the_hosts", "place.mountaintops_of_the_giants",
-  "place.stormhill", "power.erdtree", "person.bols", "event.war_with_the_giants",
-  "event.godfreys_wars",
+  "place.stormhill", "power.erdtree", "person.bols", "event.war_with_the_giants", "event.godfreys_wars",
+  "thing.great_carriages",
 ]
 opens = "start"
 
@@ -196,7 +215,7 @@ id = "people.soldiers_of_the_hosts"
 kind = "people"
 title = "Soldiers of the hosts"
 themes = ["war"]
-entries = ["lore.peoples.soldiery.hosts"]
+entries = ["lore.peoples.soldiery.hosts", "lore.peoples.soldiery.up_again"]
 see = [
   "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
   "power.crucible_and_its_knights",
@@ -303,5 +322,95 @@ kind = "people"
 title = "The hunter of merchants"
 themes = ["danger"]
 entries = ["lore.peoples.merchants.bell_hunter"]
-see = ["people.nomadic_merchants"]
+see = ["people.nomadic_merchants", "thing.bell_bearings"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_limgrave"
+kind = "people"
+title = "The traders of Limgrave"
+themes = ["trade", "travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.traders"]
+see = ["place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_the_peninsula"
+kind = "people"
+title = "The traders of the peninsula"
+themes = ["trade", "travel"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.traders"]
+see = ["place.weeping_peninsula"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_liurnia"
+kind = "people"
+title = "The traders of Liurnia"
+themes = ["trade", "travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.traders"]
+see = ["place.liurnia_of_the_lakes"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_caelid"
+kind = "people"
+title = "The traders of Caelid"
+themes = ["trade", "travel"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.traders"]
+see = ["place.caelid"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_the_dragonbarrow"
+kind = "people"
+title = "The trader of the Dragonbarrow"
+themes = ["trade", "travel"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.traders"]
+see = ["place.dragonbarrow"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_altus"
+kind = "people"
+title = "The traders of Altus"
+themes = ["trade", "travel"]
+regions = ["altus"]
+entries = ["lore.places.altus.traders"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_mount_gelmir"
+kind = "people"
+title = "The trader of Mount Gelmir"
+themes = ["trade", "travel"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.traders"]
+see = ["place.mount_gelmir"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_the_mountaintops"
+kind = "people"
+title = "The trader of the Mountaintops"
+themes = ["trade", "travel"]
+regions = ["mountaintops"]
+entries = ["lore.places.mountaintops.traders"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "start"
+
+[[record]]
+id = "people.traders_under_the_earth"
+kind = "people"
+title = "The traders under the earth"
+themes = ["trade", "travel"]
+regions = ["underground"]
+entries = ["lore.places.underground.traders"]
+see = ["place.rivers_under_the_earth"]
 opens = "start"

@@ -1,0 +1,23 @@
+# The replies of v88-land-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is an old question, and people answer it in many ways."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Much, and most of it after dark."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Onward, like every road I ever saw."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Ask at the next fire you see burning."
+first_token_ms = 600
+chunk_ms = 40

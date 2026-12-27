@@ -9,7 +9,8 @@ id      = "lore.beasts.the_dead.risen"
 audience = ["kind:death_wise", "kind:spirit_wise", "kind:warrior", "kind:traveller", "kind:trader", "kind:faithful~rumour", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["skeleton", "walking dead", "undead"]
+topics  = ["skeleton", "walking dead", "undead", "bones get up", "bones stand up", "get up again", "back up again", "bones standing"]
+looks   = ["bones", "bony", "skeletons", "corpses", "dead", "rising", "standing", "again", "rattling", "graves", "reviving", "revive", "blue", "glow"]
 see     = ["lore.customs.burial.rites", "lore.history.shattering.war"]
 src     = ["lore-note:beasts.the_dead.risen"]
 content = "base"
@@ -19,13 +20,15 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
 
   [[entry.part]]
   id      = "shades"
-  topics  = ["ghost", "pale shade", "phantom"]
+  topics  = ["ghost", "pale shade", "phantom", "dead speak", "dead talk", "dead ever talk", "dead ever speak"]
+  looks   = ["ghostly", "white", "blue", "transparent", "faint", "glowing", "people", "whispering", "talking", "crying", "sitting", "kneeling", "fading"]
   text    = "Pale shades linger where people died, murmuring. They answer no one and harm no one."
 
   # B99: the dead with flesh on them.
   [[entry.part]]
   id      = "rotting"
   topics  = ["rotting corpse", "walking corpse", "putrid corpse", "rotting dead"]
+  looks   = ["rotten", "zombies", "zombie", "naked", "slow", "stumbling", "moaning", "shambling", "corpses", "crowd"]
   text    = "Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and dull, and are dangerous by their number."
 
   # Names them as the faith does. It waited for one Great Rune until B46 (O235).
@@ -40,5 +43,6 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   id      = "boatmen"
   audience = ["kind:death_wise", "kind:traveller~rumour"]
   topics  = ["boatman", "boatmen of bone", "skeleton in a boat", "tibia mariner", "mariner"]
+  looks   = ["skeleton", "rowing", "paddling", "floating", "water", "blowing", "purple"]
   lexicon = ["Deathroot"]
   text    = "Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."

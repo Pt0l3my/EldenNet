@@ -10,7 +10,7 @@ Speech::Speech(std::shared_ptr<llm::TransportFactory> transport, std::shared_ptr
     : transport_(std::move(transport)), clock_(std::move(clock)) {
   try {
     thread_ = llm::StackThread(proto::Component::Voice, llm::kNetStack, [this] { run(); });
-  } catch (const std::system_error&) {
+  } catch (const std::system_error&) {  // NOLINT(bugprone-empty-catch): what follows of it is written here
     // No thread to be had: ask() says so by 0, and the text goes on without a voice.
   }
 }
@@ -82,7 +82,7 @@ bool Speech::idle() const {
   return waiting_.empty() && running_ == 0;
 }
 
-void Speech::run() noexcept {
+void Speech::run() {
   std::unique_lock lock(mutex_);
   for (;;) {
     wake_.wait(lock, [&] { return ending_ || !waiting_.empty(); });

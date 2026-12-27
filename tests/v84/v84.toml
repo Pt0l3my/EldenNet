@@ -1,0 +1,93 @@
+# V84, the talk: the mines with "both kinds of smithing stone", and the academy, whose line now says that it looks like
+# a castle (docs/lore/reviews/V84 on docs/lore).
+#   eldennet-engine eval --set tests/v84/v84.toml --jobpack <folder>
+schema = 1
+name = "v84"
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-kale.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-kale.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-edgar.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-edgar.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-gowry.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-gowry.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-corhyn.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-corhyn.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "lake"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-lake-thops.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "lake"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-lake-miriel.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v84-both-kinds-and-the-castle"
+code = "lake"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-lake-rya.toml"
+arms = ["positive"]
+repeat = 6

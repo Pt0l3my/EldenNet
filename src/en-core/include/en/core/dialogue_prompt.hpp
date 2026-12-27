@@ -98,6 +98,8 @@ static_assert(kBlockCapsSum == 4220 && kBlockCapsSum <= kPromptHardCap);
 inline constexpr std::uint16_t kNoteRoom = 70;
 // Block 11's room for the game's own lines to be told on a turn (proposal 0017 §4) and the words that hand them over.
 inline constexpr std::uint16_t kPassageRoom = 210;
+// And its room for the sentence on a deed the newest line asks for (asked_deed.hpp), on that turn alone.
+inline constexpr std::uint16_t kDeedRoom = 50;
 inline constexpr std::size_t kKeptExchanges = 2;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken",
                                                                "chant"};

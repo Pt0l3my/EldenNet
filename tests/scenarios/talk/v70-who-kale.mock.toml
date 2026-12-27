@@ -1,0 +1,53 @@
+# The replies of v70-who-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "There are stranger sights than that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have sharp eyes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I keep out of the way of such."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Many have asked me the same."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Tread softly there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The land has no end of them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Better seen from far off."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You came away whole, at least."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Such things were rare once."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Ask me again by daylight."
+first_token_ms = 600
+chunk_ms = 40

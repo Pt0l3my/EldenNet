@@ -7,6 +7,7 @@
 
 A run begins at a `boot` line. The story keeps the lines that bear on a talk (the start, the reader, the gate, the
 talk key and what came of it, faults), with the seconds since the game started; what repeats is counted, not repeated.
+Where GraceUI's own log lies beside it, the end says what drawing cost in its session (GraceUI 0.2.179 on).
 The answer is worked out from those lines alone. Nothing is written, and nothing is asked of the network.
 """
 import argparse
@@ -37,7 +38,8 @@ TOLD = {
     "conversation", "llm", "bark", "ai_config", "content_load", "store_open", "store_failed", "store_tripped",
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
-    "floating_run", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
+    "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
+    "answer_held",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -50,6 +52,12 @@ PAGE_MS = {"0": (1600, 3000), "1": (2500, 4500)}
 # Why a line said unasked was let go before it showed (en-core's BarkNote, UiEvent::BarkDropped).
 DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight", "gone": "its speaker gone",
          "epoch": "the moment over", "another": "another line came first"}
+
+
+# Why none of a talk's lines was named before the game said them (the shell's TalkReading and win/game_lines.cpp).
+UNNAMED = {"asking": "no answer yet", "late": "no answer in time", "failed": "the reader had no answer",
+           "empty": "read, and no line found", "flags": "the game's flags not read",
+           "words": "the game's words not read", "choice": "it began at a choice", "unseen": "nobody asked"}
 
 
 def times(n):
@@ -85,7 +93,7 @@ def measures(run):
     """What the run says of the release's own criteria (DESIGN §1.3): time played, cost and speed. The figures are a
     whole session's, so the last lines hold all of them."""
     said, since, played, end = [], None, 0, 0
-    last = {}
+    last, held_mb = {}, []
     for kind, f, t in run:
         end = max(end, t)
         if kind == "change" and f.get("what") == "phase":
@@ -95,6 +103,8 @@ def measures(run):
                 since = t
         elif kind in ("cost", "answers"):
             last[kind] = {k: int(v) for k, v in f.items() if v.isdigit()}
+            if kind == "cost" and last[kind].get("process_mb"):
+                held_mb.append((t, last[kind]["process_mb"]))
     if since is not None:
         played += end - since
     if played:
@@ -110,6 +120,10 @@ def measures(run):
         p99 = c.get("frame_p99_us", 0)
         said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
                     f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
+    if len(held_mb) > 1:
+        (first, was), (then, now) = held_mb[0], held_mb[-1]
+        said.append(f"The whole game, its mods with it, held {was} MB at {first / 60000:.0f} minutes and {now} MB at "
+                    f"{then / 60000:.0f}, {max(mb for _, mb in held_mb)} MB at most.")
     a = last.get("answers")
     if a and "page_median_ms" in a:
         median, p90 = PAGE_MS[str(a.get("local", 0))]
@@ -121,6 +135,38 @@ def measures(run):
                     (f", nine in ten within {slow / 1000:.1f} s" if slow is not None else "") +
                     f", {held(ok)} for a model {where} (C5).")
     return said
+
+
+# GraceUI's lines of what its drawing took (its docs/release.md): each counts from its session's first frame, so the
+# last of a kind holds the whole session. The number after "over" is that kind's own target.
+DRAWN = re.compile(r"GraceUI: frame times in (\d+) s: (.+?): (.+)$")
+FRAMES = re.compile(r"(\d+) frames, ([\d.]+) ms median, ([\d.]+) p99, ([\d.]+) worst(?:, (\d+) over ([\d.]+))?")
+
+
+def drawn(text):
+    """What GraceUI's log says of its drawing, in words; nothing where it holds no such line."""
+    last, whole = {}, 0
+    for raw in text.splitlines():
+        m = DRAWN.search(raw.strip())
+        if m:
+            whole = max(whole, int(m.group(1)))
+            last[m.group(2)] = m.group(3)
+        elif " starting (ABI" in raw:  # another session in the same file
+            last, whole = {}, 0
+    out = []
+    for kind, words in last.items():
+        f = FRAMES.match(words)
+        if not f:
+            out.append(f"{kind}: {words}")
+            continue
+        n, p99, over = int(f.group(1)), float(f.group(3)), f.group(6)
+        out.append(f"{kind}: {n} frames, 99 in 100 within {p99:.2f} ms, the longest {float(f.group(4)):.2f} ms" +
+                   (f", {held(p99 <= float(over))} of {float(over):.2f} ms" if over else ""))
+    return [f"GraceUI's drawing in {whole / 60:.0f} minutes:"] + ["  " + s for s in out] if out else []
+
+
+def number(f, key):
+    return int(f[key]) if f.get(key, "").isdigit() else 0
 
 
 def middle(values):
@@ -135,9 +181,6 @@ def taken(run):
     lines = [f for k, f, _ in run if k == "game_lines"]
     if not notes and not lines:
         return []
-
-    def number(f, key):
-        return int(f[key]) if f.get(key, "").isdigit() else 0
 
     def of(what):
         return [f for f in notes if f.get("what") == what]
@@ -175,7 +218,30 @@ def taken(run):
     if ends:
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
-    halts, kinds, stops, opened = {}, {}, {}, []
+    heard = [f for f in lines if f.get("what") == "said"]
+    if heard:
+        firsts = [number(f, "first") for f in heard if number(f, "named")]
+        s = f"The game itself spoke {times(len(heard))}"
+        if firsts:
+            s += (f"; with its lines named beforehand {times(len(firsts))}: it began with the first of them "
+                  f"{times(firsts.count(1))}, with another {times(sum(n > 1 for n in firsts))} and with none of them "
+                  f"{times(firsts.count(0))}")
+        lines_said = sum(number(f, "said") for f in heard if number(f, "named"))
+        if lines_said:
+            s += f"; {sum(number(f, 'in_order') for f in heard)} of its {lines_said} lines came as named, in their order"
+        said.append(s + ".")
+        why = {}
+        for f in heard:
+            if not number(f, "named"):
+                w = UNNAMED.get(f.get("none"), "the log doesn't say why")
+                why[w] = why.get(w, 0) + 1
+        if why:
+            said.append("Where none of its lines was named: " +
+                        ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda x: (-x[1], x[0]))) + ".")
+    unseen = sum(f.get("what") == "unseen" for f in lines)
+    if unseen:
+        said.append(f"Talks with somebody whose body the readings didn't have: {unseen}.")
+    halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
         if f.get("what") != "reader":
             continue
@@ -183,6 +249,9 @@ def taken(run):
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
             if "asks" in f:
                 kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
+            for stay in filter(None, f.get("stays", "").split(",")):
+                what = stay.rsplit(":", 1)[0]
+                stays[what] = stays.get(what, 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
@@ -194,6 +263,11 @@ def taken(run):
     if kinds:
         said.append("Questions of the scripts that it can't answer, by their number: " +
                     ", ".join(f"{k} ({n})" for k, n in sorted(kinds.items())) + ".")
+    if stays:
+        most = sorted(stays.items(), key=lambda x: (-x[1], x[0]))
+        said.append("Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): " +
+                    ", ".join(f"{k} ({n})" for k, n in most[:12]) +
+                    (f" and {len(most) - 12} more" if len(most) > 12 else "") + ".")
     if stops:
         said.append("It stopped: " + ", ".join(f"{k} ({n})" for k, n in sorted(stops.items())) + ".")
     use = [f for f in lines if f.get("what") == "reader_use"]
@@ -221,12 +295,51 @@ def taken(run):
     return said
 
 
+# What a speech server came to (en-voice's Fault), in words.
+VOICE_FAULTS = {"stopped": "no longer wanted", "address": "no address that is allowed", "no_connection": "nobody there",
+                "timed_out": "no answer in time", "busy": "the server busy", "refused": "refused",
+                "not_found": "no such call there", "bad_request": "the request not taken",
+                "server": "the server broke down", "no_sound": "an answer without a sound", "too_large": "too large",
+                "needs_sample": "no sample to speak with", "takes_no_sample": "a server that takes no sample"}
+
+
+def aloud(run):
+    """The sentences that a speech server made: how many, how long each took beside how long it is, and what failed."""
+    made, failed, again, back = [], {}, 0, 0
+    for kind, f, _ in run:
+        if kind != "voice_line":
+            continue
+        again += f.get("again") == "1"
+        if "failed" in f:
+            failed[f["failed"]] = failed.get(f["failed"], 0) + 1
+        else:
+            made.append((number(f, "took_ms"), number(f, "length_ms")))
+            back += f.get("again") == "1"
+    if not made and not failed:
+        return []
+    s = f"Voices: {len(made)} sentence{'s' if len(made) != 1 else ''} made"
+    if made:
+        took, length = (sum(m[i] for m in made) for i in (0, 1))
+        s += (f", in {middle([m[0] for m in made]) / 1000:.1f} s as a rule and "
+              f"{max(m[0] for m in made) / 1000:.1f} s at most")
+        if length:
+            s += f"; a second of speech took {took / length:.1f} s to make"
+    if failed:
+        s += f"; {sum(failed.values())} failed (" + ", ".join(
+            f"{n} {VOICE_FAULTS.get(k, k)}" for k, n in sorted(failed.items(), key=lambda at: (-at[1], at[0]))) + ")"
+    if again:
+        s += f"; {again} asked for once more, {back} of them made then"
+    return [s + "."]
+
+
 def answer(run):
     """What a player would ask first, in words, worked out from the run's lines."""
     said, world, opened, shut, last_why = [], None, None, 0, None
     faults, unasked, dropped, heads, feet, off_why, drawn = [], {}, {}, 0, 0, None, []
+    joints = {}  # the last line's: its counts run on
     asked = came = 0
     groups, waits, failed, keys = {}, [], {}, {}
+    held_by, let_go = {}, {}  # answers held back, and those dropped so, by what held them
     waiting = False
     for kind, f, t in run:
         if kind == "change" and f.get("what") == "phase" and f.get("to") == "in_world" and world is None:
@@ -249,6 +362,9 @@ def answer(run):
             asked += 1
         elif kind == "commit" and f.get("kind") == "npc_said" and f.get("page") == "0":
             came += 1
+        elif kind == "answer_held" and f.get("what") in ("began", "dropped"):
+            of = held_by if f["what"] == "began" else let_go
+            of[f.get("by", "?")] = of.get(f.get("by", "?"), 0) + 1
         elif kind == "llm" and f.get("what") == "failed":
             failed[f.get("error", "?")] = failed.get(f.get("error", "?"), 0) + 1
         elif kind == "key":
@@ -273,6 +389,8 @@ def answer(run):
             off_why = f.get("state") if f.get("state") != "on" else off_why
         elif kind == "floating_run":
             drawn.append({k: int(v) for k, v in f.items() if v.isdigit()})
+        elif kind == "joints":
+            joints = {k: int(v) for k, v in f.items() if v.isdigit() and k != "t"}
         elif kind == "first_reading" and f.get("state") not in ("running", None):
             said.append(f"The reader never began: {f['state']}" + (f" ({f['why']})." if "why" in f else "."))
     if world is None:
@@ -301,6 +419,10 @@ def answer(run):
                     f"and {came} answer{'s' if came != 1 else ''} came.")
     elif opened is not None:
         said.append("No line was sent to anyone.")
+    if held_by:
+        words = {"talk": "while the game itself was talking", "hidden": "while a menu or the like stood over them"}
+        said.append(f"Answers held back: {sum(held_by.values())} (" + ", ".join(
+            f"{n} {words.get(k, k)}" for k, n in sorted(held_by.items())) + f"); dropped so, {sum(let_go.values())}.")
     if unasked:
         a, shown = unasked.get("admitted", 0), unasked.get("shown", 0)
         words = {k: DROPS.get(k, k.replace(".", " ").replace("_", " ")) for k in dropped}
@@ -313,7 +435,14 @@ def answer(run):
                                   max(r.get("gap_us", 0) for r in drawn))
             s += (f"; {frames} frames drawn, {moved} of them moved, the camera's readings {gap / 1000:.1f} ms apart "
                   "at most")
+            if any("on_head" in r for r in drawn):
+                s += f"; in {sum(r.get('on_head', 0) for r in drawn)} the words hung from the head's own place"
+            refused = {k: n for k, n in joints.items() if k != "good" and n}
+            if refused:
+                s += ("; looks for that place that found none: " +
+                      ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda at: -at[1])))
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
+    said += aloud(run)
     said += taken(run)
     said += faults
     if failed:
@@ -375,6 +504,9 @@ def main(argv=None):
         if not a.short:
             for s in story(run):
                 print(s)
+    grace = next((n for n in logs.names() if n.rsplit("/", 1)[-1] == "graceui.log"), None)
+    for s in drawn(logs.read(grace) or "") if grace else []:
+        print(s)
     return 0
 
 

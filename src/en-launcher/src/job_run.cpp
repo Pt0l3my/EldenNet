@@ -23,8 +23,8 @@ using proto::Unexpected;
 namespace {
 
 // A run's files by the names the round and the launcher give them; anything else in the folder is not ours to name.
-constexpr std::array<std::string_view, 8> kOurs{
-    kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin",
+constexpr std::array<std::string_view, 9> kOurs{
+    kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin", "lodestar-points.bin",
     "eldennet.log", "launcher.log",        kNotesFile,            kAnswersFile};
 constexpr std::string_view kShots = "shots";
 
@@ -145,14 +145,15 @@ std::optional<std::string> run_text(const fs::path& folder, std::string_view nam
 
 }  // namespace
 
-proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::string_view want, bool allow_sheet) {
+proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::string_view want,
+                                                   const gal::job::ReadOptions& words) {
   CheckedJob out;
   out.sha256_bytes = sha256_of(text);
   out.sha256 = hex(out.sha256_bytes);
   if (!want.empty() && want != out.sha256) {
     return Unexpected{std::string("the job file is not the one this package was made with")};
   }
-  auto job = gal::job::read_job(text, gal::job::ReadOptions{allow_sheet});
+  auto job = gal::job::read_job(text, words);
   if (!job) {
     std::string all;
     for (const gal::SchemaError& e : job.error()) all += (all.empty() ? "" : "\n") + gal::describe(e);
@@ -234,6 +235,7 @@ std::string job_line(const CheckedJob& checked) {
          " ranges=" + std::to_string(checked.job.ranges.size()) +
          " sheets=" + std::to_string(checked.job.sheets.size()) + " items=" + (checked.job.items ? "1" : "0") +
          " fields=" + std::to_string(checked.job.fields.size()) + (checked.job.bodies ? " bodies=1" : "") +
+         (checked.job.points ? " points=1" : "") +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;
 }

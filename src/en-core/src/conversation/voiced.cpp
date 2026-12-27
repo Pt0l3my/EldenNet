@@ -59,7 +59,9 @@ void Voiced::text(std::string_view whole, bool ended) {
     pending_ += (pending_.empty() ? "" : " ") + more;
     taken_ = all;
   }
-  if (ended || solid(pending_) >= kShort) make(taken_);
+  ended_ = ended;
+  const auto words = static_cast<std::size_t>(std::count(pending_.begin(), pending_.end(), ' ')) + 1;
+  if (ended || (words >= kWords && solid(pending_) >= kShort)) make(taken_);
 }
 
 void Voiced::told(std::span<const proto::SpeechState> lines) {
@@ -75,8 +77,13 @@ void Voiced::give_up(Line& l) {
   if (l.state.at != At::Failed) order(What::Drop, l.id);
 }
 
-bool Voiced::ready(Share page, Mono now) {
-  if (taken_ > made_ && page.to > made_) make(taken_);
+bool Voiced::ready(Share page, Mono now, Mono wait) {
+  if (taken_ > made_ && page.to > made_) {
+    // A word or two, and the reply goes on: the next sentence is most likely on its way.
+    if (!waits_since_) waits_since_ = now;
+    if (!ended_ && !late_ && now - *waits_since_ < kNextMs) return false;
+    make(taken_);
+  }
   const auto it = std::find_if(lines_.begin(), lines_.end(), [&](const Line& l) { return touches(l, page); });
   const bool waits = !late_ && it != lines_.end() && !it->given_up && it->state.at == At::Making;
   if (!waits) {
@@ -84,7 +91,7 @@ bool Voiced::ready(Share page, Mono now) {
     return true;
   }
   if (!waits_since_) waits_since_ = now;
-  if (now - *waits_since_ < kWaitMs) return false;
+  if (now - *waits_since_ < wait) return false;
   waits_since_.reset();
   return true;
 }

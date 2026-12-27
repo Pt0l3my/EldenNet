@@ -17,7 +17,7 @@ src/eldennet/tests/dll_checks.py holds the rules of eldennet.dll's own sources a
 - en-gal, en-overlay and eldennet neither throw nor stop the program themselves (R3, R15).
 - A function that Windows calls is noexcept and starts with ffi_guard (R3).
 - No hook library is named anywhere (R12), nor the session's online switch (ARCH §5.5), nor what would write into this
-  process's code or another's, but for the launcher's own injection.
+  process's code or another's, but for the launcher's own injection and the one call of the trials' own writer (O268).
 
     source_rules.py --root <the repository>     the check
     source_rules.py --self-test                 each rule on a line that breaks it
@@ -49,6 +49,10 @@ CODE_WRITES = re.compile(r"\b(?:WriteProcessMemory|VirtualProtect(?:Ex)?|Virtual
                          r"SetWindowsHookEx\w*|FlushInstructionCache)\b")
 # inject: the launcher's own injection. trampoline: the page of our own that holds our task's table, made read-only.
 MAY_WRITE = {"src/en-launcher/src/win/inject.cpp", "src/en-gal/src/sys/trampoline.cpp"}
+# The trials' own writer (O268): a file of its own, in a package of its own, built with EN_TRIAL alone. It may call
+# WriteProcessMemory on its own process, at one place, and nothing else of the list (Engine's K959).
+OWN_WRITER = "src/en-trial/win/dll.cpp"
+OWN_WRITE = re.compile(r"\bWriteProcessMemory\(\s*GetCurrentProcess\(\),")
 AS_POINTER = re.compile(r"reinterpret_cast<[^>()]*(?:\*|LPCWSTR|LPC?VOID)>\(\s*static_cast<(?:std::)?u?intptr_t>")
 MAY_POINT = {"src/en-gal/src/reader.cpp"} | {"src/en-gal/src/sys/%s.cpp" % n for n in ("boot", "native_sys")}
 AS_FUNCTION = re.compile(r"\b(?:reinterpret_cast|bit_cast)<\s*(?:\w*Fn\s*>|[^>]*\(\s*(?:\w+\s*)?\*\s*\)\s*\()")
@@ -102,6 +106,7 @@ def check(files):
         walk = re.compile(r"\bfor\s*\([^;]*[^:]:\s*(?:\w+(?:\.|->))*(%s)\s*\)|\b(%s)\.c?begin\(" %
                           (("|".join(sorted(walked)),) * 2)) if walked else None
         whole = "\n".join(code_of(x) for x in lines)
+        own_writes = 0
         for m in ENTRY.finditer(whole):
             # wWinMain is the program's own: what leaves it ends the program.
             if m.group(1) != "wWinMain" and (path, m.group(1)) not in MAY_ENTER and not (m.group(2) and m.group(3)):
@@ -141,7 +146,10 @@ def check(files):
             if "IsEnableOnlineMode" in line:
                 found("the session's online switch (ARCH §5.5)")
             if path not in MAY_WRITE and CODE_WRITES.search(code):
-                found("writes into code or another process")
+                own = len(OWN_WRITE.findall(code)) if path == OWN_WRITER else 0
+                own_writes += own
+                if own != len(CODE_WRITES.findall(code)) or own_writes > 1:
+                    found("writes into code or another process")
     return bad
 
 
@@ -163,6 +171,12 @@ def self_test():
         (overlay, "std::mutex m;"), (gal, "mutable std::mutex m;"), (overlay, "throw 1;"), (gal, "std::abort();"),
         ("src/en-launcher/src/a.cpp", "MH_Initialize();"), ("devkit/src/a.cpp", "f(); // IsEnableOnlineMode"),
         ("src/en-llm/src/a.cpp", "VirtualProtect(p, 1, 2, &o);"),
+        # The trials' writer: the call anywhere else, on another process, a second time, and any other name of the list.
+        ("src/en-trial/src/ledger.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
+        ("src/eldennet/win/a.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
+        (OWN_WRITER, "WriteProcessMemory(other, a, &v, n, &m);"), (OWN_WRITER, "VirtualProtect(p, 1, 2, &o);"),
+        (OWN_WRITER, "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);\n"
+                     "WriteProcessMemory(GetCurrentProcess(), b, &v, n, &m);"),
         ("src/en-launcher/src/a.cpp", "LRESULT CALLBACK proc(HWND w,\n  UINT m) {\n  return ffi_guard(1);\n}"),
         ("src/en-launcher/src/a.cpp", "DWORD WINAPI run(void* p) noexcept {\n  go(p);\n}"),
     ]
@@ -179,6 +193,7 @@ def self_test():
         (gal, "// SAFETY: x\nauto base = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(module));"),
         ("src/en-llm/src/a.cpp", "throw 1; std::mutex m; std::chrono::steady_clock::now();"),
         ("src/en-launcher/src/win/inject.cpp", "WriteProcessMemory(p, a, b, n, nullptr);"),
+        (OWN_WRITER, "return WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m) != 0;"),
         (gal, "the_throw(); rethrow_;"),
         ("src/en-launcher/src/a.cpp", "DWORD WINAPI run(void* p) noexcept {\n  return proto::ffi_guard(c, 1, f);\n}\n"
                                       "BOOL WINAPI declared(int);\nusing F = HRESULT(WINAPI*)(int);"),

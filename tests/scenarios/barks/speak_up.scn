@@ -2,8 +2,8 @@
 # and the test flag catalogue verified by the pilot's overrides (row 81100, invented ids, the eval's realm alone). S3's
 # observer is verified by the scenario's own record, and the game task answers the core's flags from the journey's start
 # (2 s of play), so the Lantern-Keeper's base stage waits on the Tarnished and its `beckon` arms stage_talk. With no
-# model each line is the persona's seed. The ring is range.talk_m + 12 m = 20 m; CameNear fires within 8 m and re-arms
-# beyond 12 m. Our own positions.
+# model each line is the persona's seed. Whoever stands within range.talk_m (25 m) and in view notices the Tarnished, and
+# says it from there (the owner, 2026-12-26); they lose them 4 m beyond. Our own positions.
 route speak-up
 mode core
 seeds 3
@@ -17,38 +17,31 @@ play_time 2000
 at 0       spawn player hp=1000/1000 pos=0,0,40
 at 0       place 61001
 at 0       spawn keeper param=81100 team=1 pos=0,0,0 hp=100/100
-# The Tarnished passes at 15 m and lingers there for 5 min: the beckon is prepared once, never shown, and discarded
-# when its 30 s run out; no other preparation (an autonomy tick needs the Tarnished within talk_m).
+# The Tarnished passes at 15 m and lingers there for 5 min: the beckon is said across the 15 m, once.
 at 10000   move player to=0,0,15
-# Then crosses 20 m inward five times in a minute: one greeting is prepared on the first entry and discarded as the
-# Tarnished leaves the ring; the rest send nothing, each key blocked until a line for it shows.
-at 310000  move player to=0,0,25
+# Then goes off to 30 m and back four times in a minute, more than 300 s after that beckon: it is said once more, then a
+# greeting, and nothing else, for both are cooling.
+at 310000  move player to=0,0,30
 at 312000  move player to=0,0,15
-at 322000  move player to=0,0,25
+at 322000  move player to=0,0,30
 at 324000  move player to=0,0,15
-at 334000  move player to=0,0,25
+at 334000  move player to=0,0,30
 at 336000  move player to=0,0,15
-at 346000  move player to=0,0,25
+at 346000  move player to=0,0,30
 at 348000  move player to=0,0,15
-at 358000  move player to=0,0,25
-at 360000  move player to=0,0,15
-# Comes to 6 m: CameNear prepares the beckon, and it shows.
-at 400000  move player to=0,0,6
-# Leaves past the ring and comes back within 300 s: the beckon waits on its cooldown, and a greeting shows instead.
-at 420000  move player to=0,0,30
-at 500000  move player to=0,0,6
-# Leaves again and comes back after 300 s: the beckon once more.
-at 520000  move player to=0,0,30
+# 27 m is not near enough to be noticed.
+at 400000  move player to=0,0,40
+at 640000  move player to=0,0,27
+# Up to 6 m, more than 300 s after the second beckon: it is said again.
 at 720000  move player to=0,0,6
 
-expect line trigger=stage_talk speaker=keeper count 2
-expect line trigger=stage_talk speaker=keeper within 400000..402000
-expect line trigger=stage_talk speaker=keeper within 720000..722000
-expect no line within 0..399999
-expect line trigger=greet_player speaker=keeper within 500000..502000
+expect line trigger=stage_talk speaker=keeper count 3
+expect line trigger=stage_talk speaker=keeper within 10000..11000
+expect line trigger=stage_talk speaker=keeper within 312000..313000
+expect line trigger=stage_talk speaker=keeper within 720000..721000
+expect line trigger=greet_player speaker=keeper within 324000..325000
 expect line trigger=greet_player count 1
-expect dropped why=expired trigger=stage_talk count 1
-expect dropped why=ring trigger=greet_player count 1
-expect dropped trigger=stage_talk count 1
-expect dropped trigger=greet_player count 1
+expect no line within 640000..719999
+expect dropped trigger=stage_talk count 0
+expect dropped trigger=greet_player count 0
 expect lines expiry

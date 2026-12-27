@@ -508,7 +508,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::PersonaDied: {
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
-      if (tr->chr.kind == proto::kChrTypeWhiteSummonNpc) return false;  // its phantom fell: the person lives
+      if (proto::is_called(tr->chr)) return false;  // its phantom fell: the person lives
       const bool by_player = pl.ever && feller(tr->chr) == pl.p.handle;
       ev.kind = PersonaDied{tr->subject.persona, by_player};
       if (by_player) ev.object = ActorRef::player();
@@ -729,7 +729,7 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.spot.reset();
   const Tracker* named = ev.subject ? world_.find(ev.subject->handle) : nullptr;
   if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona &&
-      (named == nullptr || (named->chr.kind != proto::kChrTypeWhiteSummonNpc && !named->subject.bodiless()))) {
+      (named == nullptr || (!proto::is_called(named->chr) && !named->subject.bodiless()))) {
     const auto pos = world_.position(*ev.subject);
     const auto block = world_.block(*ev.subject);
     if (pos && block) ev.spot = Spot{*pos, *block};
@@ -790,6 +790,8 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   }
   if (!origin || !origin_block) return;
   const float radius = radius_m(ev.radius);
+  // The Tarnished's own words reach whoever may notice them from where they stand, in view (the owner, 2026-12-26).
+  const bool call = ev.radius == Radius::Speech && ev.subject && *ev.subject == ActorRef::player();
   struct Cand {
     float d;
     std::uint64_t handle;
@@ -802,7 +804,8 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
     if (t.subject.bodiless() && ev.radius != Radius::Speech) continue;  // a deed is travelled with, below
     if (t.subject.shut_in) continue;  // what is said to it, it was given above
     const float d = dist3(t.chr.pos, *origin);
-    if (d > radius || !world_.same_area(t.chr.block, *origin_block)) continue;
+    const bool called = call && t.chr.on_screen && d <= world_.tuning().talk_m;
+    if ((d > radius && !called) || !world_.same_area(t.chr.block, *origin_block)) continue;
     const ActorRef me = ActorRef::of(t.subject, t.handle);
     How how = How::Witnessed;
     if ((ev.subject && *ev.subject == me) || (ev.object && *ev.object == me)) {

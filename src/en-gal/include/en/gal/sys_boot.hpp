@@ -33,6 +33,12 @@ struct FaultSite {
 // `address` is the exception record's ExceptionAddress, as a number.
 void fault_site(std::uint64_t address, FaultSite& out) noexcept;
 
+// The calls that led to a fault, the last first, by the exception's own record of the registers (its CONTEXT) and each
+// program's own tables: the addresses they return to, at most `room` of them, and their count. It stops where the
+// stack's end is, or where it can't be followed, and never faults. Without allocation, for a crash filter; not after a
+// stack overflow, for it needs some two kilobytes.
+[[nodiscard]] std::size_t calls_before(const void* context, std::uint64_t* out, std::size_t room) noexcept;
+
 // The address of our own module's marker export, or of any symbol in it, as a number (the module's base for `pin`).
 [[nodiscard]] std::uint64_t address_of_module(void* module) noexcept;
 

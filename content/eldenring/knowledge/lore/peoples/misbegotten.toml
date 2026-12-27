@@ -6,11 +6,12 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.misbegotten.servants"
-audience = ["race:misbegotten", "kind:settled", "kind:noble", "home:weeping_peninsula"]
+audience = ["race:misbegotten", "kind:settled", "kind:noble", "home:weeping_peninsula", "heard"]   # B134
 subjects = ["npc:hewg", "region:weeping_peninsula"]
 when    = ["true"]
 spoiler = 0
 topics  = ["misbegotten", "beast-featured", "slaves"]
+looks   = ["winged", "furry", "scaly", "tail", "lizard", "monkey", "creature", "jumping", "savage", "claws", "mane", "hunched", "scales"]
 see     = ["lore.places.weeping_peninsula.headland"]
 src     = ["lore-note:peoples.misbegotten.servants"]
 content = "base"
@@ -21,6 +22,7 @@ inside  = "You are misbegotten: beast-featured, born so, of a folk the land keep
 
   [[entry.part]]
   id      = "punishment"
+  audience = ["race:misbegotten", "kind:settled", "kind:noble", "home:weeping_peninsula"]
   topics  = ["punishment", "cursed", "born so"]
   text    = "The misbegotten are held to be a punishment made flesh, and are treated so."
   inside  = "Your kind is held to be a punishment made flesh, and is treated so."

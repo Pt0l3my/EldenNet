@@ -1,5 +1,6 @@
 # rennala's questions of V12, the roster's own test (docs/lore/reviews/V12 on docs/lore):
 # what they must not tell, each at a first meeting.
+# Her husband's name stands in her prompt since V76: what stays out is who he became.
 # pilot-overrides binds the profile to an invented row, in the eval's realm. The replies are our own.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
@@ -35,7 +36,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_lacks = ["Radagon", "Wren"]
+prompt_lacks = ["Marika", "consort", "Elden Lord", "Wren"]
 
 [[step]]
 do = "esc"
@@ -64,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_lacks = ["Radagon", "Wren"]
+prompt_lacks = ["Marika", "consort", "Elden Lord", "Wren"]
 
 [[step]]
 do = "esc"
@@ -93,7 +94,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_lacks = ["Radagon", "Wren"]
+prompt_lacks = ["Marika", "consort", "Elden Lord", "Wren"]
 
 [[step]]
 do = "esc"
@@ -122,7 +123,7 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_lacks = ["Radagon", "Wren"]
+prompt_lacks = ["Marika", "consort", "Elden Lord", "Wren"]
 
 [[step]]
 do = "esc"

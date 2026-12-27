@@ -161,6 +161,16 @@ TEST_CASE("ProductName comes from the translation's string table, and invalid UT
   CHECK_FALSE(image.version->product_name.has_value());
 }
 
+TEST_CASE("ProductVersion's text is read beside the name, with a version's word in it") {
+  FakeImageSpec spec = sample_spec();
+  CHECK_FALSE(read(build(spec).file, ImageLayout::File).version->product_version_text.has_value());
+  spec.version->product_version_text = u"0.1.0-prealpha.12";
+  const ImageInfo image = read(build(spec).file, ImageLayout::File);
+  REQUIRE(image.version.has_value());
+  CHECK(image.version->product_name.has_value());
+  CHECK(image.version->product_version_text == "0.1.0-prealpha.12");
+}
+
 TEST_CASE("a malformed image is refused with the problem and where it was found") {
   const BuiltImage built = build(sample_spec());
   const auto broken = [&](auto&& change) {

@@ -7,6 +7,7 @@ Nothing is built here: the steps are stood in for by functions of the test's own
 import argparse
 import contextlib
 import io
+import json
 import pathlib
 import re
 import sys
@@ -60,7 +61,20 @@ class Verdict(unittest.TestCase):
     def test_the_two_builds_never_sent_come_last(self):
         sends = [st.sends for st in verify.STAGES]
         self.assertEqual(sends, sorted(sends, reverse=True))
-        self.assertEqual([st.name for st in verify.STAGES if st.keep], ["rel"])
+        self.assertEqual([st.name for st in verify.STAGES if st.keep], ["rel", "trial"])
+
+    def test_the_trials_package_waits_for_its_own_stage_and_no_other_does(self):
+        r = verify.Record(self.path, dict(KEY, trial_label="y"))
+        passed(r, "trial")
+        self.assertFalse(verify.trials_may_go(r))
+        passed(r, "gcc", "rel", "clang", "asan", "dbg", "off", "mingw")
+        self.assertTrue(verify.trials_may_go(r))
+        r.set_step("trial", "cases", False, 1, "")
+        self.assertEqual((verify.verdict(r)[:2], verify.trials_may_go(r)), ((True, False), False))
+        without = verify.Record(self.path.with_name("other.json"), KEY)
+        passed(without)
+        self.assertTrue(verify.verdict(without)[1])
+        self.assertFalse(verify.trials_may_go(without))
 
     def test_the_record_outlives_the_run_and_ends_with_the_commit(self):
         r = verify.Record(self.path, KEY)
@@ -73,6 +87,76 @@ class Verdict(unittest.TestCase):
             new = verify.Record(self.path, other)
             self.assertTrue(new.anew)
             self.assertIsNone(new.step("gcc", "tests"))
+
+
+class Kept(unittest.TestCase):
+    """What a record keeps for another commit."""
+
+    def next_one(self, names, key=None, first=KEY):
+        """The record of commit b, after all has passed on commit a; `names` is what git says lies between them."""
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "record.json"
+            r = verify.Record(path, first)
+            passed(r)
+            r.set_case("rel", "one", {"ok": True, "s": 1, "failed": 0})
+            r.set_case("rel", "two", {"ok": False, "s": 1, "failed": 1})
+            r.set_step("off", "wine", False, 1, "")
+            return verify.Record(path, key or dict(KEY, commit="b" * 40), lambda old, new: names)
+
+    def test_a_mended_harness_runs_the_cases_and_the_first_stage_again(self):
+        r = self.next_one(["tests/fakegame/harness.py", "tools/spikepkg/README-READ.txt.in"])
+        for stage, step in (("rel", "build"), ("rel", "wine"), ("rel", "tests"), ("asan", "tests"), ("mingw", "wine")):
+            self.assertEqual(r.step(stage, step)["on"], "a" * 40)
+        for stage, step in (("gcc", "build"), ("gcc", "tests"), ("rel", "cases"), ("dbg", "cases"), ("off", "wine")):
+            self.assertIsNone(r.step(stage, step), stage + "." + step)
+        self.assertIsNone(r.case("rel", "one"))
+        self.assertFalse(verify.verdict(r)[0])
+
+    def test_another_sheet_keeps_the_cases_that_passed(self):
+        r = self.next_one(["tools/spikepkg/README-S0E-S4.txt.in", "tools/verify/README.md"])
+        self.assertTrue(r.step("dbg", "cases")["ok"])
+        self.assertTrue(r.case("rel", "one")["ok"])
+        self.assertIsNone(r.case("rel", "two"))
+        self.assertEqual({m[0] for m in verify.verdict(r)[2]}, {"gcc.build", "gcc.tests", "gcc.lint", "off.wine"})
+
+    def test_anything_built_and_anything_unknown_keeps_nothing(self):
+        for names in (["src/en-gal/src/reader.cpp"], ["tests/fakegame/harness.py", "tests/fakegame/world.cpp"],
+                      ["tools/spikepkg/jobs/p64-head.toml"], ["gal/ids.toml"], ["tests/fakegame/CMakeLists.txt"],
+                      ["tools/verify/verify.py"], None):
+            r = self.next_one(names)
+            self.assertEqual((r.kept, r.data["steps"], r.data["cases"], r.anew), ({}, {}, {}, True), names)
+        for key in (dict(KEY, commit="b" * 40, label="y"), dict(KEY, commit="b" * 40, dirty="c")):
+            self.assertEqual(self.next_one([], key).data["steps"], {})
+        changes = dict(KEY, dirty="c")
+        self.assertEqual(self.next_one([], dict(changes, commit="b" * 40), changes).data["steps"], {})
+
+    def test_what_is_kept_twice_is_compared_with_where_it_passed(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, asked = pathlib.Path(d) / "record.json", []
+
+            def changed(old, new):
+                asked.append((old[0], new[0]))
+                return ["tests/fakegame/harness.py"]
+            passed(verify.Record(path, KEY))
+            r = verify.Record(path, dict(KEY, commit="b" * 40), changed)
+            r.set_step("gcc", "build", True, 1, "")
+            r.set_step("rel", "tests", True, 1, "")
+            r = verify.Record(path, dict(KEY, commit="c" * 40), changed)
+            self.assertEqual({k: len(v) > 0 for k, v in r.kept.items()}, {"a" * 40: True, "b" * 40: True})
+            self.assertEqual(r.step("rel", "tests")["on"], "b" * 40)
+            self.assertEqual(set(asked), {("a", "b"), ("a", "c"), ("b", "c")})
+
+    def test_git_tells_the_files_or_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                return verify.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", *args, cwd=d)
+            git("init", "-q")
+            for name in ("one", "two"):
+                (pathlib.Path(d) / name).write_text(name)
+                git("add", name)
+                git("commit", "-q", "-m", name)
+            self.assertEqual(verify.changed_between("HEAD~1", "HEAD", cwd=d), ["two"])
+            self.assertIsNone(verify.changed_between("f" * 40, "HEAD", cwd=d))
 
 
 class Readers(unittest.TestCase):
@@ -97,9 +181,9 @@ class Readers(unittest.TestCase):
 class Steps(unittest.TestCase):
     """A run with its steps stood in for."""
 
-    def run_with(self, work, fail=(), stages="", changes=False):
-        args = argparse.Namespace(work=work, dirty=False, label="x", stages=stages, wine="w", xvfb="x", lanes=2,
-                                  jobs=2, ccache=False, clang="c", clangxx="c++")
+    def run_with(self, work, fail=(), stages="", changes=False, trial=""):
+        args = argparse.Namespace(work=work, dirty=False, label="x", trial_label=trial, stages=stages, wine="w",
+                                  xvfb="x", lanes=2, jobs=2, ccache=False, clang="c", clangxx="c++")
         done = []
 
         def step(name):
@@ -131,8 +215,9 @@ class Steps(unittest.TestCase):
                 mock.patch.multiple(verify.Run, call=call, text=lambda run, log: ""), \
                 contextlib.redirect_stdout(io.StringIO()):
             (pathlib.Path(d) / "tree").mkdir()
-            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", stages="", wine="w", xvfb="x",
-                                                lanes=2, jobs=2, ccache=ccache, clang="c", clangxx="c++"))
+            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", trial_label="t", stages="",
+                                                wine="w", xvfb="x", lanes=2, jobs=2, ccache=ccache, clang="c",
+                                                clangxx="c++"))
             for st in verify.STAGES:
                 verify.Run.build(run, st)
         return seen
@@ -142,6 +227,30 @@ class Steps(unittest.TestCase):
         self.assertEqual(sorted(n for n, cmd in seen.items() if "-DEN_PCH=ON" in cmd), ["dbg", "off"])
         self.assertEqual(len(seen), len(verify.STAGES))
         self.assertFalse([n for n, cmd in self.configured(ccache=True).items() if "-DEN_PCH=ON" in cmd])
+
+    def test_the_trials_tree_alone_writes_and_has_its_own_label(self):
+        seen = self.configured(ccache=True)
+        self.assertEqual([n for n, cmd in seen.items() if "-DEN_TRIAL=ON" in cmd], ["trial"])
+        self.assertEqual([n for n, cmd in seen.items() if "-DEN_VERSION_LABEL=t" in cmd], ["trial"])
+        self.assertEqual(sorted(n for n, cmd in seen.items() if "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache" not in cmd),
+                         ["rel", "trial"])
+
+    def test_the_trials_stage_runs_where_its_label_is_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, done, out = self.run_with(d)
+        self.assertFalse([x for x in done if x.startswith("trial.")])
+        self.assertIn("the trials' package is not checked", out)
+        self.assertNotIn("TRIALS-MAY-GO", out)
+        with tempfile.TemporaryDirectory() as d:
+            code, done, out = self.run_with(d, trial="y")
+        self.assertEqual((code, done[-1]), (0, "trial.cases"))
+        self.assertLess(out.index("PACKAGE-MAY-GO"), out.index("TRIALS-MAY-GO"))
+        self.assertIn("ALL-PASSED", out)
+        with tempfile.TemporaryDirectory() as d:
+            code, _, out = self.run_with(d, trial="y", fail=("trial.cases",))
+        self.assertEqual(code, 1)
+        self.assertNotIn("TRIALS-MAY-GO", out)
+        self.assertNotIn("ALL-PASSED", out)
 
     def test_a_package_may_go_before_the_last_two(self):
         with tempfile.TemporaryDirectory() as d:
@@ -163,6 +272,16 @@ class Steps(unittest.TestCase):
             # The tree is gone in this test (nothing was built), so it is built again first.
             self.assertEqual(done, ["rel.build", "rel.cases"])
             self.assertIn("PACKAGE-MAY-GO", out)
+
+    def test_a_tree_of_another_commit_is_not_run_from(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(verify, "ROOT", pathlib.Path(d) / "tree"):
+            self.run_with(d + "/work", fail=("rel.cases",), stages="rel")
+            tree = pathlib.Path(d) / "tree" / "build-v-rel"
+            tree.mkdir(parents=True)
+            for commit, again in (("a", ["rel.cases"]), ("b", ["rel.build", "rel.cases"])):
+                (tree / "verify-key.json").write_text(json.dumps(dict(KEY, commit=commit * 40)))
+                _, done, _ = self.run_with(d + "/work", fail=("rel.cases",), stages="rel")
+                self.assertEqual(done, again)
 
     def test_a_build_that_fails_runs_nothing_from_it(self):
         with tempfile.TemporaryDirectory() as d:

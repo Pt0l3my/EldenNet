@@ -38,6 +38,16 @@ struct JobCopy {
 // By the mark that ends a span (0 for the first mark): how long after it the span's questions stay open.
 [[nodiscard]] std::array<std::uint32_t, kJobSpans> job_late_ms(const gal::job::JobFile& job);
 
+// The steps of a trial (O268), each by the press before it and the milliseconds after that press in which it runs: a
+// wait for its time, a step of the tester's until their next press (`to_ms` kUntilPress).
+inline constexpr std::uint32_t kUntilPress = 0xFFFFFFFF;
+struct JobTrial {
+  gal::job::Trial trial = gal::job::Trial::None;
+  std::uint32_t mark = 0, from_ms = 0, to_ms = kUntilPress;
+  friend constexpr bool operator==(const JobTrial&, const JobTrial&) = default;
+};
+[[nodiscard]] std::vector<JobTrial> job_trials(const gal::job::JobFile& job);
+
 // Which spans met a talk's line, a foe's bar, a blow that someone near lived through, and an item fewer in the job's list
 // of goods, as the reader's thread sees its frames. A sign that is there in a span's first frame came with it from the
 // span before: it counts for both.
@@ -46,23 +56,29 @@ class JobSigns {
   void late(const std::array<std::uint32_t, kJobSpans>& ms) noexcept { late_ms_ = ms; }  // before the thread runs
   void look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck = false,
             bool fewer = false) noexcept;  // the reader's
+  // Whether the points of the player's body are followed, and those of somebody near who can speak; the reader's.
+  void points(std::uint32_t marks, std::uint64_t ms, bool player, bool talker) noexcept;
   [[nodiscard]] std::uint32_t lines() const noexcept { return lines_.load(std::memory_order_acquire); }  // any thread
   [[nodiscard]] std::uint32_t bars() const noexcept { return bars_.load(std::memory_order_acquire); }
   [[nodiscard]] std::uint32_t blows() const noexcept { return blows_.load(std::memory_order_acquire); }
   [[nodiscard]] std::uint32_t fewer() const noexcept { return fewer_.load(std::memory_order_acquire); }
+  [[nodiscard]] std::uint32_t players() const noexcept { return players_.load(std::memory_order_acquire); }
+  [[nodiscard]] std::uint32_t talkers() const noexcept { return talkers_.load(std::memory_order_acquire); }
 
  private:
+  [[nodiscard]] std::uint32_t spans(std::uint32_t marks, std::uint64_t ms) noexcept;  // the bits a sign counts for now
   std::array<std::uint32_t, kJobSpans> late_ms_{};
   std::uint32_t span_ = 0;
   std::uint64_t since_ms_ = 0;  // the first frame of this span
-  std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0}, fewer_{0};
+  std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0}, fewer_{0}, players_{0}, talkers_{0};
 };
 
 // What the round knows when it judges. Bits are by span.
 struct JobFacts {
   std::uint32_t marks = 0;                   // seen so far
   std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
-  std::uint32_t lines = 0, bars = 0, blows = 0, fewer = 0;
+  std::uint32_t lines = 0, bars = 0, blows = 0, fewer = 0, players = 0, talkers = 0;
+  std::uint32_t open = 0;                    // the spans whose late time is not over: a body's walk may still end
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
   std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken
@@ -75,6 +91,8 @@ struct JobFacts {
 // The first press may come before the reader wakes, which it does within about ten seconds of the load: its `looks` are
 // answered by the first ones after it, and while there are none the step has no answer, until the next press (package
 // 57d: a press a third of a second too early was said to be not gathered).
+// A walk through a body takes its time after the press, so a step that asks for a body's points and has none yet has no
+// answer either while its span is open.
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

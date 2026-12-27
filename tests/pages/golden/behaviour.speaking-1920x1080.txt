@@ -166,6 +166,8 @@ text    ink.mute       68, 573   76x25   glyphs 9 "Awareness"
 text    ink.mute       68, 613   76x25   glyphs 9 "Reactions"
 text    ink.mute       68, 653   51x25   glyphs 6 "Pacing"
 text    ink.mute       68, 693   34x25   glyphs 4 "Acts"
+stroke  edge          112, 694   39x23   r3 w1
+text    ink.mute      118, 695   29x20   glyphs 3 "WIP"
 line    rule           30, 725  240x1   
 segment ink.faint      33, 750    4x0    w2 v
 segment ink.faint      37, 744    3x6    r1 w2 ^
@@ -288,10 +290,10 @@ text    ink.hi       1773, 689   17x25   clip1 glyphs 2 "On"
 line    rule          365, 731 1490x1    clip1
 text    ink.hi        365, 747  159x28   clip1 glyphs 16 "Greeting distance"
 text    gold         1348, 749  127x25   clip1 glyphs 13 "Lives in Pacing"
-text    ink.body     1796, 749   44x25   clip1 glyphs 4 "8.0 m"
+text    ink.body     1788, 749   52x25   clip1 glyphs 5 "25.0 m"
 fill    ground.well  1520, 759  240x5    r2 clip1
-fill    gold         1520, 759   92x5    r2 clip1
-circle  gold.hi      1603, 752   18x18   clip1
+fill    gold         1520, 759  196x5    r2 clip1
+circle  gold.hi      1707, 752   18x18   clip1
 fill    ground.2      340, 826 1540x310  r5 clip1
 stroke  rule          340, 826 1540x310  r5 w1 clip1
 text    gold          365, 846  154x20   clip1 glyphs 15 "Among themselves"
@@ -406,6 +408,7 @@ text    ink.mute     1596,1774  118x25   clip1 glyphs 13 "later version."
 segment gold         1823,1710   14x0    w2 clip1 v
 segment gold         1832,1705    5x5    w2 clip1 v
 segment gold         1832,1710    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x515  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -420,4 +423,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 329 items, 10512 vertices, 35118 indices, 4 commands; check_draw_list: passes
+# 332 items, 10596 vertices, 35442 indices, 4 commands; check_draw_list: passes

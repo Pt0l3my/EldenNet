@@ -20,11 +20,11 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 6;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 12;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
-inline constexpr std::size_t kMostWaiting = 16;              // questions without their answer, at any time
+inline constexpr std::size_t kMostWaiting = 18;              // questions without their answer, at any time
 inline constexpr std::size_t kMostTables = 400;              // in one answer
 inline constexpr std::size_t kMostLabel = 64;
 inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns, and rows, of each level of a map
@@ -33,18 +33,18 @@ inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
 inline constexpr std::size_t kMostImages = 128;              // told of one pack
 inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
 inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
+inline constexpr std::uint32_t kViewLevels = 5;              // of a model's picture: 16 tiles each way, 8, 4, 2 and 1
+inline constexpr std::uint32_t kViewTurns = 24;              // steps of 15 degrees
+inline constexpr std::int32_t kViewTilts = 6;                // of them, from level to straight above or below
+inline constexpr std::size_t kMostPieces = 128;              // told of one model
+inline constexpr std::uint32_t kMostLength = 1'000'000'000;  // millimetres of a model
 inline constexpr std::size_t kMostFlags = 512;               // told in a question of a talk, or asked for in its answer
 inline constexpr std::size_t kMostKnown = 16;                // answers to what a talk asks that is no flag
 inline constexpr std::size_t kMostChosen = 16;               // choices of one talk
 inline constexpr std::size_t kMostOffers = 16;               // answers to one choice
 inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
-inline constexpr std::size_t kMostTalks = 64;                // of one person
-inline constexpr std::size_t kMostRuns = 4'096;              // of rows that a person may say
-inline constexpr std::uint32_t kLongestRun = 1'000;          // rows
-inline constexpr std::size_t kRunBytes = 8;
-inline constexpr std::size_t kMostSheet = 4'096;             // rows of the talk sheet that a person says
-inline constexpr std::size_t kSheetRowBytes = 12;
-inline constexpr std::size_t kMostSpoken = 16;               // recordings in one sample
+inline constexpr std::size_t kMostStays = 32;                // told of where one talk stays
+inline constexpr std::uint32_t kMostWith = 100;              // that an answer is held against, there
 inline constexpr std::uint32_t kMostRate = 192'000;          // samples a second
 inline constexpr std::size_t kMostSpeakers = 1'000;          // in one answer
 inline constexpr std::size_t kMostBodies = 64;               // of one speaker: rows, and as many talks
@@ -54,10 +54,16 @@ inline constexpr std::uint32_t kMostMillis = 60'000;         // of one recording
 inline constexpr std::uint32_t kMostWhich = 1'000;           // recordings of one voice
 inline constexpr std::uint32_t kMostSamples = kMostRate * (kMostMillis / 1'000);
 inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 10 s at the usual 48,000 a second
+inline constexpr std::uint32_t kMostFile = std::uint32_t{32} << 20;  // bytes of a sound file of the player's own
+inline constexpr std::uint32_t kFileRate = 24'000;           // samples a second, of what is made of it
+inline constexpr std::uint32_t kMostFileSamples = kFileRate * 600;
+inline constexpr std::uint32_t kLeastFileRate = 8'000, kMostFileChannels = 8;  // of a file that is read
+inline constexpr std::size_t kMostAlike = 100;               // places of our own text, told in one answer
+inline constexpr std::uint32_t kLeastAlike = 6;              // words on end that make one
+inline constexpr std::size_t kMostOwnName = 64;              // of a file of ours
 static_assert(std::size_t{kMostSamplesAtOnce} * 2 <= kMostAnswered);
 static_assert(kMostSpeakers * (16 + 2 * kMostBodies * 4) <= kMostAnswered);
 static_assert(kMostSayings * kMostBodies * 4 <= kMostAnswered / 2);
-static_assert(kMostSheet * kSheetRowBytes <= kMostAsked);
 
 // An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
 // before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
@@ -74,6 +80,10 @@ static_assert(kMostSheet * kSheetRowBytes <= kMostAsked);
   return last + 1;
 }
 inline constexpr std::uint32_t kMostLevels = levels_of(kMostSide, 1);
+// A model's picture is a square: tiles each way at `level`, which is below kViewLevels.
+[[nodiscard]] constexpr std::uint32_t view_tiles(std::uint32_t level) noexcept {
+  return std::uint32_t{1} << (kViewLevels - 1 - level);
+}
 static_assert(kMostLevels == 7);
 
 // How something went: well, or the kind of fault (proposal 0013 §7), or a fault of the reader's own.
@@ -91,6 +101,11 @@ enum class Pictures : std::uint8_t { Icons };  // a kind of the game's pictures,
 struct Open {  // the first message, and only that; answered by Ready, or by a Fault with the id 0
   std::string executable;  // the full path, as UTF-8
   friend bool operator==(const Open&, const Open&) = default;
+};
+// Or this in its place: no game is opened, and File and FileSound alone are answered, whatever state the player's game
+// is in. Its Ready has no archives; any other question gets a Fault, NotFound.
+struct NoGame {
+  friend bool operator==(const NoGame&, const NoGame&) = default;
 };
 struct Check {  // the install's self-test
   std::uint32_t id = 0;
@@ -136,9 +151,29 @@ struct Image {  // one tile of one image of a pack
   std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
   friend bool operator==(const Image&, const Image&) = default;
 };
+struct Models {  // how many characters have a model
+  std::uint32_t id = 0;
+  friend bool operator==(const Models&, const Models&) = default;
+};
+struct Model {  // what lies under one number
+  std::uint32_t id = 0;
+  std::uint32_t number = 0;
+  friend bool operator==(const Model&, const Model&) = default;
+};
+struct View {  // one tile of a picture of a model's shape
+  std::uint32_t id = 0;
+  std::uint32_t number = 0;
+  std::optional<std::uint32_t> piece;            // its turn in ModelFound::pieces; none for the whole
+  std::uint32_t turn = 0;                        // round the upright axis, below kViewTurns
+  std::int32_t tilt = 0;                         // from -kViewTilts, straight below, to kViewTilts
+  std::uint32_t level = 0, column = 0, row = 0;  // below kViewLevels, and view_tiles(level)
+  friend bool operator==(const View&, const View&) = default;
+};
 // What somebody's talk would say next, with the game's flags as they stand and the talk's key pressed now (0013 §20). Of
 // whom: a talk by its number, or else a body, by the map, the entity's number and the character's row. A body without an
 // entity's number is found by its row, where the map has only one such.
+// The script is run from the talk's beginning, also when `chosen` has answers. The flags are then those that stood as
+// the talk began: what it has set since would lead it another way.
 struct Lines {
   struct Known {  // what the talk may ask that is no flag, by the question's number
     std::uint32_t question = 0;
@@ -153,27 +188,8 @@ struct Lines {
   std::vector<std::int32_t> chosen;         // what the player answers, one choice after another: kMostChosen at most
   friend bool operator==(const Lines&, const Lines&) = default;
 };
-// A sample of a person's voice for the player's own voice server (0013 §21, O260): some of what they say in the game. It
-// takes two questions, for only the asker can read the talk sheet, and row by row. The first is where to look in it.
-struct Rows {
-  std::uint32_t id = 0;
-  std::vector<std::uint32_t> talks;  // the person's, all that are known: from 1 to kMostTalks, rising
-  friend bool operator==(const Rows&, const Rows&) = default;
-};
-// The second is for the sample, and brings the rows that the sheet has there.
-struct Voice {
-  struct Row {  // of the talk sheet
-    std::int32_t row = 0;
-    std::array<std::int32_t, 2> voices{};  // the numbers of its two voices, as they stand there
-    friend bool operator==(const Row&, const Row&) = default;
-  };
-  std::uint32_t id = 0;
-  std::vector<std::uint32_t> talks;  // as in Rows
-  std::uint32_t nth = 0;             // another sample, when this one isn't a good one; past the last it begins again
-  std::vector<Row> sheet;            // from 1 to kMostSheet, rising
-  friend bool operator==(const Voice&, const Voice&) = default;
-};
-// Everybody whose voice the game has, for a list to choose a sample from (0013 §21.7, O270). It takes three questions, all
+// Everybody whose voice the game has, for a list to choose a sample from, for the player's own voice server (0013 §21.7,
+// O270). It takes three questions, all
 // answered from the files alone, so the game may be closed. The first is who there is, once for each version of the game.
 struct Speakers {
   std::uint32_t id = 0;
@@ -195,8 +211,28 @@ struct Sound {
   std::uint32_t from = 0;   // the first sample wished
   friend bool operator==(const Sound&, const Sound&) = default;
 };
-using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Rows, Voice, Speakers, Says,
-                              Sound>;
+// EldenNet's own shipped text against the English texts of the player's game: where are six words on end the same?
+struct Words {
+  std::uint32_t id = 0;
+  friend bool operator==(const Words&, const Words&) = default;
+};
+// A sound file of the player's own (proposal 0022), piece after piece: the first begins at 0 and puts the file before
+// away, and each goes on where the last ended. The reader keeps the sound of one file, until another begins.
+struct File {
+  std::uint32_t id = 0;
+  std::uint32_t total = 0;  // bytes of the whole file: from 1 to kMostFile, the same with each piece
+  std::uint32_t from = 0;   // where the piece begins in it
+  std::string bytes;        // from 1 to kMostAsked, and no more than are left
+  friend bool operator==(const File&, const File&) = default;
+};
+// What was made of the last one, or what follows of it. Its answer is Sound's.
+struct FileSound {
+  std::uint32_t id = 0;
+  std::uint32_t from = 0;  // the first sample wished, below kMostFileSamples
+  friend bool operator==(const FileSound&, const FileSound&) = default;
+};
+using Question = std::variant<Open, NoGame, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
+                              Sound, Models, Model, View, Words, File, FileSound>;
 
 // ---- Answers.
 
@@ -281,8 +317,9 @@ struct ImageDrawn {
 // stand in no file and no log.
 struct LinesFound {
   enum class Of : std::uint8_t { Unknown, Silent, Talk };  // no such body or talk, or more than one; a body without one
-  // Why the run stopped: en/dk/next_lines.hpp's TalkHalt, in its order.
-  enum class Why : std::uint8_t { Over, Again, Round, Waits, Asks, Flag, Unclear, Odd, TooLong, Choice };
+  // Why the run stopped: en/dk/next_lines.hpp's TalkHalt, in its order. Elsewhere: it came to an end, or to where it
+  // stays, without coming to every choice that the question has an answer to. So it isn't the talk that the player is in.
+  enum class Why : std::uint8_t { Over, Again, Round, Waits, Asks, Flag, Unclear, Odd, TooLong, Choice, Elsewhere };
   struct Offer {  // one answer that the player may give, and what is said behind it, up to the next choice or halt
     std::int32_t answer = 0;
     std::optional<std::int32_t> text;  // its text's number in the menus' tables
@@ -291,46 +328,29 @@ struct LinesFound {
     std::vector<std::uint32_t> lines;   // kMostLines at most
     friend bool operator==(const Offer&, const Offer&) = default;
   };
+  // What the script asks where it stays, for the log of a trial (0013 §20.13). Of a flag, by its question, it says how many
+  // there are and never which.
+  struct Stay {
+    enum class How : std::uint8_t { Otherwise, Same, NotSame, Above, AtLeast, Below, AtMost, Bare };  // TalkHow, in its order
+    bool calling = false;  // asked by a part of the script that waits for the one it called
+    std::uint32_t question = 0;
+    How how = How::Bare;
+    std::optional<std::uint32_t> with;  // up to kMostWith; none: another number, none at all, or one that isn't known
+    std::uint32_t times = 1;            // so often, from 1
+    friend bool operator==(const Stay&, const Stay&) = default;
+  };
   std::uint32_t id = 0;
   Of of = Of::Unknown;
   std::uint32_t talk = 0;            // its number; 0 unless there is one
-  std::vector<std::uint32_t> lines;  // in order, kMostLines at most
+  // In order, kMostLines at most: from the talk's beginning, or else behind the last of the answers in `chosen`.
+  std::vector<std::uint32_t> lines;
   Why why = Why::Over;
   std::optional<std::uint32_t> asks;  // with Asks the question's number, with Flag the flag's; none with another
   std::vector<Offer> behind;          // with Choice alone, kMostOffers at most
+  std::vector<Stay> stays;            // with Waits and Round alone, kMostStays at most
   std::vector<std::uint32_t> needs;   // flags that the talk asks and the question didn't tell, rising: kMostFlags at most
   bool more = false;                  // something was left out for a limit above
   friend bool operator==(const LinesFound&, const LinesFound&) = default;
-};
-// Where the person's rows are, LIKELY: each run ends by itself at the first number that the sheet has no row of.
-struct RowsFound {
-  struct Run {
-    std::int32_t first = 0;
-    std::uint32_t most = 0;  // rows from there on, itself among them, up to kLongestRun
-    friend bool operator==(const Run&, const Run&) = default;
-  };
-  std::uint32_t id = 0;
-  std::uint32_t scripts = 0;  // of the talks asked for, how many have a script
-  std::vector<Run> runs;      // rising, none reaching into the next: kMostRuns at most
-  friend bool operator==(const RowsFound&, const RowsFound&) = default;
-};
-// The sample, or none, which is no fault: then `parts` is empty, and the two counts say how far the reader came. The
-// words are the rows' own, one after the other, for the asker to read. It stands in no file and no log.
-struct VoiceFound {
-  struct Part {
-    std::int32_t row = 0;     // of the sheet
-    std::uint32_t which = 0;  // of its two voices
-    bool sure = true;         // that this recording has the row's words: its voice has no other recording
-    friend bool operator==(const Part&, const Part&) = default;
-  };
-  std::uint32_t id = 0;
-  std::uint32_t scripts = 0;  // of the talks asked for, how many have a script
-  std::uint32_t rows = 0;     // of those told of, that this person says and nobody else does
-  std::vector<Part> parts;    // in the order they are heard, with a short pause between: kMostSpoken at most
-  std::uint32_t choices = 0;  // how many different samples `nth` has
-  std::uint32_t rate = 0;     // samples a second, kMostRate at most
-  std::string sound;          // one channel, each sample a signed number of 16 bits, low byte first
-  friend bool operator==(const VoiceFound&, const VoiceFound&) = default;
 };
 struct SpeakersFound {
   struct Speaker {
@@ -354,7 +374,7 @@ struct SaysFound {
     std::int32_t voice = 0;    // its number, above 0: with `which` it names the recording
     std::uint32_t which = 0;   // below kMostWhich
     std::uint32_t millis = 0;  // from 1 to kMostMillis
-    bool sure = true;          // that the words are this recording's: its line has no other
+    bool sure = true;          // that the words are this recording's: there are some, and its line has no other
     std::string words;         // UTF-8, empty where there is no text
     // Of the table of characters, the rows of the bodies whose talk's script says this line: rising, kMostBodies at most.
     // Empty when no script is known to, when the talk that does has no body on a map, or when there are more.
@@ -370,10 +390,79 @@ struct SaysFound {
 };
 struct SoundFound {
   std::uint32_t id = 0;
-  std::uint32_t rate = 0;   // samples a second, kMostRate at most; 0 when there is no such recording
-  std::uint32_t total = 0;  // samples of the whole recording
-  std::string sound;        // as VoiceFound's: kMostSamplesAtOnce at most, none from `total` on
+  std::uint32_t rate = 0;   // samples a second, kMostRate at most; 0 when there is no such recording, or no file's sound
+  std::uint32_t total = 0;  // samples of the whole of it
+  std::string sound;        // one channel, each sample a signed number of 16 bits, low byte first: kMostSamplesAtOnce at most,
+                            // none from `total` on. It stands in no log
   friend bool operator==(const SoundFound&, const SoundFound&) = default;
+};
+struct ModelsFound {
+  std::uint32_t id = 0;
+  std::uint32_t models = 0;            // numbers with a model
+  std::optional<std::uint32_t> first;  // the lowest of them; none when there are none
+  friend bool operator==(const ModelsFound&, const ModelsFound&) = default;
+};
+struct ModelFound {
+  struct Piece {
+    Outcome why = Outcome::Ok;  // how it read: any other word, and it has nothing to show
+    std::uint32_t corners = 0, triangles = 0;
+    bool coloured = false;  // drawn in the game's own colours, and not as clay
+    friend bool operator==(const Piece&, const Piece&) = default;
+  };
+  std::uint32_t id = 0;
+  bool has = false;                            // whether there is one under the number
+  Outcome why = Outcome::Ok;                   // how it read: any other word, and nothing below says anything of it
+  std::optional<std::uint32_t> before, after;  // the nearest numbers with a model; none at either end
+  std::array<std::uint32_t, 3> size{};         // across, up and from front to back in millimetres, kMostLength at most
+  std::uint32_t triangles = 0;                 // of all its pieces
+  std::vector<Piece> pieces;                   // kMostPieces at most
+  std::uint32_t more = 0;                      // how many were left out
+  friend bool operator==(const ModelFound&, const ModelFound&) = default;
+};
+struct ViewDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t seen = 0;  // pixels that aren't wholly clear, as those beside the model are
+  std::string pixels;      // as ImageDrawn's
+  friend bool operator==(const ViewDrawn&, const ViewDrawn&) = default;
+};
+// Of the game's texts nothing but counts. The file is ours, and what stands in it is in EldenNet's repository.
+struct WordsFound {
+  enum class Kind : std::uint8_t {
+    Part,   // of a text of the game's
+    Whole,  // such a text from end to end
+    Name,   // likewise, and every such text reads as a name or a title
+  };
+  struct Place {
+    std::string file;               // below the content's folder: letters, digits and _ . - /, kMostOwnName at most
+    std::uint32_t line = 0, word = 0;  // where the first of the words stands, each from 1
+    std::uint32_t words = 0;        // how many on end, kLeastAlike or more
+    std::uint32_t texts = 0;        // of the game, that have as many as kLeastAlike of them: 1 or more
+    Kind kind = Kind::Part;
+    friend bool operator==(const Place&, const Place&) = default;
+  };
+  std::uint32_t id = 0;
+  std::uint32_t files = 0, words = 0;  // of ours
+  std::uint32_t texts = 0;             // of the game's
+  std::uint32_t lines = 0, names = 0;  // places that are no name, and those that are
+  std::vector<Place> places;           // the names last, and by file, line and word: the first kMostAlike of them all
+  std::uint32_t millis = 0;
+  friend bool operator==(const WordsFound&, const WordsFound&) = default;
+};
+// How the player's file came through.
+struct FileTaken {
+  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz, Ogg };  // by what the file holds, never by its name
+  std::uint32_t id = 0;
+  bool whole = false;  // false: more pieces are to come, and nothing below is known yet
+  Kind kind = Kind::Other;
+  // Unsupported: a kind of file, or of sound in it, that isn't read; for Xwm and Fuz, LIKELY that this Windows came
+  // without its decoder. Malformed: there is no sound in it that can be read.
+  Outcome why = Outcome::Ok;
+  // The file's own, 0 where they weren't found: kMostRate and 255 at most. With Ok, no rate under kLeastFileRate and no
+  // more channels than kMostFileChannels, for no other sound is read.
+  std::uint32_t rate = 0, channels = 0;
+  std::uint32_t total = 0;               // samples made of it, kFileRate a second: kMostFileSamples at most, 0 unless Ok
+  bool longer = false;                   // than kMostFileSamples, all of which were read
+  friend bool operator==(const FileTaken&, const FileTaken&) = default;
 };
 struct Fault {
   std::uint32_t id = 0;
@@ -381,7 +470,8 @@ struct Fault {
   friend bool operator==(const Fault&, const Fault&) = default;
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
-                            ImageDrawn, LinesFound, RowsFound, VoiceFound, SpeakersFound, SaysFound, SoundFound>;
+                            ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
+                            ViewDrawn, WordsFound, FileTaken>;
 
 // ---- A message's bytes.
 
@@ -413,7 +503,7 @@ enum class Broken : std::uint8_t {
 [[nodiscard]] std::string bytes_of(const Question& question);
 [[nodiscard]] std::string bytes_of(const Answer& answer);
 
-[[nodiscard]] std::uint32_t id_of(const Question& question) noexcept;  // 0 for Open
+[[nodiscard]] std::uint32_t id_of(const Question& question) noexcept;  // 0 for Open and NoGame
 [[nodiscard]] std::uint32_t id_of(const Answer& answer) noexcept;      // 0 for Ready
 
 }  // namespace en::dk::messages

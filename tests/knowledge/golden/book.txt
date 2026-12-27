@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 316 records, 10 locked texts open
-@ after_mohg: 327 records, 49 locked texts open
-@ after_morgott: 319 records, 35 locked texts open
-@ after_radahn: 316 records, 20 locked texts open
-@ after_rykard: 318 records, 21 locked texts open
-@ ashen: 336 records, 85 locked texts open
-@ capital_reached: 318 records, 18 locked texts open
-@ erdtree_burned: 332 records, 60 locked texts open
-@ festival: 316 records, 20 locked texts open
-@ fresh: 316 records, 0 locked texts open
-@ lake_no_rune: 316 records, 0 locked texts open
-@ late_on: 326 records, 74 locked texts open
-@ midway: 318 records, 37 locked texts open
-@ two_runes: 316 records, 13 locked texts open
-= 696 texts open from the start, 124 locked
+@ after_godrick: 345 records, 11 locked texts open
+@ after_mohg: 356 records, 55 locked texts open
+@ after_morgott: 348 records, 44 locked texts open
+@ after_radahn: 345 records, 23 locked texts open
+@ after_rykard: 347 records, 23 locked texts open
+@ ashen: 365 records, 98 locked texts open
+@ capital_reached: 347 records, 20 locked texts open
+@ erdtree_burned: 361 records, 73 locked texts open
+@ festival: 345 records, 22 locked texts open
+@ fresh: 345 records, 0 locked texts open
+@ lake_no_rune: 345 records, 0 locked texts open
+@ late_on: 355 records, 103 locked texts open
+@ midway: 347 records, 45 locked texts open
+@ two_runes: 345 records, 15 locked texts open
+= 804 texts open from the start, 161 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -31,13 +31,18 @@ lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree
 lore.figures.carian.rennala#queen~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, late_on, midway, two_runes
 lore.figures.carian.rennala#three event: midway
+lore.places.liurnia.rule#lord~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached, erdtree_burned,
+    festival, late_on, midway, two_runes
 person.rennala#fall event: after_mohg, after_morgott, after_rykard, ashen, capital_reached, erdtree_burned, festival,
     late_on, midway, two_runes
 lore.figures.carian.iji event: midway
+lore.figures.as_found.blaidd#seen~1 event: late_on
 lore.figures.carian.blaidd event: midway
 lore.figures.road.blaidd_festival event: midway
 lore.figures.carian.seluvis event: midway
 lore.figures.golden_lineage.godrick#lord~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard,
+    ashen, capital_reached, erdtree_burned, festival, late_on, two_runes
+lore.places.weeping_peninsula.rule#lord~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard,
     ashen, capital_reached, erdtree_burned, festival, late_on, two_runes
 person.godrick#fall event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, late_on, two_runes
@@ -58,9 +63,14 @@ lore.figures.golden_lineage.shardbearers#unfound place: after_mohg, after_morgot
     erdtree_burned, late_on
 lore.figures.golden_lineage.shardbearers#blood_lord event: after_mohg, ashen, erdtree_burned, late_on
 lore.figures.manor.tanith#gone event: late_on
+lore.figures.as_found.rya#seen~1 event: late_on, midway
+lore.figures.further_on.rya event: late_on, midway
 lore.figures.manor.rya#away event: late_on, midway
+lore.figures.as_found.bernahl#seen~1 event: late_on, midway
 lore.figures.manor.bernahl event: late_on, midway
 lore.figures.manor.bernahl#left event: late_on, midway
+lore.figures.as_found.patches#seen~1 event: erdtree_burned, late_on
+lore.figures.as_found.patches#seen~2 event: erdtree_burned
 lore.figures.manor.patches event: late_on, midway
 lore.figures.manor.patches#left event: late_on, midway
 lore.figures.the_hold.diallos#left event: late_on, midway
@@ -70,8 +80,11 @@ lore.figures.road.diallos_keeper event: midway
 person.radahn@radahn place: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, festival, late_on, midway
 lore.figures.redmane.radahn#general~2 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, late_on
 lore.figures.redmane.radahn#fate event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, late_on
+lore.places.caelid.rule#lord~1 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, late_on
 person.radahn#fall event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, late_on
+lore.figures.as_found.jerren#seen~1 event: late_on
 lore.figures.road.jerren event: festival, midway
+lore.figures.as_found.alexander#seen~1 event: after_radahn, late_on, midway
 lore.figures.road.alexander_festival event: midway
 lore.figures.road.tragoth event: festival, midway
 lore.figures.road.therolina event: festival, midway
@@ -82,9 +95,14 @@ lore.figures.as_found.nepheli#seen~1 event: after_godrick, after_mohg, after_mor
 lore.figures.the_hold.nepheli#heartsick event: midway
 lore.figures.the_hold.nepheli#left event: late_on
 lore.figures.road.nepheli_court event: late_on
+lore.figures.as_found.kenneth#seen~1 event: late_on
 lore.figures.road.kenneth event: late_on
 lore.figures.road.gostoc event: late_on
-lore.figures.the_hold.corhyn#left event: late_on, midway
+lore.figures.the_hold.corhyn#left event: after_morgott, erdtree_burned, late_on, midway
+lore.figures.further_on.corhyn_on_the_road#seen~0 event: late_on, midway
+lore.figures.further_on.corhyn_on_the_road#seen~1 event: late_on
+lore.figures.further_on.corhyn_in_the_capital event: after_morgott
+lore.figures.further_on.corhyn_in_the_snow event: erdtree_burned
 lore.figures.the_hold.gideon#left event: ashen, late_on
 lore.figures.the_hold.fia#left event: late_on
 lore.figures.the_hold.d#killed event: late_on
@@ -94,13 +112,29 @@ lore.figures.the_hold.rogier#balcony event: after_godrick, after_mohg, after_mor
     capital_reached, erdtree_burned, festival, two_runes
 lore.figures.the_hold.rogier#asleep event: midway
 lore.figures.the_hold.rogier#died event: late_on
+lore.figures.as_found.roderika#seen~1 event: ashen, late_on, midway
 lore.figures.the_hold.roderika#newcomer event: midway
-lore.figures.the_hold.roderika#tuner event: late_on
+lore.figures.the_hold.roderika#tuner event: ashen, late_on
 lore.figures.the_hold.ensha#gone event: late_on
 person.ranni#true_name event: midway
+lore.figures.as_found.varre#seen~1 event: late_on
+lore.figures.as_found.boc#seen~1 event: late_on
+lore.figures.as_found.boggart#seen~1 event: late_on
+lore.figures.further_on.boggart event: late_on
 person.devin@devin place: after_mohg, ashen, erdtree_burned
-lore.figures.as_found.hyetta event: midway
+lore.figures.the_hold.dung_eater#room~1 event: after_mohg, ashen, late_on
+lore.figures.the_hold.dung_eater#room~2 event: ashen, late_on
+lore.figures.the_hold.dung_eater#room~3 event: late_on
+lore.figures.the_hold.dung_eater#cries event: ashen
+lore.figures.further_on.millicent_on_the_plateau#seen~0 event: after_morgott, late_on, midway
+lore.figures.further_on.millicent_on_the_plateau#seen~1 event: after_morgott, late_on
+lore.figures.further_on.millicent_on_the_plateau#seen~2 event: after_morgott
+lore.figures.further_on.millicent_in_the_snow event: erdtree_burned
+lore.figures.as_found.hyetta#seen~0 event: late_on, midway
+lore.figures.as_found.hyetta#seen~1 event: late_on
 person.shabriri@shabriri place: ashen, erdtree_burned, late_on
+lore.figures.as_found.thops#seen~1 event: late_on
+lore.figures.as_found.yura#seen~1 event: late_on
 person.polyanna@amy place: ashen
 person.polyanna@mary place: ashen
 person.polyanna@maureen place: ashen
@@ -108,6 +142,7 @@ person.fire_giant@fire_giant place: ashen, erdtree_burned, late_on
 person.godfrey_shade@godfrey_shade place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned, late_on
 person.maliketh@maliketh place: ashen, late_on
 person.morgott@morgott place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned, late_on
+lore.places.altus.rule#lord~1 event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 person.morgott#fall event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 person.mohg@mohg place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned, late_on
 person.mohg#fall event: after_mohg, ashen, erdtree_burned, late_on
@@ -143,8 +178,12 @@ lore.places.liurnia.academy_ways#key_where~1 event: ashen
 lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#yelough_anix event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#forlorn event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#anix_tunnel event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#snow_tomb event: ashen, erdtree_burned
 lore.places.roundtable.hold#burning event: ashen, erdtree_burned, late_on
 lore.places.underground.blood_palace event: after_mohg, ashen, erdtree_burned, late_on
+place.palace_of_blood#dung event: after_mohg, ashen, erdtree_burned, late_on
 lore.places.volcano_manor.house#lord~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#judge~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#lord_abroad~1 event: after_rykard, ashen, late_on, midway
@@ -153,9 +192,9 @@ lore.powers.erdtree.tree#burning event: ashen, erdtree_burned, late_on
 power.erdtree#burning event: ashen, erdtree_burned, late_on
 lore.powers.fingers.two_fingers#still event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.powers.frenzy.three_fingers event: after_mohg, ashen, erdtree_burned
-lore.powers.grace.road#on~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
+lore.powers.grace.road#on~2 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, late_on, two_runes
-lore.powers.grace.road#on~3 event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
+lore.powers.grace.road#on~4 event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.powers.moon_and_stars.stars#stilled~1 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned,
     late_on
 lore.powers.ring_and_runes.ring#godricks event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard,

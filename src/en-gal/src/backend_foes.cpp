@@ -169,6 +169,17 @@ void ErBackend::foes_look(const GameThread& gt, const WorldAlone& world, std::sp
   if (head == 0) return;
   out.read = true;
   out.head_bytes = static_cast<std::uint32_t>(head);
+  // The great foes' bars that are up, by the table's own place for them. Whose bar it is need not be near: round 53's
+  // great foe of the open field, and all who were called to that fight, were on the near list in no look of it.
+  const FieldLayout* const bars = b_.field(Fld::BossBars);
+  if (const FieldLayout* const holder = b_.field(Fld::BarHandle); bars != nullptr && holder != nullptr) {
+    for (std::uint32_t k = 0; k < std::min<std::uint32_t>(bars->len, 3); ++k) {
+      const std::size_t at = std::size_t{bars->off} + std::size_t{k} * bars->stride + holder->off;
+      if (at + 8 > head) break;
+      const std::uint64_t handle = word_at<std::uint64_t>(head_room, at);
+      if (handle != 0 && handle != ~std::uint64_t{0}) ++out.bars;
+    }
+  }
 
   const auto note = [&](std::uint8_t kind, std::uint16_t one, std::span<const std::byte> obj, std::int32_t behind,
                         std::size_t off) {

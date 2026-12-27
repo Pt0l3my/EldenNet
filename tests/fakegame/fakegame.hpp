@@ -475,6 +475,33 @@ struct GripPart {
   std::uint64_t spare;
   GripNode* node;             // 0x08: the throw's state stands behind the part, as in the game (round 39)
 };
+struct RigJoint {             // a joint in the body's own axes (--near-rig)
+  float at[4];
+  float turn[4];              // a quaternion
+  float scale[4];
+};
+inline constexpr std::uint32_t kRigJoints = 32, kRigHead = 20;
+struct RigMark {
+  std::uint8_t spare[0x30];
+  float at[4];                // 0x30: a tenth of a metre over the head, in the world
+};
+struct Rig {
+  std::uint8_t spare[0x10];
+  RigJoint* joints;           // 0x10: kRigJoints of them
+  RigMark* mark;              // 0x18
+};
+struct StanceJoint {          // a joint's place in the world (--joints): each line three numbers of its turn, one of its place
+  float row[3][4];
+};
+inline constexpr std::uint32_t kStanceJoints = 84, kStanceNeck = 78, kStanceHead = 79;
+struct Stance {
+  std::uint8_t spare[0x28];
+  StanceJoint* joints;        // 0x28: kStanceJoints of them
+};
+struct Figure {
+  std::uint8_t spare[0x1D8];
+  Stance* stance;             // 0x1D8
+};
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
   AnimPart* anim;             // 0x08: none but with --near-life
@@ -501,7 +528,9 @@ struct ActorFields {          // from +0x08
   std::uint64_t last_hit_by;  // 0x28
   ActorParts* parts;          // 0x30
   std::uint64_t felled_by;    // 0x38: who felled it (a death's; last_hit_by is a blow's)
-  std::uint8_t spare1[0x20];  // 0x40
+  Rig* rig;                   // 0x40: nothing but with --near-rig
+  Figure* figure;             // 0x48: nothing but with --joints
+  std::uint8_t spare1[0x10];  // 0x50
 };
 
 class Actor {
@@ -705,6 +734,7 @@ class SpeakPart {
   virtual std::uint32_t speak_kind() const;
   std::uint8_t more[0x20]{};                    // 0x08
   std::uint64_t spoken_to = ~std::uint64_t{0};  // 0x28: the main player's handle through a talk, else all ones
+  std::uint64_t looks_at = ~std::uint64_t{0};   // 0x30: whom the character is asked to look at (--look-emptied)
 };
 
 struct PopupState {

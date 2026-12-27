@@ -59,6 +59,41 @@ Sayings said(const VoicePeople& all, const VoicePeople::Person& p) {
 
 }  // namespace
 
+TEST_CASE("voice banks: the way from a voice, over several banks") {
+  invented::Game game;
+  BankSpec first, second;
+  first.line(1, 900, 1), first.line(2, 901, 2);
+  first.recordings = {{900, invented::Bytes(10)}};
+  second.line(1, 900, 0), second.line(3, 902, 0);
+  second.recordings = {{900, invented::Bytes(20)}};
+  second.sounds.push_back({.number = 9, .recording = 3, .packer = 0x0065'0002});
+  second.actions.push_back({10, 9});
+  second.events.push_back({sound_name_hash(voice_event_name(4)), {10}});
+  game.put(voice_bank_path(5, 1), invented::sound_bank(first), false);
+  game.put(voice_bank_path(6, 0), invented::sound_bank(second), false);
+  game.put(voice_bank_path(7, 0), invented::Bytes(9), false);
+  game.put(recording_path(901, 6), invented::Bytes(32), false);
+  static_cast<void>(game.open());
+  const auto banks = VoiceBanks::open(*game.install);
+  REQUIRE(banks);
+  REQUIRE(banks->banks().size() == 3);
+  CHECK(banks->banks()[0].folder == 1);
+  CHECK(banks->banks()[1].made == 1);
+  CHECK(banks->banks()[2].why->kind == FaultKind::Malformed);
+  REQUIRE(banks->recordings().size() == 3);
+  CHECK(std::vector(banks->played(1)->begin(), banks->played(1)->end()) == std::vector<std::uint32_t>{0});
+  CHECK(banks->played(4)->empty());
+  CHECK_FALSE(banks->played(5));
+  CHECK_FALSE(banks->played(0));
+  CHECK_FALSE(banks->played(-1));
+  const auto& whole = banks->recordings()[0];
+  CHECK(whole.lies == SoundBank::Lies::InBank);
+  CHECK(whole.bank == 1);
+  CHECK(banks->place(*game.install, whole)->bytes == 20);
+  CHECK(banks->place(*game.install, banks->recordings()[1])->own == 6);
+  CHECK(banks->place(*game.install, banks->recordings()[2]).error().kind == FaultKind::NotFound);
+}
+
 TEST_CASE("voice people: one speaker for all voices that begin alike, each recording with its length") {
   Voices v;
   v.recording(1, {.seconds = 3});

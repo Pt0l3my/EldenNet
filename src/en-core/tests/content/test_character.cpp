@@ -268,6 +268,15 @@ TEST_CASE("disable.toml turns a character off by its id, and names a persona onl
   CHECK(has_problem(pack.warnings, "characters[1]: names no character of the index"));
 }
 
+// What KN21 finds: the profiles with more lines of their own than a turn can spare.
+static std::vector<std::string> crowded(const Knowledge& k) {
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_units(k, {}, {})) {
+    if (f.rule == "KN21") out.push_back(describe(f));
+  }
+  return out;
+}
+
 TEST_CASE("what a character knows: its bio's lines every turn, and of its later truths the last four that hold") {
   // Six later truths, the third of them behind the castle; the other five at every state.
   std::string more;
@@ -324,6 +333,13 @@ TEST_CASE("what a character knows: its bio's lines every turn, and of its later 
   CHECK(unsaid[0].find("KN14 warn " + std::string(kWarden)) == 0);
   CHECK(unsaid[0].find("knows_when[1]: left out at fresh, where 5 hold and a prompt shows the last 4") != std::string::npos);
   CHECK(unsaid[1].find("knows_when[0]: left out at after_godrick, where 6 hold") != std::string::npos);
+  // KN21: `knows` and the six together are more than a turn can spare; as the fixture has them they are not.
+  CHECK(crowded(*k) == std::vector<std::string>{"KN21 warn " + std::string(kWarden) + ":0: knows, knows_when: 7 lines " +
+                                                "together, and more than 6 leave the talk too little room"});
+  const ContentPack plain = pack_of(with_characters());
+  const auto as_it_is = Knowledge::build(plain);
+  REQUIRE(as_it_is.has_value());
+  CHECK(crowded(*as_it_is).empty());
 }
 
 TEST_CASE("a character's later truth opens with its criterion, and names no stage of its own") {

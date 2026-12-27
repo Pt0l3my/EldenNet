@@ -17,9 +17,9 @@ namespace en::shell {
 
 class ReaderTalk {
  public:
-  // As Devkit's: this build's label, and the game's executable as UTF-8, or empty when it isn't known. `open_ms` is for
-  // the answer to `open`.
-  ReaderTalk(ReaderProcess& process, std::string label, std::string game, std::uint64_t open_ms);
+  // As Devkit's: this build's label, and the game's executable as UTF-8, or empty when it isn't known; none for a talk
+  // about the player's own files alone, which opens no game. `open_ms` is for the answer to `open`.
+  ReaderTalk(ReaderProcess& process, std::string label, std::optional<std::string> game, std::uint64_t open_ms);
 
   // What has come, one thing a call.
   struct Said {
@@ -54,7 +54,8 @@ class ReaderTalk {
   Said opened(const dk::messages::Answer& answer, std::uint64_t now_ms);
 
   ReaderProcess& process_;
-  std::string label_, game_;
+  std::string label_;
+  std::optional<std::string> game_;
   std::uint64_t open_ms_;
   State state_ = State::Closed;
   std::string in_;  // what has come and is not yet a whole message

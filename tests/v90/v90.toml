@@ -1,0 +1,40 @@
+# V90: those who have left the place where anyone finds them, and those who are met further on their road (B169, B171;
+# docs/lore/reviews/V90 on docs/lore). `before` holds the lines as they were until B171.
+#   eldennet-engine eval --set tests/v90/v90.toml --jobpack <folder>
+schema = 1
+name = "v90"
+
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v90-gone-on"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-kale.toml"
+arms = ["positive", "before"]
+repeat = 8
+
+[[run]]
+pack = "v90-gone-on"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-thops.toml"
+arms = ["positive", "before"]
+repeat = 8
+
+[[run]]
+pack = "v90-gone-on"
+code = "on"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v90-gone-on"
+code = "on"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-melina.toml"
+arms = ["positive"]
+repeat = 8

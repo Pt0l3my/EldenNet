@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 39,
+  "minor": 41,
   "categories": [
     {
       "id": "home",
@@ -28,6 +28,7 @@
       "pages": [
         "voice.tts",
         "voice.samples",
+        "voice.custom",
         "voice.stt"
       ]
     },
@@ -98,7 +99,8 @@
         "tools.devkit",
         "tools.texts",
         "tools.map",
-        "tools.pictures"
+        "tools.pictures",
+        "tools.models"
       ]
     },
     {
@@ -512,7 +514,8 @@
                 "features.labels",
                 "floating.size",
                 "floating.height",
-                "floating.name"
+                "floating.name",
+                "floating.bold"
               ]
             }
           ]
@@ -684,7 +687,7 @@
                 "topic": "ai.where",
                 "field": "cloud"
               },
-              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
               "collapsed": true,
               "blocks": [
                 {
@@ -1015,7 +1018,7 @@
             "topic": "ai.where",
             "field": "cloud"
           },
-          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
           "collapsed": true,
           "blocks": [
             {
@@ -2594,6 +2597,21 @@
           ]
         },
         {
+          "id": "same_words",
+          "title": "Same words",
+          "description": "EldenNet's texts are written for it, and copy none of the game's. Listed here is each place where six words of theirs on end, or more, stand in a text of your game too, a hundred at most, for EldenNet's makers to look at. The log has the same list.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit",
+              "props": {
+                "empty": "Nothing is listed."
+              }
+            }
+          ]
+        },
+        {
           "id": "game",
           "title": "Your game",
           "blocks": [
@@ -3365,6 +3383,233 @@
       "pc_only": true
     },
     {
+      "id": "tools.models",
+      "category": "tools",
+      "name": "Game models",
+      "description": "The shape of a character in your own copy of Elden Ring, by its number, for making and checking mods.",
+      "help": {
+        "purpose": "See the model that a mod, a table or a report names by its number.",
+        "steps": [
+          "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+          "Press Show beside a name under By name, or type any character's number and press Show there. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
+          "The model is drawn in the game's own colours, standing the way its file has it. A piece whose colours the devkit doesn't find is grey, like clay. Zoom in with the wheel, and drag to move over it.",
+          "Turn it with the buttons under the picture, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
+          "This page shows the models and never exports them."
+        ]
+      },
+      "related": [
+        "tools.devkit",
+        "tools.pictures",
+        "settings.developer"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "agree",
+          "label": "I agree to Safe use",
+          "command": "devkit.agree",
+          "tone": "secondary",
+          "state": {
+            "topic": "devkit.models",
+            "field": "agreed"
+          }
+        },
+        {
+          "id": "check",
+          "label": "Open my game again",
+          "command": "devkit.check",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "model",
+          "title": "The model",
+          "description": "This page shows all that your game holds, characters you haven't met yet among them.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "devkit.models"
+            },
+            {
+              "kind": "component",
+              "component": "map",
+              "topic": "devkit.model",
+              "props": {
+                "map": "devkit.model"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.models",
+              "props": {
+                "field": "ways",
+                "empty": "The ways to turn the model shown appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "turn",
+                  "label": "Turn",
+                  "command": "devkit.model",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "devkit.models",
+              "props": {
+                "empty": "Its size and the numbers beside it appear here."
+              }
+            },
+            {
+              "kind": "form",
+              "command": "devkit.model",
+              "fields": [
+                {
+                  "id": "number",
+                  "label": "Number",
+                  "max": 10
+                }
+              ],
+              "submit": "Show"
+            }
+          ],
+          "actions": [
+            {
+              "id": "before",
+              "label": "Previous",
+              "command": "devkit.model.before",
+              "tone": "secondary"
+            },
+            {
+              "id": "after",
+              "label": "Next",
+              "command": "devkit.model.after",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "people",
+          "title": "By name",
+          "description": "EldenNet's characters that have a model of their own, from first to last and shared with nobody. Most of the others share one human body, and what they wear isn't in it.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.models",
+              "props": {
+                "field": "people",
+                "empty": "EldenNet's characters with a model of their own appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "show",
+                  "label": "Show",
+                  "command": "devkit.model",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pieces",
+          "title": "Its pieces",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.models",
+              "props": {
+                "field": "pieces",
+                "empty": "The pieces of the model shown appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "open",
+                  "label": "Show",
+                  "command": "devkit.model",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "safe_use",
+          "title": "Safe use",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "It never changes the game's files, keeps no keys and shares nothing."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The viewers are for looking at your own copy."
+              }
+            }
+          ]
+        },
+        {
+          "id": "condemned",
+          "title": "What we condemn",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The devkit is not built for any of these, and we will not help with them."
+              }
+            }
+          ]
+        }
+      ],
+      "browser_only": true,
+      "shown_with": "debug.panel",
+      "pc_only": true
+    },
+    {
       "id": "docs",
       "category": "docs",
       "name": "Docs",
@@ -3470,7 +3715,7 @@
           "Characters speak with the voices of your own game: Voice samples shows them all, and lets you choose. A recording of yours in the folder, under Recordings, goes before the game's.",
           "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
           "When the server fails or is too slow, the words show as they do without it.",
-          "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right."
+          "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds. Say it, under Voice samples, lets you hear a spelling first."
         ]
       },
       "related": [
@@ -3590,17 +3835,19 @@
       "id": "voice.samples",
       "category": "voice",
       "name": "Voice samples",
-      "description": "The recordings your own game holds of each character, and the one their voice is made from.",
+      "description": "The voice each character has: a recording of your own game, or a custom voice of yours.",
       "help": {
-        "purpose": "See and hear what your game holds of each character's voice, and choose the recording their answers are made from.",
+        "purpose": "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, one of your custom voices.",
         "steps": [
-          "Choose a character: the recording in use stands first, and all of theirs below it, with the words and the length.",
+          "Choose a character, or You: the voice in use stands first, then a custom voice, then their recordings in your game.",
           "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
-          "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours.",
-          "A file of your own in the recordings' folder, under Text-to-speech, goes before all of these."
+          "Choose a voice lists what you added under Custom voice samples. Its switch turns it on and off for this character.",
+          "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
+          "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours."
         ]
       },
       "related": [
+        "voice.custom",
         "voice.tts"
       ],
       "increment": "0.4",
@@ -3627,12 +3874,16 @@
           }
         },
         "empty": "Nobody's recordings have been read yet.",
-        "none": "Choose a character to see their recordings."
+        "none": "Choose a character to see their voice."
       },
       "sections": [
         {
           "id": "now",
           "title": "In use",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "sentence"
+          },
           "blocks": [
             {
               "kind": "component",
@@ -3649,9 +3900,97 @@
               },
               "row_actions": [
                 {
+                  "id": "try",
+                  "label": "Try it",
+                  "command": "voice.try",
+                  "key": "id",
+                  "tone": "primary"
+                },
+                {
                   "id": "back",
                   "label": "Back to EldenNet's choice",
                   "command": "voice.back",
+                  "key": "back",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sounds",
+          "title": "How it sounds",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "tried"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice.person",
+              "props": {
+                "field": "tried"
+              }
+            },
+            {
+              "kind": "form",
+              "command": "voice.try",
+              "key": "id",
+              "fields": [
+                {
+                  "id": "words",
+                  "label": "Or words of your own",
+                  "max": 200
+                }
+              ],
+              "submit": "Say it"
+            }
+          ]
+        },
+        {
+          "id": "custom",
+          "title": "Custom voice sample",
+          "description": "One of the voices you added under Custom voice samples. While it is on, it is the only one used.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "custom"
+          },
+          "actions": [
+            {
+              "id": "choose",
+              "label": "Choose a voice",
+              "command": "voice.choose",
+              "key": "id",
+              "choices_from": "voice.library",
+              "chosen": {
+                "topic": "voice.person",
+                "member": "file"
+              },
+              "tone": "primary"
+            }
+          ],
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "custom",
+                "empty": "None chosen."
+              },
+              "row_actions": [
+                {
+                  "id": "hear",
+                  "label": "Hear",
+                  "command": "voice.hear",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "off",
+                  "label": "Remove",
+                  "command": "voice.take_off",
                   "key": "id",
                   "tone": "secondary"
                 }
@@ -3660,8 +3999,104 @@
           ]
         },
         {
+          "id": "part",
+          "title": "The part in use",
+          "description": "Answers are made from a few seconds of your file.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "part"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "part",
+                "empty": "It has one part."
+              },
+              "row_actions": [
+                {
+                  "id": "next",
+                  "label": "Another part",
+                  "command": "voice.part",
+                  "key": "part",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "says",
+          "title": "What it says",
+          "description": "Some speech servers come closer to a voice when they are told what is said in it.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "says"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice.person",
+              "props": {
+                "field": "says",
+                "empty": "Not written yet."
+              }
+            },
+            {
+              "kind": "form",
+              "command": "voice.words",
+              "key": "id",
+              "fields": [
+                {
+                  "id": "words",
+                  "label": "What it says",
+                  "max": 600,
+                  "prose": true
+                }
+              ],
+              "submit": "Save the words"
+            }
+          ]
+        },
+        {
+          "id": "others",
+          "title": "Another's voice",
+          "description": "Or speak with the voice of somebody you know.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "others"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "others",
+                "empty": "Nobody has a voice yet."
+              },
+              "row_actions": [
+                {
+                  "id": "use",
+                  "label": "Use",
+                  "command": "voice.use",
+                  "key": "use",
+                  "tone": "primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "samples",
-          "title": "Recordings",
+          "title": "Recordings in your game",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "samples"
+          },
           "blocks": [
             {
               "kind": "component",
@@ -3683,7 +4118,7 @@
                   "id": "use",
                   "label": "Use",
                   "command": "voice.use",
-                  "key": "id",
+                  "key": "use",
                   "tone": "primary"
                 }
               ],
@@ -3704,6 +4139,123 @@
                     "key": "ms",
                     "label": "Length",
                     "direction": "descending"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "voice.custom",
+      "category": "voice",
+      "name": "Custom voice samples",
+      "description": "Voices you bring yourself, for any character and for you.",
+      "help": {
+        "purpose": "Add sound files of a voice, and keep them in one place. Under Voice samples, any character, or You, can be given one.",
+        "steps": [
+          "Add voice files in the browser on this PC: drop them, or press Add file. Several at once are fine.",
+          "EldenNet makes each ready by itself: it takes the best few seconds of somebody speaking. Another part has the next best.",
+          "In the game, Open the folder shows where files can be put by hand. They are taken while this page is open.",
+          "Then open Voice samples, choose a character, and press Choose a voice.",
+          "Remove deletes a voice from this PC. Whoever spoke with it has their own voice again."
+        ]
+      },
+      "related": [
+        "voice.samples",
+        "voice.tts"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "add",
+          "title": "Add voices",
+          "description": "WAV, MP3, OGG, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
+          "blocks": [
+            {
+              "kind": "upload",
+              "command": "voice.add",
+              "file_name": "name",
+              "several": true,
+              "submit": "Add file",
+              "accept": ".wav, .mp3, .ogg, .xwm, .fuz"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.custom",
+              "props": {
+                "field": "folder",
+                "empty": "No folder yet."
+              },
+              "row_actions": [
+                {
+                  "id": "folder",
+                  "label": "Open the folder",
+                  "command": "voice.folder",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Your voices",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.custom",
+              "props": {
+                "field": "files",
+                "empty": "No voice yet."
+              },
+              "row_actions": [
+                {
+                  "id": "hear",
+                  "label": "Hear",
+                  "command": "voice.hear",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "next",
+                  "label": "Another part",
+                  "command": "voice.part",
+                  "key": "part",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "voice.remove",
+                  "key": "id",
+                  "tone": "destructive",
+                  "confirm": "Remove this voice from this PC? Whoever speaks with it has their own voice again. Your original file, wherever you took it from, is untouched."
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "name",
+                    "used"
+                  ],
+                  "label": "Find a voice"
+                },
+                "sort": [
+                  {
+                    "key": "at",
+                    "label": "As added",
+                    "direction": "ascending"
+                  },
+                  {
+                    "key": "name",
+                    "label": "Name",
+                    "direction": "ascending"
                   }
                 ]
               }
@@ -3911,6 +4463,15 @@
       "private": true
     },
     {
+      "id": "voice.custom",
+      "shape": "state",
+      "private": true
+    },
+    {
+      "id": "voice.library",
+      "shape": "state"
+    },
+    {
       "id": "wizard",
       "shape": "state"
     },
@@ -4112,6 +4673,16 @@
       "id": "devkit.picture",
       "shape": "state",
       "pc_only": true
+    },
+    {
+      "id": "devkit.models",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.model",
+      "shape": "state",
+      "pc_only": true
     }
   ],
   "commands": [
@@ -4148,6 +4719,13 @@
     "voice.use",
     "voice.back",
     "voice.again",
+    "voice.choose",
+    "voice.turn",
+    "voice.take_off",
+    "voice.part",
+    "voice.words",
+    "voice.remove",
+    "voice.add",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4155,11 +4733,15 @@
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after"
+    "devkit.picture.after",
+    "devkit.model",
+    "devkit.model.before",
+    "devkit.model.after"
   ],
   "slow_commands": [
     "profile.draft",
-    "logs.pack"
+    "logs.pack",
+    "voice.add"
   ],
   "sensitive_commands": [
     "providers.add",
@@ -4174,6 +4756,8 @@
     "voice.try",
     "voice.folder",
     "voice.hear",
+    "voice.remove",
+    "voice.add",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4181,10 +4765,16 @@
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after"
+    "devkit.picture.after",
+    "devkit.model",
+    "devkit.model.before",
+    "devkit.model.after"
   ],
   "download_commands": [
     "logs.pack"
+  ],
+  "file_commands": [
+    "voice.add"
   ],
   "quick": [
     {
@@ -4360,6 +4950,48 @@
       "id": "devkit.picture",
       "revision": "devkit.picture",
       "name": "The picture",
+      "levels": [
+        {
+          "tiles": [
+            16,
+            16
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            8,
+            8
+          ],
+          "scale": 0.5
+        },
+        {
+          "tiles": [
+            4,
+            4
+          ],
+          "scale": 0.25
+        },
+        {
+          "tiles": [
+            2,
+            2
+          ],
+          "scale": 0.125
+        },
+        {
+          "tiles": [
+            1,
+            1
+          ],
+          "scale": 0.0625
+        }
+      ]
+    },
+    {
+      "id": "devkit.model",
+      "revision": "devkit.model",
+      "name": "The model",
       "levels": [
         {
           "tiles": [

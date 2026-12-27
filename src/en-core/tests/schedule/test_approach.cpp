@@ -1,6 +1,9 @@
 // The game speaks first (approach.hpp; DESIGN §8.9 rule 2).
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
+
 #include "en/core/approach.hpp"
 
 using namespace en;
@@ -27,9 +30,10 @@ struct Meeting {
     }
   }
   BarkActor& one() { return w.actors[0]; }
+  float talk_m = 8.0f;  // the player's range.talk_m
   bool held(Mono t) {  // whether the first one's lines wait at t
     w.now.mono = t;
-    watch.step(w, 8.0f);
+    watch.step(w, talk_m);
     return one().game_first;
   }
   void says(std::optional<std::uint64_t> who) {
@@ -54,6 +58,79 @@ TEST_CASE("the game first: unknown waits 5 s from the Tarnished's coming, once a
   CHECK_FALSE(m.held(21000));
   m.one().dist_m = 7.0f;
   CHECK(m.held(22000));
+}
+
+// The game's line for whoever comes begins 2 s after they are within 8 m (timed in play), however far off ours may be
+// said from. The Tarnished comes from 40 m and stops 2 m away.
+TEST_CASE("the game first: noticed from 25 m, nobody begins a moment before the game's own line, at any pace") {
+  for (const float pace : {1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 8.0f, 12.0f}) {
+    CAPTURE(pace);
+    Meeting m(Approach::Unknown);
+    m.talk_m = 25.0f;
+    std::optional<Mono> near_at, game_at, free_at;  // free_at: the last moment before the game's that ours could begin
+    for (Mono t = 1000; t < 60000; t += 50) {
+      m.one().dist_m = std::max(2.0f, 40.0f - pace * static_cast<float>(t - 1000) / 1000.0f);
+      if (!near_at && m.one().dist_m <= 8.0f) near_at = t;
+      if (near_at && !game_at && t >= *near_at + 2000) game_at = t;
+      m.says(game_at && t < *game_at + 4000 ? std::optional(kOne) : std::nullopt);
+      const bool held = m.held(t);
+      if (!game_at && !held) free_at = t;
+      if (!game_at) CHECK(held == (m.one().dist_m <= kGameWaitM));  // from afar nothing is waited for
+      if (game_at && t > *game_at + 4000) CHECK_FALSE(held);        // it has spoken
+    }
+    REQUIRE((game_at && free_at));
+    CHECK(*game_at - *free_at >= 2000);
+  }
+}
+
+TEST_CASE("the game first: from afar a line comes at once, and near by the game may speak first again") {
+  Meeting m(Approach::Unknown);
+  m.talk_m = 25.0f;
+  m.one().dist_m = 20.0f;
+  CHECK_FALSE(m.held(1000));
+  m.one().dist_m = 9.0f;
+  CHECK(m.held(10000));
+  m.one().dist_m = 7.0f;
+  CHECK(m.held(12000));
+  CHECK(m.held(12000 + kGameFirstMs - 1));  // from the nearer of the two
+  CHECK_FALSE(m.held(12000 + kGameFirstMs));
+  m.one().dist_m = 11.0f;  // a step back is no going
+  CHECK_FALSE(m.held(18000));
+  m.one().dist_m = 7.0f;
+  CHECK_FALSE(m.held(19000));
+  m.one().dist_m = 15.0f;  // gone from them, if not from their sight, and come again
+  CHECK_FALSE(m.held(20000));
+  m.one().dist_m = 7.0f;
+  CHECK(m.held(21000));
+}
+
+TEST_CASE("the game first: from afar too, what the game says is heard out") {
+  Meeting m(Approach::Unknown);
+  m.talk_m = 25.0f;
+  m.one().dist_m = 20.0f;
+  m.says(kOther);
+  CHECK(m.held(1000));
+  m.says(std::nullopt);
+  CHECK(m.held(1000 + kGameFirstMs - 1));
+  CHECK_FALSE(m.held(1000 + kGameFirstMs));
+  m.says(kOne);  // for them: then it has spoken, and near by nothing more is waited for
+  CHECK(m.held(8000));
+  m.says(std::nullopt);
+  CHECK_FALSE(m.held(9000));
+  m.one().dist_m = 7.0f;
+  CHECK_FALSE(m.held(10000));
+
+  Meeting n(Approach::Unknown);  // another stage is another line to wait for, near by alone
+  n.talk_m = 25.0f;
+  n.one().dist_m = 20.0f;
+  CHECK_FALSE(n.held(1000));
+  n.one().stage = 3;
+  CHECK_FALSE(n.held(2000));
+  n.one().dist_m = 7.0f;
+  CHECK(n.held(3000));
+  CHECK_FALSE(n.held(9000));
+  n.one().stage = 4;
+  CHECK(n.held(10000));
 }
 
 TEST_CASE("the game first: its own line for them ends the wait, another's begins it anew") {

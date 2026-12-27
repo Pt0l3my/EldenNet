@@ -85,6 +85,20 @@ msg::PackFound pack(std::uint32_t id) {
   return p;
 }
 
+// An invented model of three pieces, one of which can't be read.
+msg::ModelFound model(std::uint32_t id) {
+  msg::ModelFound m;
+  m.id = id;
+  m.has = true;
+  m.before = 40;
+  m.after = 60;
+  m.size = {1'204, 2'050, 800};
+  m.triangles = 1'500;
+  m.pieces = {{msg::Outcome::Ok, 700, 1'200, true}, {msg::Outcome::Malformed, 0, 0}, {msg::Outcome::Ok, 160, 300}};
+  m.more = 2;
+  return m;
+}
+
 struct Bench {
   Scripted process;
   Devkit kit{process, "0.1.0-test", kGame};
@@ -111,6 +125,13 @@ struct Bench {
     open.pictures = true;
     kit.step(true, open, now);
   }
+  // Game models open alone.
+  void models_step(std::uint64_t ms = 100) {
+    now += ms;
+    Devkit::Open open;
+    open.models = true;
+    kit.step(true, open, now);
+  }
   std::uint32_t last_id() const { return msg::id_of(process.asked.back()); }
   // Opened and asked for its check, which is yet to be answered.
   void checking() {
@@ -128,6 +149,12 @@ struct Bench {
     process.says(c);
     step();
     REQUIRE(kit.facts().checked);
+    REQUIRE(std::holds_alternative<msg::Words>(process.asked.back()));
+    msg::WordsFound w;
+    w.id = last_id();
+    process.says(w);
+    step();
+    REQUIRE(kit.facts().own.known);
     (void)kit.take_notes();
   }
   // Opened for Game texts, with an invented list: two tables of the items' and one of the menus'.
@@ -181,6 +208,30 @@ struct Bench {
   }
   void draw_picture(std::uint64_t reply, std::uint8_t level, std::uint8_t column, std::uint8_t row) {
     kit.draw({reply, {en::overlay::DevkitSheet::Picture, level, column, row}}, now);
+  }
+  // Opened for Game models, with an invented count.
+  void modelled() {
+    models_step();
+    process.says(ready());
+    models_step();
+    REQUIRE(std::holds_alternative<msg::Models>(process.asked.back()));
+    CHECK(kit.facts().models.listing);
+    process.says(msg::ModelsFound{last_id(), 12, 40u});
+    models_step();
+    REQUIRE(kit.facts().models.known);
+    (void)kit.take_notes();
+  }
+  // And with number 50 shown.
+  void model_shown() {
+    kit.turn(en::overlay::DevkitModelAsk{50, std::nullopt, 0, 0});
+    models_step();
+    REQUIRE(std::holds_alternative<msg::Model>(process.asked.back()));
+    process.says(model(last_id()));
+    models_step();
+    REQUIRE(kit.facts().models.shown.has_value());
+  }
+  void draw_model(std::uint64_t reply, std::uint8_t level, std::uint8_t column, std::uint8_t row) {
+    kit.draw({reply, {en::overlay::DevkitSheet::Model, level, column, row}}, now);
   }
   const msg::Text& last_text() const { return std::get<msg::Text>(process.asked.back()); }
 };
@@ -254,6 +305,70 @@ TEST_CASE("devkit: it is started, told the game, asked for the self-test, and it
   CHECK(notes[2].how == "ok");
 }
 
+TEST_CASE("devkit: EldenNet's own texts are compared once the self-test is answered, and the log gets our places") {
+  using Kind = msg::WordsFound::Kind;
+  Bench b;
+  b.checking();
+  const auto& own = b.kit.facts().own;
+  CHECK_FALSE(own.comparing);  // one after the other: the self-test is what the player waits for
+  msg::Checked c;
+  c.id = b.last_id();
+  b.process.says(c);
+  b.step();
+  CHECK(own.comparing);
+  CHECK_FALSE(own.known);
+  REQUIRE(std::holds_alternative<msg::Words>(b.process.asked.back()));
+  (void)b.kit.take_notes();
+  b.step(Devkit::kAnswerMs + 1'000);  // it takes as long as it needs
+  CHECK(b.kit.facts().state == State::Open);
+  b.process.says(msg::WordsFound{b.last_id(), 300, 420'000, 9'000, 1, 1,
+                                 {{"personas/some_one.toml", 40, 12, 7, 2, Kind::Whole},
+                                  {"world/a.toml", 3, 1, 6, 1, Kind::Name}}, 812});
+  b.step();
+  CHECK(own.known);
+  CHECK_FALSE(own.comparing);
+  CHECK((own.files == 300 && own.words == 420'000 && own.texts == 9'000 && own.lines == 1 && own.names == 1));
+  REQUIRE(own.places.size() == 2);
+  CHECK(own.places[0].file == "personas/some_one.toml");
+  CHECK((own.places[0].line == 40 && own.places[0].word == 12 && own.places[0].words == 7 && own.places[0].texts == 2));
+  CHECK(own.places[0].kind == en::overlay::DevkitOwnWords::Kind::Whole);
+  CHECK(own.places[1].kind == en::overlay::DevkitOwnWords::Kind::Name);
+  const auto notes = b.kit.take_notes();
+  REQUIRE(notes.size() == 2);
+  CHECK((notes[0].what == Devkit::Note::What::Asked && notes[0].asked == "words" && notes[0].how == "ok"));
+  CHECK_FALSE(notes[0].own.has_value());
+  CHECK((notes[1].what == Devkit::Note::What::Own && notes[1].ms == 812));
+  REQUIRE(notes[1].own.has_value());
+  CHECK(notes[1].own->places.size() == 2);
+  const std::size_t asked = b.process.asked.size();
+  b.step();
+  CHECK(b.process.asked.size() == asked);  // once for each opening
+
+  // A fault is its own row's, and the rest stands.
+  Bench f;
+  f.checking();
+  c.id = f.last_id();
+  f.process.says(c);
+  f.step();
+  f.process.says(msg::Fault{f.last_id(), msg::Outcome::NoOodle});
+  f.step();
+  CHECK((f.kit.facts().own.known && f.kit.facts().own.why == DevkitFault::NoOodle));
+  CHECK(f.kit.facts().state == State::Open);
+
+  // Another answer than its own, and none at all.
+  for (const bool answers : {true, false}) {
+    Bench n;
+    n.checking();
+    c.id = n.last_id();
+    n.process.says(c);
+    n.step();
+    if (answers) n.process.says(msg::MapsFound{n.last_id(), 1, 1, 1});
+    n.step(answers ? 100 : Devkit::kWordsMs);
+    CHECK(n.kit.facts().state == State::Stopped);
+    CHECK(n.kit.facts().why == (answers ? Why::Broken : Why::NoAnswer));
+  }
+}
+
 TEST_CASE("devkit: Check my game opens the game anew, and never in the middle of an opening or a check") {
   Bench b;
   b.up();
@@ -275,14 +390,14 @@ TEST_CASE("devkit: Check my game opens the game anew, and never in the middle of
   b.step();
   CHECK(b.kit.facts().checking);
   CHECK(b.process.starts == 2);
-  CHECK(b.last_id() == 2);
+  CHECK(b.last_id() == 3);
   b.process.says(msg::Fault{b.last_id(), msg::Outcome::Failed});
   b.step();
   CHECK(b.kit.facts().checked);
   CHECK(b.kit.facts().parts[0] == DevkitFault::Failed);
   b.step();
   CHECK(b.process.starts == 2);  // the presses in between are forgotten
-  CHECK(b.process.asked.size() == 4);
+  CHECK(b.process.asked.size() == 6);  // each opening's: to open, the self-test, and EldenNet's own texts
 }
 
 TEST_CASE("devkit: it ends a few seconds after the last tool closed, and at once when the agreement goes") {
@@ -822,6 +937,230 @@ TEST_CASE("devkit: a picture's tile is cut from the reader's, and one of another
   CHECK(drawn[0].reply == 99);
   b.process.says(msg::TileDrawn{b.last_id() - static_cast<std::uint32_t>(Devkit::kMostTiles) + 1, 0, {}});  // a map's
   b.pictures_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+  CHECK(b.kit.take_tiles().size() == Devkit::kMostTiles);
+}
+
+TEST_CASE("devkit: Game models asks how many there are once, then for one number at a time") {
+  using Ask = en::overlay::DevkitModelAsk;
+  Bench b;
+  const auto& m = b.kit.facts().models;
+  b.modelled();
+  CHECK_FALSE(m.listing);
+  CHECK(m.count == 12);
+  CHECK(m.first == 40);
+  CHECK(m.views == 0);
+  const std::size_t before = b.process.asked.size();
+  CHECK(before == 2);  // `open` and the count
+  b.models_step();
+  CHECK(b.process.asked.size() == before);
+
+  b.kit.turn(Ask{50, std::nullopt, 3, -1});
+  b.models_step();
+  CHECK(m.reading == Ask{50, std::nullopt, 3, -1});
+  b.kit.turn(Ask{7, std::nullopt, 0, 0});
+  b.kit.turn(Ask{8, std::nullopt, 0, 0});  // meanwhile: the last one counts, once the reader has answered
+  b.models_step();
+  REQUIRE(b.process.asked.size() == before + 1);
+  CHECK(std::get<msg::Model>(b.process.asked.back()).number == 50);
+  b.process.says(model(b.last_id()));
+  b.models_step();
+  REQUIRE(m.shown.has_value());
+  CHECK(m.shown->ask == Ask{50, std::nullopt, 3, -1});
+  CHECK(m.shown->has);
+  CHECK(m.shown->before == 40);
+  CHECK(m.shown->after == 60);
+  CHECK(m.shown->size == std::array<std::uint32_t, 3>{1'204, 2'050, 800});
+  CHECK(m.shown->triangles == 1'500);
+  CHECK(m.shown->more == 2);
+  REQUIRE(m.shown->pieces.size() == 3);
+  CHECK(m.shown->pieces[0].corners == 700);
+  CHECK(m.shown->pieces[1].why == DevkitFault::Malformed);
+  CHECK(m.shown->pieces[2].triangles == 300);
+  CHECK(m.shown->pieces[0].coloured);
+  CHECK_FALSE(m.shown->pieces[2].coloured);
+  CHECK(m.views == 1);
+  CHECK(en::overlay::devkit_model(m) != nullptr);
+
+  // The last one asked for meanwhile: not there, with its neighbours.
+  CHECK(std::get<msg::Model>(b.process.asked.back()).number == 8);
+  CHECK(m.reading == Ask{8, std::nullopt, 0, 0});
+  msg::ModelFound none;
+  none.id = b.last_id();
+  none.before = 7;
+  none.after = 0xFFFF'FFFFu;  // no page could ask for that one
+  b.process.says(none);
+  b.models_step();
+  CHECK_FALSE(m.reading.has_value());
+  CHECK_FALSE(m.shown->has);
+  CHECK(m.shown->before == 7);
+  CHECK_FALSE(m.shown->after.has_value());
+  CHECK(en::overlay::devkit_model(m) == nullptr);
+  CHECK(m.views == 2);
+
+  // One that can't be read keeps its neighbours too; and the reader's own fault has none.
+  b.kit.turn(Ask{9, std::nullopt, 0, 0});
+  b.models_step();
+  none.id = b.last_id();
+  none.has = true;
+  none.why = msg::Outcome::Damaged;
+  b.process.says(none);
+  b.models_step();
+  CHECK(m.shown->why == DevkitFault::Damaged);
+  CHECK(m.shown->before == 7);
+  b.kit.turn(Ask{9, std::nullopt, 0, 0});  // again: it is asked for again
+  b.models_step();
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Busy});
+  b.models_step();
+  CHECK(m.shown->why == DevkitFault::Busy);
+  CHECK_FALSE(m.shown->before.has_value());
+
+  // The log has the questions' words and how they went, and nothing of an answer.
+  std::vector<std::string_view> went;
+  for (const Devkit::Note& n : b.kit.take_notes()) {
+    CHECK(n.asked == "model");
+    went.push_back(n.how);
+  }
+  CHECK(went == std::vector<std::string_view>{"ok", "ok", "damaged", "busy"});
+
+  // Anew, the views go on from where they were, so that no page keeps an old view's tiles.
+  const std::uint32_t views = m.views;
+  b.kit.turn(Ask{50, std::nullopt, 0, 0});
+  b.models_step();
+  b.kit.check();
+  b.modelled();
+  CHECK_FALSE(m.shown.has_value());
+  CHECK_FALSE(m.reading.has_value());
+  b.model_shown();
+  CHECK(m.views == views + 1);
+
+  b.kit.check();
+  b.models_step();
+  b.process.says(ready());
+  b.models_step();
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::NoKey});
+  b.models_step();
+  CHECK(m.known);
+  CHECK(m.why == DevkitFault::NoKey);
+  b.kit.turn(Ask{1, std::nullopt, 0, 0});
+  b.models_step();
+  b.process.says(msg::ModelsFound{b.last_id(), 1, 1u});  // another question's answer
+  b.models_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+}
+
+TEST_CASE("devkit: a model is turned without being read again, and a tile of another view is not shown") {
+  using Ask = en::overlay::DevkitModelAsk;
+  Bench b;
+  const auto& m = b.kit.facts().models;
+  b.modelled();
+  b.draw_model(1, 4, 0, 0);  // none is shown yet
+  REQUIRE(b.kit.take_tiles().size() == 1);
+  b.model_shown();
+  const std::size_t before = b.process.asked.size();
+  std::string pixels(msg::kTileBytes, '\0');
+  for (std::size_t i = 0; i < 4; ++i) pixels[400 + i] = static_cast<char>(i + 1);
+
+  // A tile is asked for as it lies, and shown as it comes.
+  b.draw_model(2, 2, 3, 1);
+  REQUIRE(b.process.asked.size() == before + 1);
+  CHECK(std::get<msg::View>(b.process.asked.back()) == msg::View{b.last_id(), 50, std::nullopt, 0, 0, 2, 3, 1});
+  b.process.says(msg::ViewDrawn{b.last_id(), 1, pixels});
+  b.models_step(40);
+  auto drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 2);
+  CHECK(drawn[0].pixels == std::vector<std::uint8_t>(pixels.begin(), pixels.end()));
+
+  // While another is read, none of the last one's: the reader would have to read that again. The next view has its own.
+  const std::uint32_t kept = m.views;
+  b.kit.turn(Ask{60, std::nullopt, 0, 0});
+  b.models_step();
+  REQUIRE(m.reading.has_value());
+  const std::size_t reading = b.process.asked.size();
+  b.draw_model(20, 4, 0, 0);
+  CHECK(b.process.asked.size() == reading);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 20);
+  CHECK(drawn[0].pixels.empty());
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Busy});
+  b.models_step();
+  CHECK(m.views == kept + 1);
+  b.model_shown();
+  CHECK(m.views == kept + 2);
+
+  // Turned, and one piece alone: nothing but tiles is asked for, and what is on its way for the last view goes unseen.
+  b.draw_model(3, 4, 0, 0);
+  const std::uint32_t old = b.last_id(), views = m.views;
+  b.kit.turn(Ask{50, 2, 23, -6});
+  b.models_step();
+  CHECK(m.shown->ask == Ask{50, 2, 23, -6});
+  CHECK(m.views == views + 1);
+  CHECK_FALSE(m.reading.has_value());
+  b.kit.turn(Ask{50, 2, 23, -6});  // the view shown
+  b.models_step();
+  CHECK(m.views == views + 1);
+  b.draw_model(4, 4, 0, 0);
+  CHECK(std::get<msg::View>(b.process.asked.back()) == msg::View{b.last_id(), 50, 2, 23, -6, 4, 0, 0});
+  b.process.says(msg::ViewDrawn{old, 1, pixels});
+  b.process.says(msg::ViewDrawn{b.last_id(), 0, {}});  // wholly clear
+  b.models_step();
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);
+  for (const auto& t : drawn) CHECK(t.pixels.empty());
+
+  // A fault counts for the view it is of, and for no picture and no map.
+  b.draw_model(5, 4, 0, 0);
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::TooLarge});
+  b.models_step();
+  CHECK(m.failed == 1);
+  CHECK(m.last == DevkitFault::TooLarge);
+  CHECK(b.kit.facts().map.failed == 0);
+  CHECK(b.kit.facts().pictures.failed == 0);
+  b.draw_model(6, 4, 0, 0);
+  b.kit.turn(Ask{50, std::nullopt, 23, -6});
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::TooLarge});
+  b.models_step();  // read first, and turned after
+  b.draw_model(7, 4, 0, 0);
+  const std::uint32_t late = b.last_id();
+  b.kit.turn(Ask{50, std::nullopt, 0, 0});
+  b.models_step();
+  CHECK(m.failed == 0);
+  b.process.says(msg::Fault{late, msg::Outcome::TooLarge});
+  b.models_step();
+  CHECK(m.failed == 0);
+  CHECK(b.kit.facts().map.failed == 0);
+  CHECK(b.kit.take_tiles().size() == 3);
+
+  // A piece that can't be read has no tile.
+  b.kit.turn(Ask{50, 1, 0, 0});
+  b.models_step();
+  CHECK(en::overlay::devkit_model(m) == nullptr);
+  const std::size_t asked = b.process.asked.size();
+  b.draw_model(8, 4, 0, 0);
+  CHECK(b.process.asked.size() == asked);
+  CHECK(b.kit.take_tiles().size() == 1);
+
+  // All that may wait at once: a self-test, the lists and one of each kind beside every tile.
+  b.kit.turn(Ask{50, std::nullopt, 0, 0});
+  b.models_step();
+  for (std::uint64_t i = 0; i < Devkit::kMostTiles; ++i) b.draw_model(20 + i, 4, 0, 0);
+  CHECK(b.kit.take_tiles().empty());
+  b.draw_model(99, 4, 0, 0);
+  CHECK(b.kit.take_tiles().size() == 1);
+  const std::size_t tiles = b.process.asked.size();
+  Devkit::Open all;
+  all.test = all.texts = all.map = all.pictures = all.models = true;
+  b.kit.show({});
+  b.kit.look({100, 0});
+  b.kit.turn(Ask{60, std::nullopt, 0, 0});
+  b.now += 100;
+  b.kit.step(true, all, b.now);
+  CHECK(b.process.asked.size() == tiles + 7);  // the count of models was here before
+  CHECK(Devkit::kMostTiles + 8 <= msg::kMostWaiting);
+  b.process.says(msg::ImageDrawn{msg::id_of(b.process.asked[tiles - Devkit::kMostTiles]), 0, {}});  // a picture's answer
+  b.models_step();
   CHECK(b.kit.facts().why == Why::Broken);
   CHECK(b.kit.take_tiles().size() == Devkit::kMostTiles);
 }

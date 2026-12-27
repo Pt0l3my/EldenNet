@@ -1,6 +1,8 @@
 // The recordings of the game's people in the DLL (dll.hpp; en-shell's recordings.hpp; O270): the devkit's reader run
 // for them beside the game, and for the dashboard with the game closed. T6 alone. The log has what was asked, how long
-// it took, how it went and how many there were; never whose, which, a word or a sound.
+// it took, how it went and how many there were; never whose, which, a word or a sound. The player's own sound files go
+// the same way (O277), to a process of their own that opens no game; the log has of one its kind, how it went and how
+// long its sound lasts, never its name.
 //
 // A probe build with a game's path in ELDENNET_TEST_RECORDINGS opens that game; with ELDENNET_TEST_RECORDINGS_ASK set
 // too it asks by itself: who there is, what the first of them says, and the sound of the first of it.
@@ -24,10 +26,10 @@ using en::shell::LogLevel;
 using en::shell::Recordings;
 
 struct Asking {
-  ReaderPipe process;
+  ReaderPipe process, files;
   Recordings recordings;
-  Asking(std::wstring program, std::string game)
-      : process(std::move(program)), recordings(process, std::string(kVersionLabel), std::move(game)) {}
+  Asking(const std::wstring& program, std::string game)
+      : process(program), files(program), recordings(process, files, std::string(kVersionLabel), std::move(game)) {}
 };
 constinit Asking* g_asking = nullptr;  // T6's: made when somebody first asks, never destroyed
 
@@ -40,6 +42,10 @@ void write_notes(Asking& a) {
       case What::Who: l.num("people", n.count).num("unread", n.unread); break;
       case What::Says: l.num("recordings", n.count); break;
       case What::Sound: l.num("length_ms", n.count); break;
+      case What::File:
+        if (!n.kind.empty()) l.word("kind", n.kind);
+        l.num("length_ms", n.count);
+        break;
       default: break;
     }
     if (n.exit) l.hex("exit", *n.exit);
@@ -107,6 +113,8 @@ void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t n
     write_notes(*g_asking);
   });
 }
+
+unsigned long recordings_wait() noexcept { return g_asking != nullptr && g_asking->recordings.quick() ? 10 : 100; }
 
 void recordings_stop(std::uint64_t now) noexcept {
   if (g_asking == nullptr) return;

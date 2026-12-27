@@ -141,8 +141,8 @@ class = "ambient"
 lines = "pool_then_seed"
 
 # A persona's own lines (NPC §5.9, §7.8; DESIGN §8.9; v0.4 slice 4): a live line on the dialogue slot, its seed the
-# fallback. The greeting and quest business come on the Tarnished's approach (the prepare ring's entry, then CameNear
-# within range.talk_m); quest business also on a new stage in the ring or the persona's autonomy tick; the autonomy
+# fallback. The greeting and quest business come on the Tarnished's approach (as they are noticed within
+# range.talk_m, and at CameNear); quest business also on a new stage there or the persona's autonomy tick; the autonomy
 # remark on the tick, within range.talk_m. Cooldowns are the player's (`reactions`, `autonomy.period_s`).
 [[trigger]]
 id = "stage_talk"

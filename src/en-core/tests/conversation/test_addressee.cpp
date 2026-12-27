@@ -45,6 +45,34 @@ TEST_CASE("labelled: a name, whole words, case and accents aside, the longest fi
   CHECK(labelled("Old  Tam", names) == "Old  C");  // two spaces: not the whole name
   CHECK(labelled("", names).empty());
   CHECK(labelled("Kalé", {}) == "Kalé");
+  // B126: a hyphen as good as a space; a name of one letter, but not the end of "I'd".
+  const std::vector<std::pair<std::string, std::string>> more = {{"D", "B"}, {"Jar Bairn", "C"}};
+  CHECK(labelled("D, I'd ask Jar-Bairn, and you'd ask D's brother.", more) == "B, I'd ask C, and you'd ask B's brother.");
+  CHECK(labelled("D'you know the road? I got a d for it.", more) == "D'you know the road? I got a d for it.");
+  // What two of them would both answer to is nobody's; the rest of their names stays theirs.
+  const std::vector<std::pair<std::string, std::string>> kin = {
+      {"Ada Marsh", "A"}, {"Marsh", "A"}, {"Tom Marsh", "B"}, {"Marsh", "B"}, {"Marsh", "B"}};
+  CHECK(labelled("Marsh, or Tom Marsh?", kin) == "Marsh, or B?");
+}
+
+TEST_CASE("called_by: every name of their road, and the words of a longer one, but no title and no short word") {
+  const auto persona = [](std::string name, std::vector<std::string> later) {
+    Persona p;
+    p.display_name_fallback = std::move(name);
+    p.stages.emplace_back();
+    for (std::string& n : later) {
+      p.stages.emplace_back();
+      p.stages.back().name = std::move(n);
+    }
+    return p;
+  };
+  using Names = std::vector<std::string>;
+  CHECK(called_by(persona("Oswin Tarrow", {}), "Oswin Tarrow") == Names{"Oswin", "Tarrow"});
+  CHECK(called_by(persona("Tam", {}), "Old Ferryman Tam") == Names{"Tam"});  // the game's name gives no word
+  CHECK(called_by(persona("Brother Edric", {}), "Brother Edric") == Names{"Edric"});
+  CHECK(called_by(persona("Una Fell", {}), "Una Fell").empty());             // both words are too short
+  CHECK(called_by(persona("the man by the well", {}), "Wren").size() == 1);  // the whole of it, and no word
+  CHECK(called_by(persona("Wren", {"Isolde"}), "Wren") == Names{"Isolde"});
 }
 
 TEST_CASE("addressee_call: the target's key is the rule; names become labels; no template keeps the built-in layout") {

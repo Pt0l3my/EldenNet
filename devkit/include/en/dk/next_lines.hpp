@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -56,7 +57,9 @@ struct TalkNow {
   // numbers behind it; 0: none is known.
   std::int32_t if_bank = 0;
   std::vector<TalkChoice> choices;
-  std::vector<std::int64_t> chosen;  // what the player answers, one choice after another; the first without one halts it
+  // What the player answers, one choice after another; the first without one halts it. The run begins with the talk all
+  // the same, so `flag` has to say what stood then: the talk may have changed some of them since.
+  std::vector<std::int64_t> chosen;
 };
 
 struct NextLine {
@@ -109,12 +112,40 @@ struct NextLines {
   std::int64_t asks = 0;
   double seconds = 0;  // that passed while nothing else went on
   std::vector<TalkOffer> offered;           // with Choice alone
+  std::uint32_t choices = 0;                // how many of the answers given it came to
+  std::uint32_t since = 0;                  // of `lines`, the first said after the last of these
   std::uint32_t steps = 0;                  // ways taken from one state to another
   std::uint64_t work = 0;                   // bytes of words worked out
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
   std::set<std::int64_t> answered;          // the questions that an answer was given to
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
 };
+
+// What words ask, and what the answer is held against: for telling what a script wants before it does something.
+enum class TalkHow : std::uint8_t {
+  Otherwise,  // reckoned with, or held against something that isn't a number
+  Same,
+  NotSame,
+  Above,
+  AtLeast,
+  Below,
+  AtMost,
+  Bare,  // held against nothing: where it stands for a condition, anything but 0 is so
+};
+
+// What is asked where a run stays: `out` and `round` as in NextLines. Each once, by rising questions, the machine called
+// last before those that wait for one they called.
+struct TalkStay {
+  bool calling = false;        // in a machine that waits for another
+  std::int64_t question = 0;
+  TalkHow how = TalkHow::Bare;
+  std::optional<double> with;  // none: held against nothing, or a number that isn't known
+  std::uint32_t times = 1;     // so often, over different flags or places
+  friend bool operator==(const TalkStay&, const TalkStay&) = default;
+};
+inline constexpr std::int64_t kAsksFlag = 15;  // the question whether a flag is set
+[[nodiscard]] std::vector<TalkStay> asked_where_it_stays(const Talk& talk, std::span<const std::uint32_t> out,
+                                                         std::span<const std::uint32_t> round);
 
 struct NextLineLimits {
   std::uint32_t max_steps = 4'096;

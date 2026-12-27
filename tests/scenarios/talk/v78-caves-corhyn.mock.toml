@@ -1,0 +1,23 @@
+# The replies of v78-caves-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Flowers, and those who tend them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "In the west, so it is said."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Misbegotten, poor souls."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Walls that are no walls."
+first_token_ms = 600
+chunk_ms = 40

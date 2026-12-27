@@ -27,6 +27,29 @@ std::string parse_error(const std::vector<std::string>& args) {
 }
 }  // namespace
 
+TEST_CASE("options: the window's own, and an update's") {
+  const auto one = parse_options(std::vector<std::string>{"--window", "--file", "a.zip", "--releases-port", "8080"});
+  REQUIRE(one.has_value());
+  CHECK(one->action == Action::Start);
+  CHECK(one->window);
+  CHECK(one->file == "a.zip");
+  CHECK(one->releases_port == 8080);
+  const auto two = parse_options(std::vector<std::string>{"--update-to", "a folder", "--after", "4242"});
+  REQUIRE(two.has_value());
+  CHECK(two->action == Action::Update);
+  CHECK(two->update_to == "a folder");
+  CHECK(two->after_pid == 4242);
+  const auto plain = parse_options(std::vector<std::string>{});
+  REQUIRE(plain.has_value());
+  CHECK_FALSE((plain->window || plain->no_window || plain->file || plain->update_to || plain->after_pid != 0));
+  for (const std::vector<std::string>& bad :
+       {std::vector<std::string>{"--file"}, {"--releases-port", "0"}, {"--releases-port", "65536"}, {"--after", "x"},
+        {"--update-to"}, {"--update-to", "a", "--backup-only"}}) {
+    CAPTURE(bad.front());
+    CHECK_FALSE(parse_options(bad).has_value());
+  }
+}
+
 TEST_CASE("options: the defaults start the game, inject when suspended, back up") {
   const Options o = parse_ok({});
   CHECK(o.action == Action::Start);
@@ -256,6 +279,9 @@ TEST_CASE("options: a job file goes with --read and the hash its package names i
   CHECK(parse_error({"--read", "--read-plan", "24"}) ==
         "--read-plan 24 is a job file's: give the file with --read-job");
   CHECK(parse_error({"--read", "--allow-sheet"}) == "--allow-sheet goes with --read-job or --check-job");
+  CHECK_FALSE(o.allow_write);
+  CHECK(parse_ok({"--read", "--read-job=a.toml", "--read-job-sha256=" + hash, "--allow-write"}).allow_write);
+  CHECK(parse_error({"--read", "--allow-write"}) == "--allow-write goes with --read-job or --check-job");
   const Options check = parse_ok({"--check-job", "a.toml", "--allow-sheet"});
   CHECK(check.action == Action::CheckJob);
   CHECK(*check.check_job == "a.toml");
@@ -367,10 +393,19 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "This game build (3.14.15.0) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay "
         "inactive until an update arrives.");
   CHECK(error_text(ErrorCode::E14, "the list is missing or damaged") ==
-        "EldenNet's own files are incomplete: the list is missing or damaged. Unpack EldenNet's download into the "
-        "game's folder again. Launch anyway? EldenNet will stay inactive.");
+        "EldenNet's own files are incomplete: the list is missing or damaged. Start EldenNet.exe in the folder you "
+        "unpacked and press Launch: it puts back what is missing. Launch anyway? EldenNet will stay inactive.");
   CHECK(error_action(ErrorCode::E14) == error_action(ErrorCode::E05));
   CHECK(exit_code(ErrorCode::E14) == 24);
+  // Windows' 740 has a message and a way on of its own; every other number stays E09's.
+  CHECK(start_failure(740) == ErrorCode::E16);
+  CHECK(start_failure(2) == ErrorCode::E09);
+  CHECK(start_failure(5) == ErrorCode::E09);
+  CHECK(error_text(ErrorCode::E16).find("only as administrator") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16) == "Start as administrator");
+  CHECK(error_text(ErrorCode::E16, {}, kTickToRemove).find("Neither the game nor EldenNet needs it") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16, kTickToRemove) == "Turn it off and start");
+  CHECK(exit_code(ErrorCode::E16) == 26);
   CHECK(error_text(ErrorCode::E09, "the file is missing", 2) ==
         "The game could not be started: the file is missing (code 2).");
   CHECK(error_text(ErrorCode::E10, "CreateRemoteThread", 5) ==
@@ -380,6 +415,19 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
   CHECK(error_action(ErrorCode::E10) == "Start without EldenNet");
   CHECK(error_action(ErrorCode::E02).empty());
   CHECK(notices().size() == 4);
+}
+
+TEST_CASE("texts: a start of the player's own that brought no game says what came of it, by the file's name") {
+  for (const JoinEnd e : {JoinEnd::OtherCopy, JoinEnd::AntiCheat, JoinEnd::NoGame, JoinEnd::NotStarted,
+                          JoinEnd::NotReady, JoinEnd::Closed}) {
+    const std::string s = join_problem(e, "start it.cmd", 5);
+    CHECK(s.find("\"start it.cmd\"") != std::string::npos);
+    CHECK(error_text(ErrorCode::E17, s) == s);
+  }
+  CHECK(join_problem(JoinEnd::NotStarted, "a.exe", 5).find("(code 5)") != std::string::npos);
+  CHECK(join_problem(JoinEnd::Game, "a.exe").empty());
+  CHECK(error_action(ErrorCode::E17).empty());
+  CHECK(exit_code(ErrorCode::E17) == 27);
 }
 
 TEST_CASE("records: how a session ended") {
@@ -423,6 +471,17 @@ TEST_CASE("records: the status and the crash record copied from a watch block; m
   CHECK(c->chained);
   CHECK(c->offset == 0x1234);
   CHECK(c->module == "fake_game.exe");
+  CHECK(c->calls.empty());
+  w::add_crash_call(*b, name.c_str(), name.size(), 0x5678);
+  w::add_crash_call(*b, L"", 0, 0);
+  for (int i = 0; i < 40; ++i) w::add_crash_call(*b, L"b\u00f6x.dll", 7, 0x10);
+  const auto led = copy_crash(*b);
+  REQUIRE(led.has_value());
+  REQUIRE(led->calls.size() == w::kCrashCalls);  // no more than there is room for
+  CHECK(led->calls[0].module == "fake_game.exe");
+  CHECK(led->calls[0].offset == 0x5678);
+  CHECK(led->calls[1].module.empty());
+  CHECK(led->calls[2].module == "b?x.dll");
 
   CHECK(safe_module_name("C:\\Users\\Someone\\mods\\x.dll") == "x.dll");
   CHECK(safe_module_name("a/b/m\xC3\xB6.dll") == "m??.dll");
@@ -438,7 +497,7 @@ TEST_CASE("records: the JSON form holds numbers, fixed words and module names; t
   r.mode = "suspended";
   r.exit_code = 0xC0000005u;
   r.kind = EndKind::Crash;
-  r.crash = CrashInfo{0xC0000005u, w::ThreadKind::Game, false, 0x40, "fake_game.exe"};
+  r.crash = CrashInfo{0xC0000005u, w::ThreadKind::Game, false, 0x40, "fake_game.exe", {{"kernel32.dll", 0x99}}};
   r.modules = {"fake_game.exe", "kernel32.dll"};
   r.marks = {1000, 2000};
   CHECK(worth_keeping(r));
@@ -446,6 +505,9 @@ TEST_CASE("records: the JSON form holds numbers, fixed words and module names; t
   CHECK(j["kind"] == "crash");
   CHECK(j["exit_code_hex"] == "0xC0000005");
   CHECK(j["crash"]["thread"] == "game");
+  REQUIRE(j["crash"]["calls"].size() == 1);
+  CHECK(j["crash"]["calls"][0]["module"] == "kernel32.dll");
+  CHECK(j["crash"]["calls"][0]["offset"] == 0x99);
   CHECK(j["modules"].size() == 2);
   CHECK(j["explained"] == false);
   const auto text = explanation(j);

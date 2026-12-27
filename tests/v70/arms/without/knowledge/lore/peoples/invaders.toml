@@ -1,0 +1,39 @@
+# The library: peoples / invaders (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written
+# from the research note docs/authoring/lore/peoples/invaders.md and never from the game's text. The recusants have
+# their own file. Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.invaders.bloody_fingers"
+audience = ["kind:hunter", "kind:tarnished~rumour"]
+subjects = ["npc:yura"]
+when    = ["true"]
+spoiler = 0
+topics  = ["bloody finger", "red phantom", "invader", "invaded", "do they invade", "invasion", "red ghost", "red spirit"]
+see     = ["lore.peoples.recusants.hunters_of_kin", "lore.powers.grace.tarnished"]
+src     = ["lore-note:peoples.invaders.bloody_fingers"]
+content = "base"
+drafted = "assisted"
+review  = "B12-the-feared"
+text    = "Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them."
+
+  [[entry.part]]
+  id      = "hunters"
+  topics  = ["hunter of bloody fingers", "hunts the invaders"]
+  text    = "There are those who hunt the bloody fingers in turn."
+
+  # B21: whom they serve. He has no name here, and where he keeps his court is not here. Hearsay even to hunters:
+  # only the one who hunts the bloody fingers holds it surely, by his own tie.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
+  topics  = ["lord of blood", "whom the bloody fingers serve", "dynasty of blood"]
+  text    = "The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood in it."
+
+  # B85: his other servants.
+  [[entry.part]]
+  id      = "nobles"
+  audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
+  topics  = ["bloody robes", "red robes", "hooded nobles", "pool of blood", "out of the blood", "blood on their robes", "out of blood", "puddle of blood", "rise from blood"]
+  text    = "Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground."

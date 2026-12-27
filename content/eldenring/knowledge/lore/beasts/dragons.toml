@@ -10,6 +10,7 @@ audience = ["kind:hunter", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["dragon", "hunting ground"]
+looks   = ["huge", "giant", "flying", "winged", "wings", "lizard", "scales", "breathing", "fire", "swooping", "landed"]
 see     = ["lore.places.limgrave.roads"]
 src     = ["lore-note:beasts.dragons.dragons"]
 content = "base"

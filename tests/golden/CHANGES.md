@@ -11,6 +11,50 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-27 `tests/pages/golden/voice.samples-1920x1080.txt` and `tests/pages/world/topics.json`: the row that the page
+  opens on, the player's own, has its data in the fixture now; and Say it stands in a section of its own, How it
+  sounds, which is there only while a voice is in use (Grace's GR174).
+- 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of the six states: GraceUI 0.2.185. A button
+  that can't be used now is drawn half as strong and says why under the mouse; and Voice has the page Custom voice
+  samples, with one collection for everybody, while a character's page has one of them, or none (O277). What is in use
+  is told once somebody is chosen in the list, and not as three empty lines before.
+- 2026-12-26 `tests/pages/golden/{voice.samples,voice.tts,voice.tts.world}-1920x1080.txt`: the line under the title of
+  Voice samples speaks of the player's own files too (O277).
+- 2026-12-26 `tests/pages/world/topics.json`: a character's page on Voice samples has their own folder, with the
+  button that opens it (O277).
+- 2026-12-26 `tests/pages/golden/voice.samples-1920x1080.txt`: the player stands first in the list, under Yourself,
+  and the block of files is there once somebody is chosen (O277).
+- 2026-12-26 all six states' `topics.json`: the headings of the guide to voices, which has the player's own voice files,
+  a voice for themselves and the voices folder as parts of their own (O277).
+- 2026-12-26 `tests/pages/world/topics.json`: Voice › Voice samples has the player first, under Yourself, and one
+  character with two files of the player's own, one of them in use (O277).
+- 2026-12-26 `tests/pages/golden/*` (35 pages): GraceUI 0.2.183. A page longer than the display has a scroll bar at its right
+  edge, and a Related link to a page of GraceUI's own shows only where that page is there, by its name (Interface, First
+  light): the preview has EldenNet's pages alone.
+- 2026-12-26 `tests/pages/browser/off_game.txt`, `tests/pages/golden/docs-1920x1080.txt` and topics.json of all six states:
+  Tools › Devkit says where EldenNet's own texts share six words on end with the player's game (Same words, by our file
+  and line alone), and the first guide names Open in browser, GraceUI's button at the top of the menu (its D492).
+- 2026-12-26 `tests/pages/golden/{behaviour.pacing,behaviour.speaking,settings.interface,tools.report,tools.report.world,
+  voice.tts.world}`, `tests/pages/browser/off_game.txt` and topics.json of all six states: people notice, speak and hear
+  from 25 metres (WHY§1988), the switch Floating Text in bold, and the guides' words on both, on Try it and on the
+  dashboard's program (WHY§1990).
+- 2026-12-26, tests/pages (topics.json of all six states, docs-1920x1080.txt): the guide on troubleshooting has one section on
+  a menu that does not open or looks wrong, made of the two that came together here.
+- 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: Tools › Game models lists
+  EldenNet's characters by name (WHY§1930), and says whose the model shown is.
+- 2026-12-26 `tests/pages/off_game/topics.json` and `tests/pages/browser/off_game.txt`: Tools › Game models draws a model
+  in the game's own colours, and its pieces' table says which piece is drawn in them and which as grey clay (O78).
+- 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of all six states: GraceUI 0.2.178, whose
+  browser view looks as the menu in game does and grows with its window; and the guides on installing, starting and
+  troubleshooting, for the launcher's window (O271), a start through a mod loader, and what to do about faded colours.
+- 2026-12-26, tests/pages (topics.json of all six states, voice.samples.world): Voice samples has Try it, a sentence of
+  ours in a character's own voice, and a golden of its own; the guide on installing says how a loader of the player's
+  own loads EldenNet.
+- 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: the page Tools › Game models (O78).
+- 2026-12-26 `tests/pages/golden/*` (15 files) and `tests/pages/browser/*`: GraceUI 0.2.177 (G53) and 0.2.178. In game the mark WIP
+  stands on the rail beside the pages for later versions, and one stroke and one text more on each page that shows it;
+  the browser's tables have their heads in small letters, as the menu in game. The guides' new words (docs-1920x1080.txt,
+  and the document's topic in all six states), and one sentence on AI › Models and servers.
 - 2026-12-26 `tests/pages/golden/*` (17 files with `browser/*`): GraceUI 0.2.176, the owner's wish. Every switch has On or Off
   beside it and a grey knob while off. Nothing else moves.
 - 2026-12-26, tests/pages (topics.json of all six states, voice.tts, tools.report, browser/): the page Voice samples

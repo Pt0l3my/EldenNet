@@ -9,6 +9,7 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <span>
 
@@ -26,9 +27,6 @@ using roles::Item;
 using namespace slots;
 
 constexpr bool is_handle(std::uint64_t h) { return h != 0 && h != ~std::uint64_t{0}; }
-constexpr std::uint32_t set_of(std::uint64_t handle) {
-  return (static_cast<std::uint32_t>(handle) >> kHandleSlotBits) & ((1u << kHandleSetBits) - 1);
-}
 constexpr std::uint32_t slot_of(std::uint64_t handle) {
   return static_cast<std::uint32_t>(handle) & ((1u << kHandleSlotBits) - 1);
 }
@@ -170,30 +168,70 @@ std::size_t ErBackend::summoned_at(const GameThread& gt, std::span<std::uint64_t
   return n;
 }
 
-std::optional<ErBackend::Stands> ErBackend::stands_at(const GameThread& gt, std::uint64_t at) {
+bool ErBackend::call_told(bool leads) const noexcept {
+  const FieldLayout* team = b_.field(Fld::ChrTeam);
+  const FieldLayout* on = b_.field(Fld::ChrSwitchedOn);
+  if (team == nullptr || on == nullptr || team->is_far || on->is_far) return false;
+  return leads || (confirmed(Fld::ChrTeam) && confirmed(Fld::ChrSwitchedOn));
+}
+
+std::optional<ErBackend::Stands> ErBackend::stands_at(const GameThread& gt, std::uint64_t at, bool leads) {
   const FieldLayout* handle = b_.field(Fld::ChrHandle);
   const FieldLayout* type = b_.field(Fld::ChrType);
   if (handle == nullptr || type == nullptr || handle->is_far || type->is_far) return std::nullopt;
-  // From the object's start to the farther of the two, so that each field is read where the table has it.
+  const bool told = call_told(leads);
+  const FieldLayout* team = told ? b_.field(Fld::ChrTeam) : nullptr;
+  const FieldLayout* on = told ? b_.field(Fld::ChrSwitchedOn) : nullptr;
+  // From the object's start to the farthest of them, so that each field is read where the table has it.
   const std::span<std::byte> bytes = scratch_->players();
-  const std::size_t size = (std::size_t{std::max(handle->off, type->off)} + 8 + 7) / 8 * 8;
+  std::uint32_t last = std::max(handle->off, type->off);
+  if (told) last = std::max({last, team->off, on->off});
+  const std::size_t size = (std::size_t{last} + 8 + 7) / 8 * 8;
   if (size > bytes.size() || !reader_.copy_into(gt, Group::World, at, bytes.first(size), 8)) return std::nullopt;
   const ObjView view(bytes.first(size));
   const auto h = view.u64(handle);
   const auto t = view.integer(type);
   if (!h || !t) return std::nullopt;
-  return Stands{*h, *t};
+  return Stands{*h, called_by(*t, told ? view.integer(team) : std::nullopt, told ? view.bit(on) : std::nullopt)};
+}
+
+std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, std::uint64_t at) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_word = b_.field(Fld::ChrParts);
+  const FieldLayout* const speech_word = b_.field(Fld::PartsSpeech);
+  const FieldLayout* const looks = b_.field(Fld::LooksAt);
+  for (const FieldLayout* f : {handle, parts_word, speech_word, looks}) {
+    if (f == nullptr || f->is_far) return std::nullopt;
+  }
+  const auto chr = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+  const std::uint64_t parts_at = chr ? chr->ptr(parts_word).value_or(0) : 0;
+  if (!plausible(parts_at)) return std::nullopt;
+  const auto h = chr->u64(handle);
+  const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
+  const std::uint64_t speech_at = parts ? parts->ptr(speech_word).value_or(0) : 0;
+  if (!h || !plausible(speech_at)) return std::nullopt;
+  const auto speech = object(gt, Group::World, Cls::Speech, speech_at, kSpeech, nullptr, false);
+  const auto now = speech ? speech->u64(looks) : std::nullopt;
+  if (!now) return std::nullopt;
+  return LookPlace{*h, at + handle->off, speech_at, parts_at + speech_word->off, *now, speech_at + looks->off,
+                   self_handle_seen_};
 }
 
 bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
-                       bool called) {
+                       Follow how) {
   const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
   if (!c || c->u64(b_.field(Fld::ChrHandle)) != handle) return false;  // another stands there by now, or nobody
   proto::Chr ch;
   if (read_chr(gt, *c, out, NAN, ch, false) != Body::Read) return false;
-  if (called && ch.kind != proto::kChrTypeWhiteSummonNpc) return false;  // gone home: whoever this is, nobody asked
-  ch.followed = true;
-  if (out.chars.full()) {
+  if (how == Follow::kWasCalled) ch.called = still_there(ch);
+  if (how == Follow::kMissed) {
+    if (ch.off == true || !(ch.dist_m <= (throttled_ ? opts_.throttled_within_m : opts_.keep_within_m))) return false;
+  } else if (how != Follow::kAnyone && !proto::is_called(ch)) {
+    return false;  // gone home: whoever this is, nobody asked
+  }
+  ch.followed = how != Follow::kMissed;
+  if (how == Follow::kMissed && !(ch.dist_m < room_within(out))) return false;
+  if (out.chars.full() || (how == Follow::kMissed && out.chars.size() >= most_near())) {
     // The farthest of those near makes room, never one of the followed.
     const auto all = out.chars.items();
     const auto last = std::find_if(all.rbegin(), all.rend(), [](const proto::Chr& o) { return !o.followed; });
@@ -206,8 +244,41 @@ bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t han
   const auto all = out.chars.items();
   const auto place = std::find_if(all.begin(), all.end() - 1, [&](const proto::Chr& o) { return o.dist_m > ch.dist_m; });
   std::rotate(place, all.end() - 1, all.end());
-  if (seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{handle, at};
+  if (seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{handle, at, ch.dist_m};
   return true;
+}
+
+float ErBackend::room_within(const proto::WorldSnapshot& out) const noexcept {
+  if (out.chars.size() < most_near()) return std::numeric_limits<float>::infinity();
+  const auto all = out.chars.items();
+  const auto last = std::find_if(all.rbegin(), all.rend(), [](const proto::Chr& o) { return !o.followed; });
+  return last == all.rend() ? -std::numeric_limits<float>::infinity() : last->dist_m;
+}
+
+// Whoever was on the list of who is near a moment ago and isn't now is looked at where they stood, and told for
+// kNearKeptMs more: the game was at its list as it was read, or the walk stopped at a body that the game has let go of.
+// Whoever is truly gone, or switched off, or stands farther off by now, isn't. `near`: how many of those seen in this
+// reading the list had; the rest were followed.
+void ErBackend::keep_missed(const GameThread& gt, proto::WorldSnapshot& out, std::size_t near) {
+  const std::uint64_t now = reading_since_us_ / 1000;
+  decltype(kept_) next{};
+  std::size_t n = 0;
+  for (std::size_t i = 0; i < near && n < next.size(); ++i) next[n++] = Kept{seen_[i], now};
+  for (std::size_t i = 0; i < kept_n_ && n < next.size() && out.player; ++i) {
+    const Kept k = kept_[i];
+    const auto told = seen_.begin() + static_cast<std::ptrdiff_t>(seen_count_);
+    if (now > k.at_ms + kNearKeptMs ||
+        std::any_of(seen_.begin(), told, [&](const Seen& o) { return o.handle == k.who.handle; })) {
+      continue;
+    }
+    if (short_of(kFollowCopies + kKeptForTexts)) break;
+    if (!(k.who.dist_m < room_within(out))) continue;  // the reading is full of nearer ones
+    if (!follow(gt, k.who.address, k.who.handle, out, Follow::kMissed)) continue;
+    next[n++] = k;
+    ++near_kept_;
+  }
+  kept_ = next;
+  kept_n_ = n;
 }
 
 void ErBackend::meet(Called& fight, std::uint64_t handle) noexcept {
@@ -225,13 +296,14 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
     fight.quiet = fight.met ? 0 : static_cast<std::uint8_t>(std::min(fight.quiet + 1, 100));
     fight.met = false;
     fight.all = fight.wide && !fight.all;
+    fight.again_ms = now_ms() + kSearchAgainMs;
   };
-  // Whoever stands where the set says `handle_is` stands: its own handle first, and only then its type.
+  // Whoever stands where the set says `handle_is` stands: its own handle first, and only then whether it is called.
   const auto body = [&](std::uint64_t at, auto handle_is) {
-    const auto kind = stands_at(gt, at);
+    const auto kind = stands_at(gt, at, fight.wide);
     if (!kind || !handle_is(kind->handle)) {
       ++odd_slots_;
-    } else if (kind->type == proto::kChrTypeWhiteSummonNpc) {
+    } else if (kind->called) {
       meet(fight, kind->handle);
     }
   };
@@ -327,22 +399,39 @@ void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
       called_.foe = foe;
     }
     called_.until_ms = now + kCalledForMs;
-  } else if (called_.foe != 0 && now >= called_.until_ms) {
+  } else if (called_.foe != 0 && now >= called_.until_ms + (kStayForMs - kCalledForMs)) {
     called_ = Called{};
   }
   if (called_.foe == 0) return;
-  for (const proto::Chr& c : out.chars) {
-    if (c.kind == proto::kChrTypeWhiteSummonNpc && set_of(c.handle.raw) != sets->summoned) meet(called_, c.handle.raw);
+  // Once the bar has gone their team is anybody's: whoever was called until then still is, for as long as they stay.
+  const bool over = foe == 0;
+  for (proto::Chr& c : out.chars) {
+    if (over && still_there(c)) {
+      const auto end = called_.who.begin() + static_cast<std::ptrdiff_t>(called_.n);
+      const auto it = std::find(called_.who.begin(), end, c.handle.raw);
+      if (it != end && called_.there[static_cast<std::size_t>(it - called_.who.begin())]) c.called = true;
+    }
+    if (proto::is_called(c) && set_of(c.handle.raw) != sets->summoned) meet(called_, c.handle.raw);
   }
   for (std::size_t i = 0; i < called_.n; ++i) {
-    if (known(called_.who[i])) continue;
-    if (!room()) return;
-    if (const BodyAt body = body_at(gt, called_.who[i]); body.state == BodyAt::kFound) {
-      (void)follow(gt, body.at, called_.who[i], out, true);
+    const std::uint64_t who = called_.who[i];
+    if (const auto near = std::find_if(out.chars.begin(), out.chars.end(),
+                                       [&](const proto::Chr& c) { return c.handle.raw == who; });
+        near != out.chars.end()) {
+      if (!over) called_.there[i] = proto::is_called(*near);
+      continue;
     }
+    if (who == out.player->handle.raw) continue;
+    if (over && !called_.there[i]) continue;  // had fallen, or was gone, before the fight was over
+    if (!room()) return;
+    const BodyAt body = body_at(gt, who);
+    const bool told = body.state == BodyAt::kFound &&
+                      follow(gt, body.at, who, out, over ? Follow::kWasCalled : Follow::kCalled);
+    if (body.state != BodyAt::kUnread) called_.there[i] = told;
   }
   // The search comes last, and waits where the reading has taken long already: a snapshot is not to be slow for it.
-  if (called_.quiet < kQuietPasses && called_.n < called_.most() && room() &&
+  const bool due = called_.quiet < kQuietPasses || called_.next != 0 || now >= called_.again_ms;
+  if (due && now < called_.until_ms && called_.n < called_.most() && room() &&
       sys_.now_us() - reading_since_us_ < kSearchWithinUs) {
     look_for_the_called(gt, called_);
   }

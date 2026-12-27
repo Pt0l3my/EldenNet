@@ -1,0 +1,64 @@
+# The library: places / volcano_manor (proposal 0006 §3; B18, the middle of the journey). Our own words, written
+# from the research note docs/authoring/lore/places/volcano_manor.md and never from the game's text. Places are
+# named as the map names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or
+# simply so, waits on nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.places.volcano_manor.house"
+audience = ["home:volcano_manor", "home:gelmir", "heard"]
+subjects = ["boss:rykard", "w:manor_lord_fallen", "region:gelmir"]
+when    = ["true"]
+spoiler = 0
+topics  = ["volcano manor", "the manor", "house on the mountain"]
+see     = ["lore.places.gelmir.mountain", "lore.peoples.recusants.hunters_of_kin"]
+src     = ["lore-note:places.volcano_manor.house"]
+lexicon = ["Volcano", "Manor", "Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests."
+
+  # Its lord by name; the later version on the news of his fall, which opens it alone. What he became is not here.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir"]
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, the demigod who was lord of Volcano Manor, is dead."
+
+  # His name, as everybody has heard it (B119): that he is lord of this house is told by the two parts above and below.
+  [[entry.part]]
+  id      = "judge"
+  audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir", "heard"]
+  topics  = ["rykard", "praetor", "the judge"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Rykard is counted among the demigods. He was a judge in the old days, and a hard one."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, the demigod who was a hard judge in the old days, is dead."
+
+  # B85: its lord, as the wider land names him once a Great Rune is won, when the Hold does so too.
+  [[entry.part]]
+  id      = "lord_abroad"
+  audience = ["home:altus~rumour", "home:leyndell~rumour", "kind:learned~rumour", "kind:noble~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, the demigod who was lord of Volcano Manor, is said to be dead."

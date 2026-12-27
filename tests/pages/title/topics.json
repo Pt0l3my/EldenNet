@@ -234,7 +234,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -252,13 +252,13 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Custom voices · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -526,7 +526,7 @@
           ],
           [
             {
-              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+              "text": "Nobody speaks aloud until you give EldenNet a speech server of your own. Then they do, each with the voice your game gave them, as "
             },
             {
               "doc": "voices",
@@ -543,7 +543,7 @@
           ],
           [
             {
-              "text": "Some parts of the menu have no pages yet, and are not shown."
+              "text": "A page marked WIP is for a later version. It says what is to come, and nothing on it can be changed yet."
             }
           ],
           [
@@ -598,14 +598,21 @@
           ],
           [
             {
-              "text": "Start the game with "
+              "text": "Run "
             },
             {
               "code": true,
               "text": "EldenNet.exe"
             },
             {
-              "text": ", beside the game. The first time, read the notices it shows before the game starts."
+              "text": ", choose your copy of the game in its window and press "
+            },
+            {
+              "strong": true,
+              "text": "Launch"
+            },
+            {
+              "text": ". The first time, read the notices it shows before the game starts."
             }
           ],
           [
@@ -624,7 +631,14 @@
               "text": "Set up EldenNet"
             },
             {
-              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", a few short steps. To have it in your browser while the game runs, press "
+            },
+            {
+              "strong": true,
+              "text": "Open in browser"
+            },
+            {
+              "text": " at the top of the menu. Or type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute."
             }
           ],
           [
@@ -1576,7 +1590,7 @@
             "value": "Read"
           },
           {
-            "label": "All 99",
+            "label": "All 100",
             "value": "As shipped"
           }
         ],
@@ -5028,6 +5042,50 @@
     "names": {},
     "sentence": "Voices are off: characters are read, not heard.",
     "tried": {}
+  },
+  "voice.custom": {
+    "files": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Voice",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "used",
+          "label": "Used by"
+        },
+        {
+          "id": "stretch",
+          "label": "Made from"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        }
+      ],
+      "rows": []
+    },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "custom",
+          "words": "Sound files you put into this folder are taken while this page is open."
+        }
+      ]
+    }
+  },
+  "voice.library": {
+    "choices": [],
+    "empty": "No custom voice yet. Add one under Voice › Custom voice samples."
   },
   "voice.people": {
     "columns": [

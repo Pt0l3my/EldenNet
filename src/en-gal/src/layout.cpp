@@ -169,12 +169,20 @@ const ItemEntry* Layout::find_item(std::uint32_t id) const noexcept {
   return nullptr;
 }
 
+const JointBody* JointsLayout::of(std::int64_t model) const noexcept {
+  for (const JointBody& b : bodies) {
+    if (b.model == model) return &b;
+  }
+  return nullptr;
+}
+
 bool Layout::has_leads() const noexcept {
   const auto lead = [](LayoutStatus s) { return s == LayoutStatus::Lead; };
   if (task_ && lead(task_->status)) return true;
   if (fmg_ && (lead(fmg_->status) || std::ranges::any_of(fmg_->item_leads, std::identity{}))) return true;
   if (param_list_ && lead(param_list_->status)) return true;
   if (chr_sets_ && lead(chr_sets_->status)) return true;
+  if (joints_ && std::ranges::any_of(joints_->bodies, lead, &JointBody::status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
@@ -423,14 +431,15 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
     std::optional<FieldLayout> field = read_field(*ft, std::string(key.str()), at, errors, param);
     if (!field) continue;
     if (field->is_far) {
-      // Read by a copy of its own: a type of a few bytes, or a short array, anywhere in the first MiB of its object.
-      const bool small = field->type != FieldType::Utf16 && field->type != FieldType::Mat4f &&
-                         field->type != FieldType::DlMap && field->size != 0 &&
-                         field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes);
+      // Read by a copy of its own: a type of a few bytes, sixteen floats, or a short array, anywhere in the first MiB of
+      // its object.
+      const bool small = field->type != FieldType::Utf16 && field->type != FieldType::DlMap && field->size != 0 &&
+                         (field->type == FieldType::Mat4f ||
+                          field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes));
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector and an "
-                   "array of at most 1024 bytes");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, mat4f, dlvector and "
+                   "an array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {
@@ -628,6 +637,57 @@ std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool requ
     taken.push_back(static_cast<std::uint32_t>(*at));
     out.push_back(static_cast<std::uint32_t>(*at));
   }
+  return out;
+}
+
+// [joints]: the bodies whose neck and head are known (layout.hpp, JointBody). Lengths in the file are millimetres.
+JointsLayout read_joints(const toml::table& table, Errors& errors) {
+  Table t(table, "joints", errors);
+  JointsLayout out;
+  if (const auto size = t.integer("row_size", true, 0x30, 0x100)) out.row_size = static_cast<std::uint32_t>(*size);
+  if (out.row_size % 16 != 0) errors.add(t.where("row_size"), "must be a multiple of 16");
+  const toml::array* const list = t.array("body", true);
+  if (list != nullptr && (list->empty() || list->size() > kMaxJointBodies)) {
+    errors.add(t.where("body"), "must be 1 to " + std::to_string(kMaxJointBodies) + " bodies");
+  }
+  for (std::size_t i = 0; list != nullptr && i < list->size() && i < kMaxJointBodies; ++i) {
+    const std::string where = toml_read::indexed(t.where("body"), i);
+    const toml::table* const row = list->get(i)->as_table();
+    if (row == nullptr) {
+      errors.add(where, "must be a table");
+      continue;
+    }
+    Table r(*row, where, errors);
+    JointBody b;
+    const auto metres = [](std::int64_t mm) { return static_cast<float>(mm) / 1000.0f; };
+    const auto between = [&](std::string_view key, std::int64_t most, float& from, float& to) {
+      const toml::array* const two = r.array(key, true);
+      if (two == nullptr) return;
+      if (two->size() != 2) {
+        errors.add(r.where(key), "must be the least and the most");
+        return;
+      }
+      const auto a = toml_read::integer_of(*two->get(0), toml_read::indexed(r.where(key), 0), errors, 1, most);
+      const auto z = toml_read::integer_of(*two->get(1), toml_read::indexed(r.where(key), 1), errors, 1, most);
+      if (!a || !z) return;
+      if (*a >= *z) errors.add(r.where(key), "must be the least and the most");
+      from = metres(*a);
+      to = metres(*z);
+    };
+    if (const auto model = r.integer("model", true, 0, 9999)) b.model = *model;
+    if (const auto neck = r.integer("neck", true, 0, 1023)) b.neck = static_cast<std::uint32_t>(*neck);
+    if (const auto head = r.integer("head", true, 0, 1023)) b.head = static_cast<std::uint32_t>(*head);
+    between("neck_mm", 5000, b.neck_from_m, b.neck_to_m);
+    between("up_mm", 50000, b.low_m, b.high_m);
+    if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);
+    if (const auto crown = r.integer("crown_mm", true, 0, 10000)) b.crown_m = metres(*crown);
+    b.status = read_status(r, errors).value_or(LayoutStatus::Lead);
+    r.done();
+    if (b.neck == b.head) errors.add(where, "has one joint for the neck and the head");
+    if (out.of(b.model) != nullptr) errors.add(where + ".model", "has a row already");
+    out.bodies.push_back(b);
+  }
+  t.done();
   return out;
 }
 
@@ -1262,6 +1322,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     if (layout.find_class("characters") == nullptr) errors.add("chr_sets", "needs class.characters");
     layout.chr_sets_ = out;
   }
+  if (const toml::table* joints = root.table("joints", false)) layout.joints_ = read_joints(*joints, errors);
   if (const toml::table* list = root.table("param_list", false)) {
     Table l(*list, "param_list", errors);
     ParamList out;
@@ -1399,6 +1460,9 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
     if (layout.chr_sets_ && layout.chr_sets_->status == LayoutStatus::Lead) refuse("chr_sets");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
+    for (std::size_t i = 0; layout.joints_ && i < layout.joints_->bodies.size(); ++i) {
+      if (layout.joints_->bodies[i].status == LayoutStatus::Lead) refuse(toml_read::indexed("joints.body", i));
+    }
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.
     const auto refuse_fields = [&](const std::string& path, const std::vector<FieldLayout>& fields) {

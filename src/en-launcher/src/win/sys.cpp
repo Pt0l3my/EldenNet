@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <tlhelp32.h>
 
@@ -14,6 +15,7 @@
 #include <system_error>
 #include <utility>
 
+#include "en/launcher/join.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 namespace en::launcher::win {
@@ -54,6 +56,85 @@ bool alive(DWORD pid) {
 
 }  // namespace
 
+namespace {
+constexpr wchar_t kLayersKey[] = L"Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
+}
+
+bool admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  return line && asks_for_admin(*line);
+}
+
+bool remove_admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  if (!line) return false;
+  const std::wstring rest = layers_without_admin(*line);
+  if (rest.empty()) return RegDeleteKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str()) == ERROR_SUCCESS;
+  return RegSetKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str(), REG_SZ, rest.c_str(),
+                         static_cast<DWORD>((rest.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+}
+
+namespace {
+
+// Whether a program runs with an administrator's rights; nothing where Windows doesn't say.
+std::optional<bool> elevated(HANDLE process) {
+  HANDLE token = nullptr;
+  if (!OpenProcessToken(process, TOKEN_QUERY, &token)) return std::nullopt;
+  TOKEN_ELEVATION e{};
+  DWORD size = 0;
+  const bool ok = GetTokenInformation(token, TokenElevation, &e, sizeof e, &size) != FALSE;
+  CloseHandle(token);
+  return ok ? std::optional(e.TokenIsElevated != 0) : std::nullopt;
+}
+
+}  // namespace
+
+bool is_admin() { return elevated(GetCurrentProcess()).value_or(false); }
+
+bool above_desktop() {
+  if (!is_admin()) return false;
+  DWORD pid = 0;
+  const HWND desktop = GetShellWindow();
+  if (desktop == nullptr || GetWindowThreadProcessId(desktop, &pid) == 0) return false;  // no desktop to drag from
+  const HANDLE shell = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (shell == nullptr) return true;
+  const bool same = elevated(shell).value_or(false);
+  CloseHandle(shell);
+  return !same;
+}
+
+std::wstring command_line(const std::vector<std::string>& args) {
+  std::wstring out;
+  for (const std::string& a : args) out += (out.empty() ? L"" : L" ") + quoted_argument(widen(a));
+  return out;
+}
+
+bool start_again_as_admin(const std::vector<std::string>& args) {
+  wchar_t self[MAX_PATH] = {};
+  const DWORD n = GetModuleFileNameW(nullptr, self, MAX_PATH);
+  if (n == 0 || n >= MAX_PATH) return false;
+  const std::wstring line = command_line(args);
+  SHELLEXECUTEINFOW x{};
+  x.cbSize = sizeof x;
+  x.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+  x.lpVerb = L"runas";
+  x.lpFile = self;
+  x.lpParameters = line.empty() ? nullptr : line.c_str();
+  x.nShow = SW_SHOWNORMAL;
+  return ShellExecuteExW(&x) != FALSE;
+}
+
+std::vector<fs::path> fixed_drives() {
+  std::vector<fs::path> out;
+  const DWORD all = GetLogicalDrives();
+  for (wchar_t letter = L'A'; letter <= L'Z'; ++letter) {
+    if ((all >> (letter - L'A') & 1u) == 0) continue;
+    const wchar_t root[] = {letter, L':', L'\\', L'\0'};
+    if (GetDriveTypeW(root) == DRIVE_FIXED) out.emplace_back(root);
+  }
+  return out;
+}
+
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);
   if (auto p = reg_string(HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Valve\\Steam", L"InstallPath")) {
@@ -66,6 +147,18 @@ bool steam_running(const std::vector<ProcessEntry>& processes) {
   if (running(processes, "steam.exe")) return true;
   const auto pid = reg_dword(HKEY_CURRENT_USER, L"Software\\Valve\\Steam\\ActiveProcess", L"pid");
   return pid && *pid != 0 && alive(*pid);
+}
+
+std::optional<fs::path> file_of(DWORD pid) {
+  const HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (h == nullptr) return std::nullopt;
+  std::wstring path(32768, L'\0');
+  DWORD n = static_cast<DWORD>(path.size());
+  const BOOL ok = QueryFullProcessImageNameW(h, 0, path.data(), &n);
+  CloseHandle(h);
+  if (!ok) return std::nullopt;
+  path.resize(n);
+  return fs::path(path);
 }
 
 std::vector<ProcessEntry> list_processes() {

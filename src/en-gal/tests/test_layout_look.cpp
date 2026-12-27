@@ -474,6 +474,7 @@ TEST_CASE("leads: who is loaded and not there, in a snapshot once confirmed, and
     CHECK(off(1) == (sure ? std::optional(true) : std::nullopt));
     CHECK(off(2) == std::nullopt);
     r.backend->set_near_leads(true);
+    w.mem.put<float>(w.near + 0x8, -1.0f);  // the first is the one at hand, and is asked all the same
     const ErBackend::WorldAlone alone = r.backend->world_alone(r.gt, true);
     REQUIRE(alone.near_one_n >= 3);
     for (std::size_t i = 0; i < 2; ++i) {

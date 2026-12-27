@@ -4,10 +4,8 @@
 // over another ABI major (GraceUI D74: a later step asks the player), never over a folder whose version cannot be read,
 // and never through a link: there E12 says what is wrong, and the player decides.
 //
-// The new folder is copied beside the old one and checked in full there before anything of the player's moves; then
-// three renames put it in place, `user/` (GraceUI's own settings, D84) last. Whatever stops it part way, the next start
-// finishes or takes back (recover_graceui). Of the old folder only the files its own graceui.toml lists are deleted; a
-// file somebody else put there stays, in the folder named kGraceAside.
+// The folder goes as a whole, checked beside the old one first, and `user/` (GraceUI's own settings, D84) goes across
+// (release_folder.hpp). A file somebody else put into the old one stays, in the folder named kGraceAside.
 #include <array>
 #include <cstdint>
 #include <filesystem>
@@ -46,14 +44,20 @@ enum class GraceStep : std::uint8_t {
 
 struct GraceInstall {
   GraceStep step = GraceStep::NotCarried;
-  std::array<std::uint16_t, 3> from{};  // the version replaced, with Updated
-  std::array<std::uint16_t, 3> to{};    // the carried one's version, once read
+  GraceVersion from{};  // the version replaced, with Updated
+  GraceVersion to{};    // the carried one's version, once read
   std::string aside;                    // files that were not GraceUI's are left in this folder, beside the game's
   const char* failed_at = "";           // with Failed: "copy", "check", "rename" (never a path)
+  bool other_build = false;             // with Kept: of the carried one's version, and not the same files
 };
 
-// `carried`: the GraceUI folder in EldenNet's download. `folder`: the game's `GraceUI` folder, which may not exist.
-[[nodiscard]] GraceInstall install_graceui(const std::filesystem::path& carried, const std::filesystem::path& folder);
+// The folder is the game's, where other mods may use what lies in it, or the launcher's own, where nobody else does:
+// there the one that came with EldenNet goes in whatever lies there, a link apart (K1033).
+enum class GraceFor : std::uint8_t { Game, Launcher };
+
+// `carried`: the GraceUI folder in EldenNet's download. `folder`: the `GraceUI` folder to fill, which may not exist.
+[[nodiscard]] GraceInstall install_graceui(const std::filesystem::path& carried, const std::filesystem::path& folder,
+                                           GraceFor whose = GraceFor::Game);
 
 // What an install cut short left behind: the old folder back under its name when the new one never got it, `user/`
 // brought across when only that was missing, the half copy removed. True when it changed something.
@@ -61,5 +65,7 @@ bool recover_graceui(const std::filesystem::path& folder);
 
 // The sentence the player reads after a change; empty for every other step.
 [[nodiscard]] std::string graceui_install_text(const GraceInstall& r);
+// An older one lies where a newer one was (proposal 0020 §5): a zip unpacked by hand put it there.
+[[nodiscard]] std::string graceui_older_text(const GraceVersion& was, const GraceVersion& now);
 
 }  // namespace en::launcher

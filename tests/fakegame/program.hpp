@@ -31,6 +31,9 @@ struct Options {
   std::uint32_t fps = 60;      // 0: as fast as it goes
   bool window = true;
   bool needs_appid_file = false;  // ends at once, unless steam_appid.txt lies beside it: Steam's check sends it away
+  std::uint32_t steam_after_ms = 0;  // ... and the game's own start comes so much later, as when Steam starts it
+  std::uint32_t as_steam_ms = 0;     // this copy waits so long, then starts one named start_protected_game.exe
+  std::uint32_t stay_ms = 0;         // this copy does nothing but stay so long
   std::uint32_t boot_delay_ms = 0;     // before the window
   std::uint32_t statics_delay_ms = 0;  // between the window and the statics
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)
@@ -167,6 +170,21 @@ struct Options {
   // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
   // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
   bool offer = false;
+  // look_emptied (with offer): the word beside it at 0x30, whom the character is asked to look at, is read by the game in
+  // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
+  // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
+  bool look_emptied = false;
+  // The trials' list of lines (O268), with talk_record. line_sheet: the rows of the lines' sheet have the number of a
+  // voice too (at 0x8), and both numbers for the other body (at 0x0 and 0xC); the game reads the row of each line as it
+  // begins and tells whether it had a text and a voice, and tells each time the sheet differs from what it was at the
+  // start or is as it was again, and in how many words. save_rests: at each of these seconds the game writes its save
+  // to save_file: some plain bytes that change every time, a copy sealed as noise, and zeros. The noise is the same
+  // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
+  // end_on_change: the End key is struck so many frames after the sheet was first changed.
+  bool line_sheet = false, save_keeps = false, save_drifts = false;
+  std::uint64_t end_on_change = 0;
+  std::vector<std::uint32_t> save_rests;
+  std::wstring save_file;
   // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
   // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
   // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the
@@ -235,9 +253,23 @@ struct Options {
   // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
+  // near_list: threes (from, to, how), frames: from the one to before the other the list of who is near stands as a
+  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it.
+  std::vector<std::uint32_t> near_list;
+  // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
+  // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
+  // the first character near sits all the time. The third is of a kind that can speak.
+  std::vector<std::uint32_t> near_rig;
+  // joints: two seconds of the world: everybody is of the common human body (model 0) and has a table of joints, each
+  // with its turn and its place in the world, the neck 0.105 m from the head. Between the two seconds the first
+  // character near sits, with the head 0.65 m over its feet instead of 1.48.
+  std::vector<std::uint32_t> joints;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
+  // near_apart: the near list never has this one of the characters (from 1; 0: nobody), as the game's own never had the
+  // great foe of the open field (round 53). With sets, so that the character is found by its handle.
+  std::uint32_t near_apart = 0;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it
@@ -309,6 +341,7 @@ struct Options {
   bool grace_take_pause = false;
   bool grace_lan = false;
   std::vector<std::uint64_t> press_f11_at;
+  std::vector<std::uint64_t> system_pause_at;  // Pause as the system gets it, not into the window
   struct KeyPress {
     std::uint64_t frame = 0;
     unsigned vk = 0;
@@ -351,6 +384,9 @@ struct Options {
   // (the call-out's case) keeps it M metres ahead of the player along the camera's view, instead of on its ring.
   std::uint32_t foe_actor = 0;
   std::uint32_t foe_ahead = 0;
+  // --comes-near M,F,V: the first character near stands M metres off, straight ahead of the camera, until frame F, and
+  // then comes at V metres a second as far as 2 m: somebody the player runs up to, as far as the distance goes.
+  std::vector<std::uint32_t> comes_near;
   std::uint64_t hit_foe_at = 0;
   std::uint64_t fell_foe_at = 0;
   bool no_camera = false;
@@ -429,6 +465,7 @@ struct Options {
   std::uint64_t repeat_every = 0;
   std::vector<std::uint64_t> reload_at;
   std::uint64_t usage_every = 0;
+  std::wstring blocks;  // --blocks NAME.dll,...: whose blocks in the heap are counted by who asked for them (blocks.cpp)
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -446,9 +483,15 @@ void present_frame();
 void shot(std::uint64_t frame);
 // The frame of the script this frame plays: the frame itself, or with --repeat-every its place in the round.
 std::uint64_t script_frame(std::uint64_t frame) noexcept;
+
+// Now, on the clock EldenNet's log uses (QPC in milliseconds, en-proto's watch::mono_ms).
+std::uint64_t qpc_ms() noexcept;
 // --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
 // waits in it, so the line leaves it out); one `usage` line at each frame asked for.
 void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
+// --blocks: called every frame, until each module is found; and at each `usage` line, whose table it writes.
+void blocks_frame();
+void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
@@ -480,6 +523,7 @@ void status_open(const std::wstring& file);
 void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
+bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------
 inline constexpr std::uint32_t kBaseGroups = 10;

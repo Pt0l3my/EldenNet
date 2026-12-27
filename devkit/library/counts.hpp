@@ -1,5 +1,5 @@
 #pragma once
-// The counts that the library hands over as tallies: en_dk_count_talks, _voices and _models; and the steps of
+// The counts that the library hands over as tallies: en_dk_count_talks, _voices, _models and _colours; and the steps of
 // en_dk_named_steps and en_dk_talk_ways.
 #include <cstdint>
 #include <span>
@@ -54,5 +54,7 @@ namespace en::dk {
                                               en_dk_take_tally take, void* context);
 [[nodiscard]] std::int32_t count_models_for(const Install& game, Unpacker* oodle, std::uint32_t most,
                                             en_dk_take_tally take, void* context);
+[[nodiscard]] std::int32_t count_colours_for(const Install& game, Unpacker* oodle, std::uint32_t most,
+                                             en_dk_take_tally take, void* context);
 
 }  // namespace en::dk

@@ -1,0 +1,93 @@
+# What to test in 0.1.0-prealpha.15, drawn in the game's own picture (O265). First what the owner found wrong in
+# prealpha.14: the old window of this list (WHY 2014), the menu's scrolling (GraceUI), Melina's voice (WHY 2012) and
+# somebody from afar whom the chat box didn't offer (WHY 2013). Then what is new: words that hang from the head's own
+# joint (S13.2.s), the softer edge and letters that keep apart (GraceUI D491, D493), a deed no talk can do (Lore's
+# B148) and somebody known by their looks (B142). In a copy of the game without other mods alone (O272). Every step
+# says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-15"
+what = "your findings mended, and words over heads"
+
+[[step]]
+title = "One list, and it stays one"
+where = "Anywhere in the game, or on the title screen."
+do = "Press F5, then the button Open in browser at the top of the menu. Your browser comes to the front. Go back to the game, and do that three times: another window, then the game."
+should = "The browser shows the menu's pages. This list is here each time you come back, and the old one, on its own at the right, never comes over it."
+button = "One list, always"
+minutes = 1
+
+[[step]]
+title = "Scrolling in the menu"
+where = "The same place. The menu is open: Voice, then Voice samples."
+do = "Turn the wheel over the list of people, down to its end and up again. Then take the scroll bar at its right with the mouse and pull it."
+should = "The list follows the wheel and the bar, also now that you have been in other windows."
+button = "Both work"
+minutes = 1
+
+[[step]]
+title = "Melina's voice samples"
+where = "The same page."
+do = "Choose Melina and press Hear at two or three of hers. Then choose Tanith, and hear one or two."
+should = "Melina has recordings now, and it is her voice. Tanith's are all Tanith's: in prealpha.14 Melina's were probably among them."
+button = "Each has her own"
+minutes = 2
+
+[[step]]
+title = "The chat box finds Kale from afar"
+where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
+do = "Stop as soon as you see Kale by his fire, about twenty steps off, and look at him. Press B, type: Kale, what do you sell today? Then press Enter, and stay there."
+should = "The box names Kale, and not Ranni or anybody who travels with you. He answers from where he sits."
+button = "He answered"
+minutes = 2
+
+[[step]]
+title = "Ask Melina something"
+where = "The grace Church of Elleh, a few steps from Kale, with a character who has taken Melina's accord. Stand beside the grace."
+do = "Look away from Kale. Press B, type: Melina, what do you think of this land? Then press Enter."
+should = "She answers in her own voice from the game."
+button = "It was her voice"
+minutes = 2
+
+[[step]]
+title = "Words over somebody who stands"
+where = "The Roundtable Hold, the grace Table of Lost Grace. Gideon stands in his study, through the door behind the great table."
+do = "Ask him: What do you know of the Great Runes? Take a picture while his words are over him, from in front and a few steps away."
+should = "The words stand just over his head, and move with him, not after him."
+button = "Just over his head"
+minutes = 2
+
+[[step]]
+title = "Words over somebody who sits"
+where = "Still in the Hold. Fia sits on the bed in her room, along the corridor from the great table. If she has left, skip this step."
+do = "Ask her: How are you today? Take a picture while her words are over her."
+should = "The words stand just over her head, as low as she sits."
+button = "Just over her head"
+minutes = 2
+
+[[step]]
+title = "Letters and their dark edge"
+where = "Beside Gideon or Fia."
+do = "Ask: Warn me of three dangers, in three short shouts! Take a picture from near by."
+should = "No letter and no mark touches the next one, and the dark edge round the words is smooth."
+button = "Clean letters"
+minutes = 1
+
+[[step]]
+title = "A deed that talk can't do"
+where = "The Hold's main room, with the great table and the grace. Brother Corhyn stands there; he teaches incantations. If he has left for the Altus Plateau, skip this step and the next."
+do = "Ask him: hold my hand please"
+should = "He declines kindly, in his own way. He doesn't say that he takes your hand."
+button = "He declined"
+minutes = 1
+
+[[step]]
+title = "Who is that?"
+where = "The same place, Brother Corhyn."
+do = "Ask him: Who is the woman in black in the bedroom?"
+should = "He names Fia, or tells of her that she holds the weary. Wrong is: he knows of nobody, or names somebody else."
+button = "He knew her"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

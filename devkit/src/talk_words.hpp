@@ -48,17 +48,7 @@ struct Clock {
 // A number is whole where it can be: a double is one with a part behind the point.
 using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack>;
 
-// What words ask, and what the answer is held against: for telling what a script wants before it does something.
-enum class TalkHow : std::uint8_t {
-  Otherwise,  // reckoned with, or held against something that isn't a number
-  Same,
-  NotSame,
-  Above,
-  AtLeast,
-  Below,
-  AtMost,
-  Bare,  // held against nothing: where it stands for a condition, anything but 0 is so
-};
+// What words ask, and what the answer is held against (en/dk/next_lines.hpp has the ways of it).
 struct TalkHeld {
   std::int64_t question = 0;
   std::uint32_t flag = 0;  // of the question for one, where its number is known

@@ -5,6 +5,7 @@
 #include <fstream>
 #include <system_error>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/graceui_install.hpp"
 #include "en/launcher/place.hpp"
 #include "en/launcher/steam.hpp"
@@ -50,6 +51,8 @@ std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option
   return p;
 }
 
+bool holds_game(const fs::path& folder, const GameSpec& game) { return game_in(folder, game).has_value(); }
+
 bool in_its_place(const Paths& p, const GameSpec& game) {
   if (game_beside(p, game)) return true;
   // Too high, or beside the game's folder: that one is named; else the one Steam has.
@@ -64,26 +67,39 @@ bool in_its_place(const Paths& p, const GameSpec& game) {
   return false;
 }
 
-void write_text(const fs::path& file, const std::string& text) {
+bool write_text(const fs::path& file, const std::string& text) {
   std::error_code ec;
   fs::create_directories(file.parent_path(), ec);
   const fs::path tmp = file.wstring() + L".tmp";
   {
     std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
     out << text;
+    out.close();
+    if (!out) return false;
   }
+  put_on_disk(tmp);  // or a loss of power leaves an empty one
   fs::rename(tmp, file, ec);
+  return !ec;
 }
 
 LauncherConfig load_config(const Paths& p) {
-  const auto text = read_text(p.config / "launcher.toml", 64u << 10);
-  if (!text) return {};
-  ConfigRead r = read_config(*text);
+  ConfigRead r = read_config_file(p.config / "launcher.toml");
+  for (int i = 0; i < 5 && r.config.file == ConfigFile::Shut; ++i) {  // an editor or a scanner that has it for a moment
+    Sleep(50);
+    r = read_config_file(p.config / "launcher.toml");
+  }
   for (const auto& problem : r.problems) say("config problem=\"%s\"", problem.c_str());
   return r.config;
 }
 
-void save_config(const Paths& p, const LauncherConfig& c) { write_text(p.config / "launcher.toml", config_text(c)); }
+bool save_config(const Paths& p, LauncherConfig& c) {
+  const fs::path file = p.config / "launcher.toml";
+  const ConfigFile was = c.file;
+  const bool kept = may_write_config(file, c) && write_text(file, config_text(c));
+  if (kept) c.file = ConfigFile::Good;
+  if (was != ConfigFile::Good) say("config refused=%d kept=%d", was == ConfigFile::Refused ? 1 : 0, kept ? 1 : 0);
+  return kept;
+}
 
 std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
                           const GameSpec& game) {
@@ -133,6 +149,21 @@ Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const G
   return f;
 }
 
+std::vector<Copy> known_copies(const std::optional<std::string>& steam, const Paths& p, const LauncherConfig& cfg,
+                               const GameSpec& game) {
+  std::vector<Copy> out;
+  if (const auto root = steam ? std::optional<fs::path>(path_from_utf8(*steam)) : steam_folder()) {
+    out = copies_in_steam(*root, game);
+  }
+  if (auto exe = game_beside(p, game)) add_copy(out, Copy{std::move(*exe), FoundBy::Beside});
+  const auto remembered = [&](const fs::path& at) {
+    if (const auto exe = resolve_game_path(at, game)) add_copy(out, Copy{*exe, FoundBy::Remembered});
+  };
+  if (cfg.game) remembered(*cfg.game);
+  for (const CopySetting& c : cfg.copies) remembered(c.exe);
+  return out;
+}
+
 std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game) {
   if (!ask(ErrorCode::E01, error_text(ErrorCode::E01))) return std::nullopt;
   auto exe = pick_game(game.exe_name());
@@ -143,11 +174,12 @@ std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const 
   return exe;
 }
 
-void put_graceui(const fs::path& carried, const fs::path& into) {
+void put_graceui(const fs::path& carried, const fs::path& into, bool tells) {
   const GraceInstall gi = install_graceui(carried, into);
-  say("graceui step=%s from=%u.%u.%u to=%u.%u.%u aside=%d at=%s", to_string(gi.step), gi.from[0], gi.from[1],
-      gi.from[2], gi.to[0], gi.to[1], gi.to[2], gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none");
-  if (changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
+  say("graceui step=%s from=%s to=%s aside=%d at=%s build=%s", to_string(gi.step), to_text(gi.from).c_str(),
+      to_text(gi.to).c_str(), gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none",
+      gi.other_build ? "other" : "same");
+  if (tells && changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
 }
 
 }  // namespace en::launcher::win

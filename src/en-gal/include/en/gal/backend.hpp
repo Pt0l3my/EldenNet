@@ -39,8 +39,13 @@ inline constexpr std::uint32_t kFlagKnownSet = 100;  // phase B: this flag is se
 inline constexpr std::uint32_t kFlagTreeDepth = 64;
 inline constexpr std::uint32_t kMinTextTables = 20;
 inline constexpr std::uint32_t kWalkEntries = 48;
-// The most that world_alone walks where a round asks for more than kWalkEntries (set_walk; the thirtieth round).
+// The most of the near list's elements that are looked at, and that world_alone walks where a round asks for more than
+// kWalkEntries (set_walk; the thirtieth round).
 inline constexpr std::uint32_t kWalkMost = 128;
+// How long somebody near is still told whom the list leaves out: two readings of ten a second, and a little. On the
+// rounds' tapes, a look every 200 ms, somebody was missing from 100 of 6,707 lists between two that had them, and
+// practically nobody from two in a row (Lodestar 55).
+inline constexpr std::uint64_t kNearKeptMs = 300;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 // Phase A's own ticks, the reader's first: what they leave untested (an object the game hasn't made yet) every
@@ -50,6 +55,19 @@ inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 inline constexpr std::uint32_t kPhaseATicks = 8;
 inline constexpr std::uint32_t kObjectsEvery = 5;     // the snapshots between two looks at which objects are there
 inline constexpr std::uint32_t kProofReadings = 600;  // a world's for the texts and the tables, proved in parts
+
+// How a look for the place of somebody's head ended (head_joint): found; a body that [joints] doesn't know; no table
+// where the layout says; a row that is no turn and place; and the three bounds that somebody of flesh keeps.
+enum class JointLook : std::uint8_t { Good, OtherBody, NoTable, NoTurn, Neck, Height, Aside };
+inline constexpr std::size_t kJointLooks = 7;
+using JointCounts = std::array<std::uint64_t, kJointLooks>;
+[[nodiscard]] const char* to_string(JointLook l) noexcept;  // "good", "other_body", "no_table", "no_turn", ...
+// What the last look saw whose rows were read and refused, for the log (WHY§2063): the lengths of the head's three rows
+// and the most that two of them lean to each other, in thousandths, then from the neck to the head, the head over the
+// feet and how far aside, in millimetres. Zero throughout: none was.
+inline constexpr std::array<const char*, 7> kJointSeen = {"row_a",   "row_b", "row_c",   "lean",
+                                                          "neck_mm", "up_mm", "aside_mm"};
+using JointSeen = std::array<std::int32_t, kJointSeen.size()>;
 
 struct BackendOptions {
   ReadBudget budget;
@@ -76,6 +94,9 @@ struct BackendOptions {
   // A reading that fails the first two is dropped (ReadError::Unsteady), counted, and counts against no group.
   bool steady = false;
   std::uint32_t fault_gap_ms = 1000;
+  // Whether the render feed may tell where a head is by places in the table that no round has confirmed yet (a probe
+  // build): what it reads passes checks of its own, and only the height of some words rests on it.
+  bool joint_leads = false;
 };
 
 // What steady reading dropped or held back, since the start.
@@ -149,6 +170,9 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t flags_short() const noexcept { return flags_short_; }
   // Slots of a fight's place whose body did not carry the slot's own handle, or could not be read: passed over.
   [[nodiscard]] std::uint64_t odd_slots() const noexcept { return odd_slots_; }
+  // The looks for the place of somebody's head, by how each ended (JointLook), one look a frame for everybody asked for.
+  [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
+  [[nodiscard]] const JointSeen& joint_seen() const noexcept { return joint_seen_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -475,8 +499,11 @@ class ErBackend final : public proto::GameBackend {
   std::shared_ptr<const std::vector<std::uint32_t>> take_retired() noexcept;
   // Soft skips (list entries dropped) since the start, by group.
   [[nodiscard]] std::uint64_t soft_skips(proto::Group g) const noexcept { return soft_[static_cast<std::size_t>(g)]; }
-  // The near list's elements at the last snapshot, by its bounds; at most kWalkEntries of them are walked.
+  // The near list's elements at the last snapshot, by its bounds; at most kWalkMost of them are looked at, and
+  // kWalkEntries characters read.
   [[nodiscard]] std::uint32_t near_all() const noexcept { return near_all_; }
+  // How often somebody near was told although the list had left them out for a moment (keep_missed).
+  [[nodiscard]] std::uint64_t near_kept() const noexcept { return near_kept_; }
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
   // Where the params are off with GroupWhy::Proof: in what, and at which table (its place among the layout's params).
   // (Set once, on the game thread; any thread may read them.)
@@ -495,6 +522,10 @@ class ErBackend final : public proto::GameBackend {
     return std::span<const proto::TalkTold>(talk_tolds_).first(talk_told_n_);
   }
   void talk_taken() noexcept { talk_told_n_ = 0; }
+  // The same step for a round's own look, outside a snapshot (lodestar_trial.hpp's WordsProof): the caller has seen a
+  // world that stands, for no group's tests say so here. With a tick's budget of its own; one place to call it, never
+  // beside snapshots.
+  void talk_look(const proto::GameThread& gt);
   // Whether the talk's words can be read (any thread may ask), and what failed: the sheet's ParamMiss, or a table's
   // TextMiss with its number.
   struct TalkWordsSeen {
@@ -510,6 +541,35 @@ class ErBackend final : public proto::GameBackend {
   // A job's look for characters by their handles (layout_look.hpp), `alone` being the frame's own reading of who is near:
   // through a table whose [chr_sets] is still a lead as well. Within a tick's budget of its own.
   void bodies_look(const proto::GameThread& gt, const WorldAlone& alone, BodiesSeen& out);
+  // Where a character's look stands (speech.looks_at) and what stands there, with the two words that tell whose it is:
+  // the handle on the character's body and the parts' word that leads to the speech part. For the probe's trials alone
+  // (O268), which look at each of them again before they do anything. `at`: a near_ones entry's object. Nothing where
+  // the layout binds no row of the way or a word is no address.
+  struct LookPlace {
+    std::uint64_t handle = 0, handle_at = 0;
+    std::uint64_t speech = 0, speech_at = 0;
+    std::uint64_t looks = 0, looks_at = 0;
+    std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
+  };
+  [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where the four numbers of a line of the talk's sheet stand ([talk_words.sheet]), for the DLL of the trials alone
+  // (O268; line_places.cpp): a round's own look, outside a snapshot. The sheet is proved first, over the looks that ask.
+  struct LinePlace {
+    std::uint32_t id = 0;
+    std::uint64_t id_at = 0, offset = 0, offset_at = 0;  // its number and its data's place, in the sheet's own list
+    struct Number {
+      std::uint64_t at = 0;
+      std::uint32_t is = 0;
+    };
+    Number text, voice, text_f, voice_f;
+  };
+  enum class LinesReady : std::uint8_t { Proving, Ready, Off };
+  [[nodiscard]] LinesReady lines_ready(const proto::GameThread& gt);
+  [[nodiscard]] std::optional<LinePlace> line_place(const proto::GameThread& gt, std::uint32_t id);
+  [[nodiscard]] std::uint32_t last_line() const noexcept;  // the sheet's last, once it is proved
+  // The line the talk record names now, and nothing else of it: three small copies, for a look at every frame. 0: none,
+  // or not read.
+  [[nodiscard]] std::uint32_t line_now(const proto::GameThread& gt);
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
@@ -547,6 +607,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t gear_at(const ObjView& sheet, std::uint32_t place) const;
   std::optional<std::size_t> slot_in_use(const ObjView& sheet, std::size_t slots, roles::Fld which) const;
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
@@ -615,20 +676,30 @@ class ErBackend final : public proto::GameBackend {
   std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len,
                                           std::uint32_t& hint);
   std::size_t summoned_at(const proto::GameThread& gt, std::span<std::uint64_t> out);
-  // Adds the body to the snapshot, with its mark, where it carries that handle; `called`: and is called to a fight.
+  // Adds the body to the snapshot, with its mark, where it carries that handle. kCalled: and is called to a fight;
+  // kWasCalled: and was, until the fight ended, and still stands there. kMissed: one of those near whom the list left
+  // out of this reading (keep_missed), told as the list would have.
+  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
-              bool called = false);
+              Follow how = Follow::kAnyone);
+  // Of those near a reading tells no more than so many.
+  [[nodiscard]] std::uint32_t most_near() const noexcept { return throttled_ ? opts_.throttled_keep : opts_.keep; }
+  // How near one missed must stand to be told: anywhere while there is room, else nearer than the farthest of those near.
+  [[nodiscard]] float room_within(const proto::WorldSnapshot& out) const noexcept;
   void read_followed(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // Those called to a fight stand in the slots of the place it is fought in, and the near list may leave them out. The
   // place is the one that the handle of the great foe's bar names: looked through eight slots a snapshot, while the
-  // bar is up and ten seconds after, until two passes have met nobody new.
+  // bar is up and ten seconds after, until two passes have met nobody new, and then by a pass every few seconds, for in
+  // some fights people are called one after another. Those met stay a minute after the bar: the game keeps the helpers
+  // of a won fight there for some forty seconds (round 53).
   static constexpr std::size_t kCalledMost = 8, kSlotsALook = 8;
-  static constexpr std::uint64_t kCalledForMs = 10'000;
+  static constexpr std::uint64_t kCalledForMs = 10'000, kStayForMs = 60'000, kSearchAgainMs = 4'000;
   static constexpr std::uint64_t kSearchWithinUs = 300;  // no look in a snapshot that has taken longer than this already
   static constexpr std::uint8_t kQuietPasses = 2;
   struct Called {
     std::uint64_t foe = 0;       // the bar's holder, whose handle names the place; 0: no fight
     std::uint64_t until_ms = 0;  // looked for until then
+    std::uint64_t again_ms = 0;  // when the next pass is due after the quiet ones
     std::uint64_t next = 0;      // where the next look begins: a slot, or in the open field a handle
     std::uint32_t pair = 0, first = 0;  // in the open field: that handle's pair, and the first of the foe's block
     std::uint8_t quiet = 0;      // passes that have ended with nobody new since the last one was met
@@ -639,20 +710,31 @@ class ErBackend final : public proto::GameBackend {
     bool wide = false, all = false;
     std::uint64_t bar = 0;
     std::array<std::uint64_t, 2 * kCalledMost> who{};
+    std::array<bool, 2 * kCalledMost> there{};  // called, by the last look while the bar was up
     std::size_t n = 0;
     [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
     [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
   static void meet(Called& fight, std::uint64_t handle) noexcept;
-  // A body's own handle and its type, by one copy; nothing where it is refused.
+  // A body's own handle, and whether it is called to a fight, by one copy; nothing where it is refused. `leads`: by
+  // fields that the table doesn't call confirmed too, as a job's look may.
   struct Stands {
     std::uint64_t handle = 0;
-    std::int64_t type = 0;
+    bool called = false;
   };
-  std::optional<Stands> stands_at(const proto::GameThread& gt, std::uint64_t at);
+  std::optional<Stands> stands_at(const proto::GameThread& gt, std::uint64_t at, bool leads = false);
+  // Whether the fields that tell a called one of an ordinary type can be asked.
+  [[nodiscard]] bool call_told(bool leads) const noexcept;
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
+  // Where a character's head is and how far over that it ends, or nothing: a body whose joints the layout doesn't tell
+  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`.
+  struct HeadAt {
+    std::array<float, 3> at{};
+    float crown_m = 0;
+  };
+  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
@@ -777,11 +859,12 @@ class ErBackend final : public proto::GameBackend {
   std::uint64_t flags_short_ = 0;
   // The nodes the watched groups were found at, a place by the group's number and the next few after it (0: empty). The
   // game's tree has 11,928 of them and the way to one is some thirteen copies long; one remembered costs one.
+  // Sixteen places are tried: of the 89 groups that the shipped content asks for, four left two without a place.
   struct FlagSeat {
     std::uint32_t group = 0;
     std::uint64_t node = 0;
   };
-  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 4;
+  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 16;
   std::array<FlagSeat, kFlagSeats> flag_seats_{};
   FlagTree flag_tree_;            // the tree that they are of
   std::uint32_t flag_again_ = 0;  // which watched group the next flag frame looks for from the root all the same
@@ -832,8 +915,17 @@ class ErBackend final : public proto::GameBackend {
   struct Seen {
     std::uint64_t handle = 0;
     std::uint64_t address = 0;
+    float dist_m = 0;
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1 + 4 + kSummonedMost + kCalledMost> seen_{};  // (and those followed)
+  // Those near as the list last had them, and when: one it leaves out for a moment is looked at there (keep_missed).
+  struct Kept {
+    Seen who;
+    std::uint64_t at_ms = 0;
+  };
+  std::array<Kept, proto::kMaxSnapshotChars * 2> kept_{};  // those the list has, and those missed
+  std::size_t kept_n_ = 0;
+  std::uint64_t near_kept_ = 0;
   Called called_, asked_;  // the snapshot's, and a job's look's
   // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
   struct PairHint {
@@ -844,6 +936,8 @@ class ErBackend final : public proto::GameBackend {
   std::size_t pair_hint_next_ = 0;
   std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
+  JointCounts joint_looks_{};
+  JointSeen joint_seen_{};
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.
@@ -921,6 +1015,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
   std::array<proto::TalkTold, kTalkTick> talk_tolds_{};
   std::size_t talk_told_n_ = 0;
+  bool talk_alone_ = false;       // talk_look's: no snapshot, and so no group's tests to wait for
   bool quiet_ = false;            // the talk's own step runs: a fault is no group's
   bool quiet_hurt_ = false;       // and one there was
   std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed

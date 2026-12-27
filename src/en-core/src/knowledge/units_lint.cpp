@@ -11,6 +11,7 @@
 #include "en/core/speech_lint.hpp"  // lint_words
 #include "en/prompt/messages.hpp"
 #include "../content/wording.hpp"  // proper_words
+#include "word_forms.hpp"          // same_word
 
 namespace en::core {
 
@@ -167,7 +168,7 @@ struct UnitLint {
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
   // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
-  // one of a library text's tales, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
+  // one of a library text's tales or other wordings, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
   // speaker would say of themselves, so it speaks to them; and so does the one on how they first met the Tarnished
   // ("met_first", V45), which is found by topic.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
@@ -251,6 +252,7 @@ struct UnitLint {
         wording(v.text, kind, lx, file, v.line, v.at);
         if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
         for (std::size_t i = 0; i < v.tales.size(); ++i) wording(v.tales[i], 't', lx, file, v.line, v.at + ".tales[" + std::to_string(i) + "]");
+        for (std::size_t i = 0; i < v.said.size(); ++i) wording(v.said[i], 't', lx, file, v.line, v.at + ".said[" + std::to_string(i) + "]");
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;
@@ -405,6 +407,17 @@ struct UnitLint {
     }
     // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
     // them (WHY§1243): a hyphenated word is one.
+    // KN21: a turn has room for ten lines, and a character's own stand in every one of them. Whoever holds as many as a
+    // turn has room for is told nothing of what the talk is about.
+    std::size_t bio_lines = 0;
+    for (const Segment& s : n.segments) {
+      if (s.bio) bio_lines += s.parts.size();
+    }
+    if (bio_lines > kBioLinesMax) {
+      add("KN21", LintLevel::Warn, n.bio_file, 0,
+          "knows, knows_when: " + std::to_string(bio_lines) + " lines together, and more than " +
+              std::to_string(kBioLinesMax) + " leave the talk too little room");
+    }
     // KN14: a character's later truths (`knows_when`) that hold together: a prompt shows the last kKnowsWhenMax, so any
     // before them goes unsaid. Each is named once, at the first state it falls out at.
     std::set<std::string> unsaid;
@@ -553,6 +566,41 @@ struct UnitLint {
     }
   }
 
+  // KN20: a line's looks are what one sees or hears, never a name nor what another entry is found by: the talk that names
+  // the one would bring the other. The second is a warning, for the entry that took the word may be the later one; what
+  // a player's own entry is found by is theirs to choose.
+  void looks() {
+    struct Word {
+      std::string word;
+      const LoreEntry* of = nullptr;
+    };
+    std::vector<Word> topics;  // each search word that is one word alone, with its entry
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      const auto take = [&](const std::vector<std::string>& phrases) {
+        for (const std::string& t : phrases) {
+          if (std::vector<std::string> w = topic_words(t); w.size() == 1) topics.push_back({std::move(w.front()), &e});
+        }
+      };
+      if (!e.shipped) continue;
+      take(e.topics);
+      for (const KnPart& p : e.parts) take(p.topics);
+    }
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        for (std::size_t i = 0; i < p.looks.size(); ++i) {
+          const std::string& w = p.looks[i];
+          const std::string at = p.at + ".looks[" + std::to_string(i) + "]: ";
+          if (k.spelling().is_name(w)) add("KN20", LintLevel::Error, e.file, p.line, at + "is one of the names of aliases.toml");
+          const auto other = std::find_if(topics.begin(), topics.end(), [&](const Word& t) {
+            return t.of != &e && same_word(t.word, w);
+          });
+          if (other == topics.end()) continue;
+          add("KN20", LintLevel::Warn, e.file, p.line, at + "is a search word of " + other->of->id);
+        }
+      }
+    }
+  }
+
   void run() {
     for (const LintState& s : states) views.push_back(k.derive(s.state));
     // KN1: what the build accepted and says so: a tie to a persona the player turned off (a report), a file or an
@@ -565,6 +613,7 @@ struct UnitLint {
       if (options.npcs.empty() || std::find(options.npcs.begin(), options.npcs.end(), n.npc) != options.npcs.end()) npc(n);
     }
     unheld();
+    looks();
     // KN9: profiles with no knowledge file.
     for (std::size_t s = 0; s < k.subjects(); ++s) {
       const std::string id(k.subject_id(s));
@@ -678,7 +727,9 @@ struct UnitLint {
     for (const LoreEntry& e : k.knowledge_files().entries) {
       for (const KnPart& p : e.parts) {
         for (const KnVersion& v : p.versions) {
-          if (p.called.empty() || v.text.find(p.called) != std::string::npos) continue;
+          if (p.called.empty()) continue;
+          const auto lacks = [&](const std::string& text) { return text.find(p.called) == std::string::npos; };
+          if (!lacks(v.text) && std::none_of(v.said.begin(), v.said.end(), lacks)) continue;
           add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
         }
       }

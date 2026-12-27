@@ -1,0 +1,23 @@
+# The replies of v79-named-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Two cats of stone. Two, mind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Flowers, and nothing fit for a vase."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Both sides, still at it down there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Something that fell a long way to get here."
+first_token_ms = 600
+chunk_ms = 40

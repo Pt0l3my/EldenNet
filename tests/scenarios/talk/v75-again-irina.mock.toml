@@ -1,0 +1,23 @@
+# The replies of v75-again-irina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "My place is here for the present."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Far or near makes no difference to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What is mine stays with me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A day is a long time out here."
+first_token_ms = 600
+chunk_ms = 40

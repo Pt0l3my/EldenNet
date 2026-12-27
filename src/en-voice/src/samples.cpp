@@ -81,7 +81,7 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
   const double gain = gain_to(sound);
   for (std::int16_t& s : sound.samples)
     s = static_cast<std::int16_t>(std::clamp(std::lround(s * gain), -32768L, 32767L));
-  return make_sample(write_wav(sound), words);
+  return make_sample(write_wav(sound), words, true);
 }
 
 const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without) {
@@ -152,12 +152,12 @@ void SampleBook::rebuild() {
     return std::any_of(p.rows.begin(), p.rows.end(),
                        [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
   };
-  // Whoever has no body on any map is known by the number their talks begin with. A row says it better, so this counts
-  // for a speaker that no row of ours names; and where strangers' bodies stand beside that voice, only for somebody who
-  // would have none otherwise, and not for sure.
+  // Whoever has no body on any map is known by the number that their lines begin with (ER04 §1's talk code), which is the
+  // speaker's key. The talks that say the lines tell nothing: their own numbers follow another count, by which one's
+  // lines went to somebody else (WHY 2012). A row says it better, so this counts for a speaker that no row of ours names;
+  // and where strangers' bodies stand beside that voice, only for somebody who would have none otherwise, and not for sure.
   const auto by_code = [](const SamplePerson& p, const GameSpeaker& s) {
-    return p.talk_code != 0 &&
-           std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
+    return p.talk_code != 0 && s.key == p.talk_code;
   };
   std::vector<bool> rowed(speakers_.size(), false);
   for (std::size_t i = 0; i < speakers_.size(); ++i) {
@@ -200,6 +200,7 @@ void SampleBook::rebuild() {
     e.id = p.id;
     e.name = p.name;
     e.ours = true;
+    e.own = p.own;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
       if (!speaks(p, i)) continue;
       e.shared = e.shared || taken[i] > 1;
@@ -240,6 +241,13 @@ void SampleBook::allow(bool on) {
   }
   ++change_;
   ++samples_change_;
+}
+
+bool SampleBook::is_kept(std::string_view file) {
+  const json j = json::parse(file, nullptr, false);
+  if (!j.is_object() || number(j, "schema") != 1u) return false;
+  const auto people = j.find("people");
+  return people != j.end() && people->is_object();
 }
 
 void SampleBook::read_kept(std::string_view file, std::string_view game) {
@@ -318,7 +326,7 @@ std::optional<std::string> SampleBook::take_kept() {
 }
 
 void SampleBook::read_sample(std::string_view id, std::string_view wav, std::string_view words) {
-  std::shared_ptr<const Sample> sample = make_sample(wav, words);
+  std::shared_ptr<const Sample> sample = make_sample(wav, words, true);
   if (!sample) return;
   if (Entry* e = find(id); e != nullptr && !e->sample && e->use) {
     take_file(*e, std::move(sample));

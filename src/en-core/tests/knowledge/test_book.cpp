@@ -515,6 +515,25 @@ TEST_CASE("A thing that one of the speaker's own lines names is not among those 
   CHECK(asked("Have you seen the far fire?").empty());
 }
 
+TEST_CASE("Nobody is said to know nothing of those whom their own profile names as others in their life") {
+  // B131: a daughter's block 3 named her father, and block 7 said that she knew nothing of him.
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  const auto asked = [&](std::string_view npc, std::string_view line) {
+    const auto who = std::find_if(pack->personas.begin(), pack->personas.end(), [&](const Persona& p) { return p.id == npc; });
+    REQUIRE(who != pack->personas.end());
+    return k->turn_asked(static_cast<std::size_t>(who - pack->personas.begin()), *fs, k->derive(*fs), line).unknown;
+  };
+  CHECK(asked("irina", "Who is Edgar?").empty());
+  CHECK(asked("gowry", "Who is Millicent?").empty());
+  CHECK(asked("blaidd", "Who is Kalé?").empty());
+  CHECK(asked("kale", "Who is Edgar?") == std::vector<std::string>{"Edgar"});  // nobody he has a word on
+}
+
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());

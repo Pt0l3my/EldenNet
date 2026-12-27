@@ -165,6 +165,9 @@ struct PersonaRow {
   std::vector<NpcParamRow> npc_params;
   std::vector<EntityRow> entity_ids;
   std::vector<BarRow> bars;  // a character's only
+  // A character's only: the bodies that say their lines in the game, for their recordings alone (O270). Nobody is
+  // recognised by them: they are of those whose name the game keeps with the bar and not with the body.
+  std::vector<std::uint32_t> voice_rows;
   std::vector<SeenRecord> seen;  // of the player's own only
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
@@ -300,6 +303,9 @@ struct PersonaStage {
   // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
   // line prepared for it.
   bool fights = true;
+  // True where the persona says only its written lines in a fight (`fights = "written"`, at the stage or for the whole
+  // persona): no line is made ready for it there and no model asked, for one whose own words no model has kept to.
+  bool written = false;
   std::optional<StageSelf> self;  // `[stages.self]`, as this stage sets it; read through Persona's `_at` readers
   std::size_t line = 0;
 

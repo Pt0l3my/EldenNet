@@ -171,6 +171,12 @@ struct Picture {
 
 bool window_in_front(HWND game) { return game != nullptr && IsIconic(game) == 0 && GetForegroundWindow() == game; }
 
+DWORD process_in_front() {
+  DWORD pid = 0;
+  if (const HWND w = GetForegroundWindow(); w != nullptr) GetWindowThreadProcessId(w, &pid);
+  return pid;
+}
+
 ShotCover window_cover(HWND game, HWND left_out) {
   RECT from{};
   if (game == nullptr || !client_on_desktop(game, from)) return ShotCover::Covered;

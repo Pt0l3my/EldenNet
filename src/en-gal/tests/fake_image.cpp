@@ -88,6 +88,13 @@ std::vector<std::uint8_t> version_blob(const FakeVersion& v) {
       strings.push_back(
           block(string_at, u"ProductName", 1, value, static_cast<std::uint16_t>(v.product_name->size() + 1), {}));
     }
+    if (v.product_version_text) {
+      std::size_t next = string_at;
+      for (const auto& s : strings) next = align(static_cast<std::uint32_t>(next + s.size()), 4);
+      const std::vector<std::uint8_t> value = utf16_value(*v.product_version_text);
+      strings.push_back(block(next, u"ProductVersion", 1, value,
+                              static_cast<std::uint16_t>(v.product_version_text->size() + 1), {}));
+    }
     const std::vector<std::uint8_t> table = block(table_at, ascii16(key), 1, {}, 0, strings);
     const std::vector<std::uint8_t> sfi = block(sfi_at, u"StringFileInfo", 1, {}, 0, {table});
     root_children.push_back(sfi);

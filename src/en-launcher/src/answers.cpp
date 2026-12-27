@@ -22,6 +22,10 @@ const char* to_string(Answer a) noexcept {
 
 namespace {
 
+// How two of a step's lines begin (steps_tasks).
+constexpr std::string_view kWhereHead = "Where: ";
+constexpr std::string_view kAboutHead = "About ";
+
 std::string line_of(const nlohmann::ordered_json& j) {
   // A title is printable ASCII by the file's reader; whatever else came would be replaced, never thrown at.
   return j.dump(-1, ' ', true, nlohmann::ordered_json::error_handler_t::replace) + "\n";
@@ -78,14 +82,17 @@ std::vector<Answer> answers_so_far(std::string_view text, std::string_view sum, 
   return out;
 }
 
-std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by, std::uint64_t ms) {
-  return line_of({{"step", n},
-                  {"of", of},
-                  {"title", row.title},
-                  {"answer", to_string(row.answer)},
-                  {"by", std::string(by)},
-                  {"t", ms},
-                  {"took_s", row.elapsed_s}});
+std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by, std::uint64_t ms,
+                        std::string_view save) {
+  nlohmann::json line = {{"step", n},
+                         {"of", of},
+                         {"title", row.title},
+                         {"answer", to_string(row.answer)},
+                         {"by", std::string(by)},
+                         {"t", ms},
+                         {"took_s", row.elapsed_s}};
+  if (!save.empty()) line["save"] = std::string(save);
+  return line_of(line);
 }
 
 std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std::uint64_t ms) {
@@ -129,6 +136,45 @@ std::string row_text(const TaskRow& row) {
   const std::string gathered = gathered_text(row);
   if (!said.empty() && !gathered.empty()) said += ' ';
   return said + gathered;
+}
+
+proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view footer, bool pause,
+                              const MoreKeys& more, std::string note) {
+  namespace st = proto::steps;
+  st::View v;
+  if (!pause || rows.empty()) return v;
+  v.heading = panel_title(rows);
+  v.foot = footer;
+  v.note = std::move(note);
+  bool theirs = false;
+  for (const TaskRow& r : rows) {
+    st::Row row{r.title, timer_text(r), st::Sign::Later};
+    if (r.state == TaskState::Done) {
+      row.sign = r.answer == Answer::Wrong     ? st::Sign::Wrong
+                 : r.answer == Answer::Skipped ? st::Sign::Skipped
+                                               : st::Sign::Done;
+    } else if (r.state == TaskState::Now) {
+      row.sign = st::Sign::Now;
+      theirs = r.kind == TaskKind::Do;
+      if (theirs) v.keys.push_back((r.button.empty() ? std::string("Done") : r.button) + ": Pause");
+      // Where the step is and how long it takes are read before the menu is opened (steps_tasks writes the lines).
+      std::string_view rest = r.detail;
+      while (!rest.empty()) {
+        const std::string_view line = rest.substr(0, rest.find('\n'));
+        rest.remove_prefix(std::min(rest.size(), line.size() + 1));
+        if (line.empty()) continue;
+        v.words.emplace_back(line);
+        if (line.starts_with(kWhereHead) || line.starts_with(kAboutHead)) continue;
+        if (!v.brief.empty()) v.brief += ' ';
+        v.brief += line;
+      }
+    }
+    v.rows.push_back(std::move(row));
+  }
+  if (theirs && more.wrong_key) v.keys.emplace_back("Went wrong: F10");
+  if (theirs && more.skip_key) v.keys.emplace_back("Skip: F8");
+  if (more.picture && more.picture_key) v.keys.emplace_back("Picture: F9");
+  return v;
 }
 
 std::vector<AnswerHook> parse_answer_hook(std::string_view text) {
@@ -176,10 +222,10 @@ std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file) {
       if (!text.empty()) text += '\n';
       text += line;
     };
-    if (!s.where.empty()) add("Where: " + s.where);
+    if (!s.where.empty()) add(std::string(kWhereHead) + s.where);
     if (!s.task.empty()) add(s.task);
     if (!s.should.empty()) add("What should happen: " + s.should);
-    if (s.minutes != 0) add("About " + std::to_string(s.minutes) + (s.minutes == 1 ? " minute." : " minutes."));
+    if (s.minutes != 0) add(std::string(kAboutHead) + std::to_string(s.minutes) + (s.minutes == 1 ? " minute." : " minutes."));
     Task t;
     t.kind = s.wait_s != 0 ? TaskKind::Wait : TaskKind::Do;
     t.title = s.title;

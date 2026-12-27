@@ -200,8 +200,18 @@ class Analyser {
 
   // After the Recall line a model may put the label before the answer too (e590; 5 of some 7,500 replies, each of them
   // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does. Where it says no
-  // more than "nothing", the word for a Recall line without a find, that goes with it (e592).
+  // more than "nothing", the word for a Recall line without a find, that goes with it (e592). A labelled line with
+  // another line after it is no answer but a note once more, and goes whole (e652: five in 33,644 replies, and none of
+  // the nine answers had one after it): so such a line waits until it is known whether anything follows.
   std::vector<Cp> labelled(std::vector<Cp> c) {
+    bool again = true;
+    while (again) c = label_off(std::move(c), again);
+    return c;
+  }
+
+  // One such label; `again`: its line went with it, so what follows may begin with one more.
+  std::vector<Cp> label_off(std::vector<Cp> c, bool& again) {
+    again = false;
     const std::size_t n = c.size();
     std::vector<Cp> none;
     std::size_t k = 0;
@@ -214,6 +224,7 @@ class Analyser {
     if (k >= n) return open_ ? stop(none) : std::move(c);
     if (c[k].cp != ':') return c;
     ++k;
+    const std::size_t from = k;
     while (k < n && blank_or_mark(c[k].cp)) ++k;
     if (k >= n && open_) return stop(none);
     const Match none_found = match_ci(c, k, "nothing");
@@ -233,6 +244,17 @@ class Analyser {
         if (w >= n && open_) return stop(none);
         k = w;
       }
+    }
+    const auto breaks = [](const Cp& x) { return x.cp == '\n' || x.cp == '\r'; };
+    const auto at = [&](std::size_t i) { return c.begin() + static_cast<std::ptrdiff_t>(i); };
+    if (std::any_of(at(from), at(k), breaks)) {
+      again = true;  // nothing else stood on its line
+    } else if (k < n) {
+      auto next = static_cast<std::size_t>(std::find_if(at(k), c.end(), breaks) - c.begin());
+      while (next < n && blank_or_mark(c[next].cp)) ++next;
+      if (next >= n && open_) return stop(none);
+      again = next < n;
+      if (again) k = next;
     }
     found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, k))});
     c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(k));
@@ -641,7 +663,10 @@ class Analyser {
     for (std::size_t k = 1; k < s.size(); ++k) {
       if (k > 25) return false;
       const char32_t ch = s[k].cp;
-      if (ch == ':') return k + 1 >= s.size();  // its space is still to come
+      if (ch == ':') {  // its space is still to come, or what follows it
+        return a_name(s.first(k)) &&
+               std::ranges::all_of(s.subspan(k + 1), [](const Cp& c) { return c.cp == ' '; });
+      }
       if (!speech::is_letter(ch) && ch != '\'' && ch != ' ' && ch != '-') return false;
     }
     return s.size() <= 25;  // the colon may still come, at the 25th character at the latest
@@ -800,8 +825,44 @@ class Analyser {
       }
       k = e;
     }
+    if (any && direction(text)) {
+      add(removed, Removed::Narration, bytes_of(s.subspan(a, b - a)));
+      any = false;
+    }
     if (!any) text.clear();
     return text;
+  }
+
+  // Step 6, last: a direction written as a sentence of its own ("Growl.", "A long sigh.", "Chuckles softly."), from a
+  // closed list (Lore's sheet B128). Never "Bow!" or "Pause!", which are orders; and "A bow." or "A short bow." may be an
+  // answer on what somebody carries, so a bow is a direction only with a word that no weapon has.
+  static bool direction(std::string_view text) {
+    static constexpr std::array<std::string_view, 9> kNouns = {"growl", "sigh",  "chuckle", "grunt", "snort",
+                                                               "hiss",  "groan", "gasp",    "giggle"};
+    static constexpr std::array<std::string_view, 5> kBows = {"low", "deep", "slight", "stiff", "small"};
+    static constexpr std::array<std::string_view, 10> kVerbs = {"growls", "sighs",  "laughs", "chuckles", "grunts",
+                                                                "snorts", "hisses", "groans", "gasps",    "giggles"};
+    static constexpr std::array<std::string_view, 4> kHow = {"softly", "low", "quietly", "deeply"};
+    const auto in = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+    std::array<std::string, 3> words;
+    std::size_t n = 0;
+    while (!text.empty() && (text.back() == '.' || text.back() == '!')) text.remove_suffix(1);
+    for (std::size_t i = 0; i < text.size(); ++i) {
+      const char c = text[i];
+      if (c == ' ') {
+        if (++n == words.size()) return false;
+      } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+        words[n] += static_cast<char>(c | 0x20);
+      } else {
+        return false;
+      }
+    }
+    if (n == 0) return in(kNouns, words[0]) || in(kVerbs, words[0]);
+    if (words[0] == "a" || words[0] == "an") {
+      if (words[n] == "bow") return n == 2 && in(kBows, words[1]);
+      return in(kNouns, words[n]) || words[n] == "pause";
+    }
+    return n == 1 && in(kVerbs, words[0]) && in(kHow, words[1]);
   }
 
   // A single quote that opens a quotation, not an elision such as 'tis.
@@ -815,7 +876,29 @@ class Analyser {
     return true;
   }
 
-  // The length of a leading "Name:" and the white space after it, or 0.
+  // Whether words before a colon may be somebody's name: each begins with a capital, but for the small ones inside one.
+  // "So it is said:" and "Hear me:" are the character's own words.
+  static bool a_name(std::span<const Cp> s) {
+    for (std::size_t k = 0; k < s.size();) {
+      std::size_t end = k;
+      while (end < s.size() && s[end].cp != ' ') ++end;
+      if (end > k && !speech::is_upper(s[k].cp)) {
+        static constexpr std::array<std::string_view, 3> kSmall = {"of", "the", "and"};
+        const auto word = s.subspan(k, end - k);
+        const bool small = k > 0 && std::any_of(kSmall.begin(), kSmall.end(), [&](std::string_view w) {
+          return w.size() == word.size() && std::equal(w.begin(), w.end(), word.begin(), [](char x, const Cp& c) {
+                   return static_cast<char32_t>(x) == c.cp;
+                 });
+        });
+        if (!small) return false;
+      }
+      k = end + 1;
+    }
+    return true;
+  }
+
+  // The length of a leading "Name:" and the white space after it, or 0. A name that isn't the character's own is one
+  // where a sentence of its own follows: "Listen: the wind has turned" goes on in one breath.
   std::size_t name_prefix(std::span<const Cp> s) const {
     const auto colon_then_space = [&](std::size_t k) {
       return k + 1 < s.size() && s[k].cp == ':' && s[k + 1].cp == ' ';
@@ -831,7 +914,12 @@ class Analyser {
     if (s.empty() || !speech::is_upper(s[0].cp)) return 0;
     for (std::size_t k = 1; k < s.size() && k <= 25; ++k) {
       const char32_t ch = s[k].cp;
-      if (ch == ':') return colon_then_space(k) ? k + 1 : 0;
+      if (ch == ':') {
+        if (!colon_then_space(k) || !a_name(s.first(k))) return 0;
+        std::size_t next = k + 1;
+        while (next < s.size() && s[next].cp == ' ') ++next;
+        return next < s.size() && speech::is_letter(s[next].cp) && !speech::is_upper(s[next].cp) ? 0 : k + 1;
+      }
       if (!speech::is_letter(ch) && ch != '\'' && ch != ' ' && ch != '-') return 0;
     }
     return 0;

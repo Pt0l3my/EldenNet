@@ -34,17 +34,19 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 6> kVersion = {
+constexpr std::array<Field, 7> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
-    list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160)};
+    list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160),
+    list("said", 1, 3, 0, kKnownTextChars)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 13> kLorePart = {
+constexpr std::array<Field, 16> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
     list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside"),
-    text("called", 0, 32), list("tales", 2, 4, 0, 160)};
+    text("called", 0, 32), list("tales", 2, 4, 0, 160),                  list("said", 1, 3, 0, kKnownTextChars),
+    list("near", 1, 8, 0, 32), list("looks", 2, 24, 0, 20)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -54,7 +56,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 20> kEntry = {
+constexpr std::array<Field, 23> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -74,6 +76,9 @@ constexpr std::array<Field, 20> kEntry = {
     text("text"),
     text("inside"),
     list("tales", 2, 4, 0, 160),
+    list("said", 1, 3, 0, kKnownTextChars),
+    list("near", 1, 8, 0, 32),
+    list("looks", 2, 24, 0, 20),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -236,6 +241,35 @@ struct Reader {
     return list;
   }
 
+  // A text's other wordings (B123): the library's alone, beside the text they say again, each under its cap. A text has
+  // these or `tales`, never both: a tale is written to follow one sentence.
+  std::vector<std::string> said_at(const toml::table& t, const std::string& where, TextCap cap, bool lore, bool has_text) {
+    const toml::node* n = t.get("said");
+    if (n == nullptr) return {};
+    if (!lore) {
+      errors.add(file, line_of(*n), where + ".said: only a text of the library has other wordings");
+      return {};
+    }
+    if (!has_text) {
+      errors.add(file, line_of(*n), where + ".said: stands beside the text it says again");
+      return {};
+    }
+    if (t.contains("tales")) errors.add(file, line_of(*n), where + ".said: never beside `tales`");
+    std::vector<std::string> list = strings_at(t, "said");
+    std::set<std::string> seen = {t["text"].value_or(std::string())};
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      const std::string at = where + ".said[" + std::to_string(i) + "]";
+      if (list[i].empty() || std::string_view(".!?").find(list[i].back()) == std::string_view::npos) {
+        errors.add(file, line_of(*n), at + ": is a sentence, with its stop");
+      }
+      if (!seen.insert(list[i]).second) errors.add(file, line_of(*n), at + ": stands twice");
+      if (cap.chars != 0 && chars_of(list[i]) > cap.chars) {
+        errors.add(file, line_of(*n), at + ": is longer than " + std::to_string(cap.chars) + " characters");
+      }
+    }
+    return list;
+  }
+
   // An entry's or a part's `subjects` (proposal 0010 §2.1): each a key's head before an id.
   std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
     const toml::node* n = t.get("subjects");
@@ -279,6 +313,8 @@ struct Reader {
     p.link = strings_at(t, "link");
     if (!may_link) p.known_to = audience_at(t, where);
     if (!may_link) p.subjects = subjects_at(t, where);
+    if (!may_link) p.at_hand = strings_at(t, "near");
+    if (lore) p.looks = looks_at(t, where);
     if (lore) p.called = t["called"].value_or(std::string());
     p.line = line_of(t);
     p.at = where;
@@ -307,6 +343,8 @@ struct Reader {
     if (has_text) p.versions.back().inside = inside;
     std::vector<std::string> tales = tales_at(t, where, cap, lore, has_text);
     if (has_text) p.versions.back().tales = std::move(tales);
+    std::vector<std::string> said = said_at(t, where, cap, lore, has_text);
+    if (has_text) p.versions.back().said = std::move(said);
     if (versions != nullptr) {
       p.versioned = true;
       for (std::size_t i = 0; i < versions->size(); ++i) {
@@ -318,6 +356,7 @@ struct Reader {
         v.text = vt["text"].value_or(std::string());
         v.inside = inside_at(vt, vat, cap, lore, true);
         v.tales = tales_at(vt, vat, cap, lore, true);
+        v.said = said_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
         v.at = vat;
@@ -346,6 +385,7 @@ struct Reader {
     v.text = t["text"].value_or(std::string());
     v.inside = inside_at(t, where, cap, lore, true);
     v.tales = tales_at(t, where, cap, lore, true);
+    v.said = said_at(t, where, cap, lore, true);
     v.line = p.line;
     v.at = where;
     p.versions.push_back(std::move(v));
@@ -360,6 +400,7 @@ struct Reader {
     } else if (lore) {
       (void)inside_at(t, where, cap, true, false);  // an entry's `inside` with no text of its own
       (void)tales_at(t, where, cap, true, false);
+      (void)said_at(t, where, cap, true, false);
     }
     if (const toml::array* parts = t["part"].as_array()) {
       std::set<std::string> ids;
@@ -371,6 +412,46 @@ struct Reader {
       }
     }
     if (out.size() > kPartsMax) error(line_of(t), where, "holds more than 8 parts, its own text among them");
+  }
+
+  // `looks` (Lore's B142): single words in small letters, each once.
+  std::vector<std::string> looks_at(const toml::table& t, const std::string& where) {
+    std::vector<std::string> looks = strings_at(t, "looks");
+    std::set<std::string_view> before;
+    for (std::size_t i = 0; i < looks.size(); ++i) {
+      const std::string& w = looks[i];
+      const std::string at = where + "." + at_index("looks", i);
+      const bool letters = std::all_of(w.begin(), w.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+      if (!letters || w.size() < 3) error(line_of(t), at, "is not one word of three small letters or more");
+      if (!before.insert(w).second) error(line_of(t), at, "stands there twice");
+    }
+    return looks;
+  }
+
+  // `near` (Lore's B140) is for a thing that stands in a land, or for somebody found in one (B167), and says nothing
+  // that a topic of its unit says already.
+  void near_of(const LoreEntry& e) {
+    const auto has = [](const std::vector<std::string>& in, const std::string& w) {
+      return std::any_of(in.begin(), in.end(), [&](const std::string& t) { return same_topic(t, w); });
+    };
+    const auto check = [&](const std::vector<std::string>& near_words, const KnPart* p) {
+      const std::string where = p != nullptr ? p->at : e.at;
+      const std::size_t line = p != nullptr ? p->line : e.line;
+      if (near_words.empty()) return;
+      const auto a_land = [](const std::string& s) { return s.starts_with("region:"); };
+      const bool found_there = !e.about.empty() && std::any_of(e.subjects.begin(), e.subjects.end(), a_land);
+      if (e.category != "places" && !found_there) {
+        error(line, where + ".near", "only a place, or a person found in a land, has words of its own land");
+      }
+      for (std::size_t i = 0; i < near_words.size(); ++i) {
+        const std::string& w = near_words[i];
+        if (has(e.topics, w) || (p != nullptr && (has(p->topics, w) || has(e.at_hand, w)))) {
+          error(line, where + "." + at_index("near", i), "is a search word of its unit already");
+        }
+      }
+    };
+    check(e.at_hand, nullptr);
+    for (const KnPart& p : e.parts) check(p.at_hand, &p);
   }
 };
 
@@ -421,6 +502,15 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
       r.error(e.line, where, "a shipped entry records how it was drafted and its review (PL12)");
     }
     r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts, true);
+    e.at_hand = strings_at(et, "near");
+    r.near_of(e);
+    if (std::vector<std::string> looks = r.looks_at(et, where); !looks.empty()) {
+      if (et.contains("text")) {
+        e.parts.front().looks = std::move(looks);
+      } else {
+        r.error(e.line, where + ".looks", "go with the entry's own text: a part has its own");
+      }
+    }
     if (et.contains("called") && !et.contains("text")) {
       r.error(e.line, where + ".called", "is the name in the entry's own text: a part has its own");
     }
@@ -1075,10 +1165,14 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
 }
 
 std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit) {
-  if (v.tales.empty()) return v.text;
+  if (v.tales.empty() && v.said.empty()) return v.text;
   // Through splitmix64: FNV-1a alone keeps the inputs' likeness, and split the characters into a few camps, each of one
   // mind on every line.
   LineRng rng(augur::fnv1a64(unit, augur::fnv1a64(npc)));
+  if (!v.said.empty()) {
+    const std::size_t drawn = rng.below(v.said.size() + 1);  // the text itself is one of them
+    return drawn == 0 ? v.text : v.said[drawn - 1];
+  }
   return v.text + ' ' + v.tales[rng.below(v.tales.size())];
 }
 

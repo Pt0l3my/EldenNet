@@ -176,6 +176,7 @@ at = "liurnia"
 chat = "refuse"
 state = "senseless"
 hears = "none"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 journey_on = "event"
 road = "You set upon this Tarnished in the lake country, mad with grief, and died by their hand."
 journey_title = "His death"

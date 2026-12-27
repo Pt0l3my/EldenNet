@@ -88,10 +88,13 @@ TEST_CASE("voice page: the try and the recordings") {
   f.tried = VoiceFacts::Try::Done;
   f.try_took_ms = 812;
   f.try_length_ms = 4630;
-  CHECK(voice_body(f)["tried"]["sentence"] == "Made in 0.8 s, 4.6 s long: you should hear it now.");
+  CHECK(voice_body(f)["tried"]["sentence"] ==
+        "Made in 0.8 s, 4.6 s long: you should hear it now. The voice is just one of those there are: Voice samples has a "
+        "Try it for each character.");
   f.on = false;  // the try is heard all the same: the page says that play is another matter
   CHECK(voice_body(f)["tried"]["sentence"] ==
-        "Made in 0.8 s, 4.6 s long: you should hear it now. In play nobody speaks, though: Spoken voices is off.");
+        "Made in 0.8 s, 4.6 s long: you should hear it now. The voice is just one of those there are: Voice samples has a "
+        "Try it for each character. In play nobody speaks, though: Spoken voices is off.");
   f.on = true;
   f.no_device = true;
   CHECK(voice_body(f)["tried"]["sentence"].get<std::string>().find("no sound device") != std::string::npos);
@@ -112,6 +115,15 @@ TEST_CASE("voice page: the try and the recordings") {
   CHECK(rows[3]["state"] == "Not used: another recording is theirs");
 }
 
+namespace {
+std::optional<Folder> asked(Space& s) {
+  const std::optional<FolderAsk> ask = s.take_folder();
+  if (!ask) return std::nullopt;
+  CHECK_FALSE(ask->custom);
+  return ask->which;
+}
+}  // namespace
+
 TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a time with the logs'") {
   Space s;
   const SpaceFacts f = title();
@@ -121,14 +133,14 @@ TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a
   };
   CHECK(press("voice.folder", 7).empty());  // answered once the DLL has done it
   CHECK(json::parse(press("logs.open", 8))["error"] == "busy");
-  CHECK(s.take_folder() == Folder::Voices);
+  CHECK(asked(s) == Folder::Voices);
   CHECK_FALSE(s.take_folder());
   s.folder_opened(true);
   auto answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(json::parse(answers[0].second)["detail"].get<std::string>().find("recording") != std::string::npos);
   CHECK(press("voice.folder", 9).empty());
-  CHECK(s.take_folder() == Folder::Voices);
+  CHECK(asked(s) == Folder::Voices);
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
@@ -143,8 +155,11 @@ TEST_CASE("voice.try: only to a server that may be used, while calls may go out,
   v.on = false;  // the switch may be off
   f.voice = &v;
   CHECK(answer(s, f)["ok"] == true);
-  CHECK(s.take_voice_try());
-  CHECK_FALSE(s.take_voice_try());
+  const auto taken = s.take_voice_try();
+  REQUIRE(taken.has_value());
+  CHECK(taken->as.empty());  // as nobody
+  CHECK(taken->say.empty());
+  CHECK_FALSE(s.take_voice_try().has_value());
   v.tried = VoiceFacts::Try::Running;
   CHECK(answer(s, f)["error"] == "busy");
   v.tried = VoiceFacts::Try::None;
@@ -159,5 +174,5 @@ TEST_CASE("voice.try: only to a server that may be used, while calls may go out,
   f.gate_open = true;
   f.level = Level::Inactive;
   CHECK(answer(s, f)["error"] == "not_now");
-  CHECK_FALSE(s.take_voice_try());
+  CHECK_FALSE(s.take_voice_try().has_value());
 }

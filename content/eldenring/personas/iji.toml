@@ -51,7 +51,7 @@ personality = "Courteous, as an elder is. Speaks with care and good manners, and
 honesty = "guarded: courteous and truthful, and slow to speak of his own affairs"
 claims = "Says he is a smith, and will work a traveller's arms. Asked of his helm, says only that it never leaves his head."
 seeks = ["Serve the royal house as its smith", "See this stranger turn back from the manor in good time"]
-ties = []
+ties = ["Blaidd, the half-wolf: an old comrade, who seldom warms to a stranger"]
 allegiance = "the royal house of the lake country, as its smith"
 
 [voice]

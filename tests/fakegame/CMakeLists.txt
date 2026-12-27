@@ -7,10 +7,14 @@ endif()
 enable_language(RC)
 
 add_executable(fakegame WIN32
-  asm.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
+  asm.cpp blocks.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
 # d3d12.dll and dxgi.dll are loaded by name with --d3d12 alone (present.cpp), so every other case runs without them;
 # graceui_test.h (third_party/graceui-sys) for GraceUI's test exports, read through GetProcAddress, never linked.
 target_link_libraries(fakegame PRIVATE en_third_party en_graceui_sys user32 gdi32 shell32 winmm version)
+
+# A stand-in mod loader, which starts the fake game as a loader of a player's own does (O271): the launcher joins it.
+add_executable(fakeloader fakeloader.cpp)
+target_link_libraries(fakeloader PRIVATE shell32 ole32)
 
 # --- The harness: CTest runs each case of harness.py (its CASES) under Wine on Xvfb, or directly on Windows ------------
 find_package(Python3 COMPONENTS Interpreter)
@@ -41,8 +45,8 @@ endif()
 # Paths a case may name besides the fake game's own ({exe}, {vehprobe}): a later part that adds chain cases (the DLL,
 # the launcher) appends its target here, as `--set <name>=$<TARGET_FILE:<target>>` and the name to _en_have, and
 # harness.py lists a case that needs a path only when it is given.
-set(_en_have "")
-set(_en_set "")
+set(_en_have loader)
+set(_en_set --set loader=$<TARGET_FILE:fakeloader>)
 # The derivation's offline round (part 3): the Windows eldennet-engine.exe, run under Wine on fakegame.exe with the fake
 # game's leads (derive-leads.toml), against what --describe says.
 if(TARGET eldennet-engine)
@@ -75,6 +79,10 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
   if(TARGET eldennet_probe)
     list(APPEND _en_have eldennet_probe)
     list(APPEND _en_set --set eldennet_probe=$<TARGET_FILE:eldennet_probe>)
+  endif()
+  if(TARGET eldennet_trial)  # the package of the trials' own DLL and the file that writes (EN_TRIAL; O268)
+    list(APPEND _en_have eldennet_trial trial_writer)
+    list(APPEND _en_set --set eldennet_trial=$<TARGET_FILE:eldennet_trial> --set trial_writer=$<TARGET_FILE:eldennet-trial>)
   endif()
   if(TARGET eldennet_off_game_host)  # the tests' program in the place of the dashboard's (proposal 0014)
     list(APPEND _en_have off_game_host)

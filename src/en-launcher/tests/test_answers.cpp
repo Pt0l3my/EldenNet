@@ -117,6 +117,36 @@ TEST_CASE("answers: each step ends with the tester's word, and the panel shows o
   CHECK(panel_title({}) == "EldenNet: the steps");
 }
 
+TEST_CASE("answers: the panel's words for the game's own picture name each key that is ours, and nothing to click") {
+  namespace st = en::proto::steps;
+  TaskList list(steps_tasks(list_of(kList)));
+  list.start(1000);
+  MoreKeys more;
+  more.answers = more.wrong_key = more.picture = more.picture_key = true;  // F8 is another program's
+  st::View v = steps_view(list.rows(13'000), "", true, more, "To write a note: press Scroll Lock.");
+  CHECK(v.heading == "EldenNet: step 1 of 4");
+  REQUIRE(v.rows.size() == 4);
+  CHECK(v.rows[0].sign == st::Sign::Now);
+  CHECK(v.rows[0].timer == "0:12");
+  CHECK(v.rows[1].sign == st::Sign::Later);
+  CHECK(v.words == std::vector<std::string>{"Where: the great hall, beside the fire", "Ask him twice, a minute apart.",
+                                            "What should happen: He does not say the same again.", "About 2 minutes."});
+  // Over the menu: what to do and what should happen; where it is and how long it takes were read before.
+  CHECK(v.brief == "Ask him twice, a minute apart. What should happen: He does not say the same again.");
+  CHECK(v.keys == std::vector<std::string>{"As expected: Pause", "Went wrong: F10", "Picture: F9"});
+  CHECK(st::from_text(st::to_text(v)) == v);
+  // Answered as wrong: a wait follows, which no key but the picture's is for.
+  CHECK(list.confirm(20'000, Answer::Wrong).changed);
+  v = steps_view(list.rows(21'000), "", true, more, "");
+  CHECK(v.rows[0].sign == st::Sign::Wrong);
+  CHECK(v.rows[1].sign == st::Sign::Now);
+  CHECK(v.keys == std::vector<std::string>{"Picture: F9"});
+  CHECK(v.words.empty());
+  // Without the Pause key only the panel's button confirms: the picture gets nothing, and the panel stays.
+  CHECK(steps_view(list.rows(21'000), "", false, more, "").empty());
+  CHECK(steps_view({}, "", true, more, "").empty());
+}
+
 TEST_CASE("answers: what the round gathered stands beside the tester's word; a skipped step is not asked about") {
   TaskList list({{TaskKind::Do, "A", "a", 0, true, "Done"},
                  {TaskKind::Do, "B", "b", 0, true, "Done"},
@@ -170,6 +200,9 @@ TEST_CASE("answers: the file's lines are one JSON object each, in the order the 
   CHECK(lines[1] == nlohmann::json{{"step", 1}, {"of", 4}, {"title", "Ask the smith about his work"},
                                    {"answer", "wrong"}, {"by", "key"}, {"t", 5412}, {"took_s", 5}});
   CHECK(lines[2] == nlohmann::json{{"end", "crash"}, {"done", 1}, {"of", 4}, {"t", 6012}});
+  // A step of the trials says what became of its save (O268), and no other step says a word of one.
+  CHECK_FALSE(lines[1].contains("save"));
+  CHECK(nlohmann::json::parse(answer_line(rows[0], 1, 4, "key", 1, "not the same"))["save"] == "not the same");
 }
 
 TEST_CASE("answers: a list left with steps to do goes on where its last start stood") {

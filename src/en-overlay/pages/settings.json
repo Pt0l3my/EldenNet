@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "99cc549d462544e4"
+    "hash": "4409e66d1d713dd6"
   },
   "settings": [
     {
@@ -218,6 +218,25 @@
         "name",
         "speaker",
         "who",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.bold",
+      "type": "bool",
+      "default": false,
+      "label": "Floating Text in bold",
+      "help": "Bold letters are easier to read over grass, snow and a bright sky. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "bold",
+        "thick",
+        "font",
         "heads"
       ],
       "home": "settings.interface",
@@ -2046,13 +2065,13 @@
     {
       "key": "range.talk_m",
       "type": "number",
-      "default": 8,
+      "default": 25,
       "min": 3,
-      "max": 16,
+      "max": 30,
       "step": 0.5,
       "unit": "m",
       "label": "Greeting distance",
-      "help": "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line.",
+      "help": "From how far away people notice you, speak up to you and hear you. You hear them from there too. Beyond 8 metres they must be in view. Takes effect from the next line.",
       "synonyms": [
         "range",
         "distance",

@@ -10,13 +10,13 @@ void PairNear::clear() noexcept {
   seen_.clear();
 }
 
-std::vector<augur::Event> PairNear::step(const BarkWorld& w, float talk_m, const Admits& admits) {
+std::vector<augur::Event> PairNear::step(const BarkWorld& w, float near_m, const Admits& admits) {
   std::vector<augur::Event> out;
   if (!w.active) {
     clear();
     return out;
   }
-  const float rearm = talk_m + kPairRearmAddM;
+  const float rearm = near_m + kPairRearmAddM;
   const Mono now = w.now.mono;
   std::vector<const BarkActor*> live;
   std::set<std::uint64_t> seen;
@@ -44,7 +44,7 @@ std::vector<augur::Event> PairNear::step(const BarkWorld& w, float talk_m, const
         st.armed = seen_.count(key.first) != 0 && seen_.count(key.second) != 0;
         st.inside = false;
       }
-      const bool in = d <= talk_m;
+      const bool in = d <= near_m;
       if (in && !st.inside) st.inside_since = now;
       st.inside = in;
       if (st.armed && st.inside && now - st.inside_since >= kPairDwellMs) {

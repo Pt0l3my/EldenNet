@@ -28,12 +28,16 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
   [[entry.part]]
   id      = "wolves"
+  subjects = ["region:limgrave"]
   topics  = ["wolf", "wolf pack"]
+  near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Wolves come down on the Stormhill road in packs when the wind is up."
 
   [[entry.part]]
   id      = "giant"
-  topics  = ["gate", "troll", "ogre", "a giant", "the giant", "any giants", "there giants"]
+  subjects = ["region:limgrave"]
+  topics  = ["gate", "troll", "ogre", "any giants", "there giants"]
+  near    = ["giant"]
   text    = "A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
 
   [[entry.part]]
@@ -50,6 +54,7 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
 [[entry]]
 id      = "lore.places.stormhill.tower"
+subjects = ["region:limgrave"]     # B158: seen from down there
 when    = ["true"]
 spoiler = 0
 topics  = ["tower", "broken bridge"]

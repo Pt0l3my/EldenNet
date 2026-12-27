@@ -405,6 +405,14 @@ says  = ["I come back", "dying the end", "afraid of dying", "afraid to die", "fe
 topic = "death"
 
 [[alias]]
+says  = ["my horse", "your horse", "ghost horse", "spirit horse", "horse of mine", "call the horse", "call a horse", "horse come"]
+topic = "steed"
+
+[[alias]]
+says  = ["learn prayers", "learn a prayer", "healing prayers", "learn healing"]
+topic = "learn incantations"
+
+[[alias]]
 says  = ["religion", "creed"]
 topic = "the faith"
 
@@ -444,7 +452,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["happened to this land", "happened to the land", "happened to this world"]
+says  = ["happened to this land", "happened to the land", "happened to this world", "war that broke", "war that ruined"]
 topic = "shattering"
 
 [[alias]]
@@ -690,16 +698,16 @@ says  = ["ships", "by sea", "the harbour"]
 topic = "over the sea"
 
 [[alias]]
-says  = ["teach me spells", "me some spells", "more spells", "new spells"]
+says  = ["teach me spells", "me some spells", "more spells", "new spells", "to cast spells", "cast a spell"]
 topic = "sorcery"
 
 [[alias]]
-says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword", "mend a blade", "repair a sword"]
 topic = "mend my sword"
 
 [[alias]]
-says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
-topic = "the road"
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "fear on the road"
 
 [[alias]]
 says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called"]
@@ -730,7 +738,7 @@ says  = ["fog door", "fog gate", "door of fog", "door of mist"]
 topic = "mist door"
 
 [[alias]]
-says  = ["the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
+says  = ["back to the roots", "to the roots", "the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
 topic = "burial"
 
 [[alias]]
@@ -877,7 +885,7 @@ says  = ["everyone attack", "everybody attack", "everything attack", "everyone a
 topic = "so hostile"
 
 [[alias]]
-says  = ["friendly people", "friendly folk", "friendly face", "anyone friendly", "friendly soul"]
+says  = ["friendly people", "friendly folk", "any friendly face", "anyone friendly", "any friendly soul"]
 topic = "people around here"
 
 [[alias]]
@@ -934,3 +942,45 @@ topic = "goods in stock"
 [[alias]]
 says  = ["the best thing you have", "that could help me", "what you brought", "runes for something", "you still selling", "browse", "inventory", "shopkeeper"]
 topic = "goods in stock"
+
+[[alias]]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+topic = "lord of stormveil"
+
+[[alias]]
+says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+topic = "other region"
+
+[[alias]]
+says  = ["sword mended", "blade mended", "weapon mended", "armour mended", "sword sharpened", "sword repaired"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["smith near", "smith nearby", "smith close by", "smith live near"]
+topic = "smith around"
+
+# B168: other ways to ask what a land's own lines answer. The topics are `near` words there.
+[[alias]]
+says  = ["buy supplies", "buy arrows", "buy anything", "buy some things", "buy some supplies", "need to buy", "buy food"]
+topic = "buy goods"
+
+[[alias]]
+says  = ["old tombs", "tombs nearby", "tombs near here", "find a tomb", "know of a tomb", "old graves around"]
+topic = "any tombs"
+
+[[alias]]
+says  = ["whose knights", "whose camp", "whose men", "whose troops", "whose army"]
+topic = "whose soldiers"
+
+# Questions on sights and sounds of the road (B170).
+[[alias]]
+says  = ["red ones", "glowing red man", "red figure", "red people", "red tarnished", "somebody red"]
+topic = "red phantom"
+
+[[alias]]
+says  = ["rings that bell", "who rings the bell", "hear a bell", "bell ringing", "sound of a bell", "ringing that bell"]
+topic = "tolling bell"
+
+[[alias]]
+says  = ["find armour", "find armor", "buy armour", "buy armor", "new armour", "new armor"]
+topic = "buy goods"

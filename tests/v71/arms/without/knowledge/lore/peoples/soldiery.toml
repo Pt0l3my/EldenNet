@@ -1,0 +1,81 @@
+# The library: peoples / soldiery (proposal 0006 §3; B4). Our own words, written from the research note
+# docs/authoring/lore/peoples/soldiery.md and never from the game's text: what holds of soldiers everywhere. The
+# castle's men at the gate are the grassland's (places/limgrave), and each lord's host by name waits for its region's
+# batch. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.soldiery.hosts"
+audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
+when    = ["true"]
+spoiler = 0
+topics  = ["soldiers", "colours", "army", "lord's host", "great host"]
+looks   = ["armoured", "helmets", "spears", "shields", "swords", "patrolling", "banner", "torches", "green", "red", "coat"]
+src     = ["lore-note:peoples.soldiery.hosts"]
+content = "base"
+drafted = "assisted"
+review  = "B4-neighbours"
+text    = "Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there."
+
+  [[entry.part]]
+  id      = "masterless"
+  topics  = ["masterless", "sword for hire", "mercenary", "fort"]
+  text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
+
+# B39: The hired riders by name. Apart from the hosts, whose lines would bring this one along.
+[[entry]]
+id      = "lore.peoples.soldiery.kaiden"
+audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["kaiden", "northern rider", "northern horsemen"]
+looks   = ["rider", "horseback", "curved", "sword", "furry", "fur", "helmet", "braids", "shouting"]
+src     = ["lore-note:peoples.soldiery.kaiden"]
+lexicon = ["Kaiden"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other riders."
+
+# B39: The helmed madmen; who locks them in is not known.
+[[entry]]
+id      = "lore.peoples.soldiery.helmed"
+audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pumpkin", "pumpkin head", "round helm", "helmed madman"]
+looks   = ["huge", "big", "pumpkin", "round", "metal", "head", "helmet", "hammer", "flail", "headbutt", "muscular", "shirtless", "crying", "banging"]
+src     = ["lore-note:peoples.soldiery.helmed"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a fight is near."
+
+# B99: the knights without a home.
+[[entry]]
+id      = "lore.peoples.soldiery.banished"
+audience = ["kind:warrior", "kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["banished knight", "exiled knight", "knight in exile", "calls the wind", "call the wind", "calls up wind", "sword of wind", "wind from his sword", "swords make wind"]
+looks   = ["old", "armoured", "heavy", "helmet", "beard", "knight", "wind", "lightning", "frost", "swords", "gusts", "halberd", "teleporting"]
+see     = ["lore.peoples.soldiery.hosts"]
+src     = ["lore-note:peoples.soldiery.banished"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They fight as well as any knight alive, and serve whoever will have them."
+
+# B99: the small folk under arms.
+[[entry]]
+id      = "lore.peoples.soldiery.militia"
+audience = ["kind:warrior", "kind:soldier", "kind:robber", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["vulgar militia", "militiaman", "militia", "jagged blade", "small men"]
+looks   = ["short", "small", "dwarf", "crouching", "hooded", "cloak", "hood", "halberd", "saw", "jumping", "hiding", "sneaky", "stubby"]
+src     = ["lore-note:peoples.soldiery.militia"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old battlefields and forbidden ground, lie in wait, and cut with jagged blades."

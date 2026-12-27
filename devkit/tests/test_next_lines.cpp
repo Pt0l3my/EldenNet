@@ -501,6 +501,8 @@ TEST_CASE("the next lines: up to what the player chooses, and behind each answer
   SUBCASE("further on, with what was chosen until then") {
     const NextPassages q = passages(trader(), {{20, true}}, {1, 7});
     CHECK(lines(q.first) == Lines{1, 10, 11, 70});
+    CHECK(q.first.choices == 2);
+    CHECK(q.first.since == 3);
     REQUIRE(q.behind.size() == 2);
     CHECK(q.behind[0].answer.answer == 1);
     CHECK_FALSE(q.behind[0].answer.text);  // yes and no are the game's own words
@@ -532,6 +534,35 @@ TEST_CASE("the next lines: a choice that isn't one, and a list that can't be tol
     CHECK(n.why == TalkHalt::Choice);
     REQUIRE(n.offered.size() == 1);
     CHECK(n.offered[0].text == 7);
+  }
+  SUBCASE("a list taken down for another before it is asked about: the second is the player's first choice") {
+    const std::vector<TalkState> states = {does({offers(1, 5)}, {to(1)}),
+                                           does({says(1), {1, kAsksYesNo}}, {to(2, is(asks(kYesNo), 1)), to(3, is(asks(kYesNo), 2))}),
+                                           does({says(2)}), does({says(3)})};
+    const NextLines n = next(states);
+    CHECK(n.why == TalkHalt::Choice);
+    CHECK(n.offered.size() == 2);
+    const Bytes file = invented::talk({TalkMachine{1, states}});
+    const auto t = Talk::open(file);
+    REQUIRE(t);
+    TalkNow chose = now({});
+    chose.chosen = {2};
+    const NextLines after = next_lines(*t, chose);
+    CHECK(lines(after) == Lines{1, 3});
+    CHECK(after.choices == 1);
+    CHECK(after.since == 1);
+  }
+  SUBCASE("a line whose number is reckoned from the answer belongs behind it") {
+    const NextPassages p = passages({{1,
+                                      {does({says(1), offers(5, 9005), offers(6, 9006)}, {to(1)}),
+                                       does({says(asks(kChosen))}, {to(2, is(asks(kChosen), 5)), to(3)}),
+                                       does({says(50)}), does({says(60)})}}});
+    CHECK(p.first.why == TalkHalt::Choice);
+    REQUIRE(p.first.lines.size() == 2);
+    CHECK(!p.first.lines[1].number);
+    REQUIRE(p.behind.size() == 2);
+    CHECK(behind(p.behind[0]) == Lines{5, 50});
+    CHECK(behind(p.behind[1]) == Lines{6, 60});
   }
   SUBCASE("a line said only if something holds that isn't known") {
     const NextLines n = next({does({says(1), only_if(flag(3), says(2)), says(3)})});

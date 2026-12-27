@@ -30,7 +30,11 @@ class Voiced {
   static constexpr Mono kWaitMs = 2000;
   static constexpr Mono kAfterMs = 250;      // from the last sound to the next page
   static constexpr Mono kLeastMs = 1000;     // a page is up at least so long, however short its sound
-  static constexpr std::size_t kShort = 12;  // a sentence of fewer letters and marks is said with the next
+  // Said with the next: a sentence of fewer letters and marks, or of fewer words. A voice makes little of a word alone,
+  // and one reply in seven has one (Lore's sheet B128).
+  static constexpr std::size_t kShort = 12;
+  static constexpr std::size_t kWords = 3;
+  static constexpr Mono kNextMs = 500;  // a page that needs such a sentence waits so long for the next to come
 
   // A page's part of the text.
   struct Share {
@@ -44,8 +48,8 @@ class Voiced {
   void text(std::string_view whole, bool ended);
   void told(std::span<const proto::SpeechState> lines);
 
-  // Whether a page may come up, asked while it waits.
-  [[nodiscard]] bool ready(Share page, Mono now);
+  // Whether a page may come up, asked while it waits; it waits for its sound `wait` at the most.
+  [[nodiscard]] bool ready(Share page, Mono now, Mono wait = kWaitMs);
   // The page is up, its first frame seen: the sentences that begin on it are said, each as soon as it is made.
   void up(Share page, Mono now);
   // Whether the page, up since `shown`, has had its time; `reading_ms` is what it takes to read.
@@ -82,6 +86,7 @@ class Voiced {
   std::string pending_;    // sentences too short to be said alone, waiting for the next
   std::size_t made_ = 0;   // the text is ordered up to here
   std::size_t taken_ = 0;  // and known up to here
+  bool ended_ = false;     // nothing more comes
   std::vector<Line> lines_;
   std::vector<proto::SpeechOrder> orders_;
   std::optional<Share> up_;

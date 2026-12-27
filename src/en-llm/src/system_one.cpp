@@ -8,6 +8,7 @@
 
 #include "en/llm/decision.hpp"
 #include "en/llm/stream.hpp"
+#include "en/proto/json.hpp"
 
 namespace en::llm {
 
@@ -79,7 +80,8 @@ SystemOneAnswer read_system_one_answer(std::string_view body, const DecisionCall
     out.problem = "the answer passed its size cap";
     return out;
   }
-  const json j = json::parse(body, nullptr, false);
+  // Its depth is held to en-proto's cap before the parser sees it, as every JSON's from outside is (ARCH §10.2).
+  const json j = en::proto::within_depth(body, en::proto::kMaxJsonDepth) ? json::parse(body, nullptr, false) : json();
   if (j.is_discarded() || !j.is_object()) {
     out.problem = "the answer is not a JSON object";
     return out;
@@ -101,7 +103,8 @@ SystemOneAnswer read_system_one_answer(std::string_view body, const DecisionCall
     out.problem = "the answer holds no answer to the question";
     return out;
   }
-  const std::string type = a->value("type", std::string());
+  const auto kind = a->find("type");
+  const std::string type = kind != a->end() && kind->is_string() ? kind->get<std::string>() : std::string();
   if (type == "refusal") {
     out.refused = true;
     out.problem = "the provider declined the question";

@@ -15,7 +15,9 @@ value that changes, such as the game's build, it is written ‹build› here.
    file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
    everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
    folder alone.
-4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
+4. With the game closed, run `EldenNet.exe` and choose **Logs**. **Pack all logs** there makes the same file and opens
+   the folder it is in. It takes GraceUI's log from the copy of the game you started last.
+5. Without either, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
    `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
    `replies.log` hold what was asked of a model and what it answered
    ([Privacy](doc:privacy#What you type, and what characters say) says more).
@@ -50,8 +52,9 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Unpack
-the download into the game's folder again, and if that does not help, look for an update.
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Close the
+game, start `EldenNet.exe` in the folder you unpacked and press **Launch**: it puts back what is missing. If that does
+not help, look for an update.
 
 ### Cannot read this game build yet
 
@@ -243,8 +246,8 @@ Home's Problems keep these for as long as they hold, with what to do.
 
 - **"They have nothing to say to you."** This is not a character who can talk with you yet. If you have met them,
   you can write who they are, on **Characters › Named NPCs**.
-- **"No one is near enough to hear you."** Your line stays in the box. Go closer, within 16 metres of somebody who can
-  talk with you, and press Enter again.
+- **"No one is near enough to hear you."** Your line stays in the box. Go closer, or look at somebody who can talk with
+  you, up to 25 metres away, and press Enter again.
 - **"Not sent: your line waits in the chat box."** The talk ended before your line could go. Open the box again within a
   minute, and your words are there.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
@@ -279,7 +282,8 @@ When there is no reply to show, "…" stands in its place.
 ## When a character does not answer
 
 - The character must be one of those on Characters › Named NPCs.
-- They must hear you: they do up to 16 metres away. Within 8 metres a hint shows with their name.
+- They must hear you: they do up to 16 metres away, and up to 25 while they are in view (**Greeting distance**).
+  Within 8 metres a hint shows with their name.
 - Nothing dangerous may be near, and no game menu may be open.
 - The lamp at the top of the menu must read Ready to talk, or Ready to talk, in part.
 - **Talk with named characters** must be on, on Behaviour › Conversation.
@@ -290,7 +294,8 @@ When there is no reply to show, "…" stands in its place.
 - **Floating Text** must be on, on Settings › Interface.
 - Out of your view, or more than 25 metres away, a character's words stand at the foot of the screen instead, and come
   back over their head by themselves.
-- Too high, too low or too small? Floating Text height and Floating Text size are on the same page.
+- Too high, too low or too small? Floating Text height and Floating Text size are on the same page, and so is Floating
+  Text in bold.
 - The game's own subtitles stay where the game puts them.
 
 ## When nobody is heard aloud
@@ -322,6 +327,15 @@ It tells only of people on your screen and of those you have met, so an empty ta
 - Your settings file may hold `overlay = { connect = false }`, which starts EldenNet with nothing shown.
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
+
+## When the menu does not open, or looks wrong
+
+- **"GraceUI's menu cannot open: its fonts are missing."** A part of GraceUI's folder is gone. Close the game, run
+  `EldenNet.exe` from the folder you keep EldenNet in and press **Launch**: it puts back what is missing.
+- On an HDR screen the menu, the box and the subtitles may look faded or washed out, or glare. Open GraceUI's own page
+  **Menu**, and under Screen set **HDR** to Off if they look faded, and to On if they glare. Automatic follows the game.
+  **HDR paper white** beside it is how bright white is drawn: lower it if the menu is too bright in a dark room.
+- Too large or too small? **Menu size** is on the same page.
 
 ## Your settings file
 
@@ -364,6 +378,9 @@ eldenring.exe…** and choose the game's executable; the launcher remembers it.
 
 "Easy Anti-Cheat is running (start_protected_game.exe). Close the game, then start it from this launcher."
 
+This one, or E03, may also come some seconds after the launcher started the game: Steam then started it once more in its
+own way. Close the game and start it from the launcher again, which from then on uses the small file beside the game.
+
 ### E05: this game build is not supported yet
 
 "This game build (‹build›) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay inactive
@@ -382,8 +399,9 @@ game anyway. Check that `%APPDATA%` has room, and that no other program holds th
 
 ### E08: eldennet.dll was not found
 
-"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Unpack EldenNet's
-download into the game's folder again." Antivirus software may have taken it away: look there too.
+"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Start EldenNet.exe
+in the folder you unpacked and press Launch: it puts back what is missing." Antivirus software may have taken it away:
+look there too. If the unpacked folder has lost files as well, unpack the download again.
 
 ### E09: the game could not be started
 
@@ -403,25 +421,43 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 ### E12: GraceUI is missing or damaged
 
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
-nothing shown in the game. Unpack EldenNet's download into the game's folder again (see the install guide)." Where a
-file too many is all that is wrong, it asks you to delete that file. See
+nothing shown in the game. Start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is
+missing." Where a file too many is all that is wrong, it asks you to delete that file. See
 [Updating GraceUI](doc:installing#Updating GraceUI).
 
 ### E14: EldenNet's own files are incomplete
 
-"EldenNet's own files are incomplete: ‹what›. Unpack EldenNet's download into the game's folder again. Launch anyway?
-EldenNet will stay inactive." The download holds none of your settings and memories: unpacking it again loses nothing.
+"EldenNet's own files are incomplete: ‹what›. Start EldenNet.exe in the folder you unpacked and press Launch: it puts
+back what is missing. Launch anyway? EldenNet will stay inactive." None of your settings and memories lie among those
+files: putting them back loses nothing.
 
 ### E15: not in the game's folder
 
-EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
+You ran `EldenNet.exe` with options, and it is not beside `eldenring.exe`. Run it without any: its window lets you
+choose the copy, and puts EldenNet there. Or name the game with `--game`. See [Installing](doc:installing#Installing).
+
+### E16: this copy of the game starts only as administrator
+
+"Windows starts this copy of the game only as administrator, so EldenNet has to be started that way too. Windows will
+ask you to allow it."
+
+You should seldom see this. Neither the game nor EldenNet needs those rights. Where "Run this program as an
+administrator" is ticked for `eldenring.exe`, EldenNet starts the game without them. If Windows refuses that, EldenNet
+offers to take the tick off: **Turn it off and start**. Where something else asks for those rights, **Start as
+administrator** starts EldenNet once more with them.
+
+### E17: your mod loader did not bring the game you chose
+
+EldenNet started the file you chose for this copy, and joined no game. The message says why: another copy came up, no
+game came up within three quarters of a minute, the game came with its anti-cheat, or it runs as administrator. Start
+the file once without EldenNet to see whether it works. A game that did come up plays on, without EldenNet.
 
 ## Command-line tools
 
 ### EldenNet.exe
 
-The launcher. Run it from a command prompt in the game's folder, or add an option to a shortcut's target. `--help`
-lists every option.
+The launcher. Without an option, it shows its window. Run it with one from a command prompt in the game's folder, or
+add it to a shortcut's target. `--help` lists every option.
 
 ```
 EldenNet [options] [-- game arguments]
@@ -438,7 +474,7 @@ EldenNet [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 25 for the errors E01 to E15.
+11 to 27 for the errors E01 to E17.
 
 ### eldennet-engine
 

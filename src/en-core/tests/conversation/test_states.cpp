@@ -551,6 +551,7 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   r.wait(10250);
   CHECK(r.conv.state() == ConvState::Open);
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
+  CHECK(r.held == std::vector<std::string>{"began talk", "went_on talk", "began talk", "dropped talk"});
 }
 
 TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, is not lost with it") {
@@ -576,7 +577,7 @@ TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, i
   CHECK((said || waits || back));
 }
 
-TEST_CASE("the observer passed: another's line holds the pages at any distance, and the partner's own talk ends ours") {
+TEST_CASE("the observer passed: another's line near by holds the pages, and the partner's own talk ends ours") {
   Rig r;
   r.observer = true;
   r.open_box();
@@ -625,6 +626,32 @@ TEST_CASE("the observer passed: another's line holds the pages at any distance, 
   CHECK(r.conv.state() == ConvState::Closed);
   REQUIRE(r.ended.size() == 1);
   CHECK(r.ended[0] == EndReason::NativeTalk);
+}
+
+TEST_CASE("the observer passed: what somebody calls out from beyond 8 m, on and on, holds no reply; the partner's own does") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  r.add(character(kWren, 4100, 30.0f));
+  r.send("Go on.");
+  r.snap.ui.subtitle = true;
+  r.snap.ui.talk_speaker = kWren;
+  r.wait(250);
+  r.delta("One. Two. ");
+  r.wait(250);
+  CHECK(r.conv.state() != ConvState::Held);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");
+  r.wait(2500);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "Two.");
+  // The partner, spoken to from afar, calls out a line of the game's: two lines of theirs at once is one too many.
+  r.delta("Three. ");
+  r.keeper(12.0f);
+  r.snap.ui.talk_speaker = kKeeper;
+  r.wait(250);
+  CHECK(r.conv.state() == ConvState::Held);
+  CHECK_FALSE(r.page().has_value());
 }
 
 TEST_CASE("Held: a line sent while the pages are held is answered after the hold, and the talk goes on") {
@@ -995,6 +1022,7 @@ TEST_CASE("Held: the overlay hidden holds the pages until it shows again, and dr
   CHECK(r.conv.state() == ConvState::Held);
   r.wait(750);
   CHECK(r.conv.state() == ConvState::Open);
+  CHECK(r.held == std::vector<std::string>{"began hidden", "went_on hidden", "began hidden", "dropped hidden"});
 }
 
 TEST_CASE("a filmed scene: the box closes without a word, and none comes when it is over") {
