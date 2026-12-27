@@ -113,10 +113,10 @@ void Voices::let_go(Piece& p) {
   SpeechNote note = p.asked;
   note.fault = Fault::Stopped;
   note.took_ms = since(p.since_ms);
-  if (with_server) {  // it has one of ours at a time
-    note.alone_ms = since(std::max(p.since_ms, free_ms_));
+  if (with_server) {
+    note.alone_ms = since(std::max(p.since_ms, last_made_ms_));  // it has one of ours at a time
     note.behind = std::exchange(let_go_, true);
-    free_ms_ = ms_;
+    last_made_ms_ = ms_;                                         // and from now on the next one
   }
   notes_.push_back(std::move(note));
 }
@@ -233,7 +233,7 @@ void Voices::judge(Fault fault) {
 }
 
 void Voices::took(Made& made) {
-  free_ms_ = ms_;
+  last_made_ms_ = ms_;
   const bool behind = std::exchange(let_go_, false);
   const auto told = [&](SpeechNote note) {
     note.fault = made.reply.fault;

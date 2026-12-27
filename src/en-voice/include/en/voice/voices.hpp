@@ -159,8 +159,8 @@ class Voices {
   std::uint64_t trial_job_ = 0;
   SpeechNote trial_asked_;
   int failures_ = 0;
-  std::uint64_t free_ms_ = 0;  // since when the server has had no sentence before the one it has now
-  bool let_go_ = false;        // the last one it had was let go
+  std::uint64_t last_made_ms_ = 0;  // when the last one the server had came or was let go
+  bool let_go_ = false;             // it was let go
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;
 };
