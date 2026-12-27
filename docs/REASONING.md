@@ -29781,3 +29781,7 @@ still names the person or the place.
   with somebody who comes near once; how a look can fall between the two was not found.
 - So: a package's trial runs its cases with the package's own list, never without it, since the list is on the player's
   screen too; and a stand-in moves a person once in a step.
+- Later (2026-12-27): two sentences above are wrong. A finished package's cases run on a copy of it without its list,
+  as prealpha.19's did, because the cases about the list bring their own; that is why they were green, and not that its
+  first step was shorter. This time the trial folder still had the list. The narrower place to look at makes the four
+  cases pass with it too (run on the trial folder), and the finished package's cases go on without it.
