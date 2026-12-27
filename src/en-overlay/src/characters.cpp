@@ -181,9 +181,9 @@ json value_of(const ProfileRow& r, std::string_view id) {
 
 }  // namespace
 
-// GraceUI's own words for a refusal (its protocol §8), the only ones it passes on: an answer with another is a fault of
-// the space's to it, and the player reads "Something went wrong" in place of the reason. So a word of ours alone, as
-// "not_found", goes out as "not_now", and its reason says the rest.
+// GraceUI's own words for a refusal (its protocol's table of codes), the only ones it takes: an answer with another is
+// refused, and ten seconds later the player reads "Something went wrong" in place of the reason. So a word of ours alone,
+// as "not_found", goes out as "not_now", and its reason says the rest.
 std::string_view error_word(std::string_view error) noexcept {
   static constexpr auto k = std::to_array<std::string_view>(
       {"bad_message", "unknown_topic", "unknown_command", "unknown_key", "invalid_value", "locked", "not_now", "busy",

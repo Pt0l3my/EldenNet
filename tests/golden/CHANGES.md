@@ -16,6 +16,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
   Memories has a row for each thing a character remembers, with Delete (O282). The fixture's people have more to
   remember, and one of them a last talk of her own, which Conversations, Named NPCs and Home show too. The privacy
   guide's part on memories is new.
+- 2026-12-27 `tests/pages/{banner,multiplayer,off_game,starting,title,world}/topics.json`: `names`, whom the search at the
+  top of the menu finds (GraceUI's D508).
 - 2026-12-27 `tests/pages/{banner,multiplayer,off_game,title,world}/topics.json`: some rows of the lists of people hold a
   member `also`, what else somebody may be looked for by (O278). No column names it, so no page's golden moved.
 - 2026-12-27 `tests/pages/golden/voice.samples-1920x1080.txt` and `tests/pages/world/topics.json`: the row that the page

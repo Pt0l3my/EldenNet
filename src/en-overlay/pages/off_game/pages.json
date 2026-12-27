@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 41,
+  "minor": 43,
   "categories": [
     {
       "id": "home",
@@ -4450,6 +4450,10 @@
       "shape": "state"
     },
     {
+      "id": "names",
+      "shape": "state"
+    },
+    {
       "id": "voice.people",
       "shape": "state"
     },
@@ -4816,6 +4820,10 @@
   "scope": {
     "label": "Saved character",
     "topic": "journeys"
+  },
+  "finds": {
+    "topic": "names",
+    "hint": "Search pages, settings and people"
   },
   "graphs": [
     {
