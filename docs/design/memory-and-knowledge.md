@@ -1068,6 +1068,11 @@ text or its topics, without those any question has. They choose nothing and give
   1 to 8 words such as "castle": they find it only while the speaker and the Tarnished stand in its region. Such a
   word, and a one-word topic of a place at hand, finds no place of another region, unless the lines read name one.
   Unknown ground changes nothing.
+- **Who is around here (since 2026-12-27; Lore's sheet B167):** a `figures` entry that tells of a profile (`about`) and
+  of a region (`subjects`) may hold `near` too: "who else lives", "met anyone". They find it while its region is the one
+  the two stand in and the person's own active stage has them there, alive (`at`; `state` isn't senseless). A person
+  without stages is where the line says. Where the talk is of another land they find nobody. The name and the looks
+  find a person as before, wherever they went.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
   fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
   cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is

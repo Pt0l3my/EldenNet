@@ -31,3 +31,5 @@ if they lived next door. So both questions still find nothing.
 "Who else lives around here?" has the same weakness today. Four such questions in seven places brought 100 lines on
 people, and 59 of them tell of somebody who stands in another land. Mending it takes a rule in the search: a line on
 somebody whose land isn't at hand doesn't count for "around here". That is a job of its own.
+
+**Later (2026-12-27):** B167 is that rule, and both questions find somebody now.
