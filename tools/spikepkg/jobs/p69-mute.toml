@@ -2,7 +2,7 @@
 # section 7). Round 58: with the voice's number at none the game skips the line; round 59: with a number that no sound has the
 # talk ends, or another sound plays. Here the number leads to a sound that is there and silent: the longest the game has
 # for him, then a shorter one, then the longest with the text gone too. The numbers come from the reader of the player's
-# files (eldennet-devkit.exe) while he speaks the first time, stand in memory alone and go nowhere. The report says how
+# files (eldennet-devkit.exe) while he speaks, stand in memory alone and go nowhere. The report says how
 # long each sound lasts and how long each line stood, by no number of either.
 schema = 1
 id = "p69-mute"
@@ -26,10 +26,16 @@ trial = "learn"
 
 [[step]]
 do = "Hear the repeated words once more, as they are"
-detail = "Talk to him once, skip nothing, and let him finish: the program notes which lines these are and how long each lasts. Stay by him. When he is silent, press Pause. AFTER THE PRESS THE FIRST CHANGE: his voice leads to a silent sound."
+detail = "Talk to him once, skip nothing, and let him finish: the program notes which lines these are and how long each lasts. Stay by him. When he is silent, press Pause."
 button = "He has finished"
 expect = ["line"]
 trial = "learn"
+
+[[step]]
+wait = 20
+title = "Stand by him, and don't talk to him yet"
+detail = "The program looks up the silent sound in your own game files. WHEN THIS TIME IS OVER THE FIRST CHANGE BEGINS: his voice leads to that sound."
+mark = true
 
 [[step]]
 do = "CHANGE 1: a silent sound in place of his voice"
@@ -45,7 +51,7 @@ trial = "mute_short"
 
 [[step]]
 do = "CHANGE 3: a silent sound and no subtitle"
-detail = "Count to five, then talk to him and skip nothing. No text may show and no voice sound. Does the talk still last? Do his hands move? Can you walk again only when it is over? Then press Pause: that puts everything back. STUCK for 60 seconds? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game."
+detail = "Count to five, then talk to him and skip nothing. No text may show and no voice sound. Does the talk still last? Do his hands move? Can you walk again only when it is over? Then press Pause: that puts everything back. STUCK for 30 seconds? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game."
 button = "It is over"
 trial = "mute_both"
 

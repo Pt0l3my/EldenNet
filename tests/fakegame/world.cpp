@@ -493,7 +493,8 @@ struct LineSheet {
         const std::uint32_t is = word(i, off);
         return is == 0xFFFF'FFFFu ? 0 : std::memcmp(&is, made.data() + std::size_t{i} * bytes + off, sizeof is) == 0 ? 1 : 2;
       };
-      fakegame::status("spoken text=%d voice=%d other=%d", told(0x4), told(0x8), told(0xC));  // our own row's places
+      fakegame::status("spoken text=%d voice=%d other=%d heard=%u", told(0x4), told(0x8), told(0xC),
+                       word(i, 0x8));  // our own row's places
     }
   }
   void frame() {

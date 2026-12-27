@@ -42,11 +42,12 @@ eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml),
 (each start file and job file with its SHA-256) and README-READ.txt, in one folder, EldenNet-Read/. The round calls
 nothing in the game.
 
-`trial` is the round of the three changes the owner allowed (O268, 2026-12-25; docs/ops/spikes/2026-12-25-first-writes.md)
+`trial` is the package of the changes the owner allowed (O268 and after; docs/ops/spikes/2026-12-25-first-writes.md)
 and the one kind that writes to the game's memory: as `read`, from a tree with EN_TRIAL on too, with the eldennet.dll
-that knows the file that writes, that file (eldennet-trial.dll), its own jobs (TRIAL_JOBS), whose start files give the
-owner's word (--allow-write), and README-TRIAL.txt, in one folder, EldenNet-Trial/. Every other kind, and every other
-builder that packs through here, refuses a file that holds or names any of it.
+that knows the file that writes, that file (eldennet-trial.dll), the devkit's reader (eldennet-devkit.exe), its own
+jobs (TRIAL_JOBS), whose start files give the owner's word (--allow-write), and README-TRIAL.txt, in one folder,
+EldenNet-Trial/. Every other kind, and every other builder that packs through here, refuses a file that holds or names
+any of the first two.
 
 `devkit` is the devkit's look at the map's files and the text (proposal 0013 §12.3; the key check, §9.1, and the
 match, §9.2, went before it): the clang-cl Release tree's eldennet-engine.exe (a 0.1.0-devkit.N label), check.cmd, which the
@@ -87,6 +88,7 @@ LIBRARY = "eldennet-devkit.dll"
 LIBRARY_FOLDER = "EldenNet-Devkit-Library"
 LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 TRIAL = "eldennet-trial.dll"  # the file that writes (O268): in the package of the trials alone
+READER = "eldennet-devkit.exe"  # the devkit's reader, a process of its own: the trials' package asks it for a silent sound
 TRIAL_FOLDER = "EldenNet-Trial"
 TRIAL_WORDS = tuple(w.encode(e) for w in ("eldennet-trial", "EldenNetTrial_Open") for e in ("ascii", "utf-16-le"))
 
@@ -131,8 +133,9 @@ def git_commit(repo=REPO):
     return out.stdout.strip() + ("+changes" if dirty else "")
 
 
-def notices(build):
-    """THIRD-PARTY-NOTICES.txt: the licence of each library the programs hold, unchanged."""
+def notices(build, reader=False):
+    """THIRD-PARTY-NOTICES.txt: the licence of each library the programs hold, unchanged. With `reader`, of those that the
+    devkit's reader holds too."""
     libs = [("inja 3.4.0 (https://github.com/pantor/inja)", os.path.join(REPO, "third_party", "inja", "LICENSE")),
             ("nlohmann/json 3.11.3 (https://github.com/nlohmann/json)",
              os.path.join(build, "_deps", "nlohmann", "LICENSE.MIT")),
@@ -143,6 +146,15 @@ def notices(build):
            "of them",
            "(nlohmann/json and toml++), each under the MIT licence. Their licence texts follow, unchanged. The static",
            "Microsoft C runtime (/MT) is linked into each program as well; THIRD_PARTY.md lists every component.", ""]
+    if reader:
+        libs += [("libogg 1.3.5 (https://xiph.org/ogg/)", os.path.join(build, "_deps", "libogg-1.3.5", "COPYING")),
+                 ("libvorbis 1.3.7 (https://xiph.org/vorbis/)",
+                  os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING")),
+                 ("dr_mp3 0.7.4 (https://github.com/mackron/dr_libs)",
+                  os.path.join(build, "_deps", "dr_mp3-0.7.4", "LICENSE"))]
+        out += ["eldennet-devkit.exe holds nlohmann/json; libogg and libvorbis, by the Xiph.Org Foundation, under the BSD",
+                "3-clause licence; and dr_mp3, by David Reid, with minimp3, by lieff, in it, which their authors gave to the",
+                "public domain.", ""]
     for title, path in libs:
         with open(path, encoding="utf-8") as f:
             text = f.read().rstrip("\n")
@@ -488,23 +500,23 @@ def find(a):
 READ_JOBS = [
     ("1-heads.cmd", "p68-heads", False),
 ]
-# The jobs of the package of the trials (O268), each with the owner's yes of 2026-12-25 and none beside it. The compare of
-# the saves comes before the talk: a change that a save kept would be no temporary one. Package 67's (the owner's yes of
-# 2026-12-26): the compare once more, the voice led to no sound, and a job that only reads.
+# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 69's (the yes of
+# 2026-12-27): one person's voice led to a silent sound of the game's own, which the devkit's reader looks up.
 TRIAL_JOBS = [
+    ("1-mute.cmd", "p69-mute", False),
+]
+# Package 67's two that write (the yes of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the harness
+# still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
+TRIAL_PROOF_JOBS = [
     ("1-save.cmd", "p67-save", False),
     ("2-hush.cmd", "p67-hush", False),
-    ("3-volume.cmd", "p67-voice", False),
-]
-# Package 66's, in no package now: the harness still runs them.
-TRIAL_PROOF_JOBS = [
     ("1-look.cmd", "p66-look", False),
     ("2-save.cmd", "p66-save", False),
     ("3-talk.cmd", "p66-talk", False),
 ]
 # The jobs of packages 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
-# file does what the compiled job did (JOB-FILES.md, section 7). And package 67's that only read,
-# which goes with the trials.
+# file does what the compiled job did (JOB-FILES.md, section 7). And package 67's that only read, which went with the
+# trials.
 PROOF_JOBS = [
     ("1-voice.cmd", "p67-voice", False),
     ("1-miriel.cmd", "p65-miriel", False),
@@ -713,7 +725,8 @@ def read(a, trial=False):
                                               "eldennet.dll")),
                 ("eldennet-engine.exe", os.path.join(a.build, "src", "en-tools", "eldennet-engine.exe"))]
     if trial:
-        binaries.append((TRIAL, os.path.join(a.build, "src", "en-trial", TRIAL)))
+        binaries += [(TRIAL, os.path.join(a.build, "src", "en-trial", TRIAL)),
+                     (READER, os.path.join(a.build, "devkit", READER))]
     files = []
     for name, path in binaries:
         with open(path, "rb") as f:
@@ -739,7 +752,7 @@ def read(a, trial=False):
     files += gal_files()
     with open(os.path.join(HERE, sheet + ".in"), encoding="utf-8") as f:
         number = read_number(jobs)
-        title = "EldenNet, %s: package %s" % ("three small trials" if trial else "the read-only round", number)
+        title = "EldenNet, %s: package %s" % ("a silent voice" if trial else "the read-only round", number)
         readme = (f.read().replace("@LABEL@", label).replace("@PACKAGE@", number).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
     for name, job, _ in jobs:
@@ -752,7 +765,7 @@ def read(a, trial=False):
         files.append(("LICENSE.txt", crlf(f.read())))
     with open(os.path.join(REPO, "THIRD_PARTY.md"), encoding="utf-8") as f:
         files.append(("THIRD_PARTY.md", crlf(f.read())))
-    files.append(("THIRD-PARTY-NOTICES.txt", crlf(notices(a.build))))
+    files.append(("THIRD-PARTY-NOTICES.txt", crlf(notices(a.build, reader=trial))))
     for name, data in files:
         if not name.endswith((".exe", ".dll")) and PERSONAL.search(data.decode("utf-8")):
             fail("%s holds a path of this PC" % name)

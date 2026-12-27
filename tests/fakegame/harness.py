@@ -7449,11 +7449,16 @@ case("launcher-eldennet-graceui-letters", LGAME + ["--dll", "{eldennetdll}", "--
 # with a fault nearly everywhere.
 
 
-def devkit_games(paths, **how):
+def devkit_tests():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "devkit", "tests", "child_test.py")
     spec = importlib.util.spec_from_file_location("en_devkit_child_test", here)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def devkit_games(paths, **how):
+    module = devkit_tests()
     folder = os.path.join(paths["case"], "games")
     os.makedirs(folder)
     paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "", **how)
@@ -17856,7 +17861,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
-                "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7}
+                "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
+                "p69-mute": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19654,12 +19660,14 @@ def trial_args(text, *more, frames=2700, word=True):
 TRIAL_SAVES = ("EldenRing", "76500000000000042", "ER0000.sl2")
 
 
-def install_trial(text, writer=True, job=None):
+def install_trial(text, writer=True, job=None, more=None):
     def then(paths):
         (with_job_file(job) if job else with_own_job(text))(paths)
         shutil.copy2(paths["eldennet_trial"], paths["eldennetdll"])
         if writer:
             shutil.copy2(paths["trial_writer"], os.path.join(paths["endir"], "eldennet-trial.dll"))
+        if more:
+            more(paths)
     return install_eldennet(None, probe=True, gal_change=read_lines_gal, then=then)
 
 
@@ -19845,6 +19853,69 @@ def job_trial_hush(result, d, foes, pictured, folder):
     return failures
 
 
+# The silent sounds of an invented game: a long one in the common bank, and a short one in either.
+MUTE_LONG, MUTE_SHORT = 9_000, 8_000
+
+
+def silent_game(paths):
+    """The devkit's reader beside the DLL, and a game of its own tests' that has silent sounds; one of them with the voice of
+    the stand-in's first line of the talk (40'000 and its row; world.cpp)."""
+    shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+    paths["whole_game"] = devkit_tests().voices_alone(
+        paths["case"], "games", (712_000_000, ["fen"]), [(77, 41, 712_000_010)], [(712_000_010, [71_200_000])],
+        [40_001, (MUTE_SHORT, 3.5)], [(MUTE_LONG, 12.0), (9_001, 3.5)])
+
+
+def no_silent_game(paths):
+    paths["whole_game"] = os.path.join(paths["case"], "agame.exe")
+
+
+def silence_said(result, failures, **wanted):
+    """The log's one line on the asking: words, counts and times, and never a number of a sound."""
+    told = [e for e in result.events("ELDENNET", "read") if e.get("stage") == "silence"]
+    print("the silent sound: %s" % told)
+    need(len(told) == 1 and all(told[0].get(k) == v for k, v in wanted.items()), "the asking: %s" % told, failures)
+    need(set(told[0] if told else ()) <= {"stage", "how", "why", "starts", "told", "open_ms", "ms", "most_kb", "cpu_ms"},
+         "the log's line has more than it may: %s" % told, failures)
+
+
+def job_trial_mute(result, d, foes, pictured, folder):
+    """The devkit's reader finds two silent sounds in an invented game while the talk is learned; the same two lines then have
+    the long one for a voice, the short one, and the long one with no text, for either body, by the game's own word at
+    each line; and all of it is back at the end. The report has where the sounds lie and how long they last."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    silence_said(result, failures, how="found", why="none", starts="1", told="3")
+    need(told.get("trial_sound") == [2, 2, 12_000, 1, 3_500], "the sounds: %s" % told.get("trial_sound"), failures)
+    need([(s["what"], s["mark"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 1, 1, 0, 0, 4, 4), (2, 2, 1, 0, 0, 2, 2), (9, 4, 1, 0, 4, 2, 2), (10, 5, 1, 0, 4, 2, 2), (11, 6, 1, 0, 8, 2, 2),
+          (2, 7, 1, 0, 0, 2, 2)], "the steps: %s" % spans, failures)
+    said = [(e["text"], e["voice"], e["other"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1", "1")] * 6 + [("1", "2", "2")] * 4 + [("0", "2", "2")] * 2 + [("1", "1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    heard = [int(e["heard"]) for e in result.events("FAKEGAME", "spoken")]
+    need(heard[6:12] == [MUTE_LONG] * 2 + [MUTE_SHORT] * 2 + [MUTE_LONG] * 2, "the voices of the changed lines: %s" % heard,
+         failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    return failures
+
+
+def job_trial_no_sound(result, d, foes, pictured, folder):
+    """With no reader beside the DLL there is no silent sound: the steps that want one say so, and nothing is changed."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    silence_said(result, failures, how="failed", why="no_program", starts="1", told="0")
+    need(told.get("trial_sound") == [4, 0, 0, 0, 0], "the sounds: %s" % told.get("trial_sound"), failures)
+    need([(s["what"], s["begun"], s["why"], s["opened"]) for s in spans] ==
+         [(2, 1, 0, 0), (2, 1, 0, 0), (9, 1, 8, 0), (10, 1, 8, 0), (11, 1, 8, 0), (2, 1, 0, 0)], "the steps: %s" % spans, failures)
+    need(not places and max(sheet_changes(result), default=0) == 0, "the sheet was changed: %s" % sheet_changes(result),
+         failures)
+    return failures
+
+
 def job_trial_none(result, d, foes, pictured, folder):
     """A job of the same package that only reads: its start file gives no word to write, the file that writes is not
     loaded, and the list of lines stays as the game made it."""
@@ -19890,6 +19961,15 @@ for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
          prepare=install_trial(None, job=_job), check=check_read_job(_job, _more),
          what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
+for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none", job_trial_no_sound, no_silent_game)):
+    case("launcher-eldennet-trial-" + _name,
+         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+         start_file_line("p69-mute", "eldennet-launcher.exe") + ["--read-pace-s", "8"] + PACE_MS +
+         game(*JOB_GAME, *talk_of((8, 16, 32, 40, 48, 56)), "--close-window-at", "5000", frames=5120),
+         program="{launcher}", needs=EN_TRIAL_NEEDS + ("devkit_child",), toolchains=("clang-cl",),
+         env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
+         prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more),
+         what="the package of the trials' job p69-mute, by its start file's own line: %s" % " ".join(_more.__doc__.split()))
 case("launcher-eldennet-trial-refused", trial_args(TRIAL_LOOK, *TRIAL_NEAR, frames=1500), exit=None,
      program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(TRIAL_LOOK)),

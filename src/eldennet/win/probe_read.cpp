@@ -2106,7 +2106,8 @@ class Round {
       log(Line("read").word("stage", "trials").flag("loaded", file.api != nullptr).word("why", file.why),
           file.api != nullptr ? LogLevel::Info : LogLevel::Error);
       if (file.api != nullptr) {
-        trials_ = new Trials(*file.api, *job_);  // lives for the process
+        trials_ = new Trials(*file.api, *job_, s_.paths.dll_dir + L"\\eldennet-devkit.exe",
+                             reader_game(s_));  // lives for the process
         body_->set_trials(trials_);
       }
     }
@@ -5396,6 +5397,14 @@ class Round {
         Sleep(500);
       }
       write_tape();  // the tape's new bytes, twice a second
+#if EN_TRIAL
+      if (trials_ != nullptr && trials_->ask(since_ms())) {
+        const Trials::Silence said = trials_->silence();
+        log(Line("read").word("stage", "silence").word("how", said.how).word("why", said.why.empty() ? "none" : said.why).num("starts", said.starts)
+                .num("told", said.told).num("open_ms", said.open_ms).num("ms", said.took_ms).num("most_kb", said.most_kb).num("cpu_ms", said.cpu_ms),
+            said.how == "failed" ? LogLevel::Warn : LogLevel::Info);
+      }
+#endif
       // The searches' hand-overs twice a second; the naming, the files and the lines at their own paces.
       if (trial_ != nullptr && body_ != nullptr) {
         if (!searching_ && (trial_->found().world_readings != 0 || since_ms() - trial_at_ms_ >= kSearchAfterMs)) {
