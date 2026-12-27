@@ -12235,7 +12235,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 55, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 56, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -12881,7 +12881,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -13016,7 +13016,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -13154,7 +13154,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -13288,7 +13288,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -13443,7 +13443,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -13582,7 +13582,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -13767,7 +13767,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -13934,7 +13934,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -14100,7 +14100,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -14318,7 +14318,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -14720,7 +14720,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -16097,7 +16097,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 55,
+    need(d["report"] == "lodestar" and d["schema"] == 56,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -18004,7 +18004,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
-                "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6}
+                "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
+                "p73-heads": [1] * 9}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -18081,7 +18082,7 @@ def check_read_job(file, more):
             want_files.add("lodestar-tape.bin")
         if parsed.get("seek", {}).get("points"):
             want_files.add("lodestar-points.bin")
-        if parsed.get("seek", {}).get("turns"):
+        if parsed.get("seek", {}).get("turns") or parsed.get("seek", {}).get("marker"):
             want_files.add("lodestar-turns.bin")
         # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
         if 2 in JOB_GATHERED[file]:
@@ -18091,7 +18092,7 @@ def check_read_job(file, more):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 55, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 56, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -18994,6 +18995,62 @@ def points_tool():
 STRIP_ROAD, STRIP_AT = (0, 0x1078, 0x40, 0x18), 0x20
 
 
+# --list-marker's ways from the desk (tests/fakegame/world.cpp's show_list): its window, the control, the entries; and the
+# marked line's number, its place in the picture, the marked entry, and an entry's own switch.
+# (The control lies in the window's own block, 0x400 into it, so the shortest way to the entries leads past its pointer.)
+LIST_WINDOW, LIST_CONTROL, LIST_ROWS = (0, 0x200), (0, 0x200, 0x30), (0, 0x200, 0x420)
+
+
+def job_marker(job, presses, reads, after):
+    def judged(result, d, foes, pictured, folder):
+        failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
+        tool, path = tape_tool("turns")
+        file = os.path.join(folder, "lodestar-turns.bin")
+        done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+        need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+        if done.returncode != 0:
+            return failures
+        with open(file, "rb") as f:
+            data = f.read()
+        told, f = d.get("view_turns") or {}, tool.File(data)
+        need(told.get("turn_by_marks") is True and told.get("turn_missed") is False and told.get("turn_stage") == 5 and
+             told.get("turn_bytes") == len(data) and told.get("turn_followed") == len(f.numbers) and
+             told.get("turn_stirs", 0) > 0 and told.get("turn_full") is False and f.schema == 2,
+             "the search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+        need([(p[0], p[1]) for p in f.passes] == [(i + 1, float(line)) for i, line in enumerate(reads)],
+             "the passes: %s" % f.passes, failures)
+        print("    marker: stages %s, %d numbers" % ({s: t / 1000 for s, t in f.stages.items()}, len(f.numbers)))
+        by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
+        zero = [line - 1 for line in reads]
+        for what, key, read in (("number", (LIST_CONTROL, 0x40, 1), zero), ("entry", (LIST_CONTROL, 0x28, 5), [64 * z for z in zero]),
+                                ("place", (LIST_CONTROL, 0x48, 0), [312 + 36.5 * z for z in zero])):
+            need(key in by and list(by[key].read) == read, "the marked line's %s: %s" % (
+                what, by[key].read if key in by else sorted(by)[:12]), failures)
+        need((LIST_ROWS, 0x12, 4) in by, "the first entry's own switch: %s" % sorted(by)[:12], failures)
+        need(not [k for k in by if k[0] == LIST_WINDOW], "the words beside the list: %s" % sorted(by)[:12], failures)
+        if (LIST_CONTROL, 0x40, 1) in by:
+            n = by[(LIST_CONTROL, 0x40, 1)]
+            need(n.values == after, "where the marker went: %s, wanted %s" % (n.values, after), failures)
+        # The window: whether it was seen, and that it went; nothing of its words.
+        window = [s for node, s in f.stirs.items() if f.way(node) == LIST_WINDOW]
+        need(len(window) == 1 and not [s for s in window[0] if 0x80 <= s[2] < 0x88 and s[3] != tool.OTHER and s[4] != 0],
+             "the window's words: %s" % window, failures)
+        kinds = {s[7] for s in stands.get("menus.open_kinds", []) if s[5] == 3}
+        need(kinds == {0, 0x80004}, "the open kinds: %s" % kinds, failures)
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        if window and job == "p73-list":
+            seen = [s[4] >> 8 & 0xFF for s in window[0] if s[2] == 0x50 and s[3] == tool.BYTES]
+            need(seen[:3] == [1, 0, 1], "whether the window was seen: %s" % seen, failures)
+        return failures + check_pack(result, job, folder)
+
+    judged.__doc__ = """A list's marker (package 73): a stage a press; the search finds the marked line's number, its place in the
+    picture and the marked entry behind the menu desk, by their ways, and follows them%s; and it tells
+    none of the words that change with the marker.""" % (
+        " past both ends, into the shop and back, and through a list opened anew" if job == "p73-list" else
+        " past the end and through a question asked again")
+    return judged
+
+
 def job_compass(result, d, foes, pictured, folder):
     """The compass (package 70): the search comes to a stage a step, by the heading alone; it finds the strip three pointers
     behind the HUD's object, by its way, and that its place goes with the heading at four units a degree and begins again
@@ -19130,6 +19187,16 @@ def job_heads(name, presses):
 # (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
 # half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
+    # (A row takes 4 s; presses fall near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 43.2, 47.3, 51.3, 55.8 and 59.8 s of the world. The
+    # marker moves a second or two before each; the shop, the list again, none, a new one.)
+    "p73-list": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,370,5,398,1,403,2,408,3,413,4,418,5,423,1,452,100,490,1,"
+                       "525,0,535,1,541,2,573,0"], 4600, job_marker("p73-list", 11, (1, 2, 3, 1),
+                                                         [0, 4, 0, 1, 2, 3, 4, 0, None, 0, 1, None])),
+    "p73-question": ("4", ["--list-marker", "45,1,125,2,205,1,285,2,370,1,410,0,440,1,452,2,490,0"], 4000,
+                     job_marker("p73-question", 9, (1, 2, 1, 2), [1, 0, None, 0, 1, None])),
+    "p73-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
+                        "--joints", "900,901",
+                        "--prompt", "--prompt-spans", "11,900"], 5400, job_heads("p73-heads", 9)),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
@@ -19235,7 +19302,7 @@ JOB_CASES = {
     "p60-liurnia": ("5", ["--lock-spans", "10,20,45,55"], 7200, job_kinds("p60-liurnia", [1, 5], 9)),
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
-JOB_PACKS = ("p70-compass",)  # F7 at their last row: the title's wait, their own steps, and it (check_pack)
+JOB_PACKS = ("p70-compass", "p73-list", "p73-question")  # F7 at their last row: the title's wait, their own steps, and it (check_pack)
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]
     case("launcher-eldennet-read-job%d" % number,

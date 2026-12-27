@@ -125,11 +125,12 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", heads = name == "p68-heads";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", heads = name == "p68-heads" || name == "p73-heads";
+    const bool three = name == "p73-heads";
     CHECK(job->points == (points || again || heads));
     CHECK(job->points_from == (heads ? 0x3B0 : 0));
     CHECK(asks(*job, Expect::Player) == (again ? 7 : heads ? 1 : 0));
-    CHECK(asks(*job, Expect::Talker) == (again ? 3 : heads ? 4 : 0));
+    CHECK(asks(*job, Expect::Talker) == (again ? 3 : three ? 6 : heads ? 4 : 0));
     if (!points && !again && !heads) continue;
     ++seen;
     CHECK(job->bodies == !heads);
@@ -137,10 +138,10 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
     std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
     if (again) watches.push_back({Object::Parts, 0, 0x400, true});
     CHECK(job->watches == watches);
-    CHECK(job->marks() == (name == "p64-hold" ? 3 : heads ? 7 : 8));
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : heads ? 7 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 4);
+  CHECK(seen == 5);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
@@ -184,6 +185,38 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
     }
   }
   CHECK(seen == 1);
+}
+
+TEST_CASE("job file: package 73's jobs look for a list's marker, each line held still after its press") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    const bool list = name == "p73-list", question = name == "p73-question";
+    if (!list && !question) {
+      CHECK(job->marker == JobFile::Marker{});
+      continue;
+    }
+    ++seen;
+    CHECK(job->marker == JobFile::Marker{2, list ? std::array<std::uint8_t, 4>{1, 2, 3, 1} : std::array<std::uint8_t, 4>{1, 2, 1, 2}});
+    CHECK_FALSE(job->turns);
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == (list ? 11 : 9));
+    check_limits(*job, false);
+    // The first line's hold is the search's first walk; the others' a copy. The stages are asked in their order.
+    std::vector<std::uint32_t> stages, holds;
+    for (std::size_t i = 0; i < job->steps.size(); ++i) {
+      for (const Ask& a : job->steps[i].expect) {
+        if (a.what != Expect::Marker) continue;
+        stages.push_back(a.watch);
+        if (a.watch <= 4) holds.push_back(job->steps[i + 1].wait && !job->steps[i + 1].mark ? job->steps[i + 1].seconds : 0);
+      }
+    }
+    CHECK(stages == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
+    CHECK(holds == std::vector<std::uint32_t>{90, 10, 10, 10});
+  }
+  CHECK(seen == 2);
 }
 
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
@@ -404,6 +437,16 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nturns = 1\n[[watch]]", "seek.turns"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\n[[watch]]", "seek.marker.at"},
+      {"[[watch]]", "[seek.marker]\nfrom = 0\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: must be between 1 and 15"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 1]\n[[watch]]", "seek.marker.at: must be 4 lines"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 17, 1]\n[[watch]]", "seek.marker.at[2]: must be between 1 and 16"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 2, 1]\n[[watch]]", "seek.marker.at: must name another line at each press"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 4]\n[[watch]]", "seek.marker.at: must come back to a line"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: leaves fewer than 4 presses"},
+      {"[[watch]]", "[seek]\nturns = true\n[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]",
+       "seek.marker: is not for a job with turns"},
+      {"[\"looks\", \"changed:1\"]", "[\"marker:1\"]", "step[1].expect: asks for a list's marker, and there is no [seek.marker]"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},

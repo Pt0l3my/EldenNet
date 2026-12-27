@@ -237,6 +237,11 @@ struct Options {
   // holds the heading and a switch where the layout's leads say (the switch is off while the board's state is not 3), and
   // three pointers behind it lies a strip whose place goes with the heading (CompassStrip's words).
   std::vector<std::uint32_t> view_turns;
+  // list_marker (package 73): pairs (tenth of a second of the world, line, rising in time): from then on a person's list is
+  // open and its marker stands on that line, 1 to 5; 0: no list; 100: the shop, before which the list is there and not
+  // seen. The menu desk lies at the start of a block of 16 KiB, and a window that is made anew each time it opens hangs
+  // behind it (world.cpp's ListWindow).
+  std::vector<std::uint32_t> list_marker;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's

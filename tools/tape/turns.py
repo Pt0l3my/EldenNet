@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The reader and the checker of the numbers that turn with the view (probe\\lodestar-turns.bin; package 70, the compass).
+"""The reader and the checker of the numbers that turn with the view (probe\\lodestar-turns.bin; package 70, the compass),
+and of those that go with the marker of a person's list (the same file of package 73, its schema 2).
 
 The file is written by EldenNet's read round (src/en-gal: lodestar_trial.hpp's TurnSeek gives the format). It holds the
 numbers behind the HUD's and the menus' pointers that were another in three directions of the view and came back with it,
@@ -16,6 +17,13 @@ against each other.
                                                  after how much they begin again; numbers for the review's own folder
     python3 -I tools/tape/turns.py still <file> <node>
                                                  the numbers that stand still in an object on the way
+    python3 -I tools/tape/turns.py marker <file> [node]
+                                                 of a list's marker: each number that went with its lines, the likeliest first,
+                                                 and what it read after each press; with a node, the small numbers that
+                                                 changed in that object, by the press and the second
+
+Of a marker's file the headings are the lines it stood on, and the root is the menus' object alone. A pointer is told by how
+far it had moved, in bytes; no address stands in the file, and no number that could be letters.
 
 A `way` is the root (0 the HUD's object, 1 the menus') and the words' offsets (in bytes) from it to the object, then the
 number's own offset in it. A root's own object is told in parts of 2 KB; an offset in it is counted from its beginning.
@@ -27,13 +35,15 @@ import struct
 import sys
 
 MAGIC = b"ENTRN\x00\x00\x01"
-(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL) = range(1, 9)
+(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS) = range(1, 10)
 ROOT = 0xFFFFFFFF
 GONE = -1e30
 STAGES, DEPTH, SPAN, HOLDER, FOLLOWED = 5, 12, 0x1000, 0x200, 8192
 ROOTS, PART, PARTS = 2, 0x800, 32
-FORMS = ("f32", "i32", "f64", "i16")
-SIZES = (4, 4, 8, 2)
+FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr")  # the last two: a marker's alone
+SIZES = (4, 4, 8, 2, 1, 8)
+LINES, SMALL, APART = 16, 32, 0x100000
+BYTES, SHARE, OTHER, NONE = range(4)
 
 
 class TurnsError(Exception):
@@ -41,11 +51,12 @@ class TurnsError(Exception):
 
 
 class Number:
-    __slots__ = ("node", "offset", "form", "way", "read", "second", "headings", "values")
+    __slots__ = ("node", "offset", "form", "way", "read", "second", "headings", "values", "marks")
 
     def __init__(self, node, offset, form, way, read):
         self.node, self.offset, self.form, self.way, self.read, self.second = node, offset, form, way, read, None
         self.headings, self.values = [], []  # what it read, by the heading told last before it
+        self.marks = []  # and by the marks passed then
 
 
 class File:
@@ -53,9 +64,12 @@ class File:
         self.data, self.at = data, 0
         self.looks, self.passes, self.ways, self.numbers, self.still = [], [], {}, [], {}
         self.stages = {}  # by the stage reached: when
+        self.stirs = {}  # by an object on the way to a marker's: (when, marks, offset, kind, value)
         self.need(data[:8] == MAGIC and len(data) >= 16, "the head")
         self.at = 8
-        self.need(self.take("<II") == (1, 16), "the schema")
+        self.schema, size = self.take("<II")
+        self.need(self.schema in (1, 2) and size == 16, "the schema")
+        self.roots = ("hud", "menus") if self.schema == 1 else ("menus", "-")
         self.ms, self.heading = 0, -1.0
         while self.at < len(data):
             self.record()
@@ -73,7 +87,7 @@ class File:
 
     def a_heading(self):
         (h,) = self.take("<f")
-        self.need(h == -1.0 or 0.0 <= h <= 360.0, "a heading")
+        self.need(h == -1.0 or (0.0 <= h <= 360.0 if self.schema == 1 else h in range(1, LINES + 1)), "a heading")
         self.heading = h
 
     def record(self):
@@ -87,7 +101,8 @@ class File:
             self.stages.setdefault(stage, ms)
         elif kind == PASS:
             which, heading, objects, refused, go_on, more, moved = self.take("<Bf5I")
-            self.need(1 <= which < STAGES and 0.0 <= heading <= 360.0, "a pass")
+            self.need(1 <= which < STAGES and (0.0 <= heading <= 360.0 if self.schema == 1 else heading in range(1, LINES + 1)),
+                      "a pass")
             self.passes.append((which, heading, objects, refused, go_on, more, moved, self.ms))
         elif kind == NODE:
             node, parent, word, depth = self.take("<IIHB")
@@ -97,9 +112,10 @@ class File:
         elif kind == NUMBER:
             node, offset, form, way = self.take("<IHBB")
             read = self.take("<4f")
-            self.need(form < len(FORMS) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
+            self.need(form < (4 if self.schema == 1 else len(FORMS)) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
                       offset + SIZES[form] <= SPAN and len(self.numbers) < FOLLOWED, "a number's place")
-            self.need(all(self.could_be(v, form) for v in read) and len(set(read[:3])) == 3, "a number that turned")
+            self.need(all(self.could_be(v, form) for v in read) and len(set(read[:3])) >= (3 if self.schema == 1 else 1) and
+                      len(set(read)) > 1, "a number that turned")
             self.numbers.append(Number(node, offset, form, bool(way), read))
         elif kind == HEADING:
             self.a_heading()
@@ -109,6 +125,7 @@ class File:
                 k, v = self.take("<Hf")
                 self.need(k < len(self.numbers) and (v <= GONE * 0.99 or self.could_be(v, self.numbers[k].form)), "a move")
                 self.numbers[k].headings.append((self.ms, self.heading))
+                self.numbers[k].marks.append(self.looks[-1][1] if self.looks else 0)
                 self.numbers[k].values.append(None if v <= GONE * 0.99 else v)
         elif kind == ALSO:
             k, node, offset = self.take("<HIH")
@@ -123,11 +140,31 @@ class File:
                 self.need(form in (0, 2) and offset % SIZES[form] == 0 and offset + SIZES[form] <= HOLDER and
                           1 <= abs(v) <= 2000000, "a number that stands still")
                 held.append((offset, form, v / 20))
+        elif kind == STIRS and self.schema == 2:
+            node, n = self.take("<IH")
+            self.need(node in self.ways and n > 0, "an object that stirs")
+            for _ in range(n):
+                offset, what, v = self.take("<HBI")
+                self.need(offset % 4 == 0 and offset < SPAN and what <= NONE, "a stir")
+                raw = struct.pack("<I", v)
+                if what == BYTES:
+                    self.need(max(raw) < SMALL, "a stir")
+                elif what == SHARE:
+                    self.need(1e-3 <= struct.unpack("<f", raw)[0] <= 1.0 and not letters(raw), "a stir")
+                else:
+                    self.need(v == 0, "a stir")
+                self.stirs.setdefault(node, []).append((self.ms, self.looks[-1][1] if self.looks else 0, offset, what, v))
         else:
             self.need(False, "a record of no kind")
 
-    @staticmethod
-    def could_be(v, form):
+    def could_be(self, v, form):
+        if self.schema == 2:
+            if form in (1, 4):
+                return v == int(v) and -1 <= v < SMALL
+            if form == 5:
+                return v == int(v) and abs(v) <= APART
+            return form != 3 and math.isfinite(v) and (v == 0 or 0.99e-3 <= abs(v) <= 1.01e7) and not (
+                form == 0 and letters(struct.pack("<f", v)))
         if form == 1:
             return v == int(v) and abs(v) <= 1000000
         if form == 3:
@@ -152,9 +189,48 @@ class File:
         raise TurnsError("a way without an end")
 
 
+def letters(raw):
+    return all(0x20 <= b < 0x7F for b in raw)
+
+
+def rank(file, n):
+    """How likely a marker's number is the line's own: 0 a whole number that goes by one a line, 1 a pointer that goes by the
+    same step, 2 a place in the picture, 3 one line apart from the rest."""
+    lines = [p[1] for p in file.passes[:4]]
+    if len(lines) < 4:
+        return 3
+    step = (n.read[1] - n.read[0]) / (lines[1] - lines[0])
+    whole = n.form in (1, 4, 5)
+    if step and all(abs(n.read[i] - n.read[0] - step * (lines[i] - lines[0])) <= (0 if whole else 0.02 * abs(step)) for i in range(4)):
+        return {1: 0, 4: 0, 5: 1}.get(n.form, 2)
+    return 3
+
+
+def stir(what, v):
+    raw = struct.pack("<I", v)
+    return " ".join(map(str, raw)) if what == BYTES else "%.3f" % struct.unpack("<f", raw)[0] if what == SHARE else \
+        "something else" if what == OTHER else "the object is gone"
+
+
+def marker(file, node=None):
+    if node is not None:
+        for ms, marks, offset, what, v in file.stirs.get(node, []):
+            print("  press %d, %.1f s: +0x%X %s" % (marks, ms / 1000, file.base(node) + offset, stir(what, v)))
+        return
+    print("%d numbers went with the marker; objects that stir: %s" % (
+        len(file.numbers), " ".join("%d(%d)" % (k, len(v)) for k, v in sorted(file.stirs.items()))))
+    for k, n in sorted(((rank(file, n), n) for n in file.numbers), key=lambda x: (x[0], len(file.way(x[1].node)), said(file, x[1]))):
+        by = {}
+        for m, v in zip(n.marks, n.values):
+            by.setdefault(m, []).append("gone" if v is None else "%g" % v)
+        print("  %s: node %d, %s: %s; then %s" % (
+            ("by one a line", "a pointer by a step", "a place by a step", "one line apart")[k], n.node, said(file, n),
+            " ".join("%g" % v for v in n.read), "; ".join("press %d: %s" % (m, " ".join(v[:12])) for m, v in sorted(by.items()))))
+
+
 def said(file, n):
     way = file.way(n.node)
-    return "%s %s +0x%X %s%s" % (("hud", "menus")[way[0]], " ".join("0x%X" % w for w in way[1:]),
+    return "%s %s +0x%X %s%s" % (file.roots[way[0]], " ".join("0x%X" % w for w in way[1:]),
                                  file.base(n.node) + n.offset, FORMS[n.form],
                                  " (by its way)" if n.way else "")
 
@@ -189,8 +265,8 @@ def fit(n):
 
 
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("check", "info", "fit", "still") or len(argv) > (4 if argv[1] in ("fit", "still") else 3) \
-            or (argv[1] == "still") != (len(argv) == 4 and argv[1] == "still"):
+    if len(argv) < 3 or argv[1] not in ("check", "info", "fit", "still", "marker") or \
+            len(argv) > (4 if argv[1] in ("fit", "still", "marker") else 3) or (argv[1] == "still") != (len(argv) == 4 and argv[1] == "still"):
         print(__doc__, file=sys.stderr)
         return 2
     with open(argv[2], "rb") as f:
@@ -212,6 +288,12 @@ def main(argv):
         for which, heading, objects, refused, go_on, more, moved, ms in file.passes:
             print("  pass %d at %.1f s, heading %.1f: %d objects, %d refused, %d go on, %d beyond, %d moved" % (
                 which, ms / 1000, heading, objects, refused, go_on, more, moved))
+        return 0
+    if argv[1] == "marker":
+        if file.schema != 2:
+            print("turns: not a marker's file")
+            return 1
+        marker(file, int(argv[3], 0) if len(argv) == 4 else None)
         return 0
     if argv[1] == "still":
         node = int(argv[3], 0)

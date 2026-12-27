@@ -1553,8 +1553,20 @@ class PointsSeek {
 // the guarded reader, on the reader's thread, each look within its share of time. The caps on steps, objects and bytes
 // are told when they are met.
 //
-// The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1), u32 the head's
-// size (16). Then records, each a u8 type and its payload:
+// THE MARKER OF A LIST (Options::marker; the owner's floating choices, Engine's K1321): the same search, led by the
+// tester's presses in place of the view. A person's list or question stands open behind the menus' pointer; after four
+// presses in a row its marker stands still on lines the job names, as 1, 2, 3 and 1 again. The heading is then the line.
+// The passes keep every number that changed with the first move of it, and the fourth judges them (judge_lines): what goes by one a
+// line and is below 32; what goes by one step a line, a place in the picture; what is one thing on one of the lines and
+// another on the rest; a pointer that goes by one step a line. A press that comes before its line's pass was done ends
+// the search (TurnsFound's `missed`): what it held would be another line's. What is left is followed by its way from the
+// root, at every look, for a window that closes is made anew when it opens again; so moving past the ends shows whether
+// the list goes round. And the objects on those ways tell the small numbers in them that change (record 9): one of them
+// may say whether the window is seen. Of a pointer only how far it moved is told, never where it stands; of the other
+// numbers none that could be letters.
+//
+// The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
+// whose headings are lines), u32 the head's size (16). Then records, each a u8 type and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
 //   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
 //              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
@@ -1567,6 +1579,8 @@ class PointsSeek {
 //   6 moves    u16 n, then n of: u16 the number, f32 its value now (kGone: it did not read, or is none any more)
 //   8 still    u32 node, u16 n, then n of: u16 the offset, u8 form (kF32 or kF64), i32 the number in twentieths
 //   7 also     u16 the number, u32 node, u16 its offset: the same number from the object that begins next before
+//   9 stirs    u32 node, u16 n, then n of: u16 the offset, u8 kind (Stir), u32 value (0 where the kind has none). A word
+//              of an object on the way that changed; when it does so first, what it read before comes ahead of it.
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1575,12 +1589,18 @@ class TurnSeek {
                                kMaxHolders = 4096;
   static constexpr std::uint32_t kDepth = 12, kSpan = 0x1000, kKeep = 0x800, kLeastSpan = 0x40, kHolderSpan = 0x200, kMaxOthers = 3,
                                  kStepReads = 2048, kStillLooks = 8, kNotRead = 0xFFFF'FFFFu;
+  static constexpr std::uint32_t kLines = 4, kMostLine = 16, kSmall = 32, kMaxStirs = 200;  // of a marker's search
+  static constexpr std::size_t kMaxMarkerHolders = 1024;
+  static constexpr double kLeastStep = 1e-3, kMostStep = 4096, kMostApart = 0x100000;
   static constexpr std::uint64_t kEveryUs = 100'000, kBetweenUs = 2'000'000;  // from the first copy to the second
   static constexpr float kSteady = 0.25f, kApart = 45.0f, kBack = 10.0f, kEnough = 300.0f, kGone = -1e30f;
   static constexpr float kLeast = 1e-3f, kMost = 1e7f;  // a number that could be a place, a turn or a frame's
   static constexpr double kStillLeast = 0.05, kStillMost = 1e5;
   static constexpr std::int32_t kMostWhole = 1'000'000;
-  enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3 };
+  enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3, kU8 = 4, kPointer = 5 };  // the last two: a marker's
+  // What a word of an object on the way to a marker reads: four bytes each below kSmall; a share, 0 to 1; neither (it is
+  // not told); or its object is gone.
+  enum Stir : std::uint8_t { kBytes = 0, kShare = 1, kOther = 2, kNone = 3 };
   // How a walk ended: its room for objects was full, or nothing was left, or its time was up.
   enum How : std::uint32_t { kFull = 0, kWhole = 1, kLate = 2 };
   struct Options {
@@ -1593,6 +1613,13 @@ class TurnSeek {
     std::array<std::uint32_t, kRoots> roots{};     // the statics of the HUD's object and of the menus' (0: none)
     std::array<std::uint32_t, kRoots> root_spans{0x10000, 0x4000};  // the bytes of them: the HUD's elements are built in
     std::uint32_t heading_at = 0;                  // in the first
+    // A list's marker in place of the view: the first of the presses, from 1 (0: the view), and the line it stands on
+    // after that press and after each of the next three. The menus' object is then the first root, and there is no other.
+    struct Marker {
+      std::uint32_t from = 0;
+      std::array<std::uint8_t, 4> at{};
+    };
+    Marker marker;
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
     std::uint32_t look_us = 70'000;                // what a look may take, by `clock`

@@ -211,6 +211,28 @@ TEST_CASE("job check: what turns with the view: a stage reached counts for its s
   CHECK(of(3) == w::kNotGathered);
 }
 
+TEST_CASE("job check: a list's marker: its stages are told as the view's are") {
+  auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\n[seek.marker]\nfrom = 2\nat = [1, 2, 3, 1]\n" + press("\"looks\"") +
+                         press("\"marker:1\"") + press("\"marker:2\"") + press("\"marker:3\"") + press("\"marker:4\"") +
+                         press("\"marker:5\""));
+  REQUIRE(r.has_value());
+  const std::vector<std::uint32_t> looks(6, 9);
+  JobFacts x;
+  x.looks_by = looks;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(*r, x), mark); };
+  x.marks = 2;
+  x.open = 0b10;
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kGatherUntold);  // the first walk may still end
+  x.open = 0;
+  CHECK(of(2) == w::kNotGathered);
+  x.marks = 6;
+  x.stages = {0b111110, 0b111100, 0b111000, 0, 0};
+  for (std::uint32_t m = 2; m <= 4; ++m) CHECK(of(m) == w::kGathered);
+  CHECK(of(5) == w::kNotGathered);  // the fourth line's pass was not done
+  CHECK(of(6) == w::kNotGathered);
+}
+
 TEST_CASE("job check: a body's points: untold while the walk may still end, then yes or no") {
   const job::JobFile f = [&] {
     auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\npoints = true\n[[watch]]\nobject = \"near\"\nspan = 0x40\n" +

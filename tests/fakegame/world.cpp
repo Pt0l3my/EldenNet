@@ -87,6 +87,9 @@ struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
   std::uint8_t* compass = nullptr;  // --view-turns: the block of 64 KiB that begins with the board
   std::uint8_t* strip = nullptr;    // --view-turns: the strip three pointers behind it
+  std::uint8_t* desk = nullptr;     // --list-marker: the block that begins with the menu desk
+  std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
+  std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -917,7 +920,11 @@ void world_create_singletons() {
   } else {
     fg_static_gauges = make<FG::GaugeBoardImp>();
   }
-  auto* menu = make<FG::MenuDeskImp>();
+  if (!options().list_marker.empty()) {
+    state().desk = static_cast<std::uint8_t*>(alloc_block(0x4000));
+    for (auto*& one : state().windows) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+  }
+  auto* menu = state().desk != nullptr ? new (state().desk) FG::MenuDeskImp() : make<FG::MenuDeskImp>();
   menu->popup = make<FG::PopupState>();
   fg_static_menu = menu;
   fg_static_veil = make<FG::VeilKeeperImp>();
@@ -1984,6 +1991,50 @@ void turn_the_view(float world_s, bool shown) {
 
 }  // namespace
 
+namespace {
+
+// --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
+// byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
+// place in the picture and the marked entry; and the five entries (0x20), each with a switch of its own.
+void show_list(std::uint8_t* desk, float world_s, bool in_world) {
+  constexpr std::uint32_t kWindowAt = 0x200, kControl = 0x400, kRows = 0x800, kRow = 0x40, kEntries = 5, kShop = 100;
+  auto& w = fakegame::state();
+  const auto& at = fakegame::options().list_marker;
+  std::uint32_t line = 0;
+  for (std::size_t i = 0; in_world && i < at.size() && world_s * 10 >= static_cast<float>(at[i]); i += 2) line = at[i + 1];
+  if (line == w.listed) return;
+  std::uint8_t* window = w.windows[w.opened % 2];
+  const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
+  // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+  const auto address = [](const std::uint8_t* p) { return reinterpret_cast<std::uintptr_t>(p); };
+  if (line == 0) {
+    put(desk + kWindowAt, std::uintptr_t{0});
+    std::memset(window, 0xCD, 0x1000);
+  } else if (w.listed == 0) {
+    window = w.windows[++w.opened % 2];
+    std::memset(window, 0, 0x1000);
+    put(window + 0x30, address(window + kControl));
+    put(window + kControl + 0x20, address(window + kRows));
+    put(desk + kWindowAt, address(window));
+  }
+  if (line != 0) {
+    put(window + 0x51, static_cast<std::uint8_t>(line != kShop));
+    put(window + 0x54, line != kShop ? 1.0f : 0.0f);
+  }
+  if (line != 0 && line != kShop) {
+    const std::uint32_t n = line - 1;
+    put(window + kControl + 0x40, n);
+    put(window + kControl + 0x48, 312.0f + 36.5f * static_cast<float>(n));
+    put(window + kControl + 0x28, address(window + kRows + std::size_t{kRow} * n));
+    for (std::uint32_t i = 0; i < kEntries; ++i) put(window + kRows + std::size_t{kRow} * i + 0x12, static_cast<std::uint8_t>(i == n));
+    const std::array<char16_t, 4> words{static_cast<char16_t>(u'a' + n), u'x', static_cast<char16_t>(u'k' + n), u'\0'};
+    put(window + 0x80, words);
+  }
+  w.listed = line;
+}
+
+}  // namespace
+
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
@@ -1995,6 +2046,10 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
   }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
+    if (w.desk != nullptr) {
+      show_list(w.desk, w.world_s, w.phase == Phase::World);
+      menu->wide[1] = w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
+    }
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }
   (void)fg_run_warden_slot();

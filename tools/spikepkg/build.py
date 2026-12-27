@@ -498,7 +498,9 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-compass.cmd", "p70-compass", False),
+    ("1-list.cmd", "p73-list", False),
+    ("2-question.cmd", "p73-question", False),
+    ("3-heads.cmd", "p73-heads", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 72's (the yes of
 # 2026-12-27 for one person more): package 69's change, on lines that end in a question with two answers.
@@ -517,10 +519,11 @@ TRIAL_PROOF_JOBS = [
     ("2-save.cmd", "p66-save", False),
     ("3-talk.cmd", "p66-talk", False),
 ]
-# The jobs of packages 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# The jobs of packages 70, 68 and 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7). And package 67's that only read, which went with the
 # trials.
 PROOF_JOBS = [
+    ("1-compass.cmd", "p70-compass", False),
     ("1-voice.cmd", "p67-voice", False),
     ("1-miriel.cmd", "p65-miriel", False),
     ("2-rennala.cmd", "p65-rennala", False),

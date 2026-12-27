@@ -3029,7 +3029,7 @@ class Round {
       }
     }
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
-    if (job_->turns && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
+    if ((job_->turns || job_->marker.from != 0) && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
     if (job_->talk_words && words_ == nullptr) {
       words_ = new lodestar::WordsProof();  // lives for the process
       body_->set_words(words_);
@@ -3103,16 +3103,19 @@ class Round {
   }
 
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
-  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so.
+  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so. For a
+  // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading.
   void make_turns() {
     turns_tried_ = true;
     namespace roles = en::gal::roles;
+    const bool marker = job_->marker.from != 0;
     const std::uint64_t base = s_.sys->module_base();
     const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
                menus = discovery_->address(roles::Item::Menus);
     const en::gal::FieldLayout *sheet = discovery_->bound().field(roles::Fld::SavePlayerData),
                                *heading = discovery_->bound().field(roles::Fld::CompassHeading);
-    const bool made = save && *save >= base && hud && *hud >= base && sheet != nullptr && heading != nullptr && image_ != nullptr;
+    const bool made = save && *save >= base && sheet != nullptr && image_ != nullptr &&
+                      (marker ? menus && *menus >= base : hud && *hud >= base && heading != nullptr);
     if (made) {
       lodestar::TurnSeek::Options o;
       o.image = &s_.sys->image();
@@ -3122,8 +3125,15 @@ class Round {
         if ((part.characteristics & en::gal::kSectionWrite) == 0 || (part.characteristics & en::gal::kSectionExecute) != 0) continue;
         o.data.push_back({part.rva, part.mapped_size()});
       }
-      o.roots = {static_cast<std::uint32_t>(*hud - base), menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0};
-      o.heading_at = heading->off;
+      const std::uint32_t desk = menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0;
+      if (marker) {
+        o.roots = {desk, 0};
+        o.root_spans = {o.root_spans[1], 0};
+        o.marker = {job_->marker.from, job_->marker.at};
+      } else {
+        o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
+        o.heading_at = heading->off;
+      }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
@@ -3132,7 +3142,7 @@ class Round {
       for (std::uint32_t m = 0; m < marks_seen_; ++m) turns_->mark();
       body_->set_turns(turns_);
     }
-    log(Line("read").word("stage", "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
+    log(Line("read").word("stage", marker ? "marker" : "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 

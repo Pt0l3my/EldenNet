@@ -1645,6 +1645,8 @@ struct TurnsFound {
   std::uint32_t followed = 0, followed_more = 0;  // numbers followed; and those beyond the room
   std::uint32_t holders = 0, holders_more = 0;    // objects on the way to one whose still numbers were read; and beyond the room
   std::uint32_t turned = 0;                       // degrees the view has turned while they were
+  bool by_marks = false, missed = false;          // a list's marker's search; and one of its presses came too soon
+  std::uint64_t stirs = 0;                        // changes told of small numbers on the way to a marker's
   std::uint64_t changes = 0, bytes = 0;           // new values written; the file's bytes
   std::uint32_t cut = 0;                          // looks whose time did not reach every number followed
   bool full = false;                              // the file's cap was met

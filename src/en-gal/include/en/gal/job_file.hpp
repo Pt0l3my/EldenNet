@@ -94,12 +94,13 @@ enum class Expect : std::uint8_t {
   Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
   Talker,   // likewise somebody near who can speak ("points:talker")
   Turned,   // [seek] turns: the search has come to this stage of its five, 1 to 5 ("turned:1")
+  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1")
 };
 inline constexpr std::uint32_t kTurnStages = 5;
 struct Ask {
   Expect what = Expect::Looks;
   std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
-                            // of the fields, likewise ("field:1"); Turned: the stage, 1 to 5
+                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, 1 to 5
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -170,6 +171,15 @@ struct JobFile {
   // [seek] turns: the numbers behind the HUD's and the menus' pointers that turn with the view (lodestar_trial.hpp's
   // TurnSeek). It goes by the heading, never by the presses.
   bool turns = false;
+  // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
+  // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
+  // after each of them. Not beside `turns`.
+  struct Marker {
+    std::uint32_t from = 0;  // 0: none
+    std::array<std::uint8_t, 4> at{};
+    friend bool operator==(const Marker&, const Marker&) = default;
+  };
+  Marker marker;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

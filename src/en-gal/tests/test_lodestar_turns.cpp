@@ -1,6 +1,7 @@
 // The numbers that turn with the view (lodestar_trial.hpp's TurnSeek) in the invented world: a strip somewhere behind the
 // HUD's pointers is found by its number alone, with the way to it and what holds it; what stirs by itself, what only
 // changed, what lies behind the save data and all text are left out; a pass begun while the view turns counts for nothing.
+// And the same search led by presses: a list's marker is found by what goes with its lines, and followed past both ends.
 #include <doctest.h>
 
 #include <algorithm>
@@ -43,7 +44,14 @@ struct File {
   std::vector<Number> numbers;
   std::vector<Pass> passes;
   std::map<std::uint32_t, std::map<std::pair<std::uint32_t, int>, int>> still;  // node: offset and form, twentieths
-  std::uint32_t looks = 0, marks = 0, stage = 0;
+  struct Stir {
+    std::uint32_t offset = 0;
+    int kind = 0;
+    std::uint32_t value = 0;
+    friend bool operator==(const Stir&, const Stir&) = default;
+  };
+  std::map<std::uint32_t, std::vector<Stir>> stirs;  // by node
+  std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0;
 
   explicit File(const std::vector<std::byte>& b) {
     std::size_t i = 0;
@@ -59,7 +67,7 @@ struct File {
     REQUIRE(b.size() >= 16);
     CHECK(std::memcmp(b.data(), "ENTRN\0\0\1", 8) == 0);
     i = 8;
-    CHECK(u32() == 1);
+    schema = u32();
     CHECK(u32() == 16);
     float heading = -1;
     while (i < b.size()) {
@@ -121,6 +129,17 @@ struct File {
             std::int32_t v = 0;
             take(v);
             still[node][{offset, form}] = v;
+          }
+          break;
+        }
+        case 9: {
+          const std::uint32_t node = u32();
+          for (std::uint32_t n = u16(); n > 0; --n) {
+            Stir one;
+            one.offset = u16();
+            one.kind = u8();
+            one.value = u32();
+            stirs[node].push_back(one);
           }
           break;
         }
@@ -239,6 +258,101 @@ struct Game {
   }
 };
 
+// The menus' object, and behind it a window that is there while a list is open: a control with the marker, and entries.
+struct Menu {
+  static constexpr std::uint32_t kWindow = 0x80, kControl = 0x30, kRows = 0x20, kMarked = 0x28, kRow = 0x40;
+  static constexpr int kEntries = 5;
+  FakeWorld w;
+  GuardedReader reader;
+  en::proto::GameThread gt = en::proto::GameThread::issue();
+  std::uint64_t now = 5'000'000, menus = 0, window = 0, control = 0, rows = 0;
+  int line = 0;  // 0: no list
+  std::uint32_t ticks = 0;
+  Seek::Options o;
+
+  explicit Menu(std::array<std::uint8_t, 4> at = {1, 2, 3, 1}) : reader(*w.sys, ReadBudget{1u << 20, 1u << 30}) {
+    w.world();
+    menus = w.mem.alloc(0x1000);
+    w.mem.put<std::uint64_t>(w.at("st_speech_b"), menus);
+    o.image = &w.sys->image();
+    o.image_base = w.base;
+    o.image_size = w.sys->image().size();
+    o.roots = {rva("st_speech_b"), 0};
+    o.root_spans = {0x1000, 0};
+    o.save_slot = rva("st_save_data");
+    o.lowest = 0x10000;
+    o.marker = {2, at};
+  }
+  [[nodiscard]] std::uint32_t rva(const char* name) { return static_cast<std::uint32_t>(w.at(name) - w.base); }
+  void open() {
+    window = w.mem.alloc(0x200);
+    control = w.mem.alloc(0x100);
+    rows = w.mem.alloc(0x40 * kEntries);
+    w.mem.put<std::uint64_t>(window + kControl, control);
+    w.mem.put<std::uint64_t>(control + kRows, rows);
+    w.mem.put<std::uint8_t>(window + 0x51, 1);        // seen
+    w.mem.put<float>(window + 0x54, 1.0f);            // how much of it shows
+    w.mem.put<std::uint64_t>(menus + kWindow, window);
+    mark(1);
+  }
+  void close() {
+    w.mem.put<std::uint64_t>(menus + kWindow, 0);
+    for (const std::uint64_t at : {window, control, rows}) w.mem.release(at);
+    line = 0;
+  }
+  // The marker goes to a line, from 1.
+  void mark(int to) {
+    line = to;
+    const auto n = static_cast<std::uint32_t>(to - 1);
+    w.mem.put<std::uint32_t>(control + 0x40, n);
+    w.mem.put<float>(control + 0x48, 312.0f + 36.5f * static_cast<float>(n));
+    w.mem.put<std::uint64_t>(control + kMarked, rows + std::uint64_t{kRow} * n);
+    for (std::uint32_t i = 0; i < kEntries; ++i) {
+      w.mem.put<std::uint8_t>(rows + kRow * i + 0x12, i == n ? 1 : 0);
+      w.mem.put<float>(rows + kRow * i + 0x18, i == n ? 1.0f : 0.4f);
+    }
+    // The words beside the list: one letter that goes by one a line, in either kind of text, and a line's end.
+    const char16_t letter = static_cast<char16_t>(u'a' + n);
+    w.mem.put<char16_t>(window + 0x80, letter);
+    w.mem.put<char16_t>(window + 0x82, u'x');
+    w.mem.put<std::uint32_t>(window + 0x88, letter);  // the last letter, and the end
+    const std::array<char, 8> plain{'T', 'u', 'r', static_cast<char>('A' + n), 'B', 'C', 'D', 'E'};
+    w.mem.put(window + 0x90, plain);
+    // A word that is one thing on the first line and another on the rest, and would read as two plain fractions.
+    w.mem.put(window + 0x98, n == 0 ? std::array<char, 4>{'B', 'U', 'Y', 'A'} : std::array<char, 4>{'S', 'E', 'L', 'B'});
+    // What goes with the lines and is no marker's: a pointer to one thing or another, and a number that goes by two.
+    w.mem.put<std::uint64_t>(control + 0x70, n == 0 ? rows : control);
+    w.mem.put<std::uint32_t>(control + 0x78, 3 + 2 * n);
+  }
+  void look(Seek& seek, int n = 1) {
+    for (int i = 0; i < n; ++i) {
+      ++ticks;
+      if (line != 0) w.mem.put<float>(control + 0x60, 0.001f * static_cast<float>(ticks % 900));  // a clock
+      REQUIRE(seek.due(now));
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+      now += Seek::kEveryUs;
+    }
+  }
+  // The four presses, each with the marker held still for a while after it.
+  void play(Seek& seek) {
+    seek.mark();  // the press before the list
+    look(seek, 5);
+    CHECK(seek.stage() == 0);
+    open();
+    std::uint32_t part = 1;
+    for (const std::uint8_t to : o.marker.at) {
+      mark(to);
+      look(seek, 3);  // before the press: nothing yet
+      CHECK(seek.stage() == part - 1);
+      seek.mark();
+      look(seek, part == 1 ? 60 : 20);
+      CHECK(seek.stage() == part);
+      ++part;
+    }
+  }
+};
+
 }  // namespace
 
 TEST_CASE("the numbers that turn with the view: a strip is found by them, with the way to it and what holds it") {
@@ -266,6 +380,9 @@ TEST_CASE("the numbers that turn with the view: a strip is found by them, with t
   CHECK(f.bytes == bytes.size());
   CHECK(seek.drain().empty());
   const File file(bytes);
+  CHECK(file.schema == 1);
+  CHECK_FALSE(f.by_marks);
+  CHECK(file.stirs.empty());
   CHECK(file.marks == 1);
   CHECK(file.stage == 5);
   CHECK(f.followed == file.numbers.size());
@@ -510,4 +627,136 @@ TEST_CASE("the numbers that turn with the view: after a loading all of it begins
   g.look(seek, 20);
   CHECK(seek.stage() == 5);
   CHECK(seek.found().changes == changes);
+}
+
+TEST_CASE("the marker of a list: it is found by its lines, followed past both ends, and found again when the list opens anew") {
+  Menu g;
+  Seek seek(g.o);
+  g.play(seek);
+  // Past the first line it goes round to the last, and on from there.
+  for (const int to : {5, 4, 5, 1}) {
+    g.mark(to);
+    g.look(seek, 3);
+  }
+  CHECK(seek.stage() == 5);
+  // The shop: the window is there and not seen; then the list is back; then it closes, and opens anew elsewhere.
+  g.w.mem.put<std::uint8_t>(g.window + 0x51, 0);
+  g.w.mem.put<float>(g.window + 0x54, 0.0f);
+  g.look(seek, 5);
+  g.w.mem.put<std::uint8_t>(g.window + 0x51, 1);
+  g.w.mem.put<float>(g.window + 0x54, 1.0f);
+  g.look(seek, 5);
+  g.close();
+  g.look(seek, 5);
+  g.open();
+  g.look(seek, 5);
+  g.mark(2);
+  g.look(seek, 5);
+  g.w.mem.put<std::uint32_t>(g.control + 0x40, 0xFFFF'FFFF);  // no line at all
+  g.look(seek, 5);
+
+  const lodestar::TurnsFound f = seek.found();
+  CHECK(f.by_marks);
+  CHECK_FALSE(f.missed);
+  CHECK(f.stirs > 0);
+  CHECK(f.cut == 0);
+  const File file(seek.drain());
+  CHECK(file.schema == 2);
+  REQUIRE(file.passes.size() == 4);
+  CHECK(file.passes[2].heading == 3.0f);
+  const std::vector<std::uint32_t> control{0, Menu::kWindow, Menu::kControl}, rows{0, Menu::kWindow, Menu::kControl, Menu::kRows};
+  const auto told = [](const File::Number& n) {
+    std::vector<float> v;
+    for (const auto& [line, one] : n.at) v.push_back(one);
+    return v;
+  };
+  const float gone = Seek::kGone;
+  const File::Number* index = file.at(Seek::kI32, 0x40, control);
+  REQUIRE(index != nullptr);
+  CHECK(index->read == std::array<float, 4>{0, 1, 2, 0});
+  CHECK(told(*index) == std::vector<float>{0, 4, 3, 4, 0, gone, 0, 1, -1});
+  const File::Number* place = file.at(Seek::kF32, 0x48, control);
+  REQUIRE(place != nullptr);
+  CHECK(place->read == std::array<float, 4>{312, 348.5f, 385, 312});
+  const File::Number* marked = file.at(Seek::kPointer, Menu::kMarked, control);
+  REQUIRE(marked != nullptr);
+  CHECK(marked->read == std::array<float, 4>{0, 64, 128, 0});  // how far it moved, and never where it stands
+  CHECK(told(*marked)[1] == 256);
+  const File::Number* first = file.at(Seek::kU8, 0x12, rows);  // the first entry's own: on, off, off, on
+  REQUIRE(first != nullptr);
+  CHECK(first->read == std::array<float, 4>{1, 0, 0, 1});
+  CHECK(file.at(Seek::kF32, 0x18, rows) != nullptr);
+  CHECK(file.at(Seek::kF32, 0x60, control) == nullptr);  // the clock
+  CHECK(file.at(Seek::kPointer, 0x70, control) == nullptr);
+  CHECK(file.at(Seek::kI32, 0x78, control) == nullptr);
+
+  // Of the window: that it was not seen for a while, that it went and came back.
+  const std::uint32_t window = file.ways.at(index->node).front().first;
+  std::vector<File::Stir> seen, share, went;
+  for (const File::Stir& one : file.stirs.at(window)) {
+    if (one.kind == Seek::kNone) went.push_back(one);
+    else if (one.offset == 0x50) seen.push_back(one);
+    else if (one.offset == 0x54) share.push_back(one);
+  }
+  CHECK(seen == std::vector<File::Stir>{{0x50, Seek::kBytes, 0x100}, {0x50, Seek::kBytes, 0}, {0x50, Seek::kBytes, 0x100}});
+  CHECK(share == std::vector<File::Stir>{{0x54, Seek::kShare, 0x3F80'0000}, {0x54, Seek::kBytes, 0}, {0x54, Seek::kShare, 0x3F80'0000}});
+  CHECK(went.size() == 1);
+}
+
+TEST_CASE("the marker of a list: no letter that goes with the lines is told, in either kind of text") {
+  Menu g;
+  Seek seek(g.o);
+  g.play(seek);
+  for (const int to : {4, 5, 1}) {
+    g.mark(to);
+    g.look(seek, 3);
+  }
+  const File file(seek.drain());
+  const std::vector<std::uint32_t> window{0, Menu::kWindow};
+  for (const File::Number& n : file.numbers) CHECK(file.way(n.node) != window);
+  const File::Number* index = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl});
+  REQUIRE(index != nullptr);
+  const auto it = file.stirs.find(file.ways.at(index->node).front().first);
+  if (it != file.stirs.end()) {
+    for (const File::Stir& one : it->second) CHECK((one.offset < 0x80 || one.kind == Seek::kOther));
+  }
+}
+
+TEST_CASE("the marker of a list: a question with two answers is enough") {
+  Menu g({1, 2, 1, 2});
+  Seek seek(g.o);
+  g.play(seek);
+  g.mark(1);
+  g.look(seek, 3);
+  CHECK(seek.stage() == 5);
+  const File file(seek.drain());
+  const File::Number* index = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl});
+  REQUIRE(index != nullptr);
+  CHECK(index->read == std::array<float, 4>{0, 1, 0, 1});
+  CHECK(file.at(Seek::kPointer, Menu::kMarked, {0, Menu::kWindow, Menu::kControl}) != nullptr);
+}
+
+TEST_CASE("the marker of a list: a press before its line was copied ends the search, and the round says so") {
+  Menu g;
+  Seek seek(g.o);
+  seek.mark();
+  g.open();
+  seek.mark();
+  g.look(seek, 60);
+  CHECK(seek.stage() == 1);
+  g.mark(2);
+  seek.mark();
+  g.look(seek, 2);  // too short: the marker must have stood still
+  g.mark(3);
+  seek.mark();
+  g.look(seek, 60);
+  CHECK(seek.stage() == 1);
+  CHECK(seek.found().missed);
+  g.mark(1);
+  seek.mark();
+  g.look(seek, 60);
+  CHECK(seek.stage() == 1);
+  const File file(seek.drain());
+  CHECK(file.numbers.empty());
+  CHECK(file.passes.size() == 1);
 }
