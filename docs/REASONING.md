@@ -2073,6 +2073,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2055 | 2026-12-26 | One look at the game in seventy misses somebody who stands there | FACT | `#reader` `#talk` |
 | 2056 | 2026-12-26 | Whose joints are the neck and the head is a row of the layout, a body a row | DECIDED | `#reader` `#floating` |
 | 2057 | 2026-12-27 | An everyday question is answered for the land the two stand in | FACT | `#content` `#retrieval` |
+| 2058 | 2026-12-27 | A list that knows every page goes red for a new one, in a case nobody thinks of | METHOD | `#tests` `#pages` |
 
 ## Entries
 
@@ -29191,3 +29192,14 @@ still names the person or the place.
 - (FACT) Phrases reach the wordings they were written for and few others. Of fifteen questions held back, tried in seven
   places each, the three on the road found their line in 18 of 21, the four on traders in 7 of 28, the four on dangers
   in 7 of 28 and the four on lords in 4 of 28.
+
+### 2058. A list that knows every page goes red for a new one, in a case nobody thinks of
+
+`2026-12-27` · METHOD · `#tests` `#pages` · refs: O277, S17.2.b, WHY§1983, WHY§1998
+
+- (FACT) The page of the custom voices was built and its own cases ran green. Red was the case that pauses the AI, for
+  it holds the list of the live pages; GraceUI's run found it, not ours. The second red one of that night made an
+  "older" version out of a test build's 0.0.1 by setting its middle number to 0, and so got the same version again.
+- (METHOD) Before a new page is called ready, the id of an older live page is searched for in tests/ and in the menu's
+  own tests: each list that holds the one wants the other. The search finds two, the pause case and test_space.cpp.
+- (METHOD) A helper that makes "another" value out of the one at hand is tried with the smallest value a build can have.

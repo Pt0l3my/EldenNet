@@ -1,7 +1,7 @@
 # Proposal 0022: voice files of the player's own, and a voice for the player
 
 *2026-12-26 · Decided by the owner (O277); this is the plan for it. It adds to 0013 §21 and O270. Planned for the
-package after prealpha.15.*
+package after prealpha.15. Later: played in 0.1.0-prealpha.16, and in the owner's own shape (§3) in 0.1.0-prealpha.17.*
 
 ## 1. What the owner asked for
 

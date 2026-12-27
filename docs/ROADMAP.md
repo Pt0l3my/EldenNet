@@ -4119,6 +4119,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     launcher's old window back each time. Mended for prealpha.15.
     Later the same day (engine cce0b826): 0.1.0-prealpha.15, with GraceUI 0.2.183, is with the owner: ten steps, the
     first five of them what they had found in prealpha.14.
+    Later (2026-12-27, WHY§2045): the launcher's old window still covered the list in prealpha.16. It is taken down now,
+    not hidden, in prealpha.17. Left: the owner's word that nothing covers the list any more.
 
 ### S13.3 GraceUI 0.4
 
@@ -5554,6 +5556,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O275): both programs and the window have EldenNet's own icon.
     Later the same day (WHY§2041, proposal 0020 §9): Logs in the window's head is a page, with Pack all logs for whoever
     closed the game before packing them. For prealpha.17.
+    Later (2026-12-27): with the owner in prealpha.17, and with it the drop zone that glows (WHY§2046). Left: joining a
+    loader's start on Windows itself, with the Beta (O272).
 - e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [active]
   - refs: O274, O271, O269, O22, ARCH§4, WHY§1987
   - gives: a page of the launcher's window that finds the newest release and puts a new version in place from the zip
@@ -5759,6 +5763,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day: OGG files are read, and the window to choose in is wired in; a list that an older EldenNet moved
     aside is taken again, and no file's name can use up the numbers (Quarry). Left: GraceUI 0.2.185 on its main branch,
     the package, and what the owner finds.
+    Later (2026-12-27, engine ebe7d4a7, WHY§2058): 0.1.0-prealpha.17, with GraceUI 0.2.185 from its main branch, is with
+    the owner: the page, the window to choose in, the switch and Remove, and nine steps. Left: what they find, and a
+    real FUZ.
 
 ### S17.3 Later [idea]
 
