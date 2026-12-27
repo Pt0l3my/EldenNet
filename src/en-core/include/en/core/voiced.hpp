@@ -57,6 +57,7 @@ class Voiced {
   // Whether the page, up since `shown`, has had its time; `reading_ms` is what it takes to read.
   [[nodiscard]] bool over(Share page, Mono shown, Mono reading_ms, Mono now);
 
+  void unasked() noexcept { unasked_ = true; }  // of their own accord: before text(), for its sentences
   void skip(Share page, Mono now);  // the player goes on: what is on the page isn't said any further
   void cut();                       // the sentence that sounds is the last
   void hold();                      // silence for now; the page that comes up again is said again
@@ -96,6 +97,7 @@ class Voiced {
   std::optional<Mono> quiet_since_;  // the page up: nothing sounds since
   bool late_ = false;                // a sentence came too late in this text: no page waits again
   bool cut_ = false;
+  bool unasked_ = false;
 };
 
 // The voices of one who orders them: what each has to say in a step, and an end to each whose text is gone.

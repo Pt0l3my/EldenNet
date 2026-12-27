@@ -44,3 +44,16 @@ TEST_CASE("store messages: event ids above 2^53 keep every bit") {
   e.id = std::numeric_limits<std::int64_t>::max();
   CHECK(e.id - 1 == std::numeric_limits<std::int64_t>::max() - 1);
 }
+
+TEST_CASE("store messages: which words name one memory, and how much may be written into it (O282)") {
+  CHECK(db::item_words_max("summary") == 900);
+  CHECK(db::item_words_max("name") == 32);
+  for (const char* held : {"feeling", "k1", "k42", "t3", "a2", "l12", "s", "m"}) CHECK(db::item_words_max(held) == 200);
+  CHECK(db::is_item("k1"));
+  CHECK(db::is_item("talk"));  // it can go, and can't be worded anew
+  CHECK(db::item_words_max("talk") == 0);
+  for (const char* none : {"", "k", "t", "k1x", "x1", "k-1", "self", "Summary", "k123456789012", "summary "}) {
+    INFO(none);
+    CHECK_FALSE(db::is_item(none));
+  }
+}

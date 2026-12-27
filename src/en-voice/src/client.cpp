@@ -524,8 +524,8 @@ Reply Client::speak(const Line& line, const std::atomic<bool>* stop) noexcept {
     if (out.fault == Fault::Server) {
       me.uploads.clear();  // a server that was started anew has none of them
       // That is said at once. One that worked at the sentence for seconds and then broke down has mostly run past its
-      // end, and would again: the sentences after it are waiting (WHY§2082).
-      if (me.clock->now() - start < kSaidAtOnce) out = me.once(line, until);
+      // end, and may again: the player and the sentences after it are waiting (WHY§2082), unless nobody asked.
+      if (line.unasked || me.clock->now() - start < kSaidAtOnce) out = me.once(line, until);
     }
     if (out.fault == Fault::NoConnection || out.fault == Fault::NotFound) {
       me.door = Door::Find;  // another program may answer there next time

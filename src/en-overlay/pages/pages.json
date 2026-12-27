@@ -2028,15 +2028,15 @@
       "id": "history.memories",
       "category": "history",
       "name": "Memories",
-      "description": "What each character remembers of this journey. You can also make them forget it here.",
+      "description": "What each character remembers of this journey, memory by memory. You can change or delete each one here.",
       "help": {
-        "purpose": "See what each character remembers of this journey, and make one forget, or everyone, if you wish.",
+        "purpose": "See each thing a character remembers of this journey, and change it or make them forget it if you wish.",
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-          "Choose a character: their journal, in their own words, and what they keep show beside the list.",
-          "To make one character forget this journey, use Forget this character, and press again to confirm.",
-          "To make everyone forget this journey, use Forget this journey at the top, and press again to confirm.",
-          "Each forget takes a backup first; Backups says how many are kept."
+          "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
+          "Edit gives a memory other words, and Delete makes them forget that one alone.",
+          "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
+          "A backup is taken before you change or forget anything; Backups says how many are kept."
         ]
       },
       "related": [
@@ -2051,7 +2051,7 @@
           "label": "Forget this journey",
           "command": "memory.forget_journey",
           "tone": "destructive",
-          "confirm": "Everyone forgets everything of this journey: facts, journals, keepsakes and conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it.",
+          "confirm": "Everyone forgets everything of this journey: every memory, that you met, and your conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it.",
           "confirm_after_ms": 1000
         }
       ],
@@ -2065,13 +2065,32 @@
       },
       "sections": [
         {
-          "id": "journal",
-          "title": "Their journal",
+          "id": "memories",
+          "title": "What they remember",
+          "description": "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.",
           "blocks": [
             {
               "kind": "component",
-              "component": "computed_sentence",
-              "topic": "journal"
+              "component": "table",
+              "topic": "journal",
+              "props": {
+                "field": "memories",
+                "empty": "Nothing written yet."
+              },
+              "row_detail": {
+                "family": "memory.one",
+                "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "delete",
+                  "label": "Delete",
+                  "command": "memory.delete",
+                  "key": "delete",
+                  "tone": "destructive",
+                  "confirm": "They forget this one memory, and keep the others. A backup is taken before your first change of a session."
+                }
+              ]
             }
           ]
         },
@@ -2085,22 +2104,6 @@
               "topic": "journal",
               "props": {
                 "field": "card"
-              }
-            }
-          ]
-        },
-        {
-          "id": "keepsakes",
-          "title": "Keepsakes",
-          "description": "What they keep of this journey, at most eight; the protected one is never pushed out.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "journal",
-              "props": {
-                "field": "keepsakes",
-                "empty": "No keepsake yet."
               }
             }
           ]
@@ -2125,7 +2128,7 @@
                   "command": "memory.forget_npc",
                   "key": "id",
                   "tone": "destructive",
-                  "confirm": "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.",
+                  "confirm": "They forget everything of this journey: every memory above, that you met, and your conversations. A backup is taken first.",
                   "confirm_after_ms": 1000
                 }
               ]
@@ -4241,6 +4244,12 @@
       "private": true
     },
     {
+      "id": "memory.one",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
       "id": "memory.state",
       "shape": "state"
     },
@@ -4357,6 +4366,8 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
+    "memory.edit",
+    "memory.delete",
     "chat.reset",
     "pools.prebake",
     "pacing.quiet",
@@ -4398,6 +4409,8 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
+    "memory.edit",
+    "memory.delete",
     "report.save",
     "logs.open",
     "logs.pack",

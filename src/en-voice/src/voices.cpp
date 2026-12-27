@@ -137,6 +137,7 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         p.state.id = o.id;
         p.voice = o.voice;
         Line line = line_of(o.persona, as_said(to_say(o.text), cast_.names));
+        line.unasked = o.unasked;
         p.asked = note_of(line);
         if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(line);
         if (p.job != 0) p.line = std::move(line);

@@ -26,8 +26,8 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  Name Now
-  Oswin the Lamplighter Here
+  Name Now How they feel
+  Oswin the Lamplighter Here Warm
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
   Who What
@@ -219,7 +219,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -262,6 +262,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -271,33 +273,38 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each.
 page history.memories:
   Memories
   Forget this journey
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Details
+  Memory What it is Play time
+  Actions
+  The traveller is back, and speaks of the oil. The story so far 11 min Delete
+  They said they would bring oil for the lamp. A memory 10 min Delete
+  All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   What goes
   Actions
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
+  Everything Oswin the Lamplighter remembers of this journey: all of the above, that you met, and your conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.
@@ -439,8 +446,8 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  Name Now
-  Oswin the Lamplighter Here
+  Name Now How they feel
+  Oswin the Lamplighter Here Warm
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
   Who What
@@ -632,7 +639,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -675,6 +682,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -684,33 +693,38 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each.
 page history.memories:
   Memories
   Forget this journey
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Details
+  Memory What it is Play time
+  Actions
+  The traveller is back, and speaks of the oil. The story so far 11 min Delete
+  They said they would bring oil for the lamp. A memory 10 min Delete
+  All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   What goes
   Actions
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
+  Everything Oswin the Lamplighter remembers of this journey: all of the above, that you met, and your conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.
@@ -859,8 +873,8 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  Name Now
-  Oswin the Lamplighter Here
+  Name Now How they feel
+  Oswin the Lamplighter Here Warm
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
   Who What
@@ -1054,7 +1068,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -1097,6 +1111,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -1106,33 +1122,38 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each.
 page history.memories:
   Memories
   Forget this journey
-  What each character remembers of this journey. You can also make them forget it here.
+  What each character remembers of this journey, memory by memory. You can change or delete each one here.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Details
+  Memory What it is Play time
+  Actions
+  The traveller is back, and speaks of the oil. The story so far 11 min Delete
+  They said they would bring oil for the lamp. A memory 10 min Delete
+  All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   What goes
   Actions
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
+  Everything Oswin the Lamplighter remembers of this journey: all of the above, that you met, and your conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.

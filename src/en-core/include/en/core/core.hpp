@@ -179,6 +179,16 @@ struct CoreInput {
     std::string persona;
     std::uint64_t ask = 0;
   };
+  // One memory taken away or worded anew, likewise (O282): its item as the store names it (db::ChangeMemory), and the
+  // new words, or none and it goes. Refused as a Forget is, for an item nobody could hold, and for words of nothing or
+  // more than its kind takes (proto::db::item_words_max). `ask` comes back with how it ended (Outputs::forgot).
+  struct ChangeMemory {
+    std::uint16_t journey = 1;
+    std::string persona;
+    std::string item;
+    std::optional<std::string> text;
+    std::uint64_t ask = 0;
+  };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
   struct StoreBacklog {
@@ -240,7 +250,7 @@ struct CoreInput {
   // game's own lines and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
       payload;
 };
 
@@ -310,11 +320,12 @@ struct Outputs {
   // Each Forget's end (MEM §9.5), once the store has answered: done; refused, a conversation being open or the journey
   // another by then; or failed, the store having changed nothing (no room for the backup it takes first, say).
   struct Forgot {
-    enum class End : std::uint8_t { Done, Refused, Failed };
+    enum class End : std::uint8_t { Done, Refused, Failed, Gone };  // Gone: they hold no such memory (`item`)
     std::uint64_t ask = 0;
     std::uint16_t journey = 1;
     std::string persona;  // empty: the whole journey
     End end = End::Done;
+    std::string item = {};  // one memory's change (CoreInput::ChangeMemory); empty: a Forget
   };
   std::vector<Forgot> forgot;
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
@@ -511,6 +522,9 @@ class Core {
   // How many times what is remembered has changed by a Forget: one sent to the store, or one it could not do, after
   // which all is as before (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
+  // Single memories the store has changed or refused to: the pages read them again. What was sent to a model before
+  // stays with the calls (AI > Payloads), as it was.
+  [[nodiscard]] std::uint64_t memory_changes() const noexcept { return memory_changes_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
   // Whether a lived update is due and waits for its quiet moment (MEM §13.2). One that is due but held by the two hours
@@ -781,6 +795,7 @@ class Core {
   std::optional<Mono> choice_closed_at_;
   bool choice_wanted_ = false;
   std::uint64_t forgets_ = 0;
+  std::uint64_t memory_changes_ = 0;
   std::vector<LayerFinding> layer_findings_;
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
@@ -820,6 +835,8 @@ class Core {
   // The memory of this persona being written (of anybody's: empty) is let go, its call cancelled, with what this
   // session counted towards the next: a Forget, or a new journey, which takes nothing of the last along (MEM §9.4).
   void drop_memory_run(std::string_view persona, Outputs& out);
+  // Likewise before one memory of theirs changes under it (O282); the job runs again, on what they then hold.
+  void begin_memory_again(const std::string& persona, Outputs& out);
   // What this session holds of a persona (of everybody: empty) beside the store's: a Forget (MEM §9.5).
   void let_go(const std::string& persona, Outputs& out);
   std::optional<Mono> calm_since_;

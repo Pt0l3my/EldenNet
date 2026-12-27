@@ -114,6 +114,8 @@ std::uint32_t estimate_tokens(std::size_t bytes) noexcept {
   return static_cast<std::uint32_t>(std::ceil(static_cast<double>(bytes) / 3.6 * 1.15));
 }
 
+std::string memory_words(std::string_view typed) { return reply::clean(typed); }
+
 std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   using reply::number_of;
   using reply::text_of;

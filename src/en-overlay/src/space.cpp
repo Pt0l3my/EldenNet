@@ -2601,6 +2601,7 @@ std::string Space::reset(const json& id, const json& args, const SpaceFacts& fac
 
 namespace {
 constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
+constexpr std::string_view kMemoryGone = "They do not remember this any more.";
 }
 
 std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply,
@@ -2776,18 +2777,22 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
-    if (name == kForgetNpc || name == kForgetJourney) {  // the memory pages' (memory.hpp): the DLL makes them
+    if (name == kForgetNpc || name == kForgetJourney || name == kEditMemory || name == kDeleteMemory) {
+      const bool one = name == kEditMemory || name == kDeleteMemory;  // the memory pages' (memory.hpp): the DLL makes them
       const std::string error = memory_.command(name, args, facts.memory, forget_seq_ + 1);
       if (error.empty()) {  // answered once the store has done it (forgotten)
-        forgetting_.emplace(++forget_seq_, std::pair(reply, id.is_number_unsigned() ? id : json(0)));
+        forgetting_.emplace(++forget_seq_, Forgetting{reply, id.is_number_unsigned() ? id : json(0), one});
         notes_.back().result = "ok";
         return {};
       }
       notes_.back().result = error;
-      return answer(id, error, error == "busy"             ? kForgetBusy
-                               : error == "read_only"      ? "An earlier journey is read only."
-                               : error == "not_now"        ? "Load a character first."
+      if (error == "empty") return answer(id, "invalid_value", "Write something, or use Delete.");
+      if (error == "too_long") return answer(id, "invalid_value", "That is too long for this kind of memory.");
+      return answer(id, error, error == "busy"               ? kForgetBusy
+                               : error == "read_only"        ? "An earlier journey is read only."
+                               : error == "not_now"          ? "Load a character first."
                                : error == "confirm_required" ? "Confirm to forget."
+                               : error == "not_found" && one ? kMemoryGone
                                                              : std::string_view());
     }
     if (name == kSetupStep) {  // First light's Back, Skip, Next and Done (setup.hpp)
@@ -3410,7 +3415,7 @@ std::vector<std::pair<std::uint64_t, std::string>> Space::take_answers() {
 void Space::forgotten(std::uint64_t ask, Forgot end) {
   const auto it = forgetting_.find(ask);
   if (it == forgetting_.end()) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", it->second.second}};
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", it->second.id}};
   switch (end) {
     case Forgot::Done:
       r["ok"] = true;
@@ -3421,11 +3426,15 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
       break;
     case Forgot::Failed:
       r["error"] = "internal";
-      r["detail"] = "Nothing was forgotten: EldenNet could not write to its folder. Check that the drive has room, then "
-                    "try again.";
+      r["detail"] = std::string(it->second.one ? "Nothing was changed" : "Nothing was forgotten") +
+                    ": EldenNet could not write to its folder. Check that the drive has room, then try again.";
+      break;
+    case Forgot::Gone:
+      r["error"] = "not_found";
+      r["detail"] = kMemoryGone;
       break;
   }
-  answers_.emplace_back(it->second.first, text_of(r));
+  answers_.emplace_back(it->second.reply, text_of(r));
   forgetting_.erase(it);
 }
 

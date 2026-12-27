@@ -30,6 +30,7 @@ struct SpeechOrder {
   std::string persona;  // Make: whose voice
   ChrHandle body;       // Make: where it comes from; none for one with no body
   std::string text;     // Make
+  bool unasked = false;  // Make: a line of their own accord, for whose voice nobody waits
 
   friend bool operator==(const SpeechOrder&, const SpeechOrder&) = default;
 };

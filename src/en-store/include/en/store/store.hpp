@@ -107,6 +107,7 @@ class StoreCore {
   Result<void> init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
                          const std::string& account_pick);
   Result<std::uint64_t> forget(const proto::db::Forget& f);
+  Result<void> undo_copy();
   proto::DbResult run(const proto::DbRequest& request);
   void trip(Fault cause);
   proto::DbResult handle_pool(const proto::DbRequest& request);
@@ -121,6 +122,7 @@ class StoreCore {
   std::optional<Playthrough> pt_;
   std::optional<Choice> choice_;
   bool reading_ = false;  // pt_ was opened by Browse
+  bool undo_copied_ = false;  // the open file's copy before the first change by hand is taken
   Breaker breaker_;
   std::vector<std::pair<std::string, Fault>> tripped_;  // the files tripped this session: steamid/slot/fp8, and why
   std::optional<Pools> pools_;

@@ -35,7 +35,7 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
+            "memory.edit", "memory.delete", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder",
             "voice.hear", "voice.use", "voice.back", "voice.again", "voice.choose", "voice.turn", "voice.take_off",
             "voice.part", "voice.words", "voice.remove", "voice.add"]
@@ -48,7 +48,7 @@ slow_commands = ["profile.draft", "logs.pack", "voice.add"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
+                      "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
                       "voice.add"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
@@ -56,7 +56,8 @@ download_commands = ["logs.pack"]
 file_commands = ["voice.add"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
-# The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
+# The memory pages' forgets, and one memory's Edit and Delete (PAGES §4.6.5; O282), likewise: they change this PC's
+# files, from this PC alone.
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
 # read only; the scoped pages show the one chosen, the current one at first.
 scope = { label = "Journey", topic = "journeys" }
@@ -350,6 +351,13 @@ family = true
 
 [[topic]]
 id = "journal"
+shape = "state"
+family = true
+private = true
+
+# One memory whole (O282): "<journey>.<persona>.<item>", read when its row is opened.
+[[topic]]
+id = "memory.one"
 shape = "state"
 family = true
 private = true
@@ -2662,18 +2670,18 @@ props = { empty = "Reading this conversation…" }
 id = "history.memories"
 category = "history"
 name = "Memories"
-description = "What each character remembers of this journey. You can also make them forget it here."
+description = "What each character remembers of this journey, memory by memory. You can change or delete each one here."
 increment = "0.3"
 scoped = true
 live = true
 related = ["history.conversations", "characters.named", "behaviour.awareness"]
-help.purpose = "See what each character remembers of this journey, and make one forget, or everyone, if you wish."
+help.purpose = "See each thing a character remembers of this journey, and change it or make them forget it if you wish."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Choose a character: their journal, in their own words, and what they keep show beside the list.",
-  "To make one character forget this journey, use Forget this character, and press again to confirm.",
-  "To make everyone forget this journey, use Forget this journey at the top, and press again to confirm.",
-  "Each forget takes a backup first; Backups says how many are kept.",
+  "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
+  "Edit gives a memory other words, and Delete makes them forget that one alone.",
+  "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
+  "A backup is taken before you change or forget anything; Backups says how many are kept.",
 ]
 master = { topic = "memories", key = "id", detail = "journal", label = "Characters", empty = "Nobody remembers anything of this journey yet.", none = "Choose a character to see what they remember." }
 
@@ -2682,17 +2690,22 @@ id = "forget_journey"
 label = "Forget this journey"
 command = "memory.forget_journey"
 tone = "destructive"
-confirm = "Everyone forgets everything of this journey: facts, journals, keepsakes and conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
+confirm = "Everyone forgets everything of this journey: every memory, that you met, and your conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
 confirm_after_ms = 1000
 
+# Each memory in a row of its own (the owner, 2026-12-27; O282): a press on it reads it whole, Delete takes it away alone.
 [[page.sections]]
-id = "journal"
-title = "Their journal"
+id = "memories"
+title = "What they remember"
+description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone."
 
 [[page.sections.blocks]]
 kind = "component"
-component = "computed_sentence"
+component = "table"
 topic = "journal"
+props = { field = "memories", empty = "Nothing written yet." }
+row_detail = { family = "memory.one", key = "id" }
+row_actions = [{ id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
 
 [[page.sections]]
 id = "card"
@@ -2705,17 +2718,6 @@ topic = "journal"
 props = { field = "card" }
 
 [[page.sections]]
-id = "keepsakes"
-title = "Keepsakes"
-description = "What they keep of this journey, at most eight; the protected one is never pushed out."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "journal"
-props = { field = "keepsakes", empty = "No keepsake yet." }
-
-[[page.sections]]
 id = "forget"
 title = "Forget"
 description = "A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
@@ -2725,7 +2727,7 @@ kind = "component"
 component = "table"
 topic = "journal"
 props = { field = "forget", empty = "An earlier journey is read only." }
-row_actions = [{ id = "forget", label = "Forget this character", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.", confirm_after_ms = 1000 }]
+row_actions = [{ id = "forget", label = "Forget this character", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: every memory above, that you met, and your conversations. A backup is taken first.", confirm_after_ms = 1000 }]
 
 [[page.sections]]
 id = "backups"
