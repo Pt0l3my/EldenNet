@@ -53,6 +53,7 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 - **Held to be so:**
   - [the map, O191; GK s1] A highway runs east through the south of Caelid, along the southern edge of the great
     swamp, to the Impassable Greatbridge.
+  - [WIKI s0] Another highway goes through the north (read on 2026-12-27, B187). Where it ends isn't told.
 - **Who would know it, and from when:** Caelid's people; road traders.
 - **Versions:** none.
 - **Leaves out:** the fort on the road and the fires kept on it (B5's `rot_country#fire` says the soldiers burn the
