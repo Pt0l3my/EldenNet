@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <utility>
@@ -216,37 +217,89 @@ TEST_CASE("pack: a log that another program holds for itself is left out and cou
   CHECK(p.unread == 1);
 }
 
-TEST_CASE("pack: a round's folder goes in whole, its folders too, and never a save, a dump or the keys") {
+TEST_CASE("pack: a folder of the caller's goes in whole and never a save, a dump or the keys; and single files") {
   const World w;
   w.write("logs/eldennet.log", "ELDENNET start\n");
-  w.write("probe/invented-round/answers.jsonl", "{}\n");
-  w.write("probe/invented-round/report.json", "{}\n");
-  w.write("probe/invented-round/shots/step-1.jpg", std::string(700, 'j'));
-  w.write("probe/invented-round/again-2/report.json", "{}\n");
-  w.write("probe/invented-round/again-2/shots/step-1.jpg", std::string(800, 'j'));
-  w.write("probe/invented-round/ER0000.sl2", "a save");
-  w.write("probe/invented-round/before/er0000.SL2.bak", "a save");
-  w.write("probe/invented-round/game.dmp", "a dump");
-  w.write("probe/invented-round/secrets.toml", "key = 'invented'\n");
-  w.write("probe/invented-round/old.7z", "an old one");
-  w.write("probe/other-round/report.json", "{}\n");
+  w.write("probe/invented-job/answers.jsonl", "{}\n");
+  w.write("probe/invented-job/report.json", "{}\n");
+  w.write("probe/invented-job/sheet.html", "stays here");
+  w.write("probe/invented-job/shots/step-1.jpg", std::string(700, 'j'));
+  w.write("probe/invented-job/again-2/report.json", "{}\n");
+  w.write("probe/invented-job/again-2/sheet.html", "stays here");
+  w.write("probe/invented-job/again-2/shots/step-1.jpg", std::string(800, 'j'));
+  w.write("probe/invented-job/ER0000.sl2", "a save");
+  w.write("probe/invented-job/before/er0000.SL2.bak", "a save");
+  w.write("probe/invented-job/game.dmp", "a dump");
+  w.write("probe/invented-job/secrets.toml", "key = 'invented'\n");
+  w.write("probe/invented-job/old.7z", "an old one");
+  w.write("probe/other-job/report.json", "{}\n");
+  w.write("start.log", "a start\n");
+  w.write("ER0000.sl2", "a save");
   Ask a = ask(w);
-  a.places.round = (w.at / "probe" / "invented-round").wstring();
-  const Packed p = pack(a);
-  REQUIRE(p.ok);
-  CHECK(p.files == 6);
-  CHECK(p.pictures == 2);
-  CHECK(look(a.places).files == 6);
-  const std::string made = w.read(p.file);
-  for (const char* const in : {"eldennet.log", "round/answers.jsonl", "round/report.json", "round/shots/step-1.jpg",
-                               "round/again-2/report.json", "round/again-2/shots/step-1.jpg"}) {
-    CAPTURE(in);
-    CHECK(holds(made, in));
+  a.whole = (w.at / "probe" / "invented-job").wstring();
+  a.without = {"sheet.html"};
+  a.files = {{(w.at / "start.log").wstring(), "start-files.log"},
+             {(w.at / "none.json").wstring(), "newest.json"},
+             {(w.at / "ER0000.sl2").wstring(), "notes.txt"}};
+  std::string under = "round/", made;
+  std::vector<std::string> in = {"eldennet.log"};
+  SUBCASE("beside the logs") {
+    const Packed p = pack(a);
+    REQUIRE(p.ok);
+    CHECK(p.files == 7);
+    CHECK(p.unread == 1);  // the one that isn't there
+    CHECK(p.pictures == 2);
+    made = w.read(p.file);
   }
-  for (const char* const never : {".sl2", ".SL2.bak", ".dmp", "secrets.toml", ".7z"}) {
+  SUBCASE("alone, by a name of its own, with no logs folder") {
+    a.places = {};
+    CHECK_FALSE(pack(a).ok);  // nowhere to put it
+    a.whole_as = under = "invented-job";
+    under += '/';
+    a.folder = (w.at / "user").wstring();
+    fs::create_directories(w.at / "user");
+    const Packed p = pack(a);
+    REQUIRE(p.ok);
+    CHECK(p.files == 6);
+    made = w.read("../user/" + p.file);
+    CHECK(made.size() == p.bytes);
+    CHECK(std::distance(fs::directory_iterator(w.at / "user"), fs::directory_iterator()) == 1);
+    CHECK_FALSE(holds(made, "eldennet.log"));
+    in.clear();
+  }
+  for (const char* const name : {"answers.jsonl", "report.json", "shots/step-1.jpg", "again-2/report.json",
+                                 "again-2/shots/step-1.jpg"}) {
+    in.push_back(under + name);
+  }
+  in.emplace_back("start-files.log");
+  for (const std::string& name : in) {
+    CAPTURE(name);
+    CHECK(holds(made, name));
+  }
+  for (const char* const never : {".sl2", ".SL2.bak", ".dmp", "secrets.toml", ".7z", "sheet.html", "newest.json",
+                                  "notes.txt"}) {
     CAPTURE(never);
     CHECK_FALSE(holds(made, never));
   }
+}
+
+TEST_CASE("pack: what one packed stream has no room for lies in the archive as it is") {
+  const World w;
+  w.write("logs/eldennet.log", std::string(50'000, 'x'));
+  w.write("job/points.json", std::string(60'000, 'x'));
+  w.write("job/report.json", std::string(40'000, 'x'));
+  Ask a = ask(w);
+  a.whole = (w.at / "job").wstring();
+  const Packed all = pack(a);
+  REQUIRE(all.ok);
+  CHECK(all.bytes < 5'000);
+  a.packed_most = 100'000;
+  const Packed some = pack(a);
+  REQUIRE(some.ok);
+  CHECK(some.files == 3);
+  CHECK(some.unpacked == 150'000);
+  CHECK(some.bytes > 60'000);  // the points alone: the report, after them, still fits
+  CHECK(some.bytes < 65'000);
 }
 
 TEST_CASE("pack: by a name and in a folder of the caller's it takes no other file's place, and none is removed") {
@@ -314,7 +367,7 @@ TEST_CASE("pack: the most of the pictures, in bytes, or all of them") {
     w.write(("steps/invented-1/shots/" + std::to_string(i) + ".jpg").c_str(), std::string(1000, 'j'));
   }
   Ask a = ask(w);
-  a.places.round = (w.at / "round").wstring();
+  a.whole = (w.at / "round").wstring();
   w.write("round/shots/a.jpg", std::string(1000, 'j'));
   a.pictures_most = 2500;
   const Packed some = pack(a);
