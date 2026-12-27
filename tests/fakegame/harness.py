@@ -17988,7 +17988,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
-                "p69-mute": [1] * 8, "p70-compass": [1] * 10}
+                "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20156,6 +20156,30 @@ def job_trial_mute(result, d, foes, pictured, folder):
     return failures
 
 
+def job_trial_list(result, d, foes, pictured, folder):
+    """Two lines learned after a longer talk that is not, heard twice in one step; then twice the silent sound for their
+    voices and no text, for either body, by the game's own word at each line; and all of it is back at the end. The job's
+    fields, the list's own number and the gauge board's among them, are read throughout."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    silence_said(result, failures, how="found", why="none", starts="1", told="2")
+    need(told.get("trial_sound") == [2, 2, 12_000, 2, 3_500], "the sounds: %s" % told.get("trial_sound"), failures)
+    need([(s["what"], s["mark"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 2, 1, 0, 0, 2, 2), (11, 4, 1, 0, 8, 2, 2), (11, 5, 1, 0, 8, 2, 2), (2, 6, 1, 0, 0, 2, 2)],
+         "the steps: %s" % spans, failures)
+    said = [(e["text"], e["voice"], e["other"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1", "1")] * 8 + [("0", "2", "2")] * 4 + [("1", "1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    heard = [int(e["heard"]) for e in result.events("FAKEGAME", "spoken")]
+    need(heard[8:12] == [MUTE_LONG] * 4, "the voices of the changed lines: %s" % heard, failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    failures += job_fields(d, PACKAGE.read_job("p71-list")[0].decode())[0]
+    return failures
+
+
 def job_trial_no_sound(result, d, foes, pictured, folder):
     """With no reader beside the DLL there is no silent sound: the steps that want one say so, and nothing is changed."""
     failures = []
@@ -20223,6 +20247,14 @@ for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none",
          env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
          prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more),
          what="the package of the trials' job p69-mute, by its start file's own line: %s" % " ".join(_more.__doc__.split()))
+case("launcher-eldennet-trial-list",
+     LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+     start_file_line("p71-list", "eldennet-launcher.exe") + ["--read-pace-s", "8"] + PACE_MS +
+     game(*JOB_GAME, *talk_of((8, 16, 19, 32, 40, 48)), "--close-window-at", "4520", frames=4640),
+     program="{launcher}", needs=EN_TRIAL_NEEDS + ("devkit_child",), toolchains=("clang-cl",),
+     env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
+     prepare=install_trial(None, job="p71-list", more=silent_game), check=check_read_job("p71-list", job_trial_list),
+     what="the package of the trials' job p71-list, by its start file's own line: %s" % " ".join(job_trial_list.__doc__.split()))
 case("launcher-eldennet-trial-refused", trial_args(TRIAL_LOOK, *TRIAL_NEAR, frames=1500), exit=None,
      program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(TRIAL_LOOK)),
