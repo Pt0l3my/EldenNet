@@ -1211,6 +1211,8 @@ known topic rumour s0 text lore.places.caelid.wayside#swamp_tower
 known topic rumour s0 text lore.places.caelid.wayside#gateway
     The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
     dogs roam there.
+known topic rumour s0 text lore.places.caelid.way_out
+    The way out of Caelid is west: the highway runs over the border there into Limgrave.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -1226,6 +1228,8 @@ known topic rumour s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic rumour s0 text lore.places.dragonbarrow.wayside#siofra_well
     In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
+known topic rumour s0 text lore.places.dragonbarrow.way_out
+    The way out of the Dragonbarrow goes down into Caelid, across the deep gorge that parts the two.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -1256,6 +1260,9 @@ known topic rumour s0 text lore.places.gelmir.wayside#craftsmans
 known topic rumour s0 text lore.places.gelmir.wayside#hermits
     The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a
     bear hunts close by.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
@@ -1374,7 +1381,8 @@ known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
 known topic rumour s0 text lore.places.stormhill.hill
-    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
+    The road over Stormhill, bare and windy, climbs north to Stormveil Castle on the cliffs. South, it goes down through
+    the Stormgate into Limgrave.
 known topic rumour s0 text lore.places.stormhill.hill#shack
     The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic rumour s0 text lore.places.stormhill.hill#wolves

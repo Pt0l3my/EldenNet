@@ -174,3 +174,17 @@ themes = ["war"]
 entries = ["lore.customs.war.fighting", "lore.customs.war.arms"]
 see = ["custom.great_arenas"]
 opens = "start"
+
+[[record]]
+id = "custom.how_lands_are_joined"
+kind = "custom"
+title = "How the lands are joined"
+themes = ["travel"]
+entries = [
+  "lore.places.caelid.way_out",
+  "lore.places.dragonbarrow.way_out",
+  "lore.places.gelmir.way_out",
+  "lore.places.stormveil.beyond",
+]
+see = ["place.highways_of_liurnia"]
+opens = "start"

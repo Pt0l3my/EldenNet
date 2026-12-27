@@ -171,6 +171,9 @@ known topic fact s0 text lore.peoples.soldiery.hound_knights
 known topic fact s0 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
+known topic fact s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic fact s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic fact s0 v0 lore.places.volcano_manor.house#lord
@@ -391,6 +394,8 @@ known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
+known topic rumour s0 text lore.places.dragonbarrow.way_out
+    The way out of the Dragonbarrow goes down into Caelid, across the deep gorge that parts the two.
 known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.

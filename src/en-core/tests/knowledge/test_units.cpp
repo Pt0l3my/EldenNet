@@ -425,7 +425,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B188: what to watch out for, one entry a land.
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
+    const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b191 ? "B191-the-way-out-from-inside"
                         : b190 ? "B190-the-way-on"
                         : b188 ? "B188-what-to-watch-out-for"
                         : b186 ? "B186-fighters-by-name"
@@ -610,17 +612,20 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.caelid.rule",
                    "lore.places.caelid.traders",
                    "lore.places.caelid.wayside",
+                   "lore.places.caelid.way_out",
                    "lore.places.depths.roots",
                    "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
                    "lore.places.dragonbarrow.caves",
                    "lore.places.dragonbarrow.traders",
                    "lore.places.dragonbarrow.wayside",
+                   "lore.places.dragonbarrow.way_out",
                    "lore.places.farum_azula.city", "lore.places.gelmir.mountain",
                    "lore.places.gelmir.fort_laiedd",
                    "lore.places.gelmir.hermit_village",
                    "lore.places.gelmir.caves",
                    "lore.places.gelmir.traders",
                    "lore.places.gelmir.wayside",
+                   "lore.places.gelmir.way_out",
                    "lore.places.haligtree.tree", "lore.places.haligtree.tale",
                    "lore.places.leyndell.capital",
                    "lore.places.leyndell.wayside",

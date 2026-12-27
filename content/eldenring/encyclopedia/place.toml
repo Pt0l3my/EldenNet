@@ -452,10 +452,10 @@ kind = "place"
 title = "The highways of Liurnia"
 themes = ["travel"]
 regions = ["liurnia"]
-entries = ["lore.places.liurnia.highways", "lore.places.stormveil.beyond"]
+entries = ["lore.places.liurnia.highways"]
 see = [
   "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.caria_manor", "place.grand_lift_of_dectus",
-  "place.church_of_vows", "place.ruins_of_liurnia",
+  "place.church_of_vows", "place.ruins_of_liurnia", "custom.how_lands_are_joined",
 ]
 opens = "start"
 

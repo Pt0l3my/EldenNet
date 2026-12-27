@@ -146,6 +146,8 @@ known topic fact s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic fact s0 text lore.places.dragonbarrow.wayside#siofra_well
     In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
+known topic fact s0 text lore.places.dragonbarrow.way_out
+    The way out of the Dragonbarrow goes down into Caelid, across the deep gorge that parts the two.
 known topic fact s0 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 known topic fact s0 text lore.powers.death.deathroot#hunters
@@ -315,6 +317,11 @@ known topic rumour s0 text lore.places.caelid.wayside#swamp_tower
 known topic rumour s0 text lore.places.caelid.wayside#gateway
     The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
     dogs roam there.
+known topic rumour s0 text lore.places.caelid.way_out
+    The way out of Caelid is west: the highway runs over the border there into Limgrave.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

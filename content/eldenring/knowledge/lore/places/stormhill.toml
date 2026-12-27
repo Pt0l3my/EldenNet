@@ -18,7 +18,7 @@ lexicon = ["Stormgate", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
-text    = "North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs."
+text    = "The road over Stormhill, bare and windy, climbs north to Stormveil Castle on the cliffs. South, it goes down through the Stormgate into Limgrave."
 
   [[entry.part]]
   id      = "shack"
