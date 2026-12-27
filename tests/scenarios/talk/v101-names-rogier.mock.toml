@@ -1,0 +1,18 @@
+# The replies of v101-names-rogier.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "One of the first here, friend."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A quiet man, by all accounts."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A sad tale, that one."
+first_token_ms = 600
+chunk_ms = 40

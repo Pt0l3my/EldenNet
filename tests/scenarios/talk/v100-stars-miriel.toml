@@ -37,4 +37,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["tear rocks from the ground"]
+prompt_has = ["who chose that name for themselves"]

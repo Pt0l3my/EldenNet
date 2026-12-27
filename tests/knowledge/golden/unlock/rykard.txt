@@ -184,6 +184,13 @@ known topic fact s0 text lore.things.crafts.tailoring
     Tarnished see to it while they rest at grace.
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
+known topic rumour s0 text lore.figures.by_name.vargram
+    Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
+    white wolf's pelt that he wore on his helmet.
+known topic rumour s0 text lore.figures.by_name.wilhelm
+    Wilhelm was a quiet sorcerer and a friend of Vargram's, until the guidance of grace set the two against each other.
+known topic rumour s0 text lore.figures.by_name.istvan
+    Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn

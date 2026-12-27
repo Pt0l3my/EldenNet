@@ -551,6 +551,14 @@ known topic rumour s0 text lore.figures.as_found.tanith
     Tarnished who came to her house as guests, gracious to each.
 known topic rumour s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic rumour s0 text lore.figures.by_name.vargram
+    Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
+    white wolf's pelt that he wore on his helmet.
+known topic rumour s0 text lore.figures.by_name.istvan
+    Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do.
+known topic rumour s0 text lore.figures.by_name.anastasia
+    Anastasia is the name of a huge woman with a knife who goes about dressed as a finger maiden. They say that
+    Tarnished who trusted the dress were eaten.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 v0 lore.figures.dragons.greyll#seen

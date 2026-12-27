@@ -19,6 +19,11 @@ known topic rumour s0 text lore.beasts.vermin.pests
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the
     Tarnished who came to her house as guests, gracious to each.
+known topic rumour s0 text lore.figures.by_name.vargram
+    Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
+    white wolf's pelt that he wore on his helmet.
+known topic rumour s0 text lore.figures.by_name.istvan
+    Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do.
 known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.

@@ -1,0 +1,46 @@
+# V101: the starcallers' line without the stones they throw, and eight people asked for by name (docs/lore/reviews/V101
+# on docs/lore).
+#   eldennet-engine eval --set tests/v101/v101.toml --jobpack <folder>
+schema = 1
+name = "v101"
+
+[[run]]
+pack = "v101-names"
+code = "star"
+kind = "test_question"
+scenario = "../scenarios/talk/v101-stars-miriel.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v101-names"
+code = "star"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-stars-thops.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v101-names"
+code = "name"
+kind = "test_question"
+scenario = "../scenarios/talk/v101-names-miriel.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v101-names"
+code = "name"
+kind = "test_question"
+scenario = "../scenarios/talk/v101-names-rogier.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v101-names"
+code = "name"
+kind = "test_question"
+scenario = "../scenarios/talk/v101-names-nepheli.toml"
+arms = ["positive"]
+repeat = 8

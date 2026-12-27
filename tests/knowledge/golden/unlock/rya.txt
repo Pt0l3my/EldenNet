@@ -832,7 +832,7 @@ known topic rumour s0 text lore.peoples.sorcerers.crystal_folk
     hammer cracks them.
 known topic rumour s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
+    chose that name for themselves, and they turn on whoever comes near.
 known topic rumour s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1309,6 +1309,13 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
     The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic rumour s0 text lore.figures.by_name.vargram
+    Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
+    white wolf's pelt that he wore on his helmet.
++ known topic rumour s0 text lore.figures.by_name.wilhelm
+    Wilhelm was a quiet sorcerer and a friend of Vargram's, until the guidance of grace set the two against each other.
++ known topic rumour s0 text lore.figures.by_name.istvan
+    Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do.
 + known topic fact s1 text lore.figures.manor.tanith
     Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
     with a silent knight for her guard.
@@ -1391,6 +1398,13 @@ known topic rumour s0 text lore.things.wayside.stakes
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 text lore.figures.by_name.vargram
+    Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
+    white wolf's pelt that he wore on his helmet.
++ known topic rumour s0 text lore.figures.by_name.wilhelm
+    Wilhelm was a quiet sorcerer and a friend of Vargram's, until the guidance of grace set the two against each other.
++ known topic rumour s0 text lore.figures.by_name.istvan
+    Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do.
 + known topic fact s1 text lore.figures.manor.tanith
     Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
     with a silent knight for her guard.
