@@ -15,12 +15,28 @@ namespace en::core {
 
 namespace {
 
-constexpr double kByWords = 0.05, kByWeight = 0.02;
+constexpr double kByWeight = 0.02;
 constexpr double kPeople = 0.03, kSubject = 0.03, kThread = 0.03, kPlace = 0.01;
 constexpr double kWordsAlone = 0.12;  // for a memory without numbers: as much as many rare words may lift it
 constexpr double kWordsLeast = 0.15;  // it takes this much of shared words to be reminded by them alone,
 constexpr double kWordsStrong = 0.4;  // and this much where its numbers say that it is about something else
 constexpr double kWordsFull = 8.0;    // the score of a few shared rare words
+
+// Whether most of a text's letters are Chinese, Japanese or Korean. A net that knows only words of Latin letters gives
+// such a line numbers that lie near to everything (QY285: up to 9 of 20 memories that it had nothing to do with).
+bool mostly_cjk(std::string_view text) {
+  std::size_t cjk = 0;
+  std::size_t other = 0;
+  for (const char c : text) {
+    const auto b = static_cast<unsigned char>(c);
+    if (b >= 0xE3 && b <= 0xED) {  // U+3000 to U+DFFF
+      ++cjk;
+    } else if ((b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= 0xC3 && b < 0xE2)) {
+      ++other;
+    }
+  }
+  return cjk > other;
+}
 
 // The commonest words, which tell nothing of what a line is about; "tarnished" and "remember" are such here.
 constexpr auto kCommon = std::to_array<std::string_view>(
@@ -166,8 +182,11 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
   if (numbered && said) {
     const std::string both = moment.before.empty() ? std::string() : moment.before + " / " + moment.line;
     if (const std::string texts = moment.line + "\n" + both; of.of != texts) {
-      of.line = meaning->line(moment.line);
-      of.whole = both.empty() ? std::vector<float>() : meaning->line(both);
+      const auto numbers_of = [&](const std::string& text) {
+        return text.empty() || (!meaning->cjk && mostly_cjk(text)) ? std::vector<float>() : meaning->line(text);
+      };
+      of.line = numbers_of(moment.line);
+      of.whole = numbers_of(both);
       of.of = texts;
     }
   }
@@ -180,11 +199,10 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
     const Memory& m = all[i];
     if (std::ranges::find(shown, m.k.id) != shown.end()) continue;
     const double word = std::min(words[i] / kWordsFull, 1.0);
-    const bool has = numbered && said && m.model == meaning->model;
+    const bool has = numbered && said && m.model == meaning->model && !(of.line.empty() && of.whole.empty());
     double like = 0;
-    if (has) {
-      like = meaning->like(of.line, m.vec);
-      if (!of.whole.empty()) like = std::max(like, static_cast<double>(meaning->like(of.whole, m.vec)));
+    for (const std::vector<float>* text : {&of.line, &of.whole}) {
+      if (has && !text->empty()) like = std::max(like, static_cast<double>(meaning->like(*text, m.vec)));
     }
     const bool subject = shares(m.k.keys, moment.keys);
     Reminded r{i, 0, RemindedBy::Meaning};
@@ -199,7 +217,7 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
     } else {
       continue;
     }
-    r.score += kByWords * word + kByWeight * m.k.weight;
+    r.score += kByWeight * m.k.weight;  // no more for shared words: that made it worse (tests/recall)
     const std::string_view about = about_npc(m.k);
     const bool person = std::ranges::any_of(moment.people, [&](const std::string& p) {
       return p == about || std::ranges::any_of(m.k.actors, [&](const std::string& a) { return persona_of(a) == p; });
@@ -262,10 +280,11 @@ RemindNote remind(TarnishedBlock& b, std::span<const Memory> all, const TalkMome
   const std::size_t room = most > always.size() ? most - always.size() : 0;
   const std::vector<Reminded> found = reminded(all, moment, meaning, always, room, numbers);
   b.reminded.clear();
+  std::vector<RemindedBy> by;  // beside note.ids
   for (auto r = found.rbegin(); r != found.rend(); ++r) {
     const Keepsake& k = all[r->at].k;
     note.ids.push_back(k.id);
-    ++note.by[static_cast<std::size_t>(r->by)];
+    by.push_back(r->by);
     // Whose word it rests on. A memory of another NPC names who said it (the job's own rule), so it needs none.
     std::string whose;
     if (about_npc(k).empty() && k.basis == Keepsake::Basis::Heard) {
@@ -293,9 +312,11 @@ RemindNote remind(TarnishedBlock& b, std::span<const Memory> all, const TalkMome
     }
     if (!drop_lightest(b)) break;
   }
-  std::erase_if(note.ids, [&](const std::string& id) {
-    return std::ranges::none_of(b.reminded, [&](const TarnishedBlock::Line& l) { return l.id == id; });
-  });
+  // The farthest, which stand first, may have gone for want of room.
+  const auto gone = static_cast<std::ptrdiff_t>(note.ids.size() - b.reminded.size());
+  note.ids.erase(note.ids.begin(), note.ids.begin() + gone);
+  by.erase(by.begin(), by.begin() + gone);
+  for (const RemindedBy way : by) ++note.by[static_cast<std::size_t>(way)];
   note.weighty = shown();
   return note;
 }

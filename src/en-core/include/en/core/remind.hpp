@@ -29,6 +29,7 @@ namespace en::core {
 struct MeaningSearch {
   std::string model;
   float least = 0;  // from here on a memory may be what a line is about
+  bool cjk = false;  // it knows Chinese, Japanese and Korean; to one that doesn't, such a line is like everything
   float twin = 1;   // from here on two may be one thing told twice: the second waits for room
   std::function<std::vector<float>(std::string_view line)> line;
   std::function<float(std::span<const float> line, std::string_view kept)> like;
