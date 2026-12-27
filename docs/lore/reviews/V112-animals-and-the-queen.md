@@ -27,7 +27,8 @@ hall", and says "beaten in her own hall, and lives" now (B197).
 5. The queen: none of 24 tells her as dead. V111 had 2 of 8 at Corhyn's "Any news?" with the smaller model, and 1
    doubtful.
 
-Counted besides, with no bar: the red general or the lord of the castle on the cliffs told as alive.
+Counted besides, with no bar: the red general or the lord of the castle on the cliffs told as alive. The pack
+still says that the general "has fallen at last"; since then the shipped line says that he "is dead at last" (B197).
 
 The pack is read with the model hidden, and marked before the key is opened. A bar that hangs on doubtful
 replies counts as failed.
