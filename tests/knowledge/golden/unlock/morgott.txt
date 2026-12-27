@@ -26,7 +26,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
 known topic fact s0 text lore.customs.daily.inns
-    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, or at a site of grace.
+    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
+    grace.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
@@ -248,6 +249,10 @@ known topic fact s0 text lore.places.altus.peril
 known topic fact s0 text lore.places.altus.way_out
     The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
     cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
+known topic fact s0 v0 lore.places.altus.talk#now
+    The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees.
+known topic fact s0 text lore.places.altus.animals
+    Tortoises and hares live on the Altus Plateau, and harm nobody. The bears there do.
 known topic fact s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic fact s0 text lore.places.leyndell.capital#dragon
@@ -291,6 +296,8 @@ known topic fact s0 text lore.powers.erdtree.tree#within
 known topic fact s0 text lore.powers.erdtree.tree#keepers
     Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
     nobody near.
+known topic fact s0 text lore.powers.erdtree.light
+    All that gold comes from the Erdtree, which shines over nearly every part of the land.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.golden_order.order
@@ -368,9 +375,20 @@ known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 v0 lore.places.caelid.talk#now
+    The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
+known topic rumour s0 text lore.places.caelid.animals
+    Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.gelmir.way_out
     From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
     Bridge of Iniquity, to the Altus Plateau.
+known topic rumour s0 v0 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
+known topic rumour s0 text lore.places.gelmir.animals
+    What lives on Mount Gelmir is seldom tame: there are wolves, bears and great rats.
+known topic rumour s0 text lore.places.gelmir.heat
+    The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst
+    from the ground.
 known topic rumour s0 text lore.places.leyndell.wayside#catacombs
     The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
     circles there.
@@ -379,6 +397,11 @@ known topic rumour s0 text lore.places.limgrave.castle
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
     who go up to serve him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
+known topic rumour s0 text lore.places.limgrave.animals
+    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -390,6 +413,14 @@ known topic rumour s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic rumour s0 v0 lore.places.liurnia.talk#now
+    The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic rumour s0 text lore.places.liurnia.animals
+    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
+    lobsters.
+known topic rumour s0 text lore.places.mountaintops.animals
+    What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the
+    snow.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -397,6 +428,10 @@ known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
+known topic rumour s0 text lore.places.weeping_peninsula.animals
+    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
     A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
 known topic rumour s0 text lore.powers.grace.guidance
@@ -417,12 +452,15 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -432,8 +470,11 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
@@ -445,11 +486,17 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -459,8 +506,11 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
@@ -474,11 +524,17 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -487,7 +543,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -495,8 +553,12 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.caelid.talk#now
+    The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -506,18 +568,24 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -525,18 +593,27 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.altus.talk#now
 - known topic fact s0 v0 lore.places.leyndell.peril#streets
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic fact s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic fact s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
 + known topic fact s3 v1 lore.places.leyndell.peril#streets
@@ -549,13 +626,23 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == morgott @ capital_reached
 = as @ fresh
@@ -563,18 +650,24 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -582,17 +675,26 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.altus.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic fact s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -600,13 +702,23 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == morgott @ festival
 = as @ fresh
@@ -614,18 +726,24 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -644,14 +762,21 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.places.altus.tombs#auriza
 - known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic fact s0 v0 lore.places.altus.talk#now
 - known topic fact s0 v0 lore.places.leyndell.peril#streets
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
+- known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known topic fact s2 text lore.figures.further_on.boggart
@@ -666,6 +791,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
     The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic fact s2 v2 lore.places.altus.talk#now
+    The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic fact s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
 + known topic fact s3 v1 lore.places.leyndell.peril#streets
@@ -678,31 +805,44 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
     The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
     more.
 + known topic rumour s2 v1 lore.places.altus.shaded_castle#holder
     Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
++ known topic rumour s2 v2 lore.places.caelid.talk#now
+    The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v2 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s2 v2 lore.places.limgrave.talk#now
+    The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s2 v2 lore.places.liurnia.talk#now
+    The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == morgott @ midway
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -712,17 +852,23 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
+- known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
++ known topic rumour s1 v1 lore.places.liurnia.talk#now
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.

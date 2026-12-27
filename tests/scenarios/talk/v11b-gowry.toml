@@ -35,7 +35,7 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["and he lives yet"]
-prompt_lacks = ["has fallen at last"]
+prompt_lacks = ["is dead at last"]
 
 [[step]]
 do = "esc"
@@ -65,7 +65,7 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = ["and he lives yet"]
-prompt_lacks = ["has fallen at last"]
+prompt_lacks = ["is dead at last"]
 
 [[step]]
 do = "esc"

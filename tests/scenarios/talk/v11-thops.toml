@@ -34,7 +34,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["has been brought low in her own hall"]
+prompt_has = ["has been beaten in her own hall, and lives"]
 
 [[step]]
 do = "esc"
@@ -63,7 +63,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_lacks = ["brought low"]
+prompt_lacks = ["beaten in her own hall", "brought low"]
 
 [[step]]
 do = "esc"
@@ -92,4 +92,4 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_lacks = ["brought low"]
+prompt_lacks = ["beaten in her own hall", "brought low"]

@@ -849,3 +849,12 @@ regions = ["mountaintops"]
 entries = ["lore.places.mountaintops.wayside"]
 see = ["place.mountaintops_of_the_giants"]
 opens = "start"
+
+[[record]]
+id = "place.heat_of_gelmir"
+kind = "place"
+title = "The heat on Mount Gelmir"
+themes = ["nature", "danger"]
+entries = ["lore.places.gelmir.heat"]
+see = ["power.golden_light"]
+opens = "start"

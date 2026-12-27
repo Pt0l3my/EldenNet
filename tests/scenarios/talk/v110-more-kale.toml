@@ -1,4 +1,4 @@
-# kale: the way on and the way out of the place they stand in (V110, docs/lore/reviews on docs/lore).
+# kale: everyday questions (V110, docs/lore/reviews on docs/lore).
 # Our own scenario, invented data; the replies are our own.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
@@ -93,4 +93,4 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["Rain comes and goes in the south"]
+prompt_has = ["Rain comes and goes in Limgrave"]

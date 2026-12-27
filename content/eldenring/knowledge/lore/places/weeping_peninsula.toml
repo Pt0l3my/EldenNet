@@ -243,3 +243,43 @@ review  = "B180-every-place-on-the-map"
   near    = ["lookout", "watchtower"]
   lexicon = ["Forest", "Lookout", "Tower", "Weeping", "Peninsula", "Bridge", "Sacrifice"]
   text    = "The Forest Lookout Tower stands on the edge of a cliff in the north of the Weeping Peninsula, a little south-west of the Bridge of Sacrifice. Soldiers keep about it."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.weeping_peninsula.talk"
+audience = ["home:weeping_peninsula", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the peninsula", "talk on the peninsula"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.weeping_peninsula.talk"]
+lexicon = ["Weeping", "Peninsula", "Castle", "Morne", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the peninsula"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.weeping_peninsula.animals"
+audience = ["home:weeping_peninsula", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the peninsula", "animals on the peninsula"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.weeping_peninsula.animals"]
+lexicon = ["Weeping", "Peninsula"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats."

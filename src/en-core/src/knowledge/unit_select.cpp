@@ -190,6 +190,13 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
                      [&](const std::string& says) { return phrase_in(topic_words(says), words); });
 }
 
+// Small words that may follow a question and leave it what it was: "Any news today?", "Any news for me, friend?".
+bool trails(std::string_view w) {
+  static constexpr auto kTrailing = std::to_array<std::string_view>(
+      {"for", "friend", "here", "lately", "me", "now", "then", "today", "tonight", "with", "yet", "you"});
+  return std::find(kTrailing.begin(), kTrailing.end(), w) != kTrailing.end();
+}
+
 // A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
 // some hundreds of terms of up to four lines, and going through every alias for each was nearly all of its time; the
 // answer is topic_words_in's.
@@ -198,12 +205,20 @@ struct Spoken {
   std::vector<std::string> typed;  // as they were typed, where a name was read in one (spelling.hpp); else none
   std::vector<NameReading> read;                 // which
   std::vector<std::vector<std::string>> stands;  // each a topic's words
+  std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
   // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as a name.
   Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
          std::span<const std::string> leave = {})
       : words(topic_words(text)) {
     if (words.empty()) return;
+    for (std::size_t from = 0; from < text.size();) {
+      const std::size_t to = std::min(text.find_first_of(".?!,;:\n", from), text.size());
+      std::vector<std::string> said = topic_words(text.substr(from, to - from));
+      while (said.size() > 1 && trails(said.back())) said.pop_back();
+      if (!said.empty()) closes.push_back(std::move(said));
+      from = to + 1;
+    }
     if (spelling != nullptr && !spelling->empty()) {
       NameSpelling::Line line = spelling->read(words, leave);
       if (!line.read.empty()) {
@@ -221,6 +236,13 @@ struct Spoken {
   [[nodiscard]] bool holds(std::span<const std::string> term) const {
     if (phrase_in(term, words) || phrase_in(term, typed)) return true;
     return std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) { return same_phrase(t, term); });
+  }
+  // A search word that ends in a full stop ("any news."; Lore's B196) holds where a sentence ends in it: "Any news,
+  // friend?", and not "Any news of the castle?", which asks for the castle.
+  [[nodiscard]] bool ends_in(std::span<const std::string> term) const {
+    return std::any_of(closes.begin(), closes.end(), [&](const std::vector<std::string>& s) {
+      return s.size() >= term.size() && same_phrase(term, std::span(s).last(term.size()));
+    });
   }
 };
 
@@ -974,9 +996,12 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       Term& t = it->second;
       t.words = topic_words(topic);
       if (t.words.empty()) return t;
-      if (newest.holds(t.words) && !whole.only_within(t.words, newest)) {
+      const auto in = [&, ends = topic.ends_with('.')](const Spoken& line) {
+        return ends ? line.ends_in(t.words) : line.holds(t.words);
+      };
+      if (in(newest) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(), [&](const Spoken& o) { return o.holds(t.words); })) {
+      } else if (std::any_of(older.begin(), older.end(), in)) {
         t.score = kPickOlder;
       }
     }

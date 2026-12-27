@@ -31,7 +31,7 @@ review  = "A1-the-late-state-audit"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     spoiler = 1
-    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall."
+    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives."
 
   # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
   # named (the held-back names' rule). Told so that it holds after her fall.

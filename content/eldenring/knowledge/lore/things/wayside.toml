@@ -60,10 +60,11 @@ text    = "Some chests are snares: a mist comes out, and whoever lifted the lid 
 
 [[entry]]
 id      = "lore.things.wayside.walking_tombs"
-audience = ["kind:traveller", "kind:tarnished"]
+# B196: and whoever lives where one walks, for they are seen and heard from far off.
+audience = ["kind:traveller", "kind:tarnished", "home:weeping_peninsula", "home:liurnia", "home:mountaintops", "home:snowfield"]
 when    = ["true"]
 spoiler = 0
-topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church", "tomb with legs", "building with legs", "walking on legs", "tomb that walks", "with a bell"]
+topics  = ["walking tomb", "that bell", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church", "tomb with legs", "building with legs", "walking on legs", "tomb that walks", "with a bell"]
 looks   = ["huge", "massive", "stone", "grave", "building", "legs", "feet", "walking", "stalking", "lumbering", "hanging", "underneath", "field"]
 see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:things.wayside.walking_tombs"]

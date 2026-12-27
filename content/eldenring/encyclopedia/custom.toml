@@ -145,7 +145,7 @@ kind = "custom"
 title = "Rain, water and wounds"
 themes = ["nature", "trade"]
 entries = ["lore.customs.daily.getting_by", "lore.customs.daily.weather"]
-see = ["custom.food", "custom.strangers"]
+see = ["custom.food", "custom.strangers", "power.golden_light"]
 opens = "start"
 
 [[record]]
@@ -185,6 +185,23 @@ see = ["custom.great_arenas"]
 opens = "start"
 
 [[record]]
+id = "custom.talk_of_the_lands"
+kind = "custom"
+title = "The talk of the lands"
+themes = ["travel"]
+entries = [
+  "lore.places.altus.talk",
+  "lore.places.caelid.talk",
+  "lore.places.gelmir.talk",
+  "lore.places.limgrave.talk",
+  "lore.places.liurnia.talk",
+  "lore.places.roundtable.talk",
+  "lore.places.weeping_peninsula.talk",
+]
+see = ["custom.how_lands_are_joined", "beast.of_each_land"]
+opens = "part"
+
+[[record]]
 id = "custom.how_lands_are_joined"
 kind = "custom"
 title = "How the lands are joined"
@@ -199,7 +216,7 @@ entries = [
   "lore.places.stormhill.way_out",
   "lore.places.stormveil.beyond",
 ]
-see = ["place.highways_of_liurnia"]
+see = ["custom.talk_of_the_lands", "place.highways_of_liurnia"]
 opens = "start"
 
 [[record]]
