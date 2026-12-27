@@ -236,7 +236,7 @@ void Voices::took(Made& made) {
       it->state.length_ms = note.length_ms;
       it->sound = std::move(made.reply.sound);
     } else {
-      if (chance(note.fault) && !line.text.empty()) it->job = speech_.ask(std::move(line));
+      if (chance(note.fault) && !line.text.empty()) it->job = speech_.ask(std::move(line), true);
       it->asked.again = it->job != 0;
       if (it->job == 0) it->state.at = At::Failed;
     }
