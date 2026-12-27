@@ -2130,6 +2130,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
 | 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
 | 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
+| 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
 
 ## Entries
 
@@ -30199,3 +30200,21 @@ still names the person or the place.
   it begins.
 - The reader of talk scripts is a process of its own. It used to run only with the takeover's switch on; for this it
   runs from the first person met until two minutes after the last, so somebody who only fights never has it.
+
+### 2115. A panel in the world is given its place before it is shown, and glides between two readings
+
+`2026-12-27` · METHOD · `#graceui` `#overlay` `#talk` · refs: O285, docs/proposals/0024-a-persons-menu-in-the-world.md, GraceUI D519, GraceUI D522, WHY§2114
+
+- The screen beside a person is shown by the core's thread and moved by the reader's. Shown first and placed after, it
+  would lie flat on the display for a frame or more. So the first place is worked out from the last reading and given
+  before it is shown; without that person in the reading it isn't shown at all.
+- (FACT) Our reader reads the camera 29 times a second, in the stand-in game and in the owner's last session alike,
+  not in each of the game's 60 frames: it is a thread of our own with a beat of 33 ms, and nothing of ours runs in the
+  game's. My first text said otherwise. It is smooth all the same, since GraceUI draws the panel as it stood one beat
+  ago, between the two readings on either side, as our words over a head are drawn.
+- Whether the game's own list is up can't be read from the entry of the talk: that number goes to all ones as a
+  question inside a talk opens and stays there. A rule built on it would have hidden the screen for good after the
+  first question. The screen goes with the game's talk instead, until the reader tells a list's window apart.
+- The stand-in's camera stands two hundred metres from the player unless it is told to follow, which no words over a
+  head had ever shown, since they keep their size. A panel in the world was smaller than GraceUI draws at all. A case
+  for anything in the world has the camera follow the player, and a picture of it is looked at once.

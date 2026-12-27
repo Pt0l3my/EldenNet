@@ -107,6 +107,23 @@ The first screen shows the rows and nothing else. A row that leads to talk goes 
 Tarnished asks, and they answer in their own words. A row that opens a menu of the game's says that it is found at the
 person themself.
 
+*2026-12-27, as built in the engine (tried in the stand-in game with an invented list):*
+
+- **What it is.** One panel of GraceUI's, with a list that GraceUI draws: the person's name over the entries that hold
+  now, the same that stand in their prompt (§3). It shows and takes nothing yet: what is asked is typed, or clicked in
+  the chat box.
+- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character.
+  Its place goes to GraceUI with every reading of the camera, some thirty a second, out of the same numbers that the
+  words over a head go by, and GraceUI draws it between two of them as those words are drawn (its D522), so it glides
+  with the picture. The first place comes before the panel is shown, so it never lies flat on the display first.
+- **When.** Beside them in the world (`offers.screen`), on Settings › Interface: whenever the game would let you talk
+  to them; while you talk, or hold its key (at first); only while its key is held; never. The key is N, and may be
+  changed on GraceUI's page of keys.
+- **When it goes.** With the person, with the list, with the key let go, and while the game's own talk with them runs.
+  While only a list or a question of the game's own is up it goes once the reader tells that window apart (Support).
+- **With an older GraceUI** there is no screen and no key; the prompt's line and the chat box's buttons are there.
+- **Left for later:** a hold on the entries by mouse or keys, a question's answers (§9), the goods (§6).
+
 ## 5. By what is said
 
 After a reply, the decisions model gets one small question: whether the person has just agreed to show their menu, and
