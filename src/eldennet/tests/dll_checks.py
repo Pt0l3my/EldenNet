@@ -170,7 +170,9 @@ WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w
                           r"SetWindowsHook\w*|WinHttp\w*|FlushInstructionCache|MapViewOfFile\w*|DeleteFile\w*)$")
 # The static C runtime brings LoadLibraryExW (its look for Windows' newer calls) and CreateFileW (its console) into any
 # DLL, so these two are held to the file's own sources: no file, no library, no other program and no text of its own.
-WRITER_SOURCES = ("src", "win/dll.cpp", "include/en/trial/trial.hpp", "include/en/trial/director.hpp")
+# en-ledger's belong to it: the ledger and its hands.
+WRITER_SOURCES = ("src", "win/dll.cpp", "include/en/trial/trial.hpp", "include/en/trial/director.hpp",
+                  "../en-ledger/src", "../en-ledger/win", "../en-ledger/include/en/ledger")
 WRITER_WRITES_NOT = re.compile(r"\b(LoadLibrary\w*|CreateFile\w*|WriteFile|fopen|fputs|printf|[io]?fstream|CreateProcess\w*|"
                                r"VirtualProtect\w*|OutputDebugString\w*)\b")
 
