@@ -323,7 +323,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
     text    = "Rennala, queen at the academy in Liurnia, is no demigod. The Great Rune she keeps came to her from the husband who left her."
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
-    text    = "Rennala, who kept a Great Rune at the academy, has been brought low in her own hall."
+    text    = "Rennala, who kept a Great Rune at the academy, has been beaten in her own hall, and lives."
 
   # Those nobody had found, told once the capital is reached (O207). Level 2.
   [[entry.part]]

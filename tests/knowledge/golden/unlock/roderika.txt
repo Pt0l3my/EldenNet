@@ -237,6 +237,8 @@ known topic fact s0 v0 lore.places.limgrave.castle#warden
 known topic fact s0 v0 lore.places.limgrave.talk#now
     The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
     down whole.
+known topic fact s0 text lore.places.limgrave.animals
+    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
 known topic fact s0 text lore.places.stormhill.hill
     The road over Stormhill, bare and windy, climbs north to Stormveil Castle on the cliffs. South, it goes down through
     the Stormgate into Limgrave.
@@ -504,11 +506,18 @@ known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 v0 lore.places.caelid.talk#now
     The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
+known topic rumour s0 text lore.places.caelid.animals
+    Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.gelmir.way_out
     From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
     Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 v0 lore.places.gelmir.talk#now
     The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
+known topic rumour s0 text lore.places.gelmir.animals
+    What lives on Mount Gelmir is seldom tame: there are wolves, bears and great rats.
+known topic rumour s0 text lore.places.gelmir.heat
+    The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst
+    from the ground.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -624,6 +633,12 @@ known topic rumour s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic rumour s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic rumour s0 text lore.places.liurnia.animals
+    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
+    lobsters.
+known topic rumour s0 text lore.places.mountaintops.animals
+    What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the
+    snow.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -655,6 +670,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
+known topic rumour s0 text lore.places.weeping_peninsula.animals
+    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
@@ -763,7 +780,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -771,9 +788,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -810,7 +827,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -818,9 +835,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -892,11 +909,11 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -958,7 +975,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -975,7 +992,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 v1 lore.places.limgrave.sentinel_road#rider
     The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1090,11 +1107,11 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1139,7 +1156,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1149,7 +1166,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1189,11 +1206,11 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1267,7 +1284,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1280,7 +1297,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
     in it no more. It is an empty ring of stone in the west of Stormhill.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1403,11 +1420,11 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1522,11 +1539,11 @@ known topic rumour s0 text lore.things.wayside.skulls
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
-    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
+    Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

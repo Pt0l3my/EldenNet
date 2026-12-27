@@ -81,6 +81,9 @@ known topic fact s0 text lore.places.liurnia.traders
     the south-east of the academy, where the bridge from its gate comes to an end.
 known topic fact s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic fact s0 text lore.places.liurnia.animals
+    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
+    lobsters.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

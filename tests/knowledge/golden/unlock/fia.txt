@@ -110,6 +110,8 @@ known topic rumour s0 text lore.peoples.soldiery.hound_knights
     lord.
 known topic rumour s0 v0 lore.places.altus.talk#now
     The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees.
+known topic rumour s0 text lore.places.altus.animals
+    Tortoises and hares live on the Altus Plateau, and harm nobody. The bears there do.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -118,11 +120,18 @@ known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 v0 lore.places.caelid.talk#now
     The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
+known topic rumour s0 text lore.places.caelid.animals
+    Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.gelmir.way_out
     From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
     Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 v0 lore.places.gelmir.talk#now
     The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
+known topic rumour s0 text lore.places.gelmir.animals
+    What lives on Mount Gelmir is seldom tame: there are wolves, bears and great rats.
+known topic rumour s0 text lore.places.gelmir.heat
+    The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst
+    from the ground.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -146,6 +155,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#warden
 known topic rumour s0 v0 lore.places.limgrave.talk#now
     The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
     down whole.
+known topic rumour s0 text lore.places.limgrave.animals
+    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -157,9 +168,15 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 known topic rumour s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic rumour s0 text lore.places.liurnia.animals
+    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
+    lobsters.
 known topic rumour s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
+known topic rumour s0 text lore.places.mountaintops.animals
+    What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the
+    snow.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -169,6 +186,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
+known topic rumour s0 text lore.places.weeping_peninsula.animals
+    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -619,7 +638,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -633,7 +652,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -665,7 +684,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
     On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
@@ -684,7 +703,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -750,7 +769,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -760,7 +779,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -790,7 +809,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -804,7 +823,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -841,7 +860,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -851,7 +870,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -882,7 +901,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
     On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
     seen.
@@ -902,7 +921,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -937,7 +956,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -947,7 +966,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -987,7 +1006,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text met_first
     You first met this Tarnished in your chamber at the Roundtable Hold, and asked to hold them in your arms a while.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
     The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
     more.
@@ -1015,7 +1034,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -1062,7 +1081,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
@@ -1073,7 +1092,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1107,7 +1126,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1117,7 +1136,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
-    The talk by the lake is of the academy's queen, who has been brought low in her own hall.
+    The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

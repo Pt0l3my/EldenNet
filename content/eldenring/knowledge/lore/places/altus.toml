@@ -389,3 +389,18 @@ review  = "B196-any-news"
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.altus.animals"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the plateau", "animals on the plateau"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.altus.animals"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Tortoises and hares live on the Altus Plateau, and harm nobody. The bears there do."

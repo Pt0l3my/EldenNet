@@ -546,7 +546,7 @@ review  = "B164-who-rules-here"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     spoiler = 1
-    text    = "Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy."
+    text    = "Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives."
 
 # B165: where the land's traders are to be found.
 [[entry]]
@@ -660,8 +660,23 @@ review  = "B196-any-news"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     spoiler = 1
-    text    = "The talk by the lake is of the academy's queen, who has been brought low in her own hall."
+    text    = "The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives."
     [[entry.part.version]]
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk by the lake, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.liurnia.animals"
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of liurnia", "animals by the lake"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.liurnia.animals"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great lobsters."

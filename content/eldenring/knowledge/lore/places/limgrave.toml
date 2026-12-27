@@ -502,3 +502,19 @@ review  = "B196-any-news"
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk in Limgrave, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.limgrave.animals"
+subjects = ["region:stormhill"]
+audience = ["home:limgrave", "home:stormhill", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of limgrave", "animals in limgrave"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.limgrave.animals"]
+lexicon = ["Limgrave", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood."

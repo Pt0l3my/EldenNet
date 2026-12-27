@@ -268,3 +268,18 @@ review  = "B196-any-news"
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.weeping_peninsula.animals"
+audience = ["home:weeping_peninsula", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the peninsula", "animals on the peninsula"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.weeping_peninsula.animals"]
+lexicon = ["Weeping", "Peninsula"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats."

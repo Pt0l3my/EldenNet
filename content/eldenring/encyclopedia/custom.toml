@@ -198,7 +198,7 @@ entries = [
   "lore.places.roundtable.talk",
   "lore.places.weeping_peninsula.talk",
 ]
-see = ["custom.how_lands_are_joined"]
+see = ["custom.how_lands_are_joined", "beast.of_each_land"]
 opens = "part"
 
 [[record]]

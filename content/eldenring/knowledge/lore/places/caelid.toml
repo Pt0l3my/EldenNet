@@ -22,8 +22,8 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds", "animals here"]
-  near    = ["dogs", "birds", "beasts", "creatures", "watch out for", "look out for", "beware of", "any dangers"]
+  topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds"]
+  near    = ["dogs", "birds", "creatures", "watch out for", "look out for", "beware of", "any dangers"]
   text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
 
   [[entry.part]]
@@ -397,3 +397,19 @@ review  = "B196-any-news"
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk in Caelid, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.caelid.animals"
+subjects = ["region:dragonbarrow"]
+audience = ["home:caelid", "home:dragonbarrow", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of caelid", "animals in caelid"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.caelid.animals"]
+lexicon = ["Caelid"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage."
