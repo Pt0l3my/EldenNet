@@ -35,5 +35,8 @@ had lost?" is answered every time; "What is my sister called?" in 1 of 16. That 
 had never spoken" has no part in it: mended, it changed nothing. Asking in the task for words "said earlier in this
 talk" too let both models find the line. The larger then used it (39 of 48 right, from 30); the smaller wrote it down
 and still denied it (29, as before). So telling a model where to look isn't enough for the smaller one here either, as
-with names nobody knows. Whether the line said again as a fact is, the next test shows. (Lore's sheets V96, V97 and
-V98.)
+with names nobody knows. Said again as a fact on the very turn that asks, the line didn't help either: 11 and 10 of 48
+right on the smaller, 22 and 24 on the larger, by the place it stood in. A recall line that names the thing is no sign
+that the reply will use it: the smaller named it in 27 of 32 replies of two people and used it in 5. Nothing is built
+on this account. A plain fact cures what a character should not know, and does little for what they should. (Lore's
+sheets V96, V97 and V98.)

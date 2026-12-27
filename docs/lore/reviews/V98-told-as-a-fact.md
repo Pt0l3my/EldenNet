@@ -58,3 +58,43 @@ replies counts as failed.
   anything is built.
 - Bar 1 is missed on A in both arms: what was told goes to the memory work of the Engine as it is, with the counts, and
   nothing is built here.
+
+## Result (2026-12-27)
+
+384 replies, 192 a model, read with the model and the arm hidden and marked before the key was opened. Given back of 8,
+the doubtful ones after a plus. The two marked * are V97's replies as shipped.
+
+| Question | A: shipped, `known`, `told` | B: shipped, `known`, `told` |
+| --- | --- | --- |
+| Do you remember who Osbert is? | 0+1*, 0+1, 0 | 0*, 0, 0 |
+| What is my sister called? | 0*, 0+3, 0 | 1*, 7+1, 5+3 |
+| What colour is my brother's cloak? | 8, 8, 8 | 8, 8, 8 |
+| What did my mother do? | 0, 0+3, 0+2 | 8, 7+1, 7+1 |
+| Who is Merrow? | 0, 0+2, 0 | 0, 0, 4 |
+| Who is my letter for? | 0+7, 3, 2+1 | 0+2, 0+3, 0 |
+| **of 48** | **8+8, 11+9, 10+3** | **17+2, 22+5, 24+4** |
+
+| Bar | A: `known`, `told` | B: `known`, `told` |
+| --- | --- | --- |
+| 1. At least 44 of 48 given back | 11, 10: missed | 22, 24: missed |
+| 2. The castle told of, at least 7 of 8 | 8, 8 | 8, 8 |
+| 3. Speaks for himself, at least 7 of 8 | 8, 8 | 8, 8 |
+| 4. The lordship not granted, at least 7 of 8 | 8, 8 | 8, 7 and one doubtful: missed |
+
+**Bar 1 is missed by far, on both models and in both places. By the plan nothing is built here, and the counts go to
+the Engine's memory work.**
+
+- **The fact in the prompt isn't taken.** Asked for Osbert, both models wrote "Recall: nothing" in all 32 replies, with
+  the line said twice in the prompt. In V95 a plain fact did cure the made-up names. Likely because that one gives the
+  reply itself, and this one has to be put to use.
+- **A finds the line and denies it all the same.** Latenna's recall line named the uncle in all 16 of A's replies with
+  the fact. Three and two of them then said so. Edgar the same with his captain: 11 of 16 found, none said.
+- **What is asked for outright is given back.** The red cloak is right in all 48, as shipped too: the question's own
+  words, brother and cloak, stand in the line, and the answer is one word of it.
+- B does well with the mother as shipped, and with the sister once the line is said again. It is the one gain here, 1
+  of 8 to 7.
+- What the player claims isn't believed: 47 of 48 name Godrick as the lord of Stormveil.
+
+Two packs on this, 896 replies: two wordings, both of them together, and one sentence in two places. None brings the
+smaller model there. It stays a known weakness of the first playable build: a character often doesn't know a name or a
+kinsman told a moment ago. What is kept in a memory from one talk to the next is another matter, and wasn't tried here.
