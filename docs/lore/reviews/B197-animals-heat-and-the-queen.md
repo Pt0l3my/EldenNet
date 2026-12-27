@@ -31,6 +31,11 @@ lines on her fall said "brought low in her own hall". They say "beaten in her ow
 `figures.golden_lineage.shardbearers#rennala`. The standing news in `world/stages.toml` is the Engine's, which agreed
 to the same words there (K1308). Seven test talks that quote it follow.
 
+Later, the same day: the news of the general said "has fallen at last", which can be read as beaten and alive, the
+queen's fault the other way round. It says "is dead at last" now (`world/stages.toml`, agreed with the Engine, K1313),
+and `figures.golden_lineage` says of him, as of the others who held a Great Rune and died, that he is dead. Two prompt
+goldens and eight test talks follow.
+
 ## Checked
 
 - 21,255 picks, before and after: 10 differ, on 3 questions. One asks for the beasts of the land. In the other two,
