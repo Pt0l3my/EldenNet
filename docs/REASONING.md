@@ -2110,6 +2110,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
 | 2093 | 2026-12-27 | The key that opens the chat box lost its letter the first time it was typed | FACT | `#graceui` `#input` `#chat` |
 | 2094 | 2026-12-27 | What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred | FACT | `#memory` `#recall` |
+| 2095 | 2026-12-27 | A voice led to a silent sound is unheard, and the line stands as long as that sound | FACT | `#takeover` `#voices` |
+| 2096 | 2026-12-27 | To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one | FACT | `#memory` `#recall` |
 
 ## Entries
 
@@ -29841,3 +29843,38 @@ still names the person or the place.
   alike), so a model's file is a quarter of its published size, and the vectors do as bytes too.
 - METHOD: a test on a hundred memories chose a model that a test on five hundred did not. A search is measured at the
   size it will have to serve, and with lines that whoever wrote the first ones did not write.
+
+### 2095. A voice led to a silent sound is unheard, and the line stands as long as that sound
+
+`2026-12-27` · FACT · `#takeover` `#voices` · refs: O279, O267, O268, WHY§2053, docs/proposals/0018-the-games-talk-taken-over.md
+
+- Played by the owner with Lodestar's package 69 (round 62): one person's three repeated lines, three times over. The
+  voice's number led to a silent sound of the game's own. No line was heard, no other sound came in its place, none
+  was skipped and none hung.
+- A line stood as long as the silent sound, within 0.07 seconds in all nine, whatever its own length: 5.0 seconds with
+  the longest sound found for that person, 1.0 with a shorter one, where their own lines last 2.6 to 6.5. With the
+  text's number at none too, the line was neither seen nor heard and kept that length. The talk ended by itself.
+- 24 places changed, one write each, held up to 21.8 seconds, all back as they were at the press.
+- LIKELY both sounds serve everybody: they lie in the bank that is always loaded.
+- So the takeover needs no change of the game's loudness, which would silence everybody, and EldenNet decides how long
+  the game waits on each line. Open: whether a list, and then a choice, still comes up after hidden lines.
+
+### 2096. To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O283, O284, WHY§2094, docs/proposals/0023-memory-recall.md
+
+- Measured by Engine Support on 36 invented memories, each with the same thing in other words and with one close by
+  that says something else. BGE-small gives 0.995 to "I owe them forty runes" and "They owe me forty runes", 0.94 to
+  "called me a coward" and "defended me when others called me a coward". At the likeness of 0.90, which had been taken
+  for "the same", 16 of the 36 second tellings are found, and 5 of the 36 others with them. Bekko does no better at
+  any number.
+- Ours had dropped the lesser of two that near from a reply, so one half of such a pair could have been missing and
+  the character would have remembered the wrong way round. Now only the very same words are told once. What is merely
+  near waits behind the rest and comes where there is room. What is over or changed is the memory model's to say,
+  which reads both.
+- Our own code for BGE-small gives the published model's numbers: 0.9994 alike at worst over 496 texts, 15 to 19 ms a
+  text on one core at 2.1 GHz with whole numbers of sixteen bits, about 250 without that road.
+- Found by Quarry in reading it: eight sums that each fit 32 bits needn't fit together, which a wider net would have
+  met; and a file of 200 bytes could ask for 4 GB, as room was made before the file was checked. Both mended.
+- METHOD: a rule that throws something away is tried on pairs that look alike and mean the opposite before it is
+  trusted. Ours had been tried on second tellings alone.

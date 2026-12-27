@@ -123,6 +123,13 @@ line lives exactly as long as the sound its number leads to, so the silent sound
 long enough and in the speaker's own bank, is counted in the player's own files. The running loudness is one number for
 all voices; it is left alone unless there is no silent sound and the owner wants it all the same.
 
+*Later the same day (package 69, O279, WHY§2095):* P3 is answered, and the running loudness is out. Three lines of one
+person led to a silent sound of the game's own were not heard, none was skipped and none hung, and each stood as long as
+that sound, whatever its own length: 5.0 seconds with the longest one found, 1.0 with another. With the text at none as
+well the line is neither seen nor heard and keeps that length. So EldenNet picks how long the game's talk stands on each
+line, up to five seconds, and a talk is a run of them. What comes after hidden lines, a list or a choice, is the next to
+be tried (P5), a list first, beside another person.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 

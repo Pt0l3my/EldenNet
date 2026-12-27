@@ -6893,6 +6893,13 @@ would be a question of its own.
 
 **Follows from.** O267, O268; DataPiler's DP65.
 
+*Later (2026-12-27, to Lodestar):* "Allow Kalé trial". Package 71 may do the same, the voice led to a silent sound and
+the subtitle gone, in one merchant's own lines and nobody else's, with the character made for tests, and puts everything
+back. It asks whether the list with his shop in it still comes up after hidden lines. A choice inside a talk, a yes or a
+no, is not in it and needs a yes of its own.
+
+*Note (2026-12-27).* Package 69 was played: the silent sound does what it should (WHY§2095, proposal 0018 §5).
+
 ## O280
 
 **May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*

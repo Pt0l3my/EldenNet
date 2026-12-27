@@ -89,6 +89,8 @@ page's Edit and Delete (O282) hold for a row as they do for the journal.
 - **A number names one memory.** It was given again once its memory had left the list, which test/memory-numbers mends.
   Where two memories of the old versions had the same number, the time of their first writing tells them apart: the
   newer one is taken in under it.
+  *Later (2026-12-27, as built):* both are taken in, each with its own time. The older stays hidden behind the newer, and
+  comes forward only when a rollback takes the newer away; a new number is always past every one ever given.
 - **Edit and Delete go through every row** of that memory, as they go through every version of the journal, and take the
   vectors made of its words along.
 - **No index of words.** The one reserved in the first tables was never filled, and it would keep a deleted word in the
@@ -117,6 +119,10 @@ until it is ready. The vectors stand in the playthrough's file beside their memo
 were made from, and are made anew when the text or the model changes. Without the model's file, recall works by words
 and references alone.
 
+*Later (2026-12-27, as built, WHY§2096):* two numbers stand in the head of a model's file, as each net has a scale of its
+own: from what likeness on a memory may be what a line is about, and from what on two memories may be one thing told
+twice.
+
 ### 5.4 Which ones a reply gets
 
 For each reply, in this order:
@@ -131,6 +137,11 @@ They stand under "You remember of this:" (Lore's wording: it is what anybody wou
 block's bound grows with the number set. The same choice serves lines spoken unasked, with the place, the people and
 the event in place of the player's line.
 
+*Later (2026-12-27, as built, WHY§2096):* "Two that say the same count once" holds for the very same words alone. A net
+puts "I owe them" and "They owe me" as near to each other as two tellings of one thing, so what is only near waits behind
+the rest and comes where there is room. Three are always there for their weight; each one brought back raises the block's
+bound by 40 tokens.
+
 ### 5.5 What the player sees
 
 - **Settings:** "Memories in a reply", 3 to 16, 8 at first, beside "They remember you".
@@ -138,6 +149,10 @@ the event in place of the player's line.
   as now, importance and subjects to edit too.
 - The log says how many there are, how many were shown and by which of the three ways, and how long it took: never a
   word of them.
+
+*Later (2026-12-27, as built):* the page lists the newest 400 and says how many there are; its search reads the words and
+the subjects; "Matters" sets the importance in the memory job's four words, as Passing, Ordinary, Weighty and Never
+forgotten. The subjects are read where a memory opens, and are not edited by hand.
 
 ### 5.6 Knowledge stays as it is
 

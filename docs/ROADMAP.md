@@ -3665,11 +3665,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
 - f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
-  - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, docs/proposals/0023-memory-recall.md
+  - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
   - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
     setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner
     said yes to BGE-small in the download the same day, and SkyrimNet's bigger model comes as a choice that fetches it
     (O284).
+    Later (2026-12-27, WHY§2096, engine wip/recall fba40df0f): R1 to R5 are written: the search model, the store's rows,
+    the memory job, the choice for each reply, the setting and the page. The store's and the choice's tests pass; the
+    whole suites, the build for Windows and two cases on the stand-in game come next, then R6. R7 is Engine Support's.
 
 ### S12.2 GraceUI 0.3
 
@@ -4242,6 +4245,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Done the same day (engine feat/support): the two halves are one. For EldenNet's lists the launcher's window comes
     back once the game has closed, packs, and opens the folder with the file chosen; two stand-in cases read the file
     back. For the package after prealpha.19.
+    Later (2026-12-27, WHY§2095): that is played, and works. The line is unheard, stands as long as the silent sound, up
+    to five seconds, and all went back. The game's loudness is not needed. Next is whether a list still comes up after
+    hidden lines (Lodestar's package 71, beside another person), then a choice, each with the owner's yes.
 
 ### S13.3 GraceUI 0.4
 
