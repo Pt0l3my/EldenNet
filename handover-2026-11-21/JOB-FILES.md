@@ -349,6 +349,16 @@ launcher's, and so does the note box, whose words the list shows while they are 
 press, a note and F9, and for every picture while the note box is open. F7 moves the list to the other side of the
 screen: no job may ask for F7. The sheet says in one bullet that GraceUI hooks the game's drawing and controls for it.
 
+**F7 at a job's end packs its files** (the owner, 2026-12-27; O281; f8962781a, from package 70 on). At the last row, when
+nothing is left to do but to close the game, F7 no longer moves the list: it asks for the packing, in both forms of the
+list. Once the game has closed, the launcher writes one `EldenNet-<job id>-<date>.7z` into the folder that Windows names
+as Downloads (the logs' folder where it names none) and shows it; a second one of a day gets `-2`. Who forgot the key is
+asked once more on the console. Nothing is sent anywhere. **Only what the job itself wrote goes in**: `is_job_file`
+(job_run.hpp) names those files, so a new kind of output file is added there, or it stays out. The console counts what
+was left out. The last row's words are the launcher's own (tasks.cpp, `kJobEndTitle`, `kJobEnd`) and speak of F7. **An
+`[end]` in the job file takes their place, so it has to speak of F7 itself**, or is left out, which is simplest. A
+trials' package has the same launcher from the next one on, and its sheet needs the words then.
+
 ## 6c. Before a package is built again, its worth is weighed against its time (the owner's word, 2026-12-26)
 
 In the owner's words: "next time justify redoing packs against time they take (if it's a minor thing or something we
