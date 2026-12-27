@@ -1830,7 +1830,8 @@ def newer_version(v):
 
 
 def older_version(v):
-    return v[:2] + "0" + v[3:]
+    at = 2 if v[2] != "0" else 4  # a build with no name of its own is 0.0.1
+    return v[:at] + "0" + v[at + 1:]
 
 
 def check_asked(times, answers=True):
