@@ -379,10 +379,11 @@ that is sealed anew every time (the second save already says that this way tells
 change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
 that the package would tell us.
 
-## 7. The voice's next way: a silent sound of the game's own (v3; on paper, 2026-12-27)
+## 7. The voice's next way: a silent sound of the game's own (v3; 2026-12-27)
 
-**Nothing of this goes to the owner before they have said yes to its package.** It is the write they have allowed
-twice (a line's voice number, in one person's own rows, put back), with another number in it.
+**The owner said yes to this package on 2026-12-27** ("Allow silent sound"), for White Mask Varre's own lines, put
+back afterwards, and for nothing beside it. It is the write they have allowed twice (a line's voice number, in one
+person's own rows, put back), with another number in it.
 
 **Where the voice stands.** With the voice's number at none the game skips the line (round 58). A number that no sound
 has is no better: twice the talk ended at once, and one such number played an effect in the voice's place (round 59).
@@ -407,7 +408,9 @@ long ones lies in the bank that goes by no number, LIKELY always loaded. Nobody 
 4. `eldennet-trial.dll` takes such numbers once, two at most, before the first row is open, and none after that. It
    writes a voice's number only to one of these, to none, or to one of the soundless kind. All else stays as in
    section 6: the guards, the look before each write, the times, the End key, everything put back at every way out.
-5. Without an answer the steps change nothing, and the report says so.
+5. It asks while the person speaks for the first time, a step or two before the first change. A step that begins before
+   the answer is there waits for it. If the person speaks before that, or if there is no such sound, the step changes
+   nothing, and the report says so.
 
 **The job,** about 6 minutes beside White Mask Varre, with the test character: his repeated words as they are; led to
 the long silent sound; led to the shorter one; the long one with the text gone as well; and as they are once more. The
