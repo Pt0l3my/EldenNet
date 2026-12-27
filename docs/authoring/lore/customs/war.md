@@ -65,3 +65,9 @@ lord's matter.
 - **Leaves out:** fighting from the saddle: the page on trolls advises against it.
 - **Who would know it, and from when:** as for fighting. From the start.
 - **Lexicon:** none.
+
+### flying_foes: what flies (B194)
+
+- **Held to be so:** nothing new: a part of great_foes until V108 showed the two told as one.
+- **Who would know it, and from when:** as for fighting. From the start.
+- **Lexicon:** none.
