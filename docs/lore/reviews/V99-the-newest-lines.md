@@ -33,3 +33,29 @@ bar that hangs on doubtful replies counts as failed.
   asked again.
 - The same contradiction twice at one line: the line is looked at, and the words that led there are changed.
 - Both bars held: the lines stay as they are.
+
+## Result, B alone (2026-12-27)
+
+The file held the 88 replies of the larger model. The smaller one had not run, so its bars are open.
+
+1. **Bar 1 holds: 88 of 88 tell what was asked,** every question 8 of 8.
+2. **Bar 2 is missed.** Three replies are wrong and six doubtful, so 9 of 88 at the most, and the bar was 4. All three
+   wrong ones and three of the doubtful are on the beastmen: they "hail from the fallen ruins", in three replies from
+   the very stones Kenneth Haight stands on, or fell from the sky with them. The line said "from the same place as the
+   ruins that fell from above", and the comparison was dropped on the way. The other three doubtful are small: spikes
+   thrown where the line has them thrust, the bloodhound knights as beasts in armour, and starcallers who throw the
+   star's own stones.
+
+- By the plan the words that led there are changed. The line ends now: "A few live at the back of caves in this land,
+  but their home is said to lie high above it." Over the 21,255 picks 11 change, all on one question, where a misfire
+  goes away.
+- The soldiers' lord is told as dead by nobody, so the new wording of `hosts` does what it was for. In three of the
+  eight Kalé has the lord "likely forgotten" them: made up, and in his way of talking.
+- Nobody offers a springhare for sale.
+- One reply wrote its answer into the recall line. The game asks once more for such a one.
+
+## The second round
+
+Pack v99b-newest-lines: the same eleven questions with the beastmen's new line, for both models, 88 replies each. The
+bars are the same. The larger model's other ten questions come out as they did, since the seeds and the prompts are the
+same. Three doubtful replies are therefore in it from the start.
