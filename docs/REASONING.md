@@ -29479,6 +29479,8 @@ still names the person or the place.
 - And (METHOD): KN22 named a key of several forms by the form it met. Three lines of the library worded anew held
   another form, and the same key had another name than in the list of what may stand there. An id is for the thing, not
   for the way it was found: it is the key's first form now, always.
+- Corrected the same day, after a look at both libraries: no line worded anew did it. A new line, on a place that comes
+  earlier in the library's order, holds another form of the key than the line that was met first until then.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
