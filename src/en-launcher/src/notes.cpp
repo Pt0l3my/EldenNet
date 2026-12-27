@@ -139,4 +139,54 @@ std::string note_heading(std::size_t about, bool wrong) {
          "it, Escape drops it.";
 }
 
+std::string note_waits_text() { return "Your note waits. Press Scroll Lock to go on writing."; }
+
+proto::steps::Typing typing_of(std::string heading, std::u16string_view text, const std::vector<std::size_t>& starts,
+                               std::size_t from, std::size_t to, bool live) {
+  namespace st = proto::steps;
+  st::Typing out;
+  out.heading = std::move(heading);
+  out.live = live;
+  const std::size_t n = std::max<std::size_t>(1, starts.size());
+  const auto start = [&](std::size_t i) { return i < starts.size() ? std::min(starts[i], text.size()) : 0; };
+  for (std::size_t i = 0; i < n; ++i) {
+    std::size_t end = i + 1 < n ? std::max(start(i), start(i + 1)) : text.size();
+    while (end > start(i) && (text[end - 1] == u'\r' || text[end - 1] == u'\n')) --end;
+    std::string line;
+    st::Place here{static_cast<std::uint32_t>(i), 0};
+    const auto place = [&](std::size_t at) {  // the last line that starts at or before it, and its letters so far
+      if (at == from) out.from = here;
+      if (at == to) out.to = here;
+    };
+    for (std::size_t at = start(i); at < end;) {
+      place(at);
+      char32_t c = text[at++];
+      if (c >= 0xD800 && c < 0xDC00 && at < end && text[at] >= 0xDC00 && text[at] < 0xE000) {
+        c = 0x10000 + ((c - 0xD800) << 10) + (text[at++] - 0xDC00);
+      } else if (c >= 0xD800 && c < 0xE000) {
+        c = 0xFFFD;
+      }
+      if (c < 0x80) {
+        line += static_cast<char>(c);
+      } else if (c < 0x800) {
+        line += static_cast<char>(0xC0 | (c >> 6));
+        line += static_cast<char>(0x80 | (c & 0x3F));
+      } else if (c < 0x10000) {
+        line += static_cast<char>(0xE0 | (c >> 12));
+        line += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+        line += static_cast<char>(0x80 | (c & 0x3F));
+      } else {
+        line += static_cast<char>(0xF0 | (c >> 18));
+        line += static_cast<char>(0x80 | ((c >> 12) & 0x3F));
+        line += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+        line += static_cast<char>(0x80 | (c & 0x3F));
+      }
+      ++here.letter;
+    }
+    place(end);
+    out.lines.push_back(std::move(line));
+  }
+  return out;
+}
+
 }  // namespace en::launcher

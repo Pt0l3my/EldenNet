@@ -382,8 +382,15 @@ class NoteBox {
   NoteBox& operator=(const NoteBox&) = delete;
 
   // Makes the box under the panel's place (at the top right of `game`'s monitor for null). It does not take the keyboard
-  // yet.
-  bool open(const RECT* panel, HWND game, std::string_view heading);
+  // yet. `unseen`: the list in the game's own picture shows what is typed (typing()), and the window, which still has
+  // the keyboard and does the editing, is there without being seen and lets every click through.
+  bool open(const RECT* panel, HWND game, std::string_view heading, bool unseen = false);
+  // Shows an unseen box after all: the picture has the list no longer.
+  void show();
+  [[nodiscard]] bool unseen() const noexcept { return hwnd_ != nullptr && unseen_; }
+  [[nodiscard]] bool has_keys() const noexcept { return hwnd_ != nullptr && GetForegroundWindow() == hwnd_; }
+  // The field as it stands, for the list in the picture.
+  [[nodiscard]] proto::steps::Typing typing() const;
   // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
   bool to_front();
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
@@ -393,7 +400,8 @@ class NoteBox {
   // Closes it, and gives the front to `game` if the box had it.
   void close(HWND game);
   // The tests' hand (NoteHook): the words, then Enter or Escape through the thread's own queue.
-  void put(std::string_view words, bool keep);
+  void put(std::string_view words);
+  void end(bool keep);
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -406,6 +414,9 @@ class NoteBox {
   HFONT text_font_ = nullptr;
   std::wstring heading_;
   RECT heading_at_{0, 0, 0, 0};
+  std::string asked_;    // the heading, as it was given
+  bool unseen_ = false;
+  int inner_ = 0;        // the field's whole width, for a box that is shown after all
 };
 #endif
 

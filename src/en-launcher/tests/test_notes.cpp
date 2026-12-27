@@ -138,3 +138,35 @@ TEST_CASE("the book has an end") {
   CHECK_FALSE(book.keep(note(9, 1, 0, "one more")));
   CHECK(book.notes().size() == kMostNotes);
 }
+
+TEST_CASE("the note as the list in the picture draws it: the field's lines, whole letters, the caret, what is marked") {
+  namespace st = en::proto::steps;
+  // No word yet: one empty line, the caret at its start.
+  st::Typing t = typing_of("A note.", u"", {0}, 0, 0, true);
+  CHECK(t.heading == "A note.");
+  CHECK(t.lines == std::vector<std::string>{""});
+  CHECK(t.from == st::Place{0, 0});
+  CHECK(t.to == st::Place{0, 0});
+  CHECK(t.live);
+  CHECK(typing_of("A note.", u"", {}, 0, 0, false).lines.size() == 1);
+  // The field broke it before "three"; a place at a line's start is that line's, not the end of the one before.
+  t = typing_of("", u"one two three", {0, 8}, 4, 13, true);
+  CHECK(t.lines == std::vector<std::string>{"one two ", "three"});
+  CHECK(t.from == st::Place{0, 4});
+  CHECK(t.to == st::Place{1, 5});
+  CHECK(typing_of("", u"one two three", {0, 8}, 8, 8, true).to == st::Place{1, 0});
+  // Lines of the tester's own (pasted) end before their marks, and an empty one stays.
+  t = typing_of("", u"a\r\n\r\nb", {0, 3, 5}, 3, 6, true);
+  CHECK(t.lines == std::vector<std::string>{"a", "", "b"});
+  CHECK(t.from == st::Place{1, 0});
+  CHECK(t.to == st::Place{2, 1});
+  // Letters of more than one unit count once: an accent, a script of three bytes, a sign of two units.
+  t = typing_of("", u"\u00E9\u3042\U0001F525x", {0}, 4, 5, true);
+  CHECK(t.lines == std::vector<std::string>{"\xC3\xA9\xE3\x81\x82\xF0\x9F\x94\xA5" "x"});
+  CHECK(t.from == st::Place{0, 3});
+  CHECK(t.to == st::Place{0, 4});
+  // Half a sign alone is a mark for a letter that isn't one, and starts past the end take nothing.
+  CHECK(typing_of("", std::u16string(1, static_cast<char16_t>(0xD83D)), {0}, 0, 1, true).lines ==
+        std::vector<std::string>{"\xEF\xBF\xBD"});
+  CHECK(typing_of("", u"ab", {0, 9}, 9, 9, true).lines == std::vector<std::string>{"ab", ""});
+}
