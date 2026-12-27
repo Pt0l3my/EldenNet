@@ -562,22 +562,51 @@ TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where
     if (v->journal.keepsakes.empty()) return std::nullopt;
     return v->journal.keepsakes[0];
   };
-  for (const char* answer : {"so i owe you 60", "deal", "Aye.", "lol ok", "I will", "A fine lantern, that."}) {
+  for (const char* answer :
+       {"so i owe you 60", "deal", "Aye.", "lol ok", "I will", "A fine lantern, that.", "ill pay you tomorrow",
+        "All right.", "Done.", "well i will do that then", "fair enough, thank you"}) {
     CAPTURE(answer);
     const auto k = kept(answer);
-    REQUIRE(k.has_value());
+    CHECK(k.has_value());
+    if (!k) continue;
     CHECK(k->basis == Keepsake::Basis::Said);  // their word, never a sight
     CHECK(k->refs == std::vector<std::string>{"e:2", "e:3"});
   }
   // An answer that denies, asks or speaks of something else bears nothing out.
   for (const char* answer :
-       {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up."}) {
+       {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up.",
+        "nah im good", "keep your lantern", "I don\xE2\x80\x99t owe you", "you arent getting sixty runes",
+        "thanks, but I have a lantern", "sixty runes is robbery", "Good evening.", "i will kill you",
+        "you will pay for this", "60", "..."}) {
     CAPTURE(answer);
     CHECK_FALSE(kept(answer).has_value());
   }
   // By the word "said" it was taken as what the keeper had said themself; with an answer it is the Tarnished's word.
   CHECK(kept("deal", "said")->basis == Keepsake::Basis::Said);
   CHECK(kept("The wind is up.", "said")->basis == Keepsake::Basis::Seen);
+}
+
+TEST_CASE("memory job: a talk's last line is answered by nothing said in the next talk") {
+  Shipped s;
+  proto::db::JobInputResult r = evidence();
+  proto::ConversationRow later = r.conversations.front();
+  later.id = 8;
+  r.conversations.push_back(later);
+  r.evidence = {said(1, "PlayerSaid", "i need a lantern but im broke"),
+                said(2, "NpcSaid", "Take it. Sixty runes, when you have them."),
+                said(9, "PlayerSaid", "Aye, evening.", proto::How::Direct, 8),
+                said(10, "NpcSaid", "Evening. Sixty runes, I said.", proto::How::Direct, 8),
+                said(11, "PlayerSaid", "Aye, sixty.", proto::How::Direct, 8)};
+  const JobInput in = s.input(r);
+  REQUIRE(in.lines.size() == 5);
+  const auto kept = [&](const char* cites) {
+    const json one = keepsake("The Tarnished owes me sixty runes for a lantern.", "seen", {cites});
+    const auto v = validate_reply(reply(json::array({one}), "They came by."), "stop", in, {});
+    REQUIRE(v.has_value());
+    return v->journal.keepsakes.size();
+  };
+  CHECK(kept("L2") == 0);
+  CHECK(kept("L4") == 1);
 }
 
 TEST_CASE("memory job: a told name is counted in letters, not bytes") {
