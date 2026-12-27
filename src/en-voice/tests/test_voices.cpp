@@ -55,6 +55,14 @@ struct Stage {
     }
     return false;
   }
+  // The server has had so many sentences: until then one that was asked for may still wait on our side.
+  bool asked(std::size_t n) {
+    for (int i = 0; i < 800; ++i) {
+      if (const std::lock_guard lock(server.mutex); server.asked.size() >= n) return true;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return false;
+  }
 };
 
 }  // namespace
@@ -211,6 +219,7 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   s.server.wait_ms = 1'500;
   s.order(What::Make, 1, 100, "The ford is shut.");
   s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.asked(1));
   s.skipped += 9'000;
   s.voices.poll(s.ms());
   s.order(What::Forget, 0, 100);
@@ -223,6 +232,29 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   CHECK(notes[0].sample == s.cast().samples["wren"]->id);
   CHECK(notes[1].took_ms >= 9'000);
   CHECK(notes[1].alone_ms == 0);  // it waited behind the first
+  CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: how long the server had a sentence leaves out the time of one given up before it") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 400;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.asked(1));
+  s.skipped += 9'000;
+  s.voices.poll(s.ms());
+  s.order(What::Drop, 1, 100);  // its words went by
+  REQUIRE(s.asked(2));          // the server has the second one now
+  s.skipped += 300;
+  s.voices.poll(s.ms());
+  s.order(What::Forget, 0, 100);  // and the talk ends
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].alone_ms >= 9'000);
+  CHECK(ran_past(notes[0]) == true);
+  CHECK(notes[1].took_ms >= 9'000);
+  CHECK(notes[1].alone_ms < 5'000);
   CHECK_FALSE(ran_past(notes[1]).has_value());
 }
 
