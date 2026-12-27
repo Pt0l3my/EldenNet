@@ -266,7 +266,7 @@ known topic fact s0 text lore.peoples.ancients.stone_lords
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic fact s0 text lore.peoples.ancients.beastmen
     Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
-    land. They are said to have come from the same place as the ruins that fell from above.
+    land, but their home is said to lie high above it.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -341,8 +341,9 @@ known topic fact s0 text lore.peoples.soldiery.militia
     The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
     battlefields and forbidden ground, lie in wait, and cut with jagged blades.
 known topic fact s0 text lore.peoples.soldiery.hound_knights
-    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
-    has been heard to speak. No one tracks as they do, and each answers to a single lord.
+    Bloodhound knights wear a knight's armour but go on all fours, like the hounds they are named for, and leap in with
+    a great curved blade. None has been heard to speak. No one tracks prey as they do, and each answers to a single
+    lord.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -369,7 +370,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined#seed
     the seed of a star.
 known topic fact s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they fling rocks at whoever comes near.
+    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie

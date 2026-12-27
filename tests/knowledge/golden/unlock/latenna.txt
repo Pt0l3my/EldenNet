@@ -160,7 +160,7 @@ known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.peoples.ancients.beastmen
     Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
-    land. They are said to have come from the same place as the ruins that fell from above.
+    land, but their home is said to lie high above it.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.homelands.this_land
@@ -181,8 +181,9 @@ known topic fact s0 text lore.peoples.soldiery.up_again
     Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has
     not worked as it should since the Ring broke.
 known topic fact s0 text lore.peoples.soldiery.hound_knights
-    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
-    has been heard to speak. No one tracks as they do, and each answers to a single lord.
+    Bloodhound knights wear a knight's armour but go on all fours, like the hounds they are named for, and leap in with
+    a great curved blade. None has been heard to speak. No one tracks prey as they do, and each answers to a single
+    lord.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
