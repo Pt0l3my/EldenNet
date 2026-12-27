@@ -22,7 +22,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
   text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the road runs south to Morne, and goes no farther."
 
   [[entry.part]]
