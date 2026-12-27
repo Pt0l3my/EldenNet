@@ -10,6 +10,22 @@ namespace {
 
 constexpr std::uint8_t kHigh = 0, kLow = 2;  // of icons_path's places
 
+// By number, and of those with the same number the first alone.
+void sort_out(std::vector<Icons::Place>& places) {
+  std::sort(places.begin(), places.end(), [](const Icons::Place& a, const Icons::Place& b) {
+    return std::tie(a.number, a.half, a.file) < std::tie(b.number, b.half, b.file);
+  });
+  places.erase(std::unique(places.begin(), places.end(),
+                           [](const Icons::Place& a, const Icons::Place& b) { return a.number == b.number; }),
+               places.end());
+}
+
+const Icons::Place* under(std::span<const Icons::Place> places, std::uint32_t number) noexcept {
+  const auto at = std::lower_bound(places.begin(), places.end(), number,
+                                   [](const Icons::Place& p, std::uint32_t n) { return p.number < n; });
+  return at == places.end() || at->number != number ? nullptr : &*at;
+}
+
 }  // namespace
 
 proto::Expected<Icons, Fault> Icons::open(const GameFiles& files) {
@@ -31,25 +47,23 @@ proto::Expected<Icons, Fault> Icons::open(const GameFiles& files) {
     const auto all = half.list.files();
     for (std::uint32_t i = 0; i < all.size(); ++i) {
       if (const auto number = icon_number(half.list.name(all[i]))) {
-        out.places_.push_back({*number, static_cast<std::uint32_t>(out.halves_.size() - 1), i, quality == kLow});
+        const Place place{*number, static_cast<std::uint32_t>(out.halves_.size() - 1), i, quality == kLow};
+        out.places_.push_back(place);
+        if (place.low) out.low_.push_back(place);
       }
     }
   }
   if (out.halves_.empty()) return proto::Unexpected{none};
-  auto& places = out.places_;
-  std::sort(places.begin(), places.end(), [](const Place& a, const Place& b) {
-    return std::tie(a.number, a.half, a.file) < std::tie(b.number, b.half, b.file);
-  });
-  places.erase(std::unique(places.begin(), places.end(),
-                           [](const Place& a, const Place& b) { return a.number == b.number; }),
-               places.end());
+  sort_out(out.places_);
+  sort_out(out.low_);
   return out;
 }
 
-const Icons::Place* Icons::find(std::uint32_t number) const noexcept {
-  const auto at = std::lower_bound(places_.begin(), places_.end(), number,
-                                   [](const Place& p, std::uint32_t n) { return p.number < n; });
-  return at == places_.end() || at->number != number ? nullptr : &*at;
+const Icons::Place* Icons::find(std::uint32_t number) const noexcept { return under(places_, number); }
+
+const Icons::Place* Icons::find_low(std::uint32_t number) const noexcept {
+  const Place* const low = under(low_, number);
+  return low != nullptr ? low : find(number);
 }
 
 std::optional<std::uint32_t> Icons::before(std::uint32_t number) const noexcept {

@@ -271,6 +271,19 @@ proto::Expected<Answer, Broken> drawn_of(Fields& f, std::string_view body) {
   return finished<Drawn, Answer>(f, std::move(a), wrong);
 }
 
+proto::Expected<Answer, Broken> small_of(Fields& f, std::string_view body) {
+  SmallDrawn a;
+  a.id = f.number("id", 1);
+  a.width = f.number("width", 1, kSmallSides.back());
+  a.height = f.number("height", 1, kSmallSides.back());
+  const std::uint32_t pixels = a.width * a.height;
+  a.seen = f.number("seen", 0, pixels);
+  std::optional<Broken> wrong;
+  if (body.size() != (a.seen == 0 ? 0 : std::size_t{pixels} * 4)) wrong = Broken::BodyLength;
+  a.pixels = std::string(body);
+  return finished<SmallDrawn, Answer>(f, std::move(a), wrong);
+}
+
 constexpr std::uint32_t kMostRow = std::numeric_limits<std::int32_t>::max();
 
 using Why = LinesFound::Why;
@@ -612,6 +625,15 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.row = f.number("row", 0, tiles_along(kMostSide, q.level) - 1);
     return finished<Image, Question>(f, q, none(body));
   }
+  if (word == "small") {
+    Small q;
+    q.id = f.number("id", 1);
+    q.kind = f.one_of<Pictures>("kind", kPictures);
+    q.number = f.number("number");
+    q.side = f.number("side", kSmallSides.front(), kSmallSides.back());
+    if (std::find(kSmallSides.begin(), kSmallSides.end(), q.side) == kSmallSides.end()) f.wrong(Broken::Range);
+    return finished<Small, Question>(f, q, none(body));
+  }
   if (word == "models") {
     Models q;
     q.id = f.number("id", 1);
@@ -782,6 +804,7 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
   }
   if (word == "image") return drawn_of<ImageDrawn>(f, body);
   if (word == "view") return drawn_of<ViewDrawn>(f, body);
+  if (word == "small") return small_of(f, body);
   if (word == "models") {
     ModelsFound a;
     a.id = f.number("id", 1);
@@ -882,6 +905,9 @@ std::string bytes_of(const Question& question) {
         } else if constexpr (std::is_same_v<Q, Pack>) {
           return with_lengths({{"t", "pack"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
                                {"number", q.number}}, {});
+        } else if constexpr (std::is_same_v<Q, Small>) {
+          return with_lengths({{"t", "small"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
+                               {"number", q.number}, {"side", q.side}}, {});
         } else if constexpr (std::is_same_v<Q, Models>) {
           return with_lengths({{"t", "models"}, {"id", q.id}}, {});
         } else if constexpr (std::is_same_v<Q, Model>) {
@@ -960,6 +986,9 @@ std::string bytes_of(const Answer& answer) {
                                {"after", or_null(a.after)}, {"images", std::move(images)}, {"more", a.more}}, names);
         } else if constexpr (std::is_same_v<A, ImageDrawn>) {
           return with_lengths({{"t", "image"}, {"id", a.id}, {"seen", a.seen}}, a.pixels);
+        } else if constexpr (std::is_same_v<A, SmallDrawn>) {
+          return with_lengths({{"t", "small"}, {"id", a.id}, {"width", a.width}, {"height", a.height},
+                               {"seen", a.seen}}, a.pixels);
         } else if constexpr (std::is_same_v<A, ModelsFound>) {
           return with_lengths({{"t", "models"}, {"id", a.id}, {"models", a.models}, {"first", or_null(a.first)}}, {});
         } else if constexpr (std::is_same_v<A, ModelFound>) {
