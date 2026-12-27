@@ -3211,3 +3211,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **A row has one wording, a journal has versions.** A row made before the cut of a rollback and changed after it would keep the later words.
 - (METHOD) I had told Engine that a number is never given again, from the design's sentence and the stored field, without looking for the place that reads the field. A field that is written and never read is worth a search of its own.
 - *Later (2026-12-27):* the mend trusts the number stored, and the old code had stored it too low once the newest memory had left. So a playthrough begun before it can still give a number that an older version holds. The migration of proposal 0023 has to set the next number past the highest in any version, and an edit has to find its memory by number and `since_pt` together (QY280; by reading, not tried).
+
+### y1.205 The first offers of the guide and of the witch: what a no leaves open, by the flags alone
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0092, en-0096, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` · refs: y1.72, y1.78, y1.80; DP52 to DP54; Lodestar 62
+
+- **The guide:** the road where she comes by herself needs 4681 clear, and no script that was read clears 4681 again. So her first offer LIKELY comes once. 4680, her accord, has a second road, with 4655 and 1042379200 set and 4653 and 4654 clear: LIKELY the entry for her in a grace's list, where the offer stands until it is taken.
+- **The witch at the church:** her talk sets 1042369408 while 1042369407 is clear, LIKELY by a no, and 1042369407 can still come after it. So she LIKELY asks twice. 1042369410 ends it, and what a second no does isn't known.
+- **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
+- **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
+- **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
