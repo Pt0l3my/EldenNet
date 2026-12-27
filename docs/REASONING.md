@@ -29642,6 +29642,9 @@ still names the person or the place.
   ignored. After a change of somebody's voice, such a server speaks with the former one until its copy is deleted
   there. The guide on voices says so, and the owner is told what one would change in their proxy. EldenNet can't cure
   it while the name is to stay the same.
+- Later (2026-12-27): that happens in two places of the proxy, not one: before a line is spoken, the clip kept under
+  the name takes the upload's place, and only then comes the step that would take a changed one in. A change of the
+  second alone would do nothing. The owner gets a note for the proxy's own agent that names both.
 
 ### 2084. A page's button is tested with what the page sends, not with the command's own word
 
