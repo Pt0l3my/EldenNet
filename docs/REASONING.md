@@ -2076,6 +2076,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2058 | 2026-12-27 | A list that knows every page goes red for a new one, in a case nobody thinks of | METHOD | `#tests` `#pages` |
 | 2059 | 2026-12-27 | A word that asks who is around belongs to where the person stands now | FACT | `#knowledge` `#search` |
 | 2060 | 2026-12-27 | Somebody missing from a list may stand there by the name a rule gives them | FACT | `#pages` `#voices` |
+| 2061 | 2026-12-27 | A file that is still there by its name may be another file | FACT | `#logs` `#privacy` |
 
 ## Entries
 
@@ -29236,3 +29237,15 @@ still names the person or the place.
   it. It is looked at anew every two seconds now while the page is open.
 - (METHOD) A search that finds nothing is tried with every name the thing has before "it isn't there" is believed, by
   us as much as by a player.
+
+### 2061. A file that is still there by its name may be another file
+
+`2026-12-27` · FACT · `#logs` `#privacy` · refs: O258, WHY§1904, WHY§2041
+
+- (FACT) Pack all logs told a Forget in another program by a log that had gone: it asked for the name when it had
+  finished. A call to a model within those seconds writes a new `requests.log` by the same name, so the forgotten one
+  counted as still there, and the archive kept what it had said. Quarry read it; nobody has met it in play.
+- (FACT) What tells is the file itself: its volume and its index on it, asked of the handle at the start and of whatever
+  stands by the name at the end. A full log that its writer only put aside keeps both and is found by its second name.
+- (METHOD) A test under Wine makes the new file only after moving the old one off: Wine keeps the name of a deleted file
+  as long as it is open, and puts nothing in an open file's place.
