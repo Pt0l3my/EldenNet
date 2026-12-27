@@ -988,6 +988,13 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Rules.** Journals and keepsakes are shown as EldenNet's memory job wrote them, from grounded inputs only (SP2;
   EldenNet O86). Model text on screen only (PV4); no paths.
 - **Keys and pad.** Forget: A, then a second A on the confirmation's focused "Forget" after 1 s.
+- *2026-12-27 (the owner's O282; engine wip/b34):* the journal's sentence and the keepsakes' table give way to one table,
+  **What they remember**: a row a memory (the memory, what it is, the play time), of every kind that a prompt tells
+  (O282's list). A press opens it whole from the private family `memory.one/<journey>.<persona>.<item>`, with when, how
+  long it stays, how they know it, about whom, what it left them feeling, what it is of, the talk it came from, and the
+  last talk's lines. Each row of the journey being played has Delete and, but for the last talk, Edit
+  (`memory.delete`, `memory.edit`): the row's members `delete` and `edit` hold its key, and an earlier journey's rows
+  have neither. The master list counts memories. Off game the buttons are left out (`off_game.toml`, `row_actions`).
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are

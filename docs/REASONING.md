@@ -2097,6 +2097,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
 | 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
 | 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
+| 2082 | 2026-12-27 | A short opening joined to the next sentence makes the speech model run past the line's end | FACT, DECIDED | `#voice` `#speech` |
+| 2083 | 2026-12-27 | A recording goes to the speech server under its character's name | DECIDED | `#voice` `#speech` |
+| 2084 | 2026-12-27 | A page's button is tested with what the page sends, not with the command's own word | METHOD | `#pages` `#testing` |
+| 2085 | 2026-12-27 | What a memory deleted by hand must take with it | DECIDED | `#memory` `#pages` |
+| 2086 | 2026-12-27 | What the model was told not to do didn't hold it; one plain fact where it looks for facts did | FACT | `#lore` `#prompt` `#models` |
+| 2087 | 2026-12-27 | Whether a name is new is asked of the whole content, and an everyday word must be in it | METHOD | `#lore` `#recall` `#tests` |
+| 2088 | 2026-12-27 | A rule that denies must be held against everything that exists, not only against what we hold | METHOD | `#lore` `#recall` `#tests` |
+| 2089 | 2026-12-27 | A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk | FACT | `#lore` `#prompt` `#memory` `#models` |
 
 ## Entries
 
@@ -29587,3 +29595,127 @@ still names the person or the place.
 - And (Quarry's QS78): names to keep back are the names that we thought of, and a tester may have put anything into the
   folder, a save packed by hand among it. So the caller may say which files are their own (`Ask::takes`); the others
   stay out and are counted, for the tester to be told.
+
+### 2082. A short opening joined to the next sentence makes the speech model run past the line's end
+
+`2026-12-27` · FACT, DECIDED · `#voice` `#speech` · refs: WHY§1954, WHY§1878, WHY§2062, WHY§2075; O260
+
+- The owner's report on a guide's late voice, by the agent of their speech proxy: the server failed one of her lines
+  because the model ran past its end, and each of her slow lines opened with a word or two and went on with a
+  sentence.
+- FACT, counted over 971 lines of that proxy's own logs: the model ran on in 6 of 144 lines whose first sentence is a
+  word or two with more behind it, in 3 of 48 with a longer first sentence, and in 5 of 779 single sentences. All four
+  of EldenNet's own that ran on had such an opening. Alone, 47 of 47 very short lines came out right, in half a
+  second.
+- The joining was ours: WHY§1954 has a sentence of fewer than three words said with the next one, so that a word alone
+  shouldn't sound clipped. It cost seconds of silence, and once the line.
+- DECIDED: every sentence is a request of its own, however short, in replies and in lines that are known whole. The
+  page keeps its words together, and the pause between two sentences of one voice stays 120 ms.
+- So WHY§2075's slow sample was at most a part of it: a line that ran on was counted against the sample. The rule that
+  gave a sample up for that is out again: it rested on this, and a server that keeps the first recording under a name
+  (WHY§2083) would never have heard the other one. The rule that prefers a briskly said recording stays.
+- A sentence that failed is asked for a second time only where the server refused within two seconds: a line that ran
+  on runs on again, while the player waits. A line that somebody says of their own accord gets its second try all the
+  same, since nobody waits for it; a stand-in case that had been there since WHY§2062 found that the new rule had
+  taken it away.
+
+### 2083. A recording goes to the speech server under its character's name
+
+`2026-12-27` · DECIDED · `#voice` `#speech` · refs: O277, O270, O278, WHY§2030
+
+- The owner's wish: "can you just use the NPC's name and that's it when sent to TTS?" A recording had gone out under a
+  number of its own contents, so that a server which keeps files never took one for another.
+- Now it is the name as the lists show it (never one the journey hasn't told), in plain letters, since the proxy makes
+  an underscore of any other. The player's is `Tarnished.wav`. The name of the player's own file goes nowhere.
+- FACT, read in that proxy's published source: a name that arrives with contents known under another name is refused
+  as a mix-up. Two characters may speak from one recording. So the lowest bit of one sample in 61 follows the name:
+  nobody can hear it, and the contents differ.
+- FACT, there too: what it holds under a name stays, and a later upload under that name with other contents is
+  ignored. After a change of somebody's voice, such a server speaks with the former one until its copy is deleted
+  there. The guide on voices says so, and the owner is told what one would change in their proxy. EldenNet can't cure
+  it while the name is to stay the same.
+
+### 2084. A page's button is tested with what the page sends, not with the command's own word
+
+`2026-12-27` · METHOD · `#pages` `#testing` · refs: O282, WHY§1958
+
+- The owner pressed Forget this character and read "That value is not allowed here." The page sends the row's key
+  under the word that its button names, `id`; the command looked for `key`. The unit tests and the stand-in case had
+  each sent `key` by hand, as the code did, and had passed since the day the button was made.
+- Now one test reads the page data and presses every button and form there is, on rows of the fixtures, with the
+  arguments as the page would make them, 40 and more; and it fails for a command that is unknown, not allowed or not
+  found. With the old command put back it was red with the owner's very words.
+- The stand-in case takes its keys from the rows it was sent, too.
+- The same case found the next one of its kind: a refusal went out as "not_found" or "read_only", words that no list
+  of GraceUI's holds, so it took the answer for a fault and the player would have read "Something went wrong" in place
+  of the reason. A word of ours alone goes out as "not_now" now, and the reason beside it says the rest.
+
+### 2085. What a memory deleted by hand must take with it
+
+`2026-12-27` · DECIDED · `#memory` `#pages` · refs: O282, WHY§1515, WHY§1876
+
+- A journal is written anew after each talk from the one before it, and every version is kept. Deleted in the newest
+  alone, a memory would be back after a save is loaded that goes behind that version. So it goes from every version;
+  new words for one of the kept things stand in every version too, while the story so far and the feeling, which each
+  version words for itself, change in the newest alone.
+- The last talk is told to the model word for word for a while. What the journal has already taken from it would come
+  back by that way, so any change by hand ends it. The player's own record of the talk stays.
+- A memory being written while the player changes one would be written from what they had held before: that call is
+  dropped and asked for again, on what they hold now.
+- The story so far is one text on everything. It may still tell of a memory that is gone, and no rule can cut one
+  thing out of it: the page says so where it is opened, and it can be edited or deleted like the others.
+- One backup before the first change of a session, not one for each: three are kept, and three small edits would have
+  pushed out the one that holds yesterday.
+
+### 2086. What the model was told not to do didn't hold it; one plain fact where it looks for facts did
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#models` · refs: WHY§2067, WHY§1870
+
+- Every prompt says that what isn't known is to be left open. Asked for a place that we had made up, the smaller model
+  made up more of it in 15 of 16 replies all the same, and the larger in 4 of 16. On six other made-up names the
+  smaller told who, what or where in 20 of 48.
+- With the name among the subjects the speaker knows nothing of, in the block that holds what they do know, 64 of 64
+  replies of both models say that they don't know it. The same said in the task, right before the answer, does as well
+  (63 and 64), but it would change a prompt that all share.
+- (Lore's sheets V94 and V95; it is built as B182.)
+
+### 2087. Whether a name is new is asked of the whole content, and an everyday word must be in it
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#tests` · refs: WHY§2086
+
+- A rule that finds names nobody knows was measured from its first draft on over the lines we hold, which name hardly
+  anything that is new. Its first faults were everyday words that stood in no text of ours ("dinner", "mill"), then
+  slips in long words, then descriptions with capitals.
+- A list of some 2,000 everyday words mended the first, two letters' grace the second. The third can't be told from a
+  name by anything in it, so a name made only of everyday words is left out: 20 of 63 invented names are missed for
+  that and for lying near one of ours, and none of 2,277 held lines is taken wrongly.
+- A sentence that denies what the speaker does know costs more than one that is missing. (Lore's sheet B182.)
+
+### 2088. A rule that denies must be held against everything that exists, not only against what we hold
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#tests` · refs: WHY§2087
+
+- The rule that finds names nobody knows had been measured on our own lines and on invented names, and looked sound.
+  Held against 3,553 names from the game's own lists it would have denied 1,074 of them, all real, since "nothing of
+  ours holds it" was taken for "there is no such thing".
+- A list of 633 words the game's names are made of brings that to 163, every one outside the base game or a page's
+  heading, and changes no other measure of the rule. The same look showed which foes and resting places bring no line
+  when asked for by name.
+- (Lore's sheet B183.)
+
+### 2089. A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#memory` `#models` · refs: WHY§2086, WHY§1870
+
+- Told of a friend in one line and asked for that friend in the next, a character didn't know them in 16 of 16 replies
+  of both models, each beginning "Recall: nothing". The line stood in the prompt as the talk's own turn. "What did I
+  say I had lost?" is answered every time; "What is my sister called?" in 1 of 16. That the prompt still says "until
+  now you had never spoken" has no part in it: mended, it changed nothing.
+- Asking in the task for words "said earlier in this talk" too let both models find the line. The larger then used it
+  (39 of 48 right, from 30); the smaller wrote it down and still denied it (29, as before). So telling a model where
+  to look isn't enough for the smaller one here either, as with names nobody knows. Said again as a fact on the very
+  turn that asks, the line didn't help either: 11 and 10 of 48 right on the smaller, 22 and 24 on the larger, by the
+  place it stood in.
+- A recall line that names the thing is no sign that the reply will use it: the smaller named it in 27 of 32 replies
+  of two people and used it in 5. Nothing is built on this account. A plain fact cures what a character should not
+  know, and does little for what they should. (Lore's sheets V96, V97 and V98.)

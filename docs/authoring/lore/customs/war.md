@@ -23,6 +23,8 @@ ended the lives of those they could not save. Leaves out who wears the masks tod
 lord's matter.
 
 ### fighting: how folk fight (B144, 2026-12-26)
+- **Later (2026-12-27, B183):** `arenas#wardens`. [WIKI s0, the page on them] Grave wardens are duellists who were put
+  out of the arenas and keep watch in tombs, with two hammers on chains.
 - **Held to be so:**
   - [W, the pages on stance, shields, strength, load, stealth] A braced foe is thrown off balance by heavy strokes and
     leaping ones, not by quick cuts, and stands open for a moment.

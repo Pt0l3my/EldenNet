@@ -251,6 +251,8 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
   - [WIKI s0] In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The
     painter left a picture in it.
     *2026-12-27, after V94:* begins with its own land's name; without that name it is a topic only in Liurnia.
+  - [WIKI s0] `moon_heights` (B184): in the south-west, high above the lake, lies a wide tableland, with the ruins of a
+    people who revered the moon. Left out: the way up, which is the witch's to open, and what waits there.
 - **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
 - **Leaves out:** The invader at the Revenger's Shack, who comes there late in another person's road. The weapon in the
   Temple Quarter. The Highway Lookout Tower of this land has its line in ruins (B107), which says the name since this
