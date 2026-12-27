@@ -69,7 +69,7 @@ src     = ["lore-note:customs.daily.inns"]
 content = "base"
 drafted = "assisted"
 review  = "B195-more-that-nobody-answered"
-text    = "No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, or at a site of grace."
+text    = "No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of grace."
 
 # B195: the weather by itself. With the water and the healers in one entry, all three came for any of them.
 [[entry]]

@@ -634,7 +634,7 @@ lexicon = ["Liurnia"]
 content = "base"
 drafted = "assisted"
 review  = "B194-each-in-its-own-place"
-text    = "Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across."
+text    = "Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across."
 
 # B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
 [[entry]]

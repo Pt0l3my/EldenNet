@@ -81,7 +81,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
 known topic fact s0 text lore.customs.daily.inns
-    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, or at a site of grace.
+    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
+    grace.
 known topic fact s0 text lore.customs.daily.weather
     Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
     The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
@@ -506,7 +507,7 @@ known topic fact s0 text lore.places.liurnia.way_out
     The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
     Grand Lift of Dectus or a steep climb through the cliffs.
 known topic fact s0 text lore.places.liurnia.wading
-    Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across.
+    Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across.
 known topic fact s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic fact s0 text lore.places.raya_lucaria.academy
