@@ -426,6 +426,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
     const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
+    const bool b206 = e.id.starts_with("lore.customs.counsel.");
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
     const bool b197 = (e.id.starts_with("lore.places.") && e.id.ends_with(".animals")) ||
                       e.id == "lore.places.gelmir.heat";
@@ -442,6 +443,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.places.liurnia.way_out" || e.id == "lore.places.altus.way_out";
     const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b206 ? "B206-how-the-great-foes-fight"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -552,7 +554,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.poison_flowers", "lore.beasts.horrors.imps", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests", "lore.beasts.vermin.slugs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites",
+                   "lore.customs.counsel.bridge_warden", "lore.customs.counsel.castle_lord",
+                   "lore.customs.counsel.golden_rider", "lore.customs.counsel.gate_rider",
+                   "lore.customs.counsel.risen_lion", "lore.customs.counsel.sorcerers",
+                   "lore.customs.counsel.red_wolf", "lore.customs.counsel.general",
+                   "lore.customs.counsel.swamp_commander", "lore.customs.counsel.night_riders",
+                   "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.daily.unwelcome", "lore.customs.daily.inns", "lore.customs.daily.weather",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",

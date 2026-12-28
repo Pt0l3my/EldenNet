@@ -1,0 +1,38 @@
+# The replies of v118-flow-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "For tonight. I've throwing knives and a leather shield, if you're wanting."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Good for the road, bad for trade. Take a clay pot or two while you're dry."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then you'll be walking. A walker wants arrows. Shall I count you out a bundle?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I've sold to both sides of one. A shield went for more in those days. Still have one here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Whose are? A telescope saves you some climbing. Have a look through it?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It costs nothing. The recipe book does, but not much."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Arrows, knives, pots, a shield, and more besides."
+first_token_ms = 600
+chunk_ms = 40

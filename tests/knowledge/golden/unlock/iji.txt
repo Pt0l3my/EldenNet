@@ -1,7 +1,8 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
@@ -76,6 +77,12 @@ known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
 known topic fact s0 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
+known topic fact s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic fact s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
@@ -840,6 +847,21 @@ known topic rumour s0 text lore.customs.burial.rites#watchdogs
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
+known topic rumour s0 text lore.customs.counsel.castle_lord
+    Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
+    slow to turn on whoever has got behind him.
+known topic rumour s1 text lore.customs.counsel.gate_rider
+    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
+    the fight his blows call down red lightning.
+known topic rumour s0 text lore.customs.counsel.risen_lion
+    The worst of the misbegotten who hold Castle Morne is a beast like a lion with a great sword. It is quick and leaps
+    far, and stands open for a moment where it lands.
+known topic rumour s0 text lore.customs.counsel.general
+    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
+    takes a rider, or many at once, to get near him.
+known topic rumour s0 text lore.customs.counsel.swamp_commander
+    O'Neil calls up the shades of his men with his standard, and they fight beside him. Once struck down they stay down,
+    and a rider can outrun them all.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
@@ -1445,6 +1467,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -1473,6 +1496,8 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1544,6 +1569,9 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1596,6 +1624,8 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1636,6 +1666,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -1682,6 +1713,8 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -1803,6 +1836,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -1848,6 +1882,9 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -1952,6 +1989,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -2013,6 +2051,10 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.risen_lion
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v0 lore.figures.road.borealis#seen
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
@@ -2139,6 +2181,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 + self - - s2 text in_service
     This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war
     counsellor.
@@ -2187,6 +2230,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now

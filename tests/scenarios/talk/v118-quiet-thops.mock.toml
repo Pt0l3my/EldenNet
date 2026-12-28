@@ -1,0 +1,23 @@
+# The replies of v118-quiet-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Hello there. Do mind the puddle by the door."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nearly always. One hears the frogs at night."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That's a sore subject, I'm afraid."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Better days, I suppose."
+first_token_ms = 600
+chunk_ms = 40

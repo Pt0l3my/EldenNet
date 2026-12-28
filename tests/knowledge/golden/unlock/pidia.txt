@@ -1,12 +1,13 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== pidia @ after_godrick
+== pidia @ fresh
 known always fact s0 text bio_knows
     This is Caria Manor. Your storeroom is high in it, reached over the roofs, and few strangers find it.
 known always fact s0 text bio_knows#line_1
@@ -637,6 +638,12 @@ known topic rumour s0 text lore.beasts.horrors.iron_women
     man up inside them.
 known topic rumour s0 text lore.beasts.vermin.vermin#ants
     Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
+known topic rumour s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic rumour s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic rumour s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
@@ -813,8 +820,8 @@ known topic rumour s0 text lore.places.limgrave.castle
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
     who go up to serve him do not come down whole.
-known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -888,10 +895,17 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
 known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
+== pidia @ after_godrick
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+
 == pidia @ after_mohg
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -902,12 +916,15 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ after_morgott
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -923,12 +940,15 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     Plateau.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ after_radahn
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -936,10 +956,13 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     capital.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ after_rykard
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -949,14 +972,17 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ ashen
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.dragons.smarag#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic fact s0 v1 lore.figures.dragons.smarag#seen
     The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
@@ -972,12 +998,15 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == pidia @ capital_reached
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -987,15 +1016,18 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -1016,10 +1048,13 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     alone.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ festival
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1029,27 +1064,20 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
-
-== pidia @ fresh
-= as @ after_godrick
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ lake_no_rune
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
     Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == pidia @ late_on
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v0 lore.figures.as_found.blaidd#seen
@@ -1074,6 +1102,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
 - known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 text lore.places.stormveil.peril
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
@@ -1153,14 +1182,15 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
     The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 
 == pidia @ midway
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
 - known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
@@ -1199,12 +1229,11 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == pidia @ two_runes
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1214,3 +1243,5 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
