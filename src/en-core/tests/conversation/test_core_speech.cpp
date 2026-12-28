@@ -308,6 +308,8 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     s.world(40);
     REQUIRE(s.shown().size() == 2);
     CHECK(s.shown()[1] == first);
+    REQUIRE_FALSE(s.again.empty());
+    CHECK(s.again.back() == "kept 2");  // not four: the page's own bound would hide that here
   }
   SUBCASE("a short one may come again after something new, as a refrain does") {
     s.delta("Did I not say? My father made it, and his father the stand.");  // eleven words: none
