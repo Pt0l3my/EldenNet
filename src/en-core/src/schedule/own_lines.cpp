@@ -135,6 +135,11 @@ void OwnLines::forget(std::optional<std::size_t> persona, Pacer& pacer) {
     view_.reset();
   }
   if (answer_ && (!persona || answer_->persona == *persona)) answer_.reset();
+  if (persona) {
+    opened_.erase(*persona);
+  } else {
+    opened_.clear();
+  }
 }
 
 BarkNote OwnLines::note(BarkNote::What what, Mono at, std::string why) const {
@@ -473,6 +478,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   if (on_deed(m) && aim->deed->late) {
     task.motive_line = m == OwnMotive::NewLand ? late_land_line(aim->deed->about) : late_fall_line(aim->deed->about);
   }
+  if (const auto o = opened_.find(a.persona); o != opened_.end()) task.before = o->second;
   std::optional<RenderedPrompt> prompt;
   if (in.speech && in.parts != nullptr && in.host.prompt) prompt = in.host.prompt(a.persona, a.handle, task);
   if (!prompt) {
@@ -879,6 +885,9 @@ void OwnLines::shown(Mono at, OwnOut& out) {
   l.phase = Line::Phase::Shown;
   l.shown_at = at;
   blocked_.erase(l.pace_key);
+  std::vector<std::string>& opened = opened_[l.persona];
+  opened.push_back(l.text);
+  if (opened.size() > kOpenedKept) opened.erase(opened.begin());
   out.notes.push_back(note(BarkNote::What::Shown, at));
   out.said.push_back(
       OwnSaid{l.persona, l.speaker, augur_motive(l.motive), l.key, l.text, l.to_player, l.to_npc, l.seed, at});

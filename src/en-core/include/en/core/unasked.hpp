@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "en/augur/types.hpp"  // EventId
 
@@ -28,6 +29,9 @@ inline constexpr std::size_t kOwnMotiveCount = 10;
 [[nodiscard]] const char* to_string(OwnMotive m) noexcept;
 
 inline constexpr std::uint32_t kUnaskedCap = 120;      // the task block's tokens (NPC §7.8; lint W5)
+// Beside it, what they opened with the last times (`before`): so many lines at most, and the tokens they may take.
+inline constexpr std::size_t kOpenedKept = 3;
+inline constexpr std::uint32_t kOpenedRoom = 120;
 inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_words_max): one page (NPC §5.9)
 
 // The task block's data (`unasked` in the template's names): empty outside an own line.
@@ -37,6 +41,9 @@ struct UnaskedTask {
   std::string motive_line;
   std::string to_whom;  // " to the Tarnished" for a line addressed to it, " to <name>" for an answer; empty for a remark
   std::uint32_t words = kUnaskedWordsMax;
+  // What they spoke up with lately, the newest last (OwnLines): three greetings in five began with the same two words
+  // on the owner's round of 2026-12-28 (WHY§2120).
+  std::vector<std::string> before;
   // What the line is about, a heard line or a deed seen: its line leads block 9's "just now" lines (witnessed.hpp).
   std::optional<augur::EventId> moment;
 

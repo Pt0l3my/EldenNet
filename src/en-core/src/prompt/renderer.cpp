@@ -509,7 +509,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   const UnaskedTask none;
   const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
   d["unasked"] = {{"motive", u.motive},           {"about", u.about}, {"motive_line", u.motive_line},
-                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
+                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}, {"before", u.before}};
   // And the game's own line in the person's own words (taken_task.hpp; proposal 0018 §4).
   const TakenTask no_line;
   const TakenTask& t = context.taken != nullptr ? *context.taken : no_line;
@@ -783,7 +783,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       // Block 11's other forms have caps of their own (NPC §7.8).
       const bool task = kBlocks[i].block == Block::Task;
       const std::uint32_t cap = task && form == TaskForm::Taken     ? kTakenCap
-                                : task && form == TaskForm::Unasked ? kUnaskedCap
+                                : task && form == TaskForm::Unasked
+                                    ? kUnaskedCap + (data["unasked"]["before"].empty() ? 0 : kOpenedRoom)
                                 : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
                                       (kBlocks[i].block == Block::Tarnished ? memory_room : 0) +
                                       (kBlocks[i].block == Block::Scene ? offers_room : 0) +

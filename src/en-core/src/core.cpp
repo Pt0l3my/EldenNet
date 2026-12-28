@@ -516,6 +516,7 @@ void Core::take_content(ContentParts parts) {
   pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
   pools_.set_cards(pool_cards_);
   barks_.clear();
+  barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
   callout_.clear();
   heard_.clear();
@@ -748,6 +749,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         if (to == Phase::Loading || to == Phase::Title) {
           id_cache_.clear();  // handles are not kept across (NPC §2.3)
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+          if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
           callout_.clear();
           heard_.clear();     // nor what was heard
