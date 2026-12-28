@@ -2132,6 +2132,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
 | 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
 | 2116 | 2026-12-28 | A stand-in that writes a place twice in a frame shows an enemy where none is | METHOD | `#tests` `#fakegame` |
+| 2117 | 2026-12-28 | The part that hides the game's lines is written: what talks made by chance and a second reading found | FACT | `#takeover` `#engine` `#tests` |
 
 ## Entries
 
@@ -30236,3 +30237,32 @@ still names the person or the place.
 - A case that is red once and green alone is held up against the reader's beat: what does the stand-in write twice,
   and what would a reading in between say?
 - (FACT) The head is on main since (engine 6059aba0; pull requests 293 and 294), with nothing red of its own.
+
+### 2117. The part that hides the game's lines is written: what talks made by chance and a second reading found
+
+`2026-12-28` · FACT · `#takeover` `#engine` `#tests` · refs: O267, O279, O264, WHY§2095, docs/proposals/0018-the-games-talk-taken-over.md §9
+
+- Three parts, so that the one that writes decides least: the core names lines and lengths, a keeper in EldenNet's DLL
+  gives the orders, and a file of its own (`eldennet-hand.dll`) writes. It is off, in no package, and no build of ours
+  loads it, until the owner has said yes to that very package.
+- Two people in one mouth. In talks made by chance (which lines the reader got wrong, which came too late to be hidden,
+  which the player cut short) our words were said over a line of the game's that was really heard, 348 times. The plan
+  had been made on the lines as named, and the game went another way. Now ours ends at once where the game says a line
+  itself, and what the passage has behind that line is asked for anew. The same talks: none.
+- When a talk is over stood on the wrong sign. The state of the game's own display read as "menu" in the stand-in game
+  and never does in the real one (WHY§2095's rounds), so a list left open for two seconds would have ended the talk. The
+  signs are now the talk's window and the number of the entry chosen. A stand-in game says what we believed when we
+  wrote it, and no more: each sign it gives is to be held against a round in the real one.
+- A line read as over for a single look of 35 ms in its middle would have counted as the player's key, and passed our
+  page on. A line is over now once it has been gone for longer than 150 ms.
+- Found by reading, not by a test: the shell gave the core's last order again at each turn, so a core that had stopped
+  would have kept its last lines hidden as long as the game ran. An order goes on now only when the core has just given
+  it; without one all goes back within a second. And when the gate shuts, all goes back at once, whatever was ordered.
+- What the stand-in game shows, which reads a line's row once as the line begins, like the real one: three lines of a
+  talk hidden, text and voice, for both of the person's bodies, all rows held some five seconds before the talk began;
+  our first words 0.1 s after its beginning; the player's key passes our page on, and the next stands at once; all rows
+  back 0.1 s after the talk; EldenNet's own thread stopped in the middle: all back 1.0 s later and the next line the
+  game's own; no silent sound to be found: nothing hidden and nothing asked of a model.
+- What is not known: how well the lines are named in the real game. The list of prealpha.21 asks the owner for the
+  switch for the first time, with nothing hidden, and its log holds the first figures. They come before the question
+  about the first package that hides.

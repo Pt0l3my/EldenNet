@@ -176,3 +176,48 @@ one that only tries says so in the switch's own words, and that the lines go to 
    2026-12-25 it reached a line in none of the game's 365 scripts yet. P6 is built on the talk's record; P7's first
    run is read (WHY§1921): the wording stays, and a version is ready within a second.
 4. The first package that hides, for a person of no quest, with the owner's yes.
+
+## 9. How the lines are hidden (2026-12-27; written, not in any package)
+
+What the trials allow is three parts, so that the one that writes has as little to decide as can be.
+
+1. **The core names the lines, and how long each is to stand.** It knows the passage, its own words' length and where
+   the talk is. Our words' length is the voice's, from its samples, else the time the subtitle needs to be read. The
+   game has two silent sounds, some 1 s and some 5 s long; their lengths are read from the player's own game each time,
+   and neither number is in our code. A passage's lines get the short one first and the long one last, so that together
+   they stand about as long as our words. What we need beyond that stays with the next passage's lines.
+2. **A keeper in EldenNet's DLL gives the orders,** a row at a time: held with a sound, given another sound, let go. A row
+   that anybody says at that moment is left alone, since the game has read it. A row that is refused is tried again after
+   half a second. When the core has named nothing for a second, all rows go back; when another player is in this world,
+   or the place is no place for EldenNet (the gate), at once.
+3. **The hand is a file of its own** (`eldennet-hand.dll`), beside EldenNet's DLL, and the one file that may ever write
+   into the game: these lines, and the compass once O280 is built. It is loaded for a switch that is on and not
+   otherwise. It knows four numbers of a row, writes nothing but none and the two sounds there, checks what stands there
+   first, keeps what stood there, and puts it back by itself when nobody has called it for a second.
+
+What follows from it for the rules of §3:
+
+- **Rule 1.** A line is hidden only once our own words for its passage are ready. Without a silent sound, or without the
+  hand, nothing is hidden and everything is as before.
+- **Rule 2.** A line counts as ours only if its row was held before the game began it. If one row of a passage was not,
+  the whole passage is the game's, seen and heard as it was made. Should the game after all say a line itself while ours
+  is being spoken, ours ends at once, and what the passage has behind that line is asked for anew: a person has one mouth.
+- **Rule 5.** The core sees the game's hidden line pass on, and knows which passage it is at. A list or a choice that the
+  game brings ends nothing: our words are spoken to the end of the sentence.
+- **Rule 6.** A hidden line that ends well before its silent sound was passed on by the player's key. That passes our
+  own sentence on, or ends our words if it was the last line.
+- **The end of a talk** is two seconds without a line and without a window of the talk's (a list, or a question inside
+  it), and without the number of an entry that the player chose from a list, which stands through a shop and through the
+  words behind that entry. An offer to talk, back on the screen, ends it at once. A line is over once it has been gone for
+  longer than one look.
+
+What could go wrong, for the question to the owner before the first package that hides:
+
+| What | What the player would see | What stands against it |
+|---|---|---|
+| Our own words fail after the line was hidden | A silent person for one line, at most five seconds | Hidden only with the words ready; the row is let go at once, and the next line is the game's |
+| EldenNet stops in the middle of a talk | Up to one second more of hidden lines, then the game's | The hand puts back by itself |
+| The game itself is ended by force | Nothing: the rows live in memory alone | A save keeps nothing of a text's number (P4); of a voice's, LIKELY |
+| Another person says the same row at that moment | Nothing: the row is left alone | Checked at each look |
+| Another player comes into the world | Nothing of ours: the lines go on as the game has them | The same gate that silences EldenNet lets every row go, whatever the core names |
+| A game of another version | Nothing is hidden | The places are found and checked at each start; one doubt, and no row is given to the hand |
