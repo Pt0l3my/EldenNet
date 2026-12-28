@@ -2074,6 +2074,12 @@ void Core::run_turning(Mono at, bool fresh, Outputs& out) {
   }
   in.calm = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && !conversation_.danger() &&
             !scene_.on() && game_talk_with_.raw == 0;
+  // A line of the game's own from the one who is turned, whoever began it: its talk may turn them itself.
+  if (last_ && last_->ui.talk_speaker) {
+    const proto::ChrHandle says = *last_->ui.talk_speaker;
+    const std::optional<TurnOrder>& held = turning_.order();
+    in.calm = in.calm && !(held && held->body == says) && !(in.partner && *in.partner == says);
+  }
   if (in.partner && last_ && last_->player && !last_->player->riding) {
     for (const proto::Chr& c : last_->chars) {
       if (c.handle == *in.partner) in.free = pose_of(c) == Pose::Free;

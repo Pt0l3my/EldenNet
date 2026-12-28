@@ -126,6 +126,17 @@ TEST_CASE("turning through the core: let go at the game's own talk, on horseback
     r.line = 41;
     CHECK_FALSE(r.look(500));
   }
+  SUBCASE("a line of theirs after the talk, while they still stay as they were") {
+    Road r;
+    r.open();
+    REQUIRE(r.look(500) == kFaces);
+    r.close();
+    REQUIRE(r.look(500) == kStays);
+    r.line = 41;
+    CHECK_FALSE(r.look(250));
+    r.line = 0;
+    CHECK_FALSE(r.look(10'000));  // nothing is taken up again by itself
+  }
   SUBCASE("on horseback") {
     Road r;
     r.rides = true;
