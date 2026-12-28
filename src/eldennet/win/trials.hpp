@@ -65,6 +65,9 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   void turn_aim(float to) noexcept override { api_.turn_aim(to); }
   void turn_back(bool now) noexcept override { api_.turn_back(now ? 1u : 0u); }
   bool turn_open() noexcept override { return api_.turn_open() != 0; }
+  std::int32_t switch_off(const en::trial::SwitchAsk& ask) noexcept override { return api_.switch_off(&ask); }
+  void switch_back() noexcept override { api_.switch_back(); }
+  bool switch_open() noexcept override { return api_.switch_open() != 0; }
   void hand_sounds() noexcept;
   void tell(en::gal::lodestar::TrialsFound& out) const;
   [[nodiscard]] bool row_stands() const noexcept;  // a number of a row is ours in the game now, by the file's own look
@@ -72,6 +75,7 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   const en::trial::Api& api_;
   std::vector<en::trial::Span> spans_;
   bool turns_ = false;  // a step turns somebody: how they stand is read too
+  bool switches_ = false;  // a step puts the compass away: where its switch stands is read
   en::trial::Director director_;
   const en::proto::GameThread* gt_ = nullptr;  // of the look under way
   en::gal::ErBackend* backend_ = nullptr;

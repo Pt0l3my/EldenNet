@@ -2773,6 +2773,63 @@ TEST_CASE("backend: a page that shows the player's name is up, by the layout's n
   CHECK(pages("", 64) == Page());                                   // and neither can a layout without the names
 }
 
+TEST_CASE("backend: where the compass's switch stands, with the words that lead there; nothing without its two rows") {
+  FakeWorld w;
+  w.world();
+  const std::string state = "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
+                            "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
+  const std::string on = "compass_on = { off = 0x1070, ty = \"u8\", far = true, group = \"ui\" }\n";
+  const std::string cover = "compass_cover = { off = 0x1068, ty = \"u8\", far = true, group = \"ui\" }\n";
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const std::uint64_t old = w.instance("hud"), hud = w.mem.alloc(0x1100);
+  for (std::uint64_t at = 0; at < 0x50; at += 8) w.mem.put<std::uint64_t>(hud + at, w.mem.get<std::uint64_t>(old + at));
+  w.mem.put<std::uint64_t>(w.at("st_hud"), hud);
+  w.mem.put<std::uint8_t>(hud + 0x1070, 1);
+  const auto gt = en::proto::GameThread::issue();
+  const auto with = [&](const std::string& rows, auto check) {
+    const auto d = discover(*w.sys, *gated, w.patterns, w.layout + state + rows, options);
+    if (!d.has_value()) {
+      for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+    }
+    REQUIRE(d.has_value());
+    ErBackend backend(*w.sys, *d);
+    (void)backend.first_tick(gt, false);
+    check(backend);
+  };
+  with(on + cover, [&](ErBackend& backend) {
+    auto place = backend.switch_place(gt);
+    REQUIRE(place.has_value());
+    CHECK(place->object == hud);
+    CHECK(w.mem.get<std::uint64_t>(place->object_at) == hud);
+    CHECK(w.mem.get<std::uint64_t>(hud) == place->cls);
+    CHECK(place->address == hud + 0x1070);
+    CHECK(place->cover == hud + 0x1068);
+    CHECK(place->is == 1);
+    CHECK(place->covered == 0);
+    w.mem.put<std::uint8_t>(hud + 0x1070, 0);
+    w.mem.put<std::uint8_t>(hud + 0x1068, 1);
+    place = backend.switch_place(gt);
+    REQUIRE(place.has_value());
+    CHECK(place->is == 0);
+    CHECK(place->covered == 1);
+    // No HUD (the title, a load), or an object without a first word: nothing.
+    w.mem.put<std::uint64_t>(w.at("st_hud"), 0);
+    CHECK_FALSE(backend.switch_place(gt).has_value());
+    w.mem.put<std::uint64_t>(w.at("st_hud"), hud);
+    const std::uint64_t cls = w.mem.get<std::uint64_t>(hud);
+    w.mem.put<std::uint64_t>(hud, 0);
+    CHECK_FALSE(backend.switch_place(gt).has_value());
+    w.mem.put<std::uint64_t>(hud, cls);
+    CHECK(backend.switch_place(gt).has_value());
+  });
+  with(on, [&](ErBackend& backend) { CHECK_FALSE(backend.switch_place(gt).has_value()); });
+  with(cover, [&](ErBackend& backend) { CHECK_FALSE(backend.switch_place(gt).has_value()); });
+}
+
 TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "
           "by a copy of its own and the HUD's through a class of its own") {
   FakeWorld w;

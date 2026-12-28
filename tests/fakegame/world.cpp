@@ -720,6 +720,9 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
 
 bool g_body_turned = false;
 bool g_body_away = false;       // anywhere but at rest
+bool g_compass_away = false;    // --compass-switch: off, and not by the game
+std::uint32_t g_compass_out = 0;       // so many times so far, and the world's frame of the last
+std::uint64_t g_compass_out_at = 0;
 std::uint32_t g_body_out = 0;  // so many times it has got an eighth round away
 
 // --turns: the third character near in the middle of the player's circle, their back to the player at first, and the
@@ -961,6 +964,11 @@ void world_create_singletons() {
     }
     const std::array<float, 2> size{1920.0f, 1080.0f};
     std::memcpy(behind[1] + 0x30, size.data(), sizeof size);
+    if (options().compass_switch != 0) {
+      const float across = -140.0f, down = -8700.0f;  // in twentieths, as two rows of four hold them
+      std::memcpy(behind[1] + 0x8C, &across, sizeof across);
+      std::memcpy(behind[1] + 0x9C, &down, sizeof down);
+    }
     state().compass = room;
     state().strip = behind[2];
   } else {
@@ -1214,6 +1222,7 @@ std::vector<ClassSample> class_samples() {
 }
 
 bool body_turned() { return g_body_turned; }
+bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
 }  // namespace fakegame
@@ -2036,7 +2045,26 @@ void turn_the_view(float world_s, bool shown) {
   const float heading = std::fmod(degrees, 360.0f), place = 640.0f - 4.0f * heading;
   const std::uint8_t on = shown ? 1 : 0;
   std::memcpy(w.compass + 0x1074, &heading, sizeof heading);
-  std::memcpy(w.compass + 0x1070, &on, 1);
+  static int was = -1, wanted = -1;
+  const std::uint32_t how = fakegame::options().compass_switch;
+  if (how != 0) {
+    std::uint8_t is = 0;
+    std::memcpy(&is, w.compass + 0x1070, 1);
+    if (is != was && w.phase == Phase::World) {
+      was = is;
+      fakegame::status("compass shown=%d wanted=%d frame=%llu", is, wanted, static_cast<unsigned long long>(w.world_frames));
+    }
+    const bool away = wanted == 1 && is == 0;
+    if (away && !fakegame::g_compass_away) {
+      ++fakegame::g_compass_out;
+      fakegame::g_compass_out_at = w.world_frames;
+    }
+    fakegame::g_compass_away = away;
+    const std::uint8_t covered = w.phase == Phase::World && !shown ? 1 : 0;
+    std::memcpy(w.compass + 0x1068, &covered, 1);
+  }
+  if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
+  wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
   std::uint32_t count = 0;
   std::memcpy(&count, w.strip + 0x28, sizeof count);
@@ -2101,6 +2129,10 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     const auto& up = fakegame::options().own_menu;  // --own-menu
     for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
       if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
+    }
+    if (const std::uint32_t nth = fakegame::options().compass_menu; nth != 0 && fakegame::g_compass_out == nth) {
+      const std::uint64_t since = w.world_frames - fakegame::g_compass_out_at;
+      if (w.phase == Phase::World && since >= 30 && since < 90) gauges->hud_state = 1;
     }
     if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
   }

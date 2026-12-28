@@ -160,8 +160,9 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    CHECK(job->turns == (name == "p70-compass"));
-    if (!job->turns) continue;
+    CHECK(job->turns == (name == "p70-compass" || name == "p75-compass"));
+    CHECK((job->place[0] != 0) == (name == "p75-compass"));  // package 75's looks for a place alone, at one stage
+    if (!job->turns || job->place[0] != 0) continue;
     ++seen;
     std::vector<std::uint32_t> stages;
     for (const Step& s : job->steps) {
@@ -214,7 +215,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
       }
     }
     CHECK(stages == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
-    CHECK(holds == std::vector<std::uint32_t>{90, 10, 10, 10});
+    CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10});
   }
   CHECK(seen == 2);
 }
@@ -348,6 +349,9 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
   says(job("[[step]]\nwait = 31\ntitle = \"Turn\"\ntrial = \"turn\"\n"), "turn is only for a wait of at most 30 seconds");
   says(job(press("trial = \"turn_all\"\n")), "turn_all is only for a wait of at most 30 seconds");
+  says(job("[[step]]\nwait = 11\ntitle = \"Off\"\ntrial = \"switch_off\"\n"),
+       "switch_off is only for a wait of at most 10 seconds");
+  says(job(press("trial = \"switch_hold\"\n")), "switch_hold is only for a wait of at most 10 seconds");
   for (const char* const word :
        {"text", "voice", "both", "hush", "hush_far", "hush_both", "mute", "mute_short", "mute_both"}) {
     CAPTURE(word);
@@ -356,7 +360,7 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"first\"\n")), "has a first one already");
-  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short, mute_both, turn or turn_all");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short, mute_both, turn, turn_all, switch_off or switch_hold");
   says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
   says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
 }
@@ -439,6 +443,10 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nturns = 1\n[[watch]]", "seek.turns"},
+      {"[[watch]]", "[seek]\nplace = [-7, -435]\n[[watch]]", "seek.place: needs turns"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [-7]\n[[watch]]", "seek.place: must be 2 numbers, in whole pixels"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [0, -435]\n[[watch]]", "seek.place[0]: must not be 0"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [-7, 5000]\n[[watch]]", "seek.place[1]: must be between -4096 and 4096"},
       {"[[watch]]", "[seek.marker]\nfrom = 1\n[[watch]]", "seek.marker.at"},
       {"[[watch]]", "[seek.marker]\nfrom = 0\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: must be between 1 and 15"},
       {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 1]\n[[watch]]", "seek.marker.at: must be 4 lines"},
@@ -530,7 +538,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   }
   std::ranges::sort(trials);
   CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk", "p67-hush", "p67-save", "p69-mute", "p71-list",
-                                           "p72-choice", "p74-turn"});
+                                           "p72-choice", "p74-turn", "p75-compass"});
   const auto of = [&](std::string_view name) {
     std::vector<Trial> out;
     for (const JobText& job : kAllJobs) {
@@ -545,6 +553,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   };
   CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
   CHECK(of("p74-turn") == std::vector{Trial::Turn, Trial::TurnAll, Trial::TurnAll, Trial::TurnAll});
+  CHECK(of("p75-compass") == std::vector{Trial::SwitchOff, Trial::SwitchHold, Trial::SwitchHold});
   CHECK(of("p66-save") == std::vector{Trial::Row});
   CHECK(of("p67-save") == std::vector{Trial::Row});
   CHECK(of("p67-hush") == std::vector{Trial::Learn, Trial::Hush, Trial::HushFar, Trial::HushBoth, Trial::Learn});

@@ -1567,8 +1567,16 @@ class PointsSeek {
 // stands still while the list is up (Engine's K1348). Of a pointer only how far it moved is told, never where it stands;
 // of the other numbers none that could be letters.
 //
+// A PLACE ON THE SCREEN (Options::place; the compass's own, which round 65 told and whose holder it did not find; Engine's
+// K1367): the walk alone, with room for four times as many objects and no turning. In every object met it looks for the
+// two numbers within kPlaceApart bytes of each other, in either order: in pixels and in twentieths, as single and as
+// double fractions, and in twentieths as whole numbers. Of an object that holds them it tells the way to it, where in it
+// they stand, and the numbers in its first 512 bytes that could be a place: kMaxPlaces such objects at most, those
+// nearest the root. The numbers are told once more kPlaceAfterUs after each later press, while the object is still what it
+// was (its first word), so that what the compass's switch changes in it shows. Of every other object counts alone.
+//
 // The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
-// whose headings are lines), u32 the head's size (16). Then records, each a u8 type and its payload:
+// whose headings are lines; 3: a place's), u32 the head's size (16). Then records, each a u8 type and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
 //   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
 //              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
@@ -1585,6 +1593,8 @@ class PointsSeek {
 //              of an object on the way that changed; when it does so first, what it read before comes ahead of it.
 //  10 stands   u32 node, u16 n, then n of: u16 the offset, u8 kind (Stand), u32 value: an object on the way as it was first
 //              seen, or as it came back; kMostStands of them at most, the first in it.
+//  11 place    u32 node, u16 the first number's offset in it, u16 the second's, u8 form (kF32, kF64 or kI32), u8 unit
+//              (0 pixels, 1 twentieths)
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1595,6 +1605,9 @@ class TurnSeek {
                                  kStepReads = 2048, kStillLooks = 8, kNotRead = 0xFFFF'FFFFu;
   static constexpr std::uint32_t kLines = 4, kMostLine = 16, kSmall = 32, kMaxStirs = 200;  // of a marker's search
   static constexpr std::size_t kMaxMarkerHolders = 1024;
+  static constexpr std::size_t kMaxPlaces = 64, kMaxObjectsPlace = std::size_t{1} << 20;  // of a place's search
+  static constexpr std::uint32_t kPlaceApart = 64;
+  static constexpr std::uint64_t kPlaceAfterUs = 2'000'000;
   static constexpr double kLeastStep = 1e-3, kMostStep = 4096, kMostApart = 0x100000;
   static constexpr std::uint64_t kEveryUs = 100'000, kBetweenUs = 2'000'000;  // from the first copy to the second
   static constexpr float kSteady = 0.25f, kApart = 45.0f, kBack = 10.0f, kEnough = 300.0f, kGone = -1e30f;
@@ -1628,6 +1641,7 @@ class TurnSeek {
       std::array<std::uint8_t, 4> at{};
     };
     Marker marker;
+    std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
     std::uint32_t look_us = 70'000;                // what a look may take, by `clock`

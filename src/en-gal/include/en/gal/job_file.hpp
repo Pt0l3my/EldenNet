@@ -110,11 +110,14 @@ struct Ask {
 // sound has: one near the row's own (Hush), one far from any (HushFar), or the near one and the text at none (HushBoth).
 // Or their voices are led to a silent sound of the game's own: the longest (Mute), a shorter one (MuteShort), or the
 // longest and the text at none (MuteBoth). Or a person's body is turned to the Tarnished and back, by the first place of
-// its heading alone (Turn) or by every place of it (TurnAll).
+// its heading alone (Turn) or by every place of it (TurnAll). Or the compass is put away by its switch: in one write
+// (SwitchOff), or again whenever the game puts it on (SwitchHold).
 enum class Trial : std::uint8_t {
-  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll
+  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll,
+  SwitchOff, SwitchHold
 };
 [[nodiscard]] constexpr bool turns(Trial t) noexcept { return t == Trial::Turn || t == Trial::TurnAll; }
+[[nodiscard]] constexpr bool switches(Trial t) noexcept { return t == Trial::SwitchOff || t == Trial::SwitchHold; }
 [[nodiscard]] constexpr bool is_mute(Trial t) noexcept {
   return t == Trial::Mute || t == Trial::MuteShort || t == Trial::MuteBoth;
 }
@@ -122,6 +125,7 @@ enum class Trial : std::uint8_t {
 // or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
 enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };
 inline constexpr std::uint32_t kMaxLookS = 10;  // a look's step, in seconds: the owner's yes is for ten
+inline constexpr std::uint32_t kMaxSwitchS = 10;  // the switch's: the same, by a yes of its own
 inline constexpr std::uint32_t kMaxTurnS = 30;  // a turn's: the file with the hands turns them back after 60
 
 struct Step {
@@ -174,6 +178,9 @@ struct JobFile {
   // [seek] turns: the numbers behind the HUD's and the menus' pointers that turn with the view (lodestar_trial.hpp's
   // TurnSeek). It goes by the heading, never by the presses.
   bool turns = false;
+  // [seek] place, beside `turns`: the two numbers of a place on the screen, in whole pixels, looked for by value in every
+  // object that walk meets; the view need not turn.
+  std::array<std::int32_t, 2> place{};
   // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
   // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
   // after each of them. Not beside `turns`.

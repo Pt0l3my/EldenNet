@@ -170,11 +170,49 @@ class Marker(unittest.TestCase):
                 turns.File(data)
 
 
+def place(k, first, second, form=0, unit=1):
+    return struct.pack("<BIHHBB", turns.PLACE, k, first, second, form, unit)
+
+
+def placed(extra=b""):
+    data = turns.MAGIC + struct.pack("<II", 3, 16) + look(0, 100.0, 0) + WAYS + place(9, 0x7C, 0x8C) + place(4, 0x20, 0x18, 2, 0)
+    data += look(5000, 100.0, 5) + still(9, [(0x7C, 0, -2800), (0x34, 0, 1085)]) + still(4, [(0x18, 2, -8700)])
+    return data + look(8000, 100.0, 5, 2) + still(9, [(0x7C, 0, -2800)]) + extra
+
+
+class Place(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(placed())
+        self.assertEqual([(9, 0x7C, 0x8C, 0, 1), (4, 0x20, 0x18, 2, 0)], f.places)
+        self.assertEqual([(1, {(0x7C, 0): -140.0, (0x34, 0): 54.25}), (2, {(0x7C, 0): -140.0})], f.told[9])
+
+    def test_the_commands(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "t.bin"
+            path.write_bytes(placed())
+            for command, says in (("check", "places=2"), ("places", "after press 2: +0x34 f32 None, before it 54.25")):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(0, turns.main(["turns.py", command, str(path)]))
+                self.assertIn(says, out.getvalue())
+            path.write_bytes(turning())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(1, turns.main(["turns.py", "places", str(path)]))
+
+    def test_what_it_does_not_allow(self):
+        for name, extra in (("an unknown object", place(5, 0, 4)), ("too far apart", place(9, 0, 0x44)),
+                            ("one number", place(9, 8, 8)), ("whole pixels", place(9, 0, 4, 1, 0)),
+                            ("another object's numbers", still(0, [(0x10, 0, 200)])), ("a number", number(9, 0x20)),
+                            ("a pass", one_pass())):
+            with self.subTest(name), self.assertRaises(turns.TurnsError):
+                turns.File(placed(extra))
+
+
 class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 3, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 4, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),

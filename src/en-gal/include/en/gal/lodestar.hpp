@@ -1647,6 +1647,7 @@ struct TurnsFound {
   std::uint32_t turned = 0;                       // degrees the view has turned while they were
   bool by_marks = false, missed = false;          // a list's marker's search; and one of its presses came too soon
   std::uint64_t stirs = 0;                        // changes told of small numbers on the way to a marker's
+  std::uint32_t places = 0, places_more = 0;      // of a place's search: objects that hold it; and those past the room
   std::uint64_t changes = 0, bytes = 0;           // new values written; the file's bytes
   std::uint32_t cut = 0;                          // looks whose time did not reach every number followed
   bool full = false;                              // the file's cap was met
@@ -1673,7 +1674,8 @@ struct WordsFound {
 //   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
 //     3 its texts, 4 its voices, 5 both, 6 its voices at a number near that no sound has, 7 at one far off, 8 as 6 and the
 //     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone, 12 a
-//     body turned by its heading's first place, 13 by all of them), its press, whether it began and ended, why it ended
+//     body turned by its heading's first place, 13 by all of them, 14 the compass put away by one write of its switch, 15
+//     by one whenever the game puts it on), its press, whether it began and ended, why it ended
 //     early (Director::Why),
 //     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
 //     and when after its press it began.
@@ -1687,16 +1689,21 @@ struct WordsFound {
 //     of the heading that were led, how long it was open and of that on the way back in ms, the file's looks, those after
 //     which we wrote, how far it went from rest in tenths of a degree, and the ways asked for; then of each of four
 //     places the looks that found ours there, what stood there before, and another heading.
+//   switches: rows of kSwitchColumns, a time the compass was put away each (first-writes §10): its span's row, how it
+//     ended (SwitchEnd), how long it was off and of that waiting to go back in ms, the file's looks, our writes, the looks
+//     that found it off, on again, and with a menu open (not judged), and after how long it was first on again, in
+//     microseconds (all ones: never).
 //   sound: the silent sounds, never by their numbers: how the asking went (0 no step wants one, 1 not asked or not yet
 //     answered, 2 found, 3 there is none, 4 no answer), then of the longest and of the shorter one each where it lies
 //     (0 there is none, 1 with the person's own voices, 2 in the common ones) and how long it lasts, in ms.
 struct TrialsFound {
-  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5, kTurnColumns = 21;
+  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5, kTurnColumns = 21,
+                               kSwitchColumns = 10;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
   std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
   std::array<std::uint32_t, 5> sound{};
-  std::vector<std::uint32_t> spans, places, lines, turns;
+  std::vector<std::uint32_t> spans, places, lines, turns, switches;
 };
 
 struct TapeFound {

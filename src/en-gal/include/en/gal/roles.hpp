@@ -131,6 +131,8 @@ enum class Fld : std::uint8_t {
   ChrFigure, FigurePoseAt, PoseJoints,
   // The compass's heading, and a switch beside it that is LIKELY its own (round 38's tape; the owner's O280; roles.cpp).
   CompassHeading, CompassOn,
+  // And a byte beside the switch that is not 0 while a menu is open (round 65's tape).
+  CompassCover,
   // Where a body's heading stands: in the part that moves it, and copies in another part (the owner's "Try turning
   // people", 2026-12-27; roles.cpp).
   Turns, PartsTurnCopies, TurnsCopied,

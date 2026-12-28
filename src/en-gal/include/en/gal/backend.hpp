@@ -567,6 +567,14 @@ class ErBackend final : public proto::GameBackend {
     std::optional<std::int64_t> animation;
   };
   [[nodiscard]] std::optional<TurnPlace> turn_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where the compass's switch stands (hud_leads.compass_on) with the byte beside it (compass_cover), what both hold, and
+  // the words that lead there: the HUD's static, and the first word of its object. For the probe's trials alone.
+  struct SwitchPlace {
+    std::uint64_t object = 0, object_at = 0, cls = 0;
+    std::uint64_t address = 0, cover = 0;
+    std::int64_t is = 0, covered = 0;
+  };
+  [[nodiscard]] std::optional<SwitchPlace> switch_place(const proto::GameThread& gt);
   // Where the four numbers of a line of the talk's sheet stand ([talk_words.sheet]), for the DLL of the trials alone
   // (O268; line_places.cpp): a round's own look, outside a snapshot. The sheet is proved first, over the looks that ask.
   struct LinePlace {

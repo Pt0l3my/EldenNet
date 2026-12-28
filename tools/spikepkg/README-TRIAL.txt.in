@@ -1,10 +1,10 @@
-EldenNet, a person turned to you: package @PACKAGE@
+EldenNet, the compass put away for ten seconds: package @PACKAGE@
 @UNDERLINE@
 
-ONE JOB beside White Mask Varre, about 6 minutes, no fight. It changes something in the game for a moment: HIS BODY IS
-TURNED TO YOU, and back again, four times. You asked for that on 27 December ("Try turning people"), and the package
-does nothing beside it. What could go wrong, and the key that stops it, are below: read that part before you decide to
-start it.
+ONE JOB near the grace The First Step, about 4 minutes, no fight. It changes something in the game for a moment: THE
+COMPASS at the top of the screen IS PUT AWAY, ten seconds at a time, three times, and comes back. You allowed that on
+28 December ("Allow compass test"), and the package changes nothing beside it. What could go wrong, and the key that
+stops it, are below: read that part before you decide to start it.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -15,14 +15,14 @@ steam_appid.txt, stands beside it for a moment; the launcher takes it away again
 Which character
 ---------------
 
-  A TEST CHARACTER, and never one you care for. Varre must still stand at the start, beside the grace The First Step.
-  The test characters of packages 69, 71 and 72 will do. Play offline, as always with our packages.
+  A TEST CHARACTER, and never one you care for. Any of the ones from packages 69 to 74 will do, as long as the grace The
+  First Step is open to it. Play offline, as always with our packages.
 
 
 The job
 -------
 
-  1-turn.cmd      Varre turned to you: while he stands, while you walk round him, while he speaks   about 6 minutes
+  1-compass.cmd   The compass put away three times, for ten seconds each   about 4 minutes
 
   The job starts the game, asks a few things of you, and ends when you quit the game.
 
@@ -30,18 +30,21 @@ The job
 If something goes wrong
 -----------------------
 
-  THE KEY THAT STOPS IT: End, above the arrow keys. He stands as he stood at once, and nothing is changed again until
-  the game has been started anew.
-  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when he sits down or walks, when you go more than
-  six metres away or travel, when the reader falls silent for two seconds, and when the game closes. So a change MAY END
-  EARLY. The step then may count as not gathered, and nothing is wrong.
-  IT MAY LOOK ODD: he is turned as a figure on a plate is, and his FEET MAY SLIDE over the ground. That is one of the
-  things I want to know. He may also not turn at all: then the game keeps his heading elsewhere, and I learn that.
+  THE KEY THAT STOPS IT: End, above the arrow keys. The compass is there again at once, and nothing is changed again
+  until the game has been started anew.
+  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or in danger, when a loading
+  screen comes, when you go to quit, when the reader falls silent for two seconds, and when the game closes. While a
+  menu is open nothing is written: then it is put back as soon as the menu is closed. So a change MAY END EARLY. The
+  step then may count as not gathered, and nothing is wrong.
+  YOU MAY SEE NOTHING AT ALL: the game may put the compass straight back on. Then I learn that, and it is no fault of
+  yours. It may also flicker.
+  THE COMPASS MAY STAY AWAY after the ten seconds. Then open the map and close it: that most likely sets it right. If it
+  does not, load the character again. Tell me in either case.
   YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
   game without that copy. How to put one back is under "If the game crashes or freezes".
   THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and a save does
-  not keep one: it holds nowhere how a person stands, as far as we know. Send me the files all the same. (The crash as
-  you quit is the known one, and no fault of this job.)
+  not keep one: what is changed is part of the picture alone, as far as we know. Send me the files all the same. (The
+  crash as you quit is the known one, and no fault of this job.)
 
 
 Before you start
@@ -62,9 +65,9 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-turn.cmd. The game starts. The start file runs one command, the launcher with the job's own file from
-   the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it, but
-   do not change it: the launcher refuses a job file that is not the one this package was made with.
+1. Double-click 1-compass.cmd. The game starts. The start file runs one command, the launcher with the job's own file
+   from the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it,
+   but do not change it: the launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A list shows the job's steps. Load no save, and begin no new game, until its first row
    turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its
@@ -79,19 +82,17 @@ The steps
    confirmed with the PAUSE KEY. Each press marks a moment in the files and takes a picture of the game's window. A row
    that begins with CHANGE is one in which something is changed; every other row only reads.
 
-     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave.
-     WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace.
-     BEHIND HIM means behind his back, as he stands when you arrive, and so near that the game offers the talk. From
-     there he has the longest way to turn.
-     THE CHANGE BEGINS WITH THE PRESS of the row before it, by itself, and ends by itself. So see that you stand right
-     before you press Pause.
-     WHILE A CHANGE RUNS stand still, but for the row that asks you to walk. Look at his FEET, his robe and his head.
-     THE WALK: slowly, two steps from him, once round. He should turn after you, a piece at a time: he is given a new
-     way only once you are well off the old one.
-     THE TALK: press Pause FIRST, then the talk key at once. Skip nothing and stay behind him. After five seconds he is
-     turned while he speaks. His lines, his voice and what he says after are his own, and nothing of them is changed.
-     THE LAST ROW sends you to the map: choose the very grace you stand at, and travel. After the loading screen he
-     should stand as you first saw him.
+     WHERE: a few steps off the grace The First Step, the first one in the open, in the south-west of Limgrave, on foot
+     and away from everybody.
+     THE GAME'S HUD must be at On for this job, so that your bars stand there too and you can see whether they stay. The
+     second row asks you to set it, in the game's own menu under System, and the last row to set it back as you had it.
+     THE LONG ROW, thirty seconds, only reads. Stand still and open no menu.
+     A CHANGE BEGINS WITH THE PRESS of the row before it, by itself, and ends by itself. So look at the compass before
+     you press Pause.
+     WHILE A CHANGE RUNS stand still and look: does the compass go? Do your bars, the item slots and the runes stay?
+     Does it stay away, or flicker? Press F9 once in the first and in the second: that keeps a picture of it.
+     THE THIRD CHANGE: open the map as soon as you have pressed Pause, count to three, and close it. Under the map
+     nothing is changed. I want to know whether the compass comes back as it should afterwards.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
@@ -117,28 +118,29 @@ The steps
    has closed, since only then are the logs whole. The console says whether the job's files passed their check, a page
    of the job's pictures is written for you to look at (foes-sheet.html in the job's folder; it stays on your PC), and
    the files are packed into YOUR DOWNLOADS FOLDER. It can take a minute or two. Explorer then opens with the packed
-   file chosen in it, named EldenNet-p74-turn- and the day. Forgot F7? The console asks once more after the game has
+   file chosen in it, named EldenNet-p75-compass- and the day. Forgot F7? The console asks once more after the game has
    closed: press F7 there, or any other key to close it.
 
 5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe\job-p74-turn
+     %APPDATA%\EldenNet\probe\job-p75-compass
 
    (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
    nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
 
    What is in the packed file: job.toml (the job's own file), job-runs.json (which run each file came from, and how the
-   game ended), lodestar-found.json (the report), lodestar-table.toml, lodestar-tape.bin (the tape), the two logs, the
-   shots folder with the pictures, answers.jsonl (how each row ended), and notes.txt (your notes: open it, and change or
-   remove any line you like); beside them start-files.log and launcher-last.log, and EldenNet's own record if the game
-   ended with an error. The page of the pictures is not in it, nor any save, nor any other job's files.
+   game ended), lodestar-found.json (the report), lodestar-table.toml, lodestar-tape.bin (the tape), lodestar-turns.bin
+   (where the compass's place stands), the two logs, the shots folder with the pictures, answers.jsonl (how each row
+   ended), and notes.txt (your notes: open it, and change or remove any line you like); beside them start-files.log and
+   launcher-last.log, and EldenNet's own record if the game ended with an error. The page of the pictures is not in it,
+   nor any save, nor any other job's files.
 
    Doing the job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are.
 
-6. TELL ME IN THE CHAT, or in a note at the row itself (Scroll Lock), a line for each CHANGE: did he turn, all of him or
-   a part? Did his feet slide, and did it look wrong or passable? Did he turn after you on your walk? Did his voice and
-   his lines go on in the talk? Did he stand as at first in the end? And did you press End, and did the game stutter?
+6. TELL ME IN THE CHAT, or in a note at the row itself (Scroll Lock), a line for each CHANGE: did the compass go, and
+   did it stay away for the ten seconds or flicker? Did anything else on the screen go with it? Was it back afterwards,
+   by itself? And did you press End, and did the game stutter?
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try the job again, and send its folder as it is. You never need to copy a line from the console: everything it
@@ -148,30 +150,33 @@ says is in the logs.
 What it does
 ------------
 
-  HOW A PERSON FACES YOU. Packages 62 and 65 showed that nearly all of them turn their head alone when you speak to
-  them, and that the order to turn, which the game's own scripts give there, moves no standing body. In the tapes of
-  packages 62 to 68 the way a body faces stands in four places, and all four go with it when somebody turns or walks.
+  THE COMPASS'S SWITCH. Package 70 showed where the game keeps it: one small number beside the compass's heading, 1
+  while the compass is drawn, and 0 while the map is open or your HUD is off. In an older recording it is 0 in a great
+  foe's fight as well, while your bars stay. So it belongs to the compass alone, and not to the whole HUD.
 
-  CHANGE 1 leads the first of the four, in small steps: up to 120 degrees a second, gained and lost softly, as a person
-  would turn. CHANGE 2 and the ones after it lead all four at once. Which of the two he follows tells which place the
-  game draws him by. When the step ends he is turned back in the same way, and what stood there is put back to the last
-  bit.
+  CHANGE 1 writes 0 there once, and then only looks. If the game sets it again by itself, the change is over, and I
+  learn how soon. CHANGES 2 and 3 write 0 again whenever the game has put 1 there. When the step ends, 1 is written
+  back.
 
-  What for: so that somebody you speak to with EldenNet can turn to you, where the game itself only turns their head.
+  What for: the setting you asked for, to hide and show the compass from GraceUI. This tells whether one write is enough
+  for it, whether it must be held, or whether it needs another way.
+
+  THE LONG ROW looks for the compass's place: which of the game's objects holds the two numbers that say where in the
+  picture it is drawn. That only reads. Moving the compass would be a package of its own, and a question to you first.
 
 
 What it reads and writes
 ------------------------
 
-  WRITES into the game's memory: the way Varre's body faces, four numbers together, in one place or in all four, and
-  nothing else: not where he stands, not his head, nobody else's body, and not yours. Before each write the program
-  looks for itself: the memory is the game's own data and not its code, the numbers that say whose body it is stand
-  there still, and an upright heading stands in the place, his own or the one we wrote. Otherwise it writes nothing and
-  lets go. It calls nothing in the game, and EldenNet itself hooks nothing.
+  WRITES into the game's memory: one byte, the compass's switch, 0 and then 1 again, and nothing else: no other part of
+  the HUD, not the compass's place, and no setting of yours. Before each write the program looks for itself: the memory
+  is the game's own data and not its code, the object is still the one that holds the HUD, the byte is 1 or our own 0,
+  and no menu is open. Otherwise it writes nothing. It calls nothing in the game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
   which of its main objects; your character and those near you, five times a second; some of the game's event flags; and
-  the numbers that say which menu or list is up. The tape has three pieces of the memory of the four people nearest to
-  you, as they change: numbers, with no text in them.
+  the numbers that say which menu is up. The tape has a piece of the HUD's own memory as it changes: numbers, with no
+  text in them. The search goes through the objects behind the HUD and writes down where the compass's two numbers stand
+  and the other plain numbers beside them, no text.
   THE PICTURES: at each press while a save is loaded, when a menu changes, one each half minute otherwise, and one for
   each note. Only the game's own window, only while it is in front, and none while the main menu's system page or its
   status page is up, since both show your character's name. Other pages with the name may be in one: please look
@@ -209,7 +214,7 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  1-turn.cmd              The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  1-compass.cmd           The job's start file. JOBS.json names it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, lists the steps, takes the pictures, watches the game until it ends, and

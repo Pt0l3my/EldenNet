@@ -12235,7 +12235,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 56, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 57, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -12881,7 +12881,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -13016,7 +13016,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -13154,7 +13154,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -13288,7 +13288,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -13443,7 +13443,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -13582,7 +13582,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -13767,7 +13767,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -13936,7 +13936,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -14102,7 +14102,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -14320,7 +14320,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -14722,7 +14722,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -15415,6 +15415,10 @@ def read_compass_gal(gal):
     """Package 70's gal/: the foes watch's, with the compass's two leads where --view-turns keeps them, and the gauge
     board's number where --own-menu moves it."""
     read_foes_gal(gal)
+    compass_fields(gal)
+
+
+def compass_fields(gal, more=""):
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
         body = f.read()
@@ -15423,7 +15427,7 @@ def read_compass_gal(gal):
     with open(layout, "w") as f:
         f.write(body.replace(state, state.replace("0x78", "0x8") +
                              'compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui" }\n'
-                             'compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui" }\n', 1))
+                             'compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui" }\n' + more, 1))
 
 
 def read_foes_gal(gal):
@@ -16100,7 +16104,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 56,
+    need(d["report"] == "lodestar" and d["schema"] == 57,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -18008,7 +18012,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p73-heads": [1] * 9, "p74-turn": [1] * 13}
+                "p73-heads": [1] * 9, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -18095,7 +18099,7 @@ def check_read_job(file, more):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 56, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 57, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -19316,7 +19320,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p74-turn")
+JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p74-turn", "p75-compass")
 
 
 def job_env(job):
@@ -20038,6 +20042,12 @@ def turn_gal(gal):
         f.write(body)
 
 
+def switch_gal(gal):
+    """The trials' gal/ with the compass's switch and the byte that says a menu is up (package 75)."""
+    read_lines_gal(gal)
+    compass_fields(gal, 'compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }\n')
+
+
 def install_trial(text, writer=True, job=None, more=None, gal=None):
     def then(paths):
         (with_job_file(job) if job else with_own_job(text))(paths)
@@ -20148,6 +20158,64 @@ TURN_FIRST, TURN_OWN, TURN_LAST = "1", "2", "3"
 TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
 
+SWITCH_COLUMNS = ("span", "end", "open_ms", "leaving_ms", "looks", "writes", "held", "rested", "covered", "first_us")
+# How the stand-in's game goes about the compass's switch (--compass-switch): in every frame, or only for its own menus.
+SWITCH_EACH, SWITCH_ONCE = "1", "2"
+SWITCH_BACK, SWITCH_REST = 2, 3  # how a time ended (en::ledger::SwitchEnd): put on again by us, or found so
+
+
+def compass_drawn(result):
+    """How the compass went and came by the game's own word: (shown, wanted) at each change, from the first time it stood."""
+    seen = [(int(e["shown"]), int(e["wanted"])) for e in result.events("FAKEGAME", "compass")]
+    print("    the compass as drawn: %d changes %s" % (len(seen), seen[:24]))
+    return seen
+
+
+def check_switches(d, result, failures, want):
+    """The report's switches: `want` has, for each step, (what, the ways it may have ended)."""
+    told, spans, places = trial_report(result, failures, d)
+    need([(s["what"], s["begun"], s["opened"]) for s in spans] == [(w[0], 1, 1) for w in want], "the steps: %s" % spans, failures)
+    need(not places and told.get("trial_sheet") == 0 and not told.get("trial_turns"), "places of another trial: %s, sheet %s" % (
+        places, told.get("trial_sheet")), failures)
+    times = [dict(zip(SWITCH_COLUMNS, r)) for r in rows_by(told.get("trial_switches", []), len(SWITCH_COLUMNS))]
+    for t in times:
+        print("    switch: %s" % t)
+    need([t["span"] for t in times] == list(range(len(want))) and all(t["end"] in w[1] for t, w in zip(times, want)),
+         "the switches: %s" % times, failures)
+    return times, compass_drawn(result)
+
+
+def job_trial_compass(result, d, foes, pictured, folder):
+    """The compass is put away by its switch for a time, held away for another, and held through the game's own menu,
+    under which nothing is written; by the game's own word it is away in those three times and at no other, and it is
+    there at the end. The search finds the one object that holds its place, by both numbers, 16 bytes apart."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p75-compass")[0].decode())
+    times, seen = check_switches(d, result, failures, [(w, (SWITCH_BACK,)) for w in (14, 15, 15)])
+    if len(times) == 3:
+        # (Each lasts as long as the harness lets a row stand, five seconds.)
+        need(all(4_000 <= t["open_ms"] <= 7_000 and t["leaving_ms"] < 100 and t["looks"] > 1000 for t in times), "the times: %s" %
+             times, failures)
+        need([(t["writes"], t["rested"]) for t in times] == [(1, 0), (1, 0), (2, 1)] and
+             [t["covered"] > 100 for t in times] == [False, False, True], "the writes: %s" % times, failures)
+    # Away by our word (wanted, not shown); in the third the menu takes it, and the game's own 1 stands for a frame or none.
+    ours = [n for n, s in enumerate(seen) if s == (0, 1)]
+    need(len(ours) in (3, 4) and seen and seen[-1][0] == 1, "the compass by the game's own word: %s" % seen, failures)
+    tool, path = tape_tool("turns")
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode == 0:
+        with open(file, "rb") as f:
+            data = f.read()
+        told, f = d.get("view_turns") or {}, tool.File(data)
+        need(told.get("turn_places") == len(f.places) == 1 and told.get("turn_places_more") == 0 and told.get("turn_bytes") == len(data) and
+             told.get("turn_stage") == 5 and told.get("turn_full") is False, "the search's counts: %s" % {
+                 k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+        need([(f.way(p[0]), *p[1:]) for p in f.places] == [(STRIP_ROAD[:3], 0x8C, 0x9C, 0, 1)], "the place: %s" % f.places, failures)
+    need(pictured == list(range(1, 12)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p75-compass", folder)
+
+
 def turned_ways(result):
     """How far the body was drawn turned, by the game's own word: each time from rest to rest, the ways between."""
     ways, runs = [int(e["off"]) for e in result.events("FAKEGAME", "faces")], [[]]
@@ -20256,6 +20324,77 @@ def turn_ignored(turns):
     failures = []
     need(turns and turns[0]["rest1"] > 60, "the first place, as the game puts it back: %s" % turns, failures)
     return failures
+
+
+TRIAL_COMPASS = """schema = 1
+id = "own-again"
+what = "the harness's own: the compass"
+
+[seek]
+fields = ["hud_leads.compass_on"]
+
+[[step]]
+do = "Look at the compass"
+detail = "Then press Pause."
+button = "I look at it"
+
+[[step]]
+wait = 6
+title = "It is put away once"
+trial = "switch_off"
+mark = true
+
+[[step]]
+wait = 5
+title = "It is left alone"
+mark = true
+
+[[step]]
+wait = 6
+title = "It is held away"
+trial = "switch_hold"
+mark = true
+
+[[step]]
+do = "Is it back?"
+detail = "Then press Pause."
+button = "It is back"
+"""
+
+
+def check_switch_each(result):
+    """A game that sets the switch in every frame: one write is gone with the next frame, and the report says after how
+    long; held, the compass stays away by the game's own word, and is back at the end."""
+    failures = any_line(result, "ELDENNET", "read", stage="trials", loaded=1, why="none")
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    times, seen = check_switches(None, result, failures, [(14, (SWITCH_REST,)), (15, (SWITCH_BACK, SWITCH_REST))])
+    if len(times) == 2:
+        need(times[0]["writes"] == 1 and times[0]["first_us"] < 100_000 and times[1]["writes"] > 150 and
+             times[1]["open_ms"] > 4000 and times[1]["writes"] - times[1]["rested"] in (0, 1), "the writes: %s" % times, failures)
+    need(1 <= sum(s[0] == 0 for s in seen) < 40 and seen[-1][0] == 1, "by the game's own word: %s" % seen, failures)
+    return failures
+
+
+def check_switch_end(result):
+    """The End key, struck half a second after the compass went: it is there again in the next frame, and nothing is
+    changed again."""
+    failures = any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    told, spans, _ = trial_report(result, failures)
+    times = [dict(zip(SWITCH_COLUMNS, r)) for r in rows_by(told.get("trial_switches", []), len(SWITCH_COLUMNS))]
+    need(told.get("trial_stopped") is True and len(times) == 1 and times[0]["end"] == SWITCH_BACK and times[0]["open_ms"] < 1500,
+         "the key: stopped %s, %s" % (told.get("trial_stopped"), times), failures)
+    need([s["opened"] for s in spans] == [1, 0], "the steps: %s" % spans, failures)
+    seen = compass_drawn(result)
+    need([s[0] for s in seen] in ([1, 0, 1], [0, 1, 0, 1]), "by the game's own word: %s" % seen, failures)
+    return failures
+
+
+for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SWITCH_ONCE, check_switch_end)):
+    case("launcher-eldennet-trial-compass-" + _name,
+         trial_args(TRIAL_COMPASS, "--view-turns", "0,100", "--compass-switch", _how,
+                    *(["--end-on-change", "30"] if _name == "end" else [])),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+         prepare=install_trial(TRIAL_COMPASS, gal=switch_gal), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
 
 
 for _name, _how, _check, _what in (
@@ -20509,15 +20648,18 @@ TRIAL_CASES = {
     "job-turn": ("p74-turn", "5", ["--turns", TURN_FIRST, "--near-life", "1,3,0,0", "--walk-turn", "3",
                                    "--talk-lines", "--talk-who", "0", "--talk-spans", "58,68", "--prompt", "--prompt-spans",
                                    "2,100"], 5400, job_trial_turn),
+    "job-compass": ("p75-compass", "5", ["--view-turns", "0,100", "--compass-switch", SWITCH_ONCE, "--compass-menu", "3"], 5000,
+                    job_trial_compass),
     "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
 }
+TRIAL_GAL = {"p74-turn": turn_gal, "p75-compass": switch_gal}
 for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
     case("launcher-eldennet-trial-" + _name,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(_job, "eldennet-launcher.exe") + ["--read-pace-s", _pace] + PACE_MS +
          game(*JOB_GAME, *_happen, "--close-window-at", str(_close_at), frames=_close_at + 120),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=job_env(_job), timeout=300, cwd="{case}",
-         prepare=install_trial(None, job=_job, gal=turn_gal if _job == "p74-turn" else None), check=check_read_job(_job, _more),
+         prepare=install_trial(None, job=_job, gal=TRIAL_GAL.get(_job)), check=check_read_job(_job, _more),
          what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
 for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none", job_trial_no_sound, no_silent_game)):
     case("launcher-eldennet-trial-" + _name,

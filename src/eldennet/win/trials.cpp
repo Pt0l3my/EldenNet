@@ -35,6 +35,8 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
       case en::gal::job::Trial::MuteBoth: s.what = trial::What::MuteBoth; break;
       case en::gal::job::Trial::Turn: s.what = trial::What::Turn; break;
       case en::gal::job::Trial::TurnAll: s.what = trial::What::TurnAll; break;
+      case en::gal::job::Trial::SwitchOff: s.what = trial::What::SwitchOff; break;
+      case en::gal::job::Trial::SwitchHold: s.what = trial::What::SwitchHold; break;
     }
     s.mark = t.mark;
     s.from_ms = t.from_ms;
@@ -70,7 +72,8 @@ Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job, std::wst
     : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_), pipe_(std::move(reader)),
       ask_(pipe_, std::string(kVersionLabel), std::move(game)) {
   turns_ = std::ranges::any_of(spans_, [](const trial::Span& s) { return trial::turns(s.what); });
-  if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what != trial::What::Look && !trial::turns(s.what); })) {
+  switches_ = std::ranges::any_of(spans_, [](const trial::Span& s) { return trial::switches(s.what); });
+  if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what == trial::What::Row || trial::talks(s.what); })) {
     sheet_ = 1;
   }
   if (std::ranges::any_of(spans_, [](const trial::Span& s) {
@@ -84,6 +87,7 @@ Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job, std::wst
     found->places.reserve(std::size_t{trial::Ledger::kTold} * en::gal::lodestar::TrialsFound::kPlaceColumns);
     found->lines.reserve(trial::Director::kStood * en::gal::lodestar::TrialsFound::kLineColumns);
     found->turns.reserve(std::size_t{en::ledger::Turner::kTurns} * en::gal::lodestar::TrialsFound::kTurnColumns);
+    found->switches.reserve(std::size_t{en::ledger::Switcher::kTimes} * en::gal::lodestar::TrialsFound::kSwitchColumns);
   }
 }
 
@@ -154,6 +158,12 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
       }
       seen.person = &person;
       seen.me = place->player;
+    }
+  }
+  if (switches_) {
+    if (const auto at = backend.switch_place(gt)) {
+      seen.compass = {true, {trial::Guard{at->object_at, at->object, 8, 0}, trial::Guard{at->object, at->cls, 8, 0}},
+                      at->address, at->cover};
     }
   }
   if (sound_[0] == 1) hand_sounds();
@@ -234,6 +244,7 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   out.places.clear();
   out.lines.clear();
   out.turns.clear();
+  out.switches.clear();
   for (const trial::Director::Stood& s : director_.stood()) {
     for (const std::uint32_t n : {s.mark, s.nth, s.place, s.from_ms, s.ms}) out.lines.push_back(n);
   }
@@ -252,6 +263,13 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
       for (const std::uint32_t n : {i, static_cast<std::uint32_t>(p.place), static_cast<std::uint32_t>(p.end), p.open_ms,
                                     p.writes, p.looks, p.held, p.emptied, p.leaving_ms}) {
         out.places.push_back(n);
+      }
+    }
+    trial::SwitchTold away;
+    if (t.away >= 0 && out.switches.size() < out.switches.capacity() && api_.switch_told(t.away, &away) != 0) {
+      for (const std::uint32_t n : {i, static_cast<std::uint32_t>(away.end), away.open_ms, away.leaving_ms, away.looks,
+                                    away.writes, away.held, away.rested, away.covered, away.first_us}) {
+        out.switches.push_back(n);
       }
     }
     trial::TurnTold p;

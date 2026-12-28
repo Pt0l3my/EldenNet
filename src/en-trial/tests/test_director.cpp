@@ -49,6 +49,20 @@ struct FakeHands final : Hands {
     turning = false;
   }
   bool turn_open() noexcept override { return turning; }
+  std::vector<SwitchAsk> put_off;
+  bool away = false;
+  std::uint32_t put_back = 0;
+  std::int32_t switch_off(const SwitchAsk& ask) noexcept override {
+    if (refuse != 0) return refuse;
+    put_off.push_back(ask);
+    away = true;
+    return static_cast<std::int32_t>(put_off.size() - 1);
+  }
+  void switch_back() noexcept override {
+    ++put_back;
+    away = false;
+  }
+  bool switch_open() noexcept override { return away; }
   std::size_t of(std::uint32_t row) const {
     std::size_t n = 0;
     for (const auto& [id, a] : open_now) n += a.guard[0].value == row ? 1u : 0u;
@@ -90,6 +104,7 @@ struct Play {
     s.to_told = true;
     s.rests = false;
     seen.person = &person;
+    seen.compass = {true, {Guard{0x5000, 0x200000, 8, 0}, Guard{0x200000, 0x7000, 8, 0}}, 0x201070, 0x201068};
   }
   void press() {
     ++seen.marks;
@@ -128,6 +143,80 @@ TEST_CASE("a look: the nearest person who stands near is asked for once, for the
   CHECK(p.hands.asks.size() == 1);
   CHECK(p.d.told()[0].ended);
   CHECK(p.d.told()[0].why == Why::None);
+}
+
+TEST_CASE("the compass: put away once for its step, by one write or held, and on again when the step is over") {
+  for (const What what : {What::SwitchOff, What::SwitchHold}) {
+    Play p({{what, 1, 0, 10'000}});
+    p.press();
+    REQUIRE(p.hands.put_off.size() == 1);
+    const SwitchAsk& a = p.hands.put_off[0];
+    CHECK(a.guard[0].value == 0x200000);
+    CHECK(a.guard[1].address == 0x200000);
+    CHECK(a.address == 0x201070);
+    CHECK(a.cover == 0x201068);
+    CHECK(a.hold == (what == What::SwitchHold ? 1 : 0));
+    p.run(9'900, 77);  // whoever speaks
+    CHECK(p.hands.away);
+    p.run(200);
+    CHECK_FALSE(p.hands.away);
+    CHECK(p.hands.put_back == 1);
+    CHECK(p.hands.put_off.size() == 1);
+    CHECK(p.d.told()[0].why == Why::None);
+    CHECK(p.d.told()[0].away == 0);
+    CHECK(p.d.told()[0].opened == 1);
+    CHECK(p.d.stood().empty());
+  }
+}
+
+TEST_CASE("the compass: a danger, the hands' own end and the round's leave end it; a refusal is asked for again") {
+  const std::vector<Span> spans{{What::SwitchHold, 1, 0, 10'000}};
+  {
+    Play p(spans);
+    p.press();
+    p.seen.busy = true;
+    p.run(100);
+    CHECK(p.d.told()[0].why == Why::Busy);
+    CHECK(p.hands.put_back == 1);
+    p.seen.busy = false;
+    p.run(1'000);
+    CHECK(p.hands.put_off.size() == 1);
+  }
+  {
+    Play p(spans);
+    p.press();
+    p.hands.away = false;  // the game has put it on, or the tester's key was pressed
+    p.run(100);
+    CHECK(p.d.told()[0].why == Why::LetGo);
+    p.run(1'000);
+    CHECK(p.hands.put_off.size() == 1);
+  }
+  {
+    Play p(spans);
+    p.press();
+    p.d.leave();
+    CHECK(p.hands.put_back == 1);
+  }
+  {
+    Play p(spans);
+    p.hands.refuse = static_cast<std::int32_t>(No::NotAtRest);  // a menu is open
+    p.press();
+    p.run(2'000);
+    CHECK_FALSE(p.d.told()[0].ended);
+    p.hands.refuse = 0;
+    p.run(100);
+    CHECK(p.hands.put_off.size() == 1);
+    CHECK(p.d.told()[0].refused == static_cast<std::int32_t>(No::NotAtRest));
+  }
+  {
+    Play p(spans);
+    p.seen.compass = {};
+    p.press();
+    p.run(9'900);
+    CHECK_FALSE(p.d.told()[0].ended);
+    p.run(200);
+    CHECK(p.hands.put_off.empty());
+  }
 }
 
 TEST_CASE("a turn: the person at hand, once, with the heading's places, and softly back when the step is over") {

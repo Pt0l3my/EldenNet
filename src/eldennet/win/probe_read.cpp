@@ -3133,6 +3133,8 @@ class Round {
       } else {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
         o.heading_at = heading->off;
+        o.place = job_->place;
+        if (o.place[0] != 0) o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
       }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;

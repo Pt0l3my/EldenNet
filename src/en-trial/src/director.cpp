@@ -39,6 +39,8 @@ std::string_view to_string(What what) noexcept {
     case What::MuteBoth: return "mute_both";
     case What::Turn: return "turn";
     case What::TurnAll: return "turn_all";
+    case What::SwitchOff: return "switch_off";
+    case What::SwitchHold: return "switch_hold";
   }
   return "";
 }
@@ -65,7 +67,7 @@ void Director::heard(std::uint32_t marks, std::uint32_t line, std::uint64_t now_
   if (line == heard_) return;
   heard_ = 0;
   const bool talk = std::any_of(spans_.begin(), spans_.end(), [&](const Span& s) {
-    return s.mark == marks && s.what != What::Look && s.what != What::Row && !turns(s.what);
+    return s.mark == marks && talks(s.what);
   });
   if (line == 0 || !talk || stood_.size() == kStood) return;
   const bool first = heard_mark_ != marks || stood_.empty();
@@ -97,9 +99,7 @@ void Director::begin(std::size_t i, const Seen& seen) noexcept {
   t.begun_ms = seen.since_mark_ms;
   if (t.what == What::Learn) talk_.clear();
   t.learned = static_cast<std::uint32_t>(talk_.size());
-  if (t.what != What::Look && t.what != What::Row && t.what != What::Learn && !turns(t.what) && talk_.empty()) {
-    finish(Why::NothingLearned);
-  }
+  if (talks(t.what) && t.what != What::Learn && talk_.empty()) finish(Why::NothingLearned);
 }
 
 // Everything of the span's goes back; the span stays the current one until its time is over.
@@ -108,6 +108,8 @@ void Director::finish(Why why) noexcept {
   SpanTold& t = told_[now_];
   if (turns(t.what)) {
     hands_.turn_back(why != Why::None);  // softly when the step is over, at once for any other reason
+  } else if (switches(t.what)) {
+    hands_.switch_back();
   } else if (t.what != What::Learn) {
     hands_.close_all();
   }
@@ -168,6 +170,8 @@ void Director::look(const Seen& seen) noexcept {
     case What::Look: return step_look(seen);
     case What::Turn:
     case What::TurnAll: return step_turn(seen);
+    case What::SwitchOff:
+    case What::SwitchHold: return step_switch(seen);
     case What::Row: return step_row();
     case What::Learn: return learn(seen);
     case What::Text:
@@ -250,6 +254,31 @@ void Director::step_turn(const Seen& seen) noexcept {
   person_ = p->handle;
   stood_at_ = s.place;
   to_ = s.to;
+}
+
+// The hands refuse it while a menu is open or the compass is away as it is: it is asked for again, a look each.
+void Director::step_switch(const Seen& seen) noexcept {
+  SpanTold& t = told_[now_];
+  if (done_) {
+    if (!hands_.switch_open()) finish(Why::LetGo);
+    return;
+  }
+  if (++tries_ > kTries) return finish(t.refused != 0 ? Why::Refused : Why::Nobody);
+  const Compass& c = seen.compass;
+  if (!c.read) return;
+  SwitchAsk a;
+  a.guard = c.guard;
+  a.address = c.address;
+  a.cover = c.cover;
+  a.hold = t.what == What::SwitchHold ? 1 : 0;
+  const std::int32_t got = hands_.switch_off(a);
+  if (got < 0) {
+    t.refused = got;
+    return;
+  }
+  ++t.opened;
+  t.away = got;
+  done_ = true;
 }
 
 void Director::step_row() noexcept {

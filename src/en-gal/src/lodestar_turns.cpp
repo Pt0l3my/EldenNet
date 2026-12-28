@@ -244,6 +244,21 @@ struct TurnSeek::Impl {
   std::uint64_t walk_ends_us = 0;
   bool walked = false;
 
+  // A place's search: where the two numbers were met, by address (an object's end is another's beginning, so one may be
+  // met more than once), then what holds them; and the first word of each of `holders`, as it was first told.
+  struct Hit {
+    std::uint64_t at = 0, second = 0;
+    std::uint8_t form = 0, unit = 0;
+    std::uint32_t node = kNobody;
+    friend bool operator==(const Hit& a, const Hit& b) { return a.at == b.at && a.second == b.second && a.form == b.form; }
+  };
+  static constexpr std::size_t kMaxHits = std::size_t{1} << 16;
+  std::vector<Hit> hits;
+  std::array<std::uint32_t, 5> quick_from{}, quick_span{};
+  std::vector<std::optional<std::uint64_t>> firsts;
+  std::uint32_t told_marks = 0;
+  std::uint64_t tell_us = 0;
+
   // The copies. `by`: the objects with a copy, by address. A bit of `noisy` is four bytes that differed while the view
   // stood still.
   std::vector<std::uint32_t> by;
@@ -279,16 +294,18 @@ struct TurnSeek::Impl {
 
   explicit Impl(Options options) : o(std::move(options)) {
     buffer.resize(kSpan);
-    o.objects = std::clamp<std::size_t>(o.objects, 16, kMaxObjects);
+    o.objects = std::clamp<std::size_t>(o.objects, 16, by_place() ? kMaxObjectsPlace : kMaxObjects);
     table.assign(std::bit_ceil(o.objects) * 2, 0);
     table_shift = 64 - std::countr_zero(table.size());
     f.by_depth.assign(kDepth + 1, 0);
     out.raw("ENTRN\0\0\1", 8);
-    out.u32(by_marks() ? 2 : 1);
+    out.u32(by_marks() ? 2 : by_place() ? 3 : 1);
     out.u32(16);
     f.by_marks = by_marks();
+    if (by_place()) make_quick();
   }
   [[nodiscard]] bool by_marks() const { return o.marker.from != 0; }
+  [[nodiscard]] bool by_place() const { return o.place[0] != 0 && o.place[1] != 0; }
 
   // Another HUD's object is another world's: what was met behind the first is gone, and so is all that was made of it.
   void begin_anew() {
@@ -308,6 +325,11 @@ struct TurnSeek::Impl {
     kept_entries.clear();
     moved.clear();
     has_moved.clear();
+    hits.clear();
+    holders.clear();
+    firsts.clear();
+    holders_next = 0;
+    f.places = f.places_more = 0;
     moved_next = at = 0;
     pass = 0;
     headings.fill(-1);
@@ -462,6 +484,7 @@ struct TurnSeek::Impl {
       return;
     }
     ++tier_read;
+    if (by_place()) meet(nodes[k].at, std::span<const std::byte>(buffer).first(got));
     if (nodes[k].parent == kNobody) got = std::min(got, kKeep);  // the next part has the rest
     const std::span<const std::byte> bytes = std::span<const std::byte>(buffer).first(got);
     const std::uint32_t depth = nodes[k].depth + 1u;
@@ -478,6 +501,132 @@ struct TurnSeek::Impl {
       }
       add(to, k, w / 8, depth);
     }
+  }
+
+  struct Kind {
+    std::uint8_t form;
+    std::uint32_t unit, size;
+  };
+  static constexpr std::array<Kind, 5> kKinds{{{kF32, 0, 4}, {kF32, 1, 4}, {kF64, 0, 8}, {kF64, 1, 8}, {kI32, 1, 4}}};
+  [[nodiscard]] double wanted_number(std::uint32_t unit, std::size_t which) const {
+    return static_cast<double>(o.place[which]) * (unit == 0 ? 1.0 : 20.0);
+  }
+  static double slack_of(std::uint32_t unit) { return unit == 0 ? 0.025 : 0.5; }  // a fortieth of a pixel
+  // Of each kind the first number's four bytes, from the least to the most (of a long fraction its upper four): what most
+  // objects are told apart by, in one sweep.
+  void make_quick() {
+    for (std::size_t i = 0; i < kKinds.size(); ++i) {
+      const Kind& kind = kKinds[i];
+      const double want = wanted_number(kind.unit, 0), by = slack_of(kind.unit);
+      const auto bits = [&](double v) {
+        if (kind.form == kF64) return static_cast<std::uint32_t>(std::bit_cast<std::uint64_t>(v) >> 32);
+        if (kind.form == kF32) return std::bit_cast<std::uint32_t>(static_cast<float>(v));
+        return static_cast<std::uint32_t>(static_cast<std::int32_t>(want));
+      };
+      const std::uint32_t one = bits(want - by), other = bits(want + by);
+      quick_from[i] = std::min(one, other);
+      quick_span[i] = std::max(one, other) - quick_from[i];
+    }
+  }
+  [[nodiscard]] bool may_hold(std::span<const std::byte> bytes) const {
+    std::uint32_t any = 0;
+    for (std::size_t at = 0; at + 4 <= bytes.size(); at += 4) {
+      std::uint32_t x = 0;
+      std::memcpy(&x, bytes.data() + at, 4);
+      for (std::size_t i = 0; i < kKinds.size(); ++i) any |= x - quick_from[i] <= quick_span[i] ? 1u : 0u;
+    }
+    return any != 0;
+  }
+
+  // Whether the place's two numbers stand in these bytes, near each other.
+  void meet(std::uint64_t a, std::span<const std::byte> bytes) {
+    if (!may_hold(bytes)) return;
+    const auto is = [&](std::size_t at, std::uint8_t form, std::uint32_t unit, std::size_t which) {
+      const double want = wanted_number(unit, which);
+      double v = 0;
+      if (form == kF64) {
+        std::memcpy(&v, bytes.data() + at, 8);
+      } else if (form == kF32) {
+        float one = 0;
+        std::memcpy(&one, bytes.data() + at, 4);
+        v = one;
+      } else {
+        std::int32_t one = 0;
+        std::memcpy(&one, bytes.data() + at, 4);
+        return one == static_cast<std::int32_t>(want);
+      }
+      return std::fabs(v - want) <= slack_of(unit);  // (false for what is no number)
+    };
+    for (const Kind& kind : kKinds) {
+      for (std::size_t at = 0; at + kind.size <= bytes.size(); at += kind.size) {
+        if (!is(at, kind.form, kind.unit, 0)) continue;
+        const std::size_t from = at > kPlaceApart ? at - kPlaceApart : 0;
+        const std::size_t to = std::min(bytes.size() - kind.size, at + kPlaceApart);
+        for (std::size_t b = from; b <= to && hits.size() < kMaxHits; b += kind.size) {
+          if (b == at || !is(b, kind.form, kind.unit, 1)) continue;
+          hits.push_back({a + at, a + b, kind.form, static_cast<std::uint8_t>(kind.unit)});
+        }
+      }
+    }
+  }
+
+  // The walk is over: which objects hold the place, the way to each, and where in it the numbers stand.
+  void tell_places() {
+    std::sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) {
+      return std::tuple(a.at, a.second, a.form) < std::tuple(b.at, b.second, b.form);
+    });
+    hits.erase(std::unique(hits.begin(), hits.end()), hits.end());
+    // The object that begins last before both numbers.
+    const auto low = [](const Hit& h) { return std::min(h.at, h.second); };
+    for (std::uint32_t k = 0; k < nodes.size(); ++k) {
+      const std::uint64_t a = nodes[k].at;
+      auto it = std::lower_bound(hits.begin(), hits.end(), a, [](const Hit& h, std::uint64_t x) { return h.at < x; });
+      for (; it != hits.end() && it->at - a < kSpan; ++it) {
+        if (low(*it) >= a && (it->node == kNobody || nodes[it->node].at < a)) it->node = k;
+      }
+    }
+    std::erase_if(hits, [](const Hit& h) { return h.node == kNobody; });
+    for (const Hit& h : hits) holders.push_back(h.node);
+    std::sort(holders.begin(), holders.end(), [&](std::uint32_t a, std::uint32_t b) {
+      return std::tuple(nodes[a].depth, a) < std::tuple(nodes[b].depth, b);
+    });
+    holders.erase(std::unique(holders.begin(), holders.end()), holders.end());
+    f.places = static_cast<std::uint32_t>(holders.size());
+    if (holders.size() > kMaxPlaces) {
+      f.places_more = static_cast<std::uint32_t>(holders.size() - kMaxPlaces);
+      holders.resize(kMaxPlaces);
+    }
+    tell_ways(holders);
+    for (const Hit& h : hits) {
+      if (std::find(holders.begin(), holders.end(), h.node) == holders.end()) continue;
+      out.u8(11);
+      out.u32(h.node);
+      out.u16(static_cast<std::uint32_t>(h.at - nodes[h.node].at));
+      out.u16(static_cast<std::uint32_t>(h.second - nodes[h.node].at));
+      out.u8(h.form);
+      out.u8(h.unit);
+    }
+    // From here on each is found by its way: a window that was closed may be made anew.
+    has_moved.assign(nodes.size(), 1);
+    firsts.assign(holders.size(), std::nullopt);
+    told_marks = marks.load(std::memory_order_acquire);
+    std::vector<Hit>().swap(hits);
+    std::vector<Other>().swap(others);
+    std::vector<Late>().swap(late);
+    walked = true;
+    reached.store(5, std::memory_order_release);
+    f.stage = 5;
+  }
+
+  // What stands still in them, once the walk is over and again a while after each press.
+  void follow_places(const proto::GameThread& gt, GuardedReader& reader) {
+    if (heading < 0) return;
+    if (const std::uint32_t m = marks.load(std::memory_order_acquire); m != told_marks) {
+      told_marks = m;
+      tell_us = now_us + kPlaceAfterUs;
+      holders_next = 0;
+    }
+    if (now_us >= tell_us) (void)tell_holders(gt, reader);
   }
 
   void walk(const proto::GameThread& gt, GuardedReader& reader) {
@@ -506,6 +655,7 @@ struct TurnSeek::Impl {
       if (!next_tier(full ? kFull : kWhole)) break;
     }
     f.late_left = static_cast<std::uint32_t>(late.size() - late_next);
+    if (by_place()) return tell_places();
     keep_room();
     walked = true;
   }
@@ -865,6 +1015,43 @@ struct TurnSeek::Impl {
     }
   }
 
+  // The way to each of these objects (kNobody: to none), and every other one to an object on it that was met.
+  void tell_ways(std::span<const std::uint32_t> of) {
+    std::vector<std::uint8_t> wanted_nodes(nodes.size(), 0);
+    std::vector<std::uint32_t> open;
+    const auto want = [&](std::uint32_t k) {
+      for (; k != kNobody && wanted_nodes[k] == 0; k = nodes[k].parent) {
+        wanted_nodes[k] = 1;
+        open.push_back(k);
+      }
+    };
+    for (const std::uint32_t k : of) want(k);
+    std::sort(others.begin(), others.end(), [](const Other& a, const Other& b) { return a.node < b.node; });
+    const auto others_of = [&](std::uint32_t k) {
+      return std::equal_range(others.begin(), others.end(), Other{k, 0, 0},
+                              [](const Other& a, const Other& b) { return a.node < b.node; });
+    };
+    // Every other parent of an object on the first way to a number, with the first way to that parent; no further.
+    const std::vector<std::uint32_t> on_the_way = open;
+    for (const std::uint32_t k : on_the_way) {
+      const auto [a, b] = others_of(k);
+      for (auto it = a; it != b; ++it) want(it->parent);
+    }
+    const auto node = [&](std::uint32_t k, std::uint32_t parent, std::uint32_t word) {
+      out.u8(3);
+      out.u32(k);
+      out.u32(parent);
+      out.u16(word);
+      out.u8(nodes[k].depth);
+    };
+    for (std::uint32_t k = 0; k < nodes.size(); ++k) {
+      if (wanted_nodes[k] != 0) node(k, nodes[k].parent, nodes[k].word);
+    }
+    for (const Other& x : others) {
+      if (wanted_nodes[x.node] != 0 && wanted_nodes[x.parent] != 0) node(x.node, x.parent, x.word);
+    }
+  }
+
   // The numbers that turned and came back: the ways to them, and what they read in each direction.
   void tell() {
     // Those nearest the roots, and before them all what can be more than a turn's sine or cosine.
@@ -916,41 +1103,12 @@ struct TurnSeek::Impl {
       const auto it = std::lower_bound(by.begin(), by.end(), nodes[k].at, [&](std::uint32_t b, std::uint64_t a) { return nodes[b].at < a; });
       return it == by.begin() || nodes[k].at - nodes[*(it - 1)].at >= kSpan ? kNobody : *(it - 1);
     };
-    std::vector<std::uint8_t> wanted_nodes(nodes.size(), 0);
-    std::vector<std::uint32_t> open;
-    const auto want = [&](std::uint32_t k) {
-      for (; k != kNobody && wanted_nodes[k] == 0; k = nodes[k].parent) {
-        wanted_nodes[k] = 1;
-        open.push_back(k);
-      }
-    };
+    std::vector<std::uint32_t> of_numbers;
     for (const Number& n : numbers) {
-      want(n.node);
-      want(before(n.node));
+      of_numbers.push_back(n.node);
+      of_numbers.push_back(before(n.node));
     }
-    std::sort(others.begin(), others.end(), [](const Other& a, const Other& b) { return a.node < b.node; });
-    const auto others_of = [&](std::uint32_t k) {
-      return std::equal_range(others.begin(), others.end(), Other{k, 0, 0}, [](const Other& a, const Other& b) { return a.node < b.node; });
-    };
-    // Every other parent of an object on the first way to a number, with the first way to that parent; no further.
-    const std::vector<std::uint32_t> on_the_way = open;
-    for (const std::uint32_t k : on_the_way) {
-      const auto [a, b] = others_of(k);
-      for (auto it = a; it != b; ++it) want(it->parent);
-    }
-    const auto node = [&](std::uint32_t k, std::uint32_t parent, std::uint32_t word) {
-      out.u8(3);
-      out.u32(k);
-      out.u32(parent);
-      out.u16(word);
-      out.u8(nodes[k].depth);
-    };
-    for (std::uint32_t k = 0; k < nodes.size(); ++k) {
-      if (wanted_nodes[k] != 0) node(k, nodes[k].parent, nodes[k].word);
-    }
-    for (const Other& x : others) {
-      if (wanted_nodes[x.node] != 0 && wanted_nodes[x.parent] != 0) node(x.node, x.parent, x.word);
-    }
+    tell_ways(of_numbers);
     for (const Number& n : numbers) {
       out.u8(4);
       out.u32(n.node);
@@ -986,6 +1144,11 @@ struct TurnSeek::Impl {
         if (read(gt, reader, a, std::span(buffer).first(n))) got = n;
       }
       if (reader.spent()) return false;
+      if (by_place() && got != 0) {
+        const std::uint64_t word = word64(buffer, 0);
+        if (!firsts[holders_next]) firsts[holders_next] = word;
+        if (word != *firsts[holders_next]) got = 0;  // another object stands there now
+      }
       std::vector<std::tuple<std::uint16_t, std::uint8_t, std::int32_t>> still_ones;
       const std::span<const std::byte> bytes = std::span<const std::byte>(buffer).first(got);
       for (std::uint32_t w = 0; w < got; w += 4) {
@@ -1274,6 +1437,8 @@ void TurnSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
     } else {
       m.walk(gt, reader);
     }
+  } else if (m.by_place()) {
+    m.follow_places(gt, reader);
   } else if (m.pass <= 4) {
     m.passes(gt, reader);
   } else if (m.by_marks()) {

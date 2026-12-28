@@ -270,6 +270,21 @@ std::optional<ErBackend::TurnPlace> ErBackend::turn_place(const GameThread& gt, 
   return out;
 }
 
+std::optional<ErBackend::SwitchPlace> ErBackend::switch_place(const GameThread& gt) {
+  const FieldLayout* const on = b_.field(Fld::CompassOn);
+  const FieldLayout* const cover = b_.field(Fld::CompassCover);
+  const auto slot = d_.address(Item::Hud);
+  if (!slot || on == nullptr || cover == nullptr || on->size != 1 || cover->size != 1) return std::nullopt;
+  const auto inst = reader_.copy<std::uint64_t>(gt, Group::Ui, *slot);
+  if (!inst || !plausible(*inst)) return std::nullopt;
+  const auto hud = object(gt, Group::Ui, Cls::HudLeads, *inst, kHudLeads, nullptr, false);
+  const auto first = hud ? reader_.copy<std::uint64_t>(gt, Group::Ui, *inst) : proto::Expected<std::uint64_t, ReadFault>{};
+  if (!hud || !first || *first == 0) return std::nullopt;
+  const auto is = hud->integer(on), covered = hud->integer(cover);
+  if (!is || !covered) return std::nullopt;
+  return SwitchPlace{*inst, *slot, *first, *inst + on->off, *inst + cover->off, *is, *covered};
+}
+
 bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
                        Follow how) {
   const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);

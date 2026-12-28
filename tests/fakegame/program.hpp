@@ -247,6 +247,14 @@ struct Options {
   // holds the heading and a switch where the layout's leads say (the switch is off while the board's state is not 3), and
   // three pointers behind it lies a strip whose place goes with the heading (CompassStrip's words).
   std::vector<std::uint32_t> view_turns;
+  // compass_switch (with view_turns; package 75): how the game goes about that switch: 0 and 1, it sets it in every frame;
+  // 2, only when what it should be changes (its own menus). With 1 and 2 a byte before it (0x1068) is 1 while a menu of
+  // the game's is up, the strip's clip holds a place of its own in the picture, and a line tells when the compass, drawn
+  // by what the switch held as the frame began, comes and goes.
+  std::uint32_t compass_switch = 0;
+  // compass_menu (with compass_switch): half a second after the compass was put away for the Nth time a menu of the
+  // game's own opens, for a second.
+  std::uint32_t compass_menu = 0;
   // list_marker (package 73): pairs (tenth of a second of the world, line, rising in time): from then on a person's list is
   // open and its marker stands on that line, 1 to 5; 0: no list; 100: the shop, before which the list is there and not
   // seen. The menu desk lies at the start of a block of 16 KiB, and a window that is made anew each time it opens hangs
@@ -544,6 +552,7 @@ void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
 bool body_turned();    // --turns: the body is drawn turned by an eighth of a round and more
+bool compass_away();   // --compass-switch: the compass is drawn away, and not by the game
 bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------

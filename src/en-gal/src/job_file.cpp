@@ -194,6 +194,16 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
     out.points_from = static_cast<std::uint32_t>(*from);
   }
   out.turns = seek.boolean("turns", false).value_or(false);
+  if (const toml::array* const place = seek.array("place", false)) {
+    const std::string where = seek.where("place");
+    if (!out.turns) errors.add(where, "needs turns");
+    if (place->size() != out.place.size()) errors.add(where, "must be 2 numbers, in whole pixels");
+    for (std::size_t i = 0; place->size() == out.place.size() && i < place->size(); ++i) {
+      const auto n = toml_read::integer_of(*place->get(i), toml_read::indexed(where, i), errors, -4096, 4096);
+      if (n && *n == 0) errors.add(toml_read::indexed(where, i), "must not be 0: too much holds it");
+      if (n) out.place[i] = static_cast<std::int32_t>(*n);
+    }
+  }
   if (const toml::table* marker = seek.table("marker", false)) {
     Table m(*marker, seek.where("marker"), errors);
     const auto from = m.integer("from", true, 1, kMaxMarks);
@@ -307,7 +317,7 @@ std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& wor
   return std::nullopt;
 }
 
-constexpr std::array<std::pair<std::string_view, Trial>, 14> kTrials{{{"look", Trial::Look},
+constexpr std::array<std::pair<std::string_view, Trial>, 16> kTrials{{{"look", Trial::Look},
                                                                       {"row", Trial::Row},
                                                                       {"learn", Trial::Learn},
                                                                       {"text", Trial::Text},
@@ -320,7 +330,9 @@ constexpr std::array<std::pair<std::string_view, Trial>, 14> kTrials{{{"look", T
                                                                       {"mute_short", Trial::MuteShort},
                                                                       {"mute_both", Trial::MuteBoth},
                                                                       {"turn", Trial::Turn},
-                                                                      {"turn_all", Trial::TurnAll}}};
+                                                                      {"turn_all", Trial::TurnAll},
+                                                                      {"switch_off", Trial::SwitchOff},
+                                                                      {"switch_hold", Trial::SwitchHold}}};
 constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
                                                                        {"again", SaveLook::Again},
                                                                        {"changed", SaveLook::Changed},
@@ -339,7 +351,7 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
     if (!trial) {
       errors.add(s.where("trial"),
                  "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short, mute_both, "
-                 "turn or turn_all");
+                 "turn, turn_all, switch_off or switch_hold");
       return;
     }
     step.trial = *trial;
@@ -352,10 +364,14 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
       if (!step.wait || step.seconds > kMaxTurnS) {
         errors.add(s.where("trial"), *word + " is only for a wait of at most " + std::to_string(kMaxTurnS) + " seconds");
       }
+    } else if (switches(*trial)) {
+      if (!step.wait || step.seconds > kMaxSwitchS) {
+        errors.add(s.where("trial"), *word + " is only for a wait of at most " + std::to_string(kMaxSwitchS) + " seconds");
+      }
     } else if (step.wait) {
-      errors.add(s.where("trial"), "is only for a step of the tester's, but for look, turn and turn_all");
+      errors.add(s.where("trial"), "is only for a step of the tester's, but for look, turn, turn_all, switch_off and switch_hold");
     }
-    if (*trial != Trial::Look && !turns(*trial) && *trial != Trial::Row && *trial != Trial::Learn &&
+    if (*trial != Trial::Look && !turns(*trial) && !switches(*trial) && *trial != Trial::Row && *trial != Trial::Learn &&
         !had([](const Step& p) { return p.trial == Trial::Learn; })) {
       errors.add(s.where("trial"), "needs an earlier step that learns the talk");
     }

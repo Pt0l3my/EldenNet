@@ -2,7 +2,7 @@
 // writes nothing itself: the file with the hands looks at each place again before it writes (trial.hpp).
 //
 // A job names spans of its own steps and one of the owner's changes in each: a person's look at the Tarnished; a person's
-// body turned to the Tarnished and back (first-writes §9);
+// body turned to the Tarnished and back (first-writes §9); the compass put away by its switch (§10);
 // the last row of the game's list of lines with no number for its text, while the game saves; and a talk already
 // heard with its lines' texts, voices or both at none, or with their voices led to a number that no sound has, or to a
 // silent sound of the game's own. For the talk the rows are learned from the talk as it is, in memory alone: no number
@@ -24,11 +24,18 @@ namespace en::trial {
 // Hush: the voice led to a number near its own that no sound has (round 58: with none at all the game skips the line);
 // HushFar: to one far from any; HushBoth: as Hush, and the text at none. Mute: the voice led to the longest silent sound
 // of the game's own (first-writes §7); MuteShort: to a shorter one; MuteBoth: as Mute, and the text at none. Turn: the
-// first place of a body's heading alone; TurnAll: every place of it that was read.
+// first place of a body's heading alone; TurnAll: every place of it that was read. SwitchOff: the compass's switch at 0
+// by one write; SwitchHold: by one whenever the game has put it on again.
 enum class What : std::uint8_t {
-  Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll
+  Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll,
+  SwitchOff, SwitchHold
 };
 [[nodiscard]] constexpr bool turns(What what) noexcept { return what == What::Turn || what == What::TurnAll; }
+[[nodiscard]] constexpr bool switches(What what) noexcept { return what == What::SwitchOff || what == What::SwitchHold; }
+// The steps that listen to a talk.
+[[nodiscard]] constexpr bool talks(What what) noexcept {
+  return what != What::Look && what != What::Row && !turns(what) && !switches(what);
+}
 [[nodiscard]] std::string_view to_string(What what) noexcept;
 
 inline constexpr std::uint32_t kUntilNext = 0xFFFFFFFF;
@@ -64,11 +71,19 @@ struct Person {
   Stance stance;                            // where a step turns somebody
 };
 
+// The compass's switch, as the reader found it in this look, with the words that lead there.
+struct Compass {
+  bool read = false;
+  std::array<Guard, 2> guard{};  // the HUD's static, and its object's first word
+  std::uint64_t address = 0, cover = 0;
+};
+
 struct Seen {
   std::uint32_t marks = 0, since_mark_ms = 0;
   bool busy = false;       // a danger, a loading screen, a filmed scene, the page for quitting: no trial
   std::uint64_t me = 0;    // the Tarnished's number
   const Person* person = nullptr;  // the nearest person, or nobody
+  Compass compass;                 // where a step puts it away
   std::uint32_t line = 0;  // the row spoken now, 0 for none
   std::uint64_t now_us = 0;
 };
@@ -84,6 +99,9 @@ class Hands {
   virtual void turn_aim(float to) noexcept = 0;
   virtual void turn_back(bool now) noexcept = 0;
   [[nodiscard]] virtual bool turn_open() noexcept = 0;
+  virtual std::int32_t switch_off(const SwitchAsk& ask) noexcept = 0;
+  virtual void switch_back() noexcept = 0;
+  [[nodiscard]] virtual bool switch_open() noexcept = 0;
 };
 class Rows {
  public:
@@ -104,7 +122,7 @@ class Director {
   static constexpr float kMovedM = 0.3f;                   // so far from where they stood, the game moves them
 
   // Why a span came to nothing or ended before its time.
-  // LetGo: the file with the hands let go of a turn by itself (its own count says how).
+  // LetGo: the file with the hands let go of a turn or of the switch by itself (its own count says how).
   enum class Why : std::uint8_t {
     None, Busy, Nobody, Far, NoRow, NothingLearned, Strayed, Refused, NoSound, Moved, LetGo
   };
@@ -118,6 +136,7 @@ class Director {
     std::uint32_t begun_ms = 0;                // after its press
     std::vector<std::int32_t> ids;             // the places' numbers, for the file's own counts
     std::int32_t turn = -1;                    // and the turn's
+    std::int32_t away = -1;                    // and the switch's
   };
 
   // A line spoken in a span of the talk's: by the press before it, which it is of the lines since that press (from 1),
@@ -159,6 +178,7 @@ class Director {
   void finish(Why why) noexcept;
   void step_look(const Seen& seen) noexcept;
   void step_turn(const Seen& seen) noexcept;
+  void step_switch(const Seen& seen) noexcept;
   void step_row() noexcept;
   void step_talk(const Seen& seen) noexcept;
   void learn(const Seen& seen) noexcept;

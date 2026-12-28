@@ -52,7 +52,12 @@ struct File {
   };
   std::map<std::uint32_t, std::vector<Stir>> stirs;  // by node
   std::map<std::uint32_t, std::vector<std::vector<Stir>>> stands;  // by node: each time it was told
-  std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0;
+  struct Place {
+    std::uint32_t node = 0, first = 0, second = 0;
+    int form = 0, unit = 0;
+  };
+  std::vector<Place> places;
+  std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0, stills = 0;
 
   explicit File(const std::vector<std::byte>& b) {
     std::size_t i = 0;
@@ -124,6 +129,8 @@ struct File {
         }
         case 8: {
           const std::uint32_t node = u32();
+          ++stills;
+          still[node].clear();  // the last time it was told
           for (std::uint32_t n = u16(); n > 0; --n) {
             const std::uint32_t offset = u16();
             const int form = u8();
@@ -153,6 +160,16 @@ struct File {
             one.value = u32();
             told.push_back(one);
           }
+          break;
+        }
+        case 11: {
+          Place p;
+          p.node = u32();
+          p.first = u16();
+          p.second = u16();
+          p.form = u8();
+          p.unit = u8();
+          places.push_back(p);
           break;
         }
         default:
@@ -367,6 +384,116 @@ struct Menu {
 };
 
 }  // namespace
+
+TEST_CASE("a place on the screen: found by its two numbers without a turn, near each other, in either order and form") {
+  Game g;
+  g.o.place = {-7, -435};
+  g.o.objects = Seek::kMaxObjectsPlace;
+  // The clip holds it in twentieths, as two rows of four would: 16 bytes apart. The strip in pixels, the other way round,
+  // as long fractions; what the film leads to besides, as whole numbers.
+  g.w.mem.put<float>(g.clip + 0x7C, -140.0f);
+  g.w.mem.put<float>(g.clip + 0x8C, -8700.0f);
+  g.w.mem.put<double>(g.strip + 0x60, -435.0);
+  g.w.mem.put<double>(g.strip + 0x80, -7.0);
+  const std::uint64_t whole = g.w.mem.alloc(0x400), far_apart = g.w.mem.alloc(0x200), one = g.w.mem.alloc(0x100);
+  g.w.mem.put<std::uint64_t>(g.film + 0x80, whole);
+  g.w.mem.put<std::int32_t>(whole + 0x300, -140);
+  g.w.mem.put<std::int32_t>(whole + 0x304, -8700);
+  g.w.mem.put<float>(whole + 0x10, 12.5f);
+  // Too far from each other, and one of them alone: nothing is told of these.
+  g.w.mem.put<std::uint64_t>(g.film + 0x88, far_apart);
+  g.w.mem.put<float>(far_apart + 0x10, -140.0f);
+  g.w.mem.put<float>(far_apart + 0x54, -8700.0f);
+  g.w.mem.put<std::uint64_t>(g.film + 0x90, one);
+  g.w.mem.put<float>(one + 0x20, -140.0f);
+  g.w.mem.put<float>(one + 0x24, -8690.0f);
+  Seek seek(g.o);
+  g.look(seek, 10);
+  CHECK(seek.stage() == 0);
+  seek.mark();
+  g.look(seek, 30);
+  CHECK(seek.stage() == 5);
+  lodestar::TurnsFound f = seek.found();
+  CHECK(f.places == 3);
+  CHECK(f.places_more == 0);
+  CHECK(f.passes.empty());
+  CHECK(f.kept_bytes == 0);
+  std::vector<std::byte> bytes = seek.drain();
+  {
+    const File file(bytes);
+    CHECK(file.schema == 3);
+    CHECK(file.numbers.empty());
+    REQUIRE(file.places.size() == 3);
+    const auto at = [&](const std::vector<std::uint32_t>& path) {
+      for (const File::Place& p : file.places) {
+        if (file.way(p.node) == path) return p;
+      }
+      FAIL("no such way");
+      return File::Place{};
+    };
+    const File::Place clip = at({0, Game::kFilm, Game::kClip}), strip = at({0, Game::kFilm, Game::kClip, Game::kStrip}),
+                      other = at({0, Game::kFilm, 0x80});
+    CHECK((clip.first == 0x7C && clip.second == 0x8C && clip.form == Seek::kF32 && clip.unit == 1));
+    CHECK((strip.first == 0x80 && strip.second == 0x60 && strip.form == Seek::kF64 && strip.unit == 0));
+    CHECK((other.first == 0x300 && other.second == 0x304 && other.form == Seek::kI32 && other.unit == 1));
+    CHECK(file.stills == 3);
+    CHECK(file.still.size() == 3);
+    CHECK(file.still.at(clip.node).at({0x7C, Seek::kF32}) == -2800);
+    CHECK(file.still.at(clip.node).at({0x30, Seek::kF32}) == 19200);
+    CHECK(file.still.at(other.node).at({0x10, Seek::kF32}) == 250);  // and nothing past the first 512 bytes
+    CHECK(file.still.at(other.node).size() == 1);
+  }
+  // Two seconds after a later press the same three once more, with what has changed; one that is another object now, no more.
+  g.w.mem.put<float>(g.clip + 0x34, 0.0f);
+  const std::uint64_t cls = 0x7777'0000'0001ull;
+  g.w.mem.put<std::uint64_t>(whole, cls);
+  seek.mark();
+  g.look(seek, 19);
+  std::vector<std::byte> more = seek.drain();
+  bytes.insert(bytes.end(), more.begin(), more.end());
+  CHECK(File(bytes).stills == 3);
+  g.look(seek, 5);
+  more = seek.drain();
+  bytes.insert(bytes.end(), more.begin(), more.end());
+  const File file(bytes);
+  CHECK(file.stills == 5);
+  CHECK(file.marks == 2);
+  for (const File::Place& p : file.places) {
+    if (p.unit == 1 && p.form == Seek::kF32) {
+      CHECK(file.still.at(p.node).count({0x34, Seek::kF32}) == 0);
+      CHECK(file.still.at(p.node).at({0x8C, Seek::kF32}) == -174000);
+    }
+  }
+}
+
+TEST_CASE("a place on the screen: sixty-four of what holds it at most, those nearest the root, and none is no fault") {
+  Game g;
+  g.o.place = {-7, -435};
+  Seek none(g.o);
+  none.mark();
+  g.look(none, 30);
+  CHECK(none.stage() == 5);
+  CHECK(none.found().places == 0);
+  CHECK(File(none.drain()).places.empty());
+  const std::uint64_t row = g.w.mem.alloc(0x400);
+  g.w.mem.put<std::uint64_t>(g.film + 0x100, row);
+  for (std::uint32_t i = 0; i < 70; ++i) {
+    const std::uint64_t at = g.w.mem.alloc(0x40);
+    g.w.mem.put<std::uint64_t>(row + i * 8, at);
+    g.w.mem.put<float>(at + 0x10, -7.0f);
+    g.w.mem.put<float>(at + 0x14, -435.0f);
+  }
+  g.w.mem.put<float>(g.film + 0x20, -7.0f);
+  g.w.mem.put<float>(g.film + 0x1C, -435.0f);
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 30);
+  CHECK(seek.found().places == 71);
+  CHECK(seek.found().places_more == 7);
+  const File file(seek.drain());
+  CHECK(file.places.size() == 64);
+  CHECK(std::any_of(file.places.begin(), file.places.end(), [&](const File::Place& p) { return file.way(p.node) == std::vector<std::uint32_t>{0, Game::kFilm}; }));
+}
 
 TEST_CASE("the numbers that turn with the view: a strip is found by them, with the way to it and what holds it") {
   Game g;

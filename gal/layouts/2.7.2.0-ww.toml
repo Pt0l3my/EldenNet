@@ -800,12 +800,14 @@ copy_size = 0x80
 status = "lead"
 [class.hud_leads.fields]
 hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
-# LEADS (round 38's tape, read again on 2026-12-27; the owner's O280): the view's heading in degrees, 0 to 360, 0 along
-# the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and a byte
-# beside it that read nothing while the HUD was put away and through a great foe's fight, one otherwise. LIKELY it says
-# whether the compass is shown. A job reads them; nothing in play does.
-compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "lead" }
-compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "lead" }
+# The compass (the owner's O280), confirmed by round 38's tape and round 65: the view's heading in degrees, 0 to 360, 0
+# along the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and
+# whether the compass is shown, held against pictures: nothing on the map, on the System page, with the HUD at Off and
+# through a great foe's fight. A LEAD: a byte beside them that read one while a menu was open and nothing in the world
+# (round 65 alone). Jobs read them; nothing in play does.
+compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "confirmed" }
+compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "confirmed" }
+compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }
 
 # From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
 # foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The banner's
