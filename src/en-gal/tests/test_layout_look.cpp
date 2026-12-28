@@ -199,6 +199,91 @@ TEST_CASE("layout look: a handle is told by whom it names, the main player's nev
   CHECK(read > 45);
 }
 
+TEST_CASE("layout look: the window a talk opens, a list or a question, only while it is up, and its kind by its place") {
+  const char* const popup = "popup = { off = 0x10, ty = \"ptr\", group = \"ui\" }";
+  Rig r({{popup, std::string(popup) + ", windows = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }"},
+         {"[class.popup]", R"([class.windows]
+copy_size = 0x10
+status = "lead"
+[class.windows.fields]
+window = { off = 0x8, ty = "ptr", group = "ui" }
+up = { off = 0x20, ty = "u32", far = true, group = "ui" }
+choice = { off = 0x28, ty = "i32", far = true, group = "ui" }
+
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui" }
+question = { off = 0x60, ty = "ptr", far = true, group = "ui" }
+list = { off = 0xB0, ty = "ptr", far = true, group = "ui" }
+
+[class.window_list]
+copy_size = 0x18
+status = "lead"
+[class.window_list.fields]
+count = { off = 0x10, ty = "u32", group = "ui" }
+lit = { off = 0x14, ty = "u32", group = "ui" }
+
+[class.window_question]
+copy_size = 0x18
+status = "lead"
+[class.window_question.fields]
+count = { off = 0x8, ty = "u32", group = "ui" }
+lit = { off = 0xC, ty = "u32", group = "ui" }
+
+[class.popup])"}},
+        {}, LayoutMode::Dev);
+  FakeWorld& w = r.w;
+  const std::vector<LayoutAsk> asks{ask("windows.up"),        ask("windows.choice"), ask("window.kind"),
+                                    ask("window_list.count"), ask("window_list.lit"), ask("window_question.count"),
+                                    ask("window_question.lit")};
+  // The menus' object, with room for the pointer. No talk has opened a window yet.
+  const std::uint64_t windows = w.mem.alloc(0x40), menus = w.mem.alloc(0x48);
+  for (std::uint64_t at = 0; at < 0x20; at += 8) {
+    w.mem.put<std::uint64_t>(menus + at, w.mem.get<std::uint64_t>(w.instance("menus") + at));
+  }
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  CHECK(r.look(asks) == std::vector<V>(asks.size(), state(V::kAway)));
+  w.mem.put<std::uint64_t>(menus + 0x40, windows);
+  w.mem.put<std::int32_t>(windows + 0x28, -1);
+  const std::uint64_t waiting = static_cast<std::uint64_t>(std::int64_t{-1});
+  CHECK(r.look(asks) == std::vector<V>{number(0), number(waiting), state(V::kAway), state(V::kAway), state(V::kAway),
+                                       state(V::kAway), state(V::kAway)});
+  // A list of five with its third line lit. What stands where a question's answers would is no address.
+  const std::uint64_t window = w.mem.alloc(0x100), lines = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(window, w.base + 0x1230);
+  w.mem.put<std::uint64_t>(window + 0xB0, lines);
+  w.mem.put<std::uint64_t>(window + 0x60, 0x0041'0052'0054'0053);
+  w.mem.put<std::uint32_t>(lines + 0x10, 5);
+  w.mem.put<std::uint32_t>(lines + 0x14, 2);
+  w.mem.put<std::uint64_t>(windows + 0x8, window);
+  w.mem.put<std::uint32_t>(windows + 0x20, 1);
+  const V kind{V::kRead, V::kInImage, 0x1230};
+  CHECK(r.look(asks) == std::vector<V>{number(1), number(waiting), kind, number(5), number(2), state(V::kFailed),
+                                       state(V::kFailed)});
+  // A question of two; and where a list's lines would stand something else does: neither of its numbers is told.
+  w.mem.put<std::uint64_t>(window, w.base + 0x4560);
+  w.mem.put<std::uint64_t>(window + 0x60, lines);
+  w.mem.put<std::uint32_t>(lines + 0x8, 2);
+  w.mem.put<std::uint32_t>(lines + 0xC, 1);
+  w.mem.put<std::uint32_t>(lines + 0x10, 0x0065'0068);
+  w.mem.put<std::uint32_t>(lines + 0x14, 41);
+  CHECK(r.look(asks) == std::vector<V>{number(1), number(waiting), V{V::kRead, V::kInImage, 0x4560}, state(V::kFailed),
+                                       state(V::kFailed), number(2), number(1)});
+  // A window whose first word leads out of the image is of no kind, and no address is told in its place.
+  w.mem.put<std::uint64_t>(window, lines);
+  CHECK(r.one("window.kind") == state(V::kFailed));
+  // The second answer is given, and the window goes: its pointer stays, and is not followed.
+  w.mem.put<std::int32_t>(windows + 0x28, 2);
+  w.mem.put<std::uint32_t>(windows + 0x20, 0);
+  CHECK(r.look(asks) == std::vector<V>{number(0), number(2), state(V::kAway), state(V::kAway), state(V::kAway),
+                                       state(V::kAway), state(V::kAway)});
+  // Every other pointer is told as there, an address in the image or not.
+  w.mem.put<std::uint64_t>(windows + 0x8, w.base + 0x1230);
+  CHECK(r.one("windows.window") == V{V::kRead, V::kThere, 1});
+}
+
 TEST_CASE("layout look: a wide number a table calls no handle is told by whom it names all the same") {
   Rig r({{"last_hit_by = { off = 0x28, ty = \"handle\"", "last_hit_by = { off = 0x28, ty = \"u64\""}});
   FakeWorld& w = r.w;

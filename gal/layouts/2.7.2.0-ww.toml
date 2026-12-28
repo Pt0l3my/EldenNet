@@ -786,9 +786,50 @@ subtitle_event = { off = 0x93, ty = "u8", group = "ui", status = "confirmed" }
 # not to be proposed again unread.
 menu_up = { off = 0xA8, ty = "u32", group = "ui" }
 npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
+# The way to the window a talk opens (round 66's tapes, below).
+windows = { off = 0x80, ty = "ptr", group = "ui" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
+
+# LEADS all, from round 66's tapes (one merchant's list of five, one question of two answers): the window a talk opens.
+# Jobs read them; nothing in play does. Confirmed only once this reader has read them on another list and another question.
+#   windows.up      one while a window of a talk is up, nothing otherwise. It is read before all that follows.
+#   windows.window  the window opened last: another object for each. The pointer stays when its window has gone.
+#   windows.choice  the number of the entry chosen: all ones from the opening until one is. It is the number the talk's
+#                   script gave the entry, not the line's place (the shop, first in the list, was 1; leaving, last, 0).
+#   window.kind     which class of window it is, told by where in the game's image its first word leads. Not read yet.
+#   window.list     a list's lines: how many there are, and which is lit, from 0 at the top. It goes round.
+#   window.question a question's answers, the same way. It does not go round.
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x58, ty = "u32", group = "ui" }
+choice = { off = 0x178, ty = "i32", far = true, group = "ui" }
+
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui" }
+question = { off = 0x6B8, ty = "ptr", far = true, group = "ui" }
+list = { off = 0xB00, ty = "ptr", far = true, group = "ui" }
+
+[class.window_list]
+copy_size = 0x48
+status = "lead"
+[class.window_list.fields]
+count = { off = 0x40, ty = "u32", group = "ui" }
+lit = { off = 0x44, ty = "u32", group = "ui" }
+
+[class.window_question]
+copy_size = 0x20
+status = "lead"
+[class.window_question.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
 
 # The HUD's state, as the menus' plans read it (the catalogue's hud.hud_state is the same number, below; CONFIRMED by
 # round 39 on each screen it met): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
