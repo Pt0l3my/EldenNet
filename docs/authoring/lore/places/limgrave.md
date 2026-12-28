@@ -114,6 +114,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Versions:** none.
 - **Leaves out:** the city's name and its people (level 3, with the older people's entry); what is hidden there; whose
   road it serves.
+- **Later (B204):** the line on what lies below is found by the city's name too, once a player says it. The text doesn't
+  name it still. "Where did the star fall?" finds the pit now.
 - **Test questions:** what is at the bottom; who lived there.
 - **Lexicon:** none new.
 

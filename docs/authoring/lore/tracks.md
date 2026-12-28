@@ -340,7 +340,12 @@ Notes on these.
 
 Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
 `rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
-`fia.at_roots`.
+`fia.at_roots`. *Later (2026-12-28):* `rogier.mark_sought` is 11109527, LIKELY (en-0123, y1.218): an event of the Hold
+waits for it, and only then looks for the mark. Fia's map doesn't come before it, LIKELY. All of his steps have a
+number now. Two lines say more since B203. His own at `mark_sought` ends: "Where it lies, you do not know." [LIKELY:
+he asks for it to be found and names no place; hers is the map to it.] Hers at `clue` tells where the map leads, "in a
+tomb in the north-east of Liurnia" [WIKI s0, the page on the map]. The tomb isn't named to him, and by her not by its
+name.
 
 ## 11. The Hold's people: Roderika, Nepheli, Gideon and Corhyn (drafted 2026-12-06)
 
@@ -3135,3 +3140,36 @@ price of the dew and where it is found.
 The doll's talks: the first answer can come at any of the three graces, and once she was spoken to at a later one she
 keeps to that talk at the earlier ones as well. So `past_told` may never come, and `wolf_told` can stand without it; no
 line or stage here asks for the first before the second (Lodestar's question, 2026-12-24).
+
+## 41. Where to look for what they asked (2026-12-28; sheet B204)
+
+Each source is the person's own page [WIKI], read for what they say themselves; the words are ours.
+
+- **The sorcerer on the balcony.** `mark_sought`: he names no place for the mark [LIKELY that he knows none]. `named`:
+  he suspects the witch at the manor of her family, north of the academy, where its old vassals have been gathering.
+- **The companion of the dying.** `clue`: her map leads to a tomb in the north-east of Liurnia.
+- **The young knight.** `learned`: they hide in a manor on Mount Gelmir's peak, reached by the old road that goes west
+  from the windmill village.
+- **The witch.** From `in_service` on: the half-wolf says after the general's fall that the star opened the way down.
+  That she knows it as well is LIKELY: the stars are hers to read, and she sent him.
+- **The man in the white mask.** `last_trial`: one's own maiden is the custom; as they have none, anyone's will do.
+- **The preceptor.** `scheme`: he describes the starlight and names no place; his servant sells a map to it, and he
+  doesn't say so.
+- **The beast in the sanctum.** `gurranq.fed`: with the first feeding he gives an eye of stone. By its own page it
+  trembles when Deathroot is near.
+- **The blind girl.** `following`: others gave her the fruit before, who wailed without words and touched her eyes
+  with thin, shaking hands. `another_fruit`: by its name the second kind bears the print of fingers.
+- **The secret medallion.** It is called so now by the three who speak of it, and in the line on the hidden snowfield.
+
+## 42. Where they go next (2026-12-28; sheet B205)
+
+Each source is the person's own page [WIKI], read for what they say themselves; the words are ours.
+
+- **The warrior jar.** `stuck_again`: once free he goes to the burning mountain in the north, to be forged anew there
+  without fear of cracking. `lava`: he finds it hardly more than lukewarm, may go eastward, and knows an old saying
+  about the fire on the giants' peak above the clouds. The line leaves out what that fire can do.
+- **The teacher of prayers.** `at_the_hold`, once the Tarnished has stood on the plateau: he thinks of leaving the
+  Hold to seek the scholar, who has come to these lands alone to think on the Golden Order. `seeking`: he supposes
+  that the scholar is nearer the Erdtree.
+- **The lord on the ruin.** `fort_retaken`: he sets out for his fort at once and will await the Tarnished there, to
+  knight them.
