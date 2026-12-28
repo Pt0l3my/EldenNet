@@ -1730,7 +1730,7 @@ struct Conversation::Impl {
     for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
       std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
     }
-    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.earlier, ctx.history); n != 0 && !r.regenerated) {
+    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history); n != 0 && !r.regenerated) {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
     }
   }

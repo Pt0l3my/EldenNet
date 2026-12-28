@@ -238,6 +238,14 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   in.new_world = ctx.new_world;
   if (r.journal) in.journal = journal_of(*r.journal);
   const std::vector<Memory> all = memories_of(r.memories);
+  // Changed by hand since the last journal: what stands now is as the player left it, and none of it gives way to the
+  // lines from before that. Which one it was, and what it said, the running game alone knows (StorePath::by_hand): the
+  // file holds no word that was taken away, so after a load all of them stay (WHY§2122).
+  if (r.untold > r.watermark) {
+    in.by_hand.upto = r.untold;
+    in.by_hand.stays.emplace_back(proto::db::kNameItem);
+    for (const Memory& m : all) in.by_hand.stays.push_back(m.k.id);
+  }
   const std::string self = "persona:" + r.job.persona;
   std::vector<proto::RowId> own_convs;
   for (const proto::ConversationRow& c : r.conversations) {

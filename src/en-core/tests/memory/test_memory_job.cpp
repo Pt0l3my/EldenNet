@@ -507,6 +507,28 @@ TEST_CASE("memory job: what a talk left it feeling is one clean sentence, until 
   CHECK(validate_reply(reply(json::array(), "They came by."), "stop", in, ctx).has_value());
 }
 
+TEST_CASE("memory job: changed by hand and the game closed at once: what stands is the player's when the talk is told") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  const std::string fisher = "The Tarnished was a fisher before all this.";
+  proto::MemoryRow row;
+  row.row = 1;
+  row.item = "k1";
+  row.body = json{{"id", "k1"}, {"text", fisher}, {"type", "promise"}, {"weight", 0.6}}.dump();
+  r.memories = {row};
+  CHECK(s.input(r).by_hand.stays.empty());
+  r.untold = 5;
+  const JobInput in = s.input(r);
+  CHECK(in.by_hand.stays == std::vector<std::string>{std::string(proto::db::kNameItem), "k1"});
+  CHECK(in.by_hand.upto == 5);
+  const auto asked = memory_messages(s.prompts, in);
+  REQUIRE(asked.has_value());
+  CHECK(asked->back().joined().find("has been set right since this talk") != std::string::npos);
+  // Once a journal has been written past it, it says nothing any more.
+  r.watermark = 5;
+  CHECK(s.input(r).by_hand.stays.empty());
+}
+
 TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked for again, never a wiped journal") {
   const Shipped s;
   JobInput in = s.input(evidence());

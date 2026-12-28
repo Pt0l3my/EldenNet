@@ -826,6 +826,9 @@ TEST_CASE("store: after a change by hand no line said before it is told word for
   const auto in = rig.send(db::JobInput{std::get<db::JobSaved>(saved.result).id});
   REQUIRE(std::holds_alternative<db::JobInputResult>(in.result));
   CHECK(std::get<db::JobInputResult>(in.result).evidence.size() == 2);
+  // And the job is told up to where the player's hand has the last word, after a load as well: the file holds it.
+  CHECK(std::get<db::JobInputResult>(in.result).untold == rig.next - 1);
+  CHECK(std::get<db::JobInputResult>(in.result).watermark < rig.next - 1);
   rig.ok(rig.send(journal(2)));
   CHECK(rig.value("SELECT count(*) FROM event_audience") == "0");
   said("Well met.");  // what is said after it is told again

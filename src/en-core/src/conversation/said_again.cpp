@@ -45,8 +45,8 @@ std::size_t find_phrase(std::span<const std::string> words, std::span<const std:
 // What a line puts, without what leads in or presses.
 std::vector<std::string> put(std::string_view line) {
   static constexpr auto kSmall = std::to_array<std::string_view>(
-      {"a", "an", "the", "please", "so", "and", "but", "then", "well", "oh", "ah", "hey", "again", "now", "once", "more",
-       "just", "still", "really"});
+      {"a", "an", "the", "please", "so", "and", "but", "then", "well", "oh", "ah", "hey", "again", "now", "once", "just",
+       "still", "really"});
   static constexpr auto kLead = std::to_array<std::string_view>(
       {"i asked you", "i asked", "i said", "i ask", "can you tell me", "could you tell me", "will you tell me",
        "do you know", "tell me", "answer me", "come on"});
@@ -60,6 +60,34 @@ std::vector<std::string> put(std::string_view line) {
     }
   }
   return w;
+}
+
+// Asks for the next thing, not for the same: "Tell me more about the ford", "What else do you know?" (Lore's e707).
+bool asks_for_more(std::span<const std::string> line) {
+  static constexpr auto kMore = std::to_array<std::string_view>(
+      {"more", "else", "other", "others", "another", "new", "next", "different", "further"});
+  return std::ranges::any_of(line, [](const std::string& w) { return among(kMore, w); });
+}
+
+constexpr auto kPoints = std::to_array<std::string_view>(
+    {"it", "its", "that", "thats", "this", "these", "those", "there", "here", "he", "hes", "him", "his", "she", "shes",
+     "her", "they", "them", "their", "one", "ones"});
+
+// Whether a line hangs on what was said just before it, and so is about another thing each time (e707).
+bool hangs_on_the_last(std::span<const std::string> line) {
+  static constexpr auto kHangs = std::to_array<std::string_view>(
+      {"what do you mean", "what does that mean", "how do you know", "how can you know", "are you sure", "are you certain",
+       "i dont understand", "i do not understand", "i dont follow", "i dont believe you", "i do not believe you",
+       "why do you say", "why do you ask", "what makes you say", "who told you", "do you think", "what do you think",
+       "do you believe", "do you mean", "is that true", "what happened then", "what did you do", "what will you do",
+       "what should i do", "what can i do", "what about you", "how can that be", "why would you", "would you do it"});
+  static constexpr auto kTails = std::to_array<std::string_view>({"about", "of", "by", "to", "with", "for"});
+  const auto bare = [](std::vector<std::string> w) {
+    std::erase_if(w, [](const std::string& x) { return among(kPoints, x) || among(kTails, x) || x == "so"; });
+    return w;
+  };
+  const std::vector<std::string> w = bare({line.begin(), line.end()});
+  return std::ranges::any_of(kHangs, [&](std::string_view p) { return w == bare(put(p)); });
 }
 
 constexpr std::size_t kLeastWords = 3;      // of a line that is said to be put again
@@ -83,27 +111,22 @@ std::size_t longest_run(std::span<const std::string> sentence, std::span<const s
 }  // namespace
 
 bool same_line(std::string_view a, std::string_view b) {
-  static constexpr auto kPoints = std::to_array<std::string_view>(
-      {"it", "its", "that", "thats", "this", "these", "those", "there", "here", "he", "hes", "him", "his", "she", "shes",
-       "her", "they", "them", "their", "one", "ones"});
   const std::vector<std::string> x = put(a);
-  if (x.size() < kLeastWords || x != put(b)) return false;
+  if (x.size() < kLeastWords || x != put(b) || asks_for_more(x) || hangs_on_the_last(x)) return false;
   // "What is that?" may ask of another thing each time; with a word of its own in it, it asks the same.
   const bool points = std::ranges::any_of(x, [](const std::string& w) { return among(kPoints, w); });
   return !points || !stems_of(a).empty();
 }
 
-std::size_t answered_before(std::string_view line, std::span<const Turn> earlier, std::span<const Turn> history) {
+std::size_t answered_before(std::string_view line, std::span<const Turn> history) {
   std::size_t n = 0;
-  for (const std::span<const Turn> turns : {earlier, history}) {
-    bool asked = false;  // in the Tarnished's lines since the persona last spoke
-    for (const Turn& t : turns) {
-      if (t.who == Turn::Who::Tarnished) {
-        asked = asked || same_line(line, t.text);
-      } else if (asked) {
-        ++n;
-        asked = false;
-      }
+  bool asked = false;  // in the Tarnished's lines since the persona last spoke
+  for (const Turn& t : history) {
+    if (t.who == Turn::Who::Tarnished) {
+      asked = asked || same_line(line, t.text);
+    } else if (asked) {
+      ++n;
+      asked = false;
     }
   }
   return n;
