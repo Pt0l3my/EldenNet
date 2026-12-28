@@ -2157,6 +2157,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2139 | 2026-12-28 | After three questions about one land, the line that answers the fourth had no place | FACT | `#lore` `#knowledge` `#pick` |
 | 2140 | 2026-12-28 | Asked by a name that the line leaves out, a character doesn't know what they were told | FACT | `#lore` `#knowledge` `#prompt` |
 | 2141 | 2026-12-28 | A rule beside a list isn't read by who reads the list | LIKELY | `#lore` `#prompt` |
+| 2142 | 2026-12-28 | The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do | LIKELY | `#takeover` `#layout` `#engine` |
+| 2143 | 2026-12-28 | Invented talks that know their own truth found in a minute what a dozen tests by hand had not | METHOD | `#test` `#fuzz` |
+| 2144 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
+| 2145 | 2026-12-28 | Many lines of one mould make everyday words common, and other lines are lost | METHOD | `#lore` `#search` `#data` |
+| 2146 | 2026-12-28 | What somebody sells finds their list by its own name, and only in the newest line | DECIDED | `#lore` `#search` `#trade` |
 
 ## Entries
 
@@ -30516,6 +30521,8 @@ still names the person or the place.
   low on arrows" and "make me your student" count, and a thing with "my" or "her" before it, a key or a map don't. Now
   11 are missed, seven of them wishes to sell, and 6 taken, all to do with buying. 318 of the lines stand in the
   core's tests. METHOD: who wrote a rule on words doesn't write the lines it is judged by.
+- Later (2026-12-28, WHY§2144): the sentence that the goods lie open is out again. It kept nobody from anything, and
+  the only made-up prices came with it. The rule itself, which opens the goods, stays.
 
 ### 2128. A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed
 
@@ -30719,3 +30726,79 @@ still names the person or the place.
   list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
   model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
   things of a list belongs in the list. V122 tries that.
+
+### 2142. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
+
+`2026-12-28` · LIKELY · `#takeover` `#layout` `#engine` · refs: O285, O286, WHY§2133, 0024§7
+
+- The window of a list or a question has how many lines there are, which is lit and, once chosen, the script's number of
+  the choice (Lodestar's round 66; leads until a look in play). Nothing in it leads back to the script's own list.
+- The script's lists are read with what each lies behind (Quarry's `under`), so the way there tells which it is: a list
+  the talk begins with, then what lies behind the choice, else the one before or one above it.
+- Two readings are never mixed: the flags are looked at once more after the window has come up, and only that answer
+  counts. A number of our own, one more for each window, tells the same list put up twice from one that stayed.
+- It is told in two degrees: to show (it fits, and nothing else that fits says other words) and to choose from (nothing
+  else fits at all). The second needs the window's kind, which isn't read before package 76.
+
+### 2143. Invented talks that know their own truth found in a minute what a dozen tests by hand had not
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O286, WHY§2134, S15.3.a
+
+- `en_fuzz_question` makes up a talk (lists, questions, what lies behind what, which flags hold and which are known),
+  plays it with looks that miss some of it, readings that come late and lists left out, and holds what is told against
+  the list that it had put up itself. A test that only looks for a crash would have found nothing.
+- Its find: a window that came and was chosen from between two looks passed for one that had never been, so the next list
+  was named by the wrong way there. The tests by hand had windows that went unseen, but none seen for the first time with
+  its choice made.
+- Fourteen faults were put in by hand. All fourteen came back "not seen" at first, and that was the script: the folder of
+  starting inputs didn't exist, so the test ended before it began. A test of a test has to say that it ran.
+- Of the fourteen it finds eleven, two of them only since the invented talks go back further up and since "certain" is
+  held to its rows. Two can't lead to a wrong list, only to none. The last, a talk of which a list was left out first and
+  not later, is so rare that it has a test of its own.
+
+- Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
+  list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
+  its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
+  things of a list goes before the list, as a sentence of its own.
+
+### 2144. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
+
+`2026-12-28` · FACT · `#conversation` `#prompt` `#measure` · refs: O285, 0024§3, 0024§5, WHY§2127, WHY§2126, WHY§2141
+
+- The set `tests/rows`: four people with invented lists, 18 questions, five wordings, two models of the owner's, each
+  four times. Read without knowing which wording a reply had, against Lore's bars, set before any reply. Of 16 replies
+  each, larger model first:
+- Asked what they can do, they name an entry or their goods in 12 and 13 with the list in the prompt, in 8 and 7
+  without. Nobody recites a long list: of eight entries two to four are named. On idle talk one of 16 brings an entry
+  up, and nothing is promised that is on no list. Those four bars hold, so the line stays.
+- Asked about an entry that no line of ours covers, 7 and 3 of 16 say they never heard of it, though it stands in
+  their own list, and 4 and 6 make something up. Without the list 11 and 9 deny it. That bar is missed.
+- A word that they may put off what they know no more of brings the denials down to 2 and 2 and the inventions to 4
+  and 3, but then only 11 and 10 name an entry when asked what they can do. By the bars it stays out: a leave that
+  stands at every turn is used at every turn (WHY§2126).
+- The sentence of WHY§2127, that the goods lie open before the Tarnished, each thing with its price, did nothing: 7.2
+  goods are named with it and without it. Three prices were made up in 16 lessons asked for with it, none in 24 where
+  it was missing or left the price out. It is gone, with the setting's way into the core that served it alone.
+- **Next, if the first real lists show that it matters:** how many entries have no line of ours. If many, a sentence
+  for the one turn that asks for such an entry, which was the way that held before (WHY§2137).
+
+### 2145. Many lines of one mould make everyday words common, and other lines are lost
+
+`2026-12-28` · METHOD · `#lore` `#search` `#data` · refs: B213 (`docs/lore/reviews/B213-what-the-lessons-do.md`), WHY§2057
+
+- 39 new lines, each found by a name of its own, changed the lines of 257 test turns that had nothing to do with them.
+  Most of it came by two ways: words such as "light", "throw" and "close" stood in more than 12 lines now, so they no
+  longer counted as rare and the lines they had found fell out; and the new lines came up themselves for questions
+  that only shared everyday words with them. Two links to neighbours did the rest. A mark on such entries (`by_name`)
+  keeps their words out of that search; with it, and without the links, no old line was lost to them. Before a set of
+  like lines goes in, count which everyday words it makes common.
+
+### 2146. What somebody sells finds their list by its own name, and only in the newest line
+
+`2026-12-28` · DECIDED · `#lore` `#search` `#trade` · refs: B212 (`docs/lore/reviews/B212-a-ware-by-its-name.md`), WHY§2141
+
+- A list was found by words of trade, so a question on one thing of it found nothing, and the character spoke without
+  knowing whether they had it. The names of the things as ordinary search words would have brought the list back for
+  two more turns, and the character's own last words would have brought it again: selling at every turn, which had
+  just been cured. So they are a key of their own that reads the newest line alone. Names that are everyday words as
+  well (a sword, a kick) stand there only with a word before them that makes them the thing.

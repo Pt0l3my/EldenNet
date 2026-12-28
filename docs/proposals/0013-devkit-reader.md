@@ -2220,3 +2220,37 @@ Where the files lie and how they are laid out I know from memory and from what i
 - 24 faults put in on purpose. Three went by unseen at first: which of two faults is told, a block's length held against its pictures, and the body 0. Each has its case now.
 - The address and undefined-behaviour sanitizers, and a fuzz target each (`dk_movements`; `dk_script` now looks for played movements too), 90 seconds without a fault.
 - On the game's own files (2026-12-28, `en-0129`, game 2.7.2.0): every lead of 26.2 held. 27 of 27 bodies read in 0.6 s, from 54 binders, 16 of them a part and 11 by sets; `agree` is `files` (9,797); no table amiss of 662, with 17,527 entries; `silent` is 0 of 79. Of the scripts, 586 were read, and no step of another kind holds one of our people and a movement asked about. What it says of people is y1.227 and y1.228.
+
+## 27. Which movements turn a body on the spot, whatever their numbers (DataPiler's DP67; 2026-12-28, `test/turning-steps`, interface 28)
+
+The owner allowed it on 2026-12-28: "Allow wider look". Section 26 looks for numbers that are named beforehand, and the body of an ordinary human has none of the four by which others turn. This section finds a body's turning movements by what they do.
+
+### 27.1 What is asked, and what comes back
+
+- **`en_dk_turnings`** takes a character's number and up to 64 movements by their numbers, or none. It tells, for each of these whatever it does, and for every other movement of the body that turns it on the spot: how far it turns the body and to which side, how far from its beginning it ends, and how long it lasts.
+- **On the spot** means a turn of 20 degrees or more that ends less than a metre away. Of all others there are counts alone; the turning ones are also counted by their side and by how far they turn, in four steps.
+- **What is not told:** how the limbs move, the way between the beginning and the end, and which other movements there are.
+
+### 27.2 What is read: leads, and what bears them out
+
+These too are known from memory and from what is public about the format. No tool's code was read for them.
+
+| Lead | Borne out when |
+|---|---|
+| A movement's file is a box of boxes, each with its size and four letters; two are read, the data and the list of what stands where in it | `other` is next to 0 |
+| In the data stands the way of the whole body: two axes (upright and ahead), how many seconds it lasts, and the number of an item with its moments | `read` is more than next to nothing, `unclear` next to 0; the bodies that are known to have steps for a turn have one here |
+| It lasts as long as the curves of the limbs, whose length section 26 reads on its own | `agree` is near `read` |
+| A moment is four numbers: where the body stands, and how far it is turned | The four numbers by which 2010 and 3200 turn come out as turns that differ in side or size |
+
+- **A way is known by its look,** not by a table of the file's kinds: those may stand in a file of their own. Two ways in one file that differ are none.
+- **A turn past the back** is followed from moment to moment, never more than half round at a time. So 90 degrees across the back are 90, not 270.
+- **Which side is which** the numbers don't say. The known bodies' turns or a look in play does.
+- **Only a movement's own file is read.** One that takes another's is told by section 26.
+- **Not seen:** a turn that the game makes by its own program while a movement without a way plays.
+
+### 27.3 How it was tested
+
+- Invented files for each rule, and for each way in which one can be spoilt; every shorter piece of a good file; the library as a whole on an invented game.
+- 33 faults put in on purpose. Three went by unseen at first: the height left out of the distance, a file that is packed for itself, and which of two faults is told. Each has its case now.
+- The address and undefined-behaviour sanitizers, and the fuzz target of section 26 (`dk_movements`), which now reads its input as a way as well.
+- On the game's own files: not yet. `en-0130` is the first run.
