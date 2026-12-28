@@ -39,8 +39,8 @@ enum Byte : std::uint8_t {
   kKeep = 0xa7,  // into one of eight places, and from there
   kFetch = 0xaf,
   kHanded = 0xb8,    // a number the machine was handed, by its turn
-  kStillOut = 0xb9,  // whether the machine that was called is still at it
-  kCameBack = 0xba,
+  kCalled = 0xb9,    // how the machine that was called stands: the number that it came back with, or that it is still at it
+  kStillOut = 0xba,  // which this one stands for: "is it done" is the one held against the other
 };
 constexpr std::int64_t kFlag = 15;   // asks whether a flag is set
 constexpr std::int64_t kCount = 47;  // LIKELY asks for the number in so many flags, from this one on: a flag, how many
@@ -70,10 +70,25 @@ Value held_against(std::uint8_t how, const Condition& c, double b) {
 }
 
 Value held_against(std::uint8_t how, const CameBack& back, double b) {
-  if (back.out) return known(how == kIsNot);
+  if (back.is == CameBack::Is::Out) return known(how == kIsNot);
+  if (back.is == CameBack::Is::Untold) return Unknown{};
   Condition out{back.other, back.other};
   for (const auto& [number, ways] : back.with) (*compare(how, static_cast<double>(number), b) ? out.yes : out.no).join(ways);
+  (how == kIsNot ? out.yes : out.no).join(Ways::free());  // as long as it is still at it
   return out;
+}
+
+// Whether a machine is still at it, or is done.
+Value held_against_at_it(std::uint8_t how, const Value& what) {
+  if (std::holds_alternative<StillAtIt>(what)) return known(*compare(how, 0, 0));
+  const auto* back = std::get_if<CameBack>(&what);
+  if (back != nullptr && back->is == CameBack::Is::Out) return known(*compare(how, 0, 0));
+  if (how != kIs && how != kIsNot) return Unknown{};  // it is some number, and not known which
+  if (back == nullptr) return std::holds_alternative<std::int64_t>(what) ? Value{known(how == kIsNot)} : Value{Unknown{}};
+  if (back->is == CameBack::Is::Untold) return known(how == kIsNot);
+  Condition done{back->other, Ways::free()};
+  for (const auto& [number, ways] : back->with) done.yes.join(ways);
+  return how == kIsNot ? done : done.turned();
 }
 
 std::uint8_t other_way_round(std::uint8_t how) noexcept {
@@ -96,6 +111,8 @@ std::optional<double> real(const Value& v) {
 }
 
 Value hold(std::uint8_t how, const Value& a, const Value& b) {
+  if (std::holds_alternative<StillAtIt>(b)) return held_against_at_it(how, a);
+  if (std::holds_alternative<StillAtIt>(a)) return held_against_at_it(other_way_round(how), b);
   const auto x = real(a), y = real(b);
   if (x && y) return known(*compare(how, *x, *y));
   if (!x && !y) return Unknown{};
@@ -151,6 +168,13 @@ std::uint64_t mixed(const std::vector<std::int64_t>& numbers) noexcept {
   return mix;
 }
 
+// What isn't known, where the value is such a one.
+std::optional<Unknown> not_known(const Value& v) {
+  if (const auto* unknown = std::get_if<Unknown>(&v)) return *unknown;
+  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->is == CameBack::Is::Untold) return Unknown{};
+  return std::nullopt;
+}
+
 TalkHow told(std::uint8_t how) noexcept {
   switch (how) {
     case kAtMost: return TalkHow::AtMost;
@@ -184,8 +208,6 @@ void turn(std::span<TalkHeld> all) noexcept {
 
 }  // namespace
 
-Condition CameBack::is(std::int64_t number) const { return std::get<Condition>(held_against(kIs, *this, number)); }
-
 std::optional<std::int64_t> TalkWords::number(const Value& v) {
   if (const auto* n = std::get_if<std::int64_t>(&v)) return *n;
   return std::nullopt;
@@ -194,7 +216,7 @@ std::optional<std::int64_t> TalkWords::number(const Value& v) {
 Condition TalkWords::so(const Value& v) {
   if (const auto n = real(v)) return known(*n != 0);
   if (const auto* c = std::get_if<Condition>(&v)) return *c;
-  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && !back->out) {
+  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->is == CameBack::Is::Either) {
     return std::get<Condition>(held_against(kIsNot, *back, 0));
   }
   return {};
@@ -267,19 +289,17 @@ Value TalkWords::cleared(Value v, std::uint8_t byte) {
 
 Value TalkWords::opened(Value v, std::uint8_t how, const Value& a, const Value& b) const {
   if (known_ == nullptr || !known_->open || !std::holds_alternative<Unknown>(v)) return v;
-  const auto* left = std::get_if<Unknown>(&a);
-  const auto* right = std::get_if<Unknown>(&b);
-  if (left != nullptr && right == nullptr) return known_->open({left->question, left->given, told(how), real(b)});
-  if (right != nullptr && left == nullptr) return known_->open({right->question, right->given, told(other_way_round(how)), real(a)});
+  const auto left = not_known(a), right = not_known(b);
+  if (left && !right) return known_->open({left->question, left->given, told(how), real(b)});
+  if (right && !left) return known_->open({right->question, right->given, told(other_way_round(how)), real(a)});
   return known_->open({0, 0, TalkHow::Otherwise, std::nullopt});
 }
 
 Condition TalkWords::holds(const Value& v) {
-  if (const auto* asked_for = std::get_if<Unknown>(&v); asked_for != nullptr && known_ != nullptr && known_->open) {
+  if (const auto asked_for = not_known(v); asked_for && known_ != nullptr && known_->open) {
     return known_->open({asked_for->question, asked_for->given, TalkHow::Bare, std::nullopt});
   }
-
-  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->out && !lacks) {
+  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->is == CameBack::Is::Out && !lacks) {
     lacks = Lack{TalkHalt::Unclear, static_cast<std::int64_t>(TalkUnclear::Out)};
   }
   return so(v);
@@ -424,13 +444,11 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
                                                                               : std::nullopt;
       right = pile.put(handed ? Value{*handed} : part ? Value{*part} : Value{Unknown{}}, from);
       if (!handed && !part) lack(byte);
+    } else if (byte == kCalled) {
+      right = pile.put(back_ ? *back_ : Value{Unknown{}}, here);
+      if (!back_ || not_known(*back_)) lack(byte);
     } else if (byte == kStillOut) {
-      const bool told = known_ != nullptr && known_->out;
-      right = pile.put(told ? Value{std::int64_t{*known_->out}} : Value{Unknown{}}, here);
-      if (!told) lack(byte);
-    } else if (byte == kCameBack) {
-      right = pile.put(back_ ? Value{*back_} : Value{Unknown{}}, here);
-      if (!back_) lack(byte);
+      right = pile.put(StillAtIt{}, here);
     } else if (byte == kEnd) {
       break;
     } else if (byte != kGoOn && byte != kLeaveOff) {

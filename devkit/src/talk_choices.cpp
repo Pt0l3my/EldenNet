@@ -267,7 +267,6 @@ class Walk {
 
   TalkKnown known(Case& c) {
     TalkKnown k;
-    k.out = c.out;
     k.flag = [this](std::uint32_t flag) {
       const auto set = now_.flag ? now_.flag(flag) : std::nullopt;
       if (!set) out_.needs.insert(flag);
@@ -446,8 +445,8 @@ class Walk {
   void take(Machine& m, std::uint32_t state, Case& c) {
     const TalkKnown k = known(c);
     TalkWords words(m.given, &k, &c.kept);
-    if (c.out == std::optional(true)) words.came_back({{}, Ways::none(), true});
-    if (c.came && c.with) words.came_back({{{*c.with, Ways::free()}}, Ways::none(), false});
+    if (c.out == std::optional(true)) words.still_out();
+    if (c.came) words.came_back_with(c.with);
     static_cast<void>(take(m, state, talk_.states()[state].branches, c.here, c, words, c.picked, 0));
   }
 

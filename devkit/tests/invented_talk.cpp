@@ -96,9 +96,10 @@ Words flag(std::int64_t n) { return flag(plain(n)); }
 Words flag(const Words& n) { return joined({plain(15), n}, {0x85}); }
 Words elsewise() { return joined({plain(5), plain(1), plain(2)}, {0x86}); }
 Words ask(std::int64_t question) { return joined({plain(question)}, {0x84}); }
-Words still_out() { return joined({}, {0xb9}); }
+Words ask(std::int64_t question, const Words& given) { return joined({plain(question), given}, {0x85}); }
+Words still_out() { return joined({}, {0xb9, 0xba, 0x95}); }
 Words handed(std::int64_t turn) { return joined({plain(turn)}, {0xb8}); }
-Words came_back() { return joined({}, {0xba}); }
+Words came_back() { return joined({}, {0xb9}); }
 Words with(std::uint8_t what, const Words& a, const Words& b) { return joined({a, b}, {what}); }
 Words is(const Words& a, std::int64_t n) { return with(0x95, a, plain(n)); }
 Words both(const Words& a, const Words& b) { return with(0x98, a, b); }
