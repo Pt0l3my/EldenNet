@@ -1993,9 +1993,12 @@ struct References {
 
 // Which functions of the image use certain places of one object together (package 77: the compass's switch, which the game
 // sets in every frame; read-only, and nothing is run or hooked). `offsets`: the places in the object, as a job names them.
-// A function counts when it reaches two of them at least (or the one asked for) from registers, each a register and a
-// number. Told of it: where it begins in the image and how long it is, every place it reaches from those same registers,
-// how and of how many bytes, and the functions that call it by a relative call. Numbers alone: no instruction, no byte.
+// Three kinds of function count, each by what it reaches from registers, a register and a number: Together, two of the
+// places at least (or the one asked for); Sets, one of them alone, which it writes; and Part, none of these, but it takes
+// the address of something at most `kBeside` bytes before them or among them: a part of the object that is set by its own.
+// Told of each: where it begins in the image and how long it is, the places it reaches from those same registers (all of
+// them of Together, those within `kBeside` bytes of the others), how and of how many bytes, and the functions that call it
+// by a relative call. Numbers alone: no instruction, no byte.
 struct Use {
   enum How : std::uint8_t { Reads = 0, Writes = 1, Changes = 2, Address = 3 };  // Changes: reads and writes; Address: takes it
   std::uint32_t offset = 0;
@@ -2004,6 +2007,10 @@ struct Use {
   friend constexpr bool operator==(const Use&, const Use&) = default;
 };
 struct Function {
+  enum Kind : std::uint8_t { Together = 0, Sets = 1, Part = 2 };
+  static constexpr std::size_t kKinds = 3;
+  Kind kind = Together;
+  bool fragment = false;  // a piece of a larger function, whose beginning is elsewhere (or that can't be told)
   std::uint32_t at = 0, length = 0;
   std::vector<Use> uses;               // by offset, each kind once
   std::uint32_t more = 0;              // past the room for them
@@ -2011,10 +2018,11 @@ struct Function {
   std::vector<std::uint32_t> callers;  // the functions they stand in, by where they begin
 };
 struct UsesFound {
-  std::vector<Function> functions;  // by where they begin
-  std::uint32_t met = 0;            // and how many there are
+  std::vector<Function> functions;                    // by their kind, and where they begin
+  std::array<std::uint32_t, Function::kKinds> met{};  // and how many of each there are
 };
-inline constexpr std::size_t kMaxUsers = 32, kMaxUsesOf = 64, kMaxCallers = 8;
+inline constexpr std::size_t kMaxUsers = 256, kMaxUsesOf = 64, kMaxCallers = 8;  // (users: of each kind)
+inline constexpr std::uint32_t kBeside = 0x40;
 [[nodiscard]] UsesFound uses(const ImageInfo& image, const ByteSource& source, std::string_view section,
                              std::span<const std::uint32_t> offsets);
 

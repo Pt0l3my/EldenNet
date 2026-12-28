@@ -20206,19 +20206,23 @@ def job_compass(result, d, foes, pictured, folder):
 def compass_users(result):
     """Which of the program's functions use the compass's three places: the stand-in sets all three in one function, which
     the log tells with each place, how it is used and of how many bytes; and a caller at least of one of those told."""
-    lines = [{k: e.get(k) for k in ("stage", "fn", "place", "how", "size", "bytes", "calls", "met", "told")}
-             for e in result.events("ELDENNET", "read") if e.get("stage") in ("uses", "user", "use", "caller")]
+    lines = [{k: e.get(k) for k in ("stage", "fn", "kind", "place", "how", "size", "bytes", "calls", "together", "sets", "part", "told")}
+             for e in result.events("ELDENNET", "read") if e.get("stage") in ("uses", "user", "use", "caller", "uses_told")]
     told = [e for e in lines if e["stage"] == "uses"]
-    by = {}
+    by, kinds = {}, {}
     for e in lines:
         if e["stage"] == "use":
             by.setdefault(e["fn"], set()).add((int(e["place"], 16), e["how"], int(e["size"])))
+        elif e["stage"] == "user":
+            kinds.setdefault(e["kind"], []).append(e["fn"])
     print("    uses: %s, %s" % (told[:1], {fn: sorted(u for u in uses if 0x1060 <= u[0] < 0x1080) for fn, uses in by.items()}))
     failures = []
-    need(len(told) == 1 and int(told[0]["met"]) == int(told[0]["told"]) == len(by) >= 1, "the functions told: %s of %s" % (
-        told, sorted(by)), failures)
-    need(any({(0x1068, "writes", 1), (0x1070, "writes", 1), (0x1074, "writes", 4)} <= uses for uses in by.values()),
-         "no function sets the three: %s" % by, failures)
+    need(len(told) == 1 and int(told[0]["told"]) == len(by) >= 1 and
+         all(len(kinds.get(kind, [])) == min(int(told[0][kind]), 256) for kind in ("together", "sets", "part")),
+         "the functions told: %s of %s" % (told, kinds), failures)
+    need([e["stage"] for e in lines[-1:]] == ["uses_told"], "the telling did not come to its end: %s" % lines[-1:], failures)
+    need(any({(0x1068, "writes", 1), (0x1070, "writes", 1), (0x1074, "writes", 4)} <= by.get(fn, set())
+             for fn in kinds.get("together", [])), "no function sets the three: %s" % by, failures)
     return failures
 
 

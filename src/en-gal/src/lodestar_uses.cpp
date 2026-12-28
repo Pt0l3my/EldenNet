@@ -2,10 +2,14 @@
 // and write the compass's switch, which the game sets in every frame (rounds 69 and 70). Numbers alone come out of it:
 // places, lengths, the object's offsets, and whether each is read or written; no instruction and no byte of one.
 #include <algorithm>
+#include <array>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <set>
 #include <tuple>
+#include <unordered_map>
+#include <vector>
 
 #include "code.hpp"
 #include "en/gal/image_bytes.hpp"
@@ -96,64 +100,84 @@ UsesFound uses(const ImageInfo& image, const ByteSource& source, std::string_vie
     std::memcpy(&v, text->bytes.data() + p, 4);
     return v;
   };
-  // Functions that hold two of the offsets at least: only of them is it asked what they do.
-  std::map<const RuntimeFunction*, std::set<std::uint32_t>> holds;
-  for (std::size_t p = 0; p + 4 <= size; ++p) {
+  const auto asked = [&](std::uint32_t offset) { return std::find(offsets.begin(), offsets.end(), offset) != offsets.end(); };
+  const auto [first, last] = std::minmax_element(offsets.begin(), offsets.end());
+  const std::uint32_t from = *first < kBeside ? 0 : *first - kBeside, to = *last + kBeside;
+
+  // Functions that hold one of the offsets at least, or a place's address (8D) beside them: only of them is it asked
+  // what they do.
+  std::set<const RuntimeFunction*> holds;
+  for (std::size_t p = 3; p + 4 <= size; ++p) {
     const std::uint32_t v = word(p);
-    if (std::find(offsets.begin(), offsets.end(), v) == offsets.end()) continue;
+    if (v < from || v > to) continue;
+    if (!asked(v) && text->bytes[p - 2] != std::byte{0x8D} && text->bytes[p - 3] != std::byte{0x8D}) continue;
     const RuntimeFunction* f = function_at(image, static_cast<std::uint32_t>(text->rva + p));
-    if (f != nullptr) holds[f].insert(v);
+    if (f != nullptr) holds.insert(f);
   }
-  for (const auto& [f, of] : holds) {
-    if (of.size() < std::min<std::size_t>(2, offsets.size())) continue;
+  using One = std::tuple<std::uint32_t, std::uint8_t, std::uint8_t>;
+  std::array<std::vector<Function>, Function::kKinds> found;
+  for (const RuntimeFunction* f : holds) {
     // By register: which offsets it is counted to, and how.
-    std::map<std::uint8_t, std::set<std::tuple<std::uint32_t, std::uint8_t, std::uint8_t>>> by;
+    std::map<std::uint8_t, std::set<One>> by;
     for (const code::Decoded& d : code::decode_range(image, *text, f->begin, f->end)) {
       const auto place = place_in(d.insn, code::bytes_of(*text, d));
       if (!place || place->second < 0) continue;
       const Does what = does(d.insn);
       by[place->first].emplace(static_cast<std::uint32_t>(place->second), what.how, what.size);
     }
+    // The registers that lead to the object: those counted to one of the offsets at least, or to a part beside them.
+    std::set<std::uint32_t> seen;
+    std::set<One> all;
+    bool sets = false, part = false;
+    for (const auto& [reg, places] : by) {
+      bool leads = false;
+      for (const auto& [offset, how, bytes] : places) {
+        const bool address = how == Use::Address && offset >= from && offset <= *last;
+        leads = leads || asked(offset) || address;
+        part = part || address;
+        if (!asked(offset)) continue;
+        seen.insert(offset);
+        sets = sets || how == Use::Writes || how == Use::Changes;
+      }
+      if (leads) all.insert(places.begin(), places.end());
+    }
     Function one;
+    if (seen.size() >= std::min<std::size_t>(2, offsets.size())) one.kind = Function::Together;
+    else if (sets) one.kind = Function::Sets;
+    else if (part) one.kind = Function::Part;
+    else continue;
+    ++out.met[one.kind];
+    if (found[one.kind].size() >= kMaxUsers) continue;
     one.at = f->begin;
     one.length = f->length();
-    // The registers that lead to the object: those counted to one of the offsets at least, and together to two.
-    std::set<std::uint32_t> seen;
-    std::set<std::tuple<std::uint32_t, std::uint8_t, std::uint8_t>> all;
-    for (const auto& [reg, places] : by) {
-      const bool leads = std::any_of(places.begin(), places.end(), [&](const auto& x) {
-        return std::find(offsets.begin(), offsets.end(), std::get<0>(x)) != offsets.end();
-      });
-      if (!leads) continue;
-      for (const auto& x : places) {
-        if (std::find(offsets.begin(), offsets.end(), std::get<0>(x)) != offsets.end()) seen.insert(std::get<0>(x));
-        all.insert(x);
-      }
-    }
-    if (seen.size() < std::min<std::size_t>(2, offsets.size())) continue;
-    ++out.met;
-    if (out.functions.size() >= kMaxUsers) continue;
+    one.fragment = is_fragment(image, source, *f).value_or(true);
     for (const auto& [offset, how, bytes] : all) {
+      if (one.kind != Function::Together && (offset < from || offset > to)) continue;
       if (one.uses.size() < kMaxUsesOf) one.uses.push_back({offset, static_cast<Use::How>(how), bytes});
       else ++one.more;
     }
-    out.functions.push_back(std::move(one));
+    found[one.kind].push_back(std::move(one));
+  }
+  for (std::vector<Function>& kind : found) {
+    std::sort(kind.begin(), kind.end(), [](const Function& a, const Function& b) { return a.at < b.at; });
+    std::move(kind.begin(), kind.end(), std::back_inserter(out.functions));
   }
   // Who calls them, by a call or a jump with a relative target.
-  for (std::size_t p = 0; p + 5 <= size && !out.functions.empty(); ++p) {
+  std::unordered_map<std::uint32_t, Function*> begins;
+  for (Function& f : out.functions) begins.emplace(f.at, &f);
+  for (std::size_t p = 0; p + 5 <= size && !begins.empty(); ++p) {
     const auto op = std::to_integer<std::uint8_t>(text->bytes[p]);
     if (op != 0xE8 && op != 0xE9) continue;
-    const auto to = static_cast<std::uint32_t>(text->rva + p + 5 + word(p + 1));
-    const auto it = std::lower_bound(out.functions.begin(), out.functions.end(), to,
-                                     [](const Function& f, std::uint32_t a) { return f.at < a; });
-    if (it == out.functions.end() || it->at != to) continue;
+    const auto it = begins.find(static_cast<std::uint32_t>(text->rva + p + 5 + word(p + 1)));
+    if (it == begins.end()) continue;
     const auto here = static_cast<std::uint32_t>(text->rva + p);
-    const RuntimeFunction* from = function_at(image, here);
+    const RuntimeFunction* caller = function_at(image, here);
     // (Not where the bytes stand within another instruction.)
-    if (from == nullptr || !code::decode_to(image, *text, here)) continue;
-    ++it->calls;
-    const bool told = std::find(it->callers.begin(), it->callers.end(), from->begin) != it->callers.end();
-    if (!told && it->callers.size() < kMaxCallers) it->callers.push_back(from->begin);
+    if (caller == nullptr || !code::decode_to(image, *text, here)) continue;
+    Function& f = *it->second;
+    ++f.calls;
+    const bool told = std::find(f.callers.begin(), f.callers.end(), caller->begin) != f.callers.end();
+    if (!told && f.callers.size() < kMaxCallers) f.callers.push_back(caller->begin);
   }
   return out;
 }

@@ -3108,20 +3108,38 @@ class Round {
   // Which of the game's functions use the places a job names (lodestar.hpp's uses()): into the log alone, a line for each
   // function and one for each place it reaches. Read once, on this thread; nothing is run and nothing is hooked.
   void tell_uses() {
-    uses_told_ = true;
-    const std::uint64_t began = s_.sys->now_us();
-    const lodestar::UsesFound found = lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses);
-    log(Line("read").word("stage", "uses").num("places", job_->uses.size()).num("met", found.met).num("told", found.functions.size())
-            .num("ms", (s_.sys->now_us() - began) / 1000));
     static constexpr std::array<std::string_view, 4> kHow{"reads", "writes", "changes", "address"};
-    for (const lodestar::Function& f : found.functions) {
-      log(Line("read").word("stage", "user").hex("fn", f.at).num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more)
-              .num("calls", f.calls).num("callers", f.callers.size()));
-      for (const lodestar::Use& u : f.uses) {
-        log(Line("read").word("stage", "use").hex("fn", f.at).hex("place", u.offset).word("how", kHow[u.how]).num("size", u.size));
-      }
-      for (const std::uint32_t caller : f.callers) log(Line("read").word("stage", "caller").hex("fn", f.at).hex("from", caller));
+    static constexpr std::array<std::string_view, lodestar::Function::kKinds> kKind{"together", "sets", "part"};
+    if (uses_ == nullptr) {
+      const std::uint64_t began = s_.sys->now_us();
+      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses));  // lives for the process
+      Line all("read");
+      all.word("stage", "uses").num("places", job_->uses.size());
+      for (std::size_t k = 0; k < kKind.size(); ++k) all.num(kKind[k], uses_->met[k]);
+      log(all.num("told", uses_->functions.size()).num("ms", (s_.sys->now_us() - began) / 1000));
+      return;
     }
+    // Some lines at a look: the log has room for 512 that wait to be written, and drops what comes when it is full.
+    for (int lines = 0; lines < kUsesLines && uses_next_ < uses_->functions.size(); ++lines) {
+      const lodestar::Function& f = uses_->functions[uses_next_];
+      const std::size_t row = uses_row_++;
+      if (row == 0) {
+        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0)
+                .num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more).num("calls", f.calls)
+                .num("callers", f.callers.size()));
+      } else if (row <= f.uses.size()) {
+        const lodestar::Use& u = f.uses[row - 1];
+        log(Line("read").word("stage", "use").hex("fn", f.at).hex("place", u.offset).word("how", kHow[u.how]).num("size", u.size));
+      } else {
+        log(Line("read").word("stage", "caller").hex("fn", f.at).hex("from", f.callers[row - 1 - f.uses.size()]));
+      }
+      if (uses_row_ <= f.uses.size() + f.callers.size()) continue;
+      ++uses_next_;
+      uses_row_ = 0;
+    }
+    if (uses_next_ < uses_->functions.size()) return;
+    uses_told_ = true;
+    log(Line("read").word("stage", "uses_told").num("told", uses_next_));
   }
 
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
@@ -5789,6 +5807,9 @@ class Round {
   lodestar::TurnSeek* turns_ = nullptr;  // the compass's job (O280): the numbers that turn with the view
   bool turns_tried_ = false;
   Written turns_written_{L"lodestar-turns.bin", "turns", {}};
+  static constexpr int kUsesLines = 32;
+  lodestar::UsesFound* uses_ = nullptr;
+  std::size_t uses_next_ = 0, uses_row_ = 0;  // the function told of now, and which of its lines comes next
   bool uses_told_ = false;
   bool points_tried_ = false;                       //   and whether its making was tried (once)
   lodestar::WordsProof* words_ = nullptr;           // a job's talk_words

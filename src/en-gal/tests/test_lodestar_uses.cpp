@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <initializer_list>
 #include <vector>
@@ -11,21 +12,22 @@
 
 namespace {
 
+using en::gal::lodestar::Function;
 using en::gal::lodestar::Use;
 using en::gal::lodestar::UsesFound;
 
 struct Image {
   static constexpr std::uint32_t kText = 0x1000;
-  std::vector<std::byte> bytes = std::vector<std::byte>(0x3000, std::byte{0xCC});
+  std::vector<std::byte> bytes = std::vector<std::byte>(0x8000, std::byte{0xCC});
   en::gal::ImageInfo info;
   std::uint32_t at = kText;
   Image() {
     info.layout = en::gal::ImageLayout::Memory;
-    info.size_of_image = 0x3000;
+    info.size_of_image = 0x8000;
     en::gal::Section text;
     text.name = ".text";
     text.rva = kText;
-    text.virtual_size = 0x1000;
+    text.virtual_size = 0x6000;
     text.characteristics = en::gal::kSectionExecute;
     info.sections.push_back(text);
   }
@@ -56,7 +58,7 @@ TEST_CASE("the uses of an object's places: the functions that reach two of them,
   // cmp byte [r9+1070h],0; movss xmm1,[r9+1074h]; lea r8,[r9+1078h]; add dword [r9+20h],1; ret
   const std::uint32_t reads = g.function({0x41, 0x80, 0xB9, 0x70, 0x10, 0, 0, 0, 0xF3, 0x41, 0x0F, 0x10, 0x89, 0x74, 0x10, 0, 0,
                                           0x4D, 0x8D, 0x81, 0x78, 0x10, 0, 0, 0x41, 0x83, 0x41, 0x20, 0x01, 0xC3});
-  // One of the places alone; and two of them as numbers, not as places.
+  // One of the places alone, read; and two of them as numbers, not as places.
   (void)g.function({0x8A, 0x81, 0x70, 0x10, 0, 0, 0xC3});
   (void)g.function({0xB8, 0x70, 0x10, 0, 0, 0xB9, 0x74, 0x10, 0, 0, 0xC3});
   // From the stack, and with an index beside: no object's places.
@@ -71,7 +73,7 @@ TEST_CASE("the uses of an object's places: the functions that reach two of them,
   g.call(none + 3, sets);
 
   const UsesFound f = g.uses({0x1068, 0x1070, 0x1074});
-  CHECK(f.met == 2);
+  CHECK(f.met == std::array<std::uint32_t, 3>{2, 0, 0});
   REQUIRE(f.functions.size() == 2);
   CHECK(f.functions[0].at == sets);
   CHECK(f.functions[0].length == 28);
@@ -82,8 +84,8 @@ TEST_CASE("the uses of an object's places: the functions that reach two of them,
   CHECK(f.functions[1].uses == std::vector<Use>{{0x20, Use::Changes, 4}, {0x1070, Use::Reads, 1}, {0x1074, Use::Reads, 4}, {0x1078, Use::Address, 0}});
   CHECK(f.functions[1].calls == 1);
   // One place asked for: every function that reaches it.
-  CHECK(g.uses({0x1070}).met == 3);
-  CHECK(g.uses({0x2000, 0x2004}).met == 0);
+  CHECK(g.uses({0x1070}).met[Function::Together] == 3);
+  CHECK(g.uses({0x2000, 0x2004}).met[Function::Together] == 0);
   CHECK(g.uses({}).functions.empty());
 }
 
@@ -94,7 +96,7 @@ TEST_CASE("the uses of an object's places: more functions than there is room for
     all.push_back(g.function({0x8A, 0x81, 0x68, 0x10, 0, 0, 0x8A, 0x81, 0x70, 0x10, 0, 0, 0xC3}));
   }
   UsesFound f = g.uses({0x1068, 0x1070});
-  CHECK(f.met == all.size());
+  CHECK(f.met[Function::Together] == all.size());
   REQUIRE(f.functions.size() == en::gal::lodestar::kMaxUsers);
   CHECK(f.functions.back().at == all[en::gal::lodestar::kMaxUsers - 1]);
   Image h;
@@ -110,4 +112,32 @@ TEST_CASE("the uses of an object's places: more functions than there is room for
   CHECK(from > begin);
   CHECK(f.functions[0].uses.size() == en::gal::lodestar::kMaxUsesOf);
   CHECK(f.functions[0].more == 72 - en::gal::lodestar::kMaxUsesOf);
+}
+
+TEST_CASE("the uses of an object's places: one that sets a place alone, and one that hands on a part of the object") {
+  Image g;
+  const std::uint32_t part = g.function({0x48, 0x8D, 0x8B, 0x60, 0x10, 0, 0, 0xC3});  // lea rcx,[rbx+1060h]; ret
+  const std::uint32_t taker = g.function({0x4D, 0x8D, 0xA4, 0x24, 0x40, 0x10, 0, 0, 0xC3});  // lea r12,[r12+1040h]; ret
+  // mov byte [rcx+1070h],1; mov [rcx+1078h],eax; mov [rcx+8],rax; ret
+  const std::uint32_t sets = g.function({0xC6, 0x81, 0x70, 0x10, 0, 0, 1, 0x89, 0x81, 0x78, 0x10, 0, 0, 0x48, 0x89, 0x41, 0x08, 0xC3});
+  g.info.functions.back().unwind = 1;  // an entry that points at another one
+  (void)g.function({0x80, 0xB9, 0x70, 0x10, 0, 0, 1, 0xC3});           // cmp byte [rcx+1070h],1; ret
+  (void)g.function({0x48, 0x8D, 0x8B, 0x24, 0x10, 0, 0, 0xC3});        // lea rcx,[rbx+1024h]: too far before
+  (void)g.function({0x48, 0x8D, 0x8B, 0x80, 0x10, 0, 0, 0xC3});        // lea rcx,[rbx+1080h]: behind them
+  (void)g.function({0x48, 0x8D, 0x8C, 0x24, 0x60, 0x10, 0, 0, 0xC3});  // lea rcx,[rsp+1060h]: the stack's
+  const std::uint32_t both = g.function({0x8A, 0x81, 0x68, 0x10, 0, 0, 0x8A, 0x81, 0x70, 0x10, 0, 0, 0xC3});
+  const UsesFound f = g.uses({0x1068, 0x1070, 0x1074});
+  CHECK(f.met == std::array<std::uint32_t, 3>{1, 1, 2});
+  REQUIRE(f.functions.size() == 4);
+  CHECK(f.functions[0].at == both);
+  CHECK(f.functions[0].kind == Function::Together);
+  CHECK(f.functions[1].at == sets);
+  CHECK(f.functions[1].kind == Function::Sets);
+  CHECK(f.functions[1].fragment);
+  // Of these only what stands near the places, and of a part that is handed on as much.
+  CHECK(f.functions[1].uses == std::vector<Use>{{0x1070, Use::Writes, 1}, {0x1078, Use::Writes, 4}});
+  CHECK(f.functions[2].at == part);
+  CHECK(f.functions[2].kind == Function::Part);
+  CHECK(f.functions[2].uses == std::vector<Use>{{0x1060, Use::Address, 0}});
+  CHECK(f.functions[3].at == taker);
 }
