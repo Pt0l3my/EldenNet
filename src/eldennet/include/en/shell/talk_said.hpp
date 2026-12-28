@@ -4,9 +4,10 @@
 // the game's own record told are held against those that were named, and what comes of it is numbers alone: no line's
 // own number, nor whose it is.
 //
-// And whether the number that the game holds for the entry chosen last (Ui::talk_entry, a lead) is the script's own: a
-// choice is a number that comes after a look at an open list with nothing chosen, and it is held against the answers
-// that the reader said were on offer.
+// And whether the numbers that the game holds for what was chosen last are the script's own, by two leads side by side:
+// Ui::talk_entry and Ui::talk_choice. A choice is a number that comes after a look at an open window with nothing chosen,
+// or, of talk_entry's, which keeps a shop's over the list that comes back, one in another's place. It is held against
+// the answers that the reader said were on offer.
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -30,6 +31,8 @@ class TalkSaid {
     std::uint32_t chose = 0;     // choices that the game's number showed; 0: none was made, it isn't read, or only a
                                  // question inside a talk was answered, which leaves no number (round 64)
     std::uint32_t on_offer = 0;  // of these, how many were one of the answers on offer
+    std::uint32_t picked = 0;    // and by the window's own number, which a question's answer has as well
+    std::uint32_t picked_on_offer = 0;
   };
 
   void want(const std::optional<core::TalkWant>& want, std::uint64_t now_ms);
@@ -37,12 +40,20 @@ class TalkSaid {
              std::uint64_t now_ms);
   // The line that the person says now, by the game's record; 0: none.
   void line(std::uint32_t id, std::uint64_t now_ms);
-  // The game's number for the entry chosen last, at every look; empty: not read.
+  // The game's two numbers for what was chosen last, at every look; empty: not read.
   void entry(std::optional<std::uint32_t> number);
+  void choice(std::optional<std::uint32_t> number);
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
 
  private:
   static constexpr std::size_t kMost = 64;
+
+  struct Chosen {
+    std::uint32_t last = 0;  // at the last look that read it
+    std::vector<std::uint32_t> all;
+
+    std::uint32_t among(const std::vector<std::int64_t>& offers) const;
+  };
 
   std::optional<core::TalkWant> want_;
   std::uint64_t since_ms_ = 0;
@@ -51,9 +62,8 @@ class TalkSaid {
   std::vector<std::uint32_t> said_;
   std::uint32_t known_ms_ = 0;
   std::uint32_t first_ms_ = 0;
-  bool open_ = false;  // a list was up at the last look that read the number, and nothing chosen
   std::vector<std::int64_t> offers_;
-  std::vector<std::uint32_t> chose_;
+  Chosen entry_, choice_;
   std::vector<Note> notes_;
 };
 

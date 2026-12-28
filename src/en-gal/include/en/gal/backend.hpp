@@ -516,7 +516,7 @@ class ErBackend final : public proto::GameBackend {
   // they do and only from what the budget has left. False while the ask before is still being answered.
   // An ask for lines or answers with no ids makes the proofs of the sheet and the tables, and is answered once.
   // Nothing that goes wrong here counts against a group: the names never wait on the talk's words, nor fall with them.
-  // From the first ask on, the snapshot also says which entry of a talk's list was chosen last (Ui::talk_entry).
+  // From the first ask on, the snapshot also says what was chosen last in a talk (Ui::talk_entry and talk_choice).
   [[nodiscard]] bool ask_talk(const proto::TalkAsk& ask) noexcept;
   [[nodiscard]] bool talk_busy() const noexcept { return talk_busy_; }
   // What a reading had to tell; no other tells more until these are taken.
@@ -631,7 +631,7 @@ class ErBackend final : public proto::GameBackend {
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
-  [[nodiscard]] std::optional<std::uint32_t> talk_entry(const proto::GameThread& gt);
+  void read_choice(const proto::GameThread& gt, proto::Ui& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is

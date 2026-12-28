@@ -1127,7 +1127,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
-  if (talk_asked_) out.ui.talk_entry = talk_entry(gt);
+  if (talk_asked_) read_choice(gt, out.ui);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
@@ -1138,15 +1138,26 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   }
 }
 
-// A lead: copies of its own, so that one that fails costs this number alone and not the menus.
-std::optional<std::uint32_t> ErBackend::talk_entry(const GameThread& gt) {
-  const FieldLayout* const row = b_.field(Fld::NpcMenu);
+// Two leads: copies of their own, so that one that fails costs its number alone and not the menus.
+void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   const auto at = d_.address(Item::Menus);
-  if (row == nullptr || !at) return std::nullopt;
-  const auto menus = reader_.copy<std::uint64_t>(gt, Group::Ui, *at);
-  if (!menus || *menus < 0x10000 || *menus % 8 != 0 || *menus >= 0x0000'8000'0000'0000ull) return std::nullopt;
-  const auto number = reader_.copy<std::uint32_t>(gt, Group::Ui, *menus + row->off);
-  return number ? std::optional(*number) : std::nullopt;
+  if (!at) return;
+  const auto object_at = [&](std::uint64_t address) -> std::optional<std::uint64_t> {
+    const auto o = reader_.copy<std::uint64_t>(gt, Group::Ui, address);
+    if (!o || *o < 0x10000 || *o % 8 != 0 || *o >= 0x0000'8000'0000'0000ull) return std::nullopt;
+    return *o;
+  };
+  const auto number = [&](std::uint64_t object, const FieldLayout& f) -> std::optional<std::uint32_t> {
+    const auto n = reader_.copy<std::uint32_t>(gt, Group::Ui, object + f.off);
+    return n ? std::optional(*n) : std::nullopt;
+  };
+  const auto menus = object_at(*at);
+  if (!menus) return;
+  if (const FieldLayout* const f = b_.field(Fld::NpcMenu)) out.talk_entry = number(*menus, *f);
+  const FieldLayout* const windows = b_.field(Fld::MenuWindows);
+  const FieldLayout* const choice = b_.field(Fld::WindowChoice);
+  if (windows == nullptr || choice == nullptr) return;
+  if (const auto w = object_at(*menus + windows->off)) out.talk_choice = number(*w, *choice);
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {

@@ -251,7 +251,7 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=stay question=27 asked=same with=0 times=1 calling=1",
                 "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=1",
                 "game_lines what=stay question=15 asked=bare times=1",
-                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900 offers=3 chose=2 on_offer=2",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900 offers=3 chose=2 on_offer=2 picked=3 picked_on_offer=2",
                 "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700 offers=2 chose=1 on_offer=0",
                 "game_lines what=said named=0 said=0 first=0 in_order=0 known_ms=0 first_ms=0 offers=0 chose=1 on_offer=0 none=late",
                 "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
@@ -283,6 +283,8 @@ class PlayTest(unittest.TestCase):
                   "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
                   "Choices that the game's own number showed: 4; the answers on offer were known for 3, and 2 of these were "
                   "one of them.",
+                  "Choices that the window's own number showed: 3; the answers on offer were known for 3, and 2 of these "
+                  "were one of them.",
                   "Talks with somebody whose body the readings didn't have: 1.",
                   "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
                   "15:bare:- (2), c27:same:0 (1).",
