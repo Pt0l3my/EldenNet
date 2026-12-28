@@ -161,8 +161,9 @@ end the steps that were not gathered by number, with a second run of the job, wh
 - `[seek.marker]` with `from` and `at` (from package 73 on; the owner's floating choices, Engine's K1321): which line of a
   person's list or question is lit. `from` is the press at which the lit line first stands still, `at` the lines (1 to 16) it
   stands on at that press and the three after it, as `[1, 2, 3, 1]`: another line each time, and back to one of them. The
-  walk goes behind the menus' object alone; each of the four presses is followed by a wait with the hands off (90 seconds
-  for the first walk, 10 for a copy). Kept is what goes by one a line, or by one step a line, or is one thing on one line and
+  walk goes behind the menus' object alone; each of the four presses is followed by a wait with the hands off (30 seconds
+  for the first walk, 10 for a copy: round 65's walk and its second copy were done 4.7 s after the press, each later
+  copy within 1.5 s). Kept is what goes by one a line, or by one step a line, or is one thing on one line and
   another on the rest, and a pointer that goes by one step a line. It is followed by its way from the menus at every look,
   so past both ends, into a shop and through a list opened anew; and the objects on the way tell their small numbers that
   change (whether the window is seen); as each is first seen, and as it comes back, it tells its small numbers that stand
