@@ -21200,8 +21200,8 @@ def turn_gal(gal):
     with open(layout) as f:
         body = f.read()
     turns = 'turns = { off = %s, ty = "array", %selem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }'
-    for old, new in (('fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }\n',
-                      'fields = { pos = { off = 0x20, ty = "vec3f", group = "world" }, ' + turns % ("0x0", "") + ' }\n'),
+    motion = 'fields = { pos = { off = 0x20, ty = "vec3f", group = "world" }, turn = { off = 0x0, ty = "vec4f", group = "world" }'
+    for old, new in ((motion + ' }\n', motion + ', ' + turns % ("0x0", "") + ' }\n'),
                      ('[class.character_parts.fields]\n', '[class.character_parts.fields]\n'
                       'turn_copies = { off = 0x58, ty = "ptr", far = true, group = "world", status = "lead" }\n')):
         assert body.count(old) == 1, old
