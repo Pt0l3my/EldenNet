@@ -2639,6 +2639,11 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   CHECK(place->looks_at == speech[0] + 0x30);
   CHECK(place->looks == 77);
   CHECK(place->player == w.player_handle);
+  CHECK_FALSE(place->dead);
+  const auto life = w.mem.get<std::uint8_t>(w.npcs[0] + 0x21);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, static_cast<std::uint8_t>(life | 0x20));
+  CHECK(backend.look_place(gt, w.npcs[0]).value().dead);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, life);
   CHECK_FALSE(backend.look_place(gt, w.npcs[2]).has_value());  // no speech part
   CHECK_FALSE(backend.look_place(gt, 0x18).has_value());
   // It names another: read, and not the player.

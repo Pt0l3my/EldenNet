@@ -214,7 +214,7 @@ std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, 
   const auto now = speech ? speech->u64(looks) : std::nullopt;
   if (!now) return std::nullopt;
   return LookPlace{*h, at + handle->off, speech_at, parts_at + speech_word->off, *now, speech_at + looks->off,
-                   self_handle_seen_};
+                   self_handle_seen_, chr->bit(b_.field(Fld::ChrDead)).value_or(false)};
 }
 
 std::optional<ErBackend::TurnPlace> ErBackend::turn_place(const GameThread& gt, std::uint64_t at) {

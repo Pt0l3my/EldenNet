@@ -20212,6 +20212,7 @@ def job_trial_look(result, d, foes, pictured, folder):
 
 # How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
 TURN_FIRST, TURN_OWN, TURN_LAST, TURN_BARE = "1", "2", "3", "4"
+TURN_MISSED = ",".join("%d,%d,2" % (f, f + 20) for f in range(300, 6000, 120))
 # Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
 TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
@@ -20471,9 +20472,13 @@ for _name, _how, _check, _what in (
          "a game that draws a body by the last place alone: the first place turns nobody, all four do"),
         ("bare", TURN_BARE, check_trial_turn([(12, 1, True), (13, 2, True)]),
          "a body with noughts where others have the two copies, as White Mask Varre's (round 67): the two places it has are led"),
+        ("missed", TURN_FIRST, check_trial_turn([(12, 1, True), (13, 4, True)]),
+         "a list of who is near that a look catches without anybody on it, a third of a second in each two (round 68, White "
+         "Mask Varre: about one look in fifty): the person stays turned to the end of the step"),
         ("end", TURN_FIRST, check_turn_end, " ".join(check_turn_end.__doc__.split()))):
     case("launcher-eldennet-trial-turn-" + _name,
-         trial_args(TRIAL_TURN, *TRIAL_NEAR, *TURN_NEAR, "--turns", _how, *(["--end-on-change", "30"] if _name == "end" else [])),
+         trial_args(TRIAL_TURN, *TRIAL_NEAR, *TURN_NEAR, "--turns", _how, *(["--end-on-change", "30"] if _name == "end" else []),
+                    *(["--near-list", TURN_MISSED] if _name == "missed" else [])),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_TURN, gal=turn_gal), check=_check, what="a trial (O268): " + _what)
 

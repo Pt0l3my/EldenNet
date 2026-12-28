@@ -15,6 +15,9 @@ namespace {
 namespace trial = en::trial;
 using en::gal::ErBackend;
 
+// How long somebody whom the list of who is near lacks is still looked at where they stood: a few looks.
+constexpr std::uint64_t kMissedUs = 1'000'000;
+
 std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
   std::vector<trial::Span> out;
   for (const en::shell::JobTrial& t : en::shell::job_trials(job)) {
@@ -104,7 +107,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   }
   if (look.marks != marks_) {
     marks_ = look.marks;
-    chosen_ = 0;
+    chosen_ = chosen_at_ = 0;
   }
   const std::int32_t hp = alone.hp ? alone.hp->cur : 0;
   trial::Seen seen;
@@ -130,8 +133,15 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   }
   trial::Person person;
   const auto one = std::find_if(people.begin(), people.end(), [&](const auto& n) { return n.handle == chosen_; });
-  if (chosen_ != 0 && one != people.end()) {
-    if (const auto place = backend.look_place(gt, one->at); place && place->handle == chosen_) {
+  const bool listed = chosen_ != 0 && one != people.end();
+  if (listed) {
+    chosen_at_ = one->at;
+    chosen_us_ = look.now_us;
+  }
+  // The game fills that list anew while we read it, and about one look in fifty finds somebody at hand not on it
+  // (round 68). They are looked at where they stood, by the same handle: whoever is gone has none there.
+  if (chosen_ != 0 && chosen_at_ != 0 && look.now_us - chosen_us_ <= kMissedUs) {
+    if (const auto place = backend.look_place(gt, chosen_at_); place && place->handle == chosen_) {
       person.handle = place->handle;
       person.handle_at = place->handle_at;
       person.speech = place->speech;
@@ -140,12 +150,14 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
       person.looks = place->looks;
       // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk.
       const bool at_hand = alone.offer.at_hand && alone.offer.at_hand_handle == chosen_;
-      person.distance_cm = one->distance >= 0.0f && one->distance < 1000.0f
-                               ? static_cast<std::uint32_t>(one->distance * 100.0f)
-                               : at_hand ? 0u : 0xFFFF'FFFFu;
-      person.fit = !one->dead;
+      const float apart_m = listed ? one->distance : chosen_m_;
+      chosen_m_ = apart_m;
+      person.distance_cm = apart_m >= 0.0f && apart_m < 1000.0f ? static_cast<std::uint32_t>(apart_m * 100.0f)
+                           : at_hand                           ? 0u
+                                                               : 0xFFFF'FFFFu;
+      person.fit = !place->dead;
       if (turns_) {
-        if (const auto how = backend.turn_place(gt, one->at); how && how->handle == chosen_) {
+        if (const auto how = backend.turn_place(gt, chosen_at_); how && how->handle == chosen_) {
           person.stance = stance_of(*how, alone.pos);
           // Metres, from where the two stand: the list's own number is none while a talk is offered or held (round 57).
           person.distance_cm = 0xFFFF'FFFFu;

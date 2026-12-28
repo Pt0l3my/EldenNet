@@ -551,6 +551,7 @@ class ErBackend final : public proto::GameBackend {
     std::uint64_t speech = 0, speech_at = 0;
     std::uint64_t looks = 0, looks_at = 0;
     std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
+    bool dead = false;
   };
   [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
   // Where a character's heading stands and what stands there (motion.turns and turn_copies.turns), with the words that
