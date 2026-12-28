@@ -98,7 +98,7 @@ expect = ["looks", "changed:2"]
 
 [[step]]
 do = "Go up the river north of Agheel Lake"
-detail = "WHERE: travel to the grace Agheel Lake North. Walk down to the water and up the stream to the NORTH-EAST, on foot, into the narrow valley towards Murkwater Cave. WHO: a line on the screen says that Bloody Finger Nerijus has invaded; soon Yura comes to help you. When you see one of the two, press Pause. Nobody by the cave? Type NOBODY in a note (Scroll Lock), then press Pause."
+detail = "WHERE: travel to the grace Agheel Lake North. Walk down to the water and up the stream to the NORTH-EAST, on foot, into the narrow valley towards Murkwater Cave. WHO: a line on the screen says that Bloody Finger Nerijus has invaded; soon Yura comes to help you. When you see one of the two, press Pause. Nobody by the cave? Type NOBODY in a note (Scroll Lock), then press F8 here and for the rest."
 button = "I see one of the two"
 expect = ["looks"]
 

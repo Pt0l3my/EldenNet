@@ -141,7 +141,8 @@ The steps
      invaded, and Yura comes to help. LET YURA FIGHT: stay 5 to 15 metres from the two, with both in view. Nerijus may
      come for you all the same; walk in a circle round him then, so that he has to turn after you. If you die it does no
      harm to the round.
-     NOBODY COMES? Then this character has met him before. Type NOBODY in a note, press Pause, and F8 for the rest.
+     NOBODY COMES? Then this character has met him before. Type NOBODY in a note (Scroll Lock), then press F8 at that
+     row and for the rest, not Pause.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
@@ -215,17 +216,19 @@ What the jobs are after
   Alexander, the merchant's shop and his last line give four such numbers. The floating panel will rest on them.
   THE MOUSE. If the light follows the mouse, EldenNet must expect the lit line to move at any time.
   THE NOTE BOX'S KEYS. GraceUI keeps the keys of a box from the game. That it does so for the game's lists too is what
-  an answer by your words would rest on one day. That is a question of its own, which Engine will put to you.
+  an answer by your words would rest on one day. You have said yes to that. The first package that presses a key for you
+  will be announced to you beforehand, with what can go wrong.
   WHERE A HEAD IS. The program enters the one pointer behind which the joints of every body we met so far lie, and keeps
   each place that could be a joint. The head's is the one that turns after you as you walk round.
   WHAT DRAWS THE COMPASS. Its strip slides as the view turns, so its objects are known by what turns with the view. In
   one of them, or near, something says whether it is drawn. The program compares all it met with the HUD On, Off, On and
   Off, and tells what went with it each time, the compass's own objects first. The map puts the compass away by itself:
   what goes with that too is the best lead.
-  WHO SETS THE SWITCH. The game's own program sets the compass's switch in every frame. While the save loads, EldenNet
-  looks through that program in memory once, for the functions that use the three places beside the compass's heading,
-  and the log says where each begins, how long it is, and which places it reads or sets. Nothing of it is run, changed
-  or copied out.
+  WHO SETS THE SWITCH. The game's own program sets the compass's switch in every frame. Once, before your first row, in
+  the second job and in the third, EldenNet looks through that program in memory for the functions that use the three
+  places beside the compass's heading. The log says where each begins, how long it is, which of these places it reads or
+  sets, which other places of the same object it uses, how often it is called, and from which other functions. Nothing
+  of the program is run, changed or copied out.
   WHERE THE COMPASS IS DRAWN. The third job looks for the object that holds the two numbers of the compass's place, in
   every measure and from every edge that a picture is counted from.
   REAL STEPS. When the game lets a body turn on its feet, three things should be seen at once: which way it faces, the
@@ -266,10 +269,11 @@ that name a character; and the numbers that say which menu is up.
   THE NUMBERS BEHIND THE COMPASS (lodestar-turns.bin). For each number that turned with the view and came back: by which
   steps from the display or the menus it is reached (places in objects, by number), what it was in the four directions,
   and how it went on. And of the objects on the way to one, the numbers that stood still, from 0.05 to 100,000. Then the
-  same for what went with the HUD: a yes or no, a number below 32, a share, or whether something is there at all. In the
-  third job, which objects hold the compass's place, and their numbers. Nothing else can be written there, no text and
-  no name: what reads as four letters is never told as a number. The save data and your character's sheet are not
-  entered. 64 MB at the very most; the report says if it met that or another of its bounds.
+  same for what went with the HUD: a yes or no, a small whole number, a decimal number, whether something is there at
+  all, or how far it moved. In the third job, which objects hold the compass's place, and their numbers. Nothing else
+  can be written there, no text and no name: what reads as four letters is never told as a number. The save data and
+  your character's sheet are not entered. 64 MB at the very most; the report says if it met that or another of its
+  bounds.
 
   No word of a line goes into any file. (The tape has the game's record of the talk, and with it the number of the line
   that is spoken.)
