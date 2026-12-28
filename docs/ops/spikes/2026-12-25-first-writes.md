@@ -615,14 +615,16 @@ At the step's end; at once for the End key, a danger, the player hurt, a loading
 silence for two seconds; and after 12 s in any case. The byte is part of what is drawn and stands in no save. If the
 compass stays away after all: open the map and close it, or load the character again.
 
-### 10.5 The steps (about four minutes, no fight)
+### 10.5 The steps (package 75, `p75-compass`; about four minutes, no fight)
 
-1. The First Step, a few steps off the grace, on the test character; the game's HUD at On, so that the bars stand too.
-2. Change 1, once: ten seconds. Does the compass go? Do the bars and the runes stay?
-3. Ten seconds as ever. Is the compass back?
-4. Change 2, held: the same ten seconds. Does it go, does it flicker?
-5. Held once more, and the map opened and closed within it: does the compass come back by itself afterwards?
-6. The HUD as the player had it; F7.
+1. The First Step, a few steps off the grace, on the test character; then the game's HUD to On, so that the bars stand too.
+2. Thirty seconds of standing still: the search of 10.7, which only reads.
+3. Change 1, once: ten seconds. Does the compass go? Do the bars and the runes stay? F9 keeps a picture.
+4. As ever. Is the compass back?
+5. Change 2, held: the same ten seconds. Does it go, does it flicker?
+6. As ever, then change 3, held once more, with the map opened and closed within it: does the compass come back by itself
+   afterwards?
+7. The HUD as the player had it; F7.
 
 ### 10.6 What it shows
 
@@ -634,5 +636,21 @@ compass stays away after all: open the map and close it, or load the character a
 | Is it enough to hold it from outside? | the second way: how often it had to be written, and whether it flickers |
 | Does the game set it right by itself after a menu? | the map's step |
 
-With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check. The search
-for what holds the compass's place (read-only) rides in the same job if Engine says yes to it.
+### 10.7 The search for the compass's place, in the same job (read-only; Engine's K1367)
+
+The compass's own place is known in the picture (round 65): 7 px left of the middle and 435 px above it, on 1,920 by
+1,080; in twentieths -140 and -8,700. The search walks once from the HUD's and the menus' objects and looks in the
+first 4 KB of each object for those two numbers within 64 bytes of each other, in either order: as pixels or as
+twentieths, in single or double precision, the twentieths as whole numbers too. A pair side by side is one case of it;
+two rows of four, 16 bytes apart, are another.
+
+Told, by our labels: how many objects were met and whether the room for 1,048,576 of them ran out; of at most 64
+holders the way from the known object, the two places within the object and the kind of number; and the numbers that
+rest in a holder's first 512 bytes, 0.05 to 100,000 either way, once after the walk and again two seconds after each
+later press, to show which of them go with the switch. No address, no text and no other byte; of all other objects
+counts alone. The numbers stay in the file on the owner's PC and in the scratch folder.
+
+If a holder is found, its place can be tried in a package of its own, which is a new question to the owner. If none
+is, the place is not kept as those two numbers behind these objects, and the setting may need another way.
+
+With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check.
