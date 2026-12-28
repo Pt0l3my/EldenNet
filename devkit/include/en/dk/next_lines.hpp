@@ -11,6 +11,8 @@
 // How a script runs is a lead, borne out by no game: every machine that is out looks at its branches once a step, the one
 // that called before the one it called; the first branch that holds is taken; a machine that is called begins after the
 // calls beside it; one whose caller goes on is dropped.
+#include <algorithm>
+#include <compare>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -51,6 +53,10 @@ struct TalkChoice {
 struct TalkNow {
   std::function<std::optional<bool>(std::uint32_t)> flag;  // whether it is set; none: not known
   std::vector<TalkAnswer> answers;
+  std::vector<TalkAnswer> then;  // instead of those, once the player has done what is answered once
+  double patience = 0;           // seconds from the beginning until they do it: before that it is answered with 0
+  bool goes_on = false;          // asked for it once more, the answer is 0 and the run doesn't end there
+  bool looks_aside = false;      // tell what would have led elsewhere (TalkSince::aside)
   std::vector<TalkClock> clocks;
   std::int32_t says_bank = 0, says_kind = 0;  // the call that speaks: its first number is the line's
   // The bank whose calls are done only when their first number holds, and are else those of the common bank with the
@@ -109,6 +115,33 @@ enum class TalkUnclear : std::uint8_t {
   Out,        // words that ask whether what a machine came back with is so, while it is still out
 };
 
+// One way in which a branch would have gone otherwise, as far as flags and answers go: what one that wasn't taken wants, or
+// what would have kept the one that was from holding.
+struct TalkAside {
+  std::vector<std::pair<std::uint32_t, bool>> flags;  // the lowest first
+  std::vector<TalkAnswer> answers;                    // of those that aren't so
+  friend auto operator<=>(const TalkAside& a, const TalkAside& b) {
+    if (const auto by = a.flags <=> b.flags; by != 0) return by;
+    return std::lexicographical_compare_three_way(
+        a.answers.begin(), a.answers.end(), b.answers.begin(), b.answers.end(), [](const TalkAnswer& x, const TalkAnswer& y) {
+          return std::pair(x.question, x.with) <=> std::pair(y.question, y.with);
+        });
+  }
+  friend bool operator==(const TalkAside&, const TalkAside&) = default;
+};
+
+// What a run went through once the player had done what is answered once.
+struct TalkSince {
+  std::uint32_t at = Talk::kNone;      // the state that asked for it; none: nothing of the kind was done
+  std::vector<std::uint32_t> states;   // come to since, each once
+  std::uint32_t lines = 0;             // said since
+  std::set<TalkAside> aside;           // with TalkNow::looks_aside alone
+  std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> done;  // calls, by bank and kind
+  std::map<std::optional<std::int64_t>, std::uint32_t> back;            // what machines came back with
+  std::set<std::int64_t> answered;     // questions
+  double seconds = 0;
+};
+
 struct NextLines {
   std::vector<NextLine> lines;  // in order, as far as they are known
   TalkHalt why = TalkHalt::Over;
@@ -125,6 +158,7 @@ struct NextLines {
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
   std::set<std::int64_t> answered;          // the questions that an answer was given to
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
+  TalkSince since_then;
 };
 
 // What words ask, and what the answer is held against: for telling what a script wants before it does something.

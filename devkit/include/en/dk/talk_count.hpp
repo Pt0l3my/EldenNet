@@ -12,6 +12,8 @@
 //   stirs  from there one answer at a time is changed: what makes a script speak, or ask something else, is what the
 //          player does, or what is done to somebody
 //   talks  with one such change the questions behind it get the answers after which most is said
+//   seeks  where the talk's key was pressed and a script comes back to asking for it without a line, the flags are looked
+//          for with which it says one; and where flags alone don't do, a question's answer with them
 #include <array>
 #include <cstdint>
 #include <map>
@@ -112,12 +114,35 @@ struct TalkCount {
   // while idle, or say no line after a stir. Every way of the flags together.
   struct Stays {
     std::uint32_t stir = 0;
-    std::uint32_t calling = 0;    // 0 in the machine that was called last, 1 in one that waits for another
+    std::uint32_t calling = 0;    // 0 in the machine that was called last, 1 in one that waits for another, kSince
     std::int64_t question = 0;
     std::int32_t with = 0;        // as in Compared; kOther: a number that isn't known, or none
     std::array<std::uint32_t, 5> scripts{};  // held to be the same, another, above or at least, below or at most, else
   };
   static constexpr std::int32_t kOther = -3;
+  // Of Stays: what is asked on the way from the talk's key back to where it is asked for again, without a line.
+  static constexpr std::uint32_t kSince = 2;
+  struct Done {  // a kind of call that is done on that way; the bank of machines has the kind 0 alone
+    std::int32_t bank = 0, kind = 0;
+    std::uint32_t scripts = 0;
+  };
+  // What came of looking for a line behind the talk's key, in the scripts that said none.
+  struct Sought {
+    enum class What : std::uint8_t {
+      Silent,   // n: scripts, runs, those given up before all was tried
+      Variant,  // of: 1 the key pressed later, 2 asked for again without an end; n: scripts that say a line then
+      Answers,  // of: how many answers were changed, 3 for more, and 4 where one of them is how somebody fares (gone off,
+                // dead, struck, their health, why a talk is broken off), so that the line LIKELY isn't the talk's; n:
+                // scripts, those that say one line, 2 to 5, more
+      Flags,    // of: how many flags were, 8 for more; n: scripts
+      Answer,   // of: the question, what it was changed to; n: scripts, those where it was the only one
+      Then,     // of: why the run halts behind the line, the question as in Halt; n: scripts
+    };
+    What what = What::Silent;
+    std::int64_t of = 0;
+    std::int64_t with = 0;
+    std::array<std::uint32_t, 4> n{};
+  };
   struct Halt {
     std::uint32_t stir = 0, flags = 0;
     TalkHalt why = TalkHalt::Over;
@@ -148,6 +173,8 @@ struct TalkCount {
   std::vector<Stays> stays;
   std::vector<Halt> halts;
   std::vector<Said> said;
+  std::vector<Done> done;
+  std::vector<Sought> sought;
   std::uint64_t work = 0;
   bool cut_short = false;  // of the answers looked for
 };
@@ -160,8 +187,10 @@ struct TalkCountLimits {
   std::uint32_t max_questions = 100;       // that an answer is looked for, each time
   std::uint32_t max_followed = 5;          // stirs
   std::uint32_t max_together = 4'000;      // answers tried with one another, each time
+  std::uint32_t max_sought = 2'000;        // runs for a line behind the talk's key, of each script
   std::uint64_t max_run = 2'000'000;       // bytes of words that one run works out
   std::uint64_t max_work = 6'000'000'000;  // and all runs together: at most a minute
+  std::uint64_t max_seek = 6'000'000'000;  // and once more, for the lines behind the talk's key: the same for each script
 };
 
 [[nodiscard]] TalkCount count_talks(std::span<const TalkToCount> talks, const TalkCountAsk& ask,
