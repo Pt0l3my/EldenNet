@@ -6337,6 +6337,15 @@ they have a good reason to turn". So one who leans is left alone as one who sits
 sits, but not who leans: so only somebody known to stand free is turned, and whoever isn't known to is left as they are.
 A good reason is an exception given to one person or one moment, by hand; there is none at first.
 
+*Later the same day (Lodestar's round 68, relayed).* The one who was turned kept up with a player who walked round him,
+without stutter, but his feet slid. Asked whether that is good enough, the owner chose "Look for real steps". So the
+game's own turning steps are looked for, by reading alone, and nothing of them is tried without a question of its own;
+the owner allowed the look through the game's files too ("Allow turning steps", DP66). The first version slides.
+
+*Note (2026-12-28).* No number of the game's tells who sits or leans: Merchant Kalé sits with the number that others stand
+with. So who stands free is a list, a body's row each, added to by hand once somebody has been seen standing; a head
+that stands too low over the feet, or a pose of rest by number, is a no on top.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.

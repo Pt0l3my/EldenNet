@@ -1,0 +1,47 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0128-dp58",
+ "title": "Whether the last talks come to an end now (DP58)",
+ "about": "The same count from your own game as en-0127, with a mended reader. That one showed that the lines come now, but that the reader gave up on some talks as too long. This one shows whether that is over, and if not, what there is too much of. Counts only: no text, no line's number, no flag's number and no talk's number leaves your PC, and nothing is played. It needs Smithbox open with its project loaded, and the game closed. It takes a few minutes.",
+ "needs": "0.2.82",
+ "ops": [
+  {
+   "op": "fetch_rows",
+   "as": "sheet",
+   "param": "TalkParam",
+   "fields": [
+    "id"
+   ]
+  },
+  {
+   "op": "count_talks",
+   "as": "t_dp58",
+   "rows": "sheet"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0128-dp58",
+   "tables": [
+    "t_dp58"
+   ],
+   "columns": {
+    "t_dp58": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "talk_counts"
+   ]
+  }
+ ]
+}

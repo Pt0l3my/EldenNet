@@ -317,3 +317,19 @@ answers stay in the chat box; and whoever is asked and says nothing is told so b
 - **What is said is matched to the answers** by rule first ("yes", "no", an answer's own words), and by the decisions
   model where the rules don't tell. Words that fit neither bring the question back from the person, never a guess.
 - **Built before the key:** all of it but the last step, in which the game's own window is still answered by hand.
+
+*2026-12-28, as built (engine a1103b8a5 and b0657cae3; WHY§2135, WHY§2136):*
+
+- **The box.** It opens by itself when a window of the game's waits and its answers are known, and stays up as long as
+  the window stands, over a line said as well. Escape puts it away for that question, and the talk key brings it back.
+  Whoever's answers aren't known has no box, but still says after 12 seconds that the word is the Tarnished's.
+- **What counts as an answer.** By rule only a line that says nothing else: a yes or a no where one of two answers
+  refuses, an answer's number, or an answer's own words with no more than one says in choosing. "I would sooner die than
+  give the lamp away" isn't one. A line with a question mark never is by rule. All else goes to the decisions model, and
+  "none" is its answer in doubt. A click is taken as it is.
+- **What chooses nothing** is taken up by the person in a few words, who then puts the choice to them again.
+- **When it can't be chosen for the player** the box says which answer to choose in the game's own window, and closes.
+- **The order of the taps** (`src/eldennet`'s line_pick.hpp): a look, one line up or down, a look, and so on; the
+  choice's tap once, on a fresh look at the right line. Whatever isn't as it was ends it. If the game's number of what was chosen isn't the wanted one, nothing is chosen for the
+  player again until the next start.
+- **Off** (`features.game_answers`) and on no page, until a reading in play has shown that the game's list hears a tap.

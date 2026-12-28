@@ -2150,8 +2150,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
 | 2133 | 2026-12-28 | The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question | FACT | `#takeover` `#layout` |
 | 2134 | 2026-12-28 | Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first | METHOD | `#test` `#fuzz` |
-| 2135 | 2026-12-28 | The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do | LIKELY | `#takeover` `#layout` `#engine` |
-| 2136 | 2026-12-28 | Invented talks that know their own truth found in a minute what a dozen tests by hand had not | METHOD | `#test` `#fuzz` |
+| 2135 | 2026-12-28 | A rule that chooses for the player may take a line only where all of it says so | METHOD | `#engine` `#dialogue` `#game-ui` |
+| 2136 | 2026-12-28 | Where a line is pressed for the player, the proof comes after: the game's own number of what was chosen | DECIDED | `#engine` `#game-ui` `#safety` |
+| 2137 | 2026-12-28 | The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do | LIKELY | `#takeover` `#layout` `#engine` |
+| 2138 | 2026-12-28 | Invented talks that know their own truth found in a minute what a dozen tests by hand had not | METHOD | `#test` `#fuzz` |
 
 ## Entries
 
@@ -30621,7 +30623,37 @@ still names the person or the place.
 - The build with clang and libstdc++, which the memory checks and the random input use, didn't take a nested struct with
   default values in a `std::optional` inside its own class; the three compilers of the round do.
 
-### 2135. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
+### 2135. A rule that chooses for the player may take a line only where all of it says so
+
+`2026-12-28` · METHOD · `#engine` `#dialogue` `#game-ui` · refs: O286, 0024§9, WHY§2127
+
+- The answer to a question of the game's was matched by rule where an answer's own words stood in a short line that
+  held none of a list of words that turn it round. Written that way it held on every example of its writer's.
+- Quarry tried thirty lines of their own on it. "I would sooner die than give the lamp away", "Nobody would give the
+  lamp away" and "I might give the lamp away later" gave it away; "I accept nothing from you" accepted; "Yes?" and
+  "The second one?" chose; "three" chose the ten lamps, the third answer, where another answer was three lamps.
+- A list of what may not stand in a line has no end. A list of what may stand beside an answer's words is short: what
+  one says in choosing ("I will", "let me", "please"). So now everything in the line has to be known, and the rest
+  goes to the model, whose answer in doubt is none.
+- The cost of the two mistakes isn't alike. A line the rule doesn't take costs a call; one it takes wrongly settles a
+  quest for good.
+
+### 2136. Where a line is pressed for the player, the proof comes after: the game's own number of what was chosen
+
+`2026-12-28` · DECIDED · `#engine` `#game-ui` `#safety` · refs: O286, 0024§7, 0024§9, WHY§2131, WHY§2133
+
+- What a window shows (how many lines, which is lit) doesn't tell which words stand on which line. That comes from the
+  talk's script, in the order its rows are put up, and that the window keeps this order is only LIKELY.
+- So a wrong order would show itself in nothing that is looked at before the choice. It shows right after it: the game
+  notes the chosen one's own number, and the script gives each row one. If the two differ, what we hold of that window
+  is wrong, and nothing is chosen for the player any more until the next start. One wrong choice at most.
+- In twenty thousand invented windows, with taps that never arrive, a list that goes round and one that doesn't, a
+  player who presses in between and looks that come half a second apart, no other line than the wanted one was ever
+  chosen.
+- A pointer that rests on a line of the game's holds the light there. The light then isn't where it was sent, and
+  after 1.2 seconds the player is told which answer to choose by hand.
+
+### 2137. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
 
 `2026-12-28` · LIKELY · `#takeover` `#layout` `#engine` · refs: O285, O286, WHY§2133, 0024§7
 
@@ -30634,7 +30666,7 @@ still names the person or the place.
 - It is told in two degrees: to show (it fits, and nothing else that fits says other words) and to choose from (nothing
   else fits at all). The second needs the window's kind, which isn't read before package 76.
 
-### 2136. Invented talks that know their own truth found in a minute what a dozen tests by hand had not
+### 2138. Invented talks that know their own truth found in a minute what a dozen tests by hand had not
 
 `2026-12-28` · METHOD · `#test` `#fuzz` · refs: O286, WHY§2134, S15.3.a
 
