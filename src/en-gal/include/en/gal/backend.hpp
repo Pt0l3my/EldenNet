@@ -1075,6 +1075,8 @@ class ErBackend final : public proto::GameBackend {
   proto::TalkAsk talk_ask_;
   bool talk_busy_ = false;
   bool talk_asked_ = false;  // once at least
+  std::uint64_t window_at_ = 0;    // where the talk's window stood at the last look; 0: none was up
+  std::uint32_t window_number_ = 0;
   std::size_t talk_at_ = 0;       // the ids answered so far
   std::uint8_t talk_tries_ = 0;   // of the next one
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set

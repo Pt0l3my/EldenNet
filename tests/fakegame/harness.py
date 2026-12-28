@@ -6089,6 +6089,35 @@ for name, way, check, what in (
          what="The game's own talk in the person's own words (O267), " + what)
 
 
+# The talk's window behind the menus, as the fake game puts it there (program.hpp's --talk-windows; --families has the
+# choice alone).
+TALK_WINDOW_LAYOUT = """
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x58, ty = "u32", group = "ui" }
+choice = { off = 0x5C, ty = "i32", group = "ui" }
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+question = { off = 0x40, ty = "ptr", far = true, group = "ui" }
+list = { off = 0x80, ty = "ptr", far = true, group = "ui" }
+[class.window_list]
+copy_size = 0x20
+status = "lead"
+[class.window_list.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
+[class.window_question]
+copy_size = 0x20
+status = "lead"
+[class.window_question.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
+"""
 TALK_SAID = {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0, "picked": 1, "picked_on_offer": 0}
 
 
@@ -6109,8 +6138,7 @@ def install_talk_reader(paths):
         body = body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", status = '
                                            '"lead" }, windows = { off = 0x80, ty = "ptr", far = true, group = "ui", '
                                            'status = "lead" }', 1)
-        body += ('\n[class.windows]\ncopy_size = 0x58\nstatus = "lead"\n[class.windows.fields]\n'
-                 'choice = { off = 0x5C, ty = "i32", far = true, group = "ui" }\n')
+        body += TALK_WINDOW_LAYOUT
         f.write(body)
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
 
@@ -6152,6 +6180,62 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
                               then=install_talk_reader), check=check_talk_reader,
      what="The reader of the game's talk scripts beside a game that it can't read (O267): started once in the world, "
           "ended with its reason, and the talk untouched")
+
+
+# Which of the talk's lists and questions is open (O286): the tests' file has the talk, the fake game its windows, a
+# list of three, the question behind its second entry and the list behind that one's first answer, and then the first
+# again. The log has how each was found and whether the choice was one of its answers, and no word and no number of them.
+QUESTION_LISTS = [
+    {"first": True, "rows": [{"answer": 1, "text": "See the lamps"}, {"answer": 2, "text": "Ask after the ford"},
+                             {"answer": 9, "text": "Leave"}]},
+    {"box": True, "says": "Shall I light the way over?", "under": [{"list": 0, "answer": 2}],
+     "rows": [{"answer": 1}, {"answer": 2}]},
+    {"under": [{"list": 1, "answer": 1}],
+     "rows": [{"answer": 4, "text": "By the reeds"}, {"answer": 5, "text": "By the stones"}]}]
+QUESTION_ENTRIES = [{"entry": r["answer"], "text": r["text"], "leads": "talk"} for r in QUESTION_LISTS[0]["rows"][:2]]
+
+
+def install_talk_question(paths):
+    install_talk_taken(paths)
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', windows = { off = 0x80, ty = "ptr", far = true, group = "ui", status = '
+                                            '"lead" }', 1) + TALK_WINDOW_LAYOUT)
+    paths["rows"] = os.path.join(paths["case"], "rows.json")
+    with open(paths["rows"], "w", encoding="utf-8") as f:
+        json.dump({"people": [{"row": 81300, "entries": QUESTION_ENTRIES, "lists": QUESTION_LISTS}]}, f)
+
+
+def check_talk_question(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    seen = [e for e in r.events("ELDENNET", "own_list") if e.get("what") == "window"]
+    print("the windows: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen))
+    need([(e.get("how"), e.get("list"), e.get("question"), e.get("chose")) for e in seen] ==
+         [("first", "3", "0", "known"), ("behind", "0", "2", "known"), ("behind", "2", "0", "known"),
+          ("back", "3", "0", "left")], "the windows: %s" % seen, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    words = [row["text"] for l in QUESTION_LISTS for row in l["rows"] if "text" in row] + [QUESTION_LISTS[1]["says"]]
+    need(not any(w.lower() in text for w in words), "the log holds a word of the talk's lists", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", "22,26,81001",
+          "--talk-windows", "1,3,2,26,29,2,2,1,30,33,1,2,5,34,37,1,3,0,39,42", frames=3000),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk_question),
+     check=check_talk_question,
+     what="Which of a talk's lists or questions is open (O286): the talk's window in the fake game held against the "
+          "tests' lists, by the way there, and each choice one of the answers told")
 
 
 # The game's lines hidden while the person says them in words of their own (O267, O279; proposal 0018 §9; "over"): only in

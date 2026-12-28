@@ -1634,6 +1634,35 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             put(gauges, 0x78, 0x40u | (family == 0 ? 3u : family == 4 ? 1u : 0u));
           }
         }
+        if (!t.talk_windows.empty()) {
+          const auto put64 = [](char* object, std::size_t at, const char* value) {
+            std::memcpy(object + at, &value, sizeof value);
+          };
+          static char* block = nullptr;
+          static char* windows[2] = {nullptr, nullptr};
+          static char* lines[2] = {nullptr, nullptr};  // the kind's that is up, and the other's
+          for (char** const at : {&block, &windows[0], &windows[1], &lines[0], &lines[1]}) {
+            if (*at == nullptr) *at = static_cast<char*>(fakegame::alloc_block(0x100));
+          }
+          std::uint32_t up = 0, chosen = 0;
+          for (std::size_t i = 0; i + 4 < t.talk_windows.size(); i += 5) {
+            const std::uint32_t* const v = &t.talk_windows[i];
+            if (w.world_s >= static_cast<float>(v[4])) chosen = v[2];
+            if (w.world_s < static_cast<float>(v[3]) || w.world_s >= static_cast<float>(v[4])) continue;
+            up = 1;
+            chosen = 0xFFFF'FFFFu;
+            char* const window = windows[i / 5 % 2];
+            put64(window, v[0] == 1 ? 0x80 : 0x40, lines[0]);
+            put64(window, v[0] == 1 ? 0x40 : 0x80, lines[1]);
+            put(lines[0], 0x18, v[1]);
+            put(lines[0], 0x1C, 0u);
+            put(lines[1], 0x18, 0x3F80'0000u);
+            put64(block, 0x10, window);
+          }
+          put(block, 0x58, up);
+          put(block, 0x5C, chosen);
+          if (auto* desk = static_cast<FG::MenuDeskImp*>(fg_get_menu())) put64(reinterpret_cast<char*>(desk), 0x80, block);
+        }
         if (t.prompt) {
           // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
           // board's word; nothing there during the talk, and the character stays the one at hand.

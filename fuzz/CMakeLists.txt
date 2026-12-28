@@ -37,6 +37,7 @@ target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-
 en_fuzz_target(settings en_shell)   # the shell's settings.toml: read, and the pages' values written back into it
 en_fuzz_target(wares en_shell en_third_party)  # a merchant's goods as a grid, held to GraceUI's rules for one
 en_fuzz_target(rows en_shell)       # the order in which a person's own list is read, whatever answers
+en_fuzz_target(question en_shell)   # which list or question of a talk is open, held to invented talks that know
 en_fuzz_target(archive en_logs)     # the archive of all logs, packed and read back
 en_fuzz_target(launcher_zip en_launcher_core)  # the launcher's reader of a download's zip file, and its inflating
 en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; launcher.toml, read back

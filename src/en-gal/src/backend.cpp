@@ -1138,7 +1138,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   }
 }
 
-// Two leads: copies of their own, so that one that fails costs its number alone and not the menus.
+// Leads all: copies of their own, so that one that fails costs its number alone and not the menus.
 void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   const auto at = d_.address(Item::Menus);
   if (!at) return;
@@ -1147,17 +1147,39 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
     if (!o || *o < 0x10000 || *o % 8 != 0 || *o >= 0x0000'8000'0000'0000ull) return std::nullopt;
     return *o;
   };
-  const auto number = [&](std::uint64_t object, const FieldLayout& f) -> std::optional<std::uint32_t> {
-    const auto n = reader_.copy<std::uint32_t>(gt, Group::Ui, object + f.off);
+  const auto behind = [&](std::uint64_t object, Fld f) {
+    const FieldLayout* const at = b_.field(f);
+    return at != nullptr ? object_at(object + at->off) : std::nullopt;
+  };
+  const auto number = [&](std::uint64_t object, Fld f) -> std::optional<std::uint32_t> {
+    const FieldLayout* const at = b_.field(f);
+    if (at == nullptr) return std::nullopt;
+    const auto n = reader_.copy<std::uint32_t>(gt, Group::Ui, object + at->off);
     return n ? std::optional(*n) : std::nullopt;
   };
   const auto menus = object_at(*at);
   if (!menus) return;
-  if (const FieldLayout* const f = b_.field(Fld::NpcMenu)) out.talk_entry = number(*menus, *f);
-  const FieldLayout* const windows = b_.field(Fld::MenuWindows);
-  const FieldLayout* const choice = b_.field(Fld::WindowChoice);
-  if (windows == nullptr || choice == nullptr) return;
-  if (const auto w = object_at(*menus + windows->off)) out.talk_choice = number(*w, *choice);
+  out.talk_entry = number(*menus, Fld::NpcMenu);
+  const auto windows = behind(*menus, Fld::MenuWindows);
+  if (!windows) return;
+  out.talk_choice = number(*windows, Fld::WindowChoice);
+  // The window's pointer stays when it has gone, and what it led to may be anything by then.
+  out.talk_window_number = window_number_;
+  const auto up = number(*windows, Fld::WindowUp);
+  if (up && *up != 1) window_at_ = 0;
+  const auto window = up == 1u ? behind(*windows, Fld::WindowAt) : std::nullopt;
+  if (!window) return;
+  if (std::exchange(window_at_, *window) != *window) out.talk_window_number = ++window_number_;
+  const auto lines = [&](Fld way, Fld count, Fld lit) -> std::optional<proto::Ui::Lines> {
+    const auto of = behind(*window, way);
+    const auto all = of ? number(*of, count) : std::nullopt;
+    if (!all || *all == 0 || *all > proto::Ui::kMostLines) return std::nullopt;
+    const auto on = number(*of, lit);
+    if (!on || *on >= *all) return std::nullopt;
+    return proto::Ui::Lines{static_cast<std::uint8_t>(*all), static_cast<std::uint8_t>(*on)};
+  };
+  out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
+  out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
