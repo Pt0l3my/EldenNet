@@ -2141,6 +2141,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2123 | 2026-12-28 | A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed | FACT | `#engine` `#wares` `#tests` |
 | 2124 | 2026-12-28 | A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read | FACT | `#engine` `#logs` `#tests` |
 | 2125 | 2026-12-28 | A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer | FACT | `#engine` `#voices` `#test` |
+| 2126 | 2026-12-28 | Told that a question was put before, a character shows it; not told, never. What a sentence offers becomes what is always done | FACT | `#lore` `#prompt` `#measure` |
 
 ## Entries
 
@@ -30355,6 +30356,8 @@ still names the person or the place.
   held against it.
 - Method: a word rule is read by somebody else against questions people really put, before it goes out. One of us had
   tried it on made-up pairs alone, and they all passed.
+- Later (2026-12-28, WHY§2126): measured on the owner's models. The sentence is needed, and its offer to ask what is
+  behind it is gone, for it was taken nearly every time.
 
 ### 2121. A memory was written over by another matter under its number
 
@@ -30447,3 +30450,23 @@ still names the person or the place.
   readers of one queue.
 - The other red case of that round was the test's own haste: it read the log in the moment the answer came, and the
   line is written by another thread some milliseconds later. It waits for the line now.
+
+### 2126. Told that a question was put before, a character shows it; not told, never. What a sentence offers becomes what is always done
+
+`2026-12-28` · FACT · `#lore` `#prompt` `#measure` · refs: WHY§2120
+
+- Lore's V115 (`docs/lore/reviews/V115-put-again-planned.md`), on the owner's models: 336 replies in three arms, read
+  with the arm and the model hidden. The question and its answer stood in the talk above each time.
+- Without a sentence on it, not one of 96 replies shows that the question was put before. With the shipped one 79 of
+  96 do, with Lore's shorter one 87 of 96. So the sentence is needed; the talk alone doesn't do it.
+- The shipped sentence ended "or ask what is behind it". 34 of 48 replies to a question put a second time took that
+  offer, and in 4 of 32 the answer itself was missing. An offer in a prompt stands for what is always done, not for
+  what may be done.
+- Taken from the next head on (engine wip/b36 9bcedff7b), for the second time a question comes: that what was answered
+  still holds, to let it show that they noticed, then to say the same, shorter and in other words. It brought the
+  answer in 32 of 32, asked back in 0 of 48 and made nothing up. For the third time and later the former wording
+  stays.
+- 0.1.0-prealpha.22 still has the former sentence: a question asked twice there may often be met with "Why do you
+  ask?".
+- The copying itself hardly shows in this set (5 of 48 on one model, 1 of 48 on the other): the answers above were
+  ours, not the model's own. The owner's own talks have to show that.
