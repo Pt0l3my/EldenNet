@@ -600,6 +600,88 @@ animation of the game's with the turn in it, asked for by a number. Both are new
   moves, the same looks before each write, and `turn_all` is not needed. Bodies that keep the copies (beasts, and
   whoever else) are a question for later: whether theirs follow is not known.
 
+### 9.6 What round 68 showed (package 74 V2, 2026-12-28)
+
+- **FACT: he can be turned after a player who walks,** all the way round and more than once, by +0x50 alone: 22.9 s, 24
+  aims. He stayed about 40° behind. That is our plan's doing, not the game's: it aims anew only when the player is 30°
+  off, and it looks four or five times a second.
+
+- **FACT: he can be turned while he speaks,** and the game writes nothing at the place then either (703 looks). Within
+  two seconds he faced the player and stayed so, and the talk took as long as it always does.
+
+- **Not shown: a whole talk.** Our program let go after 3.1 s, for a fault of its own: one look that missed him (LIKELY;
+  the probe's log of the round says how that is known). Whether a new line or the talk's end moves the heading is open.
+  It is no reason for a round of its own: it can ride with the next package that writes beside a person, with the
+  owner's yes to that package.
+
+- **His feet slide** (seen by the owner). The place holds a heading and nothing of the legs, so no pace of ours makes him
+  step. The one turn with steps that we know, D's, is an animation of his own with the half turn built in (2.1). To have
+  one played is a call of the game's code, a question of its own (O65).
+
+- **To have less of it** (a proposal): the head follows by itself to about 60° each side while he is spoken to. So the
+  body need turn only when the player leaves that reach, and only as far as brings them back into it, not after each 30°
+  as in this trial. While nobody talks to him, not at all.
+
+- **For EldenNet itself:** a reading in which the person is missing must not end the turn. Its snapshot keeps somebody
+  for 300 ms; whoever holds a turn needs at least two of its own readings.
+
+### 9.7 Real steps (the owner, 2026-12-28, about 08:12 UTC: "Look for real steps")
+
+Asked after round 68: little sliding, or a search for real steps. The yes is for a search by reading only. Anything
+that would try a way in the game is a new question to them. (Turning in EldenNet itself, as it slides now, was allowed
+on the same morning: "Add turning people", asked by Engine, K1404.)
+
+**What the tapes we hold say** (seven of them, by the animation's number and the heading at every look):
+
+- **The game has a general set of turns on the spot** (FACT for the bodies seen): 5010 and 5011, about a quarter round,
+  one each way (median 67 and 76 degrees, 1.5 s both); 5012 and 5013, about a half (132 and 118 degrees, 2.0 and
+  2.1 s). 79 starts in eleven kinds of body, foes and beasts: 4050, 4060, 4070, 4100, 4352, 4361, 4362, 4600, 4630,
+  6010, 6060. Bodies that go on four or two feet have the same numbers, so they are LIKELY the game's own numbering for
+  all. (Told to Engine, Quarry and the owner at first as 76 and ten: the reader had kept an old number where a slot had
+  gone to somebody else.)
+- **Of people built like the Tarnished none was seen to turn** on these tapes. Whether they have the four is not
+  known.
+- **An attack has a wish of its own, a turn has none that we hold.** Part 16's +0xF4 is empty (all ones), takes an
+  animation's number for a moment, and that animation begins up to 0.55 s later: 27 seen, 15 of them followed by it,
+  all attacks. None of the 134 starts of a turn (5000 to 5021) came through it (LIKELY: the place holds a foe's next
+  attack).
+- **No wanted heading either**: over 57 turns no word of any part stood out as the new heading, or the angle still to
+  go, before the body went there (the best fitted in 3 turns of 4 or 5). The tape leaves out words that never rest.
+- A script's own animations (sitting, lying, D's half turn) weren't seen in any word before they began. A wish that
+  stands for one frame falls between two looks 40 to 130 ms apart, so this rules out little.
+
+**Who stands free can't be told by the animation's number** (Engine's K1405, after the owner's "though NPCs that are
+sitting or leaning against something should be left alone, unless they have a good reason to turn"). Kale sits at 0. The
+people who aren't at 0 rest in a number of their own, of nine digits, none in 700 to 799, whether they stand (Varre, D,
+Kenneth Haight) or not. Proposed in 494: a list by row, given by hand, with those three at first; beside it the head's
+height over the feet for the common body (round 57: 1.43 to 1.54 m standing, 0.82 crouched, 0.65 seated), which catches
+one who sits but not one who leans.
+
+**What the game's files say** (Quarry's job en-0129, 87 and 88; the owner's "Allow turning steps", 2026-12-28; FACT for
+the files):
+
+- **The human body, model 0, has none of 5010 to 5013**, in its first set or in the ten sets of our people. That is 75
+  of our named people, Varre among them. It has 5000, 5001 and 5002, half a second each, and no 5003. On other bodies
+  5000 to 5002 were seen while a body turned, so what they are here is open.
+- **Six bodies of our people have the four**: 2010 (Blaidd), 3200 (Kale and the other merchants), 3670, 3950, 4110 (Boc)
+  and 4490 (Alexander); a quarter in 1.0 to 1.7 s and a half in 1.5 to 2.0 s, 3670 far slower.
+- **The maps' scripts turn a human body in 33 steps.** 26 are helpers at a great fight. Seven turn somebody to the
+  player while a movement of that person's own plays, all out of a pose of rest, LIKELY as they get up. No step of a
+  turn is named in any.
+
+**One lead is left for people:** the number that a human body shows while the game itself turns it on the spot, as a
+helper or an invader LIKELY does. The tapes of the fights with a helper (rounds 49, 51 and 53) can't tell: a word that
+never rests is given up after 24 changes, and their heading is one.
+
+**So, as it stands:** the human body doesn't turn by the four numbers that the others turn by. Whether it has steps under
+other numbers isn't known: the job looked for the asked ones alone, and its files hold thousands (Quarry 89, who asks
+the owner for a look at which of its movements turn the body, DP67). Until then the turn stays a turn of the body with
+as little sliding as can be (9.6). For the six other bodies real steps exist. To have one played needs the
+place where the game asks for it, or a call; both are open, and each is a question of its own to the owner (O65).
+
+**What is left to read**, with a later reading package and no round of its own: the heading and the number of one human
+helper or invader, at every look and never given up.
+
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
 The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
