@@ -15,6 +15,7 @@
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
+#include "en/core/said_again.hpp"
 #include "en/core/talk_rows.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
@@ -455,6 +456,14 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!its_own) d["asked_deed"] = deed;
     break;
   }
+  // How often the newest line was put to the persona before, and answered (said_again.hpp): "", "once" or "often".
+  const std::size_t answered =
+      !reply || context.recap.empty() || only_courtesy(context.recap.back(), context.name) ||
+              wants_it_again(context.recap.back())
+          ? 0
+          : answered_before(context.recap.back(), context.earlier, context.history);
+  d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
+  d["repeated"] = context.repeated;
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
@@ -779,7 +788,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
                                       (kBlocks[i].block == Block::Tarnished ? memory_room : 0) +
                                       (kBlocks[i].block == Block::Scene ? offers_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
-                                      (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0);
+                                      (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0) +
+                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

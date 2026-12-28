@@ -60,7 +60,7 @@ struct TaskOptions {
   std::uint32_t torn_steps = 0;                 // a reading torn each time is read again at so many steps more
   // The render feed's own beat, for a reader on a thread of our own: 0, a feed at each run and no more. Else the camera
   // and those tracked are looked at so often, and a feed goes out once the game has moved the camera: one for each of
-  // its frames, at an even distance, however the runs fall between them (GraceUI's D526; WHY§2118).
+  // its frames, at an even distance, however the runs fall between them (GraceUI's D526; WHY§2119).
   std::uint64_t look_us = 0;
   std::uint64_t still_us = 40'000;  // a camera that hasn't moved for so long is still: then whoever else moves is the clock
   std::uint64_t others_us = 4'000;  // ... this long after they were seen to, past the frame's own writing

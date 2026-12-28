@@ -100,6 +100,8 @@ inline constexpr std::uint16_t kNoteRoom = 70;
 inline constexpr std::uint16_t kPassageRoom = 210;
 // And its room for the sentence on a deed the newest line asks for (asked_deed.hpp), on that turn alone.
 inline constexpr std::uint16_t kDeedRoom = 50;
+// And for the sentence on a line they have answered before (said_again.hpp), likewise.
+inline constexpr std::uint16_t kAgainRoom = 60;
 // Block 9's room for each entry of the persona's own list (talk_rows.hpp; O285), and for the words before them.
 inline constexpr std::uint16_t kOfferRoom = 12;
 inline constexpr std::size_t kKeptExchanges = 2;

@@ -288,6 +288,7 @@ void StorePath::close() {
   convs_.clear();
   replies_.clear();
   bundles_.clear();
+  on_the_way_.clear();
   unnumbered_.clear();
   bundle_seqs_.clear();
   jobs_.clear();
@@ -295,6 +296,7 @@ void StorePath::close() {
   input_seq_ = 0;
   lived_seq_ = 0;
   news_.clear();
+  by_hand_.clear();
   merge_after_.clear();
   exchanges_.clear();
   overheard_.clear();
@@ -362,6 +364,7 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   take(news_, f.news);
   take(merge_after_, f.merge_after);
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
+  std::erase_if(on_the_way_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(unnumbered_, [&](const auto& kv) { return gone(kv.first); });
   // Nor what was asked before it and is still on its way: a bundle, or the id of a job that is gone.
   std::erase_if(bundle_seqs_, [&](const auto& kv) { return gone(kv.second); });
@@ -387,6 +390,19 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
 bool StorePath::change(std::uint16_t journey, const std::string& persona, const std::string& item,
                        std::optional<std::string> text, std::uint64_t ask, std::optional<double> weight) {
   if (mode_ != Mode::Open || journey != journey_ || persona.empty() || item.empty()) return false;
+  if (!weight && (item.front() == 'k' || item == db::kNameItem)) {
+    ByHand& h = by_hand_[persona];
+    if (std::ranges::find(h.stays, item) == h.stays.end()) h.stays.push_back(item);
+    h.upto = next_event_ - 1;
+    // Its words until now; as a talk ends, what is held of them is asked for anew, and the last answer serves.
+    const MemoryBundle* const b = bundle(persona);
+    const auto before = on_the_way_.find(persona);
+    if (b != nullptr || before != on_the_way_.end()) {
+      const std::vector<Memory>& all = b != nullptr ? b->memories : before->second;
+      const auto was = std::ranges::find_if(all, [&](const Memory& m) { return m.k.id == item; });
+      if (was != all.end()) h.gone.push_back(ByHand::Gone{was->k.text, text.value_or(std::string())});
+    }
+  }
   send(db::ChangeMemory{journey, persona, item, std::move(text), weight}, true);
   Forgetting& f = forgetting_[seq_];
   f.ask = ask;
@@ -742,6 +758,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       m.told = told_marks(res->prev_shown);
       ask_for_numbers(persona, m);
       bundles_[persona] = std::move(m);
+      on_the_way_.erase(persona);
     }
     return e;
   }
@@ -826,6 +843,9 @@ void StorePath::commit_journal(db::CommitJournal c) {
     pf.facts.push_back(f);
     std::sort(pf.facts.begin(), pf.facts.end(), [](const auto& a, const auto& b) { return a.key < b.key; });
   }
+  if (const auto h = by_hand_.find(persona); h != by_hand_.end() && c.version.upto_event_id >= h->second.upto) {
+    by_hand_.erase(h);
+  }
   send(std::move(c), false);
   news_.erase(persona);
   if (auto it = jobs_.find(persona); it != jobs_.end()) {
@@ -835,6 +855,11 @@ void StorePath::commit_journal(db::CommitJournal c) {
     if (merge_after_.contains(persona)) save_job(done);  // the waiting conversation's job, from this one's upto
   }
   read_anew(persona);
+}
+
+ByHand StorePath::by_hand(std::string_view persona) const {
+  const auto it = by_hand_.find(persona);
+  return it != by_hand_.end() ? it->second : ByHand{};
 }
 
 void StorePath::want_lived_input(const std::string& persona) {
@@ -882,7 +907,10 @@ void StorePath::set_search_model(std::string model) {
 void StorePath::read_anew(const std::string& persona) {
   // One still on its way was asked for before what was just written: it is let go, or it would stand for the new one.
   std::erase_if(bundle_seqs_, [&](const auto& kv) { return kv.second == persona; });
-  bundles_.erase(persona);
+  if (const auto b = bundles_.find(persona); b != bundles_.end()) {
+    on_the_way_.insert_or_assign(persona, std::move(b->second.memories));
+    bundles_.erase(b);
+  }
   unnumbered_.erase(persona);
   want_bundle(persona);
 }
@@ -1028,12 +1056,14 @@ void StorePath::emit(Op& op) {
     facts_.clear();
     ++facts_rev_;
     bundles_.clear();
+    on_the_way_.clear();
     unnumbered_.clear();
     bundle_seqs_.clear();  // nor one of the last journey's still on its way
     // The last journey's waiting memories stay with it, in the file (MEM §9.4: the new one's jobs start empty).
     jobs_.clear();
     job_seqs_.clear();
     news_.clear();
+    by_hand_.clear();
     merge_after_.clear();
     exchanges_.clear();
     side_job_pt_.clear();

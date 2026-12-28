@@ -6,10 +6,12 @@
 #include <charconv>
 #include <cmath>
 #include <deque>
+#include <iterator>
 #include <map>
 #include <tuple>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 
 #include "en/core/companions.hpp"
@@ -17,6 +19,7 @@
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
+#include "en/core/said_again.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
 #include "en/core/voiced.hpp"
@@ -121,6 +124,16 @@ std::string clean_line(std::string_view typed, std::size_t max_chars, std::size_
   return out;
 }
 
+std::string_view to_string(AgainNote::What w) noexcept {
+  switch (w) {
+    case AgainNote::What::Asked: return "asked";
+    case AgainNote::What::Anew: return "anew";
+    case AgainNote::What::LeftOut: return "left_out";
+    case AgainNote::What::Kept: return "kept";
+  }
+  return "";
+}
+
 namespace {
 
 bool group_ok(const proto::WorldSnapshot& s, proto::Group g) {
@@ -152,6 +165,11 @@ struct ReplyRun {
   bool regenerated = false;
   std::optional<HardList> reminder;
   bool plainly = false;  // the second try after a Recall line with no answer: it isn't asked for again
+  // What the persona has said to them before, as this reply's prompt shows it (said_again.hpp); empty where the newest
+  // line asks to hear something once more. And of the second try, the sentences that say it again all the same.
+  std::vector<Turn> own_said;
+  std::vector<Sentence> held;
+  bool repeated = false;  // the first try said again what was said before: block 11 tells the second so
   std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
   std::unique_ptr<SentenceStream> stream;
   std::unique_ptr<ReplyLint> lint;
@@ -1701,6 +1719,18 @@ struct Conversation::Impl {
     r.lint = parts.lint.open(lc);
   }
 
+  // What this reply is held against (said_again.hpp; WHY§2120), and whether its line was answered before, for the log.
+  void heed_said(ReplyRun& r, const DialogueContext& ctx) {
+    r.own_said.clear();
+    if (ctx.recap.empty() || wants_it_again(ctx.recap.back())) return;
+    for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
+      std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
+    }
+    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.earlier, ctx.history); n != 0 && !r.regenerated) {
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
+    }
+  }
+
   // Renders and sends a request for the current reply; false when nothing went (a failed render sends nothing).
   bool send(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
@@ -1807,9 +1837,11 @@ struct Conversation::Impl {
       conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
     }
     ctx.recap = recap;
+    heed_said(r, ctx);
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
     ctx.plainly = r.plainly;
+    ctx.repeated = r.repeated;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply
     ctx.talk = conv->id;      // on which turns block 11 lends an opener or a saying
     // Block 5b's lines: what the persona knows at its stage, set out positively (MEM §12.6; O36, O86).
@@ -2234,6 +2266,12 @@ struct Conversation::Impl {
   // answer to it once does so again, and the player got a deflection (WHY§2103). Any other ends its sentences; one with
   // none goes the provider's path.
   void stream_ended(ReplyRun& r) {
+    if (!r.kept_any && !r.sentences_done && !r.held.empty()) {  // twice the same: better said again than not at all
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(r.held.size())});
+      r.own_said.clear();
+      std::vector<Sentence> held = std::exchange(r.held, {});
+      take(r, held);
+    }
     if (!r.kept_any && !r.sentences_done) {
       LintAction action = r.lint->end().action;
       if (action == LintAction::Pass && r.stream->recall_line()) {
@@ -2260,6 +2298,19 @@ struct Conversation::Impl {
   void take(ReplyRun& r, std::vector<Sentence>& sentences) {
     for (Sentence& s : sentences) {
       if (r.sentences_done) return;
+      if (!r.own_said.empty() && says_again(s.text, {}, r.own_said)) {
+        // Word for word what they said before (the owner, 2026-12-28): the reply once more, told so; later in a reply,
+        // or on that second try, the sentence is left out, and held in case nothing else comes.
+        const bool anew = !r.kept_any && !r.regenerated;
+        out->again.push_back(AgainNote{conv->id, r.id, anew ? AgainNote::What::Anew : AgainNote::What::LeftOut, 1});
+        if (anew) {
+          r.repeated = true;
+          regenerate(r, std::nullopt);
+          return;
+        }
+        if (!r.kept_any) r.held.push_back(std::move(s));
+        continue;
+      }
       const LintVerdict v = r.lint->check(s);
       if (v.hit == HardList::Light && r.light) {  // O224: the catch on the call's row, by its keys' short ids alone
         const proto::LightEnd end = v.action == LintAction::Stop                           ? proto::LightEnd::Cut
@@ -2690,6 +2741,7 @@ struct Conversation::Impl {
     std::erase_if(drafts, [&](const KeptDraft& d) { return now >= d.until; });
     if (free) return stand_by();
     if (!conv) return;
+    if (in->world.memory_changed) return end(EndReason::Closed, true);
     if (in->world.gap_hold && in->world.in_world && !in->world.loading) return gap_hold();
     if (conv->picking && now >= conv->picking->deadline) {  // §9.2: late, so the header's target answers
       out->cancels.push_back(conv->picking->request);

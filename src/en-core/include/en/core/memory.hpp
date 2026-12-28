@@ -141,6 +141,17 @@ struct Memory {
 // The store's rows as the core reads them; one whose body is not the core's JSON is left out.
 [[nodiscard]] std::vector<Memory> memories_of(const std::vector<proto::MemoryRow>& rows);
 
+// What the player's own hand changed of a character's memories (O282) while the memory of a talk held before it was
+// still to be written: its lines may say the old yet, and what is written of them doesn't bring it back (WHY§2122).
+struct ByHand {
+  struct Gone {
+    std::string was, now;  // a memory's words before; those it was given instead, empty when it was taken away
+  };
+  std::vector<std::string> stays;  // the items given other words, or taken away: "k3", "name"
+  std::vector<Gone> gone;
+  proto::EventId upto = 0;  // the newest event then: what is said after it is the Tarnished's newer word
+};
+
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
 struct MemoryBundle {
   std::optional<Journal> journal;

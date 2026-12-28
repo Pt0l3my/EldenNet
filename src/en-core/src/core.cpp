@@ -995,34 +995,24 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Forget& f) {
                    if (!can_forget(f.journey)) {
                      out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
-                     return;
-                   }
-                   const proto::Pt pt = play_at(last_.get(), augur_.world().player());
-                   if (store_.forget(f.journey, f.persona, pt, f.ask)) {
-                     let_go(f.persona, out);
-                     ++forgets_;
-                     forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
-                     game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
+                   } else if (rests_on(f.persona)) {
+                     after_talk_.emplace_back(std::move(f));
+                   } else {
+                     forget_now(f, out);
                    }
                  },
                  [&](CoreInput::ChangeMemory& c) {
-                   const std::string words = c.text ? memory_words(*c.text) : std::string();
+                   if (c.text) c.text = memory_words(*c.text);
                    if (!can_forget(c.journey) || c.persona.empty() || !proto::db::is_item(c.item) ||
                        (c.weight && c.text) ||
-                       (c.text && (words.empty() || words.size() > proto::db::item_words_max(c.item)))) {
+                       (c.text && (c.text->empty() || c.text->size() > proto::db::item_words_max(c.item)))) {
                      out.forgot.push_back(
                          Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
-                     return;
+                   } else if (!c.weight && rests_on(c.persona)) {
+                     after_talk_.emplace_back(std::move(c));
+                   } else {
+                     change_now(c, out);
                    }
-                   begin_memory_again(c.persona, out);
-                   // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet
-                   // shown, and this session's own copy of their talk, which a prompt takes where the file's isn't there.
-                   if (!c.weight) {
-                     log_.forget(c.persona);
-                     if (const auto who = directory_.find(c.persona)) barks_.forget(who);
-                   }
-                   (void)store_.change(c.journey, c.persona, c.item, c.text ? std::optional(words) : std::nullopt,
-                                       c.ask, c.weight);
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::PortraitTaken& p) {
@@ -1883,6 +1873,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
+  w.memory_changed = !after_talk_.empty();
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   w.memory_lines = behaviour_.memory.lines;
@@ -1928,11 +1919,13 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
   out.reminded.insert(out.reminded.end(), std::make_move_iterator(co.reminded.begin()),
                       std::make_move_iterator(co.reminded.end()));
+  out.again.insert(out.again.end(), co.again.begin(), co.again.end());
   out.voice.insert(out.voice.end(), std::make_move_iterator(co.voice.begin()), std::make_move_iterator(co.voice.end()));
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
   }
+  changes_after_talk(out);  // the talk they waited for has just ended, its last lines written above
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
   want_rows(out);
@@ -2122,8 +2115,47 @@ std::optional<Core::PortraitDue> Core::portrait_due() const {
 }
 
 bool Core::can_forget(std::uint16_t journey) const noexcept {
-  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey &&
-         conversation_.state() == proto::ConvState::Closed;
+  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey;
+}
+
+bool Core::rests_on(const std::string& persona) const {
+  return conversation_.state() != proto::ConvState::Closed &&
+         (persona.empty() || !conversation_.partner() || *conversation_.partner() == persona);
+}
+
+void Core::forget_now(const CoreInput::Forget& f, Outputs& out) {
+  const proto::Pt pt = play_at(last_.get(), augur_.world().player());
+  if (!store_.forget(f.journey, f.persona, pt, f.ask)) {
+    out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
+    return;
+  }
+  let_go(f.persona, out);
+  ++forgets_;
+  forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+  game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
+}
+
+void Core::change_now(const CoreInput::ChangeMemory& c, Outputs& out) {
+  begin_memory_again(c.persona, out);
+  // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet shown, and this
+  // session's own copy of their talk, which a prompt takes where the file's isn't there.
+  if (!c.weight) {
+    log_.forget(c.persona);
+    if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+  }
+  if (!store_.change(c.journey, c.persona, c.item, c.text, c.ask, c.weight)) {
+    out.forgot.push_back(Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
+  }
+}
+
+void Core::changes_after_talk(Outputs& out) {
+  for (const auto& what : std::exchange(after_talk_, {})) {
+    if (const auto* f = std::get_if<CoreInput::Forget>(&what)) {
+      forget_now(*f, out);
+    } else {
+      change_now(std::get<CoreInput::ChangeMemory>(what), out);
+    }
+  }
 }
 
 void Core::drop_memory_run(std::string_view persona, Outputs& out) {
@@ -2518,6 +2550,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
   ctx.meaning = meaning_ ? &*meaning_ : nullptr;
   memory_run_->input = assemble_input(r, ctx);
+  memory_run_->input->by_hand = store_.by_hand(r.job.persona);
   send_memory(at, out);
 }
 
