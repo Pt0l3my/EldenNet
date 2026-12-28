@@ -75,7 +75,18 @@ are `lore-note:figures.the_hold.<person>`. LIKELY throughout, until seen in play
 ### roderika: the noblewoman
 - **Held to be so:** Comes to the hall from the shack below the castle and sits apart; later the spirit tuner,
   beside the smith [wiki/C, hewg]. Two parts, one for each time.
+- **[knives] of Rogier's entry (B202):** what the sorcerer on the balcony talks of to the companion who holds him: the
+  print that the black knives left, which can tell who was behind the plot [wiki, her page]. From `rogier.at_hold` on,
+  for her alone, by her tie. Where a print lies stays with her map (`fia.clue`).
 - **Leaves out:** what became of her companions: hers to tell.
+
+### roderikas_gift: what the smith sees in her (B202)
+- **Held to be so:** She is cast down and no hand with a blade, and has the gift of tuning spirits; long ago he knew
+  another like her, with eyes of the same colour. Later he told her all he knew of the craft, owing it to that tuner
+  [wiki, his page].
+- **Who would know it, and from when:** the smith alone, by his tie: the gift from `roderika.in_hold`, the teaching
+  from `roderika.tuner`, and nothing of either once his memory goes.
+- **Leaves out:** that he thinks himself no company for her: his to say.
 
 ### twin_maidens: the shopkeepers
 - **Held to be so:** Sell from the side room, share one staff, never speak (their profile).
