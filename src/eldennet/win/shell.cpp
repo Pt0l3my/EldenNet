@@ -401,6 +401,7 @@ DWORD core_loop(void* param) noexcept {
     std::deque<en::proto::GameCommand> outbox;
     std::uint64_t last_tick = mono_ms();
     std::uint64_t last_status = 0;
+    std::uint64_t cam_looks_told = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
 #if EN_PROBE
@@ -836,6 +837,12 @@ DWORD core_loop(void* param) noexcept {
             f.word("text_off", en::gal::to_string(miss)).num("text_table", task->backend().text_missed());
           }
           log(f);
+          // The camera's looks between the runs, once there were any: how many, half written ones, and what one costs.
+          if (const en::gal::TaskStatus& ts = task->status(); ts.looks.load() != cam_looks_told) {
+            cam_looks_told = ts.looks.load();
+            log(Line("looks").num("all", cam_looks_told).num("torn", ts.looks_torn.load()).num("feeds", ts.render_feeds.load())
+                    .num("p50_us", ts.look_us.percentile_us(500)).num("p99_us", ts.look_us.percentile_us(990)));
+          }
         }
         store_status();          // the store's counts
         spike_tick(s, tripped);  // an S0 run's report, with the reader's counts (spike.cpp)

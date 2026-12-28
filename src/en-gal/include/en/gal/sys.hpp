@@ -37,6 +37,10 @@ class TaskBody {
  public:
   virtual ~TaskBody() = default;
   virtual void run(const proto::GameThread& gt, const FrameCtx& frame) = 0;
+  // Between two runs, for a reader on a thread of our own (ReaderLoop): how soon it wants to look again, in µs, 0 for not
+  // before the next run; and that look, which reads next to nothing.
+  [[nodiscard]] virtual std::uint64_t look_us() const noexcept { return 0; }
+  virtual void look(const proto::GameThread&, const FrameCtx&) {}
 
  protected:
   TaskBody() = default;
@@ -48,6 +52,7 @@ class TaskBody {
 // task component, the token, then the body. A body that throws trips the component, and every later call returns at
 // once (R3): the task is inert from then on. NativeSys's run slot and FakeSys's tick both come here.
 void run_task(TaskBody& body, const FrameCtx& frame) noexcept;
+void look_task(TaskBody& body, const FrameCtx& frame) noexcept;  // the same for a look
 
 // A copy primitive (ARCH §6.5): the SEH-guarded copy, ReadProcessMemory on our own process (S0-D's alternative, which
 // raises no exception), or a test's fake. It copies dst.size() bytes from `address` and answers whether every byte
