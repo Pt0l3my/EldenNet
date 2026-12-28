@@ -43,7 +43,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
-    "figure_rig"};
+    "figure_rig",  "windows",    "window",     "window_list", "window_question"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -209,7 +209,8 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     //   menus.lead_b (+0x20)         never changed; the same run
     //   menus.lead_c (+0xA4)         one byte differs in the main menu, and for six seconds with no menu up
     //   menus.lead_f (+0x8E0)        half an address, one for each page: a pointer, no state
-    //   menus.child_a (+0x80)        a pointer that stood throughout
+    //   menus.child_a (+0x80)        a pointer that stood throughout (read again since round 66, as the way to the
+    //                                window a talk opens: menus.windows, below)
     //   menus.child_b (+0x88)        a pointer that stood throughout
     //   menus.child_c (+0x31E8)      a pointer that stood throughout
     //   menu_child_a.lead_a (+0x58)  nothing or one with any menu: says no more than menu_up, one object further
@@ -262,6 +263,22 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // degrees, and a byte beside it that reads nothing while the HUD is put away and in a great foe's fight.
     {Cls::HudLeads, "compass_heading", Kind::F32, kUi, true},
     {Cls::HudLeads, "compass_on", Kind::Int, kUi, true},
+    // Round 66's tapes, leads all, of which the snapshot reads the choice alone (Ui::talk_choice): the window a talk
+    // opens. Behind the menus' object stands one of the windows: whether one is up, the one that was opened last, and the number of the entry
+    // chosen there (all ones until one is; the script's own number, not the line's place). The opened one holds either
+    // a list's lines or a question's answers, each with how many there are and which is lit, from 0. Which of the two
+    // it is, `kind` tells: the place in the game's image that the object's first word points to.
+    {Cls::Menus, "windows", Kind::Ptr, kUi, true},
+    {Cls::Windows, "up", Kind::Int, kUi, true},
+    {Cls::Windows, "window", Kind::Ptr, kUi, true},
+    {Cls::Windows, "choice", Kind::Int, kUi, true},
+    {Cls::Window, "kind", Kind::Ptr, kUi, true},
+    {Cls::Window, "list", Kind::Ptr, kUi, true},
+    {Cls::Window, "question", Kind::Ptr, kUi, true},
+    {Cls::WindowList, "count", Kind::Int, kUi, true},
+    {Cls::WindowList, "lit", Kind::Int, kUi, true},
+    {Cls::WindowQuestion, "count", Kind::Int, kUi, true},
+    {Cls::WindowQuestion, "lit", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

@@ -6,7 +6,8 @@
 // layout's size with its class's check, and the field out of that copy. Nothing here knows an offset.
 // - A field is a number, a bit, a fraction or a pointer. Text has no way through here: a job file that names a text is
 //   refused, and so is a reading whose bytes would touch the character's name (the layout says where that lies).
-// - A pointer is told as there or not, an address never. A handle is told by whom it names: no one, the main player,
+// - A pointer is told as there or not, an address never. One alone, window.kind, is told by its place in the game's own
+//   image, counted from the image's start: that says of which class the window is, without the class's name. A handle is told by whom it names: no one, the main player,
 //   a character near by the number of its kind, or another. The main player's handle is written nowhere.
 // - LayoutWatch keeps what was read as stands: a value from one look to another, by the marks passed.
 #include <array>
@@ -57,6 +58,7 @@ struct LayoutValue {
     kNear = 4,      // a handle: a character near, the value the number of its kind
     kAnother = 5,   // a handle: another's, not told
     kFraction = 6,
+    kInImage = 7,   // window.kind alone: the place in the game's image that the pointer leads to, from its start
   };
   std::uint8_t state = kUnbound;
   std::uint8_t what = kNumber;
