@@ -20174,7 +20174,9 @@ def job_compass(result, d, foes, pictured, folder):
     need(not [n for n in f.numbers if f.way(n.node) == STRIP_ROAD and n.offset == STRIP_AT + 8], "what only counts was kept", failures)
     if len(strip) == 1:
         by, share, steps, jump = tool.fit(strip[0]) or (0, 0, 0, None)
-        need(abs(by + 4) < 0.01 and share > 0.7 and steps >= 20 and jump is not None and abs(jump - 1440) < 1,
+        # (The width to a hundredth: a look that a frame's end falls into has the heading of one frame and the number of
+        # the next, a degree or two apart, and the strip begins again only a few times in a run.)
+        need(abs(by + 4) < 0.01 and share > 0.7 and steps >= 20 and jump is not None and abs(jump - 1440) < 14.4,
              "the strip goes with the heading by %s, in %s of %s steps, again after %s" % (by, share, steps, jump), failures)
     clip = [held for node, held in f.still.items() if f.way(node) == STRIP_ROAD[:3]]
     need(clip and {(0x30, 0, 1920.0), (0x34, 0, 1080.0)} <= set(clip[0]), "the clip's still numbers: %s" % clip, failures)
