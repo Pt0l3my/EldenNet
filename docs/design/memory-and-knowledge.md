@@ -670,6 +670,10 @@ no schema may write "null" or "None." as text.
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
 
+*2026-12-28, as built (WHY§2121; engine wip/b36):* an id stays with its matter. Words given under an id are held against
+the memory it names, without the words that every memory shares: about something else, they are a memory of their own
+and the old one stays; all of the old and more, they change it; less than the old, they leave nothing.
+
 *2026-12-27, as built for recall (O283):* two more keys: `over`, a list of ids (an answer without it is read as an
 empty one), and in each keepsake `subjects`, two to five phrases of at most 40 bytes. The job is also shown up to eight
 older memories that its talk touches, so that what is remembered already is changed and not written a second time.
@@ -2009,6 +2013,14 @@ item, text}` words one memory of P's anew, or without a text takes it away. The 
 - The old words leave the file and the running game too (WHY§2090): the journal file is emptied after the change as
   after a Forget, a line of P's own asked for before it is dropped, and this session's own copy of the talk goes, which
   a prompt takes while the file's isn't there.
+
+*Since 2026-12-28 (WHY§2122; engine wip/b36):* none of these waits for a talk to end. A Forget, and a change to the open
+talk's partner, end that talk quietly and go to the store in the same step; a weight and a change to anybody else leave
+it open. What was changed by hand is held (`ByHand`: the items that stay, the old words of what went, the newest event
+then) until a journal has taken in the events up to it: what rests on those lines alone may not change such an item,
+bring a deleted one back or give a name that was taken away. And the lines up to a change are told no more word for
+word: the meta key `untold.<journey>.<persona>` holds the newest of them, and they stay in the file only until the job
+has read them.
 
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 

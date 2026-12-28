@@ -1017,6 +1017,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - *2026-12-27, night (engine ea295c59):* three columns are left: About, Memory and Matters. In the game a table's first
   column keeps a third of the width, and with four of them the memory itself had room for a few words alone; when it was
   is told in the row's document.
+- *2026-12-28 (the owner; WHY§2122; engine wip/b36):* Edit, Delete, Matters and Forget are no longer refused as busy
+  while a talk is open. A weight is written at once; the others end the open talk with that person quietly and go
+  through in the same step. They answer "Only in the game, once your journey is loaded." before that.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are

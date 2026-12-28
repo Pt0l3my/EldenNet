@@ -2134,6 +2134,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2116 | 2026-12-28 | A stand-in that writes a place twice in a frame shows an enemy where none is | METHOD | `#tests` `#fakegame` |
 | 2117 | 2026-12-28 | The part that hides the game's lines is written: what talks made by chance and a second reading found | FACT | `#takeover` `#engine` `#tests` |
 | 2118 | 2026-12-28 | Two hours of play from 500 memories on, with either search model: nothing that grows, and no search on the game's thread | FACT | `#memory` `#engine` `#tests` |
+| 2119 | 2026-12-28 | Words and a screen in the world are read as often as the picture is drawn, and two ways that was lost | FACT | `#engine` `#graceui` `#seam` |
+| 2120 | 2026-12-28 | The same question got the same answer, word for word, three times: the talk's own history was what the model copied | FACT | `#prompts` `#engine` `#tests` |
+| 2121 | 2026-12-28 | A memory was written over by another matter under its number | FACT | `#memory` `#engine` `#prompts` |
+| 2122 | 2026-12-28 | A memory can be changed right after a talk, and what the player set by hand stays | FACT | `#memory` `#ui` `#engine` `#tests` |
 
 ## Entries
 
@@ -30288,3 +30292,86 @@ still names the person or the place.
   model server that takes no time to think: what EldenNet itself adds.
 - The journey's file grows by some 9 KB a round, 764 to 1,280 KB, and its journal stays at 4 MB from the first round on.
 - A machine with other work on it: builds ran beside both plays, so the times are upper bounds.
+
+### 2119. Words and a screen in the world are read as often as the picture is drawn, and two ways that was lost
+
+`2026-12-28` · FACT · `#engine` `#graceui` `#seam` · refs: O257, proposal 0024, GraceUI §233, WHY§2116, roadmap S13.2.s
+
+- The places of heads, of the camera and of the Tarnished were read every 16 to 33 ms, on the reader's own beat, while
+  the picture is drawn every 16.7 ms or faster. What stands in the world is guessed forward between two readings, and
+  the guess shows as a small unevenness. Now the reader looks at the camera alone every 2 ms, and takes the heads and
+  the player again as soon as the camera has moved (`TaskBody::look_us`). With the camera at rest for 40 ms it goes
+  back to a slower look, since the camera is then the only clock.
+- Measured in the stand-in game: 19.9 ms between two places of the words, before 34.2; the screen beside a person gets
+  57.7 places a second, before 29; the largest step is 1.13 of an even one, before 1.45; the words lag 12 to 15 ms
+  behind the head, before 35. A look costs 6 microseconds in the middle and 27 in 99 of a hundred.
+- Lost once by a wrapper: the DLL gives the reader a body of its own that holds the real one, and it passed on every
+  call but the two new ones, whose defaults say "no looks". Everything built and every test passed, and the game would
+  have had none. A new call with a default in an interface is looked for in every class that wraps another.
+- Lost a second time by two words too many: the names of what we ask GraceUI for had grown to 273 bytes with
+  everything on, its limit is 256, and past it the whole connection is refused (`GRACEUI_REFUSED_CAPS`), so no menu,
+  no words and no key at all. Two names that GraceUI grants unasked went, 242 bytes stand now, and the packed case
+  that connects with everything on is run before a head goes to anybody.
+
+### 2120. The same question got the same answer, word for word, three times: the talk's own history was what the model copied
+
+`2026-12-28` · FACT · `#prompts` `#engine` `#tests` · refs: O181, O283, WHY§2103, roadmap S12.1.f
+
+- The owner's note on prealpha.21: "I made him say those things from memory, but he repeated the same exact reply when
+  I asked the same question. that is a huge issue, the NPCs should be aware of the flow of the conversation." In the
+  log it is one reply of 150 characters, three times on end, to one question put three times.
+- The cause: a prompt holds the talk so far, so it held the question with its answer, and then the same question
+  again. Nothing said that this was the second time, and nothing looked at what came back. A model asked for the
+  likeliest words finds them in front of it. SkyrimNet has a sentence against this in its prompts; ours is our own,
+  and a check stands behind it.
+- What is there now (`said_again`): the prompt says that the Tarnished puts this a second time in the same words, or
+  over and over, and that it has been answered: to let it show, shorter and in new words, or to ask what is behind it.
+  If the first sentence that comes back was said before all the same, the reply is asked for once more, with the word
+  that it has been heard. A later sentence said before is left out, unless nothing else comes. Who asks to hear
+  something again ("What did you say?") gets it again: then nothing is checked.
+- "The same" is read without small words and lead-ins, in order, from three words on for a question; a sentence of a
+  reply counts as said before from four words on, whole, or for longer ones with seven words in ten and six on end.
+- The openings had the same fault: three of the merchant's five greetings began with the same two words, since each
+  was asked for with nothing of the ones before. The prompt for a line of their own now lists the last three they
+  spoke up with, and asks for another thing, begun otherwise. It outlives a loading screen, not the title and not a
+  Forget.
+- Two of our own tests had a stand-in model that says the same sentence whatever it is asked. They turned red at once,
+  as they should: it is asked once more now.
+- What is not measured yet: how the owner's models take the sentence. That he brings up his wares in nearly every
+  reply is another matter, and no check can tell it from a shopkeeper's manner.
+
+### 2121. A memory was written over by another matter under its number
+
+`2026-12-28` · FACT · `#memory` `#engine` `#prompts` · refs: O282, O283, WHY§2110, roadmap S12.1.f
+
+- After a talk the memory job is shown what is remembered, each with an id, and may give an id back to change that
+  memory. On the owner's round it gave two ids back with words about something else, and the memories of the player's
+  sister and of their horse were gone, though nobody had taken them back.
+- Now an id stays with its matter. The new words are held against the old ones, without the words that every memory
+  shares: if they are about something else, the old memory stays as it was and the new words are a memory of their
+  own. New words that say all of the old and more change it; ones that say less change nothing. The prompt says the
+  same in a sentence.
+- Nothing the job says can therefore take a memory away but its own field for what is over, and that one doesn't reach
+  what the player has set by hand (WHY§2122).
+
+### 2122. A memory can be changed right after a talk, and what the player set by hand stays
+
+`2026-12-28` · FACT · `#memory` `#ui` `#engine` `#tests` · refs: O282, WHY§2085, WHY§2090, PAGES§4.6.5, roadmap S12.3.c
+
+- The owner's words: "I had an issue with the "Matter" UI of memories, clicking on the Ok button didn't work for the
+  first few tries." The log has the press fifteen times, each answered "busy" within a frame. A change was refused
+  while a talk was open, and a talk stays open for two minutes after its last line. The window has no place for that
+  word yet, so nothing was seen (GraceUI 0.2.196 shows it in red over the buttons).
+- Now nothing has to wait. How much a memory matters is written at once, and the talk goes on. To edit or delete one,
+  or to have somebody forget, ends the talk with that very person quietly, as if the player had left, and goes through
+  in the same step. With anybody else's talk open it goes through beside it.
+- That made a second fault possible, and it was closed before it could be seen: a memory is corrected right after a
+  talk, the job for that talk then runs with the talk's old words, and writes the old word back. What was changed by
+  hand is kept aside until the talk it was changed in has been taken in (`ByHand`): what cites only that talk may not
+  touch it, bring a deleted one back, or give a name that was taken away. What the Tarnished says afterwards counts as
+  always.
+- And a third: the last talk is told word for word for half an hour of play, so the old word would have stood in the
+  next prompt all the same. After a change the lines up to that moment are told no more, and stay in the file only
+  until the job has read them.
+- Method: a refusal that a page can't show is a fault of whoever refuses. Ask first whether the refusal is needed at
+  all: here none was.

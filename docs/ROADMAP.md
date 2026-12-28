@@ -3687,6 +3687,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     eval's set and the four recall cases on the stand-in game pass. Left: the package and the owner's round.
     That night (WHY§2111, engine ea295c59): it is with the owner in 0.1.0-prealpha.21, with GraceUI 0.2.193, in seven
     steps of its list; 36 cases passed on the packed files. The third pack for their models went beside it.
+    Later (2026-12-28, WHY§2121): the owner's round passed in all nine steps, with the bigger model fetched and in use.
+    A memory was written over by another matter under its number, twice: an id stays with its matter now (engine
+    wip/b36).
 
 ### S12.2 GraceUI 0.3
 
@@ -3799,6 +3802,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     deleted memory leaves nothing in the file. Left: the package and the owner's own hand.
     Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192, and a step for each
     of reading, changing and deleting. Left: what they find.
+    Later (2026-12-28, WHY§2122): the owner's round with prealpha.21 passed, but OK on Matters did nothing at first: a
+    change was refused for two minutes after a talk. No change waits for a talk now, and what was set by hand stays
+    (engine wip/b36).
 
 ## S13 v0.4 War cries
 
@@ -5677,6 +5683,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, WHY§2115): Quarry's reading is in, still to be held against a real person's list, and so is the
     screen beside the person (0024 §4): in a talk, by the key N held, whenever near, or never. Next are the goods as
     pictures (Support) and a question's answers.
+    Later (2026-12-28, WHY§2119): the screen moves with the picture now, some 58 places a second, and the seam for the
+    goods is there: an entry that leads to a shop opens the grid over the list, by the click on it, and Back puts it
+    away.
 
 ### S15.2 GraceUI 0.6
 

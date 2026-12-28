@@ -112,10 +112,11 @@ person themself.
 - **What it is.** One panel of GraceUI's, with a list that GraceUI draws: the person's name over the entries that hold
   now, the same that stand in their prompt (§3). It shows and takes nothing yet: what is asked is typed, or clicked in
   the chat box.
-- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character.
-  Its place goes to GraceUI with every reading of the camera, some thirty a second, out of the same numbers that the
-  words over a head go by, and GraceUI draws it between two of them as those words are drawn (its D522), so it glides
-  with the picture. The first place comes before the panel is shown, so it never lies flat on the display first.
+- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character. Its
+  place goes to GraceUI with every reading of the camera, some thirty a second (some 58 since 2026-12-28, WHY§2119), out
+  of the same numbers that the words over a head go by, and GraceUI draws it between two of them as those words are
+  drawn (its D522), so it glides with the picture. The first place comes before the panel is shown, so it never lies
+  flat on the display first.
 - **When.** Beside them in the world (`offers.screen`), on Settings › Interface: whenever the game would let you talk
   to them; while you talk, or hold its key (at first); only while its key is held; never. The key is N, and may be
   changed on GraceUI's page of keys.
@@ -156,6 +157,14 @@ owner's PC (Quarry's QY295). How many goods the largest shop holds, the first lo
 And to the first drawing of the grid, which had invented goods with plain marks for pictures: "yeah it looks okay, but I
 want the actual UI to be rendered with original item images though." So the layout stands, and the pictures are the
 game's own, from the player's files, as said above.
+
+*2026-12-28, as built in the engine (the seam; the goods themselves are Engine Support's):*
+
+- **What opens them.** The player's click in the chat box on an entry that LIKELY leads to a shop, while the talk goes
+  on. The person answers it as any line, and the goods stand where the list stood.
+- **Their keys.** The grid takes the keyboard, the mouse and the pad while it stands, by GraceUI's grant alone, and
+  never over the chat box or a choice. Back, the box opened again, or the grant's end puts it away and the list returns.
+- **Pictures.** One sheet for a list, let go before another sheet whose numbers mean other goods.
 
 ## 7. A row played for real
 

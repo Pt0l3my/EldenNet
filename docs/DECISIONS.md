@@ -6964,6 +6964,13 @@ packages alone.
 
 **Follows from.** O101; GraceUI's G16; GR178 and GR179.
 
+*Note (2026-12-28).* The first package that writes to it has the owner's word: "Allow compass test", to Lodestar. As it
+was put to them: a test that turns the compass's switch off for ten seconds in their game and puts it back, offline, on
+the test character, with the saves copied first, and the End key to stop it. What could go wrong was said first: the
+game may switch it straight back on and nothing is seen; the compass may stay hidden; at worst a crash. It comes after
+the packages on turning people and on a merchant's list. It does not cover moving the compass, any other part of the
+HUD, a call or a hook, nor the change in EldenNet itself: each is a question of its own.
+
 ## O281
 
 **Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
@@ -7027,6 +7034,12 @@ not know my trade anymore. / also a suggestion: more subject oriented memory sho
 think there should be better memory title, there should be a subject for each memory e.g. "I learned that the tarnished
 used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
 row begins with what the memory is about.
+
+*Later (2026-12-28, WHY§2122):* the owner's round with prealpha.21: every step as expected, and "I had an issue with the
+"Matter" UI of memories, clicking on the Ok button didn't work for the first few tries." A change was refused as busy
+while a talk was open, and one stays open for two minutes after its last line. Nothing waits for that now: how much a
+memory matters is written at once, and an edit, a delete or a Forget ends the finished talk with that person and goes
+through. What was set by hand stays also when the talk it was set after is written down later.
 
 ## O283
 
