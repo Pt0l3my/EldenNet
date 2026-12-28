@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "c4bc220a1f475dab"
+    "hash": "98707115adac3f57"
   },
   "settings": [
     {
@@ -160,9 +160,11 @@
         }
       ],
       "label": "Beside them in the world",
-      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once.",
       "synonyms": [
         "menu",
+        "goods",
+        "wares",
         "floating",
         "screen",
         "panel",

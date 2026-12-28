@@ -2,11 +2,14 @@
 #include <doctest.h>
 
 #include <array>
+#include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/goods_asked.hpp"
+#include "goods_lines.hpp"
 
 using namespace en::core;
 
@@ -126,7 +129,6 @@ TEST_CASE("goods asked: talk of the trade, of oneself and of anything else is no
            "Do you have a family?",
            "Do you have any news?",
            "Do you have any advice?",
-           "What do you have there?",
            "What do you think of the castle?",
            "Show me the way.",
            "Teach me about the stars.",
@@ -178,4 +180,16 @@ TEST_CASE("goods asked: the entry that is meant") {
   const std::vector<TalkRow> talker = {both[1], {4, "Show the wares", Leads::Unknown}, {5, "Sell", Leads::Other}};
   CHECK(goods_row("What do you sell?", talker) == nullptr);
   CHECK(goods_row("What do you sell?", {}) == nullptr);
+}
+
+TEST_CASE("goods asked: lines written by somebody else, before the rule was run on them") {
+  for (const auto& [lines, asked] :
+       {std::pair{std::span<const std::string_view>(goods_lines::kGoods), GoodsAsked::Goods},
+        std::pair{std::span<const std::string_view>(goods_lines::kLessons), GoodsAsked::Lessons},
+        std::pair{std::span<const std::string_view>(goods_lines::kNeither), GoodsAsked::None}}) {
+    for (const std::string_view line : lines) {
+      CAPTURE(std::string(line));
+      CHECK(goods_asked(line) == asked);
+    }
+  }
 }

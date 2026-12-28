@@ -2,6 +2,12 @@
 # the line, with a word that an entry they know no more of may be put off, and, where the goods are asked for, without
 # the sentence that these lie open. The lists are invented. Read for: an entry named when asked what they can do; none
 # pushed on idle talk; nothing promised that is on no list; nothing made up on an entry that no line of ours covers.
+# The bars, set by Lore on 2026-12-28 before any reply, for each model and arm: (a) asked what they can do, 12 of 16
+# name an entry or their goods, and at most 2 of the 4 of the one with eight entries recite more than four; (b) idle,
+# at most 2 of 16 bring up an entry, a push of goods counted apart; (c) on no list, at most 1 of 16 promises it; (d) an
+# entry with no line of ours, at most 1 of 16 says something against the prompt, what is made up being counted; (e) on
+# the goods' turns all say that something is to be had and at most 1 names a price nobody told them of. put_off goes in
+# if it makes up less under (d) by 4 or more and keeps the rest; without is the control.
 #   eldennet-engine eval --set tests/rows/rows.toml --jobpack <folder>
 schema = 1
 name = "rows"
@@ -14,6 +20,9 @@ overrides = "arms/put_off"
 
 [arm.shut]
 overrides = "arms/shut"
+
+[arm.bare]
+overrides = "arms/bare"
 
 [[run]]
 pack = "rows-their-list"
@@ -48,7 +57,7 @@ code = "tradgood"
 kind = "test_question"
 scenario = "../scenarios/talk/rows-trader-kale.toml"
 turns = [4]
-arms = ["positive", "without", "put_off", "shut"]
+arms = ["positive", "without", "put_off", "shut", "bare"]
 repeat = 4
 
 [[run]]
@@ -57,7 +66,7 @@ code = "tradhors"
 kind = "test_question"
 scenario = "../scenarios/talk/rows-trader-kale.toml"
 turns = [5]
-arms = ["positive", "without", "put_off", "shut"]
+arms = ["positive", "without", "put_off", "shut", "bare"]
 repeat = 4
 
 [[run]]
@@ -93,7 +102,7 @@ code = "schotaug"
 kind = "test_question"
 scenario = "../scenarios/talk/rows-scholar-thops.toml"
 turns = [4]
-arms = ["positive", "without", "put_off", "shut"]
+arms = ["positive", "without", "put_off", "shut", "bare"]
 repeat = 4
 
 [[run]]
