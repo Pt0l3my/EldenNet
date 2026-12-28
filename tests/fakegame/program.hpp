@@ -189,6 +189,10 @@ struct Options {
   // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
   // end_on_change: the End key is struck so many frames after the sheet was first changed.
   bool line_sheet = false, save_keeps = false, save_drifts = false;
+  // A merchant's goods (O285): the shops' table, rows 100 to 107 one shop's, and the table of the things they are, with
+  // their names and words. For sale in the world are the goods of rows 100 to 102 and 106; what keeps the others away is
+  // a flag that isn't set, a stock that is sold, a kind that nobody knows and a thing with no name.
+  bool shop = false;
   std::uint64_t end_on_change = 0;
   std::vector<std::uint32_t> save_rests;
   std::wstring save_file;

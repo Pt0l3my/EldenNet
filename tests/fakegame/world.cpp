@@ -443,6 +443,13 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
   tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
+  if (options().shop) {  // --shop: the goods' names, short words and long ones
+    tables[14] = make_phrases(2100, {u"Copper kettle", u"Storm lantern", u"Tide almanac", u"Sealed letter", u"Last loaf",
+                                     u"Odd parcel", u"Bell without a tongue"});
+    tables[10] = make_phrases(2100, {u"Boils water anywhere.", u"Burns in any wind."});
+    tables[11] = make_phrases(2100, {u"A kettle beaten out of one sheet.\nIts maker signed it twice.", u"Made for the ferries.",
+                                     u"The tides of nine harbours."});
+  }
   if (options().items) {  // --items: the numbers of the sheet's gear and of its goods (an id that seven divides has none)
     tables[14] = make_phrase_groups({{2000, 3}});
     tables[15] = make_phrase_groups({{1000, 10}, {2000, 20}});
@@ -649,6 +656,37 @@ FG::TableVaultImp* make_table_vault() {
     g_lines.made.assign(g_lines.rows, g_lines.rows + std::size_t{kLineRows} * kLineBytes);
   }
   put(7, lines);
+  if (options().shop) {
+    constexpr std::uint32_t kShopRows = 60, kGoods = 40;
+    std::uint8_t* const shops = make_sheet(kShopRows, sizeof(FG::ShopRow), "INVENTED_SHOPS_ST", [](std::uint32_t i) {
+      return i < 8 ? 100 + i : 300 + 7 * i;
+    });
+    struct Good {
+      std::int32_t price;
+      std::uint32_t stock, offer;
+      std::int16_t amount;
+      std::uint8_t kind, coin;
+      std::uint16_t set;
+    };
+    // Flags: 7005 is set in the world, 100 always; 7700 and those from 7600 on never.
+    constexpr Good kStall[] = {{40, 0, 0, -1, 3, 0, 1},    {2000, 7600, 0, 3, 3, 0, 1}, {15, 0, 7005, -1, 3, 0, 5},
+                               {90, 0, 7700, -1, 3, 0, 1}, {5, 100, 0, 1, 3, 0, 1},     {60, 0, 0, -1, 9, 0, 1},
+                               {3, 0, 0, -1, 3, 2, 1},     {12, 0, 0, -1, 3, 0, 1}};
+    for (std::uint32_t i = 0; i < kShopRows; ++i) {
+      const Good& g = i < std::size(kStall) ? kStall[i] : kStall[0];
+      new (rows_of(shops, kShopRows) + i * sizeof(FG::ShopRow))
+          FG::ShopRow{static_cast<std::int32_t>(2100 + i), g.price, -1, g.stock, g.offer, g.amount, 0, g.kind, g.coin, 0, g.set,
+                      {}, -1, {}};
+    }
+    put(FG::kShopSlot, shops);
+    std::uint8_t* const goods = make_sheet(kGoods, sizeof(FG::GoodsRow), "INVENTED_GOODS_ST", [](std::uint32_t i) { return 2100 + i; });
+    for (std::uint32_t i = 0; i < kGoods; ++i) {
+      auto* const row = new (rows_of(goods, kGoods) + i * sizeof(FG::GoodsRow)) FG::GoodsRow{};
+      row->icon = static_cast<std::uint16_t>(i == 0 ? 30 : i == 1 ? 7 : 900 + i);  // two that an invented game has
+      row->group = static_cast<std::uint8_t>(i == 2 ? 12 : 0);
+    }
+    put(FG::kGoodsSlot, goods);
+  }
   // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 3> more{{{0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}}};
   for (const auto& [slot, n, size, first] : more) {

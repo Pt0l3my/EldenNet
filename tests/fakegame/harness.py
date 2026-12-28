@@ -6297,6 +6297,148 @@ for name, check, sounds, more, env in (
          what="The game's own lines hidden while the person says them (O267): " + " ".join(check.__doc__.split()))
 
 
+# A merchant's goods read beside the talk (O285): the fake game's own shop (--shop), its tables proved, the goods for sale
+# picked by its flags and stocks, their words out of its texts, and their pictures out of an invented game by the devkit's
+# reader. The log has counts alone: no name, no word of any of it.
+SHOP_SHEET = '''
+[wares]
+status = "confirmed"
+[wares.shop]
+slot = 3
+rows = 60
+row_size = 0x34
+type_mark = 0xE428A260
+status = "confirmed"
+fields = { thing = { off = 0x0, ty = "i32" }, price = { off = 0x4, ty = "i32" }, stock = { off = 0xC, ty = "u32" }, offer = { off = 0x10, ty = "u32" }, amount = { off = 0x14, ty = "u16" }, kind = { off = 0x17, ty = "u8" }, coin = { off = 0x18, ty = "u8" }, set = { off = 0x1A, ty = "u16" }, icon = { off = 0x24, ty = "i32" } }
+[wares.goods]
+kind = 3
+tab = "tools"
+tabs = { notes = [12] }
+infos = [10]
+words = [11]
+[wares.goods.sheet]
+slot = 5
+rows = 40
+row_size = 0x40
+type_mark = 0xF09D9A79
+status = "confirmed"
+fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" } }
+'''
+SHOP_WORDS = ("kettle", "storm lantern", "almanac", "letter", "loaf", "parcel", "tongue", "harbours", "ferries")
+
+
+def install_wares(paths):
+    install_talk_reader(paths)
+    devkit_games(paths)
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SHOP_SHEET)
+
+
+def check_wares(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    told = r.events("ELDENNET", "wares")
+    print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    failures += any_line(r, "ELDENNET", "wares", what="tables", state="ready")
+    goods = [e for e in told if e.get("what") == "goods"]
+    # Eight rows: one whose flag isn't set, one that is sold, and two with no name to tell (one of no kind that is known).
+    need(len(goods) == 1 and {k: goods[0].get(k) for k in
+                              ("asked", "rows", "held", "unsure", "nameless", "strange", "flagged", "finite", "odd", "icons",
+                               "goods", "unknown")} ==
+         {"asked": "8", "rows": "8", "held": "4", "unsure": "0", "nameless": "2", "strange": "1",
+          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "goods": "7", "unknown": "1"}, "the shop: %s" % goods, failures)
+    shown = [e for e in told if e.get("what") == "shown"]
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
+         "what there was to see: %s" % shown, failures)
+    need([(e.get("drawn"), e.get("missing")) for e in told if e.get("what") == "pictures"] == [("2", "2")],
+         "the reader's pictures: %s" % told, failures)
+    # The count of where a thing's picture stands: of the goods alone, for the layout has no other kind; two numbers of
+    # forty have one.
+    places = [(e.get("of"), e.get("place"), e.get("own"), e.get("rows"), e.get("numbers"), e.get("pictured"))
+              for e in told if e.get("what") == "place"]
+    need(places[-1:] == [("goods", "48", "1", "40", "40", "2")], "the pictures' place: %s" % places, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1], "--shop", frames=2400),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}",
+              ELDENNET_TEST_WARES="100,107,12000"), timeout=240,
+     prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_wares), check=check_wares,
+     what="A merchant's goods (O285): read from the fake game's shop, for sale as its flags say, with their words, and their "
+          "pictures made by the devkit's reader beside it; in the log counts alone")
+
+
+# The same goods as a player comes to them (proposal 0024 §6): the entry that leads to them pressed in the chat box, the
+# box gone with the line, and the goods on the screen beside the merchant in the entries' place, with their pictures and
+# with the input; Escape puts them away, the entries stand there again, and the talk goes on.
+WARES_ASK = [dict(entry=e, text=t, leads=l, **({"goods": [100, 107]} if l == "shop" else {}))
+             for e, t, l in ((1, "See what the lamps are worth", "shop"), (2, "Ask after the drowned ford", "talk"))]
+WARES_REPLY = ["Recall: nothing\n", "Look as long as you like. "]
+WARES_SETTINGS = TALK_SETTINGS.replace(STAYS, "")
+assert WARES_SETTINGS != TALK_SETTINGS
+
+
+def install_wares_beside(paths):
+    install_chatbox(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(WARES_REPLY)]
+    with_shot_folder(paths)
+    paths["rows"] = os.path.join(paths["case"], "rows.json")
+    with open(paths["rows"], "w", encoding="utf-8") as f:
+        json.dump({"people": [{"row": 81100, "entries": WARES_ASK}]}, f)
+    devkit_games(paths)
+    shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SHOP_SHEET)
+
+
+def check_wares_beside(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    step = pointer_steps(r).get("1600", {})
+    need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
+    told = r.events("ELDENNET", "wares")
+    print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    goods = [e for e in told if e.get("what") == "goods"]
+    need(goods and goods[0].get("held") == "4", "the shop, read ahead: %s" % goods, failures)
+    shown = [e for e in told if e.get("what") == "shown"]
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
+         "what there was to see: %s" % shown, failures)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
+    for frame, held in (("1900", "1"), ("2000", "1"), ("2100", "0")):
+        e = seen.get(frame, {})
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
+    need(shown and shown[0].get("turns") == "1", "the tabs turned to by E: %s" % shown, failures)
+    closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    need("escape" not in closes, "Escape was the goods' alone: %s" % closes, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
+          "--press-keys", "1500:b,1840:e,2040:escape",
+          "--cursor-once", "--pointer", "1600:hit:ask:0,1640:down,1644:up", "--hits-file", "{hits}",
+          "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
+          "--shot-dir", "{shotdir}", frames=2160),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside), check=check_wares_beside,
+     what="A merchant's goods as a player comes to them (O285): their entry pressed in the chat box, then the goods with "
+          "their pictures on the screen beside the merchant, with the input, until Escape")
+
+
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
 # game, which the probe build is told of, and answers who has some, what the first of them says and how the first of it
 # sounds. The log has how many and how long, and neither whose nor a word.
