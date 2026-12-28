@@ -837,6 +837,11 @@ void Knowledge::index_words(const ContentPack& pack) {
       for (const std::string& t : p.looks) searched(t);
     }
   }
+  for (const NpcKnowledge& n : files_.npcs) {
+    for (const Segment& s : n.segments) {
+      for (const std::string& w : s.wares) searched(w);
+    }
+  }
   for (const TopicAlias& a : aliases_) {
     for (const std::string& s : a.says) searched(s);
     searched(a.topic);
@@ -851,6 +856,7 @@ void Knowledge::index_texts() {
   std::map<std::string, std::size_t> first;
   std::size_t unit = 0;
   for (const LoreEntry& e : files_.entries) {
+    if (e.by_name) continue;
     for (const KnPart& p : e.parts) {
       const std::string id = p.id == "base" ? e.id : e.id + "#" + p.id;
       // The search words it brings: a part its own, and the entry's stand with its first text alone, not with every part.
@@ -1517,7 +1523,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     Scored s{&u, touched(u), meets(u)};
     const bool titled = in_book(u, named) || (of_kin && u.library && u.inside);
     if (titled) s.talk = std::max(s.talk, kPickNewest);
-    s.now = titled || (s.talk >= kPickNewest && (named_now(u.topics) || named_now(u.at_hand)));
+    // "How much for the telescope?" (Lore's B212): what the newest line asks of a seller's list. The lines before it
+    // don't count, so no list stays in the turn because of a word once said.
+    const bool ware = named_now(u.wares);
+    if (ware) s.talk += kPickNewest;
+    s.now = titled || ware || (s.talk >= kPickNewest && (named_now(u.topics) || named_now(u.at_hand)));
     s.met.around += of_here(u);
     scored.push_back(s);
     if (s.talk > 0) {

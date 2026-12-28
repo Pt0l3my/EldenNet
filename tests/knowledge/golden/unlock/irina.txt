@@ -343,6 +343,40 @@ known topic fact s0 v0 lore.powers.grace.road#on
     the Stormgate.
 known topic fact s0 text lore.powers.grace.called_back
     What brought the Tarnished back is grace: it showed itself to them again, even to those who lay dead in other lands.
+known topic fact s0 text lore.powers.lessons.healing#heal
+    The prayer called heal closes the wounds of whoever prays it, and of friends who stand close. Great heal does the
+    same and more. Urgent heal gives back a little, only to the one who prays, but it can be prayed while walking.
+known topic fact s0 text lore.powers.lessons.healing#cure_poison
+    The prayer called cure poison rids whoever prays it of poison.
+known topic fact s0 text lore.powers.lessons.healing#boon
+    The prayer called blessing's boon mends wounds little by little, for a minute and a half, for whoever prays it and
+    for friends who stand close.
+known topic fact s0 text lore.powers.lessons.warding#fortifications
+    The three fortifications are prayers that ward the body for a short while: magic fortification against sorcery,
+    flame fortification against fire, lightning fortification against lightning. Only one of them holds at a time.
+known topic fact s0 text lore.powers.lessons.warding#immutable_shield
+    The prayer called immutable shield strengthens the shield on the arm for a short while: it holds back more fire,
+    lightning and sorcery, and poison or cold gets through it less.
+known topic fact s0 text lore.powers.lessons.striking#rejection
+    The prayer called rejection throws back everyone who stands close. It does them no harm, but it can break their
+    footing.
+known topic fact s0 text lore.powers.lessons.striking#catch_flame
+    The prayer called catch flame makes fire burst from the hand. It is quick and costs little, but it reaches only a
+    foe close by.
+known topic fact s0 text lore.powers.lessons.striking#flame_sling
+    The prayer called flame sling throws a ball of fire at a foe further off.
+known topic fact s0 text lore.powers.lessons.striking#discus
+    The prayer called discus of light throws a ring of light, which flies out at a foe and comes back to the one who
+    prayed.
+known topic fact s0 text lore.powers.lessons.against_the_dead#litany_of_proper_death
+    The prayer called litany of proper death strikes those close by with holy light. It hurts those who live in death
+    the most, and whom it fells doesn't rise again.
+known topic fact s0 text lore.powers.lessons.against_the_dead#orders_blade
+    The prayer called order's blade lays holy light on a weapon for a short while. It bites deep into the walking dead,
+    and bones that it breaks stay down.
+known topic fact s0 text lore.powers.lessons.pest_threads#pest_threads
+    The prayer called pest threads throws a bundle of threads that seek out a foe. It does most to a big one, for they
+    pass through it and wound it again and again.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     What held the world in order was the Elden Ring, borne by the queen. Now it is in pieces.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes

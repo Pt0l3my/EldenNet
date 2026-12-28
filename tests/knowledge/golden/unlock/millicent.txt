@@ -650,6 +650,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic rumour s0 text lore.powers.grace.called_back
     What brought the Tarnished back is grace: it showed itself to them again, even to those who lay dead in other lands.
+known topic rumour s0 text lore.powers.lessons.pest_threads#pest_threads
+    The prayer called pest threads throws a bundle of threads that seek out a foe. It does most to a big one, for they
+    pass through it and wound it again and again.
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.

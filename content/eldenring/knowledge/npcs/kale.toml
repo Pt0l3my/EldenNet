@@ -71,6 +71,9 @@ when      = ["true"]
 certainty = "fact"
 priority  = 60
 topics    = ["trade", "your wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
+wares     = ["throwing knife", "throwing knives", "any knives", "some knives", "your knives", "clay pot", "any pots",
+             "telescope", "coat of mail", "chain mail", "shield", "leather shield", "herb", "any recipes",
+             "recipe book", "cookbook", "old notes", "any notes"]
 text      = "The price of a thing here is marked beside it in runes and never named aloud. Sold are arrows, bolts, throwing knives, a torch, clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, recipe books, old notes, no more. A newcomer does best to buy the crafting kit."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.

@@ -293,6 +293,48 @@ known topic fact s0 text lore.powers.grace.road
 known topic fact s0 v0 lore.powers.grace.road#on
     Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
     lord holds a Great Rune.
+known topic fact s0 text lore.powers.lessons.bolts#glintstone_pebble
+    The sorcery called glintstone pebble throws one bolt of light at a foe from afar. It costs little, and most
+    sorcerers begin with it.
+known topic fact s0 text lore.powers.lessons.bolts#arc
+    The sorcery called glintstone arc sends out a wide, flat wave, which strikes several foes who stand side by side.
+known topic fact s0 text lore.powers.lessons.bolts#stars
+    The sorcery called glintstone stars throws three small bolts. They hang back for a moment, and then follow a foe who
+    dodges.
+known topic fact s0 text lore.powers.lessons.bolts#barrage
+    The sorcery called crystal barrage throws many small shards of crystal, one after another.
+known topic fact s0 text lore.powers.lessons.bolts#spiral
+    The sorcery called shard spiral throws two bolts that circle each other. They fly slowly and pass right through a
+    foe, so it does most to a big one.
+known topic fact s0 text lore.powers.lessons.helps#starlight
+    The sorcery called starlight sets a small light beside the sorcerer, which lights up dark places for some minutes,
+    as a torch does.
+known topic fact s0 text lore.powers.lessons.helps#armament
+    The sorcery called scholar's armament lays magic on the weapon in the other hand for a short while.
+known topic fact s0 text lore.powers.lessons.helps#shield
+    The sorcery called scholar's shield strengthens the shield on the arm for a short while: less gets through it, and
+    heavy blows are easier to hold.
+known topic fact s0 text lore.powers.lessons.night#night_shard
+    The sorcery called night shard throws a dark bolt, quick and hard to see, so that few foes dodge it.
+known topic fact s0 text lore.powers.lessons.night#mist
+    The sorcery called night maiden's mist leaves a cloud that wounds everyone who stands in it, the sorcerer too.
+known topic fact s0 text lore.powers.lessons.blades#magic_glintblade
+    The sorcery called magic glintblade leaves a blade of light hanging in the air. A moment later it flies at a foe by
+    itself.
+known topic fact s0 text lore.powers.lessons.blades#greatsword
+    The sorcery called Carian greatsword makes a great sword of light for a moment and swings it sideways. It can be
+    done from the saddle too.
+known topic fact s0 text lore.powers.lessons.blades#phalanx
+    The sorcery called Carian phalanx sets a row of blades of light over the sorcerer's head. They fly by themselves at
+    whoever comes close.
+known topic fact s0 text lore.powers.lessons.blades#retaliation
+    The sorcery called Carian retaliation breaks a foe's spell, if it is done just as the spell strikes, and sends
+    blades of light back.
+known topic fact s0 text lore.powers.lessons.cold#glintstone_icecrag
+    The sorcery called glintstone icecrag throws a lump of cold at a foe. Three or four of them chill most bodies until
+    they weaken.
+known topic fact s0 text lore.powers.lessons.cold#freezing_mist
+    The sorcery called freezing mist blows a cold mist out in front of the sorcerer, and chills whoever stands in it.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled

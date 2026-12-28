@@ -13,6 +13,7 @@ spoiler   = 0
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+wares     = ["magic glintblade", "glintblade", "greatsword", "carian greatsword", "blessing's boon", "boon"]
 lexicon   = ["Carian"]
 text      = "The price of a lesson here is marked beside it in runes and never named aloud. Taught are the sorceries magic glintblade and Carian greatsword, and the prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought here."
 

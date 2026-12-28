@@ -89,6 +89,8 @@ spoiler   = 0
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+wares     = ["glintstone pebble", "pebble", "glintstone stars", "glintstone arc", "crystal barrage",
+             "scholar's armament", "scholar's shield"]
 text      = "The price of a sorcery here is marked beside it in runes and never named aloud. Taught to a pupil are glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament and scholar's shield, and what is written in a scroll brought here."
 
 [[segment]]
@@ -98,6 +100,8 @@ spoiler   = 3
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+wares     = ["glintstone pebble", "pebble", "glintstone stars", "glintstone arc", "crystal barrage",
+             "scholar's armament", "scholar's shield", "shard spiral"]
 text      = "The price of a sorcery here is marked beside it in runes and never named aloud. Taught to a pupil are glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament, scholar's shield and shard spiral, and what is written in a scroll brought here."
 # Asked of the academy's queen, one in five gave her the other queen's children (Lore's sheet R5; WHY§1846).
 [[segment]]
