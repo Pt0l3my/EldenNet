@@ -39,8 +39,8 @@ class Run {
       decltype(here_before()) told;
       if (!waited) told = here_before();
       waited = false, later_.reset();
-      if (told && soon()) {
-        time_ = now_.patience, waited = true;
+      if (const auto next = told ? next_due() : std::nullopt) {
+        time_ = *next, waited = true;
         continue;
       }
       if (told) {
@@ -54,13 +54,13 @@ class Run {
         break;
       }
       const std::uint32_t changes = changes_;
-      bool moved = false;
-      for (std::size_t d = 0; d < out_there_.size() && !moved && !halted_; ++d) moved = look(d);
+      const bool moved = each_looks();
       if (moved || halted_) continue;
+      bool back = false;
       for (std::size_t d = 0; d < out_there_.size() && !halted_; ++d) {
-        if (do_calls(d, talk_.states()[out_there_[d].state].lasts, false) && comes_back(d)) moved = true;
+        if (do_calls(d, talk_.states()[out_there_[d].state].lasts, false) && comes_back(d)) back = true;
       }
-      if (moved || halted_ || changes != changes_ || starting_) continue;
+      if (back || halted_ || changes != changes_ || starting_) continue;
       if (soon()) later_ = std::min(later_.value_or(now_.patience), now_.patience - time_);
       if (!later_) return halt(TalkHalt::Waits), finished();
       time_ += *later_ + kMoment, waited = true;
@@ -81,6 +81,9 @@ class Run {
     std::optional<std::int64_t> with;  // what that came back with, where it is known
     KeptPlaces kept;  // by its words, for those after them: another branch's, a call's, and those of its next states
     std::int64_t part = 0;  // its number, where it is one (TalkParts): then the one before it called nothing
+    std::size_t by = 0;     // and the machine that began it, in out_there_
+    std::optional<double> due;  // when a clock comes to what a branch waits for, where it was looked at and stayed
+    std::uint32_t step = 0;     // the last one that it took, or began in
   };
   enum class Took : std::uint8_t { None, Moved, Halted };
 
@@ -95,6 +98,7 @@ class Run {
     }
     return std::move(out_);
   }
+  void halt(TalkBound past) { halt(TalkHalt::TooLong, static_cast<std::int64_t>(past)); }
   void halt(TalkUnclear why) { halt(TalkHalt::Unclear, static_cast<std::int64_t>(why)); }
   // The last words came to something not known.
   void halt(const TalkWords& words) {
@@ -110,7 +114,7 @@ class Run {
     for (const Frame& f : out_there_) out_.out.push_back(f.state);
   }
   bool spend(std::uint64_t work) {
-    if (work > left_) return halt(TalkHalt::TooLong), false;
+    if (work > left_) return halt(TalkBound::Work), false;
     left_ -= work;
     return true;
   }
@@ -138,7 +142,7 @@ class Run {
       for (const std::int64_t question : k.once) put(question);
     };
     for (const Frame& f : out_there_) {
-      put(f.state), put(static_cast<std::int64_t>(f.called)), put_known(f.with), put(f.part);
+      put(f.state), put(static_cast<std::int64_t>(f.called)), put_known(f.with), put(f.part), put(static_cast<std::int64_t>(f.by));
       put(static_cast<std::int64_t>(f.given.size()));
       for (const auto& n : f.given) put_known(n);
       for (const auto& [turn, part] : f.parts) put(static_cast<std::int64_t>(turn)), put_real(part);
@@ -159,6 +163,14 @@ class Run {
 
   // Whether the player is still to do what is answered once, and it was asked for.
   [[nodiscard]] bool soon() const { return awaited_ && time_ < now_.patience; }
+  // While the script goes round, time goes on: when the player does it, or something changes for a machine beside that.
+  [[nodiscard]] std::optional<double> next_due() const {
+    std::optional<double> first = soon() ? std::optional(now_.patience) : std::nullopt;
+    for (const Frame& f : out_there_) {
+      if (f.due && *f.due > time_) first = std::min(first.value_or(*f.due), *f.due);
+    }
+    return first;
+  }
   [[nodiscard]] bool done() const noexcept { return out_.since_then.at != Talk::kNone; }
   // A branch was taken: where it asked for what the player does, they have done it.
   void taken(std::size_t d, const std::set<std::int64_t>& once) {
@@ -186,7 +198,7 @@ class Run {
   // The machine `d` goes on by a branch, and all that it had called are dropped where they stand.
   void leaves(std::size_t d, std::uint32_t branch) {
     if (!now_.looks_back || !done()) return;
-    for (std::size_t f = d; f < out_there_.size(); ++f) {
+    for (std::size_t f = d; f < goes_on(d, d + 1); ++f) {
       if (out_.since_then.left.size() < kMostPlaces) out_.since_then.left.emplace(place(f), std::pair(place(d), looked(d, branch, true)));
     }
   }
@@ -322,12 +334,30 @@ class Run {
     for (const double seconds : words.later) later_ = std::min(later_.value_or(seconds), seconds);
   }
 
+  // One step: every machine that is out looks at its branches once, but for those that begin in it. Whether anything went on.
+  bool each_looks() {
+    ++step_;
+    bool moved = false;
+    for (std::size_t d = 0; d < out_there_.size() && !halted_;) {
+      if (out_there_[d].step == step_) {
+        ++d;
+        continue;
+      }
+      out_there_[d].step = step_;
+      if (!look(d)) continue;
+      moved = true;  // another may have come to its place
+      if (starting_ && !halted_) static_cast<void>(begin_part());
+    }
+    return moved;
+  }
+
   // One look at the branches of the state that the machine `d` is in: whether anything went on.
   bool look(std::size_t d) {
     at_ = d;
     const Talk::State& s = talk_.states()[out_there_[d].state];
     if (s.branches.count == 0) {
-      if (d + 1 < out_there_.size()) return false;  // it waits for the machine that it called, or for a part
+      // It waits for the machine that it called, or for a part that it began.
+      if (d + 1 < out_there_.size() && (out_there_[d + 1].part == 0 || out_there_[d + 1].by == d)) return false;
       over(d, Frame::Called::Ended, std::nullopt);
       return true;
     }
@@ -336,11 +366,15 @@ class Run {
     tell_what_came_back(d, words);
     const Took took = take(d, s.branches, words, 0);
     wait_for(words);
+    if (took == Took::None) {
+      const auto next = std::min_element(words.later.begin(), words.later.end());
+      out_there_[d].due = next == words.later.end() ? std::nullopt : std::optional(time_ + *next + kMoment);
+    }
     return took == Took::Moved;
   }
 
   Took take(std::size_t d, const Talk::Range& branches, TalkWords& words, std::uint32_t depth) {
-    if (depth > limits_.max_depth) return halt(TalkHalt::TooLong), Took::Halted;
+    if (depth > limits_.max_depth) return halt(TalkBound::Depth), Took::Halted;
     bool held = false;  // one of them held and led nowhere
     std::optional<TalkWords> aside;
     if (now_.looks_aside && done()) {
@@ -377,26 +411,44 @@ class Run {
   bool lead(std::size_t d, std::uint32_t to) {
     const Talk::Range& its = talk_.machines()[out_there_[d].machine].states;
     if (to < its.first || to - its.first >= its.count) return halt(TalkUnclear::Astray), false;
-    if (++out_.steps > limits_.max_steps) return halt(TalkHalt::TooLong), false;
+    if (++out_.steps > limits_.max_steps) return halt(TalkBound::Steps), false;
     if (!do_calls(d, talk_.states()[out_there_[d].state].ends, false)) return false;
     if (comes_back(d)) return true;
-    // A machine that it called is dropped. A part that it began goes on, unless it has said that it is over.
-    std::vector<Frame> beside;
-    if (d + 1 < out_there_.size() && out_there_[d + 1].part != 0 && out_there_[d + 1].part != part_over_) {
-      beside.assign(std::make_move_iterator(out_there_.begin() + static_cast<std::ptrdiff_t>(d) + 1),
-                    std::make_move_iterator(out_there_.end()));
-    }
+    // A machine that it called is dropped.
+    std::vector<Frame> beside = lift(goes_on(d, d + 1));
     out_there_.resize(d + 1);
-    if (!enter(d, to)) return false;
-    if (d >= out_there_.size() || out_there_[d].state != to || out_there_.size() + beside.size() > limits_.max_depth) return true;
-    out_there_.insert(out_there_.end(), std::make_move_iterator(beside.begin()), std::make_move_iterator(beside.end()));
+    return enter(d, to) && put_back(std::move(beside));
+  }
+
+  // Where the part begins that goes on when the machine `d` does, or comes back: one that a machine before `before` began,
+  // and that hasn't said that it is over. All that is out behind it is its own.
+  [[nodiscard]] std::size_t goes_on(std::size_t d, std::size_t before) const {
+    std::size_t p = d + 1;
+    while (p < out_there_.size() && out_there_[p].part == 0) ++p;
+    return p < out_there_.size() && out_there_[p].by < before && out_there_[p].part != part_over_ ? p : out_there_.size();
+  }
+  std::vector<Frame> lift(std::size_t from) {
+    std::vector<Frame> its(std::make_move_iterator(out_there_.begin() + static_cast<std::ptrdiff_t>(from)),
+                           std::make_move_iterator(out_there_.end()));
+    out_there_.resize(from);
+    for (std::size_t i = 1; i < its.size(); ++i) its[i].by -= its[i].part != 0 ? from : 0;
+    return its;
+  }
+  bool put_back(std::vector<Frame> its) {
+    if (its.empty() || its.front().by >= out_there_.size()) return true;  // the one that began it is gone
+    if (out_there_.size() + its.size() > limits_.max_depth) return halt(TalkBound::Depth), false;
+    const std::size_t from = out_there_.size();
+    for (std::size_t i = 0; i < its.size(); ++i) {
+      if (i != 0 && its[i].part != 0) its[i].by += from;
+      out_there_.push_back(std::move(its[i]));
+    }
     return true;
   }
 
   bool enter(std::size_t d, std::uint32_t state) {
     at_ = d;
     out_there_[d].state = state, out_there_[d].called = Frame::Called::None, out_there_[d].with.reset();
-    out_there_[d].since = time_;
+    out_there_[d].since = time_, out_there_[d].due.reset();
     entered_.push_back(state);
     been_to(d);
     if (!do_calls(d, talk_.states()[state].begins, true)) return false;
@@ -409,16 +461,25 @@ class Run {
 
   // The part that the calls before said to begin, once all that they led to is done.
   bool begin_part() {
-    const auto machine = machines_.numbered(*starting_);
-    const std::int64_t number = *std::exchange(starting_, std::nullopt);
-    return !machine || push(*machine, {}, {}, number);  // where there is none of that number, nothing comes of it
+    Starting its = *std::exchange(starting_, std::nullopt);
+    const auto machine = machines_.numbered(its.part);
+    if (!machine) return true;  // where there is none of that number, nothing comes of it
+    its.by = std::min(its.by, out_there_.size() - 1);
+    const auto from = out_there_.begin(), begins = from + static_cast<std::ptrdiff_t>(its.by);
+    const auto same = std::find_if(from, out_there_.end(), [&](const Frame& f) { return f.part == its.part; });
+    if (same != out_there_.end() && !its.anew) return true;
+    // Another that is out comes to its end, but for one that this one is begun in.
+    const auto other = std::find_if(begins + 1, out_there_.end(), [](const Frame& f) { return f.part != 0; });
+    const std::size_t by = same <= begins ? same->by : its.by;
+    out_there_.erase(std::min(same, other), out_there_.end());
+    return push(*machine, {}, {}, its.part, by);
   }
 
-  bool push(std::uint32_t machine, Given given, Parts parts = {}, std::int64_t part = 0) {
+  bool push(std::uint32_t machine, Given given, Parts parts = {}, std::int64_t part = 0, std::size_t by = 0) {
     const Talk::Machine& m = talk_.machines()[machine];
     if (m.states.count == 0) return halt(TalkUnclear::Empty), false;
-    if (out_there_.size() >= limits_.max_depth) return halt(TalkHalt::TooLong), false;
-    out_there_.push_back({machine, m.begins, std::move(given), std::move(parts), time_, Frame::Called::None, std::nullopt, {}, part});
+    if (out_there_.size() >= limits_.max_depth) return halt(TalkBound::Depth), false;
+    out_there_.push_back({machine, m.begins, std::move(given), std::move(parts), time_, Frame::Called::None, std::nullopt, {}, part, by, {}, step_});
     return enter(out_there_.size() - 1, m.begins);
   }
 
@@ -426,12 +487,15 @@ class Run {
   void over(std::size_t d, Frame::Called how, std::optional<std::int64_t> with) {
     if (done() && out_.since_then.back.size() < kMostPassed) ++out_.since_then.back[with];
     if (now_.looks_back && done() && out_.since_then.left.size() < kMostPlaces) {
-      for (std::size_t f = d; f < out_there_.size(); ++f) out_.since_then.left.emplace(place(f), std::nullopt);
+      for (std::size_t f = d; f < goes_on(d, d); ++f) out_.since_then.left.emplace(place(f), std::nullopt);
     }
     if (d == 0) return halt(TalkHalt::Over);
     const bool part = out_there_[d].part != 0;
+    if (starting_ && starting_->by >= d) starting_->by = part ? out_there_[d].by : d - 1;
+    std::vector<Frame> beside = lift(goes_on(d, d));
     out_there_.resize(d);
     if (!part) out_there_.back().called = how, out_there_.back().with = with;
+    static_cast<void>(put_back(std::move(beside)));
   }
   // Whether the calls just done said what the machine comes back with.
   bool comes_back(std::size_t d) {
@@ -479,14 +543,14 @@ class Run {
         ++s.done[{bank, bank == kTalkMachines ? 0 : c.kind}];
       }
       if (says(bank, c.kind)) {
-        if (out_.lines.size() >= limits_.max_lines) return halt(TalkHalt::TooLong), false;
+        if (out_.lines.size() >= limits_.max_lines) return halt(TalkBound::Lines), false;
         out_.lines.push_back({which, numbers.empty() ? std::nullopt : numbers.front()});
       } else if (bank == kTalkDoes && c.kind == kTalkSetFlag && numbers.size() == 2) {
         if (!set_flag(numbers)) return halt(TalkUnclear::Flag), false;
       } else if (bank == kTalkDoes && c.kind != 0 && (c.kind == now_.parts.begins || c.kind == now_.parts.over)) {
         if (numbers.size() != 1 || !numbers[0] || *numbers[0] == 0) return halt(TalkUnclear::Part), false;
         if (c.kind == now_.parts.over) part_over_ = *numbers[0];
-        else starting_ = *numbers[0], part_over_ = 0;
+        else starting_ = {*numbers[0], d, std::exchange(part_over_, 0) == *numbers[0]};
       } else if (const auto choice = choice_of(bank, c.kind)) {
         if (!offer(*choice, c.kind, which, numbers)) return false;
       } else if (returns(c)) {
@@ -541,7 +605,7 @@ class Run {
     const TalkOffer o{*numbers[0], call, numbers.size() > 1 ? numbers[1] : std::nullopt};
     const auto same = std::find_if(offered_.begin(), offered_.end(), [&](const TalkOffer& x) { return x.answer == o.answer; });
     if (same != offered_.end()) return *same = o, true;
-    if (offered_.size() >= kMostOffered) return halt(TalkHalt::TooLong), false;
+    if (offered_.size() >= kMostOffered) return halt(TalkBound::Offered), false;
     offered_.push_back(o);
     return true;
   }
@@ -562,6 +626,11 @@ class Run {
     Given given;
     Parts parts;
   };
+  struct Starting {  // a part that is to begin
+    std::int64_t part = 0;
+    std::size_t by = 0;  // the machine that begins it, in out_there_
+    bool anew = false;   // it had just said that it is over
+  };
   static constexpr std::size_t kMostPassed = 256, kMostOffered = 32, kMostAside = 512, kMostPlaces = 4096;
   static constexpr double kMoment = 0.001;  // for what is waited for to be past
 
@@ -573,7 +642,7 @@ class Run {
   std::deque<Frame> out_there_;  // each stays where it is while others come and go
   std::size_t at_ = 0;  // the machine that is looked at, in out_there_
   std::optional<Calls> calls_;
-  std::optional<std::int64_t> starting_;  // the number of a part that is to begin
+  std::optional<Starting> starting_;
   std::int64_t part_over_ = 0;            // and of the one that was over last, since one began
   double time_ = 0;              // seconds since it began
   std::optional<double> later_;  // until the first that a clock comes to, as this step's words ask it
@@ -589,7 +658,7 @@ class Run {
   bool asked_ = false;                  // what was chosen in it has been asked
   std::map<Sha256::Digest, Been> been_;
   std::vector<std::uint32_t> entered_;  // the states, in order: no more than the steps and the machines called
-  std::uint32_t changes_ = 0;
+  std::uint32_t changes_ = 0, step_ = 0;
   bool halted_ = false;
   NextLines out_;
 };
