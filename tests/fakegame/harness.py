@@ -10428,9 +10428,10 @@ def check_recall(how):
         last = asked[asked.rfind(heading):] if heading in asked else ""
         need(RECALL_LIGHT[0] in last.replace("\\n", "\n").split("\n\n")[0], "what came back: %s" % last[:400], failures)
         print("under the heading: %s" % last[:500])
-        # (The job that weighs a talk reads every memory there is, and may.)
-        need(not any(RECALL_LIGHT[1] in l and '"ABOUT ' not in l for l in asked.splitlines()),
-             "the light one the line isn't about was in a reply's request", failures)
+        # (The memory's own jobs read every memory there is, and may.)
+        replies = [p for p in re.split(r"(?m)^\[[0-9: .-]+\] (?=\{)", asked) if '"purpose": "reply"' in p]
+        need(replies and not any(RECALL_LIGHT[1] in p for p in replies),
+             "the light one the line isn't about was in a reply's request (%d replies)" % len(replies), failures)
         for text in RECALL_WEIGHTY:
             need(text in asked, "a weighty one isn't there: %s" % text, failures)
         files = store_files(r)
