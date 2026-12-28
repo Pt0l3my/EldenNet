@@ -30362,6 +30362,8 @@ still names the person or the place.
   tried it on made-up pairs alone, and they all passed.
 - Later (2026-12-28, WHY§2126): measured on the owner's models. The sentence is needed, and its offer to ask what is
   behind it is gone, for it was taken nearly every time.
+- Later (2026-12-28, wip/b37): the same check holds for what somebody says unasked. A sentence of an opening that is
+  one of their last three goes; the rest of the line stands, else the ready-made line, else nothing.
 
 ### 2121. A memory was written over by another matter under its number
 
@@ -30497,6 +30499,12 @@ still names the person or the place.
   `tests/rows` asks the models.
 - Not taken yet: a thing by a name the rule doesn't know ("Do you have any ropes?"), which the names of the goods
   themselves could tell once they are read.
+- Later (2026-12-28, Lore's reading): of 335 lines Lore wrote before running the rule on them it missed 101 of 151
+  that ask for goods or a lesson and took 36 of 184 that don't. Mended after them: a player's short hand is written
+  out first ("whatcha", "gimme", "u"), a price in runes is asked for as any price is, "can I have a look?", "running
+  low on arrows" and "make me your student" count, and a thing with "my" or "her" before it, a key or a map don't. Now
+  11 are missed, seven of them wishes to sell, and 6 taken, all to do with buying. 318 of the lines stand in the
+  core's tests. METHOD: who wrote a rule on words doesn't write the lines it is judged by.
 
 ### 2128. A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed
 
