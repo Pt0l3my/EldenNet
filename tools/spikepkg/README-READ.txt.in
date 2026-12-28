@@ -90,6 +90,9 @@ The steps
    River, then at Redmane Castle.
    ONE LINE OF THE GAME'S LIST IS LIT. Move it with the arrow keys or the controller, one press at a time, and take your
    hands off before you press Pause. LEAVE THE MOUSE ALONE in a list or a question, but in the one row that asks for it.
+   THE KEYS IN THE NOTE BOX: one row asks you to press the list's own keys while the note box is open over the list.
+   They should reach the box alone. In package 73 you wrote three notes over an open list or question, and no line was
+   chosen by it. This row asks it of the very keys that the list listens to. What lands in the note doesn't matter.
    LEAVING THE MERCHANT: choose the last line itself, not the key that goes back. The two may give the game different
    numbers, and the row is about the line's.
    ALEXANDER'S QUESTION: the second answer first. Saying no costs nothing, and he should ask again. Then the first one.
@@ -168,6 +171,8 @@ What the jobs are after
   which is lit. Beside it stands the number of the line you chose, which the talk's script gave it. Your two answers to
   Alexander, the merchant's shop and his last line give four such numbers. The floating panel will rest on them.
   THE MOUSE. If the light follows the mouse, EldenNet must expect the lit line to move at any time.
+  THE NOTE BOX'S KEYS. GraceUI keeps the keys of a box from the game. That it does so for the game's lists too is what
+  an answer by your words would rest on one day. That is a question of its own, which Engine will put to you.
   WHERE A HEAD IS. The program enters the one pointer behind which the joints of every body we met so far lie, and keeps
   each place that could be a joint. The head's is the one that turns after you as you walk round.
 

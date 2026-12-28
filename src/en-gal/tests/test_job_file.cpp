@@ -140,7 +140,7 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
     if (again) watches.push_back({Object::Parts, 0, 0x400, true});
     if (two) watches.push_back({Object::Menus, 0, 0x1000});
     CHECK(job->watches == watches);
-    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : two ? 14 : heads ? 7 : 8));
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : two ? 15 : heads ? 7 : 8));
     check_limits(*job, false);
   }
   CHECK(seen == 6);

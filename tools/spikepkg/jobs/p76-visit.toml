@@ -2,7 +2,8 @@
 #   1. The window a talk opens (round 66's leads, now in the layout): another list than Kale's, a shop, and another question
 #      than Fia's, read by EldenNet's own reader: whether one is up, which class of window, how many lines or answers, which is
 #      lit, and the number of the chosen one. A question's first answer is to give 1 (Quarry's lead: 15 of 42 scripts), its
-#      second 2, a list's last line, which leaves, 0. And whether the mouse moves the lit line as the keys do.
+#      second 2, a list's last line, which leaves, 0. Whether the mouse moves the lit line as the keys do, and whether the
+#      note box keeps the list's keys from it.
 #   2. Where the heads of models 4490 (Alexander) and 2010 (Blaidd) are (Engine's K1321). Package 73's search followed 24
 #      bodies in a run and had spent them on beasts by the way before the tester came to either. So this one names the npc
 #      rows it is made for: all that the game's maps hold of the two (docs/research/eldenring/leads/named-census.json),
@@ -56,6 +57,14 @@ do = "Light the SECOND line"
 detail = "One press down, with the key or the controller. Don't choose. Count to three, and press Pause."
 button = "The second line is lit"
 expect = ["field:7"]
+
+# Whether GraceUI's filter, which keeps the note box's keys from the game, stands on the road by which the game's list asks for
+# its keys (Engine's K1393): the lit line and the chosen number are read all the while, and neither may change here.
+[[step]]
+do = "Press the list's own keys in the note box"
+detail = "The second line is still lit. Press Scroll Lock: the note box opens. In it press the DOWN arrow twice, type the letter E twice (the key that chooses a line, if you never changed it), then press Enter. Did the light in the game's list move, or was a line chosen? It should not. If it did, keep a note: MOVED. Count to three, and press Pause."
+button = "I pressed them in the box"
+expect = ["looks"]
 
 [[step]]
 do = "Now point at the LAST line with the mouse"

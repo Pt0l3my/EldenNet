@@ -18012,7 +18012,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p76-visit": [1] * 14, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
+                "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19234,7 +19234,7 @@ def job_visit(result, d, foes, pictured, folder):
     """The visit (package 76): EldenNet's own reader tells a talk's window by its class, whether one is up, a list's lines and
     a question's answers with the lit one, and the number of the chosen: the shop's, leaving's, both answers'. And
     where the heads are of the two whom the file names by their npc rows: nobody else is walked, nor is the player."""
-    failures = job_heads("p76-visit", 14, (44909310, 20109010))(result, d, foes, pictured, folder)
+    failures = job_heads("p76-visit", 15, (44909310, 20109010))(result, d, foes, pictured, folder)
     _, stands = job_fields(d, PACKAGE.read_job("p76-visit")[0].decode())
 
     def told(name):
@@ -19264,13 +19264,13 @@ JOB_CASES = {
     "p73-question": ("4", ["--list-marker", "45,1,125,2,205,1,285,2,370,1,410,0,440,1,452,2,490,0"], 4000,
                      job_marker("p73-question", 9, (1, 2, 1, 2), [1, 0, None, 0, 1, None])),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
-    # (Presses fall near 3, 8, 13, 18, 23, 28 and 33 s of the world, the waits' ends between. The list opens, its light goes to
+    # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
     # asked again by its first.)
     "p76-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
-                        "50,1,100,2,150,5,195,1,205,100,245,1,255,5,265,0,460,201,500,202,512,0,550,201,565,0",
-                        "--prompt", "--prompt-spans", "11,900"], 6600, job_visit),
+                        "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
+                        "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
