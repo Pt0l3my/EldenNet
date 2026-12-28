@@ -147,6 +147,7 @@ class DialoguePrompt final : public PromptRenderer {
   [[nodiscard]] bool has_unasked() const noexcept;
   // And prompts/dialogue/11_taken (proposal 0018 §4): the game's own lines can be said in a person's own words.
   [[nodiscard]] bool has_taken() const noexcept;
+  [[nodiscard]] bool has_question() const noexcept;
 
   struct Impl;
 

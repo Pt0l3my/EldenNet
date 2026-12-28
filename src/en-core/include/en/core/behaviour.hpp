@@ -64,6 +64,9 @@ struct Features {
   bool game_talks = false;
   // What a person's own list holds now (talk_rows.hpp; O285): told to them, and shown in the chat box.
   bool offers = true;
+  // The game's own question or list answered by what the Tarnished says (O286; game_question.hpp): the answers in the
+  // chat box, and the line that fits lit and chosen. Off until it has been seen in play.
+  bool game_answers = false;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };

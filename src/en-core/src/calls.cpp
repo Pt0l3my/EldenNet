@@ -120,6 +120,9 @@ void CallRecord::sent(pr::RequestId id, CallStart start, std::uint64_t at_ms) {
 void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
   if (n.what == CallNote::What::Decision) {  // ARCH §11.8: a row of its own, ended by its pick
     sent(n.request, CallStart{n.slot, pr::CallPurpose::Decision, n.speaker}, at_ms);
+    if (Entry* own = by_request(n.request); own != nullptr && !n.titles.empty()) {
+      own->game_titles.emplace_back(n.request, n.titles);  // the game's own words in it (O286), for no file
+    }
     return;
   }
   if (n.what == CallNote::What::Batch) {  // NPC §9.5: a row of its own, ended by the core's verdict on its lines

@@ -58,7 +58,8 @@ the tally's `spent`, else the last such in the file's order; WHY§388); `reminde
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
 `unasked` (`motive`, `about`, `motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and
 0 for a reply); and `taken` (`words`, `again`, `after`, `answered`, `most`: a line of the game's own talk in the
-person's own words, taken_task.hpp; likewise).
+person's own words, taken_task.hpp; likewise), and `question` (`list`, `asks`, `answers`, `said`, `most`: a question or
+list of the game's that waits for the Tarnished, question_task.hpp; likewise).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.
@@ -101,6 +102,10 @@ load. The content's load checks each persona's largest task block against the ca
 **A line of the game's own talk** (O267; proposal 0018 §4): a context with `taken` set does the same with
 `prompts/dialogue/11_taken.j2`, optional too, against a cap of 520 tokens, for the game's words are in it. It goes
 before `unasked`.
+
+**A question of the game's that waits** (O286; proposal 0024 §9): a context with `question` set does the same with
+`prompts/dialogue/11_question.j2`, optional too, against a cap of 780 tokens, for the question and its answers are in it.
+It goes before both.
 
 ## Tests
 
