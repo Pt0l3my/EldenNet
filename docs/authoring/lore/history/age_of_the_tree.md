@@ -24,3 +24,30 @@ spoiler 1: the old war as the lake country tells it.
     alone, for revenge, until Godfrey killed him.
 - **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
 - **Who would know it:** `kind:learned`, `kind:warrior~rumour`, `kind:tarnished~rumour`. The sheet is B85.
+
+### before_the_war: what the land was like before the Shattering
+
+- **Held to be so:** one Order ruled the whole land (`powers.golden_order.order`); its queen bore the Ring
+  (`powers.ring_and_runes.ring`); since the war there are no markets (`customs.trade.wayside#no_markets`); most folk
+  lost their wits in the years since (`peoples.commoners.folk`); since the Ring broke the dead find no rest
+  (`customs.burial.rites#unrest`).
+- **Rests on:** those lines alone. It turns round what each of them says has changed, and adds nothing.
+- **Who would know it:** everybody. All of it is what people miss.
+- **Leaves out:** the old wars of that time, who had it badly even then (the Omen, the Misbegotten, the merchants),
+  and how long ago it was. "One throne", not "one queen": "queen" weighs in the search, and the line came up at every
+  question on a queen.
+- **Test questions:** what life was like before all this; what it was like in the old days.
+- **Lexicon:** none. The sheet is B207.
+
+
+### plenty: the time of plenty
+
+- **Held to be so:** there was a time when the Erdtree's blessing dripped from it, and people thought that it would
+  last. It ended soon, and since then the tree is a thing of faith.
+- **Rests on:** the wiki on the Blessed Dew Talisman and on the Erdtree, read on 2026-12-28.
+- **Who would know it, and from when:** the learned, the faithful and the capital as a fact; nobles and common folk by
+  rumour. From the start: it is an old tale.
+- **Leaves out:** amber, which the old sap turned to: the word is a key of the light check for one character's secret.
+- **Test questions:** what the time of plenty was.
+- **Lexicon:** "Erdtree". The sheet is B207.
+

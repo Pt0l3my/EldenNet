@@ -2147,6 +2147,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2129 | 2026-12-28 | Who has offered once offers again, whatever is said: the talk above carries it, not the want | FACT | `#lore` `#prompt` `#measure` |
 | 2130 | 2026-12-28 | A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it | FACT | `#lore` `#prompt` `#measure` |
 | 2131 | 2026-12-28 | Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any | METHOD | `#graceui` `#probe` `#input` |
+| 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
 
 ## Entries
 
@@ -30568,3 +30569,18 @@ still names the person or the place.
   The road on which the light stands still is the one the list listens on; if it moves both times, there is a third,
   and the plan falls. Hiding is what the filter does every time the chat box is open, so the test does nothing new to
   the game.
+
+### 2132. A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence
+
+`2026-12-28` · METHOD · `#lore` `#prompt` `#measure` · refs: V118 (`docs/lore/reviews/V118-the-flow-third-round.md`), V116, V117, WHY§2126
+
+- Two rounds had shown that one sentence in the task nearly ends the pressing of a want with one larger model: 32
+  replies down to 3 of 36, then 39 down to 9 of 48. Both used much the same people and the same kind of talk. A third
+  round took other lines and three other people, and the same sentence brought 38 down to 27 of 48. So the first two
+  had measured those talks more than the sentence.
+- Two things made the difference. Somebody whose manner is to command goes on commanding whatever the sentence says (7
+  or 8 of 8). And some lines lead to the want by themselves: who mends clothes is right to speak of the lost needle
+  when told of a torn sleeve, and counting that as pressing blames a good reply.
+- What follows for a shared sentence: before it goes in, it is tried on people and lines that had no part in finding
+  it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed beforehand, for
+  a fourth and a fifth would find something by chance.
