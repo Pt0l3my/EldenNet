@@ -700,6 +700,38 @@ TEST_CASE("choices in a talk: a list that lies in a part, which no call leads to
   }
 }
 
+TEST_CASE("choices in a talk: a list in a part that is begun again and again while it is out") {
+  // The machine goes round beside the part, and begins it at every turn until it is told that the part is over.
+  std::vector<TalkMachine> all = in_a_part(merchant(), false);
+  const TalkCall begins = does(kBegins, {plain(1000)});
+  all[0].states[1] = state({begins}, {to(0, is(asks(kLast), 1000)), to(2)});
+  all[0].states.push_back(state({begins}, {to(1)}));
+  for (const bool fifty : {false, true}) {
+    CAPTURE(fifty);
+    TalkNow n = with_parts(now({{50, fifty}}));
+    const TalkChoices plainly = choices(merchant(), Flags{{50, fifty}}), found = choices(all, n);
+    CHECK(!found.cut_short);
+    REQUIRE(found.lists.size() == plainly.lists.size());
+    for (std::size_t l = 0; l < found.lists.size(); ++l) CHECK(found.lists[l].rows == plainly.lists[l].rows);
+    CHECK(found.needs == plainly.needs);
+    // Run as the game would, it comes to the same list, and behind an answer to its line.
+    const Bytes file = invented::talk(all);
+    const Talk script = *Talk::open(file);
+    n.answers = {{kTalkKey, 1}};
+    const NextLines run = next_lines(script, n);
+    REQUIRE(run.why == TalkHalt::Choice);
+    REQUIRE(run.offered.size() == found.lists[0].rows.size());
+    for (std::size_t r = 0; r < run.offered.size(); ++r) {
+      CHECK(run.offered[r].answer == found.lists[0].rows[r].answer);
+      CHECK(run.offered[r].text == found.lists[0].rows[r].text);
+    }
+    n.chosen = {1};
+    const NextLines behind = next_lines(script, n);
+    REQUIRE(behind.lines.size() == 1);
+    CHECK(behind.lines[0].number == 4000);
+  }
+}
+
 TEST_CASE("choices in a talk: a part that is begun only with a flag, or that isn't there") {
   std::vector<TalkMachine> all = in_a_part(merchant(), false);
   Words& there = all[0].states[0].branches[0].words;
