@@ -3444,3 +3444,99 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What comes next:** en-0126 (DataPiler 0.2.80, reader devkit.31). The reader draws a map of all ways through a script, on which only what can't be for somebody near and well is shut, and finds the place nearest to a line that the runs come to. Of that place it counts
   which question the way on asks and whether it held, which way was taken instead, and what the machine called there came back with. Counts alone, as DP58 has them.
 - **A gap in the fuzzing, mended:** the counts' fuzz target never came to the search behind the key. It had no seed in the game's own frame, and a run's work was spent before. It has two such seeds now. 95,780 runs with them found nothing (58,663 and 37,117).
+
+### y1.223 The talks' lines lie in numbered parts that no call leads to, and the reader passed them by (en-0126)
+
+`2026-12-28` · FACT for the counts (en-0126; game 2.7.2.0, 365 scripts, 54 s); what the parts are is LIKELY until en-0127 shows lines · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.222, y1.221; 0013 §20.9; DP58; O264, O267, O285; QY325, QY326; K1400
+
+- **The counts:** as before 263 scripts come back to the talk's key without a line. For all 263, over all their runs, the map of ways through the script has no way at all from where they come to a line, even with nothing shut on it.
+- **The cause (LIKELY):** a script has numbered parts, machines that no other machine calls. The frame that 320 scripts share asks whether there is a part of a number (question 203), begins it (step 119) and waits until the part says that it is over (step 120; question
+  202 tells the one that was over last). The reader answered 203 with "no", a lead that was written as "somebody idle gets 0" and never borne out.
+- **What bears it out:** 119, 202 and 203 stand in the same 320 scripts; 120 stands 984 times in 302, each time with another number; with 203 answered "yes" 279 scripts come to a place that asks 202 alone.
+- **O285 has the same fault:** the reading of a person's own list begins at the same first machine. In prealpha.22 `own_list` LIKELY tells no entries, or too few, for whoever has the list in such a part. It tells nothing wrong.
+- **The mend:** both readings begin the parts (`TalkNow::parts`). The invented frame of the tests has its talk in such a part now. 1,000 random talks and more offer the same alone and begun as a part, 3,000 say the same, and in scripts that begin parts at random no
+  choice that a run comes to is missing from the lists.
+- **METHOD:** a question that is asked with a number of its own needs that number looked at before its answer is taken for a constant. And a step that is held to tell nothing, as 119 and 120 were, isn't done with while nobody knows what it is for.
+- **Later (2026-12-28, en-0127):** borne out: 126 scripts say a line with the key pressed, where 8 did (y1.225).
+
+### y1.224 The falls of 19 guardians of caves, tunnels, catacombs and ruins (from en-0067)
+
+`2026-12-28` · FACT for which flag a map's fight sets (game 2.7.2.0), LIKELY for which place a map is · `#devkit` `#flags` `#lore` · refs: en-0067, y1.56, y1.114; ER05§7; DP43; asked by Lore (77)
+
+| Place | Map | Flag |
+|---|---|---|
+| Groveside Cave | m31_03 | 9233 |
+| Limgrave Tunnels | m32_01 | 9261 |
+| Highroad Cave | m31_17 | 9235 |
+| Murkwater Catacombs | m30_04 | 9204 |
+| Stillwater Cave | m31_04 | 9236 |
+| Academy Crystal Cave | m31_06 | 9238 |
+| Raya Lucaria Crystal Tunnel | m32_02 | 9262 |
+| Road's End Catacombs | m30_03 | 9206 |
+| Cliffbottom Catacombs | m30_06 | 9207 |
+| Gaol Cave | m31_21 | 9243 |
+| Sellia Crystal Tunnel | m32_08 | 9267 |
+| Minor Erdtree Catacombs | m30_14 | 9214 |
+| Altus Tunnel | m32_05 | 9265 |
+| Old Altus Tunnel | m32_04 | 9263 |
+| Writheblood Ruins | m60_40_53 | 1040530800 |
+| Wyndham Catacombs | m30_07 | 9212 |
+| Yelough Anix Tunnel | m32_11 | 9268 |
+| Giants' Mountaintop Catacombs | m30_18 | 9218 |
+| Giant-Conquering Hero's Grave | m30_17 | 9217 |
+
+- **Which map is which place (LIKELY):** the model in the bar's number is the foe that the place's page on the wiki tells of; the number of foes with a bar is right (one crystal being in the Raya Lucaria tunnel, two each in the Academy's cave and the Altus Tunnel); and the 9200s stand in the order of the lands. The bar's name was asked for 9261, 9263 and 9268 alone, and held.
+- **The Writheblood Ruins rest on less:** the model and the square of the map. That foe sets its own number and no flag of the 9200s, as most of the open land do (y1.56).
+- **The Perfumer's Ruins have none:** no script shows a bar there or sets a flag for a fall. Its guard is LIKELY an ordinary foe, who comes back after a rest.
+- **Under DP43** these stand here because Lore's lines on what is left in each place are to use them. The other fights of en-0067 stay out.
+- **Later (2026-12-28, asked by Lore in 78):** four more, by the same reading and as sure: the Perfumer's Grotto 9241 (m31_18, two foes with a bar), Dragonbarrow Cave 9244 (m31_10, two), Earthbore Cave 9231 (m31_01) and the Consecrated Snowfield Catacombs 9219 (m30_19).
+
+### y1.225 The talks come to their lines: 126 instead of 8, and those that were given up piled up a part (en-0127)
+
+`2026-12-28` · FACT for the counts (game 2.7.2.0), LIKELY for the cause of "too long" · `#devkit` `#datapiler` `#talk` · refs: y1.223; 0013§20.9; DP58 (S144, S145)
+
+- **The counts, with the talk's key pressed and every flag clear:** 126 of 365 scripts say a line (8 before), 95 come back to the key silent (263 before), 45 stop at a list or a question. Of the 984 numbers that step 120 says are over, 983 are parts of the same script (machines that no call leads to), and step 119 is handed the numbers of 980 such parts.
+- **The silent ones want other flags:** 73 of the 95 speak with other flags alone, 72 of them with one changed. For none did an answer to a question have to change, so the leads for the questions hold.
+- **50 are given up as "too long"** (167 where somebody only stands near). LIKELY a part that is begun again while it is out was put on top of itself, up to the limit of 24. In an invented script it is so.
+- **The mend:** one part at a time for each machine; every machine takes its step before the first takes another; time goes on for a part while the script goes round beside it. en-0128 counts again, and tells of each halt what there was too much of.
+- **METHOD:** a limit that is reached has to say which one it was. "Too long" alone left five causes open, and a run on the owner's PC was spent without telling them apart.
+- **METHOD:** the header that explains a table had two of its numbers the wrong way round ("too long" and "odd"), and only the code showed it. The meaning of a number belongs in one place, or in a test that holds the two together.
+- **Later (2026-12-28, en-0128):** FACT: none is given up as too long any more, neither at the key (50 before) nor standing near (167 before). 128 say a line at the key, 45 stop at a list or a question, 95 come back silent, 74 of which speak with other flags alone. 113 never come to the key (115 before), and the counts don't say why.
+- **Later (2026-12-28, for Engine's K1408.3):** a list that stands in a part which is begun again at every turn is read the same as one that stands alone, and the next lines come to it and past it. Before the mend the list was read right too, and the next lines were given up. Two cases on `test/list-again` hold it.
+
+### y1.226 Which bodies have the game's own steps for a turn: the reader can look now (DP66)
+
+`2026-12-28` · METHOD, and SPECULATION for where the files lie until en-0129 is back · `#devkit` `#datapiler` `#turning` · refs: 0013§26; DP66 (S146); O261; asked by Lodestar (76, 77)
+
+- **Why:** in the owner's test Varre's feet slid as he turned, and the owner's words were "Look for real steps". Lodestar saw ten kinds of body turn with steps in play, by the numbers 5010 to 5013. Whether the ordinary human body has them, by those numbers or in one of its sets, stands in its files alone.
+- **What was built:** two questions of the reader (interface 27, devkit.34), two steps in DataPiler 0.2.83, and the job `en-0129-dp66` with Lodestar's 27 bodies and 56 numbers and EldenNet's 417 rows.
+- **METHOD:** every place and layout is a lead from memory, so each has a count beside it that can say no. A body whose files aren't found is told apart from one that lacks the movement: without that, a wrong path would have read as "this body can't turn".
+- **METHOD:** the first trial of the job with the real library ran on an invented game that has no movements, and passed with nothing found. It shows only that nothing breaks. `tools/realcheck.py` now writes two bodies and three steps into that game, and both tables come back with them.
+- **For Lore's question about people who sit (79):** the second table also tells which movement a map's script gives our people as they stand there. Whether the placing in the map's data has one of its own is not read, and would be a new question.
+- **Later (2026-12-28, en-0129, game 2.7.2.0):** every lead held, so it is FACT now where the files lie: all 27 bodies read, 9,797 of 9,797 movements with their name's number, 662 tables without a fault, and all 79 movements found say how long they last. What came out is y1.227 and y1.228.
+- **Later (2026-12-28):** the owner's log left out two of the job's lines, since a word in them is also a name in the game. Nothing was lost by it: the table holds the rows. Which word it was can't be told from here, so both lines are to be worded anew with DataPiler's next version.
+
+### y1.227 The human body lacks the four steps by which other bodies turn; the game's own scripts turn it without any (en-0129)
+
+`2026-12-28` · FACT for what the files hold (game 2.7.2.0), LIKELY for what the four numbers mean · `#devkit` `#datapiler` `#turning` · refs: DP66; 0013§26; O261; y1.148; Lodestar 77
+
+| Has | Bodies |
+|---|---|
+| 5010 to 5013 | 2010 (Blaidd), 3200 (Kalé and the other merchants of his people), 3670 (Albus), 3950 (Rya in her own shape), 4110 (Boc), 4490 (Alexander) |
+| 5000 to 5003 alone | 100, 2030, 2031, 2110 (Gurranq), 3170 (Latenna) |
+| none of the twelve | 0, 1000, 2050, 2160, 2170, 3451, 3665, 3666, 3710, 3720, 3730, 4491, 4604, 5330, 5910, 6091 |
+
+- **The human body, 0,** has 282 of EldenNet's 417 rows. It has 5000, 5001 and 5002 of half a second each and no 5003, which is LIKELY something else. None of 5010 to 5013 is in its first set or in any of the ten sets that Lodestar named.
+- **How long they last:** 5010 and 5011 are always alike, 5012 and 5013 too and longer (3200: 1.0 s and 1.5 s; 4110: 1.5 s and 1.7 s; 4490: 1.7 s and 2.0 s). LIKELY a quarter turn to each side and a half turn to each side.
+- **What the game itself does with a human body:** in 33 steps of the maps' scripts one is turned. Seven of these turn somebody to the player, each while a movement of that person's own plays: Varre 523010020, Hyetta 523100035, Rya 523130030 and 523130130, Sellen 523160012, Fia 523220079 and 523220266. All seven had a pose of rest before, so LIKELY they turn as they get up. The other 26 turn summoned helpers to a great fight, with no movement (12), or with one that only they have (14).
+- **What this doesn't say:** whether the human body has steps for a turn under other numbers. Twelve numbers were looked for, and its files hold thousands. D's half turn (first-writes §2.1) is one, made for his scene. Which movements turn a body stands LIKELY in their files; reading it is DP67, a question to the owner.
+- **METHOD:** the first messages about this (QY335, Lodestar 88, and a message to the owner) said "it has none", which is more than was looked for. "Not found by these numbers" and "not there" are two things, and the first has to be told as the first. Put right the same hour.
+
+### y1.228 What a map's script says of how people rest: a number that means something only with the body's set (en-0129)
+
+`2026-12-28` · FACT for the scripts' numbers, LIKELY for the rule · `#devkit` `#lore` `#turning` · refs: DP66; O261; Lore 79; Lodestar 78
+
+- **The rule (LIKELY, three of three):** the number that a human body shows in play is its set times a million and the script's number: Varre 320090100 and the script's 90100, Kenneth Haight 337090101 and 90101, D 335090105 and 90105 in one of his rows.
+- **So the script's number alone tells no pose.** 90100 is Varre, who stands, and also Edgar and Irina, who sit. 100 of the 282 human rows get such a number from a script, 90100 to 90108.
+- **The same person with the same number in another place rests LIKELY the same way:** Patches 523090038 (on the ground) and 523090020, 032, 110, 132 and 310; Kenneth Haight 523210010 and 014, 110; Varre 523010010 and 020; Nepheli 523340179 (kneels) and 020.
+- **The placing in the map's data isn't asked for** (DP67 not raised): a number there would lack the set as the scripts' does, and what is seen in play has it.

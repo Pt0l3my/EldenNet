@@ -2148,6 +2148,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2130 | 2026-12-28 | A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it | FACT | `#lore` `#prompt` `#measure` |
 | 2131 | 2026-12-28 | Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any | METHOD | `#graceui` `#probe` `#input` |
 | 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
+| 2133 | 2026-12-28 | The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question | FACT | `#takeover` `#layout` |
+| 2134 | 2026-12-28 | Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first | METHOD | `#test` `#fuzz` |
+| 2135 | 2026-12-28 | A rule that chooses for the player may take a line only where all of it says so | METHOD | `#engine` `#dialogue` `#game-ui` |
+| 2136 | 2026-12-28 | Where a line is pressed for the player, the proof comes after: the game's own number of what was chosen | DECIDED | `#engine` `#game-ui` `#safety` |
+| 2137 | 2026-12-28 | A sentence lent for one reply holds with new lines, where the same thought standing at every turn did not | METHOD | `#lore` `#prompt` `#measure` |
+| 2138 | 2026-12-28 | A speaker's own last reply brought back what they had just spoken of, line after line | FACT | `#lore` `#knowledge` `#pick` |
+| 2139 | 2026-12-28 | After three questions about one land, the line that answers the fourth had no place | FACT | `#lore` `#knowledge` `#pick` |
+| 2140 | 2026-12-28 | Asked by a name that the line leaves out, a character doesn't know what they were told | FACT | `#lore` `#knowledge` `#prompt` |
+| 2141 | 2026-12-28 | A rule beside a list isn't read by who reads the list | LIKELY | `#lore` `#prompt` |
 
 ## Entries
 
@@ -30584,3 +30593,129 @@ still names the person or the place.
 - What follows for a shared sentence: before it goes in, it is tried on people and lines that had no part in finding
   it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed beforehand, for
   a fourth and a fifth would find something by chance.
+
+### 2133. The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question
+
+`2026-12-28` · FACT · `#takeover` `#layout` · refs: O267, O285, WHY§2095, 0018§9
+
+- Lodestar's round 66, one talk with one merchant and one question of two answers: the menus' number for a list
+  (`Ui::talk_entry`) keeps the shop's number after the shop is closed and the list is back, until the next choice. The
+  window that a talk opens has a number of its own: all ones while it waits, then the script's number of the entry
+  chosen, 0 for leaving, 2 both times for the second of two answers.
+- When a talk is over is still judged rightly, for the list's window counts by itself. What was wrong is our count of
+  the choices made: the first one after a shop was missed, since we looked for a number only behind all ones. A number
+  that has become another counts now too.
+- The snapshot reads the window's own as well (`Ui::talk_choice`, a lead), and the log's line of each stretch of a talk
+  has both in counts (`chose` and `on_offer`, `picked` and `picked_on_offer`), each held against the answers that the
+  script has on offer there. One evening's log can tell whether both are the script's own.
+- If they are, the takeover knows an answer as soon as it is given. Today it learns it from the line that follows, and
+  not at all where two answers begin with the same line.
+
+### 2134. Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O285, S15.3.a, 0024§6
+
+- Both are built from places in the game's tables that are leads until a first look in play, so what they read may be
+  nonsense. `en_fuzz_wares` and `en_fuzz_rows` feed them that, and hold what comes out to GraceUI's own limits, to what
+  is known to be for sale, and to how much may be asked. A quarter of an hour each found nothing.
+- "Nothing found" says little until the test is known to be able to find something. So counts were taken of what the
+  inputs reach (a shop of 200 goods with long names, cut at GraceUI's 65,536 bytes, was reached only with an input of
+  its own), and eight faults were put into the code, one at a time. Six were found. The pictures that would have stayed
+  with GraceUI after the shop is put away, and a count that asks for ever when nothing is found, were not: the test
+  looked for neither. It does now.
+- The build with clang and libstdc++, which the memory checks and the random input use, didn't take a nested struct with
+  default values in a `std::optional` inside its own class; the three compilers of the round do.
+
+### 2135. A rule that chooses for the player may take a line only where all of it says so
+
+`2026-12-28` · METHOD · `#engine` `#dialogue` `#game-ui` · refs: O286, 0024§9, WHY§2127
+
+- The answer to a question of the game's was matched by rule where an answer's own words stood in a short line that
+  held none of a list of words that turn it round. Written that way it held on every example of its writer's.
+- Quarry tried thirty lines of their own on it. "I would sooner die than give the lamp away", "Nobody would give the
+  lamp away" and "I might give the lamp away later" gave it away; "I accept nothing from you" accepted; "Yes?" and
+  "The second one?" chose; "three" chose the ten lamps, the third answer, where another answer was three lamps.
+- A list of what may not stand in a line has no end. A list of what may stand beside an answer's words is short: what
+  one says in choosing ("I will", "let me", "please"). So now everything in the line has to be known, and the rest
+  goes to the model, whose answer in doubt is none.
+- The cost of the two mistakes isn't alike. A line the rule doesn't take costs a call; one it takes wrongly settles a
+  quest for good.
+
+### 2136. Where a line is pressed for the player, the proof comes after: the game's own number of what was chosen
+
+`2026-12-28` · DECIDED · `#engine` `#game-ui` `#safety` · refs: O286, 0024§7, 0024§9, WHY§2131, WHY§2133
+
+- What a window shows (how many lines, which is lit) doesn't tell which words stand on which line. That comes from the
+  talk's script, in the order its rows are put up, and that the window keeps this order is only LIKELY.
+- So a wrong order would show itself in nothing that is looked at before the choice. It shows right after it: the game
+  notes the chosen one's own number, and the script gives each row one. If the two differ, what we hold of that window
+  is wrong, and nothing is chosen for the player any more until the next start. One wrong choice at most.
+- In twenty thousand invented windows, with taps that never arrive, a list that goes round and one that doesn't, a
+  player who presses in between and looks that come half a second apart, no other line than the wanted one was ever
+  chosen.
+- A pointer that rests on a line of the game's holds the light there. The light then isn't where it was sent, and
+  after 1.2 seconds the player is told which answer to choose by hand.
+
+### 2137. A sentence lent for one reply holds with new lines, where the same thought standing at every turn did not
+
+`2026-12-28` · METHOD · `#lore` `#prompt` `#measure` · refs: V119 (`docs/lore/reviews/V119-the-flow-last-round.md`), V118, WHY§2130, WHY§2132
+
+- A last round, fixed as the last beforehand, lent a sentence only to the reply after somebody has offered or asked.
+  Of 72 replies in small talk the smaller model pressed in 24 as shipped and the larger in 60. "This reply is theirs:
+  speak of what they just said, and of nothing else" brought that to 8 and 9, with 5 and 7 doubtful ones. "They know
+  it: leave it unsaid" did about the same, but took answers away as well: of 24 replies to somebody who asked for the
+  offer, 17 gave it with the smaller model. So a sentence says what the reply is about, not what to leave out of it.
+- The bar was missed by one doubtful reply. A bar fixed beforehand is not argued with afterwards by the one who set
+  it: the sentence stays out on its own numbers, and the owner is told both, the miss and what stands beside it. The
+  next time the bar for the smaller model is reckoned from its own count as shipped, for a third of 24 leaves little
+  room for doubtful marks.
+
+### 2138. A speaker's own last reply brought back what they had just spoken of, line after line
+
+`2026-12-28` · FACT · `#lore` `#knowledge` `#pick` · refs: V119, WHY§2126, `src/en-core/src/knowledge/unit_select.cpp`
+
+- The pick counted the words of the speaker's last reply beside the two lines before it. That is right for "How far is
+  it?", and wrong for small talk: a trader names his goods, the list of his goods comes back at the next line whatever
+  it is, and what a prompt offers is nearly always taken. Over the 94 turns as shipped of four rounds the goods stood
+  in 16 of the trader's 25 turns, and stand in 8; what a character is told in a turn went from 105 words to 80.
+- Now those words count only where the newest line hangs on them: it points (it, that, there, he, she, one), asks for
+  more, asks the speaker what they want or meant, or has three words at most and doesn't tell of the Tarnished. A
+  further condition, that the line has no word of its own that finds a line, was tried and dropped: it took the price
+  away from "How much would that cost me?".
+- Trimming the search words of the goods had been the first cure. It passed its test, for the test asked only what he
+  sells; asked for a single thing, he would no longer have known that he has it. And the change showed a gap that the
+  old way had hidden: how to get into the academy was found only once the speaker had named its key himself. What a
+  workaround hides comes to light when it goes, so all sets with talks of several turns are compared before and after.
+
+### 2139. After three questions about one land, the line that answers the fourth had no place
+
+`2026-12-28` · FACT · `#lore` `#knowledge` `#pick` · refs: B208 (`docs/lore/reviews/B208-when-the-keeper-is-gone.md`), `src/en-core/src/knowledge/unit_select.cpp`
+
+- The pick orders by a sum over the last three lines of the Tarnished, the newest counting double. Three questions
+  about caves of one land gave every general line on that land more than the one line that the newest question asks
+  for, and ten such lines filled the turn. So the character would have said that they know nothing of a place that
+  they know. What the newest line names, or what the moment is about, goes first now; the sum orders the rest.
+- It showed only because one test talk asked four such questions in a row. Tests of single questions, 21,255 of them
+  at every change, can't see it: a change of the pick is compared over talks of several turns too.
+
+### 2140. Asked by a name that the line leaves out, a character doesn't know what they were told
+
+`2026-12-28` · FACT · `#lore` `#knowledge` `#prompt` · refs: V120 (`docs/lore/reviews/V120-the-new-lines-on-the-models.md`), WHY§2109
+
+- Eleven lines on how great foes fight were asked for by name. With the lines the advice came in 70 of 88 replies,
+  without them in 5, and advice made up fell from 31 to 4. One question failed with both models, in 8 of 8: the search
+  found the line by the foe's name, but the line described him and left the name out, on purpose, so with one model
+  the speaker had never heard the name, and with the other he gave a general word on shields. What the search knows
+  and the model doesn't is lost: a name that finds a line must stand in it, unless leaving it out keeps a secret.
+- The smaller model also takes the first sentence that fits the name asked for. Advice behind a sentence of praise
+  lost to a tale about the same person, in 4 of 4.
+
+### 2141. A rule beside a list isn't read by who reads the list
+
+`2026-12-28` · LIKELY · `#lore` `#prompt` · refs: V121 (`docs/lore/reviews/V121-reworded-and-what-it-costs.md`)
+
+- A model recalls one line and answers from it, so a rule in a line beside it goes unread. Five sellers were given one
+  line that said that a price stands beside the thing and nobody names it. Where the question named no thing of a
+  list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
+  model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
+  things of a list belongs in the list. V122 tries that.

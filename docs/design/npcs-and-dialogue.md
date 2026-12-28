@@ -768,6 +768,9 @@ gist = "In an earlier talk the Tarnished asked about a howling in the misty wood
 forbid = ["why the merchant caravans scattered"]   # eval-only: his test questions' topic (§12.1), never rendered (O36, O86)
 ```
 
+*Since 2026-12-28 (V117 to V119):* the shipped `voice.deflection` is "Turns an unwanted question toward the road or the
+weather.": with trade in it, he led every talk back to his goods.
+
 Design notes:
 - The **base gist makes no claim about familiarity**. Our own facts (`met_count`, block 8) carry that, so the persona stays correct while `kale.howl_told` is still Unknown.
 - The `howl_told` gist is illustrative. After S6 it is rewritten, in our words, from that flag's catalogue `note` and the author's own export.
