@@ -13,6 +13,7 @@
 
 #include "en/dk/talk_rows.hpp"
 #include "talk_calls.hpp"
+#include "talk_near.hpp"
 #include "talk_through.hpp"
 #include "talk_words.hpp"
 
@@ -434,12 +435,14 @@ class Runs {
   }
   // By where it is asked, the question, what it is held against, and how: the scripts.
   using Stayed = std::map<std::tuple<std::uint32_t, std::int64_t, std::int32_t, std::uint32_t>, std::set<std::uint32_t>>;
+  static std::int32_t held_with(std::int64_t question, const std::optional<double>& with) {
+    if (!with || question == kAsksFlag) return TalkCount::kOther;
+    if (*with != std::floor(*with)) return TalkCount::kPart;
+    return *with < 0 || *with > kSmall ? TalkCount::kLarger : static_cast<std::int32_t>(*with);
+  }
   static void take_stays(std::uint32_t talk, const std::vector<TalkStay>& stays, std::optional<std::uint32_t> calling, Stayed& all) {
     for (const TalkStay& s : stays) {
-      const std::int32_t with = !s.with || s.question == kAsksFlag ? TalkCount::kOther
-                                : *s.with != std::floor(*s.with)   ? TalkCount::kPart
-                                : *s.with < 0 || *s.with > kSmall  ? TalkCount::kLarger
-                                                                   : static_cast<std::int32_t>(*s.with);
+      const std::int32_t with = held_with(s.question, s.with);
       all[{calling.value_or(s.calling ? 1U : 0U), s.question, with, column(s.how)}].insert(talk);
     }
   }
@@ -558,20 +561,93 @@ class Runs {
     return all;
   }
   static constexpr std::uint32_t kFares = 100;
-  NextLines wished(const Run& r, const Answers& answers, const Wish& wish) {
+  NextLines wished(const Run& r, const Answers& answers, const Wish& wish, bool looks_back = false) {
     TalkNow now = now_for(r.of, answers);
     now.flag = [&, way = r.of.way](std::uint32_t f) -> std::optional<bool> {
       const auto its = wish.flags.find(f);
       return its != wish.flags.end() ? its->second : flag(way, f);
     };
     for (const auto& [question, with] : wish.answers) now.then.push_back({question, with});
-    now.looks_aside = true;
+    now.looks_aside = true, now.looks_back = looks_back;
     return go(r.of, now);
+  }
+
+  // The nearest that a script's runs come to a line.
+  struct Nearest {
+    explicit Nearest(const TalkMap& its_map) : map(its_map) {}
+    const TalkMap& map;
+    std::uint32_t steps = TalkMap::kNone;
+    Wish wish;
+    std::set<TalkPlace> met = {};
+    void take(const TalkSince& since, const Wish& its) {
+      for (const TalkPlace& p : since.places) {
+        if (!met.insert(p).second) continue;
+        if (const std::uint32_t s = map.steps(p); s < steps) steps = s, wish = its;
+      }
+    }
+  };
+  using Nears = std::map<std::tuple<TalkCount::Near::What, bool, std::int64_t, std::uint32_t, std::int32_t>, std::array<std::uint32_t, 4>>;
+
+  // What keeps a script from going on from its nearest place, once with the flags as they stand and once of all runs.
+  void tell_near(const Run& r, const Answers& answers, const Nearest& near, bool sought, std::uint32_t shut, Nears& all) {
+    using What = TalkCount::Near::What;
+    using Stands = TalkLook::Stands;
+    const bool none = near.steps == TalkMap::kNone;
+    ++all[{What::Steps, sought, none ? TalkCount::kNoWay : std::min<std::int64_t>(near.steps, 9), 0, static_cast<std::int32_t>(shut)}][0];
+    if (none) return;
+    const Talk& talk = *talks_[r.of.talk].talk;
+    const TalkSince since = wished(r, answers, near.wish, true).since_then;
+    std::map<Nears::key_type, std::uint32_t> its;  // each once for a script, with which other number of its goes up
+    const auto asks = [&](What what, const TalkPlace& at, std::uint32_t branch, std::uint32_t how_it_came_out) {
+      const std::vector<TalkHeld> held = asked_by(talk, at, branch);
+      if (held.empty()) its.emplace(Nears::key_type{what, sought, TalkCount::kNothing, 4, TalkCount::kOther}, how_it_came_out);
+      for (const TalkHeld& h : held) {
+        its.emplace(Nears::key_type{what, sought, h.question, column(h.how), held_with(h.question, h.with)}, how_it_came_out);
+      }
+    };
+    for (const TalkPlace& p : since.places) {
+      if (near.map.steps(p) != near.steps) continue;
+      for (const std::vector<std::uint32_t>& on : near.map.nearer(p)) {
+        for (const std::uint32_t branch : on) {
+          const auto look = since.looks.find({p, branch});
+          const bool looked = look != since.looks.end(), held = looked && look->second.held;
+          asks(What::On, p, branch, !looked ? 3 : held ? 1 : 2);
+          if (looked && look->second.stands != Stands::None) {
+            const TalkLook& l = look->second;
+            its.emplace(Nears::key_type{What::Stood, sought,
+                                        l.stands == Stands::Out ? TalkCount::kStillOut
+                                        : !l.with               ? std::int64_t{TalkCount::kOther}
+                                        : *l.with < 0 || *l.with > kSmall ? std::int64_t{TalkCount::kLarger} : *l.with,
+                                        0, 0}, 0);
+          }
+          if (!held) break;
+        }
+      }
+      const auto left = since.left.find(p);
+      if (left == since.left.end() || !left->second) {
+        its.emplace(Nears::key_type{What::Else, sought, left == since.left.end() ? 2 : 1, 0, 0}, 0);
+      } else {
+        const auto& [by, look] = *left->second;
+        asks(by.state == p.state ? What::Own : What::Callers, by, look.branch, 0);
+      }
+      const Talk::Range& calls = talk.states()[p.state].begins;
+      for (std::uint32_t i = 0; i < calls.count; ++i) {
+        const Talk::Call& c = talk.calls()[calls.first + i];
+        its.emplace(Nears::key_type{What::Calls, sought, c.bank, 0, c.bank == kTalkMachines ? 0 : c.kind}, 0);
+      }
+    }
+    for (const auto& [what, besides] : its) {
+      auto& n = all[what];
+      ++n[0];
+      if (besides != 0) ++n[besides];
+    }
   }
 
   // The nearest flags and answers with which a script says a line behind the talk's key. A run tells what would have led it
   // elsewhere; each of these is tried in turn, and those that lead to something new are gone on from.
-  std::optional<Found> nearest(const Run& r, const Answers& answers, const TalkSince& first, std::uint32_t& runs, bool& gave_up) {
+  // `near` is the place nearest to a line that any of them came to.
+  std::optional<Found> nearest(const Run& r, const Answers& answers, const TalkSince& first, std::uint32_t& runs, bool& gave_up,
+                               Nearest& near) {
     // What it costs; the more states a run came to, the sooner it is gone on from; and the turn.
     using Next = std::tuple<std::uint32_t, std::size_t, std::uint32_t>;
     std::map<Next, Wish> next;
@@ -599,6 +675,7 @@ class Runs {
       ++runs;
       const TalkSince& since = lines.since_then;
       if (since.lines != 0) return Found{wish, std::move(lines)};
+      near.take(since, wish);
       bool fresh = false;
       for (const std::uint32_t s : since.states) fresh |= states.insert(s).second;
       for (const TalkAside& a : since.aside) fresh |= !asides.contains(a);
@@ -613,6 +690,7 @@ class Runs {
     std::map<std::tuple<What, std::int64_t, std::int64_t>, std::array<std::uint32_t, 4>> all;
     std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> done;
     Stayed stayed;
+    Nears near;
     std::uint32_t runs = 0;
     const std::uint64_t share = limits_.max_seek / std::max<std::size_t>(talks_.size(), 1);
     for (const Run& r : key.runs) {
@@ -632,9 +710,25 @@ class Runs {
       }
       std::uint32_t its = 0;
       bool gave_up = false;
-      const auto found = nearest(r, key.answers, first.since_then, its, gave_up);
+      std::uint32_t shut = 0;
+      std::optional<TalkMap> map;
+      for (; shut < kMostShut; ++shut) {
+        map.emplace(*talks_[r.of.talk].talk, ask_.leads, ask_.fixed, static_cast<TalkMap::Shut>(shut));
+        Nearest any(*map);
+        any.take(first.since_then, {});
+        if (any.steps != TalkMap::kNone) break;
+      }
+      Nearest here(*map), there(*map);
+      here.take(first.since_then, {}), there.take(first.since_then, {});
+      const auto found = nearest(r, key.answers, first.since_then, its, gave_up, there);
       runs += its, silent[2] += gave_up, sought_ += share - left_;
-      if (!found) continue;
+      if (!found) {
+        left_ = 2 * limits_.max_run;  // for one run more of each
+        tell_near(r, key.answers, here, false, std::min(shut, kMostShut - 1), near);
+        tell_near(r, key.answers, there, true, std::min(shut, kMostShut - 1), near);
+        sought_ += 2 * limits_.max_run - left_;
+        continue;
+      }
       const std::uint32_t lines = found->lines.since_then.lines;
       const auto& answers = found->wish.answers;
       const std::size_t changed = cost(found->wish) >= kFares ? 4 : std::min<std::size_t>(answers.size(), 3);
@@ -652,6 +746,10 @@ class Runs {
     }
     if (const auto silent = all.find({What::Silent, 0, 0}); silent != all.end()) silent->second[1] = runs;
     for (const auto& [which, n] : all) out_.sought.push_back({std::get<0>(which), std::get<1>(which), std::get<2>(which), n});
+    for (const auto& [which, n] : near) {
+      const auto& [what, sought, of, how, with] = which;
+      out_.near.push_back({what, sought, of, how, with, n});
+    }
     for (const auto& [which, scripts] : done) out_.done.push_back({which.first, which.second, scripts});
     tell_stays(stayed, stir);
   }
@@ -682,7 +780,7 @@ class Runs {
     }
   }
 
-  static constexpr std::uint32_t kMostTurns = 4;
+  static constexpr std::uint32_t kMostTurns = 4, kMostShut = 4;  // each of TalkMap::Shut
   static constexpr std::size_t kMostSample = 24, kMostWishes = 20'000;
   static constexpr double kPatience = 5;  // seconds, for a key that isn't pressed at once
 

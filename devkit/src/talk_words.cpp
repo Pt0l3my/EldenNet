@@ -445,6 +445,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       right = pile.put(handed ? Value{*handed} : part ? Value{*part} : Value{Unknown{}}, from);
       if (!handed && !part) lack(byte);
     } else if (byte == kCalled) {
+      if (tells_called && held.size() < kMostOthers) held.push_back({kAsksCalled, 0, TalkHow::Bare, std::nullopt, false});
       right = pile.put(back_ ? *back_ : Value{Unknown{}}, here);
       if (!back_ || not_known(*back_)) lack(byte);
     } else if (byte == kStillOut) {

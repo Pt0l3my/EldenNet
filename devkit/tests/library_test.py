@@ -624,10 +624,14 @@ SPEAKS = [([(asks(56, 1), 1)], []), ([(asks(57, 1), 2)], [says(5_000)]),
                                                    (1, 19, (plain(2), plain(777), plain(-1)))]),
           ([], [says(5_010)]), ([], [])]
 SPEAKS_TOO = [([(is_set(6_001), 1)], []), ([], [says(5_001), says(5_002)])]
-# On a map of its own, one that has a line behind the key only when a flag is set, and else comes back to the key.
+# On maps of their own: one that has a line behind the key only when a flag is set, and else comes back to the key; and one
+# that has none at all, but where 9 is both 1 and 2.
 SHY_MAP, SHY_FLAG = 12_170_000, 6_002
 SHY = [([(asks(56, 1), 1)], []), ([(is_set(SHY_FLAG), 2), (plain(1), 0)], [(1, 28, (plain(1),))]),
        ([(asks(57, 1), 0)], [says(5_003)])]
+MUTE_MAP = 12_180_000
+MUTE = [([(asks(56, 1), 1)], []), ([(asks(9, 1), 2), (plain(1), 0)], []), ([(asks(9, 2), 3), (plain(1), 0)], []),
+        ([(asks(57, 1), 0)], [says(5_003)])]
 LINES, TEXTS = [(5_000, 5_000, 0), (5_001, 5_001, 5_001), (5_003, 0, 0), (5_010, 5_010, 5_011)], [900, 901]
 
 
@@ -689,7 +693,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 23 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 24 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -1235,6 +1239,13 @@ def counts(lib, game, check):
         ((1, 1), ()), ((1, 2), ()), ((2,), (1, 1)), ((3, 1), (1,)), ((5, 1, 56), (1,))])
     check("and it isn't told: %s" % rows, not [r for r in rows if {SHY_FLAG, 5_003} & {*r[1], *r[2]}])
 
+    # And one that nothing brings to its line: where it stops, and before which question.
+    got, rows, _ = tallies(lib, game, "talks", (MUTE_MAP,), people=())
+    near = sorted((which, n) for what, which, n in rows if what == 19)
+    check("nearest to a line: %s" % near, got == OK and near == [
+        ((0, 2), (1,)), ((1, 9, 0, 1), (1, 0, 1)), ((2, -2, 4, -3), (1,)),
+        ((10, 1), (1,)), ((11, 9, 0, 2), (1, 0, 1)), ((12, -2, 4, -3), (1,))])
+
     got, rows, _ = tallies(lib, game, "voices", maps, people=people)
     want = [(20, (), (1, 0, 0, 1)), (21, (), (1,)), (22, (135,), (1, 15, 5, 5)), (23, (), (1, 2)), (24, (), (3, 0, 0, 3, 1)),
             (25, (), (2,)), (26, (0xFFFF, 1, 48_000), (1,)), (26, (0xFFFF, 2, 48_000), (1,)), (27, (), (1,)), (27, (2,), (1,)),
@@ -1481,6 +1492,7 @@ def main():
         files["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder([
             ("t712000010.esd", talk_script(SPEAKS)), ("t712000011.esd", talk_script(SPEAKS_TOO))])
         files["/script/talk/m12_17_00_00.talkesdbnd.dcx"] = h.binder([("t712017010.esd", talk_script(SHY))])
+        files["/script/talk/m12_18_00_00.talkesdbnd.dcx"] = h.binder([("t712018010.esd", talk_script(MUTE))])
         files.update(VOICE_FILES)
         files["/chr/c0010.chrbnd.dcx"] = h.binder([("x\\c0010.hkx", b"none"), ("x\\c0010.flver", level((0, 0), (1, 1), 1, worn="x:\\y\\Coat.matxml"))])
         files["/material/allmaterial_dlc01.matbinbnd.dcx"] = h.binder([
@@ -1513,7 +1525,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 23 label 0."))
+            check("loads", lines[0].startswith("abi 24 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want

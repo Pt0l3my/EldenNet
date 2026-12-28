@@ -62,7 +62,7 @@ en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_vorbis en_proto en_
 en_link_never(en_devkit_counts REACHES en_devkit_voice_files en_mp3)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
-add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_before.cpp src/talk_named.cpp src/talk_ways.cpp
+add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_near.cpp src/talk_before.cpp src/talk_named.cpp src/talk_ways.cpp
   src/voice_count.cpp src/speaker_count.cpp src/voice_name_count.cpp src/model_count.cpp src/colour_count.cpp)
 en_dll_module(en_devkit_counts)
 target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -56,7 +56,8 @@ struct TalkNow {
   std::vector<TalkAnswer> then;  // instead of those, once the player has done what is answered once
   double patience = 0;           // seconds from the beginning until they do it: before that it is answered with 0
   bool goes_on = false;          // asked for it once more, the answer is 0 and the run doesn't end there
-  bool looks_aside = false;      // tell what would have led elsewhere (TalkSince::aside)
+  bool looks_aside = false;      // tell what would have led elsewhere (TalkSince::aside), and TalkSince::places
+  bool looks_back = false;       // tell what became of each branch that was looked at since (TalkSince::looks and left)
   std::vector<TalkClock> clocks;
   std::int32_t says_bank = 0, says_kind = 0;  // the call that speaks: its first number is the line's
   // The bank whose calls are done only when their first number holds, and are else those of the common bank with the
@@ -130,12 +131,32 @@ struct TalkAside {
   friend bool operator==(const TalkAside&, const TalkAside&) = default;
 };
 
+// A state, with the numbers that its machine was handed.
+struct TalkPlace {
+  std::uint32_t state = Talk::kNone;
+  std::vector<std::optional<std::int64_t>> given;
+  friend auto operator<=>(const TalkPlace&, const TalkPlace&) = default;
+};
+// How a branch that was looked at came out, and how the machine stood that its state had called.
+struct TalkLook {
+  enum class Stands : std::uint8_t { None, Out, Back, Ended };
+  std::uint32_t branch = Talk::kNone;  // in talk.branches()
+  bool held = false;
+  Stands stands = Stands::None;
+  std::optional<std::int64_t> with;    // what that came back with, where it is known
+};
+
 // What a run went through once the player had done what is answered once.
 struct TalkSince {
   std::uint32_t at = Talk::kNone;      // the state that asked for it; none: nothing of the kind was done
   std::vector<std::uint32_t> states;   // come to since, each once
   std::uint32_t lines = 0;             // said since
   std::set<TalkAside> aside;           // with TalkNow::looks_aside alone
+  std::set<TalkPlace> places;          // likewise: where its machines stood then, and all that they came to since
+  // With TalkNow::looks_back alone. The last look at each branch; and by which a place was left first, one of its own or of
+  // a machine that had called its own, with the place of that one. None: its machine came back, or had no way on.
+  std::map<std::pair<TalkPlace, std::uint32_t>, TalkLook> looks;
+  std::map<TalkPlace, std::optional<std::pair<TalkPlace, TalkLook>>> left;
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> done;  // calls, by bank and kind
   std::map<std::optional<std::int64_t>, std::uint32_t> back;            // what machines came back with
   std::set<std::int64_t> answered;     // questions

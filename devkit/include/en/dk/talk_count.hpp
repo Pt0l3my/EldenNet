@@ -14,6 +14,7 @@
 //   talks  with one such change the questions behind it get the answers after which most is said
 //   seeks  where the talk's key was pressed and a script comes back to asking for it without a line, the flags are looked
 //          for with which it says one; and where flags alone don't do, a question's answer with them
+//   near   where none are found, the place nearest to a line that its runs come to, and what keeps them from going on
 #include <array>
 #include <cstdint>
 #include <map>
@@ -143,6 +144,30 @@ struct TalkCount {
     std::int64_t with = 0;
     std::array<std::uint32_t, 4> n{};
   };
+  // Of the same scripts, the place nearest to a line that a run came to: in steps on a map of all ways through the script,
+  // where only what can't be for somebody near and well is shut.
+  struct Near {
+    enum class What : std::uint8_t {
+      Steps,    // of: how many are left, 9 for more, kNoWay where none leads to a line; with: what is shut on the map: 0 also
+                // what flags rule out that never change, 1 how somebody fares alone, 2 words that never come out, 3 nothing: the
+                // first that has a way
+      On,       // a question that a branch asks by which it would be nearer; n: scripts, and those where the branch held,
+                // where it didn't, and where it wasn't looked at
+      Own,      // one that the branch asks that was taken there instead; n: scripts
+      Callers,  // or that a machine took that had called this one
+      Else,     // of: 1 its machine came back there, 2 it was still there at the end; n: scripts
+      Stood,    // of: what the machine called there had come back with when a branch of On was looked at, up to 100; kLarger;
+                // kOther: it isn't known, or it had none; kStillOut; n: scripts
+      Calls,    // of: the bank of a call that is done there, with: its kind, 0 for machines; n: scripts
+    };
+    What what = What::Steps;
+    bool sought = false;    // of all runs with other flags and answers, and not of the one with those that stand
+    std::int64_t of = 0;    // for On, Own and Callers the question; kCalled: how the machine called stands; kNothing
+    std::uint32_t how = 0;  // likewise, as the places of Stays::scripts
+    std::int32_t with = 0;  // likewise, as in Stays
+    std::array<std::uint32_t, 4> n{};
+  };
+  static constexpr std::int64_t kNoWay = 10, kCalled = -1, kNothing = -2, kStillOut = -4;
   struct Halt {
     std::uint32_t stir = 0, flags = 0;
     TalkHalt why = TalkHalt::Over;
@@ -175,6 +200,7 @@ struct TalkCount {
   std::vector<Said> said;
   std::vector<Done> done;
   std::vector<Sought> sought;
+  std::vector<Near> near;
   std::uint64_t work = 0;
   bool cut_short = false;  // of the answers looked for
 };

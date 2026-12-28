@@ -487,6 +487,90 @@ struct Guarded {
 
 }  // namespace
 
+namespace {
+
+using NearWhat = TalkCount::Near::What;
+std::array<std::uint32_t, 4> near(const TalkCount& c, bool sought, NearWhat what, std::int64_t of = 0, std::uint32_t how = 0,
+                                  std::int32_t with = 0) {
+  for (const auto& x : c.near) {
+    if (x.what == what && x.sought == sought && x.of == of && x.how == how && x.with == with) return x.n;
+  }
+  return {};
+}
+// In the frame, but somebody who is struck keeps still: then no answer brings a line but those behind the key.
+std::vector<TalkMachine> quiet(std::vector<TalkState> what) {
+  std::vector<TalkMachine> all = framed_with(std::move(what));
+  constexpr std::size_t kStruck = 2;
+  REQUIRE(all[kStruck].number == kTop - 1);
+  REQUIRE(all[kStruck].states.size() == 2);
+  all[kStruck].states[1] = waits({to(0)});
+  return all;
+}
+
+}  // namespace
+
+TEST_CASE("the talks' count: where nothing brings a line, what keeps a script from its nearest place to one is told") {
+  using Counts = std::array<std::uint32_t, 4>;
+  Scripts s;
+  SUBCASE("a machine that comes back with 0, where it goes on only with a 1") {
+    std::vector<TalkMachine> all = quiet({does({call(7)}, {to(1, is(came_back(), 1)), to(4, no(still_out()))}), tells(100, 10),
+                                          tells(200, 11), waits({}), does({back(0)})});
+    all.push_back({kTop - 7, {does({back(0)})}});
+    s.add(1, std::move(all));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(sought(c, What::Silent)[0] == 1);
+    for (const bool all_runs : {false, true}) {
+      CAPTURE(all_runs);
+      CHECK(near(c, all_runs, NearWhat::Steps, 2) == Counts{1});  // the branch, and the call of the machine that speaks
+      CHECK(near(c, all_runs, NearWhat::On, TalkCount::kCalled, 0, 1) == Counts{1, 0, 1, 0});
+      CHECK(near(c, all_runs, NearWhat::Stood, 0) == Counts{1});
+      CHECK(near(c, all_runs, NearWhat::Own, TalkCount::kCalled, 1, TalkCount::kOther) == Counts{1});
+      CHECK(near(c, all_runs, NearWhat::Calls, 6) == Counts{1});
+    }
+    CHECK(c.near.size() == 10);
+  }
+  SUBCASE("a machine that calls it and goes on at once") {
+    std::vector<TalkMachine> all = quiet({waits({to(1, flag(501)), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})});
+    constexpr std::size_t kCaller = 3;
+    REQUIRE(all[kCaller].number == kTop - 2);
+    all[kCaller].states[1].branches.push_back(to(2));
+    s.add(1, std::move(all));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(sought(c, What::Silent)[0] == 1);
+    CHECK(near(c, false, NearWhat::Steps, 2) == Counts{1});
+    CHECK(near(c, false, NearWhat::On, 15, 4, TalkCount::kOther) == Counts{1, 0, 0, 1});
+    CHECK(near(c, false, NearWhat::Callers, TalkCount::kNothing, 4, TalkCount::kOther) == Counts{1});
+  }
+  SUBCASE("words that can't come out so, whatever is known") {
+    s.add(1, quiet({waits({to(1, both(is(asks(228), 1), plain(0))), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})}));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(near(c, true, NearWhat::Steps, 2, 0, 3) == Counts{1});
+    CHECK(near(c, true, NearWhat::On, 228, 0, 1) == Counts{1, 0, 1, 0});
+  }
+  SUBCASE("a flag that never changes, and a machine that comes back with 0") {
+    std::vector<TalkMachine> all = quiet({does({call(7)}, {to(1, both(flag(kFlagAlwaysOff), is(came_back(), 1))), to(4, no(still_out()))}),
+                                          tells(100, 10), tells(200, 11), waits({}), does({back(0)})});
+    all.push_back({kTop - 7, {does({back(0)})}});
+    s.add(1, std::move(all));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(near(c, true, NearWhat::Steps, 2, 0, 1) == Counts{1});
+    CHECK(near(c, true, NearWhat::On, 15, 4, TalkCount::kOther) == Counts{1, 0, 1, 0});
+    CHECK(near(c, true, NearWhat::On, TalkCount::kCalled, 0, 1) == Counts{1, 0, 1, 0});
+  }
+  SUBCASE("nothing to say") {
+    s.add(1, quiet({waits({to(4)}), waits({}), waits({}), waits({}), does({back(0)})}));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(sought(c, What::Silent)[0] == 1);
+    CHECK(near(c, false, NearWhat::Steps, TalkCount::kNoWay, 0, 3) == Counts{1});
+    CHECK(near(c, true, NearWhat::Steps, TalkCount::kNoWay, 0, 3) == Counts{1});
+    CHECK(c.near.size() == 2);
+  }
+  SUBCASE("one that finds a line isn't told of") {
+    s.add(1, quiet({waits({to(1, flag(501)), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})}));
+    CHECK(counted_in_the_frame(s).near.empty());
+  }
+}
+
 TEST_CASE("the talks' count: the search behind the key finds a line in just those talks that have one by their flags") {
   std::mt19937 roll(7);
   const auto one_of = [&](std::uint32_t n) { return static_cast<std::uint32_t>(roll() % n); };
@@ -675,6 +759,7 @@ TEST_CASE("the talks' count: every number that it tells of a question's answer i
   for (const auto& a : c.answers) CHECK((a.with >= 0 && a.with <= 100));
   for (const auto& a : c.stirs) CHECK((a.with >= 0 && a.with <= 100));
   for (const auto& x : c.compared) CHECK((x.with >= TalkCount::kPart && x.with <= 100));
+  for (const auto& x : c.near) CHECK((x.with >= TalkCount::kOther && x.with <= 100));
   std::uint32_t each = 0;
   for (const auto& h : c.halts) each += h.stir == 0 && h.flags == 0 ? h.scripts : 0;
   CHECK(each == 60);

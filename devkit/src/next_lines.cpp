@@ -162,6 +162,29 @@ class Run {
     if (once.empty() || done()) return;
     out_.since_then.at = out_there_[d].state;
     done_at_ = time_, entered_then_ = entered_.size(), lines_then_ = out_.lines.size();
+    for (std::size_t f = 0; f < out_there_.size(); ++f) been_to(f);
+  }
+
+  [[nodiscard]] TalkPlace place(std::size_t d) const { return {out_there_[d].state, out_there_[d].given}; }
+  void been_to(std::size_t d) {
+    if (now_.looks_aside && done() && out_.since_then.places.size() < kMostPlaces) out_.since_then.places.insert(place(d));
+  }
+  [[nodiscard]] TalkLook looked(std::size_t d, std::uint32_t branch, bool held) const {
+    using Called = Frame::Called;
+    using Stands = TalkLook::Stands;
+    const Frame& f = out_there_[d];
+    const Stands stands = f.called == Called::Out    ? Stands::Out
+                          : f.called == Called::Back ? Stands::Back
+                          : f.called == Called::None ? Stands::None
+                                                     : Stands::Ended;
+    return {branch, held, stands, f.with};
+  }
+  // The machine `d` goes on by a branch, and all that it had called are dropped where they stand.
+  void leaves(std::size_t d, std::uint32_t branch) {
+    if (!now_.looks_back || !done()) return;
+    for (std::size_t f = d; f < out_there_.size(); ++f) {
+      if (out_.since_then.left.size() < kMostPlaces) out_.since_then.left.emplace(place(f), std::pair(place(d), looked(d, branch, true)));
+    }
   }
 
   // What would have turned a branch: `aside` works out the words of the same branches with nothing known.
@@ -321,11 +344,16 @@ class Run {
       const auto value = words.work_out(b.words);
       if (!value) return halt(TalkHalt::Odd, words.stopped), Took::Halted;
       const Condition c = words.holds(*value);
-      if (aside) look_aside(d, talk_.ways_on()[branches.first + i], c.yes.any(), *aside);
+      const std::uint32_t which = talk_.ways_on()[branches.first + i];
+      if (aside) look_aside(d, which, c.yes.any(), *aside);
+      if (auto& looks = out_.since_then.looks; now_.looks_back && done() && looks.size() < kMostPlaces) {
+        looks.insert_or_assign({place(d), which}, looked(d, which, c.yes.any()));
+      }
       if (!c.yes.any()) continue;
       if (c.no.any()) return halt(words), Took::Halted;
       if (held) return halt(TalkUnclear::Held), Took::Halted;  // whether it is looked at then isn't known
       taken(d, words.once);
+      leaves(d, which);
       if (!do_calls(d, b.calls, false)) return Took::Halted;
       if (comes_back(d)) return Took::Moved;
       if (b.within.count != 0) {
@@ -352,6 +380,7 @@ class Run {
     out_there_[d].state = state, out_there_[d].called = Frame::Called::None, out_there_[d].with.reset();
     out_there_[d].since = time_;
     entered_.push_back(state);
+    been_to(d);
     if (!do_calls(d, talk_.states()[state].begins, true)) return false;
     if (comes_back(d)) return true;
     if (!calls_) return true;
@@ -371,6 +400,9 @@ class Run {
   // The machine `d` is done, and all that it called with it.
   void over(std::size_t d, Frame::Called how, std::optional<std::int64_t> with) {
     if (done() && out_.since_then.back.size() < kMostPassed) ++out_.since_then.back[with];
+    if (now_.looks_back && done() && out_.since_then.left.size() < kMostPlaces) {
+      for (std::size_t f = d; f < out_there_.size(); ++f) out_.since_then.left.emplace(place(f), std::nullopt);
+    }
     if (d == 0) return halt(TalkHalt::Over);
     out_there_.resize(d);
     out_there_.back().called = how, out_there_.back().with = with;
@@ -499,7 +531,7 @@ class Run {
     Given given;
     Parts parts;
   };
-  static constexpr std::size_t kMostPassed = 256, kMostOffered = 32, kMostAside = 512;
+  static constexpr std::size_t kMostPassed = 256, kMostOffered = 32, kMostAside = 512, kMostPlaces = 4096;
   static constexpr double kMoment = 0.001;  // for what is waited for to be past
 
   const Talk& talk_;
