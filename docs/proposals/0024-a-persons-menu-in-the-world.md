@@ -139,6 +139,11 @@ opens these on the screen as their entry does, and on that turn the prompt says 
 model stays for what a rule can't tell. The other rows need nothing more: they stand in the prompt, so the person
 answers to them.
 
+*Later (2026-12-28, 480 replies of the owner's models; WHY§2142):* the prompt no longer says that the goods lie open:
+the sentence changed nothing, and the only made-up prices came with it. The line with a person's entries (§3) stays:
+with it they name what they can be asked, without it seldom. An entry that no line of ours covers is still denied or
+made up in part; whether that matters shows with the first real lists.
+
 ## 6. A merchant's goods, to look at
 
 The shops' table is a table like the others we read in play. LIKELY the call that opens a shop holds two numbers, the

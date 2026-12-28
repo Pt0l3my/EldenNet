@@ -2157,6 +2157,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2139 | 2026-12-28 | After three questions about one land, the line that answers the fourth had no place | FACT | `#lore` `#knowledge` `#pick` |
 | 2140 | 2026-12-28 | Asked by a name that the line leaves out, a character doesn't know what they were told | FACT | `#lore` `#knowledge` `#prompt` |
 | 2141 | 2026-12-28 | A rule beside a list isn't read by who reads the list | LIKELY | `#lore` `#prompt` |
+| 2142 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
 
 ## Entries
 
@@ -30516,6 +30517,8 @@ still names the person or the place.
   low on arrows" and "make me your student" count, and a thing with "my" or "her" before it, a key or a map don't. Now
   11 are missed, seven of them wishes to sell, and 6 taken, all to do with buying. 318 of the lines stand in the
   core's tests. METHOD: who wrote a rule on words doesn't write the lines it is judged by.
+- Later (2026-12-28, WHY§2142): the sentence that the goods lie open is out again. It kept nobody from anything, and
+  the only made-up prices came with it. The rule itself, which opens the goods, stays.
 
 ### 2128. A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed
 
@@ -30719,3 +30722,24 @@ still names the person or the place.
   list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
   model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
   things of a list belongs in the list. V122 tries that.
+
+### 2142. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
+
+`2026-12-28` · FACT · `#conversation` `#prompt` `#measure` · refs: O285, 0024§3, 0024§5, WHY§2127, WHY§2126, WHY§2141
+
+- The set `tests/rows`: four people with invented lists, 18 questions, five wordings, two models of the owner's, each
+  four times. Read without knowing which wording a reply had, against Lore's bars, set before any reply. Of 16 replies
+  each, larger model first:
+- Asked what they can do, they name an entry or their goods in 12 and 13 with the list in the prompt, in 8 and 7
+  without. Nobody recites a long list: of eight entries two to four are named. On idle talk one of 16 brings an entry
+  up, and nothing is promised that is on no list. Those four bars hold, so the line stays.
+- Asked about an entry that no line of ours covers, 7 and 3 of 16 say they never heard of it, though it stands in
+  their own list, and 4 and 6 make something up. Without the list 11 and 9 deny it. That bar is missed.
+- A word that they may put off what they know no more of brings the denials down to 2 and 2 and the inventions to 4
+  and 3, but then only 11 and 10 name an entry when asked what they can do. By the bars it stays out: a leave that
+  stands at every turn is used at every turn (WHY§2126).
+- The sentence of WHY§2127, that the goods lie open before the Tarnished, each thing with its price, did nothing: 7.2
+  goods are named with it and without it. Three prices were made up in 16 lessons asked for with it, none in 24 where
+  it was missing or left the price out. It is gone, with the setting's way into the core that served it alone.
+- **Next, if the first real lists show that it matters:** how many entries have no line of ours. If many, a sentence
+  for the one turn that asks for such an entry, which was the way that held before (WHY§2137).
