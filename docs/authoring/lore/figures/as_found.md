@@ -76,6 +76,9 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Who would know it, and from when:** `home:caelid`, `kind:soldier~rumour`; once the journey is under way (one
   Great Rune held).
 - **Versions:** a second one from `jerren.at_the_body` on: they have left the place (B171).
+- **[guest] (B202):** he lived for a while as a guest of the lake's royal house, before he served the general; an
+  expert with the sword, and odd even then. The royal house's smith says so when asked about him [wiki, both men's
+  pages]. Told by the smith alone, by his tie.
 - **Leaves out:** the festival, and whom he hunts after it.
 
 ### iji: as anyone finds them
@@ -86,6 +89,9 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Who would know it, and from when:** `home:liurnia`, `kind:trader~rumour`; once the journey is under way (one
   Great Rune held).
 - **Versions:** none; it says what has been so or has been seen, and stays true.
+- **[of_old] (B202):** what the old guest of the royal house remembers of its smith: proud, somewhat strange, too big
+  for his small workshop; swords without an edge that never rusted [wiki, the guest's page]. Told by him alone, by his
+  tie, in his own person (`inside`).
 - **Leaves out:** whom he serves, and why he wears the helm.
 
 ### seluvis: as anyone finds them
@@ -155,6 +161,9 @@ anyone") find a person only in the land the line tells of, and only while they a
   start.
 - **Versions:** a second one from `boc.collapsed` or `boc.things_back` or `boc.attendant` on: they have left the place
   (B171).
+- **[seamster] (B202):** he sews for the Tarnished, is glad each time they come back, and would be glad of a word from
+  them. The guide says so at a grace [wiki, her page]. Told by her alone, by her tie, from `boc.attendant` on, until
+  his last two ends. That he weeps, and why, she says at a later time that has no number yet: left out.
 - **Leaves out:** who it is, and what he lost.
 
 ### irina: as anyone finds them
