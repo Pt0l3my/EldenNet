@@ -81,6 +81,14 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   lexicon = ["Caria", "Manor"]
   text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
 
+  # B202: why the smith by the road tells strangers to turn back.
+  [[entry.part]]
+  id      = "snare"
+  audience = ["faction:carian"]
+  topics  = ["way to the manor", "go to the manor", "into the manor", "inside the manor", "in the manor", "at the manor"]
+  near    = ["stay away", "keep away", "keep out", "turn back", "advice", "any tips"]
+  text    = "The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against whoever comes uninvited."
+
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
@@ -232,7 +240,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
   [[entry.part]]
   id      = "dew"
   audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
-  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven", "miracle"]
   text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]

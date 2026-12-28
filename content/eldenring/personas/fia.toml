@@ -74,6 +74,11 @@ kinds  = ["tarnished", "guided"]
 faction = "roundtable"
 when    = ["true"]
 
+[[belongs.tie]]                     # what the sorcerer on the balcony talks of to her (B202)
+to      = "lore.figures.the_hold.rogier"
+when    = ["passed('rogier.at_hold')"]
+spoiler = 2
+
 [[belongs.tie]]                     # her side, which she makes no secret of from her farewell on (P11, correcting §10)
 to      = "lore.beasts.the_dead.risen#live_in_death"
 when    = ["since('farewell')"]

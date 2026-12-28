@@ -14,6 +14,8 @@ known asked fact s0 text me_what
     You are one of the misbegotten, and a monster in your own eyes.
 known asked fact s0 text me_years
     You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time.
+known asked fact s0 text me_prayer
+    You pray in a low voice when nobody is at the anvil. Asked what for, you say that your prayers are your own.
 known asked fact s0 text me_kept
     Asked where you were born, or of a family, you say that you have nothing to tell of it.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
@@ -666,6 +668,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants
 = as @ fresh
 - self - - s0 text chain
 - known asked fact s0 text me_years
+- known asked fact s0 text me_prayer
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -801,12 +804,18 @@ known topic fact s0 text lore.peoples.misbegotten.servants
     Corhyn has left the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
     The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
     feared him, and no one at the Hold says what for.
 + known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
     Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
     still, hateful to whoever comes in.
++ known topic fact s1 text lore.figures.the_hold.roderikas_gift#taught
+    You told Roderika all you know of the tuner's craft. You owed that to a tuner you met long ago, whose eyes were of
+    the same colour.
 
 == hewg @ festival
 = as @ fresh
@@ -848,6 +857,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants
 = as @ fresh
 - self - - s0 text chain
 - known asked fact s0 text me_years
+- known asked fact s0 text me_prayer
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -929,6 +939,9 @@ known topic fact s0 text lore.peoples.misbegotten.servants
     still, hateful to whoever comes in.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
++ known topic fact s1 text lore.figures.the_hold.roderikas_gift#gift
+    Roderika is cast down and can hardly swing a blade, but the gift of tuning spirits is in her. There was one like her
+    long ago, with eyes of the same colour.
 
 == hewg @ two_runes
 = as @ fresh

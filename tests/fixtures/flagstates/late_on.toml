@@ -63,6 +63,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 "varre.audience" = true
 "boc.collapsed" = true
 "boc.things_back" = true
+"boc.attendant" = true               # B202
 "alexander.tunnel" = true
 "thops.dead" = true
 "jerren.at_the_body" = true

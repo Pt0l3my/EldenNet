@@ -881,6 +881,9 @@ known topic fact s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
+known topic fact s0 text lore.places.liurnia.manor#snare
+    The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
+    whoever comes uninvited.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.

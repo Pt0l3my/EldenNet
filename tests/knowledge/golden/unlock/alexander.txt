@@ -1187,6 +1187,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 == alexander @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic fact s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
@@ -1201,6 +1202,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
++ known topic fact s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s2 v2 lore.places.limgrave.talk#now

@@ -189,6 +189,12 @@ known topic fact s0 text lore.customs.war.great_foes
     it down, and then its head is in reach.
 known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
+known topic fact s0 v0 lore.figures.as_found.jerren#seen
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
+known topic fact s0 text lore.figures.as_found.jerren#guest
+    Jerren lived for a while under the roof of the lake's royal house, long before he served the general Radahn. Few
+    were better with a sword, and few had odder ways.
 known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 v0 lore.figures.as_found.thops#seen
@@ -433,6 +439,9 @@ known topic fact s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
+known topic fact s0 text lore.places.liurnia.manor#snare
+    The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
+    whoever comes uninvited.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -847,9 +856,6 @@ known topic rumour s0 text lore.customs.war.arenas#rite
 known topic rumour s0 text lore.customs.war.arenas#wardens
     Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
     wardens. They swing great hammers on chains.
-known topic rumour s0 v0 lore.figures.as_found.jerren#seen
-    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
-    whoever reaches it.
 known topic rumour s0 v0 lore.figures.as_found.edgar#seen
     Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
     servants rose.
@@ -1987,6 +1993,7 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 
 == iji @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.jerren#seen
 - known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.as_found.thops#seen
 - known topic fact s0 v0 lore.figures.as_found.boggart#seen
@@ -2004,7 +2011,6 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
-- known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 - known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v0 lore.figures.road.borealis#seen
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
@@ -2020,6 +2026,8 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
 - known topic rumour s0 v0 lore.places.mountaintops.caves#contender
 - known topic rumour s0 text lore.places.stormveil.peril
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
++ known topic fact s2 v1 lore.figures.as_found.jerren#seen
+    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
@@ -2068,8 +2076,6 @@ known topic fact s0 text lore.peoples.giants.trolls#lord
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
-+ known topic rumour s2 v1 lore.figures.as_found.jerren#seen
-    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.edgar#seen
     The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul

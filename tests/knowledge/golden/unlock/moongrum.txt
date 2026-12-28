@@ -249,6 +249,9 @@ known topic fact s0 text lore.places.liurnia.lake_country
 known topic fact s0 text lore.places.liurnia.lake_country#academy
     The Academy of Raya Lucaria, a school of sorcerers that looks like a castle, stands on a rock in the middle of
     Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.manor#snare
+    The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
+    whoever comes uninvited.
 known topic fact s0 text lore.places.liurnia.traders
     In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
     the south-east of the academy, where the bridge from its gate comes to an end.
