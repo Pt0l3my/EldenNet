@@ -393,6 +393,37 @@ std::size_t first_pointing(std::span<const std::string> words) {
   return k;
 }
 
+// Whether a line hangs on what the speaker has just said: it points there ("How far is it?", "Is that so?"), asks for
+// more, asks the speaker what they want or meant, or is too short to say much by itself ("Why?", "Go on then"), unless
+// it tells of the Tarnished ("I miss home"). Only then do the speaker's own words count beside the Tarnished's: in
+// small talk they would bring back what the speaker spoke of last, and he would speak of nothing else (V117 to V119: a
+// merchant's "I've arrows" found his stock again under "I had a dream").
+bool hangs_on_reply(std::span<const std::string> words) {
+  static constexpr auto kHangs = std::to_array<std::string_view>(
+      {"that", "this", "these", "those", "there", "one", "ones", "more", "else", "other", "others", "another", "then",
+       "again"});
+  static constexpr auto kOfYou = std::to_array<std::array<std::string_view, 2>>(
+      {{"you", "want"}, {"you", "need"}, {"help", "you"}, {"for", "you"}, {"you", "mean"}, {"you", "meant"},
+       {"you", "say"}, {"you", "said"}, {"you", "told"}, {"told", "you"}, {"you", "ask"}, {"you", "asked"},
+       {"you", "sure"}});
+  static constexpr auto kTimes = std::to_array<std::string_view>(
+      {"morning", "evening", "night", "day", "week", "winter", "summer", "year", "time"});  // "this morning"
+  static constexpr auto kSelf = std::to_array<std::string_view>({"i", "im", "ive", "id", "my", "mine"});
+  static constexpr auto kNobody = std::to_array<std::string_view>({"no", "any", "some", "every"});  // "no one"
+  constexpr std::size_t kShort = 3;
+  const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+  if (words.empty() || first_pointing(words) < words.size()) return true;
+  if (words.size() <= kShort && !among(kSelf, words.front())) return true;
+  for (std::size_t k = 0; k < words.size(); ++k) {
+    const std::string_view next = k + 1 < words.size() ? std::string_view(words[k + 1]) : std::string_view();
+    const bool other = (words[k] == "this" && among(kTimes, next)) ||
+                       (words[k] == "one" && k > 0 && among(kNobody, words[k - 1]));
+    if (among(kHangs, words[k]) && !other) return true;
+    if (std::ranges::any_of(kOfYou, [&](const auto& two) { return words[k] == two[0] && next == two[1]; })) return true;
+  }
+  return false;
+}
+
 // Someone named by what they are to another ("Radahn's mother"): whether that makes them a woman or a man.
 enum class Kin { None, Woman, Man, Either };
 
@@ -1060,6 +1091,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);
   older.emplace_back(talk.npc_last, aliases_);
+  // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it.
+  const std::span<const Spoken> before =
+      std::span<const Spoken>(older).first(older.size() - (hangs_on_reply(newest.words) ? 0 : 1));
   // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
   // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.
   const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };
@@ -1106,7 +1140,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       };
       if (in(newest) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(), in)) {
+      } else if (std::any_of(before.begin(), before.end(), in)) {
         t.score = kPickOlder;
       }
     }
