@@ -1652,6 +1652,18 @@ It runs in `en-0117`, within DP58's bounds.
 - **What is left is LIKELY flags:** the ones that stand in a real game, which no fixed mixture hits for 365 scripts. No further count of the files is worth asking for. In play EldenNet gives the flags as they stand, so the trial that only logs answers it: how far the run gets, where it stays, and whether the line that the
   game says next is the one that it named.
 
+*Later (2026-12-28): it was neither the flags nor the answers. Two bytes of the scripts' words were read wrong.* In the owner's game the run knew every flag that Kalé's talk asks for, 37 of them, and came round all the same, without a line and without asking for the
+talk's key (prealpha.21, four roads). So "what is left is LIKELY flags" above is wrong. What was wrong:
+
+- **0xb9 is how the called machine stands:** the number that it came back with, or that it is still at it. **0xba is only what stands for "still at it".** A script asks "is it done?" by holding the one against the other, and "did it come back with 1?" by holding 0xb9 against 1.
+- **The reader took 0xb9 for a yes or no, "is it still at it", and 0xba for the number.** While a machine was at work, "is it done?" then came out as yes, and so did "did it come back with 1?". Every caller moved on in the step in which it had called, the machine that waits for the key was
+  never looked at, and the script came round.
+- **Where the reading comes from:** the first one was a lead like all the bytes' meanings, and four counts passed without one of them testing it. The right one is a lead from another project's notes (one fact, no code), and an invented talk in the frame of ER03 §2.1 bears it out: read the old way it comes round or
+  breaks off, read the new way it comes to the key, and to its lines behind it. That the game's own do so is LIKELY until the next play.
+- **What it changes besides:** the list of flags (DP52, DP54) was too careful and not wrong: what hangs on a called machine's answer was "either way" and now has its flags. The counts of `en-0110`, `en-0113`, `en-0114` and `en-0117` of where scripts stay hold for the wrong reading alone. The
+  reading of lists (O285) went by the same two bytes.
+- **Four questions more have an answer in the leads:** 14 (0, beside 19, 26 and 27 in the 352 scripts that ask for the key), 9 and 203 (0; held against 1 in the frame that 319 and 320 scripts share). 202 stays open: the run stops there and says so.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in

@@ -3396,3 +3396,23 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The Royal Grave Evergaol's prisoner** (bar 903600520 of y1.198): the name holds "onyx lord", and not "alabaster lord".
 - **The Weeping Evergaol's prisoner** (bar 907100520 of y1.197): the name holds "zamor" and "ancient hero".
 - **An empty answer from Smithbox (METHOD):** en-0121's first run got 0 rows of a param with 7,045; the second, some seven minutes later, got them all. DataPiler took it for an empty param. From its next version it stops there and says what to do (S141).
+
+### y1.219 Why no talk ever came to a line: "is it done?" was read as yes while the called part was still at work
+
+`2026-12-28` · FACT for the owner's log (prealpha.21, three talks with Kalé) and for the invented talks; LIKELY for the game's own until the next play · `#devkit` `#dialogue` `#talk` `#method` · refs: y1.144, y1.149; 0013 §20.9; O264, O267, O285; K1374, K1375; `test/call-status`
+
+- **What the log showed:** with all 37 flags of Kalé's talk known, the run came round four times out of four, with no line and without asking for the talk's key. The talk wasn't spent: the game itself said 13 and 7 lines in the later talks.
+- **The cause:** two bytes of the scripts' words had their meanings wrong. 0xb9 is how the called machine stands (still at it, or the number it came back with); 0xba only stands for "still at it" and is what 0xb9 is held against. The reader had 0xb9 as a yes or no and 0xba as the number, so "is it done?" was yes in the step in which a part was called.
+- **What it explains:** that none of 365 scripts came to a line or to the key in `en-0110`, `en-0113`, `en-0114` and `en-0117`, whatever the flags and answers were. §20.9's "what is left is LIKELY flags" is wrong.
+- **What was not wrong:** the lists of flags (DP52 to DP54). What hung on a called part was told as "either way", which is less than could be known and never false. So the findings on Rogier, Fia, D and Kalé stand.
+- **What it teaches (METHOD):** when every script fails alike, the fault is in what they share, and that is the reading of the words, before the flags and the answers. A lead for each byte needs its own test on the game's scripts: "is it done?" stands in nearly all of them, and one count of what 0xb9 is held against would have told on the first day.
+- **Checked:** an invented talk in the frame of ER03 §2.1 comes to the key and says its lines; with the old reading it comes round. All of the reader's tests pass, the fuzz words and seeds have the right bytes.
+
+### y1.220 What Kalé's talk sets and asks (en-0122)
+
+`2026-12-28` · FACT for what the script sets, clears and asks; what a flag means is LIKELY · `#devkit` `#datapiler` `#talk` · refs: y1.217; DP52, DP54; Lodestar's 71 and 72
+
+- **His list is made anew at each visit:** five flags of his own block, 1042369319, 320, 321, 322 and 325, are cleared and then set as they hold, LIKELY one for each entry that not everybody sees. An entry that is always there needs none.
+- **What each waits for:** 319, 321 and 322 have questions about four flags before them (1042362714, 1042369313, 315 and 317), 320 and 325 about four others, two of them of another block, 1045379205 and 206. Those two are LIKELY what he is asked about: the howling in the ruins and who howls there.
+- **For EldenNet:** no list of these numbers is needed. The reading of lists (O285) follows the same questions in the player's own script, and the flags' state comes from play.
+
