@@ -483,9 +483,10 @@ inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and th
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
 // The pick's weights (proposal 0010 §2.2), in KnowledgeLine::score's points. A line is chosen when the talk touches
-// it, or when the situation and its entry's relations give it kPickFloor; the choice is ordered by the sum.
+// it, or when the situation and its entry's relations give it kPickFloor. What the newest line names, or the moment is
+// about, goes first (Lore's B208); beyond that the choice is ordered by the sum.
 inline constexpr int kPickNewest = 4;   // a topic term in the Tarnished's newest line
-inline constexpr int kPickOlder = 2;    // in the two lines before it, or in the NPC's last
+inline constexpr int kPickOlder = 2;    // in the two lines before it, or in the NPC's last where the newest hangs on it
 inline constexpr int kPickPrompt = 4;   // about someone in the event that prompted the line
 inline constexpr int kPickLearned = 3;  // about an affair newly learned: the since-line's items, the cue's item
 inline constexpr int kPickRecent = 2;   // about someone in an event the speaker perceived lately

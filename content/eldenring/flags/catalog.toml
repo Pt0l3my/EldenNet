@@ -960,6 +960,186 @@ spoiler = 0
 note = "The prisoner of the gaol behind the royal house's manor defeated."
 
 [[flag]]
+alias = "boss.groveside_beastman"
+id = 9233
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 0
+note = "The beastman at the back of the cave by the first church defeated."
+
+[[flag]]
+alias = "boss.limgrave_mine_troll"
+id = 9261
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 0
+note = "The troll in the deepest chamber of the mine by the burnt lake defeated."
+
+[[flag]]
+alias = "boss.highroad_golem"
+id = 9235
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 0
+note = "The golem in the last chamber of the cave in the northern gorge defeated."
+
+[[flag]]
+alias = "boss.murkwater_warden"
+id = 9204
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 0
+note = "The warden of the graves in the catacomb up the river defeated."
+
+[[flag]]
+alias = "boss.stillwater_knight"
+id = 9236
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The knight eaten by the rot in the cave under the southern cliffs defeated."
+
+[[flag]]
+alias = "boss.academy_cave_crystals"
+id = 9238
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The two warriors of crystal in the cave under the academy's rock defeated."
+
+[[flag]]
+alias = "boss.academy_mine_crystal"
+id = 9262
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The warrior of crystal in the mine on the north-eastern shore defeated."
+
+[[flag]]
+alias = "boss.roads_end_snail"
+id = 9206
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The snail that calls up shades in the catacomb at the road's end defeated."
+
+[[flag]]
+alias = "boss.cliffbottom_cat"
+id = 9207
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The stone cat in the catacomb at the foot of the eastern cliffs defeated."
+
+[[flag]]
+alias = "boss.gaol_duellist"
+id = 9243
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The duellist out of his wits in the cave of cells defeated."
+
+[[flag]]
+alias = "boss.sellia_star_beast"
+id = 9267
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The beast that came with a star, in the mine by the town of sorcery, defeated."
+
+[[flag]]
+alias = "boss.lesser_tree_cats"
+id = 9214
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The two stone cats in the catacomb under the red land's lesser tree defeated."
+
+[[flag]]
+alias = "boss.altus_mine_crystals"
+id = 9265
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The two warriors of crystal at the end of the plateau's southern mine defeated."
+
+[[flag]]
+alias = "boss.old_mine_troll"
+id = 9263
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The troll in the deepest chamber of the plateau's old mine defeated."
+
+[[flag]]
+alias = "boss.writheblood_killer"
+id = 1040530800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The killer in the cellar of the ruins by the windmills defeated."
+
+[[flag]]
+alias = "boss.wyndham_cat"
+id = 9212
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 1
+note = "The stone cat in the catacomb above the ruins in the west defeated."
+
+[[flag]]
+alias = "boss.giants_tomb_rot"
+id = 9218
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 2
+note = "The foul growth from the tree's roots in the catacomb on the mountain defeated."
+
+[[flag]]
+alias = "boss.giant_queller"
+id = 9217
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.224"]
+verified = false
+spoiler = 2
+note = "The warrior of the snows who guards the hero's grave on the mountain defeated."
+
+[[flag]]
 alias = "boss.cellar_keeper"
 id = 1044360800
 kind = "outcome"

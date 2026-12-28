@@ -7,16 +7,16 @@
 @ after_morgott: 371 records, 49 locked texts open
 @ after_radahn: 368 records, 26 locked texts open
 @ after_rykard: 370 records, 27 locked texts open
-@ ashen: 388 records, 116 locked texts open
+@ ashen: 388 records, 117 locked texts open
 @ capital_reached: 370 records, 23 locked texts open
 @ erdtree_burned: 384 records, 92 locked texts open
 @ festival: 368 records, 25 locked texts open
 @ fresh: 368 records, 0 locked texts open
 @ lake_no_rune: 368 records, 0 locked texts open
-@ late_on: 378 records, 140 locked texts open
+@ late_on: 378 records, 158 locked texts open
 @ midway: 370 records, 49 locked texts open
 @ two_runes: 368 records, 18 locked texts open
-= 914 texts open from the start, 202 locked
+= 914 texts open from the start, 221 locked
 
 lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on
@@ -209,7 +209,8 @@ lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#yelough_anix event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#forlorn event: ashen, erdtree_burned
-lore.places.mountaintops.hidden_field#anix_tunnel event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#anix_tunnel~0 event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#anix_tunnel~1 event: ashen
 lore.places.mountaintops.hidden_field#snow_tomb event: ashen, erdtree_burned
 lore.places.mountaintops.wayside_snowfield#albinauric_rise event: ashen, erdtree_burned
 lore.places.mountaintops.wayside_snowfield#derelict event: ashen, erdtree_burned
@@ -219,16 +220,34 @@ place.palace_of_blood#dung event: after_mohg, ashen, erdtree_burned, late_on
 lore.places.volcano_manor.house#lord~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#judge~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#lord_abroad~1 event: after_rykard, ashen, late_on, midway
+lore.places.altus.caves#altus_tunnel~1 event: late_on
+lore.places.altus.caves#old_tunnel~1 event: late_on
+lore.places.altus.caves#writheblood~1 event: late_on
+lore.places.altus.tombs#wyndham_tomb~1 event: late_on
 lore.places.altus.tombs#auriza~1 event: late_on
 lore.places.altus.tombs#lineage_gaol~1 event: late_on
+lore.places.caelid.caves#gaol_cave~1 event: late_on
+lore.places.caelid.caves#crystal_tunnel~1 event: late_on
 lore.places.caelid.caves#caelem~1 event: late_on
+lore.places.caelid.tombs#lesser_tree~1 event: late_on
 lore.places.gelmir.caves#volcano_cave~1 event: late_on
+lore.places.limgrave.caves#groveside~1 event: late_on
+lore.places.limgrave.caves#mine~1 event: late_on
+lore.places.limgrave.caves#highroad~1 event: late_on
+lore.places.limgrave.tombs#murkwater~1 event: late_on
 lore.places.limgrave.tombs#stormhill_gaol~1 event: late_on
+lore.places.liurnia.caves#stillwater~1 event: late_on
 lore.places.liurnia.caves#lakeside~1 event: late_on
+lore.places.liurnia.caves#academy_cave~1 event: late_on
+lore.places.liurnia.caves#academy_mine~1 event: late_on
+lore.places.liurnia.tombs#roads_end~1 event: late_on
+lore.places.liurnia.tombs#cliffbottom~1 event: late_on
 lore.places.liurnia.tombs#cuckoo_gaol~1 event: late_on
 lore.places.liurnia.tombs#malefactor~1 event: late_on
 lore.places.liurnia.tombs#royal_grave~1 event: late_on
 lore.places.dragonbarrow.caves#sellia_gaol~1 event: late_on
+lore.places.mountaintops.caves#giants_tomb~1 event: late_on
+lore.places.mountaintops.caves#conquering_grave~1 event: late_on
 lore.places.mountaintops.caves#contender~1 event: late_on
 lore.places.weeping_peninsula.tombs#weeping_gaol~1 event: late_on
 lore.powers.erdtree.tree#barred event: after_mohg, after_morgott, ashen, erdtree_burned, late_on

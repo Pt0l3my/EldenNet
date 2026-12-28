@@ -126,7 +126,15 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   topics  = ["yelough anix tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Yelough", "Anix", "Tunnel", "Ruins"]
-  text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing stone there beside lords with skin like stone, and something that came from between the stars is at the bottom."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing stone there beside lords with skin like stone, and something that came from between the stars is at the bottom."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.astel_dark')"]
+    spoiler = 3
+    text    = "What came from between the stars is gone from the bottom of the Yelough Anix Tunnel. The tunnel is a mine in the cliff below the Yelough Anix Ruins, and miners still dig both kinds of smithing stone there beside lords with skin like stone."
 
   [[entry.part]]
   id      = "snow_tomb"
@@ -159,14 +167,30 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["giants' mountaintop catacombs", "mountaintop catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giants'", "Mountaintop", "Catacombs", "Zamor", "Erdtree"]
-  text    = "The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul that grew from the Erdtree's roots lies in the last hall."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul that grew from the Erdtree's roots lies in the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.giants_tomb_rot')"]
+    spoiler = 2
+    text    = "The foul thing that grew from the Erdtree's roots is gone from the last hall of the Giants' Mountaintop Catacombs. The catacombs are north of Zamor, below a bridge where fire monks keep watch."
 
   [[entry.part]]
   id      = "conquering_grave"
   topics  = ["giant-conquering hero's grave", "giant conquering"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giant-Conquering", "Hero", "Grave", "Mountaintops", "Zamor"]
-  text    = "The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's seal bars part of it, and a warrior of Zamor guards the tomb."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's seal bars part of it, and a warrior of Zamor guards the tomb."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.giant_queller')"]
+    spoiler = 2
+    text    = "The warrior of Zamor who guarded the tomb in the Giant-Conquering Hero's Grave is there no more. The grave is high on a plateau of the Mountaintops, and fire monks walk its passages."
 
   [[entry.part]]
   id      = "contender"

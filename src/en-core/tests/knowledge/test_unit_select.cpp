@@ -155,10 +155,11 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
       // Newest: `stranger` (4). Before it: `bridge` and `guard`: the watch 2 + 2, the bridge 2, and 2 more beside the
       // watch, a line of its own entry that scored 4 (proposal 0010: kPickRelated). At 4 the bridge segment's priority
       // (50) goes before the talk segment's (30). The wardens' trade, which the bridge's `see` names, comes with it.
+      // Two words of an older line come to as much as one of the newest; what the newest names goes first (B208).
       {"older lines count half",
        "fresh",
        {{"What of the bridge guard?", "And the stranger?"}},
-       kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kStranger + "=4 " + kTrade + "=2"},
+       kPost + " " + kStranger + "=4 " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2"},
       {"only the two lines before the newest",
        "fresh",
        {{"What of the bridge?", "Fine weather.", "Truly.", "And the stranger?"}},

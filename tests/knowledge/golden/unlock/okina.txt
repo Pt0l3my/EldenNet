@@ -331,10 +331,10 @@ known topic fact s0 text lore.places.caelid.arena
 known topic fact s0 text lore.places.caelid.caves#abandoned
     The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a
     fallen tree. The scarlet rot has filled it.
-known topic fact s0 text lore.places.caelid.caves#gaol_cave
+known topic fact s0 v0 lore.places.caelid.caves#gaol_cave
     The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of
     his wits is at the back of it.
-known topic fact s0 text lore.places.caelid.caves#crystal_tunnel
+known topic fact s0 v0 lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
 known topic fact s0 v0 lore.places.caelid.caves#caelem
@@ -345,7 +345,7 @@ known topic fact s0 text lore.places.caelid.caves#forsaken
 known topic fact s0 text lore.places.caelid.tombs#caelid_tomb
     The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors.
     Skeletons walk there among poison flowers.
-known topic fact s0 text lore.places.caelid.tombs#lesser_tree
+known topic fact s0 v0 lore.places.caelid.tombs#lesser_tree
     The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the
     last hall.
 known topic fact s0 text lore.places.caelid.tombs#war_dead
@@ -859,19 +859,19 @@ known topic rumour s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic rumour s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
-known topic rumour s0 text lore.places.limgrave.caves#groveside
+known topic rumour s0 v0 lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
-known topic rumour s0 text lore.places.limgrave.caves#mine
+known topic rumour s0 v0 lore.places.limgrave.caves#mine
     The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
-known topic rumour s0 text lore.places.limgrave.caves#highroad
+known topic rumour s0 v0 lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
 known topic rumour s0 text lore.places.limgrave.tombs#stormfoot
     The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone
     pillar breathes fire down the passage.
-known topic rumour s0 text lore.places.limgrave.tombs#murkwater
+known topic rumour s0 v0 lore.places.limgrave.tombs#murkwater
     The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the
     graves waits in the last hall.
 known topic rumour s0 text lore.places.limgrave.tombs#deathtouched
@@ -1340,7 +1340,10 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic fact s0 v0 lore.figures.as_found.jerren#seen
 - known topic fact s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.caelid.caves#gaol_cave
+- known topic fact s0 v0 lore.places.caelid.caves#crystal_tunnel
 - known topic fact s0 v0 lore.places.caelid.caves#caelem
+- known topic fact s0 v0 lore.places.caelid.tombs#lesser_tree
 - known topic fact s0 v0 lore.places.caelid.rule#lord
 - known topic fact s0 v0 lore.places.caelid.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1367,6 +1370,10 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.caves#groveside
+- known topic rumour s0 v0 lore.places.limgrave.caves#mine
+- known topic rumour s0 v0 lore.places.limgrave.caves#highroad
+- known topic rumour s0 v0 lore.places.limgrave.tombs#murkwater
 - known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
@@ -1383,10 +1390,19 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic fact s1 v1 lore.places.caelid.caves#gaol_cave
+    The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east
+    of Fort Gael, and it is full of cells.
++ known topic fact s1 v1 lore.places.caelid.caves#crystal_tunnel
+    The beast that came down with a star is gone from the bottom of the Sellia Crystal Tunnel. The tunnel is a mine in
+    the rock near Sellia, and miners still cut crystal there beside creatures of the rot.
 + known topic fact s1 v1 lore.places.caelid.caves#caelem
     The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
     stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
     watch.
++ known topic fact s1 v1 lore.places.caelid.tombs#lesser_tree
+    The two great stone cats are gone from the last hall of the Minor Erdtree Catacombs. The catacombs lie under
+    Caelid's lesser Erdtree, and imps live in them.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic fact s2 v2 lore.places.caelid.talk#now
@@ -1454,6 +1470,18 @@ known topic rumour s0 text lore.things.wayside.stakes
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 v1 lore.places.limgrave.caves#groveside
+    The beastman who kept the back of Groveside Cave is there no more. The cave is among the trees just north of the
+    Church of Elleh, and wolves den in it.
++ known topic rumour s0 v1 lore.places.limgrave.caves#mine
+    The troll that held the deepest chamber of the Limgrave Tunnels is gone. The tunnels are a mine in the rock on the
+    north side of Agheel Lake, and miners still dig both kinds of smithing stone there.
++ known topic rumour s0 v1 lore.places.limgrave.caves#highroad
+    The golem that guarded the last chamber of Highroad Cave is gone. The cave opens low in the gorge at Limgrave's
+    northern end, and wolves and great bats live in it.
++ known topic rumour s0 v1 lore.places.limgrave.tombs#murkwater
+    The great warden of the graves is gone from the last hall of the Murkwater Catacombs. The catacombs lie up the river
+    from Agheel Lake, and imps have the run of them.
 + known topic rumour s0 v1 lore.places.limgrave.tombs#stormhill_gaol
     The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
     in it no more. It is an empty ring of stone in the west of Stormhill.

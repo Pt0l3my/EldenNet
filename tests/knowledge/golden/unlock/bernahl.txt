@@ -403,19 +403,19 @@ known topic fact s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic fact s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
-known topic fact s0 text lore.places.limgrave.caves#groveside
+known topic fact s0 v0 lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
-known topic fact s0 text lore.places.limgrave.caves#mine
+known topic fact s0 v0 lore.places.limgrave.caves#mine
     The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
-known topic fact s0 text lore.places.limgrave.caves#highroad
+known topic fact s0 v0 lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
 known topic fact s0 text lore.places.limgrave.tombs#stormfoot
     The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone
     pillar breathes fire down the passage.
-known topic fact s0 text lore.places.limgrave.tombs#murkwater
+known topic fact s0 v0 lore.places.limgrave.tombs#murkwater
     The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the
     graves waits in the last hall.
 known topic fact s0 text lore.places.limgrave.tombs#deathtouched
@@ -1680,6 +1680,10 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.places.limgrave.caves#groveside
+- known topic fact s0 v0 lore.places.limgrave.caves#mine
+- known topic fact s0 v0 lore.places.limgrave.caves#highroad
+- known topic fact s0 v0 lore.places.limgrave.tombs#murkwater
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1742,6 +1746,18 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s0 v1 lore.places.limgrave.caves#groveside
+    The beastman who kept the back of Groveside Cave is there no more. The cave is among the trees just north of the
+    Church of Elleh, and wolves den in it.
++ known topic fact s0 v1 lore.places.limgrave.caves#mine
+    The troll that held the deepest chamber of the Limgrave Tunnels is gone. The tunnels are a mine in the rock on the
+    north side of Agheel Lake, and miners still dig both kinds of smithing stone there.
++ known topic fact s0 v1 lore.places.limgrave.caves#highroad
+    The golem that guarded the last chamber of Highroad Cave is gone. The cave opens low in the gorge at Limgrave's
+    northern end, and wolves and great bats live in it.
++ known topic fact s0 v1 lore.places.limgrave.tombs#murkwater
+    The great warden of the graves is gone from the last hall of the Murkwater Catacombs. The catacombs lie up the river
+    from Agheel Lake, and imps have the run of them.
 + known topic fact s0 v1 lore.places.limgrave.tombs#stormhill_gaol
     The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
     in it no more. It is an empty ring of stone in the west of Stormhill.

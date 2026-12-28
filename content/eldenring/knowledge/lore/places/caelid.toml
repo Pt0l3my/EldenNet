@@ -220,13 +220,29 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["gaol cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Gaol", "Cave", "Fort", "Gael"]
-  text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.gaol_duellist')"]
+    spoiler = 1
+    text    = "The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east of Fort Gael, and it is full of cells."
 
   [[entry.part]]
   id      = "crystal_tunnel"
   topics  = ["sellia crystal tunnel"]
   lexicon = ["Sellia", "Crystal", "Tunnel"]
-  text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.sellia_star_beast')"]
+    spoiler = 1
+    text    = "The beast that came down with a star is gone from the bottom of the Sellia Crystal Tunnel. The tunnel is a mine in the rock near Sellia, and miners still cut crystal there beside creatures of the rot."
 
   [[entry.part]]
   id      = "caelem"
@@ -271,7 +287,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["minor erdtree catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Minor", "Erdtree", "Catacombs", "Caelid"]
-  text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.lesser_tree_cats')"]
+    spoiler = 1
+    text    = "The two great stone cats are gone from the last hall of the Minor Erdtree Catacombs. The catacombs lie under Caelid's lesser Erdtree, and imps live in them."
 
   [[entry.part]]
   id      = "war_dead"
