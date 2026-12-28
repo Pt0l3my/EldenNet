@@ -58,6 +58,11 @@ is LIKELY; the round with prealpha.22 holds the two against each other.
 
 A question of which one answer is unsure is never answered by us, even where the wanted one is sure (K1393).
 
+It comes in two steps, each asked of the owner by itself (O286). **(a) The line alone:** points 1 and 2 below. EldenNet
+moves the light to the wanted line, and the player presses the key that chooses. Nothing can be chosen wrongly.
+**(b) The choice too:** points 3 to 5 as well, for lists and questions that EldenNet reads whole, and only after a round
+of (a) has gone well.
+
 1. **Take hold.** The window is up, of the expected kind, and nothing is chosen. The player holds no key.
 2. **Go to the line,** one press at a time, always the straight way and never round the end. A press is held for three
    frames. Then the lit line must be the next one within half a second. If it is any other, or hasn't moved: stop.
@@ -115,11 +120,17 @@ have to be looked at before a trial:
 A package of its own, offline, with a character made for tests, the saves copied first, a closed list of places, no
 step above two minutes. Each part only if the one before went well:
 
-1. A merchant's list: down one line and up again. Nothing is chosen.
-2. The same list: to the line that leaves, and choose it.
-3. A question that comes back: its harmless answer.
-4. The tester presses keys on purpose while ours move the line, ten times. Each time ours has to stop, and nothing may
+First (a), the line alone (O286), a round of its own in which the choosing key is never pressed by us:
+
+1. A merchant's list: down one line and up again.
+2. The tester presses keys on purpose while ours move the line, ten times. Each time ours has to stop, and nothing may
    be chosen.
+
+Then (b), the choice, with a yes of its own and only if (a) went well:
+
+3. A merchant's list: to the line that leaves, and choose it.
+4. A question that comes back: its harmless answer.
+5. Point 2 again, with the choice at the end of the way.
 
 ## 9. What is needed first, and whose it is
 
