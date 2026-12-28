@@ -86,7 +86,7 @@ The steps
      follow the wrong one. Use the arrow keys or the controller, also for walking up to them and for the talk.
      ONE LINE OF THE GAME'S LIST IS LIT. That is what these jobs are about. Move it as the row says, one press at a
      time, and take your hands off before you press Pause.
-     THE WAIT OF 90 SECONDS IS THE WORK: the program goes through what lies behind the game's menus. It takes up to 400
+     THE WAIT OF 30 SECONDS IS THE WORK: the program goes through what lies behind the game's menus. It takes up to 400
      MB of memory until the fourth line, and gives them back then. The list stays open all that time.
      PRESSED THE WRONG KEY, or the list closed? Open it again, put the lit line where the row wants it, and go on. If
      you had already pressed Pause, tell me which row it was.
@@ -94,6 +94,8 @@ The steps
      BESIDE THAT, 1-list.cmd counts what stands in six of the game's own tables: the kinds of things a shop can sell,
      and what the shops sell. It is part of the reading you allowed, for the floating window with a shop's goods. The
      files get counts and the numbers of the tables, no name and no word, and you have nothing to do for it.
+     It also reads 100 more of the game's event flags (its own yes or no marks) around Kale's talk, by number: some of
+     them should say which lines his list holds.
      WITH FIA: saying no costs you nothing, and she asks again. If you say yes, she holds you as always, and you carry
      her blessing, which takes a little of your health until you use it.
 
@@ -198,7 +200,7 @@ data on 22 December ("Allow from now on"). These jobs read neither the sheet nor
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 209 of the game's event flags; the spots of the game's display
+has, and its two numbers); the spirits you have called; 208 of the game's event flags; the spots of the game's display
 that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in

@@ -11,6 +11,8 @@
 # armour (1), the talismans (2), the goods (3), what the shops sell (27) and the ashes of war (154). The next table (28)
 # has the mark of the shops' type too, but no shop's goods point to it, so it is left out (Engine's K1354). The walk
 # begins at the title, and again at the first press: a second or two in round 41.
+# And whole groups of the game's event flags around his talk, by number alone: his list is made anew at each visit, so
+# what they say while it is open should agree with the lines counted by the search. None is told apart here.
 schema = 1
 id = "p73-list"
 what = "Merchant Kale's list: which line is marked"
@@ -18,6 +20,7 @@ what = "Merchant Kale's list: which line is marked"
 [seek]
 tables = true
 sheets = [0, 1, 2, 3, 27, 154]
+flags = [[4700, 4719], [60830, 60839], [1042362700, 1042362719], [1042369300, 1042369339], [1045379200, 1045379209]]
 fields = ["menus.open_kinds", "menus.npc_menu", "menus.screen_state", "hud_leads.hud_state", "talk_record.speaker"]
 
 [seek.marker]
