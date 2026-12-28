@@ -45,7 +45,8 @@ For all of them:
 ### risen_lion: the worst of the misbegotten at Castle Morne
 - **Held to be so:** [WIKI s0] A beast like a lion with a great sword; it strikes fast, leaps high, and lies open for a
   moment after a leap or a blow from above.
-- **Who would know it, and from when:** folk of the peninsula; soldiers by rumour. Until the castellan is released.
+- **Who would know it, and from when:** folk of the peninsula; soldiers by rumour. Until the beast has fallen
+  (`boss.headland_beast`), or the castellan is released.
 
 ### sorcerers: whoever fights with sorcery
 - **Held to be so:** [WIKI s0] A solid pillar stops what they throw; the time to come near is while the next spell is
@@ -56,7 +57,8 @@ For all of them:
 ### red_wolf: the wolf before the great library
 - **Held to be so:** [WIKI s1] A great red wolf keeps a hall on the way to the library. It calls up blades of sorcery,
   and is slow to recover from a high leap.
-- **Who would know it, and from when:** the academy's own.
+- **Who would know it, and from when:** the academy's own. Until the wolf has fallen (`boss.academy_wolf`), or the
+  queen.
 - **Leaves out:** whose wolf it was.
 
 ### general: Radahn
@@ -68,7 +70,8 @@ For all of them:
 ### swamp_commander: O'Neil
 - **Held to be so:** [WIKI s0] He raises his standard and the shades of soldiers come. Those struck down don't come
   again, and somebody on horseback outruns them and him.
-- **Who would know it, and from when:** folk of Caelid; soldiers by rumour. Until the needle is brought back.
+- **Who would know it, and from when:** folk of Caelid; soldiers by rumour. Until the commander has fallen
+  (`boss.swamp_commander`), or the needle is brought back.
 
 ### night_riders: the riders in black
 - **Held to be so:** [WIKI s0] Horse and rider can be struck apart: with the horse dead he falls. He calls up another

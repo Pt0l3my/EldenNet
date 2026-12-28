@@ -4,7 +4,6 @@
 somebody in place, brought who the foe is and nothing that helps. Ten new entries (`customs/counsel.toml`) each give
 somebody one or two true things to say about how one foe fights.
 
-
 ## The ten
 
 | Entry | Who can tell it |
@@ -29,7 +28,6 @@ somebody one or two true things to say about how one foe fights.
 - **The shackle is at level 1,** so that the wandering merchant doesn't hold it by rumour: he would soon be selling
   one.
 
-
 ## Checked
 
 - Every fact in the wiki's page of its foe, read on 2026-12-28 (`docs/authoring/lore/customs/counsel.md`).
@@ -39,5 +37,22 @@ somebody one or two true things to say about how one foe fights.
   texts moved the lines of three other talks. Reworded, 44 differ, on 6 questions: two about the golden knight, which
   now bring the counsel too, and four that lose or change a line that had nothing to do with them.
 - Lint, encyclopedia check and the check of misread words: nothing new.
-- The two of level 1 and the part wait for the second reader.
+- The two of level 1 and the part: read by the Engine session on 2026-12-28 from what it knows of the game, no wiki
+  opened. All three hold.
 
+## After the second reading (2026-12-28)
+
+The second reader saw that the wolf's counsel closed only at the queen's fall, so that somebody who had beaten the
+wolf was still told that it lets nobody go on. The catalogue held the wolf's own fall already, and those of the beast
+of Castle Morne and of the commander in the swamp: all three had been overlooked. They close at the foe's own fall
+now, and still at the later step as before.
+
+The library's lines were then searched for the catalogue's other foes. One more line spoke of a foe as if it were always
+there: the knight at the far end of the Lakeside Crystal Cave (`boss.crystal_knight`). It has a
+second wording for afterwards.
+
+Twenty lines on caves, mines, tombs and ruins name a last guardian whose fall has no number in the catalogue. They
+stay as they are until Quarry has one: what somebody has heard of a cave may well be out of date, so this is a flaw,
+not a fault.
+
+Two test talks (`b206-fallen-*`); no pick of the 21,255 differs, for none of their states has these foes fallen.
