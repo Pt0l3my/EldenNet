@@ -914,7 +914,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#haven
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic fact s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -990,7 +990,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#haven
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic fact s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

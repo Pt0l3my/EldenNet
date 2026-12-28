@@ -1587,7 +1587,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     it.
 + known topic fact s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic fact s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.
@@ -1842,7 +1842,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     it.
 + known topic fact s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic fact s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.

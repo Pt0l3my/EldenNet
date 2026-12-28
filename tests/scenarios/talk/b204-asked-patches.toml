@@ -37,4 +37,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["at the foot of the academy's great waterwheel"]
+prompt_has = ["below the academy's great waterwheel"]

@@ -1338,7 +1338,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix
@@ -1477,7 +1477,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
-    it only for one who shows a second, secret token.
+    it only for one who shows a second, secret medallion.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix

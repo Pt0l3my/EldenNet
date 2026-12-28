@@ -1455,6 +1455,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s1 text lore.beasts.horrors.iron_tale
+    It is told that a hollow woman of iron stands below the academy's great waterwheel, and that whoever lets her
+    swallow them is set down beneath the Erdtree.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -1704,6 +1707,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.
++ known topic fact s1 text lore.beasts.horrors.iron_tale
+    It is told that a hollow woman of iron stands below the academy's great waterwheel, and that whoever lets her
+    swallow them is set down beneath the Erdtree.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
     white wolf's pelt that he wore on his helmet.
