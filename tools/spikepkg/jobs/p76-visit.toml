@@ -40,8 +40,8 @@ object = "menus"
 span = 0x1000
 
 [[step]]
-do = "Ride to the merchant near Saintsbridge"
-detail = "ABOUT 14 MINUTES in all, no fight. WHO: a nomadic merchant who plays music by a campfire. WHERE: north Limgrave, beside the road, just EAST of the big bridge between Stormhill and east Limgrave. Nearest grace: Saintsbridge. BEST: a character for whom Alexander is still stuck in his hole. Stand before the merchant, don't talk yet, and press Pause."
+do = "Go to the merchant near Saintsbridge"
+detail = "ABOUT 14 MINUTES in all, no fight. Travel by the map to the grace Saintsbridge, in north Limgrave. WHO: a nomadic merchant who plays music by a campfire. WHERE: beside the road, just EAST of the big bridge between Stormhill and east Limgrave. BEST: a character for whom Alexander is still stuck in his hole. Stand before the merchant, don't talk yet, and press Pause."
 button = "I stand before the merchant"
 expect = ["looks"]
 
@@ -77,7 +77,7 @@ expect = ["field:4"]
 
 [[step]]
 do = "Go to Alexander, and stand in front of him"
-detail = "WHO: Iron Fist Alexander, the great living jar. WHERE: stuck in a hole in the north of Stormhill: from the merchant go WEST over the bridge and listen for his calls. If he has left that place, go where he is for your character by now. DON'T free him and don't talk yet. His whole top in view, press Pause. Not to be found? Press for each of his rows."
+detail = "WHO: Iron Fist Alexander, the great living jar. WHERE: stuck in a hole in the north of Stormhill: from the merchant go WEST over the bridge and listen for his calls. DON'T free him and don't talk yet. Stand before him with his whole top in view, and press Pause. Has he left the hole, or can't you find him? Press F8 for each of his rows."
 button = "I stand before Alexander"
 expect = ["looks"]
 
@@ -112,7 +112,7 @@ expect = ["field:4"]
 
 [[step]]
 do = "Go to Blaidd, and stand in front of him"
-detail = "If you can't reach him, close the game here: the rest is safe. WHO: Blaidd, tall, with a wolf's head. WHERE: at first on top of the Mistwood Ruins, east Limgrave: from the grace Third Church of Marika follow the road SOUTH into the wood. Use the gesture Finger Snap below him (Kale teaches it once you have heard the howl). Or where he is by now. DON'T talk yet. Press Pause."
+detail = "WHO: Blaidd, tall, with a wolf's head. WHERE: travel by the map to the grace Third Church of Marika, then follow the road SOUTH into the wood. He is on top of the Mistwood Ruins: use the gesture Finger Snap below him (from Kale, after the howl). Or by the Siofra River, or at Redmane Castle later. DON'T talk yet. Before him, press Pause. Can't find him? Press F8 for each of his rows."
 button = "I stand before Blaidd"
 expect = ["looks"]
 
