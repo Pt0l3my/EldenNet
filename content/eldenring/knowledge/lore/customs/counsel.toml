@@ -14,11 +14,11 @@ when    = ["!flag('boss.margit')"]
 spoiler = 0
 topics  = ["margit", "fell omen", "horned warden", "beat the warden", "fight the warden", "get past the warden", "man on the bridge"]
 src     = ["lore-note:customs.counsel.bridge_warden"]
-lexicon = ["Stormveil", "Castle"]
+lexicon = ["Margit", "Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever leaps aside too soon."
+text    = "Margit, the horned warden on the bridge to Stormveil Castle, holds each blow back before he lets it fall, and catches whoever leaps aside too soon."
 
   # The thing itself stands in the thief's own list; here is what it is for. Level 1, so that no far traveller holds it:
   # a merchant who has heard of it would soon be selling it.
@@ -27,7 +27,8 @@ text    = "The horned warden on the bridge to Stormveil Castle holds each blow b
   audience = ["kind:robber"]
   spoiler  = 1
   topics   = ["old shackle", "the shackle", "that shackle", "margit's shackle", "bind the warden"]
-  text     = "An old shackle, made long ago to bind the horned warden of Stormveil's bridge, can still pull him to the ground for a moment."
+  lexicon = ["Margit"]
+  text     = "An old shackle, made long ago to bind Margit, the horned warden of Stormveil's bridge, can still pull him to the ground for a moment."
 
 [[entry]]
 id      = "lore.customs.counsel.castle_lord"
@@ -72,7 +73,7 @@ lexicon = ["Leyndell"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in the fight his blows call down red lightning."
+text    = "The knight in gold before the gate to Leyndell is best met from the saddle: his huge horse spits fire at whoever stands far off, and late in the fight his blows call down red lightning."
 
 [[entry]]
 id      = "lore.customs.counsel.risen_lion"
@@ -127,7 +128,7 @@ lexicon = ["Radahn"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it takes a rider, or many at once, to get near him."
+text    = "It takes a rider, or many at once, to beat Radahn: he is held to be more than a match for any one warrior, and shoots great arrows from far across the sands."
 
 [[entry]]
 id      = "lore.customs.counsel.swamp_commander"
@@ -140,7 +141,7 @@ lexicon = ["O'Neil"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "O'Neil calls up the shades of his men with his standard, and they fight beside him. Once struck down they stay down, and a rider can outrun them all."
+text    = "A rider can outrun all the shades that O'Neil calls up with his standard, and those that are struck down don't rise again."
 
 [[entry]]
 id      = "lore.customs.counsel.night_riders"
@@ -151,8 +152,9 @@ audience = [
 when    = ["true"]
 spoiler = 0
 topics  = ["night's cavalry", "beat the black rider", "fight the black rider", "kill the black rider", "beat the night rider", "fight the night rider", "beat the dark rider", "beat the black knight", "fight the black knight"]
+lexicon = ["Night", "Cavalry"]
 src     = ["lore-note:customs.counsel.night_riders"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given room, he calls up another horse."
+text    = "A black rider of the Night's Cavalry falls when the horse under him is killed. Whoever stays close to him then has the best of it: given room, he calls up another horse."

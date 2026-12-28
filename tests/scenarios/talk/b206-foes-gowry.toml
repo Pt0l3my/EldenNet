@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["a rider can outrun them all"]
+prompt_has = ["A rider can outrun all the shades that O'Neil calls up"]
 
 [[step]]
 do = "say"
@@ -52,4 +52,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["it takes a rider, or many at once, to get near him"]
+prompt_has = ["It takes a rider, or many at once, to beat Radahn"]

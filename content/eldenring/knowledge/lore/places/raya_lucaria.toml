@@ -19,7 +19,7 @@ lexicon = ["Raya", "Lucaria"]
 content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
-text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only to one who carries the academy's key."
+text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only to one who carries the academy's glintstone key."
 
   # B105: for one who is inside, where the gates are behind them.
   [[entry.part]]

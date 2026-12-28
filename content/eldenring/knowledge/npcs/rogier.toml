@@ -87,7 +87,7 @@ certainty = "fact"
 priority  = 60
 topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock", "sorceries"]
 lexicon   = ["Carian"]
-text      = "Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no scroll is read."
+text      = "The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. No sorcery is taught here, and no scroll is read."
 
 # ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
 

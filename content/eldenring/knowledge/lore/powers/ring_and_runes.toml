@@ -24,7 +24,7 @@ said    = ["The world was ordered by the Elden Ring, which the queen bore. It is
   id      = "great_runes"
   subjects = ["npc:enia"]
   topics  = ["great rune", "shard", "shardbearer"]
-  text    = "The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the Ring was broken."
+  text    = "The great shards of the Elden Ring are called Great Runes. The demigods who took them up when the Ring was broken are called shardbearers."
 
   # B134: what every Tarnished comes for, and nobody could say what it is. "At the queen's side" and no more: what the
   # last of the two was to her beyond that is told in the game by those who find it out.

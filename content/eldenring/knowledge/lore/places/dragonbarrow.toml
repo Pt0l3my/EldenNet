@@ -87,7 +87,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["dragonbarrow cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Dragonbarrow", "Cave", "Erdtree"]
-  text    = "Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two beastmen with blades live at the back."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two beastmen with blades live at the back."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.barrow_cave_beastmen')"]
+    spoiler = 1
+    text    = "The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser Erdtree of the Dragonbarrow, and wolves and bears have it."
 
   [[entry.part]]
   id      = "sellia_gaol"

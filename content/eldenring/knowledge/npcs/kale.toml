@@ -71,7 +71,7 @@ when      = ["true"]
 certainty = "fact"
 priority  = 60
 topics    = ["trade", "your wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
-text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
+text      = "The price of a thing here is marked beside it in runes and never named aloud. Sold are arrows, bolts, throwing knives, a torch, clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, recipe books, old notes, no more. A newcomer does best to buy the crafting kit."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
 [[segment]]

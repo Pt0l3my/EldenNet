@@ -78,6 +78,8 @@ spoiler = 0
 
 [[belongs.tie]]                     # what his own school teaches is no hearsay to him (B137)
 to = "lore.powers.moon_and_stars.stars#moon"
+[[belongs.tie]]                     # what is sold here has its price beside it (B209)
+to = "lore.customs.trade.prices"
 
 [[stages]]
 id = "in_the_church"

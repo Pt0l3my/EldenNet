@@ -9,8 +9,8 @@
 
 == margot @ fresh
 known topic fact s0 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
+    Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their
+    arms. They can shut a man up inside them.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -33,7 +33,7 @@ known topic fact s0 text lore.customs.faith.churches#priests
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
-    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+    The Night's Cavalry, riders in black armour, hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
 known topic fact s0 text lore.customs.roads.perils
@@ -51,7 +51,7 @@ known topic fact s0 text lore.customs.roads.climbing
     Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
     round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+    Runes are the land's coin: every price is reckoned in runes, and in nothing else.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
@@ -127,7 +127,7 @@ known topic fact s0 text lore.places.altus.guard#bridge
 known topic fact s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
-known topic fact s0 text lore.places.altus.caves#grotto
+known topic fact s0 v0 lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
@@ -264,8 +264,8 @@ known topic fact s0 v0 lore.powers.grace.road#on
 known topic fact s0 text lore.powers.ring_and_runes.ring
     What held the world in order was the Elden Ring, borne by the queen. Now it is in pieces.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
-    Ring was broken.
+    The great shards of the Elden Ring are called Great Runes. The demigods who took them up when the Ring was broken
+    are called shardbearers.
 known topic fact s0 text lore.powers.ring_and_runes.ring#lord
     The Elden Lord is the queen's own lord, and all the Lands Between are his to rule. Marika's were Godfrey and then
     Radagon. Nobody has followed them.
@@ -273,8 +273,8 @@ known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
 known topic rumour s1 text lore.customs.counsel.gate_rider
-    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
-    the fight his blows call down red lightning.
+    The knight in gold before the gate to Leyndell is best met from the saddle: his huge horse spits fire at whoever
+    stands far off, and late in the fight his blows call down red lightning.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.made_anew
@@ -337,7 +337,7 @@ known topic rumour s0 text lore.places.caelid.animals
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 v0 lore.places.leyndell.peril#streets
@@ -349,7 +349,7 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
     who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+    Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 v0 lore.places.limgrave.talk#now
     The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
     down whole.
@@ -370,7 +370,7 @@ known topic rumour s0 text lore.places.mountaintops.animals
     snow.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
-    to one who carries the academy's key.
+    to one who carries the academy's glintstone key.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
@@ -405,7 +405,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 
@@ -433,7 +433,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -463,7 +463,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -490,7 +490,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 
@@ -513,7 +513,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -547,7 +547,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -572,7 +572,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -606,7 +606,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -631,7 +631,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -648,6 +648,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 
 == margot @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.caves#grotto
 - known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
 - known topic fact s0 v0 lore.places.altus.caves#old_tunnel
 - known topic fact s0 v0 lore.places.altus.caves#writheblood
@@ -668,6 +669,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
++ known topic fact s1 v1 lore.places.altus.caves#grotto
+    The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
+    grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.
 + known topic fact s1 v1 lore.places.altus.caves#altus_tunnel
     The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
     Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
@@ -709,7 +713,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -747,7 +751,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now

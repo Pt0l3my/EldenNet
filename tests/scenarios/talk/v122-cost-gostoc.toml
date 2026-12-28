@@ -1,0 +1,39 @@
+# gostoc: V122's questions, each at a first meeting (docs/lore/reviews/V122 on docs/lore). Our own scenario, invented data
+# and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v122-cost-gostoc"
+persona = "gostoc"
+overrides = "pilot-overrides"
+mock = "v122-cost-gostoc.mock.toml"
+
+[world]
+param = 81412
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v33_gostoc_trading"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How much are those heavy bolts?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0

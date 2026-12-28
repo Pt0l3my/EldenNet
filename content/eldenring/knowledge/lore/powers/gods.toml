@@ -36,7 +36,7 @@ lexicon = []
 content = "base"
 drafted = "assisted"
 review  = "B48-the-wide-world"
-text    = "There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship them."
+text    = "There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who worship them."
 
   [[entry.part]]
   id      = "kinds"

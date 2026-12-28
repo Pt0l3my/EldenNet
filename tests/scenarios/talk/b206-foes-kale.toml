@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["holds each blow back before he lets it fall"]
+prompt_has = ["Margit, the horned warden on the bridge to Stormveil Castle, holds each blow back"]
 prompt_lacks = ["An old shackle"]
 
 [[step]]
@@ -54,7 +54,7 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = ["there is room to go round him"]
-prompt_lacks = ["Before the gate to Leyndell"]
+prompt_lacks = ["before the gate to Leyndell"]
 
 [[step]]
 do = "say"

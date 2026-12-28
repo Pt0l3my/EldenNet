@@ -69,9 +69,9 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   # B38: whose seat it is; left out of B11 for want of a source.
   [[entry.part]]
   id      = "seat"
-  topics  = ["whose manor", "royal house", "rennala's house", "carian royal"]
+  topics  = ["whose manor", "royal house", "rennala's house", "carian royal", "caria", "carian"]
   lexicon = ["Caria", "Manor", "Rennala"]
-  text    = "Caria Manor is the seat of the lake country's royal house, and that house is Rennala's."
+  text    = "Caria is the lake country's royal house, Rennala's own, and Caria Manor is its seat."
 
   # B85: the siege that failed.
   [[entry.part]]
@@ -199,7 +199,7 @@ text    = "A highway follows the east shore of Liurnia's lake north, from the cl
   id      = "belfries"
   topics  = ["belfries", "bell towers", "belfry", "waygates"]
   lexicon = ["Four", "Belfries"]
-  text    = "The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far off."
+  text    = "The Four Belfries stand on a hill west of Liurnia's lake, and there are waygates among them that lead somewhere far off."
 
   # B28: a landmark.
   [[entry.part]]
@@ -481,7 +481,7 @@ review  = "B154-caves-and-tombs-by-name"
     [[entry.part.version]]
     when    = ["flag('boss.academy_cave_crystals')"]
     spoiler = 1
-    text    = "The warriors made of crystal are gone from the Academy Crystal Cave. The cave goes in under the west side of the academy's rock, and sorcerers work there."
+    text    = "The warriors made of crystal who guarded the Academy Crystal Cave are gone, but sorcerers still work there. The cave goes in under the west side of the academy's rock."
 
   [[entry.part]]
   id      = "academy_mine"

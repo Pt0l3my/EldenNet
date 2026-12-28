@@ -53,7 +53,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["The warriors made of crystal are gone"]
+prompt_has = ["The warriors made of crystal who guarded the Academy Crystal Cave are gone"]
 prompt_lacks = ["stand guard"]
 
 [[step]]

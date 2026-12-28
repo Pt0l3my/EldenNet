@@ -96,8 +96,17 @@ themes = ["trade", "grace"]
 entries = ["lore.customs.trade.runes_as_coin", "lore.customs.trade.runes_won"]
 see = [
   "custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet",
-  "thing.glowing_skulls",
+  "thing.glowing_skulls", "custom.prices",
 ]
+opens = "start"
+
+[[record]]
+id = "custom.prices"
+kind = "custom"
+title = "What things cost"
+themes = ["trade"]
+entries = ["lore.customs.trade.prices"]
+see = ["custom.runes_as_coin"]
 opens = "start"
 
 [[record]]

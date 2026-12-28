@@ -40,7 +40,7 @@ text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's
   audience = ["kind:death_wise", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
   topics  = ["watchdog", "stone cat", "cat statue", "imp"]
   looks   = ["cat", "statue", "breathing", "fire", "torch", "jumping", "floating", "sword"]
-  text    = "The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near them."
+  text    = "The stone guardians of the catacombs are called watchdogs, though they are made in the shape of great cats, and imps creep about in the dark near them."
 
   # B40: the graves of heroes; who lies in one is not told.
   [[entry.part]]
