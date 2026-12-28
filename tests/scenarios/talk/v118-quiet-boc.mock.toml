@@ -1,0 +1,23 @@
+# The replies of v118-quiet-boc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You're speaking to me? Nobody does, as a rule."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I stay here. That's not the same, is it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's only how my face goes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A bit at a time, like anybody."
+first_token_ms = 600
+chunk_ms = 40

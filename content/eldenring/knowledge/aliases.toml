@@ -292,10 +292,6 @@ says  = ["redmain", "redmaine"]
 topic = "Redmane"
 
 [[alias]]
-says  = ["rott"]
-topic = "rot"
-
-[[alias]]
 says  = ["magritt", "margret", "margrit"]
 topic = "Margit"
 
@@ -325,7 +321,7 @@ says  = ["wolves"]
 topic = "wolf"
 
 [[alias]]
-says  = ["fortress", "the keep", "old keep", "stronghold"]
+says  = ["stormveil", "fortress", "the keep", "old keep", "stronghold"]
 topic = "castle"
 
 [[alias]]
@@ -396,10 +392,6 @@ topic = "uprising"
 # a name finds a line whose topic is the plain word (the castle, the woods, the church).
 
 [[alias]]
-says  = ["stormveil"]
-topic = "castle"
-
-[[alias]]
 says  = ["mistwood"]
 topic = "woods"
 
@@ -438,7 +430,7 @@ says  = ["raya lucaria", "school of sorcery", "mages"]
 topic = "academy"
 
 [[alias]]
-says  = ["scarlet rot", "rotted", "rotting"]
+says  = ["scarlet rot", "rotted", "rotting", "rott", "plague", "pestilence"]
 topic = "rot"
 
 [[alias]]
@@ -489,10 +481,6 @@ topic = "gaol"
 [[alias]]
 says  = ["blacksmith", "smithy"]
 topic = "smith"
-
-[[alias]]
-says  = ["plague", "pestilence"]
-topic = "rot"
 
 # B9: peoples apart and the land at war.
 [[alias]]
@@ -752,7 +740,7 @@ says  = ["light point", "light show", "follow the light", "light leading"]
 topic = "golden light"
 
 [[alias]]
-says  = ["ships", "by sea", "the harbour"]
+says  = ["ships", "by sea", "the harbour", "way home"]
 topic = "over the sea"
 
 [[alias]]
@@ -769,7 +757,8 @@ says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look
 topic = "fear on the road"
 
 [[alias]]
-says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called"]
+says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called",
+         "I supposed to do", "if I fail"]
 topic = "to claim"
 
 [[alias]]
@@ -1206,3 +1195,16 @@ topic = "gold over the land"
 says  = ["anything new.", "any gossip.", "what have you heard.", "heard anything.", "going on.", "happening.", "latest.",
          "do people say."]
 topic = "people talk about"
+
+# B207: what somebody new to the land asks first.
+[[alias]]
+says  = ["I be afraid of.", "should I fear.", "most dangerous place", "the worst place", "dangerous around here"]
+topic = "fear on the road"
+
+[[alias]]
+says  = ["so many ruins", "all these ruins", "all the ruins", "ruins everywhere", "everything in ruins"]
+topic = "ruins fallen"
+
+[[alias]]
+says  = ["before all this", "used to be like", "life like before", "in the old days", "before it all broke"]
+topic = "before the war"

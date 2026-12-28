@@ -46,3 +46,33 @@ text    = "Godfrey's host never lost a battle. His last war ended in the west of
   topics  = ["siege of morne", "siege of castle morne", "battle at castle morne", "old war at castle morne", "godfrey at castle morne"]
   lexicon = ["Godfrey", "Castle", "Morne"]
   text    = "Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone, for revenge, until Godfrey killed him."
+
+# B207: what the land was like before the war, as everybody has it.
+[[entry]]
+id      = "lore.history.age_of_the_tree.before_the_war"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["before the war", "before the shattering", "before the ring broke"]
+see     = ["lore.history.shattering.war"]
+src     = ["lore-note:history.age_of_the_tree.before_the_war"]
+content = "base"
+drafted = "assisted"
+review  = "B207-what-a-newcomer-asks"
+text    = "Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and the dead went to their rest."
+
+# B207: the time of plenty, long before that. An entry of its own: who asks for the days before the war isn't told of
+# it, and two old ages side by side are told as one.
+[[entry]]
+id      = "lore.history.age_of_the_tree.plenty"
+audience = ["kind:learned", "kind:faithful", "home:leyndell", "kind:noble~rumour", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["time of plenty", "age of plenty", "golden age", "erdtree's sap", "sap of the erdtree"]
+see     = ["lore.powers.erdtree.tree"]
+src     = ["lore-note:history.age_of_the_tree.plenty"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B207-what-a-newcomer-asks"
+text    = "Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water. It was soon over, and now all one can do is ask."

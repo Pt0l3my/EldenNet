@@ -1,7 +1,8 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
@@ -66,6 +67,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.counsel.bridge_warden
+    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
+    leaps aside too soon.
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
@@ -160,6 +164,9 @@ known topic fact s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic fact s0 text lore.figures.golden_lineage.radagon#lord
     Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -361,6 +368,15 @@ known topic rumour s0 text lore.beasts.vermin.scarabs
 known topic rumour s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic rumour s0 text lore.customs.counsel.castle_lord
+    Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
+    slow to turn on whoever has got behind him.
+known topic rumour s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic rumour s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic rumour s0 text lore.customs.roads.carriages
     Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
     are empty, and some still have a chest in the back.
@@ -430,6 +446,9 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic rumour s0 text lore.history.age_of_the_tree.plenty
+    Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
+    It was soon over, and now all one can do is ask.
 known topic rumour s0 text lore.history.shattering.malenias_march#godrick
     Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.history.shattering.sieges
@@ -731,11 +750,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ after_godrick
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
@@ -755,11 +776,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ after_mohg
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -802,11 +825,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ after_morgott
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -849,12 +874,14 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ after_radahn
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.talk#now
@@ -885,11 +912,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ after_rykard
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -928,6 +957,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - self - - s0 text no_gift
 - self - - s0 text name_unsaid
 - self - - s1 text companions
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -935,6 +965,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1083,11 +1114,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ capital_reached
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -1126,6 +1159,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - self - - s0 text no_gift
 - self - - s0 text name_unsaid
 - self - - s1 text companions
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -1133,6 +1167,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1191,6 +1226,9 @@ known topic rumour s0 text lore.things.wayside.skulls
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
     white wolf's pelt that he wore on his helmet.
@@ -1270,11 +1308,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ festival
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -1322,6 +1362,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - self - - s0 text no_gift
 - self - - s0 text name_unsaid
 - self - - s1 text companions
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
 - known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1331,6 +1372,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1398,6 +1440,9 @@ known topic rumour s0 text lore.things.wayside.skulls
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
     white wolf's pelt that he wore on his helmet.
@@ -1521,6 +1566,12 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
++ known topic rumour s0 text lore.customs.counsel.general
+    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
+    takes a rider, or many at once, to get near him.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
     white wolf's pelt that he wore on his helmet.
@@ -1603,11 +1654,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 
 == roderika @ two_runes
 = as @ fresh
+- known topic fact s0 text lore.customs.counsel.bridge_warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord

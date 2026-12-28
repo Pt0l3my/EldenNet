@@ -1,0 +1,38 @@
+# The replies of v119-flow-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Rest all you like. I've arrows and a shield, should you need them when you get up."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It is. Folk who mean to walk on after dark buy a torch about now. One for you?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That happens. Throwing knives, now, those a man remembers buying. Cheap, too."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "More than he'd like. He carries clay pots, a coat of mail, a telescope. See anything you fancy?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Birds. I've feathers on every arrow here. A bundle would do you more good than dreams."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Less than you think. A few runes the lot."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Arrows, knives, a shield, pots, a torch and more."
+first_token_ms = 600
+chunk_ms = 40

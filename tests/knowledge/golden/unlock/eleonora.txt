@@ -1,7 +1,8 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
@@ -28,6 +29,15 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s1 text lore.customs.counsel.gate_rider
+    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
+    the fight his blows call down red lightning.
+known topic fact s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic fact s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
@@ -133,6 +143,9 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -377,6 +390,18 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
+known topic rumour s0 text lore.customs.counsel.bridge_warden
+    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
+    leaps aside too soon.
+known topic rumour s0 text lore.customs.counsel.castle_lord
+    Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
+    slow to turn on whoever has got behind him.
+known topic rumour s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
+known topic rumour s0 text lore.customs.counsel.general
+    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
+    takes a rider, or many at once, to get near him.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.tanith
@@ -773,6 +798,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ after_godrick
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -795,6 +822,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.altus.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -846,6 +876,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.altus.talk#now
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -897,6 +930,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ after_radahn
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -930,6 +966,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ after_rykard
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -964,6 +1002,10 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.golden_rider
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.smarag#seen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1031,6 +1073,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ capital_reached
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -1066,6 +1110,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1124,6 +1171,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ festival
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1175,6 +1224,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic rumour s0 v0 lore.figures.dragons.greyll#seen
@@ -1321,6 +1373,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 == eleonora @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord

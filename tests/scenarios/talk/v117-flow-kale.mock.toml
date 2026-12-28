@@ -1,0 +1,33 @@
+# The replies of v117-flow-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "It does its job. I've arrows here, and a torch for the dark parts. Looking to buy?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then start with the crafting kit. New folk always need one. Take one along?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A hard trade to be born to. He'd have told you to buy the knives before dark."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Most do. A full quiver helps a bit. I've arrows by the bundle, if you've runes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's quiet, and it pays now and then. So what'll it be, the kit or the torch?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Look all you like. Arrows, knives, a torch, a kit."
+first_token_ms = 600
+chunk_ms = 40

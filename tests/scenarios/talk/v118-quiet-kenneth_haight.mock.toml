@@ -1,0 +1,23 @@
+# The replies of v118-quiet-kenneth_haight.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day! Manners at last, in this wilderness."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Bracing, I call it. Bracing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A long story, and I have no chair to tell it from."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A man of my rank is always troubled by something."
+first_token_ms = 600
+chunk_ms = 40

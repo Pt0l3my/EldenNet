@@ -1,0 +1,38 @@
+# The replies of v119-flow-boc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Only me. Don't mind me. They took my needle and thread, or I'd not be sitting here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nobody comes who could go to that cave for me. My sewing things are in there yet."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That's a dreadful thing. I was near the water too when they took my needle from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There's a fire in that cave. They sit by it, with my sewing things in their paws."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hummed along to it while I sewed. I'd need my needle back for that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "For me it is. For you, perhaps not so much."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My sewing things, from the cave."
+first_token_ms = 600
+chunk_ms = 40

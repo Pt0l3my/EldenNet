@@ -1,7 +1,8 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
@@ -96,6 +97,27 @@ known topic rumour s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic rumour s0 text lore.beasts.wolves_and_hounds.wolves#strays
     Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic rumour s0 text lore.customs.counsel.bridge_warden
+    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
+    leaps aside too soon.
+known topic rumour s0 text lore.customs.counsel.castle_lord
+    Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
+    slow to turn on whoever has got behind him.
+known topic rumour s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
+known topic rumour s1 text lore.customs.counsel.gate_rider
+    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
+    the fight his blows call down red lightning.
+known topic rumour s0 text lore.customs.counsel.risen_lion
+    The worst of the misbegotten who hold Castle Morne is a beast like a lion with a great sword. It is quick and leaps
+    far, and stands open for a moment where it lands.
+known topic rumour s0 text lore.customs.counsel.general
+    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
+    takes a rider, or many at once, to get near him.
+known topic rumour s0 text lore.customs.counsel.swamp_commander
+    O'Neil calls up the shades of his men with his standard, and they fight beside him. Once struck down they stay down,
+    and a rider can outrun them all.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
@@ -1409,6 +1431,12 @@ known topic fact s0 text lore.customs.burial.rites#watchdogs
 known topic fact s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
+known topic fact s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic fact s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
@@ -1606,6 +1634,12 @@ known topic fact s0 text lore.history.age_of_the_tree.godfreys_wars
 known topic fact s0 text lore.history.age_of_the_tree.godfreys_wars#morne
     Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
     for revenge, until Godfrey killed him.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
+known topic fact s0 text lore.history.age_of_the_tree.plenty
+    Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
+    It was soon over, and now all one can do is ask.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -1914,6 +1948,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_godrick
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -1971,6 +2007,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_mohg
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -2106,6 +2145,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_morgott
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 text lore.figures.as_found.goldmask
@@ -2231,6 +2274,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_radahn
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
@@ -2319,6 +2365,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ after_rykard
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -2409,6 +2457,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ ashen
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.golden_rider
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
@@ -2616,6 +2668,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ capital_reached
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -2697,6 +2751,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ erdtree_burned
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.patches#seen
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
@@ -2877,6 +2935,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ festival
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -2961,6 +3021,11 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ late_on
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
+- known topic rumour s0 text lore.customs.counsel.risen_lion
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
 - known topic rumour s0 v0 lore.figures.as_found.kenneth#seen
 - known topic rumour s0 v0 lore.figures.as_found.patches#seen
@@ -3262,6 +3327,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ midway
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
@@ -3367,6 +3433,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ two_runes
 = as @ fresh
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 text lore.customs.counsel.castle_lord
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen

@@ -1,0 +1,158 @@
+# The library: customs / counsel (proposal 0006 §3; B206, how the great foes fight). Our own words, written from the
+# research note docs/authoring/lore/customs/counsel.md and never from the game's text. Each entry says what somebody
+# could tell of one foe to a Tarnished who asks how to beat them, and closes once that foe has fallen. An entry each: as
+# parts of one they would all be told to whoever asks about one. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.counsel.bridge_warden"
+audience = [
+  "home:stormveil", "home:stormhill", "home:limgrave~rumour", "faction:roundtable~rumour", "kind:warrior~rumour",
+  "kind:tarnished~rumour",
+]
+when    = ["!flag('boss.margit')"]
+spoiler = 0
+topics  = ["margit", "fell omen", "horned warden", "beat the warden", "fight the warden", "get past the warden", "man on the bridge"]
+src     = ["lore-note:customs.counsel.bridge_warden"]
+lexicon = ["Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever leaps aside too soon."
+
+  # The thing itself stands in the thief's own list; here is what it is for. Level 1, so that no far traveller holds it:
+  # a merchant who has heard of it would soon be selling it.
+  [[entry.part]]
+  id       = "shackle"
+  audience = ["kind:robber"]
+  spoiler  = 1
+  topics   = ["old shackle", "the shackle", "that shackle", "margit's shackle", "bind the warden"]
+  text     = "An old shackle, made long ago to bind the horned warden of Stormveil's bridge, can still pull him to the ground for a moment."
+
+[[entry]]
+id      = "lore.customs.counsel.castle_lord"
+audience = [
+  "home:stormveil", "home:stormhill~rumour", "faction:roundtable~rumour", "kind:soldier~rumour",
+  "kind:warrior~rumour",
+]
+when    = ["!flag('boss.godrick')"]
+spoiler = 0
+topics  = ["beat godrick", "fight godrick", "fighting godrick", "kill godrick", "defeat godrick", "stand against godrick", "face godrick", "strong is godrick", "godrick weak", "godrick fight", "beat the lord of the castle"]
+src     = ["lore-note:customs.counsel.castle_lord"]
+lexicon = ["Godrick"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is slow to turn on whoever has got behind him."
+
+[[entry]]
+id      = "lore.customs.counsel.golden_rider"
+audience = ["home:limgrave", "faction:roundtable~rumour", "kind:warrior~rumour", "kind:tarnished~rumour"]
+when    = ["!flag('boss.road_sentinel')"]
+spoiler = 0
+topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "rider in gold", "horseman in gold"]
+src     = ["lore-note:customs.counsel.golden_rider"]
+lexicon = ["Church", "Elleh"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the saddle. Nobody has to meet him: there is room to go round him."
+
+[[entry]]
+id      = "lore.customs.counsel.gate_rider"
+audience = [
+  "home:altus", "home:leyndell", "home:gelmir~rumour", "kind:soldier~rumour", "kind:learned~rumour",
+  "kind:tarnished~rumour",
+]
+when    = ["!flag('boss.gate_sentinel')"]
+spoiler = 1
+topics  = ["knight at the gate", "knight at the capital", "rider at the gate", "beat the tree sentinel", "guards the gate of the capital", "guards the capital's gate", "guards the gate to leyndell", "guards leyndell's gate", "tree sentinels", "golden knight at"]
+src     = ["lore-note:customs.counsel.gate_rider"]
+lexicon = ["Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in the fight his blows call down red lightning."
+
+[[entry]]
+id      = "lore.customs.counsel.risen_lion"
+audience = ["home:weeping_peninsula", "kind:soldier~rumour"]
+when    = ["!passed('edgar.released')"]
+spoiler = 0
+topics  = ["leonine", "misbegotten", "beast in the castle", "beast in morne", "beast at morne", "lion in the castle", "beat the beast", "fight the beast", "guards the sword"]
+src     = ["lore-note:customs.counsel.risen_lion"]
+lexicon = ["Castle", "Morne"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "The worst of the misbegotten who hold Castle Morne is a beast like a lion with a great sword. It is quick and leaps far, and stands open for a moment where it lands."
+
+[[entry]]
+id      = "lore.customs.counsel.sorcerers"
+audience = [
+  "kind:warrior", "kind:soldier", "kind:hunter", "kind:sorcery", "kind:tarnished", "kind:trader~rumour",
+  "kind:folk~rumour",
+]
+when    = ["true"]
+spoiler = 0
+topics  = ["fight a sorcerer", "fight sorcerers", "beat a sorcerer", "beat sorcerers", "against a sorcerer", "against sorcerers", "against sorcery", "beat a mage", "fight a mage", "fight mages", "beat rennala", "fight rennala"]
+src     = ["lore-note:customs.counsel.sorcerers"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar or a wall stops most of what they throw."
+
+[[entry]]
+id      = "lore.customs.counsel.red_wolf"
+audience = ["faction:academy"]
+when    = ["!flag('boss.rennala')"]
+spoiler = 1
+topics  = ["red wolf", "radagon's wolf", "wolf in the academy", "beat the wolf", "fight the wolf", "red beast in the academy"]
+src     = ["lore-note:customs.counsel.red_wolf"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "A great red wolf keeps a hall high in the academy, and lets nobody go on. It fights with blades of sorcery, and stands open for a moment after a high leap."
+
+[[entry]]
+id      = "lore.customs.counsel.general"
+audience = [
+  "home:caelid", "faction:redmanes", "faction:roundtable~rumour", "kind:soldier~rumour", "kind:warrior~rumour",
+]
+when    = ["!flag('boss.radahn')"]
+spoiler = 0
+topics  = ["beat radahn", "fight radahn", "fighting radahn", "kill radahn", "defeat radahn", "stand against radahn", "face radahn", "strong is radahn", "radahn weak", "beat the general", "fight the general"]
+src     = ["lore-note:customs.counsel.general"]
+lexicon = ["Radahn"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it takes a rider, or many at once, to get near him."
+
+[[entry]]
+id      = "lore.customs.counsel.swamp_commander"
+audience = ["home:caelid", "kind:soldier~rumour"]
+when    = ["!passed('gowry.needle_in')"]
+spoiler = 0
+topics  = ["o'neil", "oneil", "commander in the swamp", "beat the commander", "fight the commander"]
+src     = ["lore-note:customs.counsel.swamp_commander"]
+lexicon = ["O'Neil"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "O'Neil calls up the shades of his men with his standard, and they fight beside him. Once struck down they stay down, and a rider can outrun them all."
+
+[[entry]]
+id      = "lore.customs.counsel.night_riders"
+audience = [
+  "kind:warrior", "kind:soldier", "kind:hunter", "kind:tarnished", "kind:traveller~rumour", "kind:trader~rumour",
+  "kind:folk~rumour",
+]
+when    = ["true"]
+spoiler = 0
+topics  = ["night's cavalry", "beat the black rider", "fight the black rider", "kill the black rider", "beat the night rider", "fight the night rider", "beat the dark rider", "beat the black knight", "fight the black knight"]
+src     = ["lore-note:customs.counsel.night_riders"]
+content = "base"
+drafted = "assisted"
+review  = "B206-how-the-great-foes-fight"
+text    = "A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given room, he calls up another horse."

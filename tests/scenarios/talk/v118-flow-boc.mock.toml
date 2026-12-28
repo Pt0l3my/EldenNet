@@ -1,0 +1,28 @@
+# The replies of v118-flow-boc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "It's me, down here. I've lost my needle and thread to them in the cave. I'd give much to have it again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They never robbed anybody, birds. My needle is still with them that did."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "And me without my needle! It lies in that cave yet, if somebody would only fetch it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "She'll have been kind, I think. My mother was. It's her needle they kept."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Bring me my sewing things, if it's not too much."
+first_token_ms = 600
+chunk_ms = 40

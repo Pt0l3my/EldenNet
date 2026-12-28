@@ -1,0 +1,28 @@
+# The replies of v116-flow-kenneth.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The finest, and all of it rightly mine. Now, my fort wants winning back. Will you do it?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A trifle! Win back my fort, and the reward will mend more than boots."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A sorry thing. Then strike a blow for order: take my fort from that mad knight."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A Haight does not feel the cold. What he feels is the want of his fort. Will you go?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My fort, my good fellow! South of here, past the Mistwood."
+first_token_ms = 600
+chunk_ms = 40

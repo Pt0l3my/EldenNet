@@ -1,12 +1,13 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== boc @ after_godrick
+== boc @ fresh
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
 self - - s0 text robbed
@@ -96,6 +97,9 @@ known topic fact s0 text lore.customs.burial.rites#unrest
 known topic fact s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic fact s0 text lore.customs.counsel.golden_rider
+    The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
+    saddle. Nobody has to meet him: there is room to go round him.
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
@@ -221,6 +225,9 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -364,8 +371,9 @@ known topic fact s0 text lore.places.limgrave.wayside#siofra_well
 known topic fact s0 text lore.places.limgrave.way_out
     Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
     north-east, and south over the long bridge to the Weeping Peninsula.
-known topic rumour s1 v1 lore.places.limgrave.talk#now
-    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
+known topic fact s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 known topic fact s0 text lore.places.limgrave.animals
     The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -400,8 +408,9 @@ known topic fact s0 text lore.powers.grace.tarnished#why
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v2 lore.powers.grace.road#on
-    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
+known topic fact s0 v0 lore.powers.grace.road#on
+    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
+    Great Rune.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The world was ordered by the Elden Ring, which the queen bore. It is broken now.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -613,6 +622,15 @@ known topic rumour s0 text lore.beasts.wolves_and_hounds.lions
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
+known topic rumour s0 text lore.customs.counsel.bridge_warden
+    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
+    leaps aside too soon.
+known topic rumour s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic rumour s0 text lore.customs.counsel.night_riders
+    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
+    room, he calls up another horse.
 known topic rumour s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
@@ -678,8 +696,8 @@ known topic rumour s0 v0 lore.figures.dragons.makar#seen
 known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
     On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
     for a blade. Her name is Lansseax.
-known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -695,6 +713,9 @@ known topic rumour s0 text lore.figures.road.alexander_jarburg
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
     Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
     for revenge, until Godfrey killed him.
+known topic rumour s0 text lore.history.age_of_the_tree.plenty
+    Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
+    It was soon over, and now all one can do is ask.
 known topic rumour s0 text lore.history.shattering.malenias_march#godrick
     Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#archers
@@ -903,10 +924,11 @@ known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
-known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 text lore.places.liurnia.lake_country
@@ -1017,8 +1039,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.tombs#impaler
 known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
     The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of
     Zamor, a town in the far snows, is held in it.
-known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula was Godrick's, and has had no lord since his death.
+known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
+    rising there.
 known topic rumour s0 text lore.places.weeping_peninsula.traders
     On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in the
     Isolated Merchant's Shack at the western end.
@@ -1080,21 +1103,53 @@ known topic fact s0 text lore.peoples.demi_humans.packs#dark
 known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
+== boc @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
++ known topic rumour s1 v2 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
+
 == boc @ after_mohg
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1105,6 +1160,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1113,19 +1172,29 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ after_morgott
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1135,6 +1204,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
     A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
     Plateau.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1145,6 +1216,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1153,22 +1228,34 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ after_radahn
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.as_found.alexander#seen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1179,17 +1266,37 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ after_rykard
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1198,18 +1305,23 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ ashen
-= as @ after_godrick
+= as @ fresh
+- known topic fact s0 text lore.customs.counsel.golden_rider
 - known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
 - known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.smarag#seen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1217,7 +1329,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
@@ -1240,6 +1355,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s0 v1 lore.figures.dragons.smarag#seen
     The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.altus.talk#now
@@ -1256,6 +1373,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1264,19 +1385,35 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == boc @ capital_reached
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1285,24 +1422,31 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
@@ -1326,6 +1470,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.altus.talk#now
@@ -1340,6 +1486,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1348,22 +1498,38 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == boc @ festival
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1372,61 +1538,20 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
-
-== boc @ fresh
-= as @ after_godrick
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
-- known topic rumour s1 v2 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
-+ known topic fact s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-+ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
-    rising there.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
 == boc @ lake_no_rune
-= as @ after_godrick
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
-- known topic rumour s1 v2 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
-+ known topic fact s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
     Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-+ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
-    rising there.
 
 == boc @ late_on
-= as @ after_godrick
+= as @ fresh
 - self - - s0 text robbed
 - self - - s0 text as_a_tree
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
@@ -1436,10 +1561,11 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic fact s0 v0 lore.figures.as_found.varre#seen
 - known topic fact s0 v0 lore.figures.as_found.yura#seen
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
 - known topic rumour s0 v0 lore.figures.as_found.alexander#seen
@@ -1448,6 +1574,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic rumour s0 v0 lore.figures.dragons.makar#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1455,9 +1582,12 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 - known topic rumour s0 text lore.powers.grace.guidance#rest
 + self - - s1 text service
@@ -1525,6 +1655,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     Erdtree-Gazing Hill, travelling alone.
 + known topic rumour s2 text lore.figures.further_on.boggart
     A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.altus.talk#now
@@ -1543,6 +1675,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1554,6 +1690,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 + known topic fact s1 text lore.places.liurnia.lake_country
@@ -1566,26 +1704,18 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 
 == boc @ midway
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v0 lore.figures.as_found.bernahl#seen
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
 - known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
-- known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
-+ known topic fact s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1606,15 +1736,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1623,20 +1746,31 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
-+ known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
-    rising there.
 
 == boc @ two_runes
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.bridge_warden
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1645,3 +1779,5 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
+    The Weeping Peninsula was Godrick's, and has had no lord since his death.

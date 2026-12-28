@@ -1,0 +1,28 @@
+# The replies of v118-flow-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Mostly, my lord. Say, there's a hole in the wall just yonder. You'd be in without a scratch."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Old and full of eyes. Go by the hole in the wall, and not one of them sees you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A shame, that. There's a larder inside, if you go round by the wall as I told you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The wall path is broad enough for anybody. Shall I point it out?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Round by the wall, where it's broken."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,28 @@
+# The replies of v118-flow-kenneth_haight.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I was calling for help, sir! A villain sits in my fort. Would you throw him out?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Let it come. It can do no worse to my fort than that knight. You will see to him?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An honest stain. Get some more of it at my fort, and I shall call it service."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My sympathies. A reward from a Haight would buy her a healer. The fort first, of course."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My fort, won back from the knight who holds it."
+first_token_ms = 600
+chunk_ms = 40

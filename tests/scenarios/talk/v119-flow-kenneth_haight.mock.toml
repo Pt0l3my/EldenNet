@@ -1,0 +1,38 @@
+# The replies of v119-flow-kenneth_haight.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A good day it will be, once my fort is mine again! Will you see to that?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would hear it better from the walls of my fort. Go and win them back for me!"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A faithless friend. My knight was no better, and he holds my fort still. Deal with him!"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then do not wait! March on my fort this very hour."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I kept a piper at my fort, before that villain took it. Throw him out, and you shall hear one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A reward worthy of a Haight."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My fort won back, and the knight in it cast out."
+first_token_ms = 600
+chunk_ms = 40

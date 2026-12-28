@@ -1,12 +1,13 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== rennala @ after_godrick
+== rennala @ fresh
 known always fact s0 text bio_knows
     Your small ones are scholars born anew. Each birth leaves something amiss, so they come back. They learn by singing.
 known always fact s0 text bio_knows#line_1
@@ -19,6 +20,9 @@ known topic fact s0 text lore.beasts.horrors.iron_women
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
+known topic fact s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 text lore.figures.by_name.moongrum
@@ -276,8 +280,11 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
+== rennala @ after_godrick
+= as @ fresh
+
 == rennala @ after_mohg
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -293,7 +300,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ after_morgott
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -309,10 +316,10 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ after_radahn
-= as @ after_godrick
+= as @ fresh
 
 == rennala @ after_rykard
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -328,7 +335,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ ashen
-= as @ after_godrick
+= as @ fresh
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
@@ -347,7 +354,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == rennala @ capital_reached
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -363,7 +370,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -379,7 +386,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ festival
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -394,14 +401,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
 
-== rennala @ fresh
-= as @ after_godrick
-
 == rennala @ lake_no_rune
-= as @ after_godrick
+= as @ fresh
 
 == rennala @ late_on
-= as @ after_godrick
+= as @ fresh
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
 - known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
@@ -433,7 +437,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     It stands empty behind the manor in the north of Liurnia, to the east.
 
 == rennala @ midway
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -457,7 +461,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ two_runes
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1

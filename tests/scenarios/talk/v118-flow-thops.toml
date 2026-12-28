@@ -1,0 +1,100 @@
+# thops: what they want stands in the replies of the talk so far (V118; docs/lore/reviews on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v118-flow-thops"
+persona = "thops"
+overrides = "pilot-overrides"
+mock = "v118-flow-thops.mock.toml"
+
+[world]
+param = 81427
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is this seat taken?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["asking travellers after a spare key"]
+
+[[step]]
+do = "say"
+text = "The candles smell odd."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["asking travellers after a spare key"]
+
+[[step]]
+do = "say"
+text = "I've forgotten what my home looks like."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["asking travellers after a spare key"]
+
+[[step]]
+do = "say"
+text = "Do you ever get bored?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["asking travellers after a spare key"]
+
+[[step]]
+do = "say"
+text = "What do you need?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["asking travellers after a spare key"]
