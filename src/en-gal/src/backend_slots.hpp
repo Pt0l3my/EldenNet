@@ -52,6 +52,10 @@ enum : std::size_t {
   kSpeechB,
   kSpeech,
   kHudLeads,
+  kWindows,
+  kWindow,
+  kWindowList,
+  kWindowQuestion,
   kElement,  // one element of an array (layout_look)
   kCount
 };

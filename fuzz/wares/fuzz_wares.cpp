@@ -1,0 +1,365 @@
+// en_fuzz_wares: a merchant's goods as a grid (the shell's wares.hpp), and the count that finds where their pictures'
+// numbers stand (wares_census.hpp). What they are told comes from the game's own tables, whose places may be wrong, and
+// from the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each
+// and what that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
+// (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
+// was not for sale, or not known to be; a picture's number that the sheet hasn't got, or a sheet too large; something
+// told of a shop that isn't shown, or its pictures left with GraceUI; a count that never ends though it is answered.
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "en/shell/wares.hpp"
+#include "en/shell/wares_census.hpp"
+
+namespace {
+
+using namespace en;
+using namespace en::shell;
+using proto::WaresAsk;
+using proto::WaresTold;
+
+[[noreturn]] void fail(const char* what) {
+  std::fprintf(stderr, "finding: %s\n", what);
+  std::abort();
+}
+
+struct In {
+  const std::uint8_t* at;
+  std::size_t left;
+  std::uint32_t byte() {
+    if (left == 0) return 0;
+    --left;
+    return *at++;
+  }
+  std::uint32_t two() {
+    const std::uint32_t low = byte();
+    return low | byte() << 8;
+  }
+};
+
+// As the game's text comes out of UTF-16: whole characters, of any length, marks and breaks among them.
+std::string words(In& in, std::size_t bytes) {
+  static constexpr std::string_view kPieces[] = {"a", "tin", " ", ". ", "! ", "\n", "\xC3\xA9", "\xE2\x80\x99",
+                                                 "\xE7\x81\xAF", "\xF0\x9F\x95\xAF", "\"", "\\", "\x01", "ferryman", "  ", "?"};
+  const std::string_view piece = kPieces[in.byte() % std::size(kPieces)];
+  const std::string_view other = kPieces[in.byte() % std::size(kPieces)];
+  std::string out;
+  for (std::size_t n = in.byte() * 8; n != 0 && out.size() + piece.size() + other.size() <= bytes; --n) {
+    out += piece;
+    if (n % 5 == 0) out += other;
+  }
+  return out;
+}
+
+std::size_t characters(std::string_view text) {
+  return static_cast<std::size_t>(
+      std::ranges::count_if(text, [](char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }));
+}
+
+// GraceUI's own rules.
+constexpr std::size_t kBytes = 65'536, kRows = 200, kTabs = 24, kSide = 2'048;
+
+void text_of(const nlohmann::json& at, const char* name, std::size_t most, bool must = false) {
+  const auto found = at.find(name);
+  if (found == at.end()) {
+    if (must) fail("a text that must be there");
+    return;
+  }
+  if (!found->is_string()) fail("a text that is none");
+  const auto& s = found->get_ref<const std::string&>();
+  if (characters(s) > most) fail("a text longer than GraceUI takes");
+  if (must && s.empty()) fail("an empty text");
+}
+
+class Shop {
+ public:
+  void run(In in) {
+    while (in.left != 0) {
+      doing(in);
+      look();
+    }
+  }
+
+ private:
+  void doing(In& in) {
+    switch (in.byte() % 16) {
+      case 0: {
+        const std::uint32_t first = in.two();
+        const std::uint32_t last = first + in.byte();
+        const std::string title = words(in, 400);
+        if (!open_ || first != first_ || last != last_) sale_.clear();
+        open_ = true;
+        first_ = first;
+        last_ = last;
+        w_.open(first, last, title, now_);
+        break;
+      }
+      case 1: w_.show(true, now_); break;
+      case 2: w_.show(false, now_); break;
+      case 3:
+        w_.close(now_);
+        open_ = false;
+        sale_.clear();
+        break;
+      case 4:
+      case 5:
+      case 6: good(in); break;
+      case 7: {  // the end of what is being told
+        WaresTold t;
+        t.ref = ref(in);
+        t.got = static_cast<WaresTold::Got>(in.byte() % 3);
+        if (asked_ && asked_->kind == WaresAsk::Kind::Goods && t.ref == asked_->ref && t.got != WaresTold::Got::Unread) {
+          sale_.insert(coming_.begin(), coming_.end());  // no row comes twice in a run
+        }
+        w_.told(t, now_);
+        if (asked_ && t.ref == asked_->ref) asked_.reset();
+        break;
+      }
+      case 8: {
+        WaresTold t;
+        t.ref = ref(in);
+        t.what = in.byte() % 2 == 0 ? WaresTold::What::Short : WaresTold::What::Long;
+        (void)t.text.try_assign(words(in, proto::kWareText));
+        w_.told(t, now_);
+        break;
+      }
+      case 9: {
+        const std::uint32_t which = in.byte();
+        std::optional<WarePicture> p;
+        if (which % 4 != 0) {
+          p.emplace();
+          p->width = in.byte();
+          p->height = in.byte();
+          p->rgba.assign(std::size_t{4} * p->width * p->height + (which % 4 == 3 ? 1 : 0), '\x7F');
+        }
+        w_.drawn(which >= 128 ? which : picture_, std::move(p), now_);
+        break;
+      }
+      case 10: w_.held(in.byte() % 3 == 0 ? std::nullopt : std::optional(in.two() * 997)); break;
+      case 11: {
+        const std::uint32_t tab = in.byte();
+        w_.turn(tab < proto::kWareTabs.size() ? proto::kWareTabs[tab] : tab % 2 == 0 ? Wares::kAll : "no such tab");
+        break;
+      }
+      case 12: {  // many goods alike
+        const std::uint32_t many = in.byte();
+        In last = in;
+        for (std::uint32_t i = 0; i < many; ++i) {
+          last = in;
+          good(last);
+        }
+        in = last;
+        break;
+      }
+      case 13: {  // a reader that answers all that it is asked, for a while
+        const std::uint32_t many = in.byte(), side = in.byte();
+        const std::string said = words(in, proto::kWareText);
+        for (std::uint32_t i = 0; i < many; ++i) {
+          now_ += 60;
+          look();
+          if (asked_ && asked_->kind == WaresAsk::Kind::Words) {
+            WaresTold t;
+            t.ref = asked_->ref;
+            t.what = WaresTold::What::Short;
+            (void)t.text.try_assign(said);
+            w_.told(t, now_);
+            t.what = WaresTold::What::End;
+            w_.told(t, now_);
+            asked_.reset();
+          }
+          if (picture_ != 0) {
+            w_.drawn(std::exchange(picture_, 0),
+                     WarePicture{side % 129, side % 129, std::string(std::size_t{4} * (side % 129) * (side % 129), '\x60')}, now_);
+          }
+        }
+        break;
+      }
+      default: now_ += in.byte() * 40; break;
+    }
+  }
+
+  std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
+
+  void good(In& in) {
+    WaresTold t;
+    t.what = WaresTold::What::Good;
+    t.ref = ref(in);
+    const std::uint32_t is = in.byte(), more = in.byte();
+    row_ += 1 + more % 4;
+    t.row = row_;
+    t.got = is % 16 == 0 ? WaresTold::Got::Unread : WaresTold::Got::Read;
+    if (const std::uint32_t k = in.byte() % (proto::kItemKinds + 1); k < proto::kItemKinds) t.thing = static_cast<proto::ItemKind>(k);
+    if (const std::uint32_t k = in.byte() % 20; k < proto::kWareTabs.size()) t.tab = static_cast<proto::WareTab>(k);
+    t.number = in.byte();
+    if ((is & 1) != 0) t.price = static_cast<std::int32_t>(in.two() << 16 | in.two());
+    if ((is & 2) != 0) t.coin = static_cast<std::uint8_t>(in.byte() % 3);
+    if ((is & 4) != 0) t.amount = static_cast<std::int16_t>(in.two());
+    if ((is & 8) != 0) t.set = static_cast<std::uint16_t>(in.two());
+    if ((is & 16) != 0) t.icon = in.two();
+    if ((is & 32) != 0) t.sold = static_cast<std::uint8_t>(in.byte());
+    if ((more & 128) != 0) t.offer_flag = 5;
+    if ((more & 64) != 0) t.stock_flag = 6;
+    if ((more & 48) != 0) t.offered = (more & 48) != 16;
+    (void)t.text.try_assign(words(in, proto::kWareText));
+    if (asked_ && asked_->kind == WaresAsk::Kind::Goods && t.ref == asked_->ref) {
+      if (told_n_++ >= proto::kWaresMost) return;  // more are never told
+      if (t.offered == true && t.got == WaresTold::Got::Read) coming_.emplace(t.row, t);
+    }
+    w_.told(t, now_);
+  }
+
+  void look() {
+    w_.tick(now_);
+    if (auto a = w_.ask()) {
+      if (!open_) fail("something asked for no shop");
+      asked_ = a;
+      if (a->kind == WaresAsk::Kind::Goods) {
+        coming_.clear();
+        told_n_ = 0;
+      }
+    }
+    if (const auto p = w_.picture()) {
+      if (p->ref == 0 || !w_.shown()) fail("a picture asked for that nobody sees");
+      picture_ = p->ref;
+    }
+    for (const Wares::Good& g : w_.goods()) {
+      const auto at = sale_.find(g.row);
+      if (at == sale_.end()) fail("a good that was not told as for sale");
+      if (g.name.empty()) fail("a good without a name");
+      if (g.left && (*g.left == 0 || static_cast<std::int32_t>(*g.left) > at->second.amount.value_or(0))) {
+        fail("a good that is sold out, or more of it than there are");
+      }
+    }
+    if (const auto s = w_.sheet()) {
+      if (s->rgba.size() != std::size_t{4} * s->width * s->height) fail("a sheet of another size than it says");
+      if (s->width % kWaresCell != 0 || s->height % kWaresCell != 0) fail("a sheet of no whole cells");
+      if (s->width > kSide || s->height > kSide) fail("a sheet larger than GraceUI takes");
+      cells_ = std::size_t{s->width / kWaresCell} * (s->height / kWaresCell);
+    }
+    if (cells_ != 0 && !w_.shown()) fail("pictures of a shop that isn't shown");  // new ones, or those it had
+    if (const auto b = w_.body()) body(*b);
+    for (const Wares::Note& n : w_.notes()) {
+      if (n.what != "goods" && n.what != "unread" && n.what != "shown") fail("a note of no kind");
+    }
+  }
+
+  void body(const std::string& b) {
+    if (!w_.shown()) fail("a list of a shop that isn't shown");
+    if (b.size() > kBytes) fail("a list longer than GraceUI takes");
+    const nlohmann::json at = nlohmann::json::parse(b, nullptr, false);
+    if (at.is_discarded() || !at.is_object()) fail("a list that is no JSON");
+    text_of(at, "title", 80, true);
+    text_of(at, "note", 40);
+    text_of(at, "empty", 200);
+    std::vector<std::string> ids;
+    const auto id = [&](const nlohmann::json& one) {
+      const std::string s = one.at("id").get<std::string>();
+      const bool ours = !s.empty() && s.size() <= 64 && std::ranges::all_of(s, [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+      });
+      if (!ours) fail("an id that GraceUI doesn't take");
+      if (std::ranges::find(ids, s) != ids.end()) fail("an id given twice");
+      ids.push_back(s);
+    };
+    const auto picture = [&](const nlohmann::json& one) {
+      if (const auto p = one.find("picture"); p != one.end() && p->get<std::size_t>() >= cells_) fail("a picture that the sheet hasn't got");
+    };
+    if (at.at("tabs").size() > kTabs || at.at("rows").size() > kRows) fail("more than GraceUI takes");
+    for (const auto& one : at.at("tabs")) {
+      id(one);
+      text_of(one, "label", 24, true);
+      picture(one);
+    }
+    if (std::ranges::find(ids, at.at("tab").get<std::string>()) == ids.end()) fail("a tab that isn't there");
+    ids.clear();
+    for (const auto& one : at.at("rows")) {
+      id(one);
+      text_of(one, "label", 200, true);
+      text_of(one, "note", 400);
+      text_of(one, "value", 24);
+      text_of(one, "value_note", 40);
+      text_of(one, "kind", 60);
+      picture(one);
+      if (w_.chosen(one.at("id").get<std::string>()) == nullptr) fail("a row that is no good");
+    }
+  }
+
+  Wares w_;
+  bool open_ = false;
+  std::uint32_t first_ = 0, last_ = 0;
+  std::uint64_t now_ = 1'000;
+  std::uint32_t row_ = 0, picture_ = 0;
+  std::size_t cells_ = 0, told_n_ = 0;
+  std::optional<WaresAsk> asked_;
+  std::map<std::uint32_t, WaresTold> coming_, sale_;  // told as for sale: of the reading at hand, and of those before
+};
+
+// Asked and answered every time, be it that nothing was found, a count comes to its end, with a note for each kind it was given a place of.
+void count(In in) {
+  WaresCensus::Places places;
+  std::size_t kinds = 0;
+  for (auto& p : places) {
+    if (const std::uint32_t at = in.byte(); at % 3 != 0) {
+      p = at * 2;
+      ++kinds;
+    }
+  }
+  const bool never = in.byte() % 4 == 3;  // the game's picture sheets are never found
+  WaresCensus c(places);
+  std::size_t told = 0;
+  for (std::size_t turn = 0;; ++turn) {
+    if (turn > 4 * proto::kItemKinds * (proto::kWareRow + 4)) fail("a count that never ends");
+    const bool over = c.step();
+    for (const auto& n : c.notes()) {
+      if (n.pictured > n.numbers || n.held > n.rows) fail("more counted than there are");
+      told += n.own ? 1 : 0;
+    }
+    if (over) break;
+    if (const auto a = c.ask()) {
+      if ((a->ref & kCensusRefs) == 0) fail("a question's number like a shop's");
+      WaresTold t;
+      t.ref = a->ref;
+      const std::uint32_t bytes = std::min<std::uint32_t>(in.byte() * 4, proto::kWareRow), rows = in.byte() % 80;
+      const std::uint32_t seed = in.byte();
+      t.what = WaresTold::What::Raw;
+      for (std::uint32_t r = 0; r < rows; ++r) {
+        t.got = seed != 0 && r % seed == 7 ? WaresTold::Got::Unread : WaresTold::Got::Read;
+        t.bytes = r % 9 == 8 ? bytes / 2 : bytes;
+        for (std::uint32_t i = 0; i < t.bytes; ++i) t.raw[i] = static_cast<std::byte>(i % (seed + 1) == 0 ? r : i % 7 == 0 ? 0xFF : 0);
+        c.told(t);
+      }
+      t.what = WaresTold::What::End;
+      c.told(t);
+    }
+    if (const auto p = c.pictured()) {
+      if (p->numbers.empty() || !std::ranges::is_sorted(p->numbers) || p->numbers.front() == 0) fail("numbers that are none");
+      const std::uint32_t how = in.byte();
+      c.found(p->ref, never || how % 5 == 1 ? std::nullopt : std::optional(static_cast<std::uint32_t>(how % (p->numbers.size() + 1))));
+    }
+  }
+  if (told > kinds) fail("a kind's own place told twice");
+}
+
+}  // namespace
+
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
+  if (size == 0) return 0;
+  const In in{data + 1, size - 1};
+  if (data[0] % 8 == 7) {
+    count(in);
+  } else {
+    Shop{}.run(in);
+  }
+  return 0;
+}

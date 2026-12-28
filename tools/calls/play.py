@@ -219,11 +219,13 @@ def taken(run):
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
     stretches = [f for f in lines if f.get("what") == "said"]
-    chose = sum(number(f, "chose") for f in stretches)
-    if chose:
-        known = sum(number(f, "chose") for f in stretches if number(f, "offers"))
-        said.append(f"Choices that the game's own number showed: {chose}; the answers on offer were known for {known}, and "
-                    f"{sum(number(f, 'on_offer') for f in stretches)} of these were one of them.")
+    # Two places of the game's say what was chosen: the list's number, and the window's own, which has a question's too.
+    for count, among, whose in (("chose", "on_offer", "game's own number"), ("picked", "picked_on_offer", "window's own number")):
+        chose = sum(number(f, count) for f in stretches)
+        if chose:
+            known = sum(number(f, count) for f in stretches if number(f, "offers"))
+            said.append(f"Choices that the {whose} showed: {chose}; the answers on offer were known for {known}, and "
+                        f"{sum(number(f, among) for f in stretches)} of these were one of them.")
     heard = [f for f in stretches if number(f, "said")]
     if heard:
         firsts = [number(f, "first") for f in heard if number(f, "named")]

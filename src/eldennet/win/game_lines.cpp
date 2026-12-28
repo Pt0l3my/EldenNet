@@ -126,7 +126,7 @@ void write_notes(Talk& t) {
     Line l("game_lines");
     l.word("what", "said").num("named", n.named).num("said", n.said).num("first", n.first).num("in_order", n.in_order)
         .num("known_ms", n.known_ms).num("first_ms", n.first_ms).num("offers", n.offers).num("chose", n.chose)
-        .num("on_offer", n.on_offer);
+        .num("on_offer", n.on_offer).num("picked", n.picked).num("picked_on_offer", n.picked_on_offer);
     if (n.named == 0) l.word("none", t.none);
     log(l);
   }
@@ -225,6 +225,7 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   if (snapshot != nullptr && want) {
     const auto& ui = snapshot->ui;
     t.said.entry(ui.talk_entry);
+    t.said.choice(ui.talk_choice);
     t.said.line(ui.talk_speaker == want->body ? ui.talk_line.value_or(0) : 0, now);
   }
   if (on && !std::exchange(t.warmed, true)) {

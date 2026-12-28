@@ -210,6 +210,11 @@ struct Ui {
   // lead). Empty where the build doesn't name it, and until the talk's words are asked for (ErBackend::ask_talk).
   static constexpr std::uint32_t kNoEntry = 0xFFFF'FFFF;
   std::optional<std::uint32_t> talk_entry;
+  // What was chosen in the talk's window itself, a second lead (Lodestar's round 66): kNoEntry while one is up with
+  // nothing chosen, a question's as well; then the number that the script gave the entry or the answer, 0 for leaving,
+  // which stands until the next window. talk_entry keeps a shop's number after the shop, over the list that comes back;
+  // this one doesn't. Empty as that one is. No recording carries it.
+  std::optional<std::uint32_t> talk_choice;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

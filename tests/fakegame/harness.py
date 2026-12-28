@@ -6089,21 +6089,29 @@ for name, way, check, what in (
          what="The game's own talk in the person's own words (O267), " + what)
 
 
+TALK_SAID = {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0, "picked": 1, "picked_on_offer": 0}
+
+
 # The same talk with the switch that only watches ("dry"), and the devkit's own reader beside the game as the DLL starts
 # it: in the world it is started once and asked to open the game it stands beside. This one is no game that it knows, so
 # it says why and is ended, and isn't tried again; the talk goes on as the game made it, and nothing of ours is asked of
 # a model or shown.
 def install_talk_reader(paths):
     install_talk_taken(paths)
-    # The number of the entry chosen last in a person's list, where --families keeps it: past the desk's copy.
+    # The numbers of the entry chosen last in a person's list, where --families keeps them: past the desk's copy, and in
+    # the first of its blocks, as the talk's window.
     layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
     with open(layout) as f:
         body = f.read()
     kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
     assert body.count(kinds) == 1, "the layout's open_kinds was not found"
     with open(layout, "w") as f:
-        f.write(body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", '
-                                            'status = "lead" }', 1))
+        body = body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", status = '
+                                           '"lead" }, windows = { off = 0x80, ty = "ptr", far = true, group = "ui", '
+                                           'status = "lead" }', 1)
+        body += ('\n[class.windows]\ncopy_size = 0x58\nstatus = "lead"\n[class.windows.fields]\n'
+                 'choice = { off = 0x5C, ty = "i32", far = true, group = "ui" }\n')
+        f.write(body)
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
 
 
@@ -6120,12 +6128,12 @@ def check_talk_reader(r):
          "the reader's steps: %s" % reader, failures)
     failures += any_line(r, "ELDENNET", "game_lines", what="unknown", lines=0, answers=0)
     failures += any_line(r, "ELDENNET", "game_lines", what="words", state="off")  # the fake game's table has none
-    # What the talk came to, in counts: its three lines, none of them named, and the one choice that the game's number
-    # showed, with no answers on offer to hold it against.
+    # What the talk came to, in counts: its three lines, none of them named, and the one choice that each of the game's two
+    # numbers showed, with no answers on offer to hold it against.
     said = [e for e in r.events("ELDENNET", "game_lines") if e.get("what") == "said"]
     print("what was said: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in said))
-    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in ("named", "said", "offers", "chose", "on_offer")}
-    need(total == {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0}, "the counts: %s" % total, failures)
+    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in TALK_SAID}
+    need(total == TALK_SAID, "the counts: %s" % total, failures)
     talk = [(e.get("what"), e.get("ok"), e.get("lines")) for e in r.events("ELDENNET", "game_talk")]
     need(not any(what in ("asked", "answered") or (what == "met" and ok == "1") for what, ok, _ in talk),
          "a talk was taken over without its lines: %s" % talk, failures)

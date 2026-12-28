@@ -1613,6 +1613,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (block == nullptr) block = static_cast<char*>(fakegame::alloc_block(0x100));
           }
           put(blocks[0], 0x58, family);
+          if (npc) put(blocks[0], 0x5C, family == 1 ? 0xFFFF'FFFFu : 1u);  // and stands until the next one
           put(blocks[1], 0x48, list ? 7u : 0u);
           put(blocks[1], 0x8C, npc ? 0xFFFF'FFFFu : 0u);
           put(blocks[2], 0x60, family);

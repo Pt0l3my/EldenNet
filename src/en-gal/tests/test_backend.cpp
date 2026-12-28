@@ -2820,7 +2820,10 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
          "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
          "menu_up = { off = 0x34, ty = \"u32\", group = \"ui\" }, "
-         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" } }");
+         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
+         "windows = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
+  layout += "\n[class.windows]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.windows.fields]\n"
+            "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n";
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
             "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
@@ -2908,6 +2911,20 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   CHECK(entry(en::proto::Ui::kNoEntry) == Entry(en::proto::Ui::kNoEntry));
   CHECK(entry(99) == Entry(99));
   CHECK(entry(0) == Entry(0));
+  // And the talk's windows have their own, behind the menus; without them neither the entry nor the menus go.
+  const std::uint64_t windows = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(menus + 0x208, windows);
+  w.mem.put<std::uint32_t>(windows + 0x178, 2);
+  CHECK(entry(99) == Entry(99));
+  CHECK(snap.ui.talk_choice == Entry(2));
+  w.mem.put<std::uint32_t>(windows + 0x178, 0xFFFF'FFFFu);
+  CHECK(entry(99) == Entry(99));
+  CHECK(snap.ui.talk_choice == Entry(en::proto::Ui::kNoEntry));
+  for (const std::uint64_t none : {std::uint64_t{0}, std::uint64_t{0x7000'0000'0000}}) {
+    w.mem.put<std::uint64_t>(menus + 0x208, none);
+    CHECK(entry(98) == Entry(98));
+    CHECK(snap.ui.talk_choice == Entry());
+  }
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 
