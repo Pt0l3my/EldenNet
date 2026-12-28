@@ -21,8 +21,9 @@ every speaker that a trader names a price.
 
 ## Checked
 
-- The picks of 21,255 single questions: ten questions on a price or a charge now find the line; two others lose or
-  change one general line, through the rewording of O'Neil's.
+- The picks of 21,255 single questions: ten questions on a price or a charge now find the line, in 90 turns. In some
+  of them it takes the place of a general line on battle arts or the Great Runes. (Counted again on 2026-12-28, after
+  V122.)
 
 - Lint and encyclopedia check: nothing. Full run 138 of 138, core 1,269 of 1,269, no error over 302 states.
 
@@ -37,3 +38,9 @@ The line is taken out again. It stopped made-up prices where the question names 
 the teacher of sorcery and the pastor. Asked for arrows, a torch or a healing prayer, the model reads the list in
 which the thing stands, and makes the price up. The plan asked for at least half with both models, and the smaller
 fell short by one reply. The coin's line stays as reworded. V122 tries the price in the lists themselves.
+
+## After V122 (2026-12-28)
+
+The line is back as it was, and each seller's own list begins with the same thought: "The price of a thing here is
+marked beside it in runes and never named aloud." With both, one reply of 48 made a price up, against 36 of 48
+without.

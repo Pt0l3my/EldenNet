@@ -60,6 +60,8 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   miners at work: both are told, with "still". "That tower" on the peninsula is the Tower of Return, which has a page
   of its own.
 - **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
+- **Second wordings (B208, later on 2026-12-28):** once the bear at the back of Earthbore Cave is beaten
+  (`boss.earthbore_bear`; Quarry, message 97), the line says that it is there no more.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

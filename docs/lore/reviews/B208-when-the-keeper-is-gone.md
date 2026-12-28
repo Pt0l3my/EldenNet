@@ -60,3 +60,21 @@ where there is room.
 - Lint and encyclopedia check: nothing. Full run 138 of 138, core 1,269 of 1,269, no error over 302 states.
 - **For the second reader:** the three of level 2 and 3 (Yelough Anix Tunnel, Giants' Mountaintop Catacombs,
   Giant-Conquering Hero's Grave), and whether any of the 19 is told wrongly once its keeper is gone.
+
+## Four more, the same day
+
+Asked for the last four places whose line still named a keeper as always there, Quarry found a fall for each in the
+same reading (message 97). That the script sets the flag as the fight ends is a FACT; that the map is the place named
+is LIKELY, and so is that the flag of a place with two foes comes once both are beaten.
+
+| Place | Flag | Level |
+|---|---|---|
+| Earthbore Cave | `boss.earthbore_bear` | 0 |
+| Dragonbarrow Cave | `boss.barrow_cave_beastmen` | 1 |
+| Perfumer's Grotto | `boss.grotto_hunter` | 1 |
+| Consecrated Snowfield Catacombs | `boss.snowfield_tomb_warden` | 3 |
+
+Two test talks (`b211-gone-*`) find the second wording and not the first. Full run 138 of 138 (one stored prompt
+renewed, for V122's wording), core 1,269 of 1,269, no error over 304 states.
+
+- **For the second reader:** the one of level 3.
