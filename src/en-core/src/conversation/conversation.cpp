@@ -1941,6 +1941,9 @@ struct Conversation::Impl {
     for (const NameReading& n : known.asked.read) {
       out->calls.push_back(CallNote{CallNote::What::NameRead, r.request, conv->id, r.id, {}, {}, n.typed, n.name});
     }
+    for (const NameReading& w : known.asked.slips) {
+      out->calls.push_back(CallNote{CallNote::What::WordRead, r.request, conv->id, r.id, {}, {}, w.typed, w.name});
+    }
     out->requests.push_back(proto::LlmRequest::chat(r.request, std::move(request)));
     return true;
   }

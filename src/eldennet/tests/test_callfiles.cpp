@@ -177,6 +177,10 @@ TEST_CASE("call files: the names read for what was typed stand with the request,
                                                   json{{"typed", "[path]"}, {"read_as", "radahn"}}}));
   const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 2100, ended(7, "Down to the shore.")));
   CHECK_FALSE(came.contains("names_read"));  // said once, beside what was sent
+  // A word typed with a slip is told on the page alone (B200).
+  calls.note(core::CallNote{core::CallNote::What::WordRead, 7, 1, 1, {}, {}, "mercahnt", "merchant"}, 1000);
+  REQUIRE(calls.view().rows[0].words_read.size() == 1);
+  CHECK(entry_now().dump().find("mercahnt") == std::string::npos);
 }
 
 TEST_CASE("call files: the request's fields stay in their order, the pairing first") {

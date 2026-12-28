@@ -309,6 +309,14 @@ TEST_CASE("payloads: the names read for what was typed stand under what was sent
   CHECK(*(column - 1) == json{{"list", json::array({"\"malania\" was read as \"malenia\"",
                                                     "\"general radan\" was read as \"radahn\""})}});
   CHECK((*(column - 2))["heading"] == "Names in your line");
+  // And the words typed with a slip after them (B200).
+  calls.rows[1].words_read = {{"mercahnt", "merchant"}};
+  const json both = payload_body(&world(), &calls, "18")["blocks"];
+  const auto after = std::find(both.begin(), both.end(), json{{"column", true}});
+  REQUIRE(after - both.begin() >= 4);
+  CHECK(*(after - 1) == json{{"list", json::array({"\"mercahnt\" was read as \"merchant\""})}});
+  CHECK((*(after - 2))["heading"] == "Words in your line");
+  CHECK((*(after - 4))["heading"] == "Names in your line");
 }
 
 TEST_CASE("payloads: a call whose payload was not kept shows its figures alone") {
