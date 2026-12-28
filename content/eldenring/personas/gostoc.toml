@@ -84,6 +84,8 @@ spoiler = 3
 to     = "lore.figures.as_found.nepheli"
 when   = ["!since('new_court')"]
 inside = true
+[[belongs.tie]]                     # what is sold here has its price beside it (B209)
+to = "lore.customs.trade.prices"
 
 
 [[stages]]

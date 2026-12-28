@@ -129,6 +129,9 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.customs.trade.prices
+    What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the
+    same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.hosts_at_war
@@ -1586,6 +1589,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
++ known topic fact s3 text stock_price
+    The price of a thing here is marked beside it in runes and never named aloud.
 + known topic fact s3 text stock_at_court
     For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler,
     a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a

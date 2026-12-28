@@ -8,6 +8,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == patches @ fresh
+known topic fact s0 text stock_price
+    The price of a thing here is marked beside it in runes and never named aloud.
 known topic fact s0 text stock
     For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an
     estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb
@@ -172,6 +174,9 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.customs.trade.prices
+    What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the
+    same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.fighting
@@ -1059,7 +1064,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own.
-known topic rumour s0 text lore.places.weeping_peninsula.caves#earthbore
+known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
     Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps
     at the back.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
@@ -1352,6 +1357,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 
 == patches @ after_rykard
 = as @ fresh
+- known topic fact s0 text stock_price
 - known topic fact s0 text stock
 - known always fact s0 text stock_lacks
 - known topic fact s0 text stock_food
@@ -1835,6 +1841,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 text lore.places.volcano_manor.house
 - known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+- known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 + news - fact s2 text manor_lady
@@ -1954,6 +1961,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic rumour s0 v1 lore.places.weeping_peninsula.caves#earthbore
+    The great bear that slept at the back of Earthbore Cave is there no more. The cave is in the cliffs at the north end
+    of the Weeping Peninsula, and rats live in it.
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.

@@ -308,7 +308,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own.
-known topic rumour s0 text lore.places.weeping_peninsula.caves#earthbore
+known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
     Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps
     at the back.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
@@ -1230,6 +1230,7 @@ known topic fact s0 text lore.things.wayside.skulls
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
@@ -1294,6 +1295,9 @@ known topic fact s0 text lore.things.wayside.skulls
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s0 v1 lore.places.weeping_peninsula.caves#earthbore
+    The great bear that slept at the back of Earthbore Cave is there no more. The cave is in the cliffs at the north end
+    of the Weeping Peninsula, and rats live in it.
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.

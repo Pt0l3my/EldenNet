@@ -1,0 +1,41 @@
+# hewg: asked what a thing costs, the prompt says where the price is seen (B209; docs/lore/reviews/B209 on docs/lore).
+# Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b209-price-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "b209-price-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v35_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How much do you want for strengthening my sword?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["What a thing costs, be it goods"]
+prompt_lacks = ["a trader names a price"]

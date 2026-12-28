@@ -1,0 +1,41 @@
+# b212: a price asked for finds the seller's own list, which begins with where prices stand (V122). Our own scenario,
+# invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b212-price-gostoc"
+persona = "gostoc"
+overrides = "pilot-overrides"
+mock = "b212-price-gostoc.mock.toml"
+
+[world]
+param = 81412
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v9_road_court"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How much are those heavy bolts?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["never named aloud. For sale here are pickled"]
+prompt_lacks = ["each for its price"]

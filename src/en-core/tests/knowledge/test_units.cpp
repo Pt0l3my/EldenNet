@@ -427,6 +427,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b190 = e.id == "lore.places.stormveil.beyond";
     const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
     const bool b206 = e.id.starts_with("lore.customs.counsel.");
+    const bool b209 = e.id == "lore.customs.trade.prices";
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -447,6 +448,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b206 ? "B206-how-the-great-foes-fight"
                         : b207 ? "B207-what-a-newcomer-asks"
+                        : b209 ? "B209-what-it-costs"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -570,7 +572,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
                    "lore.customs.roads.heights", "lore.customs.roads.deep_water", "lore.customs.roads.climbing",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside",
-                   "lore.customs.trade.runes_won", "lore.customs.war.hosts_at_war",
+                   "lore.customs.trade.prices", "lore.customs.trade.runes_won",
+                   "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
                    "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",

@@ -90,7 +90,7 @@ spoiler   = 0
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
-text      = "Prayers taught here, each for its price in runes: heal, urgent heal, cure poison, magic fortification, flame fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+text      = "The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, cure poison, magic fortification, flame fortification, rejection, catch flame and flame sling, and what is written in a prayer book brought here."
 
 [[segment]]
 id        = "taught_seeking"
@@ -99,7 +99,7 @@ spoiler   = 2
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
-text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+text      = "The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, rejection, catch flame and flame sling, and what is written in a prayer book brought here."
 
 [[segment]]
 id        = "taught_found"
@@ -108,7 +108,7 @@ spoiler   = 2
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
-text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, discus of light, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+text      = "The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great heal, cure poison, magic, flame and lightning fortification, discus of light, rejection, catch flame and flame sling, and what is written in a prayer book brought here."
 
 [[segment]]
 id        = "taught_answered"
@@ -117,7 +117,7 @@ spoiler   = 2
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
-text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, discus of light, immutable shield, rejection, catch flame and flame sling. That is all, but for what stands in a prayer book brought here."
+text      = "The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great heal, cure poison, magic, flame and lightning fortification, discus of light, immutable shield, rejection, catch flame and flame sling, and what stands in a prayer book brought here."
 
 # What they keep to themselves (held to V42, 2026-12-25).
 

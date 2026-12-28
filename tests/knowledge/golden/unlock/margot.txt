@@ -127,7 +127,7 @@ known topic fact s0 text lore.places.altus.guard#bridge
 known topic fact s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
-known topic fact s0 text lore.places.altus.caves#grotto
+known topic fact s0 v0 lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
@@ -648,6 +648,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 
 == margot @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.caves#grotto
 - known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
 - known topic fact s0 v0 lore.places.altus.caves#old_tunnel
 - known topic fact s0 v0 lore.places.altus.caves#writheblood
@@ -668,6 +669,9 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
++ known topic fact s1 v1 lore.places.altus.caves#grotto
+    The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
+    grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.
 + known topic fact s1 v1 lore.places.altus.caves#altus_tunnel
     The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
     Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.

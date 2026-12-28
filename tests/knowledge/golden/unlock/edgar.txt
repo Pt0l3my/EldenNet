@@ -341,7 +341,7 @@ known topic fact s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic fact s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own.
-known topic fact s0 text lore.places.weeping_peninsula.caves#earthbore
+known topic fact s0 v0 lore.places.weeping_peninsula.caves#earthbore
     Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps
     at the back.
 known topic fact s0 text lore.places.weeping_peninsula.caves#tombsward_cave
@@ -730,7 +730,7 @@ known topic rumour s0 text lore.places.caelid.animals
     Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -1433,6 +1433,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 = as @ fresh
 - known topic fact s0 text lore.customs.counsel.risen_lion
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.weeping_peninsula.caves#earthbore
 - known topic fact s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic fact s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic fact s0 v0 lore.places.weeping_peninsula.talk#now
@@ -1453,6 +1454,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -1474,6 +1476,9 @@ known topic rumour s0 text lore.things.wayside.skulls
     sword was unsafe.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s0 v1 lore.places.weeping_peninsula.caves#earthbore
+    The great bear that slept at the back of Earthbore Cave is there no more. The cave is in the cliffs at the north end
+    of the Weeping Peninsula, and rats live in it.
 + known topic fact s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.
@@ -1512,6 +1517,9 @@ known topic rumour s0 text lore.things.wayside.skulls
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.

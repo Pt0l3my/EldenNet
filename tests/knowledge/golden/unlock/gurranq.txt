@@ -157,7 +157,7 @@ known topic fact s0 text lore.places.dragonbarrow.heights#tower
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 known topic fact s0 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-known topic fact s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic fact s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic fact s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -765,6 +765,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.dragons.greyll#seen
 - known topic fact s0 v0 lore.places.caelid.talk#now
+- known topic fact s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic fact s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
@@ -790,6 +791,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic fact s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic fact s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.

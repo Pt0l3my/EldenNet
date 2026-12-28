@@ -44,7 +44,7 @@ certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
 lexicon   = ["Carian"]
-text      = "Sorceries taught here to a pupil, each for its price in runes: Carian phalanx, Carian retaliation, glintstone icecrag and freezing mist. That is all, but for what is written in a scroll that is brought here."
+text      = "The price of a sorcery here is marked beside it in runes and never named aloud. Taught to a pupil are Carian phalanx, Carian retaliation, glintstone icecrag and freezing mist. That is all, but for what is written in a scroll that is brought here."
 
 # What they keep to themselves (held to V42, 2026-12-25).
 

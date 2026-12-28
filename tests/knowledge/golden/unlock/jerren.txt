@@ -922,7 +922,7 @@ known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
-known topic rumour s0 text lore.places.altus.caves#grotto
+known topic rumour s0 v0 lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
@@ -972,7 +972,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights#tower
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 known topic rumour s0 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -1703,12 +1703,14 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 - known topic rumour s0 v0 lore.figures.dragons.greyll#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
+- known topic rumour s0 v0 lore.places.altus.caves#grotto
 - known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#old_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#writheblood
 - known topic rumour s0 v0 lore.places.altus.tombs#wyndham_tomb
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
 - known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -1827,6 +1829,9 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     more.
 + known topic rumour s2 v1 lore.places.altus.shaded_castle#holder
     Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
++ known topic rumour s1 v1 lore.places.altus.caves#grotto
+    The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
+    grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.
 + known topic rumour s1 v1 lore.places.altus.caves#altus_tunnel
     The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
     Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
@@ -1845,6 +1850,9 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
     The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.

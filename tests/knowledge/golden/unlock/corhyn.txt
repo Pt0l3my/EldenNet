@@ -9,9 +9,9 @@
 
 == corhyn @ fresh
 known topic fact s0 text taught
-    Prayers taught here, each for its price in runes: heal, urgent heal, cure poison, magic fortification, flame
-    fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is
-    brought here.
+    The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, cure
+    poison, magic fortification, flame fortification, rejection, catch flame and flame sling, and what is written in a
+    prayer book brought here.
 known asked fact s0 text me_kept
     Asked of your birth, your people or your years before the faith, you say that your life is the faith's now, and
     speak of that.
@@ -283,7 +283,7 @@ known topic rumour s0 text lore.places.altus.guard#bridge
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
-known topic rumour s0 text lore.places.altus.caves#grotto
+known topic rumour s0 v0 lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
@@ -363,7 +363,7 @@ known topic rumour s0 text lore.places.caelid.animals
     Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -789,6 +789,9 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.prices
+    What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the
+    same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.fighting
@@ -1381,9 +1384,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     the Golden Order knows no god but Marika, yet in his reckoning he has come upon the name of Radagon, her second
     husband. Who was he, then?
 + known topic fact s2 text taught_found
-    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
-    flame fortification, lightning fortification, discus of light, rejection, catch flame and flame sling. That is all,
-    but for what is written in a prayer book that is brought here.
+    The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great
+    heal, cure poison, magic, flame and lightning fortification, discus of light, rejection, catch flame and flame
+    sling, and what is written in a prayer book brought here.
 + self - - s2 text us_master
     It was this Tarnished who told you where to find the master you were looking for.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1646,9 +1649,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     What came from between the stars is gone from the bottom of the Yelough Anix Tunnel. The tunnel is a mine in the
     cliff below the Yelough Anix Ruins, and miners still dig both kinds of smithing stone there beside lords with skin
     like stone.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
-    The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
-    walks there, eaten with rot.
++ known topic rumour s3 v1 lore.places.mountaintops.hidden_field#snow_tomb
+    The great warden of the graves, eaten with rot, is gone from the Consecrated Snowfield Catacombs. The catacombs are
+    in the cliffs on the snowfield's east side.
 + known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
     Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone before its
     door.
@@ -1778,9 +1781,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden
     Order itself, and you cannot understand why he makes for the giants' forbidden peak.
 + known topic fact s2 text taught_answered
-    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
-    flame fortification, lightning fortification, discus of light, immutable shield, rejection, catch flame and flame
-    sling. That is all, but for what stands in a prayer book brought here.
+    The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great
+    heal, cure poison, magic, flame and lightning fortification, discus of light, immutable shield, rejection, catch
+    flame and flame sling, and what stands in a prayer book brought here.
 + self - - s2 text us_master
     It was this Tarnished who told you where to find the master you were looking for.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1841,7 +1844,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s3 v0 lore.places.mountaintops.hidden_field#anix_tunnel
     The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
     stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
++ known topic rumour s3 v0 lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
 + known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
@@ -1958,6 +1961,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.figures.road.borealis#seen
+- known topic rumour s0 v0 lore.places.altus.caves#grotto
 - known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#old_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#writheblood
@@ -1968,6 +1972,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 text lore.places.altus.peril
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -1995,9 +2000,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him
     and are proud to serve him. He does not speak.
 + known topic fact s2 text taught_found
-    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
-    flame fortification, lightning fortification, discus of light, rejection, catch flame and flame sling. That is all,
-    but for what is written in a prayer book that is brought here.
+    The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great
+    heal, cure poison, magic, flame and lightning fortification, discus of light, rejection, catch flame and flame
+    sling, and what is written in a prayer book brought here.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
@@ -2023,6 +2028,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     breath was ice.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 v1 lore.places.altus.caves#grotto
+    The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
+    grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.
 + known topic rumour s1 v1 lore.places.altus.caves#altus_tunnel
     The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
     Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
@@ -2047,6 +2055,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.
@@ -2160,9 +2171,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask. You suppose
     that he is somewhere nearer the Erdtree.
 + known topic fact s2 text taught_seeking
-    Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification,
-    flame fortification, lightning fortification, rejection, catch flame and flame sling. That is all, but for what is
-    written in a prayer book that is brought here.
+    The price of a prayer here is marked beside it in runes and never named aloud. Taught are heal, urgent heal, great
+    heal, cure poison, magic fortification, flame fortification, lightning fortification, rejection, catch flame and
+    flame sling, and what is written in a prayer book brought here.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 text lore.figures.further_on.rya

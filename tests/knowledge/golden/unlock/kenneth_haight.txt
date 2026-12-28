@@ -869,7 +869,7 @@ known topic rumour s0 text lore.places.altus.guard#bridge
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
-known topic rumour s0 text lore.places.altus.caves#grotto
+known topic rumour s0 v0 lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
@@ -1012,7 +1012,7 @@ known topic rumour s0 text lore.places.caelid.animals
     Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
-known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -1273,7 +1273,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own.
-known topic rumour s0 text lore.places.weeping_peninsula.caves#earthbore
+known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
     Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps
     at the back.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
@@ -1861,9 +1861,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     What came from between the stars is gone from the bottom of the Yelough Anix Tunnel. The tunnel is a mine in the
     cliff below the Yelough Anix Ruins, and miners still dig both kinds of smithing stone there beside lords with skin
     like stone.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
-    The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
-    walks there, eaten with rot.
++ known topic rumour s3 v1 lore.places.mountaintops.hidden_field#snow_tomb
+    The great warden of the graves, eaten with rot, is gone from the Consecrated Snowfield Catacombs. The catacombs are
+    in the cliffs on the snowfield's east side.
 + known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
     Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone before its
     door.
@@ -2032,7 +2032,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s3 v0 lore.places.mountaintops.hidden_field#anix_tunnel
     The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
     stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
++ known topic rumour s3 v0 lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
 + known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
@@ -2139,6 +2139,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.figures.road.borealis#seen
+- known topic rumour s0 v0 lore.places.altus.caves#grotto
 - known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#old_tunnel
 - known topic rumour s0 v0 lore.places.altus.caves#writheblood
@@ -2153,6 +2154,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.caelid.tombs#lesser_tree
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
@@ -2163,6 +2165,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.mountaintops.caves#giants_tomb
 - known topic rumour s0 v0 lore.places.mountaintops.caves#conquering_grave
 - known topic rumour s0 v0 lore.places.mountaintops.caves#contender
+- known topic rumour s0 v0 lore.places.weeping_peninsula.caves#earthbore
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
@@ -2241,6 +2244,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     breath was ice.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 v1 lore.places.altus.caves#grotto
+    The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
+    grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.
 + known topic rumour s1 v1 lore.places.altus.caves#altus_tunnel
     The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
     Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
@@ -2280,6 +2286,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.
@@ -2320,6 +2329,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s0 v1 lore.places.weeping_peninsula.caves#earthbore
+    The great bear that slept at the back of Earthbore Cave is there no more. The cave is in the cliffs at the north end
+    of the Weeping Peninsula, and rats live in it.
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.

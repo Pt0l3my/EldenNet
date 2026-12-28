@@ -162,7 +162,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["perfumer's grotto"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Perfumer", "Grotto", "Omen"]
-  text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.grotto_hunter')"]
+    spoiler = 1
+    text    = "The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there."
 
   [[entry.part]]
   id      = "altus_tunnel"

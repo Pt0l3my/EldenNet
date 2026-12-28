@@ -141,7 +141,15 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   topics  = ["snowfield catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Consecrated", "Snowfield", "Catacombs"]
-  text    = "The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves walks there, eaten with rot."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves walks there, eaten with rot."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.snowfield_tomb_warden')"]
+    spoiler = 3
+    text    = "The great warden of the graves, eaten with rot, is gone from the Consecrated Snowfield Catacombs. The catacombs are in the cliffs on the snowfield's east side."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]

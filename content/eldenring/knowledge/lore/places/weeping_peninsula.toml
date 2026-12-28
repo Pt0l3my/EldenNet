@@ -122,7 +122,14 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["earthbore cave", "earthbore"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Earthbore", "Cave", "Weeping", "Peninsula"]
-  text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.earthbore_bear')"]
+    text    = "The great bear that slept at the back of Earthbore Cave is there no more. The cave is in the cliffs at the north end of the Weeping Peninsula, and rats live in it."
 
   [[entry.part]]
   id      = "tombsward_cave"
