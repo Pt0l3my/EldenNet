@@ -81,7 +81,27 @@ TEST_CASE("talk scripts: what the script asks where it stays is told in kinds an
   const auto notes = r.scripts.take_notes();
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].how == "waits");
-  CHECK(notes[0].stays == "15:bare:-:3,c27:same:0:1,60:at_least:100:2");
+  CHECK(notes[0].stays == f.stays);
+  // As the log has it: a line for each, and none with a word that the log would black out.
+  const auto log_of = [](const TalkScripts::Note& n) {
+    std::vector<std::string> out;
+    for (const Line& l : lines_of(n)) out.emplace_back(l.text());
+    return out;
+  };
+  const std::string road = "game_lines what=reader does=road how=waits ms=" + std::to_string(notes[0].ms) +
+                           " lines=2 answers=0 needs=0 stays=3";
+  CHECK(log_of(notes[0]) == std::vector<std::string>{road, "game_lines what=stay question=15 asked=bare times=3",
+                                                     "game_lines what=stay question=27 asked=same with=0 times=1 calling=1",
+                                                     "game_lines what=stay question=60 asked=at_least with=100 times=2"});
+  // The same again is counted, and not told a second time.
+  r.scripts.ask(question());
+  r.step();
+  f.id = 2;
+  r.process.say(f);
+  r.step();
+  const auto again = r.scripts.take_notes();
+  REQUIRE(again.size() == 1);
+  CHECK(log_of(again[0]) == std::vector<std::string>{road + " again=1"});
 }
 
 TEST_CASE("talk scripts: the reader runs while it is wanted, and is asked one question at a time") {

@@ -119,16 +119,7 @@ void write_tallies(Talk& t) {
 void write_notes(Talk& t) {
   using What = TalkScripts::Note::What;
   for (const TalkScripts::Note& n : t.scripts.take_notes()) {
-    Line l("game_lines");
-    l.word("what", "reader").word("does", en::shell::to_string(n.what)).word("how", n.how).num("ms", n.ms);
-    if (n.what == What::Road) {
-      l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs);
-      if (n.asks) l.num("asks", *n.asks);
-      if (n.more) l.flag("more", true);
-      if (!n.stays.empty()) l.word("stays", n.stays);
-    }
-    if (n.exit) l.hex("exit", *n.exit);
-    log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
+    for (const Line& l : en::shell::lines_of(n)) log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
   }
   // First what the game said in the stretch that ended: the reading's notes may be of the next one already.
   for (const en::shell::TalkSaid::Note& n : t.said.notes()) {
