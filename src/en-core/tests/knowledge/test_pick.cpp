@@ -1182,6 +1182,26 @@ TEST_CASE("B199: an alias's phrase with a full stop holds only where a sentence 
   CHECK(folk_asked(w, {"Any gossip of the castle?"}).empty());
 }
 
+TEST_CASE("B200: a question typed in a hurry finds what it finds when it is typed well") {
+  const std::string tidings = folk_entry("figures.test_folk.tidings", "any tidings.", "", "A sluice broke upstream.");
+  const std::string wright = folk_entry("figures.test_folk.wright", "who is the wheelwright", "", "Wat mends wheels.");
+  const UnitsWorld w = folk_world(tidings + wright);
+  for (const char* asked : {"any tidigns", "any tidngs pls", "got any tidinggs for me lol", "Well met. Any tidimgs?"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "tidings");
+  }
+  for (const char* asked : {"Who is the wheelwright?", "Who's the wheelwright?", "whos the wheelwright",
+                            "who is teh wheelwrihgt", "whos the wheelwrigt"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "wright");
+  }
+  for (const char* asked : {"any tdgns", "any timings", "any tidigns of him", "whose wheelwright",
+                            "who is the whelwrihgt", "Zwei Mal any tidigns"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}).empty());
+  }
+}
+
 TEST_CASE("B142: somebody described by their looks and not named") {
   const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");
   const UnitsWorld w = folk_world(wat);

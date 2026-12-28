@@ -47,6 +47,7 @@
 #include "en/core/prompt.hpp"    // Standing
 #include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
+#include "en/core/word_slips.hpp"
 #include "en/proto/book.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
@@ -560,6 +561,7 @@ struct TopicAlias {
   std::vector<std::vector<std::string>> says_words{};
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
+inline constexpr std::string_view kWordsPath = "knowledge/words.toml";  // everyday words, read as they stand (B200)
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
 
 // A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
@@ -925,6 +927,7 @@ class Knowledge {
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word
   WordsHeld held_;
+  WordSlips slips_;  // the library's search words, for one typed with a slip (B200)
   void index_words(const ContentPack& pack);  // every word any text of the content holds (name_asked.hpp)
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
