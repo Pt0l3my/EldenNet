@@ -10,6 +10,7 @@
 #include <fstream>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/names_rig.hpp"
@@ -221,7 +222,7 @@ struct Session {
     REQUIRE(core.memory_busy());
     return *memory_id;
   }
-  void memory_reply(proto::RequestId id, const json& feeling = nullptr) {
+  void memory_reply(proto::RequestId id, const json& feeling = nullptr, int delta = 0) {
     proto::LlmEvent e;
     e.kind = proto::EventKind::Ended;
     e.id = id;
@@ -230,7 +231,7 @@ struct Session {
                         {"keep", json::array()},
                         {"keepsakes", json::array()},
                         {"told_name", nullptr},
-                        {"disposition_delta", 0},
+                        {"disposition_delta", delta},
                         {"feeling", feeling}}
                        .dump();
     (void)feed(CoreInput{e});
@@ -2331,6 +2332,44 @@ TEST_CASE("store path: a Forget of one character leaves another's memory being w
   s.memory_reply(asked);
   s.world(2);
   CHECK(s.commits() == 1);
+}
+
+TEST_CASE("store path: a lived record that waits to be asked for once more gives way to a talk's own memory") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  const proto::RequestId first = s.memory_asked();
+  s.memory_reply(first, nullptr, 1);  // the feeling moved: a lived record is due (MEM §13.2)
+  s.memory_id.reset();
+  for (int i = 0; i < 200 && !s.memory_id; ++i) s.world(1);  // 30 s of calm
+  REQUIRE(s.memory_id.has_value());
+  const auto fails = [&] {
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = *s.memory_id;
+    e.chat = proto::ChatResult{};
+    e.chat->text = R"({"place": "harbour"})";
+    s.memory_id.reset();
+    (void)s.feed(CoreInput{e});
+  };
+  fails();
+  for (int i = 0; i < 30 && !s.memory_id; ++i) s.world(1);  // again at +5 s
+  REQUIRE(s.memory_id.has_value());
+  fails();  // and once more in 30 s
+  const Mono failed = s.t;
+  s.talk("Do the lamps burn all night?", "They burn as long as I do.");
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+  for (int i = 0; i < 200 && !s.memory_id; ++i) s.world(1);
+  REQUIRE(s.memory_id.has_value());
+  CHECK(s.t < failed + 25000);  // before the record's own time, which is 30 s after its second failure
+  const std::ptrdiff_t commits = s.commits();
+  const proto::RequestId talk = *std::exchange(s.memory_id, std::nullopt);
+  s.memory_reply(talk);
+  CHECK(s.commits() == commits + 1);  // it was the talk's memory
+  // The record is due still, and comes as soon as nothing else waits.
+  for (int i = 0; i < 200 && !s.memory_id; ++i) s.world(1);
+  CHECK(s.memory_id.has_value());
 }
 
 TEST_CASE("store path: a new journey begun while a memory waits or is being written takes nothing along (MEM §9.4)") {
