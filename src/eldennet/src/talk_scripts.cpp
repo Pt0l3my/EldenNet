@@ -52,6 +52,23 @@ std::optional<msg::Question> message_of(const TalkQuestion& q, std::uint32_t id)
   return out;
 }
 
+std::optional<msg::Question> message_of(const Wares::PictureAsk& q, std::uint32_t id) {
+  static_assert(std::ranges::find(msg::kSmallSides, kWaresCell) != msg::kSmallSides.end());
+  msg::Small out;
+  out.id = id;
+  out.number = q.icon;
+  out.side = kWaresCell;
+  return out;
+}
+
+std::optional<msg::Question> message_of(const WaresCensus::PicturedAsk& q, std::uint32_t id) {
+  static_assert(kCensusRows <= msg::kMostPictured);
+  msg::Pictured out;
+  out.id = id;
+  out.numbers = q.numbers;
+  return out;
+}
+
 // Whether a road is known to its halt: the choice, or where nothing more is said for now. At any other the script does
 // what the reader can't tell, and the lines up to there hold.
 bool known(Why why) noexcept {
@@ -121,6 +138,17 @@ TalkRoad road_of(msg::LinesFound& f) {
   return out;
 }
 
+// The goods to buy behind an entry: of what it opens the first of that kind, where all on the way to it holds. Another
+// kind is for selling, or something else.
+std::optional<ShopRows> goods_of(const msg::ChoicesFound::Row& row) noexcept {
+  constexpr std::uint32_t kBuying = 22;  // the call's own number (LIKELY, QS83)
+  for (const msg::ChoicesFound::Opens& o : row.opens) {
+    if (o.kind != kBuying || !o.sure || o.first < 0 || o.last < o.first) continue;
+    return ShopRows{row.answer, static_cast<std::uint32_t>(o.first), static_cast<std::uint32_t>(o.last)};
+  }
+  return std::nullopt;
+}
+
 core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
   using From = msg::ChoicesFound::Leads;
   using To = core::TalkRow::Leads;
@@ -129,7 +157,7 @@ core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
     case From::List: return To::Talk;
     case From::Leaves:
     case From::Nothing: return To::Leave;  // the talk ends there: nothing to offer
-    case From::Calls: return row.opens.empty() ? To::Other : To::Shop;
+    case From::Calls: return goods_of(row) ? To::Shop : To::Other;
     case From::Unknown: break;
   }
   return To::Unknown;
@@ -145,11 +173,20 @@ RowsFound rows_of(msg::ChoicesFound& f) {
     if (!l.first || l.box) continue;
     out.all = static_cast<std::uint32_t>(l.rows.size());
     out.asks.clear();
+    out.mute = 0;
     for (msg::ChoicesFound::Row& row : l.rows) {
       for (const std::uint32_t ask : row.asks) {
         if (std::ranges::find(out.asks, ask) == out.asks.end()) out.asks.push_back(ask);
       }
-      if (row.sure && !row.words.empty()) out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
+      if (!row.sure) continue;
+      if (row.words.empty()) {
+        ++out.mute;
+        continue;
+      }
+      out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
+      if (const auto goods = goods_of(row); goods && out.rows.back().leads == core::TalkRow::Leads::Shop) {
+        out.shops.push_back(*goods);
+      }
     }
     if (!out.rows.empty()) break;
   }
@@ -161,21 +198,26 @@ RowsFound rows_of(msg::ChoicesFound& f) {
 TalkScripts::TalkScripts(ReaderProcess& process, std::string label, std::string game)
     : reader_(process, std::move(label), std::move(game), kOpenMs) {}
 
-void TalkScripts::nothing(std::uint32_t ref) {
-  if ((ref & kRowsRefs) != 0) {
-    heard_rows_.push_back({ref, std::nullopt});
-  } else {
-    heard_.push_back({ref, std::nullopt});
+void TalkScripts::nothing(Asked asked) {
+  switch (asked.of) {
+    case Of::Lines: return heard_.push_back({asked.ref, std::nullopt});
+    case Of::Rows: return heard_rows_.push_back({asked.ref, std::nullopt});
+    case Of::Picture: return heard_pictures_.push_back({asked.ref, std::nullopt});
+    case Of::Pictured: return heard_pictured_.push_back({asked.ref, std::nullopt});
   }
 }
 
 void TalkScripts::forget() {
   if (asked_) nothing(*asked_);
-  if (next_) nothing(next_->ref);
-  if (next_rows_) nothing(next_rows_->ref);
+  if (next_) nothing({Of::Lines, next_->ref});
+  if (next_rows_) nothing({Of::Rows, next_rows_->ref});
+  if (next_picture_) nothing({Of::Picture, next_picture_->ref});
+  if (next_pictured_) nothing({Of::Pictured, next_pictured_->ref});
   asked_.reset();
   next_.reset();
   next_rows_.reset();
+  next_picture_.reset();
+  next_pictured_.reset();
 }
 
 void TalkScripts::stopped(const ReaderTalk::Said& said, std::uint64_t now_ms) {
@@ -220,17 +262,29 @@ void TalkScripts::step(bool wanted, std::uint64_t now_ms) {
   if (!off_ && !reader_.runs() && (!stopped_ || now_ms - stopped_ms_ >= kAgainMs)) start(now_ms);
   read(now_ms);
   if (!reader_.runs()) return forget();  // nobody is there to ask
-  if (!reader_.open() || asked_ || (!next_ && !next_rows_) || now_ms - told_ms_ < kBetweenMs) return;
-  const std::uint32_t ref = next_ ? next_->ref : next_rows_->ref;
-  const std::optional<msg::Question> question =
-      next_ ? message_of(*next_, reader_.next_id()) : message_of(*next_rows_, reader_.next_id());
+  if (!reader_.open() || asked_) return;
+  Asked now;
+  std::optional<msg::Question> question;
+  const auto put = [&](auto& next, Of of) {
+    now = {of, next->ref};
+    question = message_of(*next, reader_.next_id());
+    next.reset();
+  };
+  const bool picture = !next_ && !next_rows_;
+  if (now_ms - told_ms_ < (picture && drew_ ? kPicturesMs : kBetweenMs)) return;
   if (next_) {
-    next_.reset();
+    put(next_, Of::Lines);
+  } else if (next_rows_) {
+    put(next_rows_, Of::Rows);
+  } else if (next_picture_) {
+    put(next_picture_, Of::Picture);
+  } else if (next_pictured_) {
+    put(next_pictured_, Of::Pictured);
   } else {
-    next_rows_.reset();
+    return;
   }
-  if (!question) return nothing(ref);
-  asked_ = ref;
+  if (!question) return nothing(now);
+  asked_ = now;
   if (const ReaderTalk::Said said = reader_.ask(*question, kAnswerMs, now_ms); said.what == Said::What::Ended) {
     stopped(said, now_ms);
   }
@@ -261,17 +315,42 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
   const auto* fault = std::get_if<msg::Fault>(&said.answer);
   auto* found = std::get_if<msg::LinesFound>(&said.answer);
   auto* choices = std::get_if<msg::ChoicesFound>(&said.answer);
-  const bool of_rows = asked_ && (*asked_ & kRowsRefs) != 0;
-  if (!asked_ || (fault == nullptr && (of_rows ? choices == nullptr : found == nullptr))) {
+  auto* drawn = std::get_if<msg::SmallDrawn>(&said.answer);
+  const auto* pictured = std::get_if<msg::PicturedFound>(&said.answer);
+  const bool fits = asked_ && (fault != nullptr || (asked_->of == Of::Lines     ? found != nullptr
+                                                    : asked_->of == Of::Rows    ? choices != nullptr
+                                                    : asked_->of == Of::Picture ? drawn != nullptr
+                                                                                : pictured != nullptr));
+  if (!fits) {
     stopped(reader_.refuse(now_ms), now_ms);
     return false;
   }
+  const Asked asked = *std::exchange(asked_, std::nullopt);
+  drew_ = asked.of == Of::Picture;
+  if (drew_) {
+    told_ms_ = now_ms;
+    HeardPicture h{asked.ref, std::nullopt};
+    if (!pictures_) pictures_.emplace();
+    pictures_->ms += said.ms;
+    pictures_->most_ms = std::max(pictures_->most_ms, said.ms);
+    if (drawn != nullptr && drawn->seen != 0) h.picture = WarePicture{drawn->width, drawn->height, std::move(drawn->pixels)};
+    ++(h.picture ? pictures_->drawn : drawn != nullptr ? pictures_->blank : pictures_->missing);
+    heard_pictures_.push_back(std::move(h));
+    return true;
+  }
+  if (asked.of == Of::Pictured) {
+    told_ms_ = now_ms;
+    std::optional<std::uint32_t> n;
+    if (pictured != nullptr) n = static_cast<std::uint32_t>(pictured->numbers.size());
+    heard_pictured_.push_back({asked.ref, n});
+    return true;
+  }
   Note n;
-  if (of_rows) {
+  if (asked.of == Of::Rows) {
     n.what = What::Rows;
     n.ms = said.ms;
     told_ms_ = now_ms;
-    HeardRows h{*std::exchange(asked_, std::nullopt), std::nullopt};
+    HeardRows h{asked.ref, std::nullopt};
     if (fault != nullptr) {
       n.how = msg::to_string(fault->why);
     } else {
@@ -289,7 +368,7 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
   n.what = What::Road;
   n.ms = said.ms;
   told_ms_ = now_ms;
-  Heard h{*std::exchange(asked_, std::nullopt), std::nullopt};
+  Heard h{asked.ref, std::nullopt};
   if (fault != nullptr) {
     n.how = msg::to_string(fault->why);
   } else {

@@ -52,6 +52,8 @@
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
+#include "en/shell/talk_scripts.hpp"
+#include "en/shell/wares.hpp"
 #include "files.hpp"
 
 namespace en::overlay {
@@ -395,6 +397,9 @@ struct Shell {
   // thread answers, one ask at a time. Never in a snapshot, which is recorded.
   en::shell::SpscRing<en::proto::TalkAsk, kTalkAsks> talk_asks;
   en::shell::SpscRing<en::proto::TalkTold, 32> talk_tolds;
+  // Likewise a merchant's goods (O285; wares.cpp).
+  en::shell::SpscRing<en::proto::WaresAsk, 4> wares_asks;
+  en::shell::SpscRing<en::proto::WaresTold, 16> wares_tolds;
 };
 // The one Shell, made on T1 (never destroyed), or null before.
 [[nodiscard]] Shell* shell() noexcept;
@@ -635,6 +640,30 @@ void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexce
 [[nodiscard]] std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
                                                                  const en::proto::WorldSnapshot* snapshot,
                                                                  std::uint64_t now) noexcept;
+
+// The goods behind an entry of that list, while it holds; of the first that leads to any without one. For no log.
+[[nodiscard]] std::optional<en::shell::ShopRows> rows_shop(std::optional<std::int64_t> entry = std::nullopt) noexcept;
+
+// The devkit's reader beside the game, which these two keep, for the pictures of a merchant's goods; null while none is.
+[[nodiscard]] en::shell::TalkScripts* talk_reader() noexcept;
+
+// ---- A merchant's goods, to look at (wares.cpp; O285, proposal 0024 §6) ----
+// All of T6. A shop is opened by the two numbers that the game's own script would open it with: the first on the list of
+// the person at hand, whose goods are read from then on, or the one whose goods the player asked to see, which is shown
+// too (PersonMenu::open). It is closed when that list goes. It only shows.
+void wares_turn(std::string_view tab) noexcept;  // to another of its tabs
+// What is new for the screen beside them: the pictures first (none in it: take those before away), then the grid's body
+// ("": there is none any more).
+struct WaresNew {
+  std::optional<en::shell::WareSheet> sheet;
+  std::optional<std::string> body;
+};
+// Each wake, after rows_tick, with the newest snapshot or none, out of the world the shop is closed; and the person at
+// hand as the core last had them for the screens, or none.
+[[nodiscard]] WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en::proto::PersonMenu* person,
+                                  std::uint64_t now) noexcept;
+// And that given to the screen (overlay.cpp), before the model that shows it.
+void overlay_goods(Shell& s, WaresNew news) noexcept;
 
 #if EN_HAND
 // ---- The game's own lines hidden while EldenNet says them (hand.cpp; O267): in no package before the owner's yes ----

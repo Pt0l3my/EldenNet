@@ -1032,6 +1032,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (en::overlay::Surfaces* sf = o->surfaces()) {  // before T6's first show
       sf->heads(&s.heads);
       sf->stand(&s.stand);
+      sf->on_goods_tab([](std::string_view tab) { wares_turn(tab); });
     }
     if (std::wstring own = grace_folder(found.api.table()); !own.empty()) link->grace_logs = own + L"\\user";
     s.overlay.store(link, std::memory_order_release);
@@ -1413,6 +1414,29 @@ void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en
     return true;
   });
   if (!done) log(Line("pictures").word("fault", "capture"), LogLevel::Error);
+}
+
+void overlay_goods(Shell& s, WaresNew news) noexcept {
+  if (!news.sheet && !news.body) return;
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || link->lost) return;
+  en::proto::ffi_guard(en::proto::Component::Overlay, [&] {
+    en::overlay::Surfaces* const sf = link->overlay->surfaces();
+    if (sf == nullptr) return;
+    if (news.sheet && news.sheet->rgba.empty()) {
+      (void)sf->goods_pictures(nullptr);
+    } else if (news.sheet) {
+      GraceUiPictureSheet sheet{};
+      sheet.size = sizeof sheet;
+      sheet.width = news.sheet->width;
+      sheet.height = news.sheet->height;
+      sheet.row_bytes = news.sheet->width * 4;
+      sheet.cell_width = sheet.cell_height = en::shell::kWaresCell;
+      sheet.pixels = news.sheet->rgba.data();
+      (void)sf->goods_pictures(&sheet);  // without them the goods stand there by name
+    }
+    if (news.body) sf->goods(std::move(*news.body));
+  });
 }
 
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
