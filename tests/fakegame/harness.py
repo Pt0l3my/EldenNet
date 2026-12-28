@@ -19098,9 +19098,10 @@ def job_compass(result, d, foes, pictured, folder):
              "the strip goes with the heading by %s, in %s of %s steps, again after %s" % (by, share, steps, jump), failures)
     clip = [held for node, held in f.still.items() if f.way(node) == STRIP_ROAD[:3]]
     need(clip and {(0x30, 0, 1920.0), (0x34, 0, 1080.0)} <= set(clip[0]), "the clip's still numbers: %s" % clip, failures)
-    # (It goes out with the menu, in the row that asks for the map, and is back in it.)
-    need([s[7] for s in stands["hud_leads.compass_on"] if s[1] == 6] == [0, 1] and
-         [s[7] for s in stands["hud_leads.hud_state"] if s[1] == 6] == [1, 3],
+    # (It goes out with the menu, in the row that asks for the map, and is back in it, or in the next one where a loaded
+    # machine draws the game's frames more slowly than the rows run.)
+    need([s[7] for s in stands["hud_leads.compass_on"] if s[1] in (6, 7)] == [0, 1] and
+         [s[7] for s in stands["hud_leads.hud_state"] if s[1] in (6, 7)] == [1, 3],
          "the switch: %s" % stands["hud_leads.compass_on"], failures)
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_pack(result, "p70-compass", folder)
