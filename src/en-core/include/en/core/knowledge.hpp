@@ -433,6 +433,8 @@ struct OpenUnit {
   std::vector<std::string> at_hand;    // a place's unit: its `near`, search words in its own land alone (B140); a
                                        // person's: while the person is there too (B167)
   bool left = false;                   // beside `named`: they have gone from where the text has them (KnVersion::left)
+  std::vector<std::string> wares{};    // a speaker's own list: what it sells or teaches ("telescope"). Such a word
+                                       // finds it as a search word does, where the newest line names it (B212)
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };

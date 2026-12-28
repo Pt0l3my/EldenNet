@@ -89,6 +89,7 @@ spoiler   = 1
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+wares     = ["glintstone stars", "night shard", "night maiden's mist", "maiden's mist"]
 text      = "The price of a sorcery here is marked beside it in runes and never named aloud. Taught are the old sorceries glintstone stars, night shard and night maiden's mist. That is all, and no scroll or prayer book is read here."
 
 [[segment]]
@@ -98,6 +99,7 @@ spoiler   = 2
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+wares     = ["glintstone stars", "night shard", "night maiden's mist", "maiden's mist", "pest threads"]
 text      = "The price of a lesson here is marked beside it in runes and never named aloud. Taught are the sorceries glintstone stars, night shard and night maiden's mist, and the prayer pest threads. That is all, and no scroll or prayer book is read here."
 
 # What they keep to themselves (held to V42, 2026-12-25).

@@ -250,6 +250,9 @@ known topic fact s0 text lore.powers.grace.road
 known topic fact s0 v0 lore.powers.grace.road#on
     Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
     lord holds a Great Rune.
+known topic fact s0 text lore.powers.lessons.pest_threads#pest_threads
+    The prayer called pest threads throws a bundle of threads that seek out a foe. It does most to a big one, for they
+    pass through it and wound it again and again.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes

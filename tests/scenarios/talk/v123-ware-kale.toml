@@ -1,0 +1,66 @@
+# kale: V123's questions, each at a first meeting (docs/lore/reviews/V123 on docs/lore). Our own scenario,
+# invented data and replies. What the prompt must hold stands in the talks of B212 and B213.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v123-ware-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v123-ware-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How much for the telescope?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you have a shield?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0

@@ -428,6 +428,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
     const bool b206 = e.id.starts_with("lore.customs.counsel.");
     const bool b209 = e.id == "lore.customs.trade.prices";
+    const bool b213 = e.id.starts_with("lore.powers.lessons.");
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -449,6 +450,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b206 ? "B206-how-the-great-foes-fight"
                         : b207 ? "B207-what-a-newcomer-asks"
                         : b209 ? "B209-what-it-costs"
+                        : b213 ? "B213-what-the-lessons-do"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -740,6 +742,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
                    "lore.powers.grace.passing", "lore.powers.grace.called_back",
+                   "lore.powers.lessons.healing",
+                   "lore.powers.lessons.warding",
+                   "lore.powers.lessons.striking",
+                   "lore.powers.lessons.against_the_dead",
+                   "lore.powers.lessons.bolts",
+                   "lore.powers.lessons.helps",
+                   "lore.powers.lessons.night",
+                   "lore.powers.lessons.blades",
+                   "lore.powers.lessons.cold",
+                   "lore.powers.lessons.stances",
+                   "lore.powers.lessons.blows",
+                   "lore.powers.lessons.pest_threads",
                    "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
@@ -1142,6 +1156,39 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
       {"own is for a world stage", kWarden, "from      = \"castle_news\"", "by        = \"own\"", "segment[6].by: own is for a world stage"},
       {"basis is flag or played", kWarden, "from      = \"castle_news\"", "basis     = \"heard\"", "segment[6].basis"},
   });
+}
+
+TEST_CASE("B212: what somebody sells is found by its own name: a segment's `wares`") {
+  const auto with = [](const char* segment) {
+    return [segment](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kStake) f.text += segment;
+      }
+    };
+  };
+  std::vector<ContentFile> files = units_files();
+  with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\ntopics = [\"trade\", \"stock\"]\n"
+       "wares = [\"brass kettle\", \"kettles\"]\ntext = \"For sale is a brass kettle.\"\n")(files);
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+  const NpcKnowledge* const npc = k->knowledge_files().npc("test_stake");
+  REQUIRE(npc != nullptr);
+  const Segment& stall = npc->segments.back();
+  CHECK(stall.topics == std::vector<std::string>{"trade", "stock"});
+  CHECK(stall.wares == std::vector<std::string>{"brass kettle", "kettles"});
+
+  // Its wares find a list; they don't stand in for the words of trade that do as well.
+  auto errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\n"
+                                  "topics = [\"trade\"]\nwares = [\"brass kettle\"]\ntext = \"Kettles for sale.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "needs at least 2 topics"), joined(errors));
+  errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\n"
+                             "topics = [\"trade\", \"kettle\"]\nwares = [\"kettle\"]\ntext = \"Kettles for sale.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "is a search word of its unit already"), joined(errors));
+  errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\nblock = \"self\"\n"
+                             "wares = [\"kettle\"]\ntext = \"You sell kettles.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "wares: a known segment's only"), joined(errors));
 }
 
 TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB and 48 segments at most") {

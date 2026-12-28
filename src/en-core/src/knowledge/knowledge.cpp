@@ -3380,6 +3380,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       o.id = part.id == "base" ? seg.id : seg.id + "#" + part.id;
       append(o.topics, seg.topics);
       append(o.topics, part.topics);
+      o.wares = seg.wares;
       append(o.lexicon, seg.lexicon);
       append(o.lexicon, part.lexicon);
       append(o.lexicon, part.versions[p->version].lexicon);

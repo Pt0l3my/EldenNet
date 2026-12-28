@@ -26,8 +26,9 @@ TITLE_MAX = 40
 THEMES_MAX = 3
 FILE_MAX = 64 * 1024  # what the engine reads of one content file
 # The page's list goes to a view in one frame, which holds 256 KB, and each of its rows brings the words of all its open
-# texts, for the search. The bar leaves a fifth of the frame free.
-LIST_MAX = 205 * 1024
+# texts, for the search. The bar leaves an eighth of the frame free (a fifth until B213). Before it is reached again, the
+# list has to go over in two parts.
+LIST_MAX = 224 * 1024
 
 
 def holds_back(level, conditions):

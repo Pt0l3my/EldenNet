@@ -674,7 +674,8 @@ TEST_CASE("V95: a line on one who has left says so with the name") {
 TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
   // Words the shipped library has nowhere, since how many of its units hold a word is what counts.
-  const auto world = [](const std::string& described, int more = 0) {
+  // With `mark` they are lines that only their names find (B213).
+  const auto world = [](const std::string& described, int more = 0, const std::string& mark = {}) {
     return units_world_with([&](std::vector<ContentFile>& files) {
       for (ContentFile& f : files) {
         if (f.path == kAliasesPath) f.text = "schema = 1\n" + described;
@@ -689,7 +690,7 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
           if (f.path != kBridgeFile) continue;
           f.text += "\n[[entry]]\nid = \"lore.things.test_bridge.pillar_" + n +
                     "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"pillar\", \"column\"]\nsrc = [\"lore-note:test.bridge\"]\n" +
-                    "drafted = \"hand\"\nreview = \"fixture\"\ntext = \"A brindled pillar and a quern.\"\n";
+                    mark + "drafted = \"hand\"\nreview = \"fixture\"\ntext = \"A brindled pillar and a quern.\"\n";
         }
       }
     });
@@ -739,6 +740,9 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // Two words that many of the library's units hold say too little: twice one by the root of 6 is 0.816, of 7 0.756.
   CHECK(asked(world("described = 3\n", 5), {"What is that brindled thing like a quern?"}) == bridge);
   CHECK(asked(world("described = 3\n", 6), {"What is that brindled thing like a quern?"}) == kPost);
+  // But for those that only their names find: their words count for nothing here.
+  const UnitsWorld named = world("described = 3\n", 6, "by_name = true\n");
+  CHECK(asked(named, {"What is that brindled thing like a quern?"}) == bridge);
 }
 
 TEST_CASE("B79: a question that points back keeps the lines of the turn before") {

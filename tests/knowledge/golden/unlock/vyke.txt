@@ -442,6 +442,32 @@ known topic fact s0 text lore.powers.grace.road
 known topic fact s0 v0 lore.powers.grace.road#on
     Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
     lord holds a Great Rune.
+known topic fact s0 text lore.powers.lessons.stances#parry
+    The art of battle called parry knocks a blow aside. Done at the right moment, it leaves the foe open.
+known topic fact s0 text lore.powers.lessons.stances#stamp
+    The art of battle called stamp plants the feet, so that a blow doesn't throw one over, and answers it with a cut.
+known topic fact s0 text lore.powers.lessons.stances#endure
+    The art of battle called endure braces the body for a breath or two: blows don't stagger it, and hurt it less.
+known topic fact s0 text lore.powers.lessons.stances#quickstep
+    The art of battle called quickstep is a fast, short step, out of a blow's way or round a foe.
+known topic fact s0 text lore.powers.lessons.stances#gambit
+    The art of battle called assassin's gambit is paid for with a little of one's own blood. For half a minute, whoever
+    uses it is hard to see, and their steps make no sound.
+known topic fact s0 text lore.powers.lessons.blows#war_cry
+    The art of battle called war cry strengthens whoever shouts it for a short while, and their heavy blows most of all.
+known topic fact s0 text lore.powers.lessons.blows#kick
+    The art of battle called kick pushes a foe back. It costs nothing but breath, and does most to one who hides behind
+    a shield.
+known topic fact s0 text lore.powers.lessons.blows#spinning_slash
+    The art of battle called spinning slash whirls the weapon round and cuts everyone close by.
+known topic fact s0 text lore.powers.lessons.blows#impaling_thrust
+    The art of battle called impaling thrust drives the point through a raised shield.
+known topic fact s0 text lore.powers.lessons.blows#storm_blade
+    The art of battle called storm blade wraps a sword in wind and throws the wind, so that it cuts further than the
+    sword reaches.
+known topic fact s0 text lore.powers.lessons.blows#eruption
+    The art of battle called eruption is for great weapons: it slams them into the ground, and molten rock breaks out
+    there.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes

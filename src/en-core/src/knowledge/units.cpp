@@ -56,7 +56,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 24> kEntry = {
+constexpr std::array<Field, 25> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -80,13 +80,14 @@ constexpr std::array<Field, 24> kEntry = {
     list("said", 1, 3, 0, kKnownTextChars),
     list("near", 1, 8, 0, 32),
     list("looks", 2, 24, 0, 20),
+    boolean("by_name"),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
 constexpr std::array<Field, 2> kLoreFile = {required(integer("schema", 1, 1)), required(tables("entry", 1, 0, &kEntrySpec))};
 constexpr Spec kLoreFileSpec{kLoreFile};
 
-constexpr std::array<Field, 19> kSegment = {
+constexpr std::array<Field, 20> kSegment = {
     required(text("id", 0, 32)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     choice("block", kBlockNames),
@@ -105,6 +106,7 @@ constexpr std::array<Field, 19> kSegment = {
     list("evidence", 0, 16, 0, 64),
     choice("by", kByNames),
     list("over", 1, 4, 0, 96),
+    list("wares", 1, 24, 0, 32),
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
@@ -489,6 +491,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     e.known_to = r.audience_at(et, where);
     e.subjects = r.subjects_at(et, where);
     e.dlc = et["content"].value_or(std::string("base")) == "dlc";
+    e.by_name = et["by_name"].value_or(false);
     e.drafted = et["drafted"].value_or(std::string());
     e.review = et["review"].value_or(std::string());
     e.line = line_of(et);
@@ -635,6 +638,11 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       if (const auto c = st["certainty"].value<std::string>()) s.certainty = enum_of<Certainty>(*c, kCertaintyNames, Certainty::Rumour);
       s.spoiler = spoiler_at(st, 0);
       s.topics = strings_at(st, "topics");
+      s.wares = strings_at(st, "wares");
+      for (const std::string& ware : s.wares) {
+        if (std::find(s.topics.begin(), s.topics.end(), ware) == s.topics.end()) continue;
+        r.error(s.line, where + ".wares", "a word of it is a search word of its unit already");
+      }
       s.lexicon = strings_at(st, "lexicon");
       s.priority = static_cast<std::uint8_t>(st["priority"].value_or(std::int64_t{50}));
       s.ephemeral = st["ephemeral"].value_or(false);
@@ -674,11 +682,15 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
           break;
         }
         case UnitBlock::Self:
-          for (const char* key : {"mode", "certainty", "topics", "priority", "link"}) only(key, "a known segment's only");
+          for (const char* key : {"mode", "certainty", "topics", "wares", "priority", "link"}) {
+            only(key, "a known segment's only");
+          }
           if (s.parts.empty()) r.error(s.line, where, "needs a text or its parts");
           break;
         case UnitBlock::News: {
-          for (const char* key : {"mode", "topics", "priority", "ephemeral", "link"}) only(key, "a known segment's only");
+          for (const char* key : {"mode", "topics", "wares", "priority", "ephemeral", "link"}) {
+            only(key, "a known segment's only");
+          }
           only("over", "a known or a self segment's only");
           if (st.contains("part")) errors.add(f.path, line_of(*st.get("part")), where + ".part: a news segment holds one line and no parts");
           NewsRef n;
