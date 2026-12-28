@@ -716,3 +716,44 @@ TEST_CASE("choices in a talk: a part that is begun only with a flag, or that isn
   all.back().number = 1001;
   CHECK(choices(all, with_parts(now({{50, true}, {60, true}}))).lists.empty());
 }
+
+TEST_CASE("choices in a talk: a list has the same mark whatever the flags are, and another list another one") {
+  const auto marks = [](const std::vector<TalkMachine>& machines, Flags flags) {
+    std::map<std::pair<std::int64_t, std::int64_t>, std::set<std::uint32_t>> out;  // by the question and the first answer
+    for (const List& l : choices(machines, std::move(flags)).lists) out[{l.question, l.rows.back().answer}].insert(l.mark);
+    return out;
+  };
+  const auto with = marks(merchant(), {{50, true}}), without = marks(merchant(), {{50, false}});
+  REQUIRE(with.size() == 2);
+  const auto list = with.at({kChosen, 99}), box = with.at({kYesNo, 2});
+  CHECK(list.size() == 1);
+  CHECK(box.size() == 1);
+  CHECK(list != box);
+  CHECK(without.at({kChosen, 99}) == list);
+  CHECK(marks(merchant(), {}).at({kYesNo, 2}) == box);
+  // Its first row hangs on a flag, and nothing clears it before.
+  const std::vector<TalkMachine> bare{{1, {state({only_if(flag(4), offers(1, 900)), offers(2, 901)}, {to(1, chosen(2))}), state({})}}};
+  CHECK(marks(bare, {{4, true}}) == marks(bare, {{4, false}}));
+  // The same list twice, behind an answer of its own and without one, and a machine that is handed another number.
+  const std::vector<TalkMachine> twice{{1, {state({call(2, {plain(5)})}, {to(1, is(came_back(), 0))}),
+                                            state({call(2, {plain(6)})}, {to(2, is(came_back(), 0))}), state({})}},
+                                       {called(2), {state({clears(), offers(1, 900), offers(3, 901)}, {to(1, chosen(1))}), state({back(0)})}}};
+  const TalkChoices c = choices(twice, Flags{});
+  std::set<std::uint32_t> apart;
+  for (const List& l : c.lists) apart.insert(l.mark);
+  CHECK(apart.size() == 2);
+  // A number handed that hangs on a flag, and one that hangs on what nobody told: neither changes the mark.
+  const auto handed = [](const Words& number) {
+    return std::vector<TalkMachine>{{1, {state({call(2, {plain(5), number})}, {to(1, is(came_back(), 0))}), state({})}},
+                                    {called(2), {state({clears(), offers(1, 900), offers(3, 901)}, {to(1, chosen(1))}), state({back(0)})}}};
+  };
+  std::set<std::uint32_t> one;
+  std::size_t lists = 0;
+  for (const Flags& flags : {Flags{{4, true}}, Flags{{4, false}}, Flags{}}) {
+    for (const auto& machines : {handed(flag(4)), handed(asks(77))}) {
+      for (const List& l : choices(machines, flags).lists) one.insert(l.mark), ++lists;
+    }
+  }
+  CHECK(lists == 6);
+  CHECK(one.size() == 1);
+}

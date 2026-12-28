@@ -52,7 +52,7 @@ class Walk {
     look_over();
     Here here;
     here.ways = Ways::free(), here.behind = {Pick{}};
-    for (auto& [with, end] : go_through(*first, {}, std::move(here), 0).exits) happens(end, end.ways, kNothing, true);
+    for (auto& [with, end] : go_through({*first, {}, {}}, std::move(here), 0).exits) happens(end, end.ways, kNothing, true);
     return told();
   }
 
@@ -81,6 +81,7 @@ class Walk {
   struct Machine {  // one being gone through
     std::uint32_t which;
     const Given& given;
+    const Given& fixed;  // of these, the ones that the script itself has: they hang on no flag and no answer
     std::uint32_t depth;
     Gone& gone;
     std::map<std::uint32_t, Here> at;
@@ -89,8 +90,8 @@ class Walk {
     std::set<std::uint32_t> been;
   };
   struct Called {
-    std::uint32_t machine;
-    Given given;
+    std::uint32_t machine = 0;
+    Given given, fixed;
   };
   // One way that a state may be found in: with the machine that it called still out, or back with this; and with nothing
   // chosen, or this.
@@ -116,6 +117,7 @@ class Walk {
     std::size_t choice = 0;
     std::set<Pick> behind;
     std::optional<std::int64_t> says;
+    std::uint32_t mark = 0;
     std::vector<Row> rows;
     std::map<std::tuple<std::int64_t, std::int32_t, std::int64_t, std::int64_t>, Ways> opens;  // the answer first
   };
@@ -183,13 +185,13 @@ class Walk {
   // And which questions of what was chosen each state's branches ask.
   void look_over() {
     const std::size_t count = talk_.machines().size();
-    order_.resize(count), idle_.assign(count, true);
+    order_.resize(count), idle_.assign(count, true), stands_.assign(talk_.calls().size(), 0);
     std::vector<std::set<std::uint32_t>> calls(count);
     for (std::uint32_t m = 0; m < count; ++m) {
       order_[m] = order_of(talk_, m, limits_.max_depth, [this](std::uint64_t work) { return spend(work); }, out_.cut_short);
       for (const std::uint32_t s : order_[m].states) {
         const Talk::State& state = talk_.states()[s];
-        for (const Talk::Range& range : {state.begins, state.lasts, state.ends}) look_over(m, range, calls[m]);
+        for (const Talk::Range& range : {state.begins, state.lasts, state.ends}) look_over(m, s, range, calls[m]);
         std::vector<Talk::Range> lists{state.branches};
         while (!lists.empty()) {
           const Talk::Range list = lists.back();
@@ -197,7 +199,7 @@ class Walk {
           if (!spend(1 + list.count)) return;
           for (std::uint32_t i = 0; i < list.count; ++i) {
             const Talk::Branch& b = talk_.branches()[talk_.ways_on()[list.first + i]];
-            look_over(m, b.calls, calls[m]);
+            look_over(m, s, b.calls, calls[m]);
             const auto asked = asks_choice(b.words);
             if (!asked.empty()) idle_[m] = false, asks_[s].insert(asked.begin(), asked.end());
             if (b.within.count != 0) lists.push_back(b.within);
@@ -213,8 +215,9 @@ class Walk {
       }
     }
   }
-  void look_over(std::uint32_t machine, const Talk::Range& range, std::set<std::uint32_t>& calls) {
+  void look_over(std::uint32_t machine, std::uint32_t state, const Talk::Range& range, std::set<std::uint32_t>& calls) {
     for (std::uint32_t i = 0; i < range.count; ++i) {
+      stands_[range.first + i] = state - talk_.machines()[machine].states.first;
       const Talk::Call& c = talk_.calls()[range.first + i];
       if (does(c) && (choice_of(c.kind) || opens(c.kind))) idle_[machine] = false;
       if (c.bank == kTalkMachines) {
@@ -316,11 +319,12 @@ class Walk {
     return std::nullopt;
   }
 
-  Gone go_through(std::uint32_t machine, const Given& given, Here here, std::uint32_t depth) {
+  Gone go_through(const Called& called, Here here, std::uint32_t depth) {
+    const auto& [machine, given, fixed] = called;
     if (depth > limits_.max_depth || !going_.insert({machine, given}).second) return out_.cut_short = true, Gone{};
     Gone gone;
     const TalkOrder& order = order_[machine];
-    Machine m{machine, given, depth, gone, {}, {}, {}, {}};
+    Machine m{machine, given, fixed, depth, gone, {}, {}, {}, {}};
     here.kept = {};
     if (!order.states.empty()) m.again[order.states.front()] = std::move(here);
     const auto once = [&] {
@@ -340,14 +344,14 @@ class Walk {
   }
   // The same, of a machine called from `here`. An idle one is gone through once for all, from nowhere.
   Gone call(const Called& called, const Here& here, std::uint32_t depth) {
-    if (!idle_[called.machine]) return go_through(called.machine, called.given, here, depth);
+    if (!idle_[called.machine]) return go_through(called, here, depth);
     const std::pair key(called.machine, called.given);
     auto at = done_.find(key);
     if (at == done_.end()) {
       Here from;
       from.ways = Ways::free(), from.behind = from.fresh = {Pick{}};
       const Led before = std::exchange(led_[Pick{}], {});
-      Gone gone = go_through(called.machine, called.given, std::move(from), depth);
+      Gone gone = go_through(called, std::move(from), depth);
       gone.led = std::exchange(led_[Pick{}], before);
       at = done_.emplace(key, std::move(gone)).first;
     }
@@ -379,7 +383,7 @@ class Walk {
     if (!called && first.begun) {  // a part goes on beside the state, and may be over while that waits for it
       first.here.over = 0;
       const auto part = machines_.numbered(*first.begun);
-      Gone gone = part ? call({*part, {}}, first.here, m.depth + 1) : Gone{};
+      Gone gone = part ? call({*part, {}, {}}, first.here, m.depth + 1) : Gone{};
       Case out = first;
       out.here.up.insert(gone.lists.begin(), gone.lists.end());
       if (part && (!idle_[*part] || (gone.led.may & (kLines | kList | kCalls)) != 0)) out.here.fresh.clear();
@@ -572,12 +576,12 @@ class Walk {
       TalkWords words(m.given, &k, &c.kept);
       const bool asks = now_.if_bank != 0 && its.bank == now_.if_bank;
       Condition holds = Condition::nothing(true);
-      Given numbers;
+      Given numbers, fixed;
       for (std::uint32_t n = 0; n < its.numbers.count; ++n) {
         const auto bytes = talk_.numbers()[its.numbers.first + n];
         if (!spend(1 + bytes.size())) return true;
         if (asks && n == 0) holds = said(words, bytes);
-        else numbers.push_back(number(words, bytes));
+        else numbers.push_back(number(words, bytes)), fixed.push_back(in_script(m, bytes));
       }
       const Ways when = both(here.ways, holds.yes);
       if (!when.any()) continue;
@@ -586,9 +590,9 @@ class Walk {
         const auto machine = machines_.of(its);
         if (!machine) continue;
         if (called != nullptr) {
-          *called = Called{*machine, std::move(numbers)};
+          *called = Called{*machine, std::move(numbers), std::move(fixed)};
         } else {  // none is looked for here: what it does counts, and what it comes back with isn't asked
-          Gone gone = call({*machine, std::move(numbers)}, here, m.depth + 1);
+          Gone gone = call({*machine, std::move(numbers), std::move(fixed)}, here, m.depth + 1);
           m.gone.lists.insert(gone.lists.begin(), gone.lists.end());
           Here after;
           for (const auto& [with, there] : gone.exits) join(after, there);
@@ -604,7 +608,7 @@ class Walk {
         if (called != nullptr) {
           c.begun = numbers[0];
         } else if (const auto part = machines_.numbered(*numbers[0])) {  // gone through at once, to where it is over
-          Gone gone = call({*part, {}}, here, m.depth + 1);
+          Gone gone = call({*part, {}, {}}, here, m.depth + 1);
           m.gone.lists.insert(gone.lists.begin(), gone.lists.end());
           Here after;
           for (const auto& [with, there] : gone.exits) join(after, there);
@@ -631,13 +635,32 @@ class Walk {
     }
   }
 
+  // A number that comes out with nothing asked.
+  static std::optional<std::int64_t> in_script(const Machine& m, std::span<const std::byte> bytes) {
+    TalkWords words(m.fixed);
+    const auto value = words.work_out(bytes);
+    return value ? TalkWords::number(*value) : std::nullopt;
+  }
+
+  // FNV-1a, over the number of the machine, which of its states the call stands in, and what the script hands it.
+  [[nodiscard]] std::uint32_t mark_of(const Machine& m, std::uint32_t call) const {
+    std::uint32_t mark = 2'166'136'261u;
+    const auto take = [&mark](std::int64_t n) {
+      for (int byte = 0; byte < 8; ++byte) mark = (mark ^ (static_cast<std::uint64_t>(n) >> (8 * byte) & 0xff)) * 16'777'619u;
+    };
+    take(talk_.machines()[m.which].number), take(stands_[call]);
+    for (const auto& n : m.fixed) take(n.has_value() ? 1 : 0), take(n.value_or(0));
+    return mark;
+  }
+
   std::optional<std::uint32_t> list_of(const Machine& m, std::uint32_t call, std::size_t choice, const Here& here) {
-    const auto at = list_at_.find({call, m.given, here.behind});
+    const std::uint32_t mark = mark_of(m, call);
+    const auto at = list_at_.find({call, m.given, mark, here.behind});
     if (at != list_at_.end()) return at->second;
     if (lists_.size() >= limits_.max_lists) return out_.cut_short = true, std::nullopt;
     const auto its = static_cast<std::uint32_t>(lists_.size());
-    lists_.push_back({choice, here.behind, std::nullopt, {}, {}});
-    list_at_.emplace(std::tuple(call, m.given, here.behind), its);
+    lists_.push_back({choice, here.behind, std::nullopt, mark, {}, {}});
+    list_at_.emplace(std::tuple(call, m.given, mark, here.behind), its);
     return its;
   }
 
@@ -731,7 +754,7 @@ class Walk {
       if (place[l] == kStart) continue;
       const List& its = lists_[l];
       TalkChoices::List list;
-      list.question = question(l), list.box = !now_.choices[its.choice].always.empty(), list.says = its.says;
+      list.question = question(l), list.mark = its.mark, list.box = !now_.choices[its.choice].always.empty(), list.says = its.says;
       for (const Pick& p : its.behind) {
         if (p.list == kStart) list.first = true;
         else list.under.emplace_back(place[p.list], p.answer);
@@ -766,11 +789,12 @@ class Walk {
   std::uint64_t left_;
   std::vector<TalkOrder> order_;
   std::vector<bool> idle_;
+  std::vector<std::uint32_t> stands_;  // of a call: which of its machine's states it is in
   std::map<std::uint32_t, std::set<std::int64_t>> asks_;  // of a state
   std::map<std::pair<std::uint32_t, Given>, Gone> done_;  // of the idle ones
   std::set<std::pair<std::uint32_t, Given>> going_;
   std::vector<List> lists_;
-  std::map<std::tuple<std::uint32_t, Given, std::set<Pick>>, std::uint32_t> list_at_;
+  std::map<std::tuple<std::uint32_t, Given, std::uint32_t, std::set<Pick>>, std::uint32_t> list_at_;
   std::size_t rows_ = 0, opens_ = 0;
   std::map<Pick, Led> led_;
   std::set<std::uint32_t> asked_;  // lists whose question was asked while they were up, and what it leads to gone through
