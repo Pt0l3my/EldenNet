@@ -573,6 +573,33 @@ undone within a frame. The trial counts that.
 If neither way stays, the heading is worked out elsewhere. Then the ways left are a call of the game's own code, or an
 animation of the game's with the turn in it, asked for by a number. Both are new questions to the owner.
 
+### 9.5 What round 67 showed (package 74, 2026-12-28)
+
+- **FACT: +0x50 of the motion part leads.** Written alone, it turned all of Varre, feet, robe and head, 158.3° round to
+  the player, in under two seconds; he stood so for ten, and turned back. Four pictures and the tester's own words say
+  the same.
+
+- **FACT: the game leaves it alone.** Of 8,967 looks at the place, all found our heading, none the game's own and none
+  another. It writes nothing there while somebody stands at rest. We wrote in 2,937 of them, while he moved; to hold him
+  needs no write.
+
+- **FACT: +0x60 follows by itself,** a few hundredths of a second behind. It need not be written.
+
+- **FACT: nothing is left of it.** What stood there stood there again to the last bit, no other word of his that the
+  tape holds changed with it, and after a travel by the map he stood as at first.
+
+- **Refused by our own look: the three changes that lead all four places** (No::Unknown, nothing written). The part at
+  slot 24 holds noughts at +0x3A0 and +0x3B0 for Varre (model 0) and for the other person near (model 1000); the two
+  beasts near (models 4600 and 6060) have their heading there. Section 9.2 took the two copies for everybody's. The
+  stand-in game gave them to everybody too, so its cases passed: the tapes of the rounds before could have shown it.
+
+- **Not shown yet:** the turn after a player who walks, and within a talk. Neither needs the four places. A job of its
+  own asks for both by +0x50 alone (p74-walk; package 74 V2, the same programs).
+
+- **For EldenNet itself**, once the owner has said yes to it there: one place of 16 bytes, written only while the person
+  moves, the same looks before each write, and `turn_all` is not needed. Bodies that keep the copies (beasts, and
+  whoever else) are a question for later: whether theirs follow is not known.
+
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
 The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
