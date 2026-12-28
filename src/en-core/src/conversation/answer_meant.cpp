@@ -53,12 +53,23 @@ bool begins(const Words& w, std::size_t at, const Words& with) {
          std::equal(with.begin(), with.end(), w.begin() + static_cast<std::ptrdiff_t>(at));
 }
 
-std::vector<Words> phrases(std::span<const std::string_view> texts) {
-  std::vector<Words> out;
-  for (const std::string_view t : texts) out.push_back(words_of(t));
-  // The longest first, so that "no thank you" isn't a "no" with a rest.
-  std::stable_sort(out.begin(), out.end(), [](const Words& a, const Words& b) { return a.size() > b.size(); });
-  return out;
+// How many words of the line the phrase takes from `at` on: all of its own, or none. Its words are plain ones.
+std::size_t takes(const Words& line, std::size_t at, std::string_view phrase) {
+  std::size_t n = 0;
+  while (!phrase.empty()) {
+    const std::size_t space = phrase.find(' ');
+    if (at + n >= line.size() || line[at + n] != phrase.substr(0, space)) return 0;
+    ++n;
+    phrase = space == std::string_view::npos ? std::string_view() : phrase.substr(space + 1);
+  }
+  return n;
+}
+
+// The longest that fits, so that "no thank you" isn't a "no" with a rest.
+std::size_t longest(const Words& line, std::size_t at, std::span<const std::string_view> of) {
+  std::size_t n = 0;
+  for (const std::string_view p : of) n = std::max(n, takes(line, at, p));
+  return n;
 }
 
 constexpr auto kYes = std::to_array<std::string_view>({
@@ -86,16 +97,9 @@ enum class Leaning : std::uint8_t { None, Yes, No };
 
 // The whole of a line as a yes or a no: nothing in it but words of the one kind, and what goes beside them.
 Leaning leaning_of(const Words& line, const Words& name) {
-  static const std::vector<Words> yes = phrases(kYes), no = phrases(kNo), beside = phrases(kBeside);
-  const auto longest = [&](const std::vector<Words>& of, std::size_t at) -> std::size_t {
-    for (const Words& p : of) {
-      if (begins(line, at, p)) return p.size();
-    }
-    return 0;
-  };
   Leaning out = Leaning::None;
   for (std::size_t at = 0; at < line.size();) {
-    const std::size_t y = longest(yes, at), n = longest(no, at), b = longest(beside, at);
+    const std::size_t y = longest(line, at, kYes), n = longest(line, at, kNo), b = longest(line, at, kBeside);
     if (std::max(y, n) > 0 && std::max(y, n) >= b) {
       const Leaning now = n >= y ? Leaning::No : Leaning::Yes;
       if (out != Leaning::None && out != now) return Leaning::None;  // "no, of course I will"
@@ -121,17 +125,11 @@ constexpr auto kAgreeing = std::to_array<std::string_view>({
 
 // What an answer of the game's leans to by its own first words, or by a refusing one among its first four.
 Leaning answer_leans(const Words& answer) {
-  static const std::vector<Words> refusing = phrases(kRefusing), agreeing = phrases(kAgreeing);
   const std::size_t head = std::min<std::size_t>(answer.size(), 4);
   for (std::size_t at = 0; at < head; ++at) {
-    for (const Words& p : refusing) {
-      if (begins(answer, at, p)) return Leaning::No;
-    }
+    if (longest(answer, at, kRefusing) > 0) return Leaning::No;
   }
-  for (const Words& p : agreeing) {
-    if (begins(answer, 0, p)) return Leaning::Yes;
-  }
-  return Leaning::None;
+  return longest(answer, 0, kAgreeing) > 0 ? Leaning::Yes : Leaning::None;
 }
 
 // A line that is a number of an answer and nothing more: "2", "the second one", "number two", "the last".
