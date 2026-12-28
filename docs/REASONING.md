@@ -2142,6 +2142,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2124 | 2026-12-28 | A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read | FACT | `#engine` `#logs` `#tests` |
 | 2125 | 2026-12-28 | A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer | FACT | `#engine` `#voices` `#test` |
 | 2126 | 2026-12-28 | Told that a question was put before, a character shows it; not told, never. What a sentence offers becomes what is always done | FACT | `#lore` `#prompt` `#measure` |
+| 2127 | 2026-12-28 | "What do you sell?" typed to a merchant opens their goods: a rule on words, held against 3,590 texts | DECIDED | `#conversation` `#ui` `#measure` |
 
 ## Entries
 
@@ -30470,3 +30471,26 @@ still names the person or the place.
   ask?".
 - The copying itself hardly shows in this set (5 of 48 on one model, 1 of 48 on the other): the answers above were
   ours, not the model's own. The owner's own talks have to show that.
+
+### 2127. "What do you sell?" typed to a merchant opens their goods: a rule on words, held against 3,590 texts
+
+`2026-12-28` · DECIDED · `#conversation` `#ui` `#measure` · refs: O285, 0024§5, WHY§2120
+
+- Until now the goods stood on the screen beside somebody only when their own entry was pressed in the chat box. The
+  owner's wish (0024 §9) is to deal with people by talking. So a line of the player's own words that asks for goods,
+  or to be taught, opens them too, as the entry does.
+- 0024 §5 had meant to ask the decisions model after each reply. A rule on words does it without a provider and at
+  once, and a wrong hit costs little: a screen that Escape puts away. The model stays the plan for what a rule can't
+  tell.
+- The rule (`goods_asked.hpp`) looks for signs in each sentence of the line ("what … you … sell", "show me … wares",
+  "how much for", "teach me …"), leaves out those that refuse ("I don't want to buy"), speak of the trade ("Where do
+  you find your goods?") or of something else ("sell your soul"), and only counts for somebody whose list has goods
+  now. Lessons count only for an entry whose own words speak of teaching.
+- Held against the texts of the repository's scripted talks and sets, 3,590 of them: 50 are taken. 42 ask for goods,
+  prices or lessons, three for the price of a deed or for what nobody sells, and five are texts that no player says.
+  METHOD: a rule on words is tried on lines written for something else before its own examples count.
+- On that turn the prompt says that what they have on offer lies open before the Tarnished, each thing with its price,
+  unless the player has turned the screen off. LIKELY it keeps them from naming goods they don't have; the set
+  `tests/rows` asks the models.
+- Not taken yet: a thing by a name the rule doesn't know ("Do you have any ropes?"), which the names of the goods
+  themselves could tell once they are read.

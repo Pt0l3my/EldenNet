@@ -122,6 +122,8 @@ person themself.
   changed on GraceUI's page of keys.
 - **When it goes.** With the person, with the list, with the key let go, and while the game's own talk with them runs.
   While only a list or a question of the game's own is up it goes once the reader tells that window apart (Support).
+  *2026-12-28:* it does, after 0.1.0-prealpha.22: the screen goes away while any of the game's three windows of a talk
+  (a list, a shop, a question) is up.
 - **With an older GraceUI** there is no screen and no key; the prompt's line and the chat box's buttons are there.
 - **Left for later:** a hold on the entries by mouse or keys, a question's answers (§9), the goods (§6).
 
@@ -130,6 +132,12 @@ person themself.
 After a reply, the decisions model gets one small question: whether the person has just agreed to show their menu, and
 which row. It adds nothing to the reply, and it is SkyrimNet's way as well: there a character's reply is followed by a
 choice among a few acts (SN07). It asks only where the person has rows, and only when the talk was about one.
+
+*2026-12-28, as built for goods (WHY§2127; after 0.1.0-prealpha.22):* a rule on the player's own words, without a
+model. "What do you sell?", "Show me your wares" or "Will you teach me?", said to somebody whose list has goods now,
+opens these on the screen as their entry does, and on that turn the prompt says that they lie open. The decisions
+model stays for what a rule can't tell. The other rows need nothing more: they stand in the prompt, so the person
+answers to them.
 
 ## 6. A merchant's goods, to look at
 

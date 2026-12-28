@@ -5694,6 +5694,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     That morning (engine d07cf79f3): that first look is with the owner in 0.1.0-prealpha.22: the list in the chat box
     and on the screen, held against the game's own, and the goods against the game's own shop, with one piece bought
     there. Left: what they find, a question's answers on the screen, and a row found by the player's own words.
+    Later (2026-12-28, WHY§2127): goods asked for in the player's own words open as their entry does, and the screen
+    gives way to any window of the game's own talk (wip/b37). A round of reading found a question's lit answer and what
+    was chosen last (package 73), so a question's answers can be read whole. To answer one by speaking still needs the
+    game's keys pressed for the player (0024 §7), which is the owner's question, after their round with prealpha.22.
 
 ### S15.2 GraceUI 0.6
 
