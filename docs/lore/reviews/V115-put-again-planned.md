@@ -13,8 +13,7 @@ says again what was said. How the models take the sentence hadn't been measured.
 | `short`, Lore's | "The Tarnished puts this to you again, and what you answered still holds. Let it show that you noticed, then say the same, shorter and in other words." | "The Tarnished puts this to you over and over, and what you answered still holds. Let it show what you make of that. There is nothing to add to it." |
 | `without` | nothing, as before the mend | nothing |
 
-In `short` the sentence stands before the one on a deed that was asked for, so that the deed's stands right before
-"Answer as", as V74 had it. In `positive` it stands after.
+In both, the sentence on a deed that was asked for comes after it, right before "Answer as", as V74 had it.
 
 Two doubts led to `short`. What a prompt offers is nearly always taken, so "or ask what is behind it" may bring "Why
 do
@@ -55,6 +54,8 @@ the sentence should lose it.
 - What the engine does after a reply that says itself again (it asks once more) isn't part of the set: it holds first
   replies alone.
 
-**Seen in the built prompts, before any reply:** the turn's opener stands after the sentence. Where it is "Begin with
-the matter itself", it pulls against "Let it show that you noticed". It is the same in all three arms, so it makes (d)
-harder for `positive` and `short` alike, and (d) is counted apart for the turns that hold it.
+**Changed before any reply, with the head that prealpha.22 is built from (d07cf79f3):** the deed's sentence stands
+last in `positive` too (it stood first there), so the two wordings stand in the same place. "Begin with the matter
+itself." stays away beside them, for it pulled against "Let it show that you noticed"; in `without` it stands as
+before the mend. When a line counts as put again has become narrower (a line that asks for more doesn't). The bars and
+the questions are as they were.
