@@ -21,8 +21,8 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
 known topic fact s1 text lore.customs.counsel.gate_rider
-    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
-    the fight his blows call down red lightning.
+    The knight in gold before the gate to Leyndell is best met from the saddle: his huge horse spits fire at whoever
+    stands far off, and late in the fight his blows call down red lightning.
 known topic fact s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
@@ -67,7 +67,7 @@ known topic fact s0 text lore.customs.roads.climbing
     Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
     round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+    Runes are the land's coin: every price is reckoned in runes, and in nothing else.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped

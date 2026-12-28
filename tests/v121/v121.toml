@@ -1,0 +1,98 @@
+# V121: the five lines that V120 had reworded, and what a thing costs (B209). docs/lore/reviews/V121 on docs/lore holds the
+# plan and its bars. The arm `without` closes the line on prices and has the coin's line as it was.
+#   eldennet-engine eval --set tests/v121/v121.toml --jobpack <folder>
+schema = 1
+name = "v121"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v121-reworded"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v121-cost-kale.toml"
+turns = [1, 2, 3]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v121-cost-hewg.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v121-cost-thops.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v121-cost-miriel.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v121-cost-corhyn.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "foes"
+kind = "test_question"
+scenario = "../scenarios/talk/v120-foes-kale.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "foes"
+kind = "test_question"
+scenario = "../scenarios/talk/v120-foes-gowry.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "foes"
+kind = "test_question"
+scenario = "../scenarios/talk/v120-foes-corhyn.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v120-gone-thops.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v121-reworded"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v119-flow-kale.toml"
+turns = [6]
+arms = ["positive", "without"]
+repeat = 4

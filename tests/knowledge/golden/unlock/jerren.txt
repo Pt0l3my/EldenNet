@@ -72,11 +72,11 @@ known topic fact s0 text lore.customs.counsel.sorcerers
     Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
     or a wall stops most of what they throw.
 known topic fact s0 text lore.customs.counsel.general
-    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
-    takes a rider, or many at once, to get near him.
+    It takes a rider, or many at once, to beat Radahn: he is held to be more than a match for any one warrior, and
+    shoots great arrows from far across the sands.
 known topic fact s0 text lore.customs.counsel.swamp_commander
-    O'Neil calls up the shades of his men with his standard, and they fight beside him. Once struck down they stay down,
-    and a rider can outrun them all.
+    A rider can outrun all the shades that O'Neil calls up with his standard, and those that are struck down don't rise
+    again.
 known topic fact s0 text lore.customs.counsel.night_riders
     A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
     room, he calls up another horse.
@@ -135,7 +135,7 @@ known topic fact s0 text lore.customs.roads.climbing
     Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
     round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+    Runes are the land's coin: every price is reckoned in runes, and in nothing else.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
@@ -761,8 +761,8 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
 known topic rumour s0 text lore.beasts.vermin.vermin#ants
     Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.customs.counsel.bridge_warden
-    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
-    leaps aside too soon.
+    Margit, the horned warden on the bridge to Stormveil Castle, holds each blow back before he lets it fall, and
+    catches whoever leaps aside too soon.
 known topic rumour s0 text lore.customs.counsel.castle_lord
     Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
     slow to turn on whoever has got behind him.
@@ -770,8 +770,8 @@ known topic rumour s0 text lore.customs.counsel.golden_rider
     The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
     saddle. Nobody has to meet him: there is room to go round him.
 known topic rumour s1 text lore.customs.counsel.gate_rider
-    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
-    the fight his blows call down red lightning.
+    The knight in gold before the gate to Leyndell is best met from the saddle: his huge horse spits fire at whoever
+    stands far off, and late in the fight his blows call down red lightning.
 known topic rumour s0 text lore.customs.counsel.risen_lion
     The worst of the misbegotten who hold Castle Morne is a beast like a lion with a great sword. It is quick and leaps
     far, and stands open for a moment where it lands.
@@ -1773,8 +1773,8 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     The knight who fought like a hound at the far end of the Lakeside Crystal Cave is there no more. The cave is on the
     south shore of Liurnia's lake, and demi-humans live in it.
 + known topic fact s1 v1 lore.places.liurnia.caves#academy_cave
-    The warriors made of crystal are gone from the Academy Crystal Cave. The cave goes in under the west side of the
-    academy's rock, and sorcerers work there.
+    The warriors made of crystal who guarded the Academy Crystal Cave are gone, but sorcerers still work there. The cave
+    goes in under the west side of the academy's rock.
 + known topic fact s1 v1 lore.places.liurnia.caves#academy_mine
     The warrior made of crystal is gone from the deepest part of the Raya Lucaria Crystal Tunnel. The tunnel is a mine
     in the cliffs on Liurnia's north-east shore, and miners still dig glintstone and both kinds of smithing stone there.

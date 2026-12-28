@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 368 records, 13 locked texts open
-@ after_mohg: 379 records, 60 locked texts open
-@ after_morgott: 371 records, 49 locked texts open
-@ after_radahn: 368 records, 26 locked texts open
-@ after_rykard: 370 records, 27 locked texts open
-@ ashen: 388 records, 117 locked texts open
-@ capital_reached: 370 records, 23 locked texts open
-@ erdtree_burned: 384 records, 92 locked texts open
-@ festival: 368 records, 25 locked texts open
-@ fresh: 368 records, 0 locked texts open
-@ lake_no_rune: 368 records, 0 locked texts open
-@ late_on: 378 records, 158 locked texts open
-@ midway: 370 records, 49 locked texts open
-@ two_runes: 368 records, 18 locked texts open
-= 914 texts open from the start, 221 locked
+@ after_godrick: 369 records, 13 locked texts open
+@ after_mohg: 380 records, 60 locked texts open
+@ after_morgott: 372 records, 49 locked texts open
+@ after_radahn: 369 records, 26 locked texts open
+@ after_rykard: 371 records, 27 locked texts open
+@ ashen: 389 records, 117 locked texts open
+@ capital_reached: 371 records, 23 locked texts open
+@ erdtree_burned: 385 records, 92 locked texts open
+@ festival: 369 records, 25 locked texts open
+@ fresh: 369 records, 0 locked texts open
+@ lake_no_rune: 369 records, 0 locked texts open
+@ late_on: 379 records, 158 locked texts open
+@ midway: 371 records, 49 locked texts open
+@ two_runes: 369 records, 18 locked texts open
+= 915 texts open from the start, 221 locked
 
 lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on

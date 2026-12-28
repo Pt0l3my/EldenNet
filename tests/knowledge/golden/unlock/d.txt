@@ -180,7 +180,7 @@ known topic fact s0 text lore.customs.roads.climbing
     Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
     round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+    Runes are the land's coin: every price is reckoned in runes, and in nothing else.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
@@ -191,6 +191,9 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.customs.trade.prices
+    What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the
+    same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.fighting
@@ -847,11 +850,11 @@ known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#slime
 known topic rumour s0 text lore.beasts.vermin.vermin#ants
     Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.customs.counsel.bridge_warden
-    The horned warden on the bridge to Stormveil Castle holds each blow back before he lets it fall, and catches whoever
-    leaps aside too soon.
+    Margit, the horned warden on the bridge to Stormveil Castle, holds each blow back before he lets it fall, and
+    catches whoever leaps aside too soon.
 known topic rumour s1 text lore.customs.counsel.gate_rider
-    Before the gate to Leyndell sits a huge knight in gold on a huge horse. From afar the horse spits fire, and late in
-    the fight his blows call down red lightning.
+    The knight in gold before the gate to Leyndell is best met from the saddle: his huge horse spits fire at whoever
+    stands far off, and late in the fight his blows call down red lightning.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
@@ -1670,8 +1673,8 @@ known topic rumour s0 text lore.customs.counsel.castle_lord
     Godrick fights with a great axe, and raises a whirlwind with it. He lifts it long before he lets it fall, and is
     slow to turn on whoever has got behind him.
 known topic rumour s0 text lore.customs.counsel.general
-    Radahn is held to be more than a match for any one warrior. He shoots great arrows from far across the sands, and it
-    takes a rider, or many at once, to get near him.
+    It takes a rider, or many at once, to beat Radahn: he is held to be more than a match for any one warrior, and
+    shoots great arrows from far across the sands.
 known topic rumour s0 text lore.figures.by_name.wilhelm
     Wilhelm was a quiet sorcerer and a friend of Vargram's, until the guidance of grace set the two against each other.
 known topic rumour s0 text lore.figures.by_name.alberich

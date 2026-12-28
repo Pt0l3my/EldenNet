@@ -481,7 +481,7 @@ review  = "B154-caves-and-tombs-by-name"
     [[entry.part.version]]
     when    = ["flag('boss.academy_cave_crystals')"]
     spoiler = 1
-    text    = "The warriors made of crystal are gone from the Academy Crystal Cave. The cave goes in under the west side of the academy's rock, and sorcerers work there."
+    text    = "The warriors made of crystal who guarded the Academy Crystal Cave are gone, but sorcerers still work there. The cave goes in under the west side of the academy's rock."
 
   [[entry.part]]
   id      = "academy_mine"
