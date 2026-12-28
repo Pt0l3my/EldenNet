@@ -3415,4 +3415,8 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **His list is made anew at each visit:** five flags of his own block, 1042369319, 320, 321, 322 and 325, are cleared and then set as they hold, LIKELY one for each entry that not everybody sees. An entry that is always there needs none.
 - **What each waits for:** 319, 321 and 322 have questions about four flags before them (1042362714, 1042369313, 315 and 317), 320 and 325 about four others, two of them of another block, 1045379205 and 206. Those two are LIKELY what he is asked about: the howling in the ruins and who howls there.
 - **For EldenNet:** no list of these numbers is needed. The reading of lists (O285) follows the same questions in the player's own script, and the flags' state comes from play.
+- **Later (2026-12-28, Lodestar 74, its round 66; FACT for one play):** his list had five lines, and of the five flags one alone was set, 1042369321. That fits four entries that always stand and one that waits for a flag. Whether `own_list` says the same
+  is still to be seen, in a package with the mend of y1.219.
+- **Later (2026-12-28, Lodestar 74, a lead):** the menus' memory has a second place for the number of what was chosen, and it serves a list and a question inside a talk alike: 1 at his shop's entry, 0 at leaving, 2 at the second answer of a
+  question, twice. The scripts agree as far as en-0110 goes: a choice from a list is held against 1 in 161 of 161 scripts, against 2 in 131 and against 0 in 10; a question in a box against 1 in 15 of 42, against 2 in one.
 
