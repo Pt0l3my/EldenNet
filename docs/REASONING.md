@@ -2138,6 +2138,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2120 | 2026-12-28 | The same question got the same answer, word for word, three times: the talk's own history was what the model copied | FACT | `#prompts` `#engine` `#tests` |
 | 2121 | 2026-12-28 | A memory was written over by another matter under its number | FACT | `#memory` `#engine` `#prompts` |
 | 2122 | 2026-12-28 | A memory can be changed right after a talk, and what the player set by hand stays | FACT | `#memory` `#ui` `#engine` `#tests` |
+| 2123 | 2026-12-28 | A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed | FACT | `#engine` `#wares` `#tests` |
+| 2124 | 2026-12-28 | A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read | FACT | `#engine` `#logs` `#tests` |
 
 ## Entries
 
@@ -30375,3 +30377,33 @@ still names the person or the place.
   until the job has read them.
 - Method: a refusal that a page can't show is a fault of whoever refuses. Ask first whether the refusal is needed at
   all: here none was.
+
+### 2123. A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed
+
+`2026-12-28` · FACT · `#engine` `#wares` `#tests` · refs: O285, docs/proposals/0024-a-persons-menu-in-the-world.md §6
+
+- Built and run whole in the stand-in game, with GraceUI 0.2.195 (engine 009476f30): the shop on the list of the person
+  at hand is read ahead, some 0.3 s after its two numbers are known; the entry's button in the chat box shows it beside
+  them, with the pictures from the invented game's own files (two of them in 81 ms together); E turned to the next tab;
+  Escape put it away and gave the input back, and closed no box.
+- A good is told by what holds now, never by what the table has: a row whose flag isn't set, or whose state can't be
+  read, is not shown; no log has the shop's two numbers. In the stand-in game's shop of eight rows four stand for sale.
+- The flag that counts what is sold: LIKELY one bit for each piece sold, from that flag on. The first look in play has to
+  show it, with a good of which there are three and one has been bought.
+- The places of the fields are leads from public notes. A wrong place of a picture's number would show wrong pictures, or
+  none, and say nothing. So a test build counts: of each kind's table 64 rows spread over it, at every second byte the
+  numbers there, and of those that differ enough the reader says how many have a picture at all. The right place has
+  nearly all; the three best stand in the log beside the lead's own, as places and counts.
+- For Lodestar's round the shops' table is read as columns; it tells event flags and text numbers apart, but no plain
+  number: a price and a number of pieces are shown by the first look in play alone.
+
+### 2124. A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read
+
+`2026-12-28` · FACT · `#engine` `#logs` `#tests` · refs: O267, docs/proposals/0018-the-games-talk-taken-over.md
+
+- What a talk's script asks where it stays was to stand in the log since the first test build that reads scripts. It was
+  made as one word with colons and commas in it, and the log writes any word with such a sign, or longer than 48, as
+  "redacted". The unit test held the word itself, not the line. So the first real talks came back without it.
+- Now each question has a line of its own (`game_lines what=stay`), the same ones as before are counted, not told again,
+  and the test reads the lines as the log writes them. No other line of the 46 stand-in cases of talk, wares and floating
+  text has a blacked-out word.

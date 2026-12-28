@@ -166,6 +166,27 @@ game's own, from the player's files, as said above.
   never over the chat box or a choice. Back, the box opened again, or the grant's end puts it away and the list returns.
 - **Pictures.** One sheet for a list, let go before another sheet whose numbers mean other goods.
 
+*2026-12-28, the goods as built (WHY§2123).* The two numbers are taken from the talk's own script by Quarry's reader,
+for a call that opens a shop to buy from, and only when they stand in it plainly. The first shop on the list of whoever
+is at hand is read ahead, so that the goods stand at once when the player presses the entry that opens it. EldenNet's
+reader then reads the rows between the two numbers, a few at each reading, and every three seconds again while the wares
+are shown, so that what is sold or comes into the shop meanwhile is seen. A good is shown when all that is asked of it
+is known and holds now: its flag is set or it has none, it is not sold out, and it has a name. One whose state can't be
+read is left out and counted. The kinds and their order are the game's nineteen tabs, those the merchant has nothing of
+too. The name, price, stock and kind stand at once; the words come one good after another, the open tab's first; the
+pictures one at a time as squares of 128 from the devkit's reader, which draws them from the player's own files, and all
+of them on one sheet for GraceUI's grid.
+
+Q and E turn the tabs. The list says that its rows are to look at alone, so that no foot promises a choice. When the
+goods close, they, their words and their pictures are let go. In the log there are counts alone, neither a name nor one
+of the shop's two numbers.
+
+What is not known: every place of a field in the game's tables is a lead from public notes, and the kinds' numbers are
+too. A round of Lodestar's looks at the shops' table; and for the pictures a test build counts for itself, once a
+session, at which place of a thing's row nearly every number has a picture (the log has the place and four counts).
+Until both have agreed, nobody should believe the grid. Left is the first look in play: a shop's goods held against the
+game's own window, and one good of which there are several, before and after one is bought.
+
 ## 7. A row played for real
 
 A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a

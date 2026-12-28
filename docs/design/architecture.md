@@ -1775,6 +1775,16 @@ texts a reading, from what its budget has left; a line's breaks and the game's m
 UTF-16 units is told as not read, never cut. The flags a script asks about are read with the walk below, 32 at a time.
 Nothing of it enters a snapshot, a recording or a log.
 
+**A merchant's goods** (`[wares]`; O285, proposal 0024 §6, since engine 7df9f1602). Between two numbers of the shops'
+table each row is told as it is at this moment: the thing, its price and coin, how many come at once, whether it is for
+sale (its flag, by the walk below), and how many are left (the bits from the flag that counts them). With it go the
+thing's name, its kind (by the thing's own row, or by its number for arms and armour) and its picture's number. Two texts
+of a thing, the short and the long one, are asked for apart. Four goods a reading at the most, from what its budget has
+left, and one question at a time. The tables are proved like the params', when the first shop asks for them, and are a
+matter of their own: a kind whose table fails goes without pictures, and the shops' own failing turns the wares off and
+no read group. Every place in it is a lead until a round has shown it. Nothing of it enters a snapshot, a recording or a
+log but counts and row numbers of our own test's shop, and nothing is bought by it.
+
 **Param walk** (`params`).
 - `SoloParamRepository` slot `param.<Name>.slot` → resource → `PARAM` header.
 - Row descriptors are sorted by `id` and binary-searched.

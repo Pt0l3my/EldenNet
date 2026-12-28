@@ -5686,6 +5686,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2119): the screen moves with the picture now, some 58 places a second, and the seam for the
     goods is there: an entry that leads to a shop opens the grid over the list, by the click on it, and Back puts it
     away.
+    Later (2026-12-28, WHY§2123): the goods themselves are built and shown in the stand-in game: what is for sale now,
+    its price and stock, its words and its picture from the player's own files, under the game's nineteen tabs. Every
+    place in the game's tables is still a lead, so next is the first look in play beside the game's own window.
 
 ### S15.2 GraceUI 0.6
 
