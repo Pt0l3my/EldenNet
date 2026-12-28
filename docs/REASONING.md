@@ -2157,9 +2157,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2139 | 2026-12-28 | After three questions about one land, the line that answers the fourth had no place | FACT | `#lore` `#knowledge` `#pick` |
 | 2140 | 2026-12-28 | Asked by a name that the line leaves out, a character doesn't know what they were told | FACT | `#lore` `#knowledge` `#prompt` |
 | 2141 | 2026-12-28 | A rule beside a list isn't read by who reads the list | LIKELY | `#lore` `#prompt` |
-| 2142 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
-| 2143 | 2026-12-28 | Many lines of one mould make everyday words common, and other lines are lost | METHOD | `#lore` `#search` `#data` |
-| 2144 | 2026-12-28 | What somebody sells finds their list by its own name, and only in the newest line | DECIDED | `#lore` `#search` `#trade` |
+| 2144 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
+| 2145 | 2026-12-28 | Many lines of one mould make everyday words common, and other lines are lost | METHOD | `#lore` `#search` `#data` |
+| 2146 | 2026-12-28 | What somebody sells finds their list by its own name, and only in the newest line | DECIDED | `#lore` `#search` `#trade` |
 
 ## Entries
 
@@ -30519,7 +30519,7 @@ still names the person or the place.
   low on arrows" and "make me your student" count, and a thing with "my" or "her" before it, a key or a map don't. Now
   11 are missed, seven of them wishes to sell, and 6 taken, all to do with buying. 318 of the lines stand in the
   core's tests. METHOD: who wrote a rule on words doesn't write the lines it is judged by.
-- Later (2026-12-28, WHY§2142): the sentence that the goods lie open is out again. It kept nobody from anything, and
+- Later (2026-12-28, WHY§2144): the sentence that the goods lie open is out again. It kept nobody from anything, and
   the only made-up prices came with it. The rule itself, which opens the goods, stays.
 
 ### 2128. A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed
@@ -30729,7 +30729,7 @@ still names the person or the place.
   its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
   things of a list goes before the list, as a sentence of its own.
 
-### 2142. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
+### 2144. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
 
 `2026-12-28` · FACT · `#conversation` `#prompt` `#measure` · refs: O285, 0024§3, 0024§5, WHY§2127, WHY§2126, WHY§2141
 
@@ -30750,7 +30750,7 @@ still names the person or the place.
 - **Next, if the first real lists show that it matters:** how many entries have no line of ours. If many, a sentence
   for the one turn that asks for such an entry, which was the way that held before (WHY§2137).
 
-### 2143. Many lines of one mould make everyday words common, and other lines are lost
+### 2145. Many lines of one mould make everyday words common, and other lines are lost
 
 `2026-12-28` · METHOD · `#lore` `#search` `#data` · refs: B213 (`docs/lore/reviews/B213-what-the-lessons-do.md`), WHY§2057
 
@@ -30761,7 +30761,7 @@ still names the person or the place.
   keeps their words out of that search; with it, and without the links, no old line was lost to them. Before a set of
   like lines goes in, count which everyday words it makes common.
 
-### 2144. What somebody sells finds their list by its own name, and only in the newest line
+### 2146. What somebody sells finds their list by its own name, and only in the newest line
 
 `2026-12-28` · DECIDED · `#lore` `#search` `#trade` · refs: B212 (`docs/lore/reviews/B212-a-ware-by-its-name.md`), WHY§2141
 
