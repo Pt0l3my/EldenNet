@@ -38,8 +38,10 @@ FacingAsk Facing::step(const In& in) noexcept {
   if (asked_) {
     if (!in.open || leaving_ || !in.body) return {};
     if (!(over_ground(in.body->feet, stood_) <= kFaceMovedM)) return back(What::BackNow);
+    if (in.body->head_m && *in.body->head_m < kFaceLowM) return back(What::Back);
   }
   if (in.open && !asked_) return {};  // still on its way back from another's
+  if (in.body && in.body->head_m && *in.body->head_m < kFaceLowM) return {};
   if (!in.order->face || !in.body || !in.self || !(over_ground(in.body->feet, *in.self) >= kFaceNearM)) return {};
   const float to = way_to(in.body->feet, *in.self);
   if (!(std::abs(aside(asked_ ? aimed_ : way_of(in.body->turn), to)) > kFaceFrom)) return {};

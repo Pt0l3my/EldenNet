@@ -138,6 +138,21 @@ TEST_CASE("facing: one the game moves is given back at once, and what the writer
   CHECK(no.look() == FacingAsk{});
 }
 
+TEST_CASE("facing: one whose head is low sits or crouches: not begun, and given back softly if it comes to that") {
+  Round r;
+  r.stand(90);
+  r.body.head_m = 0.82f;
+  for (int i = 0; i < 5; ++i) CHECK(r.look().what == What::Nothing);
+  CHECK(r.opens == 0);
+  r.body.head_m = 1.43f;  // got up
+  CHECK(r.look().what == What::Open);
+  r.body.head_m = 1.2f;
+  CHECK(r.look().what == What::Back);
+  r.body.head_m = 1.5f;
+  for (int i = 0; i < 5; ++i) CHECK(r.look().what == What::Nothing);  // not begun again in this talk
+  CHECK(r.opens == 1);
+}
+
 TEST_CASE("facing: nothing without a place, and nothing of numbers that are none") {
   Round r;
   r.stand(90);

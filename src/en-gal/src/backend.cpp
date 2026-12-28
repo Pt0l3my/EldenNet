@@ -2457,6 +2457,10 @@ std::optional<BodyFacing> ErBackend::body_facing(const GameThread& gt, proto::Ch
         !(std::abs(whole - 1.0f) < 1e-3f)) {
       return std::nullopt;
     }
+    constexpr std::int64_t kCommonBody = 0;
+    if (chr->integer(b_.field(Fld::ChrModel)) == std::optional<std::int64_t>(kCommonBody)) {
+      if (const auto head = head_joint(gt, *chr, f.feet, f.is)) f.head_m = head->at[1] - f.feet[1];
+    }
     return f;
   }
   return std::nullopt;

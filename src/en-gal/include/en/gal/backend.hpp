@@ -160,6 +160,7 @@ struct BodyFacing {
   std::uint64_t address = 0;    // of the way itself: x, y, z and w of a turn, 16 bytes
   std::array<float, 4> is{};    // what stands there
   std::array<float, 3> feet{};  // where they stand
+  std::optional<float> head_m;  // how high over them their head is; told of the common human body alone
 };
 
 class ErBackend final : public proto::GameBackend {

@@ -1740,6 +1740,19 @@ TEST_CASE("backend: where a body's facing stands, with its guards, and nothing w
   const en::proto::ChrHandle want[] = {handle};
   REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
   CHECK(f->feet == feed.heads[0].pos);
+  // How high the head is: of the common body, once it has a pose, and of no other.
+  CHECK_FALSE(f->head_m.has_value());
+  const float x = f->feet[0], y = f->feet[1], z = f->feet[2];
+  const std::uint32_t model = mem.get<std::uint32_t>(who + 0x14);
+  mem.put<std::uint32_t>(who + 0x14, 0);
+  CHECK_FALSE(told()->head_m.has_value());
+  Joints j(r.w, who, x, y + 1.48f, z);
+  CHECK(told()->head_m.value_or(0) == doctest::Approx(1.48f));
+  j.row(0x60, x, y + 0.545f, z);
+  j.row(0x90, x, y + 0.65f, z);
+  CHECK(told()->head_m.value_or(0) == doctest::Approx(0.65f));
+  mem.put<std::uint32_t>(who + 0x14, model);
+  CHECK_FALSE(told()->head_m.has_value());
 
   turn({0.5f, 0.5f, 0.5f, 0.5f});  // lying, or carried
   CHECK_FALSE(told().has_value());
