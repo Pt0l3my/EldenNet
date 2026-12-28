@@ -215,6 +215,22 @@ struct Ui {
   // which stands until the next window. talk_entry keeps a shop's number after the shop, over the list that comes back;
   // this one doesn't. Empty as that one is. No recording carries it.
   std::optional<std::uint32_t> talk_choice;
+  // The lines of the window that a talk has up, a list's entries or a question's answers, and which of them is lit, from
+  // 0 (leads, round 66). The two kinds keep theirs in places of their own, so each is told by itself, and only where what
+  // stands there can be one: a window of the other kind may have anything there. Empty while none is up, and as
+  // talk_entry is. No recording carries them, nor the kind, which no build reads yet.
+  struct Lines {
+    std::uint8_t count = 0;
+    std::uint8_t lit = 0;
+
+    friend constexpr bool operator==(const Lines&, const Lines&) = default;
+  };
+  static constexpr std::uint32_t kMostLines = 40;  // the longest list a script makes has a dozen
+  enum class Window : std::uint8_t { List, Question };
+  std::optional<Lines> talk_list, talk_question;
+  std::optional<Window> talk_kind;
+  // Which window that is: another number for each that comes up, never 0. As it was while none is up.
+  std::uint32_t talk_window_number = 0;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

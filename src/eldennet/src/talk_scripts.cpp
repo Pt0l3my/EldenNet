@@ -157,6 +157,17 @@ RowsFound rows_of(msg::ChoicesFound& f) {
   out.lists = static_cast<std::uint32_t>(f.lists.size());
   out.needs = std::move(f.needs);
   out.more = f.more;
+  for (const msg::ChoicesFound::List& l : f.lists) {
+    TalkList& to = out.every.emplace_back();
+    to.mark = l.mark;
+    to.box = l.box;
+    to.first = l.first;
+    to.words = l.words;
+    for (const msg::ChoicesFound::Under& u : l.under) to.under.push_back({u.list, u.answer});
+    for (const msg::ChoicesFound::Row& row : l.rows) {
+      to.rows.push_back({row.answer, row.words, row.sure, leads_of(row)});
+    }
+  }
   for (msg::ChoicesFound::List& l : f.lists) {
     if (!l.first || l.box) continue;
     out.all = static_cast<std::uint32_t>(l.rows.size());

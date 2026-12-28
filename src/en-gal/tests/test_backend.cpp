@@ -2823,7 +2823,16 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
          "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
          "windows = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
   layout += "\n[class.windows]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.windows.fields]\n"
+            "window = { off = 0x10, ty = \"ptr\", group = \"ui\" }\nup = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
             "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n";
+  layout += "\n[class.window]\ncopy_size = 0x8\nstatus = \"confirmed\"\n[class.window.fields]\n"
+            "question = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n"
+            "list = { off = 0x80, ty = \"ptr\", far = true, group = \"ui\" }\n";
+  for (const char* const of : {"window_list", "window_question"}) {
+    layout += std::string("\n[class.") + of + "]\ncopy_size = 0x20\nstatus = \"confirmed\"\n[class." + of +
+              ".fields]\ncount = { off = 0x18, ty = \"u32\", group = \"ui\" }\n"
+              "lit = { off = 0x1C, ty = \"u32\", group = \"ui\" }\n";
+  }
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
             "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
@@ -2925,6 +2934,61 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
     CHECK(entry(98) == Entry(98));
     CHECK(snap.ui.talk_choice == Entry());
   }
+  // The window that is up tells its lines and which is lit, by the kind whose place holds something that can be that.
+  using Lines = en::proto::Ui::Lines;
+  using Told = std::pair<std::optional<Lines>, std::optional<Lines>>;
+  const std::uint64_t window = w.mem.alloc(0x100), list = w.mem.alloc(0x40), question = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(menus + 0x208, windows);
+  w.mem.put<std::uint64_t>(windows + 0x10, window);
+  const auto put = [&](std::uint64_t at, std::uint32_t count, std::uint32_t lit) {
+    w.mem.put<std::uint32_t>(at + 0x18, count);
+    w.mem.put<std::uint32_t>(at + 0x1C, lit);
+  };
+  const auto told = [&] {
+    CHECK(entry(98) == Entry(98));
+    CHECK(snap.ui.talk_kind == std::nullopt);
+    return Told(snap.ui.talk_list, snap.ui.talk_question);
+  };
+  w.mem.put<std::uint64_t>(window + 0x80, list);
+  put(list, 5, 2);
+  CHECK(told() == Told());  // none is up, though the last one's pointer stays
+  w.mem.put<std::uint32_t>(windows + 0x58, 1);
+  CHECK(told() == Told(Lines{5, 2}, std::nullopt));
+  CHECK(snap.ui.talk_window_number == 1);
+  put(list, 5, 4);
+  CHECK(told() == Told(Lines{5, 4}, std::nullopt));
+  CHECK(snap.ui.talk_window_number == 1);
+  w.mem.put<std::uint64_t>(window + 0x40, question);
+  put(question, 2, 1);
+  CHECK(told() == Told(Lines{5, 4}, Lines{2, 1}));  // which of them it is nobody can say yet
+  put(list, 5, 5);
+  CHECK(told() == Told(std::nullopt, Lines{2, 1}));
+  for (const std::uint32_t none : {0u, 41u, 0xFFFF'FFFFu}) {
+    put(question, none, 0);
+    CHECK(told() == Told());
+  }
+  put(question, 40, 39);
+  CHECK(told() == Told(std::nullopt, Lines{40, 39}));
+  for (const std::uint64_t none : {std::uint64_t{0}, std::uint64_t{0x3F80'0000'3F80'0000}, window + 3}) {
+    w.mem.put<std::uint64_t>(window + 0x40, none);
+    CHECK(told() == Told());
+  }
+  w.mem.put<std::uint64_t>(window + 0x40, question);
+  CHECK(snap.ui.talk_window_number == 1);
+  w.mem.put<std::uint32_t>(windows + 0x58, 2);
+  CHECK(told() == Told());
+  CHECK(snap.ui.talk_window_number == 1);
+  // Each that comes up has another number, at the same place after none was, or at another place at once.
+  put(question, 2, 0);
+  w.mem.put<std::uint32_t>(windows + 0x58, 1);
+  CHECK(told() == Told(std::nullopt, Lines{2, 0}));
+  CHECK(snap.ui.talk_window_number == 2);
+  const std::uint64_t next = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(next + 0x80, list);
+  w.mem.put<std::uint64_t>(windows + 0x10, next);
+  put(list, 3, 0);
+  CHECK(told() == Told(Lines{3, 0}, std::nullopt));
+  CHECK(snap.ui.talk_window_number == 3);
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

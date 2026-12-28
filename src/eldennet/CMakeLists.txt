@@ -43,6 +43,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/hushed.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/rows_read.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/open_question.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -83,6 +84,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_hushed.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rows_read.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_open_question.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp

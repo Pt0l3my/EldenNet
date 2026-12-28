@@ -208,9 +208,16 @@ struct Options {
   // read 0x101 at other times and nothing with family 1, 2 or 3 open; the eight at 0x38 read nothing at other
   // times and five in the upper half with the family's bit in the lower; the number at 0x48 is the family's; the
   // number at 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x80 always (its
-  // number at 0x58 is the family's; at 0x5C all ones with family 1 and one from family 2 on), at 0x88 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with
-  // family 1 or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5).
+  // number at 0x58 is the family's; at 0x5C all ones with family 1 and one from family 2 on), at 0x88 only with family
+  // 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with family 1 or 2), at 0x108 always (at 0x60 the family's number,
+  // at 0x64 one with family 4 or 5).
   std::vector<std::uint32_t> families;
+  // --talk-windows: the windows of a talk, five numbers each: 1 a list or 2 a question, its lines, the number that is
+  // chosen as it goes, and from when to when it is up, in seconds of the world. In the block at the desk's 0x80: at 0x10
+  // the window's own object, which stays when it has gone and is another for each, at 0x58 one while it is up, at 0x5C
+  // all ones until the choice, whose number stands until the next. Behind the window's 0x80 a list's, behind its 0x40 a
+  // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that.
+  std::vector<std::uint32_t> talk_windows;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the

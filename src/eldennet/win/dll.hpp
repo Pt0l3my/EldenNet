@@ -635,11 +635,14 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
-// Likewise what the list of the person at hand holds (O285), while features.offers is on.
+// Likewise what the list of the person at hand holds (O285), while features.offers or features.game_answers is on.
 void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexcept;
 [[nodiscard]] std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
                                                                  const en::proto::WorldSnapshot* snapshot,
                                                                  std::uint64_t now) noexcept;
+// And, after it, which list or question of theirs waits for an answer on the game's screen (O286), when that is another
+// than at the last call, or more is known of it; nobody's once none does.
+[[nodiscard]] std::optional<en::core::CoreInput::Question> question_news() noexcept;
 
 // The goods behind an entry of that list, while it holds; of the first that leads to any without one. For no log.
 [[nodiscard]] std::optional<en::shell::ShopRows> rows_shop(std::optional<std::int64_t> entry = std::nullopt) noexcept;
