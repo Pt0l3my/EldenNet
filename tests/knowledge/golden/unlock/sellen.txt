@@ -471,7 +471,7 @@ known topic fact s0 text lore.places.liurnia.ruins#lookout
 known topic fact s0 text lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
-known topic fact s0 text lore.places.liurnia.caves#lakeside
+known topic fact s0 v0 lore.places.liurnia.caves#lakeside
     The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights
     like a hound bars the far end.
 known topic fact s0 text lore.places.liurnia.caves#academy_cave
@@ -1721,6 +1721,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 - known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic fact s0 v0 lore.places.limgrave.talk#now
+- known topic fact s0 v0 lore.places.liurnia.caves#lakeside
 - known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic fact s0 v0 lore.places.liurnia.tombs#royal_grave
@@ -1789,6 +1790,9 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
     in it no more. It is an empty ring of stone in the west of Stormhill.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
++ known topic fact s1 v1 lore.places.liurnia.caves#lakeside
+    The knight who fought like a hound at the far end of the Lakeside Crystal Cave is there no more. The cave is on the
+    south shore of Liurnia's lake, and demi-humans live in it.
 + known topic fact s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
     The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
     in the west of Liurnia, north of the lesser Erdtree.

@@ -450,7 +450,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["lakeside crystal cave", "lakeside cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Lakeside", "Crystal", "Cave", "Liurnia"]
-  text    = "The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights like a hound bars the far end."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights like a hound bars the far end."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.crystal_knight')"]
+    spoiler = 1
+    text    = "The knight who fought like a hound at the far end of the Lakeside Crystal Cave is there no more. The cave is on the south shore of Liurnia's lake, and demi-humans live in it."
 
   [[entry.part]]
   id      = "academy_cave"
