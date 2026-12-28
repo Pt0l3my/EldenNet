@@ -20,8 +20,8 @@ const Texts kDeed = {"Give the lamp away", "Do not give the lamp away"};
 const Texts kList = {"See the lamps", "Ask after the ford", "Mend a lamp", "Leave"};
 
 // The place of the answer from 1; 0: no rule tells.
-std::size_t meant(std::string_view line, const Texts& answers, std::string_view name = "Lantern-Keeper") {
-  const auto at = answer_meant(line, answers, name);
+std::size_t meant(std::string_view line, const Texts& answers, std::string_view asks = "Will you do it?") {
+  const auto at = answer_meant(line, answers, "Lantern-Keeper", asks);
   return at ? *at + 1 : 0;
 }
 
@@ -89,6 +89,61 @@ TEST_CASE("the answer meant: an answer's own words") {
     CHECK(meant(line, kList) == 0);
   }
   CHECK(meant("the ford", {"The ford", "The ford"}) == 0);  // two that can't be told apart
+}
+
+TEST_CASE("the answer meant: a question of the Tarnished's own chooses nothing") {
+  for (const char* line : {"Yes?", "No?", "Sure?", "The second one?", "2?", "Give the lamp away?"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, kPlain) == 0);
+    CHECK(meant(line, kDeed) == 0);
+  }
+  CHECK(meant("Who lit it?", {"Who lit it?", "Leave"}) == 1);  // the answer asks itself
+}
+
+TEST_CASE("the answer meant: an answer's words with any other beside them are no rule's to tell") {
+  for (const char* line : {"I would sooner die than give the lamp away", "Only a fool would give the lamp away",
+                           "Nobody would give the lamp away", "Should I give the lamp away", "Did she give the lamp away",
+                           "You give the lamp away", "I might give the lamp away later", "I could give the lamp away"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, kDeed) == 0);
+  }
+  for (const char* line : {"I leave that to you", "Leave my horse out of this", "I must leave the lamp here"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, kList) == 0);
+  }
+  const Texts bargain = {"Accept", "Turn away"};
+  for (const char* line : {"I accept nothing from you", "Accept my thanks", "Did they accept"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, bargain) == 0);
+  }
+  for (const char* line : {"I accept", "I will accept, then", "Very well, I accept, Lantern-Keeper"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, bargain) == 1);
+  }
+  for (const char* line : {"Let me see the lamps, please", "I want to see the lamps first", "Yes, I'd like to see the lamps"}) {
+    CAPTURE(std::string(line));
+    CHECK(meant(line, kList) == 1);
+  }
+}
+
+TEST_CASE("the answer meant: a count is no place where the answers count themselves") {
+  const Texts lamps = {"Three lamps", "Five lamps", "Ten lamps"};
+  CHECK(meant("three", lamps) == 0);
+  CHECK(meant("3", lamps) == 0);
+  CHECK(meant("the third", lamps) == 3);
+  CHECK(meant("number three", lamps) == 3);
+  CHECK(meant("three lamps", lamps) == 1);
+}
+
+TEST_CASE("the answer meant: a yes to a question with a not in it is no rule's to tell") {
+  const Texts tells = {"I will tell her", "I will not tell her"};
+  CHECK(meant("yes", tells, "Will you tell her?") == 1);
+  for (const char* asks : {"You will not tell her?", "You won't tell her, will you?", "You won\xE2\x80\x99t tell her?"}) {
+    CAPTURE(std::string(asks));
+    CHECK(meant("yes", tells, asks) == 0);
+    CHECK(meant("no", tells, asks) == 0);
+    CHECK(meant("I will not tell her", tells, asks) == 2);
+  }
 }
 
 TEST_CASE("the answer meant: the call has each answer under its number, and none of them as its rule") {

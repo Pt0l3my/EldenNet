@@ -22,9 +22,10 @@ inline constexpr std::string_view kAnswerTemplate = "prompts/decisions/30_game_a
 inline constexpr std::string_view kNoAnswerKey = "none";
 inline constexpr std::size_t kAnswerOptionsMost = 11;  // and "none": a decision's twelve
 
-// The place of the answer that `line` gives, by rule. `name` is the asker's, which a line may address.
+// The place of the answer that `line` gives, by rule. `name` is the asker's, which a line may address. `asks` is the
+// question's own words, empty for a list: a yes to "You won't tell her?" may mean either, so that is the model's.
 [[nodiscard]] std::optional<std::size_t> answer_meant(std::string_view line, std::span<const std::string> answers,
-                                                      std::string_view name);
+                                                      std::string_view name, std::string_view asks);
 
 // The matching by a model: which of the answers the line gives, by its number from 1, or "none", which is the rule too.
 // `asks` is the question's own words; empty for a list.

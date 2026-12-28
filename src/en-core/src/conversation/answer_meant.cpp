@@ -132,12 +132,29 @@ Leaning answer_leans(const Words& answer) {
   return longest(answer, 0, kAgreeing) > 0 ? Leaning::Yes : Leaning::None;
 }
 
-// A line that is a number of an answer and nothing more: "2", "the second one", "number two", "the last".
-std::optional<std::size_t> by_number(const Words& line, std::size_t answers) {
+constexpr auto kCardinals = std::to_array<std::string_view>(
+    {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"});
+
+bool is_count(const std::string& w) {
+  return std::find(kCardinals.begin(), kCardinals.end(), w) != kCardinals.end() ||
+         std::all_of(w.begin(), w.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+// Whether a question is put with a "not" in it.
+bool denies(const Words& asks) {
+  static constexpr auto kNots = std::to_array<std::string_view>(
+      {"no", "not", "never", "nobody", "nothing", "none", "without", "cannot", "cant", "wont", "dont", "didnt", "doesnt",
+       "isnt", "arent", "aint", "wasnt", "werent", "havent", "hasnt", "hadnt", "wouldnt", "couldnt", "shouldnt"});
+  return std::any_of(asks.begin(), asks.end(), [](const std::string& w) {
+    return std::find(kNots.begin(), kNots.end(), w) != kNots.end();
+  });
+}
+
+// A line that is a number of an answer and nothing more: "2", "the second one", "number two", "the last". `counted`: the
+// answers have numbers themselves, and "three" may be the three lamps of the first.
+std::optional<std::size_t> by_number(const Words& line, std::size_t answers, bool counted) {
   static constexpr auto kOrdinals = std::to_array<std::string_view>(
       {"first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh"});
-  static constexpr auto kCardinals = std::to_array<std::string_view>(
-      {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"});
   static constexpr auto kNumbered = std::to_array<std::string_view>({"number", "answer", "option", "choice"});
   static constexpr auto kAround = std::to_array<std::string_view>(
       {"the", "please", "i", "ill", "id", "would", "will", "like", "choose", "take", "pick", "want", "say", "have"});
@@ -162,7 +179,7 @@ std::optional<std::size_t> by_number(const Words& line, std::size_t answers) {
   if (!at) {  // a count by itself, or after "number": "I'll take one" is none
     const Words& w = line;
     const bool named = w.size() == 2 && in(kNumbered, w[0]);
-    if (w.size() == 1 || named) {
+    if (named || (w.size() == 1 && !counted)) {
       const std::string& n = w.back();
       if (const auto c = std::find(kCardinals.begin(), kCardinals.end(), n); c != kCardinals.end()) {
         at = static_cast<std::size_t>(c - kCardinals.begin());
@@ -175,22 +192,34 @@ std::optional<std::size_t> by_number(const Words& line, std::size_t answers) {
   return at && *at < answers ? at : std::nullopt;
 }
 
-// An answer whose own words stand in a short line that asks and denies nothing: "I would like to see the lamps".
-std::optional<std::size_t> by_words(std::string_view text, const Words& line, const std::vector<Words>& answers) {
-  static constexpr std::size_t kShort = 9;  // a longer line says more than its answer
-  static constexpr auto kDenies = std::to_array<std::string_view>(
-      {"no", "not", "never", "dont", "wont", "cant", "cannot", "wouldnt", "isnt", "refuse", "rather", "instead", "but",
-       "if", "unless", "why", "what", "who", "how", "when", "where", "before", "after", "without"});
-  if (line.size() > kShort || text.find('?') != std::string_view::npos) return std::nullopt;
-  for (const std::string& w : line) {
-    if (std::find(kDenies.begin(), kDenies.end(), w) != kDenies.end()) return std::nullopt;
-  }
+// Said before an answer's own words by one who chooses it.
+constexpr auto kChoosing = std::to_array<std::string_view>({
+    "yes", "aye", "yeah", "sure", "ok", "okay", "all right", "alright", "very well", "of course", "certainly",
+    "i will", "ill", "i shall", "i would like to", "id like to", "i would love to", "id love to", "i want to",
+    "i wish to", "i choose to", "i would rather", "id rather", "i must", "i have to", "i need to", "i am here to",
+    "im here to", "let me", "let us", "lets", "time to", "it is time to", "its time to", "now", "i choose", "i pick",
+    "i take", "ill take", "i want", "i would like", "id like", "i", "the",
+});
+constexpr auto kAfter = std::to_array<std::string_view>({"now", "first", "today", "at once", "again", "if i may"});
+
+// An answer whose own words the line has, and beside them nothing but that it is chosen: "I would like to see the lamps".
+// Any other word may turn it: "I would sooner die than give the lamp away", "I leave that to you".
+std::optional<std::size_t> by_words(const Words& line, const Words& name, const std::vector<Words>& answers) {
+  const auto beside = [&](std::size_t from, std::size_t to, std::span<const std::string_view> some) {
+    for (std::size_t at = from; at < to;) {
+      const std::size_t n = std::max(longest(line, at, some), longest(line, at, kBeside));
+      if (n > 0 && at + n <= to) at += n;
+      else if (std::find(name.begin(), name.end(), line[at]) != name.end()) ++at;
+      else return false;
+    }
+    return true;
+  };
   std::optional<std::size_t> found;
   for (std::size_t i = 0; i < answers.size(); ++i) {
     const Words& a = answers[i];
     if (a.empty() || (a.size() == 1 && a[0].size() < 4)) continue;
     for (std::size_t at = 0; at + a.size() <= line.size(); ++at) {
-      if (!begins(line, at, a)) continue;
+      if (!begins(line, at, a) || !beside(0, at, kChoosing) || !beside(at + a.size(), line.size(), kAfter)) continue;
       if (found && *found != i) return std::nullopt;  // the words of two
       found = i;
     }
@@ -231,7 +260,7 @@ std::vector<proto::Message> render(std::string_view asks, std::string_view line,
 }  // namespace
 
 std::optional<std::size_t> answer_meant(std::string_view line, std::span<const std::string> answers,
-                                        std::string_view name) {
+                                        std::string_view name, std::string_view asks) {
   const Words said = words_of(line);
   if (said.empty() || answers.empty()) return std::nullopt;
   std::vector<Words> offered;
@@ -242,9 +271,16 @@ std::optional<std::size_t> answer_meant(std::string_view line, std::span<const s
     if (same) return std::nullopt;  // two answers of the same words
     same = i;
   }
+  // "Yes?" is no yes, and "The second one?" chooses nothing. The same words as an answer that asks itself do.
+  if (line.find('?') != std::string_view::npos && !(same && answers[*same].find('?') != std::string::npos)) {
+    return std::nullopt;
+  }
   if (same) return same;
-  if (const auto at = by_number(said, answers.size())) return at;
-  if (answers.size() == 2) {
+  const bool counted = std::any_of(offered.begin(), offered.end(), [](const Words& a) {
+    return std::any_of(a.begin(), a.end(), [](const std::string& w) { return is_count(w); });
+  });
+  if (const auto at = by_number(said, answers.size(), counted)) return at;
+  if (answers.size() == 2 && !denies(words_of(asks))) {
     const Leaning first = answer_leans(offered[0]), second = answer_leans(offered[1]);
     // One of the two refuses and the other doesn't: that one is the yes, whatever its words.
     if ((first == Leaning::No) != (second == Leaning::No)) {
@@ -252,7 +288,7 @@ std::optional<std::size_t> answer_meant(std::string_view line, std::span<const s
       if (leaning != Leaning::None) return (leaning == Leaning::No) == (first == Leaning::No) ? 0 : 1;
     }
   }
-  return by_words(line, said, offered);
+  return by_words(said, words_of(name), offered);
 }
 
 proto::DecisionCall answer_call(std::string_view asks, std::span<const std::string> answers, std::string_view line,
