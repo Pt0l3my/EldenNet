@@ -205,7 +205,8 @@ class Place(unittest.TestCase):
 
     def test_what_it_does_not_allow(self):
         for name, extra in (("an unknown object", place(5, 0, 4)), ("too far apart", place(9, 0, 0x44)),
-                            ("one number", place(9, 8, 8)), ("whole pixels", place(9, 0, 4, 1, 0)),
+                            ("one number", place(9, 8, 8)), ("whole pixels", place(9, 0, 4, 1, 0)), ("whole pixels from the corner", place(9, 0, 4, 1, 2)),
+                            ("a unit nobody knows", place(9, 0, 4, 0, 4)),
                             ("another object's numbers", still(0, [(0x10, 0, 200)])), ("a number", number(9, 0x20)),
                             ("a pass", one_pass())):
             with self.subTest(name), self.assertRaises(turns.TurnsError):

@@ -21579,10 +21579,30 @@ def check_switch_end(result):
     return failures
 
 
-for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SWITCH_ONCE, check_switch_end)):
+def check_switch_early(result):
+    """The End key, struck before the first change (round 69): the compass never goes, both logs and the console say why,
+    and no step that was to change something says that it was gathered."""
+    failures = any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    failures += any_line(result, "ELDENNET", "read", stage="trial_stopped", by="key")
+    failures += any_line(result, "LAUNCHER", "trial", stopped=1, by="key")
+    need("STOPPED by the End key" in result.out, "the console doesn't say so: %s" % result.out[-400:], failures)
+    said = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
+    got = [(said[-1] >> 2 * m) & 3 for m in range(5)] if said else None
+    need(got == [1, 2, 1, 2, 1], "gathered: %s" % got, failures)
+    told, spans, _ = trial_report(result, failures)
+    need(told.get("trial_stopped") is True and not told.get("trial_switches"), "the key: stopped %s, %s" % (
+        told.get("trial_stopped"), told.get("trial_switches")), failures)
+    need(spans and not any(s["opened"] for s in spans), "the steps: %s" % spans, failures)
+    seen = compass_drawn(result)
+    need([s[0] for s in seen] in ([1], [0, 1]), "by the game's own word: %s" % seen, failures)
+    return failures
+
+
+for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SWITCH_ONCE, check_switch_end),
+                            ("early", SWITCH_ONCE, check_switch_early)):
     case("launcher-eldennet-trial-compass-" + _name,
          trial_args(TRIAL_COMPASS, "--view-turns", "0,100", "--compass-switch", _how,
-                    *(["--end-on-change", "30"] if _name == "end" else [])),
+                    *(["--end-on-change", "30"] if _name == "end" else ["--press-keys", "360:end"] if _name == "early" else [])),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_COMPASS, gal=switch_gal), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
 

@@ -1604,7 +1604,7 @@ class PointsSeek {
 //  10 stands   u32 node, u16 n, then n of: u16 the offset, u8 kind (Stand), u32 value: an object on the way as it was first
 //              seen, or as it came back; kMostStands of them at most, the first in it.
 //  11 place    u32 node, u16 the first number's offset in it, u16 the second's, u8 form (kF32, kF64 or kI32), u8 unit
-//              (0 pixels, 1 twentieths)
+//              (0 pixels, 1 twentieths from the picture's middle; 2 and 3 the same from its top left)
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,

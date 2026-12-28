@@ -254,7 +254,7 @@ struct TurnSeek::Impl {
   };
   static constexpr std::size_t kMaxHits = std::size_t{1} << 16;
   std::vector<Hit> hits;
-  std::array<std::uint32_t, 5> quick_from{}, quick_span{};
+  std::array<std::uint32_t, 10> quick_from{}, quick_span{};  // by kKinds
   std::vector<std::optional<std::uint64_t>> firsts;
   std::uint32_t told_marks = 0;
   std::uint64_t tell_us = 0;
@@ -507,11 +507,14 @@ struct TurnSeek::Impl {
     std::uint8_t form;
     std::uint32_t unit, size;
   };
-  static constexpr std::array<Kind, 5> kKinds{{{kF32, 0, 4}, {kF32, 1, 4}, {kF64, 0, 8}, {kF64, 1, 8}, {kI32, 1, 4}}};
+  // The units: 0 pixels and 1 twentieths, both from the picture's middle; 2 and 3 the same from its top left corner.
+  static constexpr std::array<Kind, 10> kKinds{{{kF32, 0, 4}, {kF32, 1, 4}, {kF64, 0, 8}, {kF64, 1, 8}, {kI32, 1, 4},
+                                                {kF32, 2, 4}, {kF32, 3, 4}, {kF64, 2, 8}, {kF64, 3, 8}, {kI32, 3, 4}}};
   [[nodiscard]] double wanted_number(std::uint32_t unit, std::size_t which) const {
-    return static_cast<double>(o.place[which]) * (unit == 0 ? 1.0 : 20.0);
+    static constexpr std::array<std::int32_t, 2> kMiddle{960, 540};
+    return static_cast<double>(o.place[which] + (unit >= 2 ? kMiddle[which] : 0)) * (unit % 2 == 0 ? 1.0 : 20.0);
   }
-  static double slack_of(std::uint32_t unit) { return unit == 0 ? 0.025 : 0.5; }  // a fortieth of a pixel
+  static double slack_of(std::uint32_t unit) { return unit % 2 == 0 ? 0.025 : 0.5; }  // a fortieth of a pixel
   // Of each kind the first number's four bytes, from the least to the most (of a long fraction its upper four): what most
   // objects are told apart by, in one sweep.
   void make_quick() {
@@ -640,7 +643,8 @@ struct TurnSeek::Impl {
         break;
       }
       const bool full = nodes.size() >= room;
-      if (!full && next < nodes.size()) {
+      // A place's search copies nothing it meets: with its room full, it still looks into all it has met by then.
+      if ((!full || by_place()) && next < nodes.size()) {
         if (spent(reader)) return;
         visit(gt, reader, static_cast<std::uint32_t>(next));
         if (reader.spent()) return;  // this object again at the next look

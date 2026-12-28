@@ -312,3 +312,18 @@ TEST_CASE("job check: a tables job's look asks nothing of the survey, whose resu
   x.lines = 0b10;
   CHECK(job_verdicts(*f, x) == w::with_gathered(w::with_gathered(0, 1, w::kGathered), 2, w::kGathered));
 }
+
+TEST_CASE("job check: a trial's step that changed nothing is not gathered, whatever else it read (round 69)") {
+  const job::JobFile f = file(press("") + wait(10, true) + press(""));
+  const std::vector<std::uint32_t> looks(4, 9);
+  JobFacts facts;
+  facts.marks = 3;
+  facts.looks_by = looks;
+  const auto of = [&](std::uint32_t mark) { return (job_verdicts(f, facts) >> (2 * (mark - 1))) & 3u; };
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kGathered);
+  facts.idle = 1u << 1;  // the span after the first press, which the second mark ends
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kNotGathered);
+  CHECK(of(3) == w::kGathered);
+}

@@ -157,7 +157,7 @@ class File:
                 self.told.setdefault(node, []).append((self.looks[-1][1], {(o, f): v for o, f, v in held}))
         elif kind == PLACE and self.schema == 3:
             node, first, second, form, unit = self.take("<IHHBB")
-            self.need(node in self.ways and form < 3 and unit < 2 and (form != 1 or unit == 1) and first != second and
+            self.need(node in self.ways and form < 3 and unit < 4 and (form != 1 or unit % 2 == 1) and first != second and
                       abs(first - second) <= NEAR and max(first, second) + SIZES[form] <= SPAN + NEAR and
                       first % SIZES[form] == 0 and second % SIZES[form] == 0, "a place")
             self.places.append((node, first, second, form, unit))
@@ -272,7 +272,7 @@ def places(file):
             node, file.roots[way[0]], " ".join("0x%X" % w for w in way[1:]), len(file.ways[node]), len(told)))
         for _, first, second, form, unit in (p for p in file.places if p[0] == node):
             print("  +0x%X and +0x%X, %s, %s" % (file.base(node) + first, file.base(node) + second, FORMS[form],
-                                                 ("pixels", "twentieths")[unit]))
+                                                 ("pixels", "twentieths", "pixels from the corner", "twentieths from the corner")[unit]))
         if not told:
             continue
         print("  %d numbers stand in its first %d bytes" % (len(told[0][1]), HOLDER))

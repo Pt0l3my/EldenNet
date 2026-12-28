@@ -466,6 +466,58 @@ TEST_CASE("a place on the screen: found by its two numbers without a turn, near 
   }
 }
 
+TEST_CASE("a place on the screen: counted from the picture's top left corner too, 1,920 by 1,080") {
+  Game g;
+  g.o.place = {-7, -435};
+  g.w.mem.put<float>(g.clip + 0x7C, 953.0f);
+  g.w.mem.put<float>(g.clip + 0x80, 105.0f);
+  g.w.mem.put<std::int32_t>(g.strip + 0x64, 2100);
+  g.w.mem.put<std::int32_t>(g.strip + 0x60, 19060);
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 30);
+  CHECK(seek.found().places == 2);
+  const File file(seek.drain());
+  REQUIRE(file.places.size() == 2);
+  std::vector<std::array<std::uint32_t, 4>> told;
+  for (const File::Place& p : file.places) {
+    told.push_back({p.first, p.second, static_cast<std::uint32_t>(p.form), static_cast<std::uint32_t>(p.unit)});
+  }
+  CHECK(std::count(told.begin(), told.end(), std::array<std::uint32_t, 4>{0x7C, 0x80, Seek::kF32, 2}) == 1);
+  CHECK(std::count(told.begin(), told.end(), std::array<std::uint32_t, 4>{0x60, 0x64, Seek::kI32, 3}) == 1);
+}
+
+TEST_CASE("a place on the screen: with its room full, the walk still looks into all it has met") {
+  // Round 69: the room for a million objects was full with a fifth of them looked into, and the rest never were.
+  Game g;
+  g.o.place = {-7, -435};
+  const std::uint64_t row = g.w.mem.alloc(0x400);
+  g.w.mem.put<std::uint64_t>(g.film + 0x100, row);
+  std::uint64_t last = 0;
+  for (std::uint32_t i = 0; i < 100; ++i) {
+    last = g.w.mem.alloc(0x40);
+    g.w.mem.put<std::uint64_t>(row + i * 8, last);
+    for (std::uint32_t k = 0; k < 4; ++k) g.w.mem.put<std::uint64_t>(last + k * 8, g.w.mem.alloc(0x40));
+  }
+  Seek whole(g.o);
+  whole.mark();
+  g.look(whole, 30);
+  CHECK(whole.found().places == 0);
+  // The last of the hundred holds it, and those before it alone lead to more than there is room for.
+  g.w.mem.put<float>(last + 0x30, -7.0f);
+  g.w.mem.put<float>(last + 0x34, -435.0f);
+  g.o.objects = 260;
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 30);
+  CHECK(seek.stage() == 5);
+  const lodestar::TurnsFound f = seek.found();
+  REQUIRE(f.walked.size() >= 4);
+  CHECK(f.walked[3] == 0);  // its room was full
+  CHECK(f.walked[1] + f.walked[2] == f.walked[0]);
+  CHECK(f.places == 1);
+}
+
 TEST_CASE("a place on the screen: sixty-four of what holds it at most, those nearest the root, and none is no fault") {
   Game g;
   g.o.place = {-7, -435};

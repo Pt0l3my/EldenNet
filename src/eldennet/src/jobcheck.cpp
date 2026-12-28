@@ -136,7 +136,8 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
       }
       return false;
     };
-    const bool yes = step.expect.empty() ? answer(job::Ask{}) : std::all_of(step.expect.begin(), step.expect.end(), answer);
+    const bool yes = ((facts.idle >> span) & 1u) == 0 &&
+                     (step.expect.empty() ? answer(job::Ask{}) : std::all_of(step.expect.begin(), step.expect.end(), answer));
     const auto walks = [](const job::Ask& a) {
       return a.what == job::Expect::Player || a.what == job::Expect::Talker || a.what == job::Expect::Turned ||
              a.what == job::Expect::Marker;

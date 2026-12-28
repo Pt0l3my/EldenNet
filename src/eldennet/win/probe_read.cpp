@@ -3136,7 +3136,11 @@ class Round {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
         o.heading_at = heading->off;
         o.place = job_->place;
-        if (o.place[0] != 0) o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
+        if (o.place[0] != 0) {
+          // Every object met is looked into: round 69 read a fifth of a million of them in 18 s.
+          o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
+          o.walk_most_us = 180'000'000;
+        }
       }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
@@ -4076,6 +4080,9 @@ class Round {
       for (std::size_t i = 0; layout_watch_ != nullptr && i < fields.size(); ++i) fields[i] = layout_watch_->moved(i);
       facts.fields = fields;
       facts.fields_by = read.looks_by;
+#if EN_TRIAL
+      if (trials_ != nullptr) facts.idle = trials_->found().idle();
+#endif
       word = en::shell::job_verdicts(*job_, facts);
       // The survey's own result, which is no step's: told on the log at each of its passes.
       if (tables_ != nullptr) {
@@ -5481,6 +5488,9 @@ class Round {
       }
       write_tape();  // the tape's new bytes, twice a second
 #if EN_TRIAL
+      if (trials_ != nullptr && trials_->struck()) {
+        log(Line("read").word("stage", "trial_stopped").word("by", "key").num("mark", marks_seen_), LogLevel::Warn);
+      }
       if (trials_ != nullptr && trials_->ask(since_ms())) {
         const Trials::Silence said = trials_->silence();
         log(Line("read").word("stage", "silence").word("how", said.how).word("why", said.why.empty() ? "none" : said.why).num("starts", said.starts)

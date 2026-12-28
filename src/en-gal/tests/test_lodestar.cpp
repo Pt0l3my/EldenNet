@@ -317,6 +317,23 @@ TEST_CASE("the run is to read first when the count is outside its range, or ther
   CHECK_FALSE(none.found.classes.empty());
 }
 
+TEST_CASE("a trial's steps that changed nothing are told by the press before them; a look and a learning never are") {
+  lodestar::TrialsFound f;
+  CHECK(f.idle() == 0);
+  // what, press, begun, ended, why, refused, opened, lines, learned, after its press
+  const auto add = [&](std::uint32_t what, std::uint32_t mark, std::uint32_t opened) {
+    f.spans.insert(f.spans.end(), {what, mark, 1, 1, 0, 0, opened, 0, 0, 70});
+  };
+  add(0, 1, 0);
+  add(2, 2, 0);
+  add(14, 4, 0);
+  add(15, 6, 1);
+  add(15, 8, 0);
+  CHECK(f.idle() == ((1u << 4) | (1u << 8)));
+  add(12, 40, 0);  // past the word's bits
+  CHECK(f.idle() == ((1u << 4) | (1u << 8)));
+}
+
 TEST_CASE("the report is numbers, words and labels: it lints clean, and its vocabulary has no key for bytes") {
   const Run r = run(build_sample(), kSampleLeads);
   const auto text = lodestar::write_report(r.found);

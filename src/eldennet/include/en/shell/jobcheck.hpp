@@ -88,6 +88,7 @@ struct JobFacts {
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
   std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken
+  std::uint32_t idle = 0;                    // a trial's steps: it was to change something in this span, and did not
 };
 // The block's word (watch.hpp's kGather*) for the job's marks passed. A step that asks nothing is asked `looks`.
 // `looks`: what the job reads was read in the step's span: the tape where the job has watches, the fields where it names
