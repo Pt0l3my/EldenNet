@@ -17,7 +17,6 @@
 #include "en/core/companions.hpp"
 #include "en/core/courtesy.hpp"
 #include "en/core/facts.hpp"
-#include "en/core/goods_asked.hpp"
 #include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
 #include "en/core/own_harm.hpp"
@@ -1842,8 +1841,6 @@ struct Conversation::Impl {
       conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
     }
     ctx.recap = recap;
-    ctx.scene.goods_open = in->world.goods_screen && !ctx.scene.offers.empty() && !recap.empty() &&
-                           goods_row(recap.back(), in->world.rows->rows) != nullptr;
     heed_said(r, ctx);
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;

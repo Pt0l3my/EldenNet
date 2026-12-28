@@ -96,7 +96,6 @@ inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 // offers.screen's words: when the screen with what somebody can be asked stands beside them (proposal 0024 §4), in the
 // order of en-overlay's beside::When (the DLL checks that they agree).
 inline constexpr std::array<std::string_view, 4> kOffersScreen = {"near", "talk", "key", "never"};
-inline constexpr std::string_view kOffersNever = "never";
 inline constexpr std::string_view kOffersKey = "offers.screen";
 
 // memory.search_model's words (O284).

@@ -1882,7 +1882,6 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
-  w.goods_screen = behaviour_.goods_screen;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;

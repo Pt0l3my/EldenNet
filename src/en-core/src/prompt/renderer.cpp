@@ -432,8 +432,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["scene"] = {{"place", s.place},    {"time_word", s.time_word}, {"weather_word", s.weather_word},
                 {"nearby", nearby},    {"tarnished", s.tarnished}, {"before", s.before},
-                {"just_now", just_now}, {"you_now", s.you_now},    {"offers", offers},
-                {"goods_open", s.goods_open && !offers.empty()}};
+                {"just_now", just_now}, {"you_now", s.you_now},    {"offers", offers}};
   json recap = json::array();
   const std::size_t from = context.recap.size() > 3 ? context.recap.size() - 3 : 0;
   for (std::size_t i = from; i < context.recap.size(); ++i) {
@@ -762,8 +761,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       return true;
     };
     // The entries of the persona's own list (talk_rows.hpp) have room of their own.
-    const std::uint32_t offers_room = kOfferRoom * static_cast<std::uint32_t>(data["scene"]["offers"].size()) +
-                                      (data["scene"]["goods_open"].get<bool>() ? kGoodsRoom : 0);
+    const std::uint32_t offers_room = kOfferRoom * static_cast<std::uint32_t>(data["scene"]["offers"].size());
     while (tokens[kHistory] > kBlocks[kHistory].cap && trim_history()) render_block(kHistory);
     while (tokens[kScene] > kBlocks[kScene].cap + offers_room && trim_nearby()) render_block(kScene);
     while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);

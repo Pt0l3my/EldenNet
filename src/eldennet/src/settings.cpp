@@ -320,7 +320,6 @@ void read_offers(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "offers." + std::string(k.str());
     if (k.str() == "screen") {
       if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
-      s.behaviour.goods_screen = kOffersScreen[s.offers_screen] != kOffersNever;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -861,10 +860,6 @@ bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
     return true;
   }
   if (e.allow) return false;
-  if (e.key == kOffersKey) {  // no behaviour key: the surfaces' own, of which the core has to know this much
-    b.goods_screen = e.text != kOffersNever;
-    return e.is_text;
-  }
   if (e.key == kSafetyKey) {
     const auto at = std::find(core::kSafetyLevels.begin(), core::kSafetyLevels.end(), e.text);
     if (!e.is_text || at == core::kSafetyLevels.end()) return false;
