@@ -162,6 +162,7 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   const json first = s.last();
   CHECK(first.at("title") == "Tinker's wares");
   CHECK(first.at("layout") == "grid");
+  CHECK(first.at("choose") == false);
   CHECK(first.at("note") == "1,240");
   CHECK(first.at("tab") == "all");
   const std::vector<std::string> tabs = ids(first.at("tabs"));
