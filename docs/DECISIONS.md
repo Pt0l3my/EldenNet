@@ -6321,6 +6321,22 @@ doesn't cover, and what comes back to the owner: a call of the game's own code o
 (O65), and the turn in EldenNet itself, which is shown to them with its risks first, as the decision says. Whether it
 is in the Beta depends on what the trial shows.
 
+*Later (2026-12-28, the owner).* The trials of two packages showed it: one place of sixteen bytes in the body's moving
+part, written alone, turns the whole of a standing person to the Tarnished in about two seconds, in a talk of theirs as
+well; it follows a player who walks round them, the game writes nothing there meanwhile, and let go they stand as
+before. No call of the game's code and no hook. Told this, and that somebody may turn late, snap back or be left facing
+another way until the area loads anew, and asked "May EldenNet itself turn a standing person to you while you talk to
+them?" (yes was recommended): "Add turning people". So the turn goes into EldenNet itself, as they were told of it:
+while a talk of ours with somebody is open, and let go at its end; only one who stands at peace, never one who sits or
+lies, nor in a fight or a scene; behind a switch of its own; and first on a character made for tests, where a line of the
+game's and a talk's end while somebody is held are looked at too. Not covered: any other place in the game's memory, a
+call or a hook, the head alone, anybody seated.
+
+*Later the same day (the owner).* "though NPCs that are sitting or leaning against something should be left alone, unless
+they have a good reason to turn". So one who leans is left alone as one who sits is. How high a head stands tells who
+sits, but not who leans: so only somebody known to stand free is turned, and whoever isn't known to is left as they are.
+A good reason is an exception given to one person or one moment, by hand; there is none at first.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.

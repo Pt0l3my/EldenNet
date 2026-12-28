@@ -4240,7 +4240,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
-- w The one spoken to turns to the Tarnished and is attentive while the talk lasts
+- w The one spoken to turns to the Tarnished and is attentive while the talk lasts [active]
   - refs: O261, O41, O65
   - gives: the owner's wish of 2026-12-25. First a spike, by a test package of its own on a character of no quest: the
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
@@ -4254,6 +4254,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, Lodestar 468): the reading is done already: in round 56 the game's own order to face somebody
     turned nobody. What is left is the body's heading, turned in small steps; the feet will LIKELY not step, and the
     owner judges it by eye.
+    Later (2026-12-28, O261's later note): the heading turns the whole body, also in a talk, and lets go cleanly (rounds
+    67 and 68). The owner: "Add turning people". Next is EldenNet's own turn: a writer for this one place, the core's
+    word on whom and when, a switch, and the first test build with it.
+    Whoever sits or leans is left alone "unless they have a good reason to turn" (the owner, the same day): only those
+    known to stand free are turned, so who does is to be found out first.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
