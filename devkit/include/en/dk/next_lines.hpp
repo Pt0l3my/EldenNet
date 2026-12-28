@@ -10,7 +10,8 @@
 //
 // How a script runs is a lead, borne out by no game: every machine that is out looks at its branches once a step, the one
 // that called before the one it called; the first branch that holds is taken; a machine that is called begins after the
-// calls beside it; one whose caller goes on is dropped.
+// calls beside it; one whose caller goes on is dropped. A part (TalkParts) looks after the state that began it, and is
+// dropped with a machine further out.
 #include <algorithm>
 #include <compare>
 #include <cstdint>
@@ -50,6 +51,14 @@ struct TalkChoice {
   std::vector<std::int64_t> always;          // the answers, where the call is one that asks and names none itself
 };
 
+// Parts of a script: machines that no call leads to, each known by its number. A call begins one, which goes on beside the
+// state that began it; and in the part another call says that it is over. All of it a lead, borne out by counts (0013 §20.9).
+struct TalkParts {
+  std::int32_t begins = 0, over = 0;  // calls of the common bank, with the part's number; 0: none is known
+  std::int64_t there = 0;             // the question whether the script has a part of the number that it is asked with
+  std::int64_t last = 0;              // and the one for the number of the part that was over last
+};
+
 struct TalkNow {
   std::function<std::optional<bool>(std::uint32_t)> flag;  // whether it is set; none: not known
   std::vector<TalkAnswer> answers;
@@ -64,6 +73,7 @@ struct TalkNow {
   // numbers behind it; 0: none is known.
   std::int32_t if_bank = 0;
   std::vector<TalkChoice> choices;
+  TalkParts parts;
   // For en/dk/talk_choices.hpp alone. Questions that the player settles by what they do, or that time does: near or far, the
   // key pressed or not, a line still said or over. And the calls of the common bank that open something with a first and a
   // last number, a shop's goods.
@@ -114,6 +124,7 @@ enum class TalkUnclear : std::uint8_t {
   Called,     // a machine called where none is looked for, or a second one at once
   Offer,      // an answer whose number isn't known
   Out,        // words that ask whether what a machine came back with is so, while it is still out
+  Part,       // which part is begun, or over, isn't known
 };
 
 // One way in which a branch would have gone otherwise, as far as flags and answers go: what one that wasn't taken wants, or

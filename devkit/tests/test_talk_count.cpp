@@ -346,6 +346,15 @@ TEST_CASE("the talks' count: talks in the frame that the game's own have come to
     CAPTURE(way);
     CHECK(halts(c, 0, way, TalkHalt::Waits, 0) == 4);
   }
+  // What they talk of is a part that no call leads to: the frame begins it by its number, and it says so when it is over.
+  for (const std::int32_t kind : {119, 120}) {
+    const TalkCount::Number* n = number(c, 1, kind, 1);
+    REQUIRE(n != nullptr);
+    CHECK(n->known == 4);
+    CHECK(n->unknown == 0);
+    CHECK(n->parts == 4);
+  }
+  CHECK(number(c, 1, kSays, 1)->parts == 0);
   const TalkCount::Stir* key = stir(c, kTalkKeyAsked, 1);
   REQUIRE(key != nullptr);
   CHECK(key->asked == 4);
@@ -370,8 +379,8 @@ std::array<std::uint32_t, 4> sought(const TalkCount& c, What what, std::int64_t 
   return {};
 }
 // The frame that the game's own talks have, with this as what is talked of once the key is pressed.
-std::vector<TalkMachine> framed_with(std::vector<TalkState> what) {
-  std::vector<TalkMachine> all = invented::framed(kSays);
+std::vector<TalkMachine> framed_with(std::vector<TalkState> what, std::int64_t part = 1000) {
+  std::vector<TalkMachine> all = invented::framed(kSays, part);
   constexpr std::size_t kTalkedOf = 5;
   REQUIRE(all.size() > kTalkedOf);
   REQUIRE(all[kTalkedOf].number == kTop - 4);
@@ -498,8 +507,8 @@ std::array<std::uint32_t, 4> near(const TalkCount& c, bool sought, NearWhat what
   return {};
 }
 // In the frame, but somebody who is struck keeps still: then no answer brings a line but those behind the key.
-std::vector<TalkMachine> quiet(std::vector<TalkState> what) {
-  std::vector<TalkMachine> all = framed_with(std::move(what));
+std::vector<TalkMachine> quiet(std::vector<TalkState> what, std::int64_t part = 1000) {
+  std::vector<TalkMachine> all = framed_with(std::move(what), part);
   constexpr std::size_t kStruck = 2;
   REQUIRE(all[kStruck].number == kTop - 1);
   REQUIRE(all[kStruck].states.size() == 2);
@@ -530,7 +539,7 @@ TEST_CASE("the talks' count: where nothing brings a line, what keeps a script fr
     CHECK(c.near.size() == 10);
   }
   SUBCASE("a machine that calls it and goes on at once") {
-    std::vector<TalkMachine> all = quiet({waits({to(1, flag(501)), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})});
+    std::vector<TalkMachine> all = quiet({waits({to(1, flag(501)), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})}, 0);
     constexpr std::size_t kCaller = 3;
     REQUIRE(all[kCaller].number == kTop - 2);
     all[kCaller].states[1].branches.push_back(to(2));
@@ -540,6 +549,14 @@ TEST_CASE("the talks' count: where nothing brings a line, what keeps a script fr
     CHECK(near(c, false, NearWhat::Steps, 2) == Counts{1});
     CHECK(near(c, false, NearWhat::On, 15, 4, TalkCount::kOther) == Counts{1, 0, 0, 1});
     CHECK(near(c, false, NearWhat::Callers, TalkCount::kNothing, 4, TalkCount::kOther) == Counts{1});
+  }
+  SUBCASE("a part that isn't there") {
+    std::vector<TalkMachine> all = quiet({waits({to(1)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})});
+    all.back().number = 1001;
+    s.add(1, std::move(all));
+    const TalkCount c = counted_in_the_frame(s);
+    CHECK(sought(c, What::Silent)[0] == 1);
+    CHECK(near(c, true, NearWhat::Steps, TalkCount::kNoWay, 0, 3) == Counts{1});
   }
   SUBCASE("words that can't come out so, whatever is known") {
     s.add(1, quiet({waits({to(1, both(is(asks(228), 1), plain(0))), to(4)}), tells(100, 10), tells(200, 11), waits({}), does({back(0)})}));

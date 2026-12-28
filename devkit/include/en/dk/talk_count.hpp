@@ -70,6 +70,7 @@ struct TalkCount {
     std::uint32_t place = 0;                         // from 1
     std::uint32_t known = 0, unknown = 0;            // different ones, over each script; scripts with one that isn't known
     std::uint32_t rows = 0, texts = 0, small = 0;    // of the known, those that are such; up to 100
+    std::uint32_t parts = 0;                         // and numbers of a machine that no call leads to, but the first
   };
   struct Question {
     std::int64_t question = 0;

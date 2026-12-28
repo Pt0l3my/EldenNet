@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 24u
+#define EN_DK_ABI 25u
 
 #ifdef __cplusplus
 extern "C" {
@@ -487,7 +487,8 @@ enum {
                                there, maps that can't be read; of: the first refusal's EN_DK_ number */
   EN_DK_TALLY_CALL = 2,     /* of: bank, kind; n: scripts, calls, the fewest numbers that it takes, the most */
   EN_DK_TALLY_NUMBER = 3,   /* of: bank, kind, which of its numbers, from 1; n: different ones over each script, scripts with
-                               one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100 */
+                               one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100, and
+                               numbers of a machine of the script that no call leads to, but for the first */
   EN_DK_TALLY_QUESTION = 4, /* of: the question; n: scripts, the fewest numbers that it is asked with, the most, scripts that
                                were asked it before a line */
   EN_DK_TALLY_COMPARED = 5, /* of: the question, a number up to 100 that its answer is held against, -2 for one with a
@@ -509,7 +510,7 @@ enum {
                                they didn't ask before */
   EN_DK_TALLY_HALT = 12,    /* of: the stir, the way of the flags, why (0 over, 1 asks again, 2 comes round, 3 waits, 4 asks
                                what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 too long, 8 odd, 9 a
-                               choice), the question; with 6 what isn't read (1 to 8, or from 128 the byte that put
+                               choice), the question; with 6 what isn't read (1 to 10, or from 128 the byte that put
                                something not known into the words: en/dk/next_lines.hpp), with 8 the byte at which the
                                words stop; n: scripts, those of them that said a line */
   EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */

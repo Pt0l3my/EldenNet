@@ -5,12 +5,14 @@
 #include <cmath>
 #include <cstddef>
 #include <deque>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
 #include <span>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "en/dk/sha256.hpp"
 #include "talk_calls.hpp"
@@ -33,6 +35,7 @@ class Run {
       halt(TalkHalt::Over);
     }
     for (bool waited = false; !halted_;) {
+      if (starting_ && !begin_part()) break;
       decltype(here_before()) told;
       if (!waited) told = here_before();
       waited = false, later_.reset();
@@ -57,7 +60,7 @@ class Run {
       for (std::size_t d = 0; d < out_there_.size() && !halted_; ++d) {
         if (do_calls(d, talk_.states()[out_there_[d].state].lasts, false) && comes_back(d)) moved = true;
       }
-      if (moved || halted_ || changes != changes_) continue;
+      if (moved || halted_ || changes != changes_ || starting_) continue;
       if (soon()) later_ = std::min(later_.value_or(now_.patience), now_.patience - time_);
       if (!later_) return halt(TalkHalt::Waits), finished();
       time_ += *later_ + kMoment, waited = true;
@@ -77,6 +80,7 @@ class Run {
     Called called = Called::None;      // what became of the machine that its state called
     std::optional<std::int64_t> with;  // what that came back with, where it is known
     KeptPlaces kept;  // by its words, for those after them: another branch's, a call's, and those of its next states
+    std::int64_t part = 0;  // its number, where it is one (TalkParts): then the one before it called nothing
   };
   enum class Took : std::uint8_t { None, Moved, Halted };
 
@@ -134,13 +138,13 @@ class Run {
       for (const std::int64_t question : k.once) put(question);
     };
     for (const Frame& f : out_there_) {
-      put(f.state), put(static_cast<std::int64_t>(f.called)), put_known(f.with);
+      put(f.state), put(static_cast<std::int64_t>(f.called)), put_known(f.with), put(f.part);
       put(static_cast<std::int64_t>(f.given.size()));
       for (const auto& n : f.given) put_known(n);
       for (const auto& [turn, part] : f.parts) put(static_cast<std::int64_t>(turn)), put_real(part);
       for (const Kept& k : f.kept) put_kept(k);
     }
-    put(turns_), put(asked_);
+    put(turns_), put(asked_), put(part_over_);
     for (const TalkOffer& o : offered_) put(o.answer);
     put(static_cast<std::int64_t>(offered_.size()));
     for (const std::int64_t question : used_) put(question);
@@ -197,6 +201,7 @@ class Run {
     std::vector<TalkAnswer> all, one;  // those that it takes all of, and those of which one may do
     for (const TalkHeld& h : std::span(aside.held).subspan(before)) {
       if (h.question == kAsksFlag || used_.contains(h.question)) continue;
+      if (h.question == now_.parts.there || h.question == now_.parts.last) continue;  // the script settles that itself
       if (std::any_of(now_.clocks.begin(), now_.clocks.end(), [&](const TalkClock& c) { return c.question == h.question; })) continue;
       const bool known = h.with || h.how == TalkHow::Bare || h.how == TalkHow::Otherwise;
       const auto with = known ? answer_for(held ? otherwise(h.how) : h.how, h.with.value_or(0)) : std::nullopt;
@@ -269,7 +274,7 @@ class Run {
   [[nodiscard]] TalkKnown known(std::size_t d) {
     TalkKnown k;
     k.flag = [this](std::uint32_t flag) { return flag_of(flag); };
-    k.other = [this](std::int64_t question) -> TalkKnown::Answer {
+    k.other = [this](std::int64_t question, std::span<const std::int64_t> given) -> TalkKnown::Answer {
       if (turns_ != 0 && now_.choices[choice_].question == question) {
         asked_ = true;
         if (turns_ > now_.chosen.size()) return {std::nullopt, TalkHalt::Choice};
@@ -288,6 +293,10 @@ class Run {
           return {a.with, TalkHalt::Asks, true};
         }
       }
+      if (now_.parts.there != 0 && question == now_.parts.there && given.size() == 1 && given[0] != 0) {
+        return {machines_.numbered(given[0]).has_value()};
+      }
+      if (now_.parts.last != 0 && question == now_.parts.last && given.empty()) return {part_over_};
       return {};
     };
     k.clock = [this, d](std::int64_t question) -> std::optional<Clock> {
@@ -318,7 +327,7 @@ class Run {
     at_ = d;
     const Talk::State& s = talk_.states()[out_there_[d].state];
     if (s.branches.count == 0) {
-      if (out_there_[d].called == Frame::Called::Out) return false;
+      if (d + 1 < out_there_.size()) return false;  // it waits for the machine that it called, or for a part
       over(d, Frame::Called::Ended, std::nullopt);
       return true;
     }
@@ -371,8 +380,17 @@ class Run {
     if (++out_.steps > limits_.max_steps) return halt(TalkHalt::TooLong), false;
     if (!do_calls(d, talk_.states()[out_there_[d].state].ends, false)) return false;
     if (comes_back(d)) return true;
-    out_there_.resize(d + 1);  // a machine that it called is dropped
-    return enter(d, to);
+    // A machine that it called is dropped. A part that it began goes on, unless it has said that it is over.
+    std::vector<Frame> beside;
+    if (d + 1 < out_there_.size() && out_there_[d + 1].part != 0 && out_there_[d + 1].part != part_over_) {
+      beside.assign(std::make_move_iterator(out_there_.begin() + static_cast<std::ptrdiff_t>(d) + 1),
+                    std::make_move_iterator(out_there_.end()));
+    }
+    out_there_.resize(d + 1);
+    if (!enter(d, to)) return false;
+    if (d >= out_there_.size() || out_there_[d].state != to || out_there_.size() + beside.size() > limits_.max_depth) return true;
+    out_there_.insert(out_there_.end(), std::make_move_iterator(beside.begin()), std::make_move_iterator(beside.end()));
+    return true;
   }
 
   bool enter(std::size_t d, std::uint32_t state) {
@@ -389,11 +407,18 @@ class Run {
     return push(next.machine, std::move(next.given), std::move(next.parts));
   }
 
-  bool push(std::uint32_t machine, Given given, Parts parts = {}) {
+  // The part that the calls before said to begin, once all that they led to is done.
+  bool begin_part() {
+    const auto machine = machines_.numbered(*starting_);
+    const std::int64_t number = *std::exchange(starting_, std::nullopt);
+    return !machine || push(*machine, {}, {}, number);  // where there is none of that number, nothing comes of it
+  }
+
+  bool push(std::uint32_t machine, Given given, Parts parts = {}, std::int64_t part = 0) {
     const Talk::Machine& m = talk_.machines()[machine];
     if (m.states.count == 0) return halt(TalkUnclear::Empty), false;
     if (out_there_.size() >= limits_.max_depth) return halt(TalkHalt::TooLong), false;
-    out_there_.push_back({machine, m.begins, std::move(given), std::move(parts), time_, Frame::Called::None, std::nullopt, {}});
+    out_there_.push_back({machine, m.begins, std::move(given), std::move(parts), time_, Frame::Called::None, std::nullopt, {}, part});
     return enter(out_there_.size() - 1, m.begins);
   }
 
@@ -404,8 +429,9 @@ class Run {
       for (std::size_t f = d; f < out_there_.size(); ++f) out_.since_then.left.emplace(place(f), std::nullopt);
     }
     if (d == 0) return halt(TalkHalt::Over);
+    const bool part = out_there_[d].part != 0;
     out_there_.resize(d);
-    out_there_.back().called = how, out_there_.back().with = with;
+    if (!part) out_there_.back().called = how, out_there_.back().with = with;
   }
   // Whether the calls just done said what the machine comes back with.
   bool comes_back(std::size_t d) {
@@ -457,6 +483,10 @@ class Run {
         out_.lines.push_back({which, numbers.empty() ? std::nullopt : numbers.front()});
       } else if (bank == kTalkDoes && c.kind == kTalkSetFlag && numbers.size() == 2) {
         if (!set_flag(numbers)) return halt(TalkUnclear::Flag), false;
+      } else if (bank == kTalkDoes && c.kind != 0 && (c.kind == now_.parts.begins || c.kind == now_.parts.over)) {
+        if (numbers.size() != 1 || !numbers[0] || *numbers[0] == 0) return halt(TalkUnclear::Part), false;
+        if (c.kind == now_.parts.over) part_over_ = *numbers[0];
+        else starting_ = *numbers[0], part_over_ = 0;
       } else if (const auto choice = choice_of(bank, c.kind)) {
         if (!offer(*choice, c.kind, which, numbers)) return false;
       } else if (returns(c)) {
@@ -488,7 +518,8 @@ class Run {
   }
   // Whether a call of this kind, in the common bank, does something that is read here.
   [[nodiscard]] bool is_read(std::int32_t kind) const {
-    return says(kTalkDoes, kind) || kind == kTalkSetFlag || choice_of(kTalkDoes, kind).has_value();
+    return says(kTalkDoes, kind) || kind == kTalkSetFlag || choice_of(kTalkDoes, kind).has_value() ||
+           (kind != 0 && (kind == now_.parts.begins || kind == now_.parts.over));
   }
 
   bool offer(std::size_t choice, std::int32_t kind, std::uint32_t call, const Given& numbers) {
@@ -542,6 +573,8 @@ class Run {
   std::deque<Frame> out_there_;  // each stays where it is while others come and go
   std::size_t at_ = 0;  // the machine that is looked at, in out_there_
   std::optional<Calls> calls_;
+  std::optional<std::int64_t> starting_;  // the number of a part that is to begin
+  std::int64_t part_over_ = 0;            // and of the one that was over last, since one began
   double time_ = 0;              // seconds since it began
   std::optional<double> later_;  // until the first that a clock comes to, as this step's words ask it
   std::optional<std::optional<std::int64_t>> returned_;                // what the machine comes back with after them

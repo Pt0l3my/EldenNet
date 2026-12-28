@@ -84,7 +84,7 @@ struct TalkKnown {
     bool once = false;                // what the player does: it answers but one of the script's steps
   };
   std::function<std::optional<bool>(std::uint32_t flag)> flag;
-  std::function<Answer(std::int64_t question)> other;
+  std::function<Answer(std::int64_t question, std::span<const std::int64_t> given)> other;  // the last number first, 0 for one not known
   std::function<std::optional<Clock>(std::int64_t question)> clock;
   std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
   // For one that goes every way that may be: what stands for it. A flag that isn't known then stands for itself.

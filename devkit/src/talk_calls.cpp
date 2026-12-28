@@ -35,6 +35,11 @@ std::optional<std::uint32_t> TalkMachines::of(const Talk::Call& c) const {
   return at == by_number_.end() ? std::nullopt : std::optional(at->second);
 }
 
+std::optional<std::uint32_t> TalkMachines::numbered(std::int64_t number) const {
+  const auto at = by_number_.find(number);
+  return at == by_number_.end() ? std::nullopt : std::optional(at->second);
+}
+
 std::optional<std::uint32_t> first_machine(const Talk& talk, const TalkMachines& machines) {
   const auto& all = talk.machines();
   std::set<std::uint32_t> called;

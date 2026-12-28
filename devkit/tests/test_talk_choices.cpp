@@ -12,6 +12,7 @@
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_choices.hpp"
 #include "invented_talk.hpp"
+#include "talk_calls.hpp"
 
 // Talks made up here, with calls and questions whose numbers are made up as well.
 using namespace en::dk;
@@ -122,6 +123,24 @@ bool only_these(const TalkChoices& some, const TalkChoices& all, bool sure) {
       return (sure && !r.sure) || there.contains({l.question, r.answer, r.text.value_or(-1)});
     });
   });
+}
+// Machine 2 of these, called by none now: the first begins it as part 1000 and waits until it is over.
+constexpr std::int32_t kBegins = 90, kOver = 91;
+constexpr std::int64_t kThere = 220, kLast = 221;
+std::vector<TalkMachine> in_a_part(std::vector<TalkMachine> all, bool by_the_way) {
+  TalkState& calls = all[0].states[1];
+  const TalkCall begins = does(kBegins, {plain(1000)});
+  calls = by_the_way ? waits({to(0, is(asks(kLast), 1000))}) : state({begins}, {to(0, is(asks(kLast), 1000))});
+  Words there = both(is(asks(kTalkKey), 1), is(invented::ask(kThere, plain(1000)), 1));
+  all[0].states[0] = waits({to(1, std::move(there))});
+  if (by_the_way) all[0].states[0].branches[0].calls = {begins};
+  all.push_back({1000, {state({call(2)}, {to(1, no(still_out()))}), state({does(kOver, {plain(1000)}), back(0)})}});
+  return all;
+}
+TalkNow with_parts(TalkNow n) {
+  n.parts = {.begins = kBegins, .over = kOver, .there = kThere, .last = kLast};
+  n.passing.push_back(kLast), n.common.insert(n.common.end(), {kBegins, kOver});
+  return n;
 }
 Row sure(std::int64_t answer, std::int64_t text, Leads leads) { return {answer, text, true, {}, {}, leads}; }
 
@@ -499,13 +518,15 @@ TEST_CASE("talk choices: limits are met without harm, and told") {
 TEST_CASE("talk choices: made-up talks of any shape come to an end") {
   std::mt19937 dice(20'261'227);
   const auto roll = [&](int n) { return static_cast<int>(dice() % static_cast<unsigned>(n)); };
-  std::size_t rows = 0, met = 0, again = 0, turns = 0;
-  for (int round = 0; round < 8'000; ++round) {
+  std::size_t in_parts = 0, rows = 0, met = 0, again = 0, turns = 0, as_part = 0;
+  for (int round = 0; round < 12'000; ++round) {
     std::vector<TalkMachine> talk;
+    const bool parts = round >= 8'000;  // some of its machines are parts, begun and over wherever it falls
     const int machines = 1 + roll(5);
     const int states = 1 + roll(6);
     const auto words = [&]() -> Words {
       const int n = roll(5);
+      if (parts && roll(4) == 0) return is(asks(kLast), 1000 + n);
       switch (roll(10)) {
         case 0: return plain(1);
         case 1: return flag(1 + n);
@@ -520,6 +541,7 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
     };
     const auto one = [&]() -> TalkCall {
       const int n = roll(3), other = roll(5), machine = roll(machines);  // one after the other, the same everywhere
+      if (parts && roll(5) == 0) return does(n == 0 ? kOver : kBegins, {plain(1000 + other)});
       switch (roll(9)) {
         case 0:
         case 1: return offers(1 + n, 900 + other);
@@ -534,7 +556,7 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
       }
     };
     for (int m = 0; m < machines; ++m) {
-      TalkMachine machine{m == 0 ? 1 : called(m + 1), {}};
+      TalkMachine machine{m == 0 ? 1 : parts && m % 2 == 1 ? 1000 + m : called(m + 1), {}};
       for (int s = 0; s < states; ++s) {
         TalkState its;
         for (int i = roll(3); i > 0; --i) its.begins.push_back(one());
@@ -552,7 +574,29 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
       talk.push_back(std::move(machine));
     }
     CAPTURE(round);
+    const auto now = [&](const Flags& f) { return with_parts(::now(f)); };
     const TalkChoices c = choices(talk, now({{1, true}, {2, false}}), {});
+    // As a part that a machine before it begins, in the state that waits for it or on the way there, it offers the same.
+    if (round < 2'000) {
+      std::vector<TalkMachine> parted = talk;
+      const Bytes alone = invented::talk(talk);
+      const Talk its = *Talk::open(alone);
+      const auto first = first_machine(its, TalkMachines(its));
+      REQUIRE(first);
+      const std::int64_t part = its.machines()[*first].number;
+      const TalkCall begins = does(kBegins, {plain(part)});
+      const TalkState wait = waits({to(2, is(asks(kLast), part))});
+      TalkBranch goes = to(1);
+      goes.calls = {begins};
+      const bool by_the_way = round % 2 == 0;
+      parted.insert(parted.begin(), {5'000, {by_the_way ? waits({goes}) : state({begins}, {to(2, is(asks(kLast), part))}), wait, state({})}});
+      const TalkChoices there = choices(parted, now({{1, true}, {2, false}}), {});
+      if (!there.cut_short && !c.cut_short) {
+        ++as_part;
+        CHECK(there.lists == c.lists);
+        CHECK(there.needs == c.needs);
+      }
+    }
     // Where one way through the script comes to a choice, its answers are among those told, and sure.
     const Flags flags = {{1, true}, {2, false}, {3, true}, {4, false}, {5, true}};
     TalkNow one_way = now(flags);
@@ -593,7 +637,7 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
     const Talk script = *Talk::open(file);
     const NextLines run = next_lines(script, one_way);
     if (run.why == TalkHalt::Choice) {
-      ++met;
+      ++met, in_parts += parts;
       const auto told = [&](const NextLines& at, bool first) {
         for (const TalkOffer& o : at.offered) {
           CAPTURE(o.answer);
@@ -632,7 +676,43 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
     CHECK(!c.needs.contains(2));
   }
   CHECK(rows > 3'000);
+  CHECK(as_part > 1'000);
   CHECK(met > 200);
+  CHECK(in_parts > 50);
   CHECK(again > 50);
   CHECK(turns > 10'000);
+}
+
+TEST_CASE("choices in a talk: a list that lies in a part, which no call leads to, is found as one that is called") {
+  for (const bool fifty : {false, true}) {
+    CAPTURE(fifty);
+    const TalkChoices plainly = choices(merchant(), Flags{{50, fifty}});
+    REQUIRE(plainly.lists.size() == (fifty ? 2 : 1));
+    CHECK(choices(in_a_part(merchant(), false), Flags{{50, fifty}}).lists.empty());  // without the leads nothing comes to it
+    for (const bool by_the_way : {false, true}) {
+      CAPTURE(by_the_way);
+      const TalkChoices found = choices(in_a_part(merchant(), by_the_way), with_parts(now({{50, fifty}})));
+      CHECK(!found.cut_short);
+      REQUIRE(found.lists.size() == plainly.lists.size());
+      for (std::size_t l = 0; l < found.lists.size(); ++l) CHECK(found.lists[l].rows == plainly.lists[l].rows);
+      CHECK(found.needs == plainly.needs);
+    }
+  }
+}
+
+TEST_CASE("choices in a talk: a part that is begun only with a flag, or that isn't there") {
+  std::vector<TalkMachine> all = in_a_part(merchant(), false);
+  Words& there = all[0].states[0].branches[0].words;
+  there = both(there, flag(60));
+  const TalkChoices open = choices(all, with_parts(now({{50, true}, {60, true}})));
+  REQUIRE(!open.lists.empty());
+  CHECK(row(open.lists[0], 1).sure);
+  CHECK(choices(all, with_parts(now({{50, true}, {60, false}}))).lists.empty());
+  const TalkChoices unknown = choices(all, with_parts(now({{50, true}})));
+  REQUIRE(!unknown.lists.empty());
+  CHECK(!row(unknown.lists[0], 1).sure);
+  CHECK(row(unknown.lists[0], 1).asks.empty());
+  CHECK(unknown.needs.contains(60));
+  all.back().number = 1001;
+  CHECK(choices(all, with_parts(now({{50, true}, {60, true}}))).lists.empty());
 }
