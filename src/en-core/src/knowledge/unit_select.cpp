@@ -234,9 +234,13 @@ struct Reading {
   // The line's words with the short forms written out, the names spelled right, and each slip of the fingers read as
   // the search word it is one of (B200). No slip is read in a line of which half the words or more are strange to us:
   // that is another language ("Quién gobierna este castillo?" asks for no queen).
-  [[nodiscard]] NameSpelling::Line plainly(std::string_view text, std::span<const std::string> leave) const {
-    NameSpelling::Line out{written_out(text), {}};
-    if (!names.empty()) out = names.read(out.words, leave);
+  [[nodiscard]] LineRead plainly(std::string_view text, std::span<const std::string> leave) const {
+    LineRead out{written_out(text), {}, {}};
+    if (!names.empty()) {
+      NameSpelling::Line line = names.read(out.words, leave);
+      out.words = std::move(line.words);
+      out.names = std::move(line.read);
+    }
     std::vector<std::pair<std::size_t, std::string_view>> meant;
     std::size_t strange = 0;
     for (std::size_t i = 0; i < out.words.size(); ++i) {
@@ -250,7 +254,9 @@ struct Reading {
       }
     }
     if (2 * strange < out.words.size()) {
-      for (const auto& [i, as] : meant) out.words[i] = std::string(as);
+      for (const auto& [i, as] : meant) {
+        out.slips.push_back({std::exchange(out.words[i], std::string(as)), std::string(as)});
+      }
     }
     return out;
   }
@@ -263,6 +269,7 @@ struct Spoken {
   std::vector<std::string> words;
   std::vector<std::string> typed;  // as they were typed, where another word or name was read in one; else none
   std::vector<NameReading> read;                 // the names read (spelling.hpp)
+  std::vector<NameReading> slips;                // the other words read (word_slips.hpp)
   std::vector<std::vector<std::string>> stands;  // each a topic's words
   std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
@@ -287,8 +294,9 @@ struct Spoken {
       from = to + 1;
     }
     if (reading != nullptr) {
-      NameSpelling::Line plain = reading->plainly(text, leave);
-      read = std::move(plain.read);
+      LineRead plain = reading->plainly(text, leave);
+      read = std::move(plain.names);
+      slips = std::move(plain.slips);
       if (plain.words != words) {
         typed = std::move(words);
         words = std::move(plain.words);
@@ -630,6 +638,10 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
   return out;
 }
 
+LineRead Knowledge::line_read(std::string_view line, std::span<const std::string> leave) const {
+  return Reading{spelling_, slips_, held_}.plainly(line, leave);
+}
+
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
                                 std::span<const Seen> seen, const Recall& recall,
                                 std::span<const std::string> leave, std::span<const SaidBefore> before) const {
@@ -641,6 +653,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const Reading reading{spelling_, slips_, held_};
   const Spoken line(newest, aliases_, &reading, left);
   out.read = line.read;
+  out.slips = line.slips;
   if (files_.records.empty()) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
