@@ -27,6 +27,13 @@ text    = "Great crabs keep to the shallows of lakes and shores, and go for whoe
   # B85: the rooted things.
   [[entry.part]]
   id      = "tubes"
-  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud", "spat poison", "spat green", "spat at me"]
-  looks   = ["fat", "fleshy", "bulbous", "slug", "sack", "plant", "exploding", "spitting", "pink"]
+  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud", "spat poison", "spat green", "spat at me", "squirt"]
+  looks   = ["fat", "fleshy", "bulbous", "sack", "plant", "exploding", "spitting", "pink"]
   text    = "Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow."
+
+  # B183: what creeps about on the beaches.
+  [[entry.part]]
+  id      = "slime"
+  topics  = ["skeletal slime", "slime with bones", "heap of bones", "heap of flesh", "creeping bones"]
+  looks   = ["heap", "flesh", "bones", "creeping", "slime", "spikes", "blob"]
+  text    = "Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes near. They are slow. Fire hurts them more than a blade does."

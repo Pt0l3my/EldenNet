@@ -11,10 +11,13 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.185 (D501 to D504, protocol 1.41), for the player's custom voices (O277): a window to choose one from with a
-// character's id (`choices_from`, `chosen` and `key` on an action), and the file's own name with each file of a drop zone
-// (`file_name`). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 41).
-// It holds what the floor held before: 0.2.184's chosen character's id with a form, several files one after another
+// GraceUI 0.2.190 (D511, protocol 1.44), for a character's memories one by one (O282): a window that a row's text is
+// changed in (`words` on a table's action). register_pages refuses page data of a newer minor (EldenNet's is its floor's,
+// 44).
+// It holds what the floor held before: 0.2.188's own things in the search at the top (`finds`, D508, protocol 1.43), the
+// people; 0.2.185's window to choose a custom voice from with a character's id (`choices_from`, `chosen` and `key` on an
+// action; O277), and the file's own name with each file of a drop zone (`file_name`; D501 to D504, protocol 1.41);
+// 0.2.184's chosen character's id with a form, several files one after another
 // (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with a file, which the browser saves
 // (`download_commands`, D464, protocol 1.39), for System › Logs' Pack all logs; 0.2.166's `example` of a text setting, faint while its field is empty, for AI ›
 // Models and servers' five model names (D448, protocol 1.38); 0.2.165's section there only while a topic has something for it (`shown_with`), a
@@ -156,13 +159,23 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // (D493, ABI 1.26, behind its cap), scroll bars to drag (D495), the mouse where another window lies over the game's
 // (D496) and a graceui.dll that says what it is (D498): the floor stays; and at 0.2.184 for protocol 1.40's chosen
 // row in a form and in a drop zone and its several files (D499, D500), the player's own voice files (O277): the floor
-// moves with the page data's minor, and the ABI and the headers stay;
+// moves with the page data's minor, and the ABI and the headers stay; and at 0.2.190 for protocol 1.43 and 1.44, whom the
+// search at the top finds (D508) and a memory's words changed in a window (D511, O282), with the graphs and maps that the
+// mouse's wheel moves while it is held (D509);
+// and at 0.2.192 (main 52fe6e3) for the first letter typed after the chat's own key, which no longer goes missing
+// (D513, D515), and a refused space that says why in the log (D512): the floor stays; and at 0.2.193 (main b9e4f56) for
+// a memory too long for its line, which wraps now in the browser's view instead of running past its card (D518): the
+// floor stays; and at 0.2.195 (main f00f85c) for a panel that stands in the world beside somebody and glides with the
+// picture, its list, and a key that tells when it is let go (D519 to D523, ABI 1.27, behind their caps), and for that
+// list as a grid of pictures (D524, D525, ABI 1.28, behind its cap), a person's own menu and goods (O285): the floor
+// stays; and at 0.2.196 (main 397455f) for that panel's glide at any beat of its places, and a refusal told in the
+// window that asked: the floor stays;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 185};
-inline constexpr std::string_view kCommit = "c364c08";  // GraceUI's main (D169 to D505), GraceUI 0.2.186
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 190};
+inline constexpr std::string_view kCommit = "397455f";  // GraceUI's main (D169 to D525), GraceUI 0.2.196
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

@@ -126,6 +126,11 @@ class StorePath {
   // Effect's `forgot`, with `ask`; where the store could not (no room for the backup, say) it changed nothing, and what
   // was held here is put back.
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask = 0);
+  // One memory of theirs taken away or worded anew (db::ChangeMemory, O282), likewise: the store takes a backup first,
+  // before a session's first change alone. The bundle is asked for anew; how it ended comes back as an Effect's
+  // `forgot`, with its `item`.
+  bool change(std::uint16_t journey, const std::string& persona, const std::string& item,
+              std::optional<std::string> text, std::uint64_t ask = 0, std::optional<double> weight = {});
   // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
   // the next may be asked at once.
   void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
@@ -180,8 +185,10 @@ class StorePath {
       std::uint16_t journey = 1;
       std::string persona;
       bool done = false;
+      std::string item = {};  // one memory's change (change()); empty: a Forget
+      bool gone = false;      // not done, for they hold no such memory
     };
-    std::optional<Forgot> forgot;  // a Forget's end
+    std::optional<Forgot> forgot;  // a Forget's end, or a change's
   };
   Effect on_result(const proto::DbResult& result);
   // Time passing: a Busy open's retry.
@@ -211,6 +218,13 @@ class StorePath {
   // and again when one ends, so its tail is the newest; null until the store answers.
   void want_bundle(const std::string& persona);
   [[nodiscard]] const MemoryBundle* bundle(std::string_view persona) const;
+  // Whose numbers the search by meaning reads (Core::set_meaning); empty: there is no search. The store makes them in
+  // its idle time and tells nobody: a bundle with a memory that has none of this model's yet is asked for again a
+  // second later, then after twice as long each time, kNumbersAsked times at most. The one held stands until then. With
+  // another model than before, every bundle held is such a one.
+  void set_search_model(std::string model);
+  static constexpr Mono kNumbersMs = 1000;
+  static constexpr std::uint32_t kNumbersAsked = 8;
   // The mark of a line of the game's own that was told (memory.hpp's MemoryBundle::told), under the playthrough's own
   // key; none while no playthrough is open.
   [[nodiscard]] std::optional<std::uint32_t> line_mark(std::uint32_t line) const;
@@ -226,6 +240,7 @@ class StorePath {
   // A journal version, the job done and the verified facts, in one transaction; the persona's bundle again after it.
   void commit_journal(proto::db::CommitJournal c);
   [[nodiscard]] std::vector<std::pair<std::string, std::string>> job_news(std::string_view persona) const;
+  [[nodiscard]] ByHand by_hand(std::string_view persona) const;  // since their last memory was written
   // The lived layer (MEM §13): its job's input, and a new version in one transaction, the bundle again after.
   void want_lived_input(const std::string& persona);
   void commit_lived(proto::db::CommitLived c);
@@ -312,13 +327,23 @@ class StorePath {
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages
   std::map<std::string, MemoryBundle, std::less<>> bundles_;
+  std::map<std::string, std::vector<Memory>, std::less<>> on_the_way_;  // of a bundle asked for anew, till it comes
   std::map<std::uint64_t, std::string> bundle_seqs_;           // the Bundles in flight, by sequence number
+  void read_anew(const std::string& persona);                  // what is held of it no longer stands
+  struct Unnumbered {
+    std::optional<Mono> at;   // when it is asked for again
+    std::uint32_t asked = 0;  // how often it was
+  };
+  void ask_for_numbers(const std::string& persona, const MemoryBundle& m);
+  std::map<std::string, Unnumbered, std::less<>> unnumbered_;  // set_search_model
+  std::string search_model_;
   std::map<std::string, proto::MemoryJob, std::less<>> jobs_;  // this journey's open jobs, by persona
   std::map<std::uint64_t, std::string> job_seqs_;              // the UpsertJobs in flight
   std::uint64_t input_seq_ = 0;                                // the JobInput in flight
   std::uint64_t lived_seq_ = 0;                                // the LivedInput in flight
   std::string lived_persona_;
   std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news_;  // item, certainty
+  std::map<std::string, ByHand, std::less<>> by_hand_;
   // The newer upto of a persona's job that is running, or whose first save the store has not answered yet.
   std::map<std::string, proto::EventId, std::less<>> merge_after_;
   // The talks between NPCs going on (MEM §3.1), by the two in order: the newest line's play time, who spoke first, and
@@ -338,6 +363,7 @@ class StorePath {
     std::uint64_t ask = 0;
     std::uint16_t journey = 1;
     std::string persona;
+    std::string item = {};            // one memory's change; empty: a Forget
     std::optional<proto::Pt> before;  // the Forget before it
     std::map<std::string, proto::PersonaFacts> facts;
     std::map<std::string, proto::MemoryJob, std::less<>> jobs;

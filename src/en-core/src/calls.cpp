@@ -178,8 +178,9 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
   if (by_request(n.request) != nullptr) return;
   if (n.conv == 0) {  // an NPC's own line: no conversation, so no reply for a regeneration to join
     sent(n.request, CallStart{n.slot, pr::CallPurpose::OwnInitiative, n.speaker}, at_ms);
-    if (Entry* own = by_request(n.request); own != nullptr && !n.text.empty()) {
-      own->game_words.emplace_back(n.request, n.text);
+    if (Entry* own = by_request(n.request); own != nullptr) {
+      if (!n.text.empty()) own->game_words.emplace_back(n.request, n.text);
+      if (!n.titles.empty()) own->game_titles.emplace_back(n.request, n.titles);
     }
     return;
   }
@@ -189,6 +190,7 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
   }
   e->requests.push_back(n.request);  // a regeneration's: its answer is the one that counts now
   if (!n.text.empty()) e->game_words.emplace_back(n.request, n.text);
+  if (!n.titles.empty()) e->game_titles.emplace_back(n.request, n.titles);
   e->ended = false;
   e->end = pr::ErrorClass::None;
   settle(*e);
@@ -198,6 +200,15 @@ std::string_view CallRecord::game_words(pr::RequestId request) const {
   for (const Entry& e : entries_) {
     for (const auto& [id, words] : e.game_words) {
       if (id == request) return words;
+    }
+  }
+  return {};
+}
+
+std::span<const std::string> CallRecord::game_titles(pr::RequestId request) const {
+  for (const Entry& e : entries_) {
+    for (const auto& [id, titles] : e.game_titles) {
+      if (id == request) return titles;
     }
   }
   return {};

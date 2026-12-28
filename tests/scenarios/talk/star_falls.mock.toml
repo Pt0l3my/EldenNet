@@ -30,13 +30,28 @@ chunk_ms = 40
 # only the world's context lines, and the validator leaves it to the world model.
 [[reply]]
 slot = "memory"
+holds = "Quiet road?"
+text = "{\"summary\": \"A traveller called in at dusk and asked after the road.\", \"keep\": [], \"keepsakes\": [], \"told_name\": null, \"disposition_delta\": 0}"
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
+holds = "I brought down the red general myself."
 text = [
   "{\"summary\": \"A traveller called in at dusk and asked after the road. Later they came back and claimed to",
   "have brought down the red general themselves.\", \"keep\": [], \"keepsakes\": [{\"id\": null, \"text\":",
   "\"They claim to have brought down the red general themselves.\", \"basis\": \"said\", \"weight\": 0.6,",
-  "\"about\": \"tarnished\", \"refs\": [\"L3\"], \"check_key\": \"slew:radahn\"}, {\"id\": null, \"text\":",
+  "\"about\": \"tarnished\", \"refs\": [\"L1\"], \"check_key\": \"slew:radahn\"}, {\"id\": null, \"text\":",
   "\"A star came down out of the sky.\", \"basis\": \"seen\", \"weight\": 0.5, \"about\": \"world\",",
   "\"refs\": [\"C2\"], \"check_key\": null}], \"told_name\": null, \"disposition_delta\": 0}",
 ]
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
+holds = "Mind if I sit a while?"
+text = "{\"summary\": \"A traveller called in at dusk and asked after the road. Later they claimed to have brought down the red general themselves, and sat with me a while.\", \"keep\": [\"k1\"], \"keepsakes\": [], \"told_name\": null, \"disposition_delta\": 0}"
 first_token_ms = 900
 chunk_ms = 20

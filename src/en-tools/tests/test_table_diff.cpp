@@ -132,6 +132,30 @@ TEST_CASE("table diff: a confirmed value changed or lost counts, a lead is said 
   CHECK(d.places.fresh == 3);
 }
 
+TEST_CASE("table diff: a list of rows is compared row by row, each with its own word on how sure it is") {
+  const std::string rows =
+      "[joints]\nrow_size = 0x30\n[[joints.body]]\nmodel = 0\nhead = 79\nneck_mm = [80, 140]\nstatus = \"confirmed\"\n"
+      "[[joints.body]]\nmodel = 7\nhead = 12\nstatus = \"lead\"\n";
+  const std::string old = kOld + rows;
+  CHECK(diff(old, old).rows.empty());
+  // The word itself is no value: a row that is a lead in the new table is said to be unread, and nothing changed.
+  const std::size_t sure = old.find("status = \"confirmed\"", old.find("[joints]"));
+  REQUIRE(sure != std::string::npos);
+  std::string all_leads = old;
+  all_leads.replace(sure, 20, "status = \"lead\"");
+  const TableDiff unread = diff(old, all_leads);
+  CHECK(unread.same());
+  CHECK(unread.rows.empty());
+  CHECK(unread.unread == 3);  // the first row's three values
+  // A value of a confirmed row that changed counts, and is named by its row; one of a lead's row does not.
+  const TableDiff moved = diff(old, swap(old, "head = 79", "head = 80"));
+  CHECK_FALSE(moved.same());
+  const TableDiff::Row* changed = row(moved, "joints.body[0].head");
+  REQUIRE(changed != nullptr);
+  CHECK(changed->what == What::Changed);
+  CHECK(diff(old, swap(old, "head = 12", "head = 13")).same());
+}
+
 TEST_CASE("table diff: a list of tables is compared row by row, and each row says for itself how sure it is") {
   const std::string old =
       kOld + "\n[joints]\nrow_size = 0x30\n"
@@ -235,6 +259,20 @@ TEST_CASE("carry: the shipped layout, onto a build of the drill's own") {
   CHECK(d.places.same >= 60);
   CHECK(d.sure.same >= 200);
   CHECK(d.unread >= 200);  // none of what the old build's rounds confirmed is confirmed here
+  // Whatever the marks say, they are no value: each one turned about, those of the rows of a list too ([[joints.body]]),
+  // changes nothing. A kind of table that the comparison doesn't look into shows here.
+  std::string about = *shipped;
+  std::size_t turned = 0;
+  for (std::size_t at = about.find("status = \""); at != std::string::npos; at = about.find("status = \"", at + 1)) {
+    const std::size_t word = at + 10, end = about.find('"', word);
+    REQUIRE(end != std::string::npos);
+    about.replace(word, end - word, about.substr(word, end - word) == "lead" ? "confirmed" : "lead");
+    ++turned;
+  }
+  CHECK(turned >= 150);
+  const TableDiff marks = diff(*shipped, about, true);
+  CHECK(marks.same());
+  CHECK(marks.rows.empty());
   // One confirmed place a byte off is found.
   const TableDiff off = diff(*shipped, swap(*made, "off = 0xAC0", "off = 0xAC1"), true);
   CHECK_FALSE(off.same());

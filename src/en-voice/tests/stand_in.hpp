@@ -109,6 +109,8 @@ struct PageStandIn {
   bool bare = false;  // takes SkyrimNet's calls and says nothing of itself
   std::atomic<bool> fails{false};
   std::atomic<bool> forgets{false};  // was started anew: the next call finds no sample
+  std::atomic<int> works_ms{0};      // at a sentence, before it answers
+  std::atomic<int> calls{0};
   std::atomic<int> uploads{0};
   std::mutex mutex;
   std::string last_upload;
@@ -136,12 +138,14 @@ struct PageStandIn {
       last_upload = r.body;
       c.send(answer(200, "application/json", json::array({"kept/sample " + std::to_string(++uploads) + ".wav"}).dump()));
     } else if (r.target == call) {
+      ++calls;
       const std::lock_guard lock(mutex);
       last_data = json::parse(r.body)["data"];
       c.send(answer(200, "application/json", R"({"event_id":"ab12"})"));
     } else if (r.target == call + "/ab12") {
       const bool lost = forgets.exchange(false);
       c.send("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\nevent: heartbeat\ndata: null\n\n");
+      std::this_thread::sleep_for(std::chrono::milliseconds(works_ms));
       if (fails || lost) {
         c.send("event: error\ndata: null\n\n");
       } else {

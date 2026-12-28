@@ -27,6 +27,7 @@
 #include "en/gal/schema.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/wares_read.hpp"
 
 namespace en::gal {
 
@@ -43,6 +44,7 @@ enum class FieldType : std::uint8_t {
   Ptr,
   Handle,
   Vec3f,
+  Vec4f,  // a turn: x, y, z and w
   Mat4f,
   Utf16,
   DlVector,
@@ -161,6 +163,28 @@ struct TalkWordsLayout {
   LayoutStatus status = LayoutStatus::Lead;  // of the tables; the sheet has its own
 };
 
+// Where a merchant's goods are (O285; en/proto/wares_read.hpp): `[wares]` with `[wares.shop]`, the table of all shops'
+// rows as a `[param.*]`, and for each kind of thing a table such as `[wares.goods]`: the number by which a shop's row
+// names the kind, the text tables of its short words and of its long ones, an expansion's before the game's own, and
+// `[wares.goods.sheet]`, the kind's own table, with its picture's number. The names are [fmg]'s. Proved when they are first
+// asked for, each by itself: a kind that fails has no pictures, and the shops' own table costs the wares alone.
+struct WaresLayout {
+  struct Thing {
+    ParamLayout sheet;       // `icon`, and where it is known `group`: what sort of thing it is, by the game's number
+    std::uint32_t div = 0, mod = 1;  // else `by_number = [div, mod]`: the group is number / div % mod; 0: there is none
+    std::uint32_t kind = 0;  // as the shop's row has it
+    proto::WareTab tab = proto::WareTab::Tools;                     // `tab`: where it stands in the window, and `tabs`,
+    std::vector<std::pair<std::uint32_t, proto::WareTab>> groups;  // where those of a group do: { keys = [1, 9], ... }
+    std::vector<std::uint32_t> infos, words;
+  };
+  // `thing` and `kind`, and where they are known `price`, `coin`, `amount` (u16, all ones: it never runs out), `set`,
+  // `icon`, `offer` (the flag that is set once it is for sale; 0: always) and `stock` (the first of the flags that count
+  // what is sold; 0: none does).
+  ParamLayout shop;
+  std::array<std::optional<Thing>, proto::kItemKinds> things;  // by proto::ItemKind
+  LayoutStatus status = LayoutStatus::Lead;                    // of the kinds' numbers and the tables of words
+};
+
 // The registers of register_task's arguments (ARCH §6.4): Windows x64 passes the first four in rcx, rdx, r8 and r9.
 enum class ArgRegister : std::uint8_t { Rcx, Rdx, R8, R9 };
 [[nodiscard]] const char* to_string(ArgRegister r) noexcept;  // "rcx", "rdx", "r8", "r9"
@@ -245,9 +269,13 @@ struct ChrSets {
 // own. So a row here says which joints are the neck and the head, and what holds for whoever wears that body, in
 // metres: the neck's length from joint to joint, how high over the feet and how far aside the head can be, and how far
 // over its joint the head ends. What a look finds outside of them is no head (ErBackend::head_joint).
+//
+// The game holds more than one such table. The common body's is read in the world's axes; for two that were met in
+// round 60 another one was found, in the body's own axes, with a count of its own: `own_axes` says it is that one.
 struct JointBody {
   std::int64_t model = 0;
   std::uint32_t neck = 0, head = 0;
+  bool own_axes = false;
   float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
   LayoutStatus status = LayoutStatus::Lead;
 };
@@ -405,6 +433,7 @@ class Layout {
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<TalkWordsLayout>& talk_words() const noexcept { return talk_words_; }
+  [[nodiscard]] const std::optional<WaresLayout>& wares() const noexcept { return wares_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
   [[nodiscard]] const SelfTestIds& selftest() const noexcept { return selftest_; }
   // Schema 2: the build's table and where it came from. A schema 1 file has neither.
@@ -459,6 +488,7 @@ class Layout {
   std::optional<ParamList> param_list_;
   std::optional<PlaceRowsLayout> place_rows_;
   std::optional<TalkWordsLayout> talk_words_;
+  std::optional<WaresLayout> wares_;
   std::optional<DlrfLayout> dlrf_;
   SelfTestIds selftest_;
   std::uint32_t schema_ = 1;

@@ -29,6 +29,9 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 # Back where he was first met (B171).
 "patches.lake" = true
 "patches.last_shop" = true
+# Who has found a trade in the Hold (B202).
+"roderika.in_hold" = true
+"roderika.tuner" = true
 # Those who went on (B169).
 "corhyn.left_hold" = true
 "corhyn.found_master" = true

@@ -22,14 +22,14 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "ways"
   topics  = ["way up", "precipice", "mine in the cliff"]
-  near    = ["lift", "cliff", "out of this land", "out of here", "leave this land", "beyond this land"]
+  near    = ["lift", "cliff"]
   lexicon = ["Ruin-Strewn", "Precipice"]
   text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
 
   # B28: a landmark.
   [[entry.part]]
   id      = "dominula"
-  topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing"]
+  topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant"]
   near    = ["village", "dance"]
   lexicon = ["Dominula"]
   text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
@@ -48,7 +48,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "lux"
   topics  = ["lux ruins"]
-  near    = ["ruins", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
+  near    = ["ruins"]
   lexicon = ["Lux", "Ruins"]
   text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
 
@@ -82,7 +82,7 @@ id      = "lore.places.altus.shaded_castle"
 audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["shaded castle", "castle in the marsh", "poison marsh"]
+topics  = ["shaded castle", "castle in the marsh", "poison marsh", "castellan's hall"]
 near    = ["castle", "marsh", "swamp"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]
@@ -121,7 +121,7 @@ id      = "lore.places.altus.guard"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights"]
+topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights", "outer wall battleground"]
 near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "the guards", "city", "whose soldiers"]
 see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.guard"]
@@ -129,13 +129,13 @@ lexicon = ["Leyndell", "Altus", "Plateau"]
 content = "base"
 drafted = "assisted"
 review  = "B140-what-is-that-castle"
-text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."
+text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead them, and they take every stranger for an enemy."
 
   # B159: the bridge that everybody who goes to the capital crosses.
   [[entry.part]]
   id      = "bridge"
   topics  = ["bridge to the capital", "bridge on the plateau"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "further on", "road go", "beyond here"]
   text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
@@ -254,6 +254,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "lineage_gaol"
   topics  = ["golden lineage evergaol", "golden lineage"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
 
     [[entry.part.version]]
@@ -295,11 +296,112 @@ id      = "lore.places.altus.traders"
 audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["traders of altus", "trader by the greatbridge"]
+topics  = ["traders of altus", "trader by the greatbridge", "hermit merchant's shack"]
 near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.altus.traders"]
-lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge"]
+lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge", "Hermit", "Merchant", "Shack"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps a shack in the north of the capital's outskirts."
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.altus.wayside"
+audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.altus.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "pastures"
+  topics  = ["windmill pasture", "village windmill pasture", "west windmill pasture", "east windmill pasture"]
+  near    = ["pasture", "windmills", "mills"]
+  lexicon = ["Dominula", "Altus", "Plateau"]
+  text    = "Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside the village, and burning dead walk the eastern one."
+
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["highway lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Highway", "Lookout", "Tower", "Dominula", "Leyndell"]
+  text    = "A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers hold the fields before it."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.altus.peril"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["dangers of the plateau", "dangers of altus"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+src     = ["lore-note:places.altus.peril"]
+lexicon = ["Altus", "Plateau", "Lux", "Ruins"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+text    = "On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs."
+
+# B192: the ways out, told from inside, as B191 has it for other lands.
+[[entry]]
+id      = "lore.places.altus.way_out"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["out of altus", "leave the plateau", "down from the plateau"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.altus.way_out"]
+lexicon = ["Altus", "Plateau", "Liurnia", "Grand", "Lift", "Dectus", "Leyndell", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.altus.talk"
+subjects = ["region:leyndell"]
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the plateau", "talk on the plateau"]
+near    = ["news.", "what's new.", "what is new.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.altus.talk"]
+lexicon = ["Altus", "Plateau", "Leyndell", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the plateau"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau is of the king's death, and of who will hold Leyndell now."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.altus.animals"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the plateau", "animals on the plateau"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.altus.animals"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "The tortoises and hares of the Altus Plateau are harmless, but its bears are not."

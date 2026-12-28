@@ -277,6 +277,9 @@ fact = { persona = "lantern_keeper", key = "met_count", value = "1" }
 
 # H: NG+ starts the next journey; nothing of the first is this journey's.
 [[step]]
+do = "wait_jobs"
+
+[[step]]
 do = "ng_plus"
 
 [[step]]

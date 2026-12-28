@@ -10,6 +10,7 @@ game's menu or in the browser view while the game runs. The keys below are the d
 | F5 | None by default | Opens and closes GraceUI's menu | Whenever it is safe; GraceUI's own key |
 | B | D-pad Up, then View | Talk: opens the chat box, for whoever is near enough to hear you | Whenever it is safe |
 | Tab | None | Skip the page: shows the next page of a reply at once | While a character's reply shows |
+| N, held down | None | Shows what they can be asked, on a screen beside them | Near a character with a menu |
 | F11 | None | Opens and closes EldenNet's debug view | Only with Developer views on |
 | Pause | None | Mark (development): marks a moment, for testers | Only in test runs, or with Developer views on |
 
@@ -30,10 +31,29 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Skip to the next page of a reply | Tab | None |
 | Earlier lines, and back | PgUp and PgDn | LB and RB |
 | The box's settings | The gear | Y |
+| Ask for something on their list | A click on it | None |
 
 With nobody that close, **B** opens the box all the same, with no name on it. Whoever hears you may answer, up to 16
 metres away. If several do, EldenNet takes your words, whom you look at and whom you last spoke with, and works out whom
 you mean: type **@** and a name to choose for yourself. If nobody hears you, your line stays in the box.
+
+Over the line you type stand the entries of the character's own menu in the game, as they are at that moment. Click one
+to say it, or ask in your own words: they know of it either way, and answer in theirs. **What you can ask of them**, on
+**Settings › Interface**, turns this off.
+
+The same entries stand on a floating screen beside them while you talk, and while you hold **N** near them. It is only
+to look at: say an entry, or click it in the chat box. **Beside them in the world**, on the same page, shows the screen
+whenever the game offers you a talk with them, only with the key, or never.
+
+Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
+are left, as they are for sale at that moment, with the words on the one you look at. They are only to look at: you buy
+in the game's own way. With **Beside them in the world** on Never, no goods are shown.
+
+| While the goods show | Key | Pad |
+|---|---|---|
+| Look at another of the goods | The arrows, or the mouse | D-pad |
+| The next kind of goods, or the one before | E or Q | RB or LB |
+| Put them away | Esc | B |
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
@@ -95,8 +115,8 @@ it. **Behaviour › Conversation** turns it off.
 On GraceUI › Hotkeys, each row offers Change key, Change pad chord and Reset, and Reset every hotkey puts all of them
 back. If you choose a key that another hotkey has, GraceUI asks first, then moves it, leaving the other with none.
 
-While a key is bound to one of EldenNet's hotkeys, the game never sees it: B and Tab do nothing in the game. If your
-own layout uses one of them, give EldenNet's hotkey another key.
+While a key is bound to one of EldenNet's hotkeys, the game never sees it: B, N and Tab do nothing in the game.
+If your own layout uses one of them, give EldenNet's hotkey another key.
 
 If another mod registered a key first, EldenNet's hotkey is left with no key, and GraceUI › Hotkeys says which mod
 took it. Give it a key there.

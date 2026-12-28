@@ -27,6 +27,7 @@
 #include "en/core/callout.hpp"
 #include "en/core/conversation.hpp"
 #include "en/core/own_lines.hpp"
+#include "en/core/taken_pace.hpp"
 #include "en/core/taken_talk.hpp"
 #include "en/core/taken_task.hpp"
 #include "en/core/talk_watch.hpp"
@@ -76,6 +77,9 @@ struct TakenIn {
   Safety safety = Safety::Faithful;
   const LightList* light = nullptr;
   const proto::SpeechNow* voice = nullptr;
+  // What the one who hides the game's lines tells. Without it, or without a silent sound, TakenWay::Over does nothing:
+  // every line is seen and heard as it was made, and nothing is asked for.
+  const HushNow* hush = nullptr;
   std::span<const std::uint32_t> told;              // the game's lines told in this journey
   std::function<std::optional<TakenPerson>(proto::ChrHandle)> person;  // none: EldenNet doesn't speak for them
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle, const TakenTask&)> prompt;
@@ -116,7 +120,7 @@ struct TakenOut {
   std::optional<proto::PageView> page;
   std::vector<proto::SpeechOrder> voice;
   std::optional<TalkWant> want;
-  std::vector<std::uint32_t> hide;  // the game's lines to be hidden and silent, the whole list; for kTakenLeaseMs
+  std::vector<Hush> hide;  // the game's lines to be hidden, and silent for so long, the whole list; for kTakenLeaseMs
   std::vector<std::uint32_t> told;
   std::vector<TakenSaid> said;
   std::vector<TakenNote> notes;
@@ -156,7 +160,9 @@ class TakenLines {
     std::string said;
     Mono until = 0;  // dry: when it would have been said
 
-    [[nodiscard]] Voiced::Share share() const;
+    [[nodiscard]] Voiced::Share share() const { return share(at); }
+    [[nodiscard]] Voiced::Share share(std::size_t page) const;
+    [[nodiscard]] Mono left(Mono now) const;  // until it is said to its end, as far as is known
   };
 
   void look(const TakenIn& in, TalkSeen& seen, TakenOut& out);
@@ -170,10 +176,13 @@ class TakenLines {
   void say(const TakenSay& a, const TakenIn& in, TakenOut& out);
   void speak(const TakenIn& in, TakenOut& out);
   void over(const TakenIn& in, TakenOut& out);
+  void hide(const TakenIn& in, TakenOut& out);
 
   TalkWatch watch_;
   TalkWatch::Now now_;
   TakenTalk talk_;
+  TakenPace pace_;
+  std::vector<std::uint32_t> held_;  // as told at the last look
   std::optional<TalkKnown> known_;
   bool fresh_ = false;  // it came since the last step, and says something new
   std::vector<std::int64_t> chosen_;

@@ -46,6 +46,9 @@ struct Ferry {
   std::string voice;  // the ferryman's, where a case gives him one
   Voice heard;
   proto::SpeechNow aloud;
+  // The one who hides the game's lines: all that was asked for at the last step, but for those held back.
+  HushNow hush{{5'000, 1'000}, {}};
+  std::vector<std::uint32_t> held_back;
 
   TakenOut last;
   std::vector<proto::LlmRequest> requests;
@@ -96,6 +99,7 @@ struct Ferry {
     in.page_free = page_free;
     in.parts = &parts;
     in.voice = &aloud;
+    in.hush = &hush;
     in.told = told;
     in.person = [&](proto::ChrHandle h) -> std::optional<TakenPerson> {
       if (h != kFerryman) return std::nullopt;
@@ -116,6 +120,10 @@ struct Ferry {
     for (const TakenNote& n : last.notes) notes.push_back(n);
     for (const CallNote& n : last.calls) calls.push_back(n);
     told.insert(told.end(), last.told.begin(), last.told.end());
+    hush.held = hidden();
+    std::erase_if(hush.held, [&](std::uint32_t id) {
+      return std::find(held_back.begin(), held_back.end(), id) != held_back.end();
+    });
     heard.take(last.voice, now);
     if (last.page && (pages.empty() || pages.back() != last.page->text)) {
       pages.push_back(last.page->text);
@@ -126,12 +134,24 @@ struct Ferry {
   void run(Mono ms) {
     for (const Mono until = now + ms; now < until;) step();
   }
+  [[nodiscard]] std::vector<std::uint32_t> hidden() const {
+    std::vector<std::uint32_t> out;
+    for (const Hush& h : last.hide) out.push_back(h.line);
+    return out;
+  }
+  [[nodiscard]] Mono silence(std::uint32_t id) const {
+    for (const Hush& h : last.hide) {
+      if (h.line == id) return h.ms;
+    }
+    return 0;
+  }
   // The reader's answer to what stands wanted.
   void read(std::vector<GameLine> ahead, std::vector<TalkAhead::Answer> answers = {}) {
+    const bool ends = answers.empty();
     REQUIRE(last.want);
     lines.known(TalkKnown{last.want->body, last.want->talk,
                           TalkAhead{static_cast<std::uint32_t>(last.want->chosen.size()), std::move(ahead),
-                                    std::move(answers)}});
+                                    std::move(answers), ends}});
   }
   void answers(const std::string& text, std::size_t request) {
     llm.emplace();
@@ -156,12 +176,19 @@ struct Ferry {
     step();
     REQUIRE(requests.size() == 1);
     answers(kTold, 0);
+    run(100);  // a look or two, and the game's lines are hidden in truth
+  }
+  // The game says a line for as long as the silence that stands in for its voice lasts; `own`: as it was made.
+  void plays(std::uint32_t id, Mono own = 1'500) {
+    const Mono stands = silence(id);
+    says(id);
+    run(stands != 0 ? stands : own);
   }
 };
 
 }  // namespace
 
-TEST_CASE("a talk is known without its subtitle: by the offer just gone, the record's speaker, and a second's rest") {
+TEST_CASE("a talk is known without its subtitle: by the offer just gone, the record's speaker, and two seconds' rest") {
   Ferry f;
   TalkWatch w;
   const auto ours = [](proto::ChrHandle h) { return h == kFerryman; };
@@ -192,7 +219,11 @@ TEST_CASE("a talk is known without its subtitle: by the offer just gone, the rec
   f.s.ui.hud = proto::HudState::PopupMenu;
   CHECK(look(5'000).talking);
   f.s.ui.hud = proto::HudState::Default;
-  CHECK(look(900).talking);
+  CHECK(look(1'100).talking);  // the last words after a list come so late
+  f.says(13);
+  CHECK(look(33).line == 13);
+  f.says(0);
+  CHECK(look(1'900).talking);
   n = look(200);
   CHECK_FALSE(n.talking);
   CHECK(n.with == kFerryman);  // the Tarnished still stands there
@@ -201,6 +232,23 @@ TEST_CASE("a talk is known without its subtitle: by the offer just gone, the rec
   f.says(91);
   CHECK_FALSE(look(33).talking);
   f.says(0);
+  // The next one, and the offer is back before the rest is over: that talk has ended, and another may begin at once.
+  f.offer(kFerryman);
+  look(33);
+  f.offer({});
+  f.says(11);
+  CHECK(look(33).talking);
+  f.says(0);
+  CHECK(look(500).talking);
+  f.offer(kFerryman);
+  n = look(33);
+  CHECK_FALSE(n.talking);
+  CHECK(n.talks == 2);
+  f.offer({});
+  f.says(11);
+  CHECK(look(33).talking);
+  f.says(0);
+  look(2'100);
   f.s.chars[0].dist_m = 9.0f;
   CHECK(look(33).with.raw == 0);
   // Somebody EldenNet doesn't speak for.
@@ -209,6 +257,84 @@ TEST_CASE("a talk is known without its subtitle: by the offer just gone, the rec
   f.offer({});
   f.says(92, kStranger);
   CHECK_FALSE(look(33).talking);
+}
+
+TEST_CASE("a talk's end is no single look, no open window and no entry that is still being answered") {
+  Ferry f;
+  TalkWatch w;
+  const auto ours = [](proto::ChrHandle h) { return h == kFerryman; };
+  Mono t = 1'000;
+  const auto look = [&](Mono ms) { return w.look(f.s, t += ms, ours); };
+  const auto begins = [&] {
+    f.offer(kFerryman);
+    look(100);
+    f.offer({});
+    f.says(11);
+    CHECK(look(100).line == 11);
+  };
+  begins();
+  // Read as over for one look in its middle: the line goes on.
+  f.says(0);
+  CHECK(look(100).line == 11);
+  f.says(11);
+  CHECK(look(100).line == 11);
+  f.says(0);
+  look(100);
+  CHECK(look(100).line == 0);
+  f.says(12);
+  CHECK(look(100).line == 12);
+  // Another one speaks: at once.
+  f.says(50, kStranger);
+  CHECK(look(100).line == 0);
+  f.says(0);
+  // A list is up for as long as they like; then a shop, with no window of the talk's and the entry's number standing.
+  f.s.ui.talk_window = true;
+  for (int i = 0; i < 100; ++i) CHECK(look(100).talking);
+  f.s.ui.talk_entry = 3;
+  f.s.ui.talk_window = false;
+  for (int i = 0; i < 100; ++i) CHECK(look(100).talking);
+  f.says(21);
+  CHECK(look(100).line == 21);
+  f.says(0);
+  f.s.ui.talk_window = true;
+  look(100);
+  // The list is closed, the number is gone, and the last words come a second later.
+  f.s.ui.talk_window = false;
+  f.s.ui.talk_entry = 0;
+  look(1'100);
+  f.says(22);
+  CHECK(look(100).line == 22);
+  f.says(0);
+  look(1'900);
+  CHECK(look(50).talking);
+  CHECK_FALSE(look(150).talking);
+  // A question inside a talk leaves no entry behind: two seconds after the last words it is over all the same.
+  begins();
+  f.says(0);
+  f.s.ui.talk_window = true;
+  f.s.ui.talk_entry = proto::Ui::kNoEntry;
+  look(9'000);
+  f.s.ui.talk_window = false;
+  f.says(31);
+  look(100);
+  f.says(0);
+  look(1'900);
+  CHECK_FALSE(look(200).talking);
+  // Broken off with the number still standing: over as they have gone, or as the offer is back.
+  begins();
+  f.says(0);
+  f.s.ui.talk_entry = 3;
+  look(5'000);
+  CHECK(look(5'000).talking);
+  f.s.chars[0].dist_m = 12.0f;
+  look(1'900);
+  CHECK_FALSE(look(200).talking);
+  f.s.chars[0].dist_m = 2.0f;
+  begins();
+  f.says(0);
+  CHECK(look(5'000).talking);
+  f.offer(kStranger);
+  CHECK_FALSE(look(100).talking);
 }
 
 TEST_CASE("the first passage is made before the key, takes the game's place, and is shown and told") {
@@ -239,7 +365,7 @@ TEST_CASE("the first passage is made before the key, takes the game's place, and
   f.answers(kTold, 0);
   CHECK(f.count(TakenNote::What::Answered) == 1);
   f.step();
-  CHECK(f.last.hide == std::vector<std::uint32_t>{11, 12});
+  CHECK(f.hidden() == std::vector<std::uint32_t>{11, 12});
   CHECK(f.pages.empty());  // the key isn't pressed
   CHECK_FALSE(f.lines.covers());
   // The key.
@@ -253,12 +379,11 @@ TEST_CASE("the first passage is made before the key, takes the game's place, and
   CHECK(f.last.page->body == kFerryman);
   CHECK(f.last.page->count == 2);
   CHECK_FALSE(f.last.page->last);
-  // The game hurries through its own, and is done; ours is said to its end.
-  f.says(12);
-  f.run(300);
-  f.says(0);
-  f.run(1'200);
+  // The game goes on through its own, unheard, and is done; ours is said to its end.
+  f.plays(11);
   CHECK(f.pages.size() == 1);
+  f.plays(12);
+  f.says(0);
   f.run(4'000);
   REQUIRE(f.pages.size() == 2);
   CHECK_FALSE(f.last.page);
@@ -304,8 +429,7 @@ TEST_CASE("a choice is known by the line behind it, and what was made for the ot
   Ferry f;
   f.ready();
   f.offer({});
-  f.says(11);
-  f.step();
+  f.plays(11);
   f.says(12);
   f.step();
   // One behind each answer.
@@ -433,8 +557,7 @@ TEST_CASE("a voice made ahead is for the next passage alone, and goes with the t
   f.voice = "ferryman_test";
   f.ready();
   f.offer({});
-  f.says(11);
-  f.step();
+  f.plays(11);
   f.says(12);
   f.step();
   const std::size_t first = f.heard.made.size();
@@ -497,4 +620,155 @@ TEST_CASE("a page that never comes up ends the version, and the note says so") {
   CHECK(f.count(TakenNote::What::Undrawn, false) == 1);
   CHECK(f.said.empty());
   CHECK(f.told.empty());
+}
+
+TEST_CASE("the game's hidden lines stand as long as ours takes, by its pages or by its voice") {
+  Ferry f;
+  SUBCASE("to be read") {}
+  SUBCASE("to be heard, once its sound is made") { f.voice = "ferryman_test"; }
+  f.offer(kFerryman);
+  f.step();
+  f.read(kOpening);
+  f.step();
+  f.answers(kTold, 0);
+  f.run(1'500);
+  REQUIRE(f.hidden() == std::vector<std::uint32_t>{11, 12});
+  CHECK(f.silence(11) == 1'000);
+  CHECK(f.silence(12) == 5'000);
+  // The game goes through them, each as long as it was given at its beginning.
+  f.offer({});
+  const Mono began = f.now;
+  for (const std::uint32_t id : {11u, 12u}) {
+    f.says(id);
+    const Mono stands = f.silence(id);
+    f.step();
+    CHECK(f.silence(id) == stands);
+    f.run(stands - 33);
+  }
+  f.says(0);
+  const Mono over = f.now;
+  f.step();
+  // Ours is over by then, or as good as; and it wasn't passed on.
+  f.run(500);
+  CHECK_FALSE(f.last.page);
+  CHECK(f.said == std::vector<std::string>{kTold});
+  CHECK(over - began < 6'200);
+  CHECK(f.last.hide.empty());
+}
+
+TEST_CASE("the game's key for the next line goes on to our next page, and ours is still said to its end") {
+  Ferry f;
+  f.offer(kFerryman);
+  f.step();
+  f.read(kOpening);
+  f.step();
+  f.answers(kTold, 0);
+  f.run(200);
+  f.offer({});
+  f.says(11);
+  f.run(400);
+  REQUIRE(f.pages.size() == 1);
+  f.says(12);  // after 400 ms of a second: hurried on
+  f.run(100);
+  REQUIRE(f.pages.size() == 2);
+  f.says(0);  // and again, and the game's talk is over
+  f.run(TalkWatch::kGapMs + 100);
+  CHECK_FALSE(f.last.page);
+  CHECK(f.said == std::vector<std::string>{kTold});
+  CHECK(f.told == std::vector<std::uint32_t>{11, 12});
+}
+
+TEST_CASE("a line that is held back stays the game's, and ours isn't said over it") {
+  Ferry f;
+  f.offer(kFerryman);
+  f.step();
+  f.read(kOpening);
+  f.step();
+  f.answers(kTold, 0);
+  SUBCASE("one of the passage: all of it stays as made") {
+    f.held_back = {12};
+    f.run(200);
+    CHECK(f.hidden() == std::vector<std::uint32_t>{11, 12});
+    f.offer({});
+    f.says(11);
+    f.run(3'000);
+    f.says(12);
+    f.run(3'000);
+    f.says(0);
+    f.run(500);
+    CHECK(f.pages.empty());
+    CHECK(f.told.empty());
+    CHECK(f.count(TakenNote::What::Met, false) == 2);
+  }
+  SUBCASE("written too late: the game had read its line by then") {
+    f.offer({});
+    f.says(11);
+    f.held_back = {11, 12};
+    f.hush.held.clear();
+    f.step();
+    f.held_back.clear();
+    f.run(500);
+    CHECK(f.pages.empty());
+    CHECK(f.count(TakenNote::What::Met, false) == 1);
+  }
+  SUBCASE("lost in the middle of it: ours falls silent for the game's line") {
+    f.run(200);
+    f.offer({});
+    f.says(11);
+    f.run(500);
+    REQUIRE(f.last.page);
+    f.held_back = {12};
+    f.run(100);
+    f.says(12);
+    f.step();
+    CHECK_FALSE(f.last.page);
+    f.run(5'000);
+    CHECK(f.pages.size() == 1);
+    CHECK(f.said == std::vector<std::string>{f.pages[0]});
+  }
+}
+
+TEST_CASE("nobody hides, or there is no silent sound: every line is as it was made, and nothing is asked for") {
+  Ferry f;
+  f.hush.lengths_ms.clear();
+  f.offer(kFerryman);
+  f.run(200);
+  CHECK_FALSE(f.last.want);
+  f.offer({});
+  f.says(11);
+  f.run(1'000);
+  CHECK(f.requests.empty());
+  CHECK(f.last.hide.empty());
+  CHECK(f.pages.empty());
+  // Found later, for the first search takes a moment: the next talk is taken over.
+  f.says(0);
+  f.run(1'500);
+  f.hush.lengths_ms = {1'000};
+  f.offer(kFerryman);
+  f.step();
+  CHECK(f.last.want);
+}
+
+TEST_CASE("a talk that is cut off: ours ends with its sentence, and only what was said is told") {
+  Ferry f;
+  f.voice = "ferryman_test";
+  f.offer(kFerryman);
+  f.step();
+  f.read(kOpening);
+  f.step();
+  f.answers(kTold, 0);
+  f.run(1'500);
+  f.offer({});
+  f.says(11);
+  f.run(900);
+  REQUIRE(f.last.page);
+  f.says(0);
+  f.run(100);
+  f.offer(kFerryman);  // the talk is over, and the game never came to its second line
+  f.run(100);
+  CHECK(f.last.hide.empty());
+  f.run(8'000);
+  CHECK(f.pages.size() == 1);
+  CHECK(f.said == std::vector<std::string>{"Harrow Ford has no bridge now, it is down."});
+  CHECK(f.told == std::vector<std::uint32_t>{11});
 }

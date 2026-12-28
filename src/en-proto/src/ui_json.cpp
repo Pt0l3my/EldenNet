@@ -164,6 +164,7 @@ void read(const json& j, const At& at, PageView& out);
 void read(const json& j, const At& at, HistoryLine& out);
 void read(const json& j, const At& at, ChatBox& out);
 void read(const json& j, const At& at, TalkHint& out);
+void read(const json& j, const At& at, PersonMenu& out);
 void read(const json& j, const At& at, Toast& out);
 void read(const json& j, const At& at, ChoiceBullet& out);
 void read(const json& j, const At& at, ChoicePanel& out);
@@ -181,6 +182,7 @@ void read(const json& j, const At& at, UiEvent::ChoiceClosed& out);
 void read(const json& j, const At& at, UiEvent::BarkShown& out);
 void read(const json& j, const At& at, UiEvent::BarkDropped& out);
 void read(const json& j, const At& at, UiEvent::Typing& out);
+void read(const json& j, const At& at, UiEvent::PutAway& out);
 void read(const json& j, const At& at, UiEvent& out);
 
 constexpr std::array kConvStates = {ConvState::Closed,    ConvState::Open, ConvState::Awaiting, ConvState::Streaming,
@@ -244,8 +246,8 @@ void read(const json& j, const At& at, HistoryLine& out) {
 void read(const json& j, const At& at, ChatBox& out) {
   out = ChatBox{};
   Fields(j, at)("view", out.view)("conv", out.conv)("state", out.state)("partner", out.partner)(
-      "heard_by", out.heard_by)("heard_keys", out.heard_keys)("history", out.history)("draft", out.draft)(
-      "max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
+      "heard_by", out.heard_by)("heard_keys", out.heard_keys)("offers", out.offers)("history", out.history)(
+      "draft", out.draft)("max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
       "returned_text", out.returned_text)("returned_note", out.returned_note)("callout", out.callout)(
       "portrait", out.portrait)("portrait_journey", out.portrait_journey)
       .done();
@@ -254,6 +256,12 @@ void read(const json& j, const At& at, ChatBox& out) {
 void read(const json& j, const At& at, TalkHint& out) {
   out = TalkHint{};
   Fields(j, at)("verb", out.verb)("name", out.name)("target", out.target).done();
+}
+
+void read(const json& j, const At& at, PersonMenu& out) {
+  out = PersonMenu{};
+  Fields(j, at)("body", out.body)("name", out.name)("entries", out.entries)("at_hand", out.at_hand)(
+      "talking", out.talking)("open", out.open).done();
 }
 
 void read(const json& j, const At& at, Toast& out) {
@@ -291,7 +299,7 @@ void read(const json& j, const At& at, UiModel& out) {
   out = UiModel{};
   check_version(j, at);
   std::uint32_t version = 0;
-  Fields(j, at)("version", version)("page", out.page)("chat", out.chat)("hint", out.hint)("toasts", out.toasts)(
+  Fields(j, at)("version", version)("page", out.page)("chat", out.chat)("hint", out.hint)("person", out.person)("toasts", out.toasts)(
       "choice", out.choice)("barks", out.barks)
       .done();
 }
@@ -342,6 +350,7 @@ void read(const json& j, const At& at, UiEvent::BarkDropped& out) {
 }
 
 void read(const json& j, const At& at, UiEvent::Typing&) { Fields(j, at).done(); }
+void read(const json& j, const At& at, UiEvent::PutAway&) { Fields(j, at).done(); }
 
 void read(const json& j, const At& at, UiEvent& out) {
   check_version(j, at);
@@ -356,17 +365,18 @@ void read(const json& j, const At& at, UiEvent& out) {
   std::optional<UiEvent::BarkShown> bark_shown;
   std::optional<UiEvent::BarkDropped> bark_dropped;
   std::optional<UiEvent::Typing> typing;
+  std::optional<UiEvent::PutAway> put_away;
   Fields(j, at)("version", version)("open_chat", open_chat)("submit", submit)("page_shown", page_shown)(
       "close", close)("skip", skip)("choose", choose)("choice_closed", choice_closed)("bark_shown", bark_shown)(
-      "bark_dropped", bark_dropped)("typing", typing)
+      "bark_dropped", bark_dropped)("typing", typing)("put_away", put_away)
       .done();
   const int kinds = int{open_chat.has_value()} + int{submit.has_value()} + int{page_shown.has_value()} +
                     int{close.has_value()} + int{skip.has_value()} + int{choose.has_value()} +
                     int{choice_closed.has_value()} + int{bark_shown.has_value()} + int{bark_dropped.has_value()} +
-                    int{typing.has_value()};
+                    int{typing.has_value()} + int{put_away.has_value()};
   if (kinds != 1) {
     fail(at, "needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-             "\"choice_closed\", \"bark_shown\", \"bark_dropped\" and \"typing\"");
+             "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\" and \"put_away\"");
   }
   if (open_chat) {
     out.event = *open_chat;
@@ -386,6 +396,8 @@ void read(const json& j, const At& at, UiEvent& out) {
     out.event = *bark_shown;
   } else if (typing) {
     out.event = *typing;
+  } else if (put_away) {
+    out.event = *put_away;
   } else {
     out.event = *bark_dropped;
   }
@@ -426,6 +438,7 @@ json write(const ChatBox& v) {
           {"partner", v.partner},
           {"heard_by", v.heard_by},
           {"heard_keys", v.heard_keys},
+          {"offers", v.offers},
           {"history", std::move(history)},
           {"draft", v.draft},
           {"max_chars", v.max_chars},
@@ -439,6 +452,13 @@ json write(const ChatBox& v) {
 }
 
 json write(const TalkHint& v) { return {{"verb", to_string(v.verb)}, {"name", v.name}, {"target", v.target.raw}}; }
+
+json write(const PersonMenu& v) {
+  json out = {
+      {"body", v.body.raw}, {"name", v.name}, {"entries", v.entries}, {"at_hand", v.at_hand}, {"talking", v.talking}};
+  if (v.open) out["open"] = *v.open;
+  return out;
+}
 
 json write(const Toast& v) { return {{"id", v.id}, {"level", to_string(v.level)}, {"text", v.text}}; }
 
@@ -471,6 +491,7 @@ json write(const UiModel& v) {
           {"page", v.page ? write(*v.page) : json(nullptr)},
           {"chat", write(v.chat)},
           {"hint", v.hint ? write(*v.hint) : json(nullptr)},
+          {"person", v.person ? write(*v.person) : json(nullptr)},
           {"toasts", std::move(toasts)},
           {"choice", v.choice ? write(*v.choice) : json(nullptr)},
           {"barks", std::move(barks)}};
@@ -495,6 +516,7 @@ json write(const UiEvent::ChoiceClosed& v) {
 json write(const UiEvent::BarkShown& v) { return {{"id", v.id}, {"t_ms", v.t_ms}}; }
 json write(const UiEvent::BarkDropped& v) { return {{"id", v.id}, {"reason", to_string(v.reason)}}; }
 json write(const UiEvent::Typing&) { return json::object(); }
+json write(const UiEvent::PutAway&) { return json::object(); }
 
 json write(const UiEvent& v) {
   json out = {{"version", kUiVersion}};
@@ -516,6 +538,8 @@ json write(const UiEvent& v) {
     out["bark_shown"] = write(*shown);
   } else if (const auto* typing = std::get_if<UiEvent::Typing>(&v.event)) {
     out["typing"] = write(*typing);
+  } else if (const auto* put_away = std::get_if<UiEvent::PutAway>(&v.event)) {
+    out["put_away"] = write(*put_away);
   } else {
     out["bark_dropped"] = write(std::get<UiEvent::BarkDropped>(v.event));
   }
@@ -592,6 +616,8 @@ void to_json(json& j, const UiEvent::BarkDropped& v) { j = write(v); }
 void from_json(const json& j, UiEvent::BarkDropped& v) { detail::read_root(j, "BarkDropped", v); }
 void to_json(json& j, const UiEvent::Typing& v) { j = write(v); }
 void from_json(const json& j, UiEvent::Typing& v) { detail::read_root(j, "Typing", v); }
+void to_json(json& j, const UiEvent::PutAway& v) { j = write(v); }
+void from_json(const json& j, UiEvent::PutAway& v) { detail::read_root(j, "PutAway", v); }
 void to_json(json& j, const UiEvent& v) { j = write(v); }
 void from_json(const json& j, UiEvent& v) { detail::read_root(j, "UiEvent", v); }
 

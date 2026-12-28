@@ -55,7 +55,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(r.outcome == Outcome::Connected);
   CHECK(g.id == "eldennet");
   CHECK(g.name == "EldenNet");
-  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 185));  // GraceUI 0.2.185: protocol 1.41's pages (D502)
+  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 190));  // GraceUI 0.2.190: protocol 1.44's pages (D511)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
@@ -573,11 +573,11 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(n->notices_only());
   CHECK(ac.register_calls == 0);
 
-  // The floor's version, GraceUI 0.2.185, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
+  // The floor's version, GraceUI 0.2.190, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
   // set_hotkey_enabled, D280): the space and the view as with the vendored header's, since EldenNet calls no slot
   // after 1.9's but behind its has_cap.
   fake::Grace floor;
-  floor.version = GRACEUI_VERSION_PACK(0, 2, 185);
+  floor.version = GRACEUI_VERSION_PACK(0, 2, 190);
   floor.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, set_hotkey_enabled));
   auto f = connect(floor, with_space(), r);
   REQUIRE(f != nullptr);
@@ -1176,7 +1176,7 @@ TEST_CASE("overlay: the dashboard with the game closed: a space's events with no
   CHECK(r.pages == GRACEUI_OK);
   CHECK_FALSE(r.hotkeys);
   CHECK(r.world);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view wake tiles");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view tiles wake");
   CHECK(o->wake() != nullptr);  // T6 waits for a view's press as in the game
   CHECK(g.woken());             // set once as it is asked for
   CHECK_FALSE(g.woken());

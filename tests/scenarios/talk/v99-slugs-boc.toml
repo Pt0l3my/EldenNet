@@ -1,0 +1,40 @@
+# boc: the slugs (V99, docs/lore/reviews on docs/lore). Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v99-slugs-boc"
+persona = "boc"
+overrides = "pilot-overrides"
+mock = "v99-slugs-boc.mock.toml"
+
+[world]
+param = 81405
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are those fat slugs?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Fat pale slugs cling"]

@@ -141,6 +141,18 @@ class Body final : public en::gal::TaskBody {
     arm_allocation_watch(false);
 #endif
   }
+  // The camera's looks between the runs are the task's own; under the same watch, and in the same silence.
+  [[nodiscard]] std::uint64_t look_us() const noexcept override { return task_.look_us(); }
+  void look(const en::proto::GameThread& gt, const en::gal::FrameCtx& frame) override {
+#if EN_PROBE
+    if (s_.settings.probe.quiet_s != 0 && quiet(s_.settings.probe, frame)) return;
+    arm_allocation_watch(task_.status().snapshots.load(std::memory_order_relaxed) >= 3);
+#endif
+    task_.look(gt, frame);
+#if EN_PROBE
+    arm_allocation_watch(false);
+#endif
+  }
 
  private:
 #if EN_PROBE

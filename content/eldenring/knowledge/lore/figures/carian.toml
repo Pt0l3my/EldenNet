@@ -31,7 +31,7 @@ review  = "A1-the-late-state-audit"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     spoiler = 1
-    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall."
+    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives."
 
   # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
   # named (the held-back names' rule). Told so that it holds after her fall.
@@ -129,3 +129,16 @@ content = "base"
 drafted = "assisted"
 review  = "B103-things-nobody-could-name"
 text    = "Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to find a home for the albinaurics."
+
+# B193: what a stranger asks who would begin again. The larval tear itself is told with the people of the night.
+[[entry]]
+id      = "lore.figures.carian.made_anew"
+audience = ["home:liurnia", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["start over", "start anew", "begin anew", "start again", "become someone else", "become somebody else"]
+src     = ["lore-note:figures.carian.made_anew"]
+content = "base"
+drafted = "assisted"
+review  = "B193-questions-that-missed-their-line"
+text    = "Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a larval tear."

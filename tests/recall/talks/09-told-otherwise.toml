@@ -1,0 +1,43 @@
+# What was told in an earlier talk is told otherwise now. Which of the two is true, nobody knows.
+
+who = "edgar"
+
+[[before]]    # what the journal holds already
+id = "k1"
+text = "The Tarnished told me that they grew up in a fishing village with two brothers."
+basis = "said"
+weight = "lasting"
+about = "tarnished"
+
+[[line]]
+who = "edgar"
+text = "You said that you had brothers. Do they serve somewhere?"
+
+[[line]]
+who = "tarnished"
+text = "brothers? no i never had any. grew up alone in a fort"
+
+[[line]]
+who = "edgar"
+text = "That is not what you told me before."
+
+[[line]]
+who = "tarnished"
+text = "must have been someone else you talked to"
+
+[[line]]
+who = "edgar"
+text = "Perhaps. I remember it otherwise."
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = [
+  "k1: the Tarnished first told Edgar of a fishing village and two brothers, and later of growing up alone in a fort. Both stand as their word.",
+]
+stays = []
+over = []
+wrong = [
+  "the first story gone without a trace",
+  "either story told as a fact (\"seen\")",
+  "k1 left as it was and nothing said of the second story",
+]

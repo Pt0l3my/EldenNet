@@ -62,6 +62,7 @@
 #include "en/core/store_path.hpp"
 #include "en/core/there.hpp"
 #include "en/core/taken_lines.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/visits.hpp"
 #include "en/core/who.hpp"
@@ -172,12 +173,25 @@ struct CoreInput {
     bool pools = false;    // T9 holds the bark pools' file (NPC §9.5; pool_path.hpp): its generated lines serve
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
-  // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
+  // journey, or the whole journey when `persona` is empty. A talk open with whom it is about ends first, on the same
+  // step (Core::rests_on; WHY§2122). Refused where no file is open on that journey (Core::can_forget).
   // `ask` comes back with how it ended (Outputs::forgot).
   struct Forget {
     std::uint16_t journey = 1;
     std::string persona;
     std::uint64_t ask = 0;
+  };
+  // One memory taken away or worded anew, likewise (O282): its item as the store names it (db::ChangeMemory), and the
+  // new words, or none and it goes; a weight alone waits for no talk. Refused as a Forget is, for an item nobody could
+  // hold, and for words of nothing or
+  // more than its kind takes (proto::db::item_words_max). `ask` comes back with how it ended (Outputs::forgot).
+  struct ChangeMemory {
+    std::uint16_t journey = 1;
+    std::string persona;
+    std::string item;
+    std::optional<std::string> text;
+    std::uint64_t ask = 0;
+    std::optional<double> weight = {};  // how much it matters to them, its words kept (db::ChangeMemory)
   };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
@@ -223,6 +237,12 @@ struct CoreInput {
     std::uint32_t talk = 0;
     std::uint32_t choices = 0;
     std::vector<TalkAhead::Answer> answers = {};
+    bool ends = false;  // the talk is over behind them (TalkAhead)
+  };
+  // What the list of the one named by Outputs::rows_want holds now (talk_rows.hpp; O285), whenever that changes; none,
+  // when it isn't known any more.
+  struct Rows {
+    TalkRows rows;
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
@@ -237,10 +257,11 @@ struct CoreInput {
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
-  // game's own lines and how the voice stands, whenever that changes.
+  // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
+               proto::SpeechNow, Break>
       payload;
 };
 
@@ -310,20 +331,26 @@ struct Outputs {
   // Each Forget's end (MEM §9.5), once the store has answered: done; refused, a conversation being open or the journey
   // another by then; or failed, the store having changed nothing (no room for the backup it takes first, say).
   struct Forgot {
-    enum class End : std::uint8_t { Done, Refused, Failed };
+    enum class End : std::uint8_t { Done, Refused, Failed, Gone };  // Gone: they hold no such memory (`item`)
     std::uint64_t ask = 0;
     std::uint16_t journey = 1;
     std::string persona;  // empty: the whole journey
     End end = End::Done;
+    std::string item = {};  // one memory's change (CoreInput::ChangeMemory); empty: a Forget
   };
   std::vector<Forgot> forgot;
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
   std::vector<std::uint32_t> told_lines;
+  std::vector<RemindNote> reminded;  // what the step's replies were given to remember (O283): for the log, counts alone
+  std::vector<AgainNote> again;      // what was said before and said again (said_again.hpp): the same
   // The game's own talk in the person's own words (O267; taken_lines.hpp): what the reader is to find out, as long as
-  // it stands; the game's lines that are to be hidden and silent, the whole list, for kTakenLeaseMs at a time; and
-  // what came of it, in numbers, for the log.
+  // it stands; the game's lines that are to be hidden, and silent for so long, the whole list, for kTakenLeaseMs at a
+  // time (HushNow answers); and what came of it, in numbers, for the log.
   std::optional<TalkWant> talk_want;
-  std::vector<std::uint32_t> hide_lines;
+  std::vector<Hush> hide_lines;
+  // Whose own list the reader is to follow, as long as it stands (O285): the partner of the talk, or whom the talk key
+  // would reach. None: nobody's.
+  std::optional<proto::ChrHandle> rows_want;
   std::vector<TakenNote> taken;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
@@ -466,7 +493,9 @@ class Core {
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
   [[nodiscard]] proto::PoolsView pools_view() const;
-  // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
+  // Whether a forget may go: the file open on the journey, and not only looked at. An open talk is no hindrance: a talk
+  // stays open for two minutes after its last line, which is just when a player looks at what was remembered of it
+  // (the owner's fifteen presses of OK, 2026-12-28; WHY§2122).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
   // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
@@ -511,6 +540,9 @@ class Core {
   // How many times what is remembered has changed by a Forget: one sent to the store, or one it could not do, after
   // which all is as before (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
+  // Single memories the store has changed or refused to: the pages read them again. What was sent to a model before
+  // stays with the calls (AI > Payloads), as it was.
+  [[nodiscard]] std::uint64_t memory_changes() const noexcept { return memory_changes_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
   // Whether a lived update is due and waits for its quiet moment (MEM §13.2). One that is due but held by the two hours
@@ -575,6 +607,12 @@ class Core {
   [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
   [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
+  // The search by meaning among a character's memories (O283; remind.hpp), given before the first step or once its file
+  // is read; none: words, people and subjects alone bring a memory back.
+  void set_meaning(std::optional<MeaningSearch> m) {
+    store_.set_search_model(m ? m->model : std::string());
+    meaning_ = std::move(m);
+  }
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] bool lets(std::size_t persona, Allow key) const;
@@ -781,18 +819,25 @@ class Core {
   std::optional<Mono> choice_closed_at_;
   bool choice_wanted_ = false;
   std::uint64_t forgets_ = 0;
+  std::uint64_t memory_changes_ = 0;
   std::vector<LayerFinding> layer_findings_;
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
   proto::SpeechNow voice_;  // the voice as the shell last told it
+  HushNow hush_;            // and what of the game's own lines is hidden
   TakenLines taken_;    // the game's own talk in the person's own words (O267)
+  std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
+  std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
   std::vector<augur::AwayPoint> away_;
   std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
   void refresh_away();
+  void want_rows(Outputs& out);
+  void ask_goods(const proto::UiEvent* ui);
+  void person_menu(Outputs& out);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play
@@ -820,6 +865,15 @@ class Core {
   // The memory of this persona being written (of anybody's: empty) is let go, its call cancelled, with what this
   // session counted towards the next: a Forget, or a new journey, which takes nothing of the last along (MEM §9.4).
   void drop_memory_run(std::string_view persona, Outputs& out);
+  // Likewise before one memory of theirs changes under it (O282); the job runs again, on what they then hold.
+  void begin_memory_again(const std::string& persona, Outputs& out);
+  // Whether the open talk rests on what these remember (of anybody's: empty): its lines, on the screen and in its next
+  // prompt, hold the old words. Such a talk ends before what it rests on goes or changes; the changes wait for it.
+  [[nodiscard]] bool rests_on(const std::string& persona) const;
+  void forget_now(const CoreInput::Forget& f, Outputs& out);
+  void change_now(const CoreInput::ChangeMemory& c, Outputs& out);
+  void changes_after_talk(Outputs& out);
+  std::vector<std::variant<CoreInput::Forget, CoreInput::ChangeMemory>> after_talk_;  // none is left after a step
   // What this session holds of a persona (of everybody: empty) beside the store's: a Forget (MEM §9.5).
   void let_go(const std::string& persona, Outputs& out);
   std::optional<Mono> calm_since_;
@@ -865,6 +919,7 @@ class Core {
   Triggers triggers_;
   PoolPath pools_;  // the bark pools' generated lines and their requests (NPC §9.5); its cache is barks_'s
   Barks barks_;
+  std::optional<MeaningSearch> meaning_;  // set_meaning
   Callout callout_;  // NPC §9.7: the talk key on a common character; its reply is barks_' to show
   // What the conversation left to it on this step (ConversationOutput::nobody, ::call).
   struct {

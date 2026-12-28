@@ -11,13 +11,14 @@ id      = "lore.places.stormhill.hill"
 when    = ["true"]
 spoiler = 0
 topics  = ["hill", "hill road", "gale", "windy", "this wind", "wind here", "so much wind", "all this wind", "the wind always", "the wind blow"]
+near    = ["beyond this", "further on", "beyond here", "road go"]
 see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
-text    = "North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs."
+text    = "The road over Stormhill, bare and windy, climbs north to Stormveil Castle on the cliffs. South, it goes down through the Stormgate into Limgrave."
 
   [[entry.part]]
   id      = "shack"
@@ -69,3 +70,17 @@ text    = "The Divine Tower of Limgrave stands apart, east of Stormveil Castle, 
   id      = "reach"
   topics  = ["crossing", "way across"]
   text    = "No one on the road can say how the Divine Tower is reached."
+
+# B192: the way out, told from inside, as B191 has it for three other lands.
+[[entry]]
+id      = "lore.places.stormhill.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of stormhill", "leave stormhill"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave"]
+src     = ["lore-note:places.stormhill.way_out"]
+lexicon = ["Stormhill", "Stormgate", "Limgrave", "Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "The way out of Stormhill is south, down through the Stormgate into Limgrave. North, the road climbs to the gate of Stormveil Castle."

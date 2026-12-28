@@ -112,7 +112,7 @@ src     = ["lore-note:things.gathered.grave_violets"]
 content = "base"
 drafted = "assisted"
 review  = "B174-what-it-is-good-for"
-text    = "A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow in graveyards and catacombs."
+text    = "Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on whoever it hits."
 
 [[entry]]
 id      = "lore.things.gathered.hot_stones"
@@ -234,7 +234,7 @@ src     = ["lore-note:things.gathered.string"]
 content = "base"
 drafted = "assisted"
 review  = "B174-what-it-is-good-for"
-text    = "A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string can be flung behind one's back. Demi-humans often have some string on them."
+text    = "String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them."
 
 [[entry]]
 id      = "lore.things.gathered.yellow_fruit"

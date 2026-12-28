@@ -1,0 +1,83 @@
+# V115: the same thing put to somebody a second and a third time in one talk: as shipped (positive), with a wording of
+# Lore's (short), and with no word on it (without). docs/lore/reviews/V115 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v115/v115.toml --jobpack <folder>
+schema = 1
+name = "v115"
+
+[arm.short]
+overrides = "arms/short"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v115-put-again"
+code = "road"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-road-kale.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "gates"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-gates-thops.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-gone-roderika.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "rot"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-rot-gowry.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "built"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-built-kale.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "taught"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-taught-thops.toml"
+turns = [2, 3]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "come"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-come-kale.toml"
+turns = [2]
+arms = ["positive", "short", "without"]
+repeat = 4
+
+[[run]]
+pack = "v115-put-again"
+code = "come"
+kind = "test_question"
+scenario = "../scenarios/talk/v115-come-roderika.toml"
+turns = [2]
+arms = ["positive", "short", "without"]
+repeat = 4

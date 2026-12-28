@@ -3,6 +3,7 @@
 // shares one transaction and a bad append in it fails alone; a quiet moment after writes runs a passive checkpoint.
 #include <doctest.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -190,14 +191,15 @@ TEST_CASE("store loop: the first quiet 250 ms after writes runs a passive checkp
   // The first checkpoint is due at once, after the open's writes.
   REQUIRE(wait_for([&] { return h->checkpoints() == 1; }));
   const auto after_first = fs::file_size(live);
-  // Few enough frames that SQLite's own checkpoint (at 1,000 pages) stays away, and rows long enough to need pages.
-  for (proto::EventId i = 0; i < 40; ++i) {
+  // Few enough frames that SQLite's own checkpoint (at 1,000 pages) stays away, and rows enough to need pages
+  // beside those that the tables the migrations dropped left free.
+  for (proto::EventId i = 0; i < 160; ++i) {
     proto::DbRequest r = append(2 + static_cast<std::uint64_t>(i), first + i, 61000 + i);
     std::get<db::Append>(r.op).event.text = std::string(500, 'x');
     REQUIRE(h->send(std::move(r)).has_value());
   }
-  const auto done = collect(*h, 40);
-  REQUIRE(done.size() == 40);
+  const auto done = collect(*h, 160);
+  REQUIRE(done.size() == 160);
   for (const proto::DbResult& r : done) CHECK(std::holds_alternative<db::Done>(r.result));
   std::this_thread::sleep_for(std::chrono::milliseconds(600));
   CHECK(h->checkpoints() == 1);  // within 10 s of the last: not yet
@@ -207,4 +209,74 @@ TEST_CASE("store loop: the first quiet 250 ms after writes runs a passive checkp
   CHECK(fs::file_size(live) > after_first);  // the WAL's pages are in the file
   proto::DbResult none;
   CHECK_FALSE(h->poll(none));  // a checkpoint that went well answers nothing
+}
+
+TEST_CASE("store loop: memories get their vectors in idle time, and a request goes before the next one of them") {
+  TempDir dir;
+  // The search model of the test: a memory is read only once the test lets it.
+  struct Reads {
+    std::mutex m;
+    std::condition_variable cv;
+    int allowed = 0;
+    int begun = 0;
+    int done = 0;
+    void allow(int n) {
+      {
+        std::lock_guard<std::mutex> l(m);
+        allowed += n;
+      }
+      cv.notify_all();
+    }
+    int count(const int Reads::* of) {
+      std::lock_guard<std::mutex> l(m);
+      return this->*of;
+    }
+  } reads;
+  StoreCfg cfg = store_config(dir.path() / "saves");
+  cfg.meaning.model = [] { return std::string("m1"); };
+  cfg.meaning.vector = [&reads](std::string_view) {
+    std::unique_lock<std::mutex> l(reads.m);
+    ++reads.begun;
+    reads.cv.wait(l, [&] { return reads.done < reads.allowed; });
+    ++reads.done;
+    return Meaning::Vector{"m1", std::string("\x01\x02", 2)};
+  };
+  auto h = Store::spawn(std::move(cfg), {});
+  // Before the handle, which waits for its thread, lets go: also where a check below ends the test.
+  struct Free {
+    Reads& r;
+    ~Free() { r.allow(1000); }
+  } free_it{reads};
+  REQUIRE(h->send(request(1, db::Open{invented_key(), 60000, 1})).has_value());
+  REQUIRE(collect(*h, 1).size() == 1);
+  db::CommitJournal j;
+  j.version.persona = "kale";
+  j.version.version = 1;
+  j.version.as_of_pt = 60000;
+  j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+  j.version.keepsakes =
+      "[{\"about\":\"tarnished\",\"id\":\"k1\",\"text\":\"They fish.\"},"
+      "{\"about\":\"tarnished\",\"id\":\"k2\",\"text\":\"They owe me a rope.\"},"
+      "{\"about\":\"tarnished\",\"id\":\"k3\",\"text\":\"They sing badly.\"}]";
+  REQUIRE(h->send(request(2, j)).has_value());
+  const auto written = collect(*h, 1);
+  REQUIRE(written.size() == 1);
+  REQUIRE(std::holds_alternative<db::Done>(written[0].result));
+  // Nobody asked for it: the first is being read as soon as nothing else is there.
+  REQUIRE(wait_for([&] { return reads.count(&Reads::begun) == 1; }));
+  // What is asked for meanwhile waits for this one alone: the second may not be read yet, and the answer comes.
+  REQUIRE(h->send(request(3, db::Bundle{1, "kale"})).has_value());
+  reads.allow(1);
+  const auto with = [](const std::vector<proto::DbResult>& got) {
+    REQUIRE(got.size() == 1);
+    REQUIRE(std::holds_alternative<db::BundleResult>(got[0].result));
+    const auto& rows = std::get<db::BundleResult>(got[0].result).memories;
+    CHECK(rows.size() == 3);
+    return std::count_if(rows.begin(), rows.end(), [](const proto::MemoryRow& r) { return !r.vec.empty(); });
+  };
+  CHECK(with(collect(*h, 1)) == 1);
+  reads.allow(2);
+  REQUIRE(wait_for([&] { return reads.count(&Reads::done) == 3; }));
+  REQUIRE(h->send(request(4, db::Bundle{1, "kale"})).has_value());
+  CHECK(with(collect(*h, 1)) == 3);
 }

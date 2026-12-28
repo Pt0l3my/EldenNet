@@ -83,6 +83,15 @@ text      = "You do not die here. You have stood at this anvil for one Tarnished
 # What they keep to themselves (held to V42, 2026-12-25).
 
 [[segment]]
+id        = "me_prayer"
+when      = ["!since('forgetting')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+priority  = 30
+text      = "You pray in a low voice when nobody is at the anvil. Asked what for, you say that your prayers are your own."
+
+[[segment]]
 id        = "me_kept"
 when      = ["true"]
 mode      = "asked"

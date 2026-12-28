@@ -1,0 +1,104 @@
+#include "en/overlay/beside.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <nlohmann/json.hpp>
+
+#include "en/overlay/barks.hpp"
+
+namespace en::overlay::beside {
+
+namespace {
+
+constexpr std::size_t kTitleChars = 80, kLabelChars = 200;  // GraceUI's own limits for a list
+
+// `s` whole, or its first characters and an ellipsis.
+std::string within(std::string_view s, std::size_t chars) {
+  std::size_t n = 0, cut = 0;
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    if ((static_cast<unsigned char>(s[i]) & 0xC0u) == 0x80u) continue;  // inside a character
+    if (n == chars - 1) cut = i;
+    ++n;
+  }
+  if (n <= chars) return std::string(s);
+  while (cut > 0 && s[cut - 1] == ' ') --cut;
+  return std::string(s.substr(0, cut)) + "\u2026";
+}
+
+// One of the camera's directions, of length 1; false where it is none.
+bool unit(const std::array<float, 16>& m, std::size_t row, float (&out)[3]) noexcept {
+  const float x = m[row], y = m[row + 1], z = m[row + 2];
+  const float n = std::sqrt(x * x + y * y + z * z);
+  if (!(n > 0.5f && n < 2.0f)) return false;
+  out[0] = x / n;
+  out[1] = y / n;
+  out[2] = z / n;
+  return true;
+}
+
+}  // namespace
+
+bool shows(When when, const proto::PersonMenu& m, bool held) noexcept {
+  if (m.open) return when != When::Never;  // the player asked for what they sell
+  switch (when) {
+    case When::Near: return held || m.talking || m.at_hand;
+    case When::Talk: return held || m.talking;
+    case When::Key: return held;
+    case When::Never: return false;
+  }
+  return false;
+}
+
+std::string list_of(const proto::PersonMenu& m) {
+  nlohmann::json rows = nlohmann::json::array();
+  for (std::size_t i = 0; i < m.entries.size(); ++i) {
+    rows.push_back({{"id", "e" + std::to_string(i)}, {"label", within(m.entries[i], kLabelChars)}});
+  }
+  const nlohmann::json list = {{"title", within(m.name, kTitleChars)}, {"rows", std::move(rows)}, {"back", false}};
+  return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+
+std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept {
+  if (who.panel == 0 || !feed.camera_ok || !feed.self_ok) return std::nullopt;
+  const proto::Head* const head = barks::head_of(feed, who.body);
+  if (head == nullptr || !head->present) return std::nullopt;
+  GraceUiPlace p{};
+  p.size = sizeof p;
+  p.frame = feed.seq;
+  if (!unit(feed.view, 0, p.camera_right) || !unit(feed.view, 4, p.camera_up) || !unit(feed.view, 8, p.camera_forward)) {
+    return std::nullopt;
+  }
+  for (std::size_t i = 0; i < 3; ++i) {
+    p.camera[i] = feed.view[12 + i];
+    p.beside[i] = head->pos[i];
+    p.faces[i] = feed.self[i];
+  }
+  p.fov_y = feed.fov_rad;
+  p.world_up[1] = 1.0f;
+  p.beside_height = who.tall_m > 0.0f ? who.tall_m : kTallM;
+  p.beside_radius = p.beside_height > kLargeM ? p.beside_height * kWideShare : 0.0f;
+  return p;
+}
+
+void Stand::through(Put put, GraceUiConsumer me) noexcept {
+  me_ = me;
+  put_.store(put, std::memory_order_release);
+}
+
+bool Stand::put(const proto::RenderFeed& feed, const Who& w) noexcept {
+  const Put to = put_.load(std::memory_order_acquire);
+  if (to == nullptr) return false;
+  const std::optional<GraceUiPlace> p = place_of(feed, w);
+  if (!p) return false;
+  const bool taken = to(me_, w.panel, &*p) == GRACEUI_OK;
+  (taken ? placed_ : refused_).fetch_add(1, std::memory_order_relaxed);
+  return taken;
+}
+
+bool Stand::first(const proto::RenderFeed& feed, const Who& w) noexcept { return put(feed, w); }
+
+void Stand::frame(const proto::RenderFeed& feed) noexcept {
+  if (const Who* const w = who_.newest(); w != nullptr) (void)put(feed, *w);
+}
+
+}  // namespace en::overlay::beside

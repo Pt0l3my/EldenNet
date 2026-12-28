@@ -4,6 +4,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/voiced.hpp"
@@ -125,40 +126,65 @@ TEST_CASE("voiced: a sentence that goes on over the page's end turns the page wh
   CHECK(*s.ended >= s.came[0] + all * 60 + Voiced::kAfterMs - 100);
 }
 
-TEST_CASE("voiced: a word or two are said with the sentence after them, and alone where none comes") {
-  Show s({"Aye. The ford is shut."});
-  s.v.text("Aye.", false);
-  CHECK(s.v.orders().empty());
-  s.v.text("Aye. The ford is shut.", true);
-  s.run();
-  CHECK(s.voice.made == std::vector<std::string>{"Aye. The ford is shut."});
-  Show t({"Aye."});
-  t.v.text("Aye.", false);
-  t.run(12000);  // its page asks for it before the reply has ended
-  CHECK(t.voice.made == std::vector<std::string>{"Aye."});
-  CHECK(t.voice.played.size() == 1);
-  CHECK(*t.ended >= t.came[0] + Voiced::kLeastMs);
+TEST_CASE("voiced: where a sentence ends") {
+  const auto first = [](std::string_view t) { return std::string(t.substr(0, sentence_end(t))); };
+  CHECK(first("Traveller. I am no miller, though I know the mill.") == "Traveller.");
+  CHECK(first("Aye.") == "Aye.");
+  CHECK(first("What?! Say that again.") == "What?!");
+  CHECK(first("He said \"no.\" And so it was.") == "He said \"no.\"");
+  CHECK(first("\xE2\x80\x9CNo.\xE2\x80\x9D That was all.") == "\xE2\x80\x9CNo.\xE2\x80\x9D");
+  CHECK(first("I had... well, a cart. It is gone.") == "I had... well, a cart.");
+  CHECK(first("I had\xE2\x80\xA6 well, a cart. It is gone.") == "I had\xE2\x80\xA6 well, a cart.");
+  CHECK(first("I had... No. It is gone.") == "I had...");
+  CHECK(first("... Aye. It is gone.") == "... Aye.");  // marks alone are said with what follows
+  CHECK(first("Ask at St. Wren, by the ford. Go now.") == "Ask at St. Wren, by the ford.");
+  CHECK(first("He ran first. Then I.") == "He ran first.");  // a word that ends so is no title
+  CHECK(first("It cost 3.5 coins. No more.") == "It cost 3.5 coins.");
+  CHECK(first("Ask at St.").empty());
+  CHECK(first("The ford is").empty());
+  CHECK(first("...").empty());
+  CHECK(first("").empty());
 }
 
-TEST_CASE("voiced: a page with a word or two waits a moment for the sentence after them, which is said with them") {
-  Show s({"Hold, friend.", "The ford is shut since the flood."});
-  s.v.text("Hold, friend.", false);
+TEST_CASE("voiced: every sentence is said by itself, however short") {
+  Show s({"Aye. The ford is shut."});
+  s.v.text("Aye.", false);
+  s.v.text("Aye. The ford is shut.", true);
+  s.run();
+  CHECK(s.voice.made == std::vector<std::string>{"Aye.", "The ford is shut."});
+  CHECK(s.voice.played == s.voice.made);
+  REQUIRE(s.came.size() == 1);
+  CHECK(s.came[0] == 10200);  // up with the first of them, which is made at once
+  CHECK(*s.ended >= s.came[0] + 18 * 60 + Voiced::kAfterMs - 100);
+  // The whole of a line that is known at once goes the same way, and nothing of it is left out.
+  Show t({"Hold, friend. The ford is shut", "since the flood! Go by the mill"});
+  t.v.text("Hold, friend. The ford is shut since the flood! Go by the mill", true);
+  t.run();
+  CHECK(t.voice.made ==
+        std::vector<std::string>{"Hold, friend.", "The ford is shut since the flood!", "Go by the mill"});
+  CHECK(t.voice.played == t.voice.made);
+  CHECK(t.came.size() == 2);
+}
+
+TEST_CASE("voiced: a page that ends in no sentence waits a moment for the rest of it") {
+  Show s({"Ask at St.", "Wren, by the ford."});
+  s.v.text("Ask at St.", false);
   s.step();
   s.step();
   CHECK(s.came.empty());
   CHECK(s.voice.made.empty());
-  s.v.text("Hold, friend. The ford is shut since the flood.", true);
+  s.v.text("Ask at St. Wren, by the ford.", true);
   s.run();
-  CHECK(s.voice.made == std::vector<std::string>{"Hold, friend. The ford is shut since the flood."});
-  REQUIRE(s.came.size() == 2);  // the page turns where its words are said
-  Show t({"Hold, friend."});  // nothing follows in time
-  t.v.text("Hold, friend.", false);
+  CHECK(s.voice.made == std::vector<std::string>{"Ask at St. Wren, by the ford."});
+  CHECK(s.came.size() == 2);
+  Show t({"Ask at St."});  // nothing follows in time
+  t.v.text("Ask at St.", false);
   t.run(10000 + Voiced::kNextMs);
   CHECK(t.voice.made.empty());
   t.run(12000);
-  CHECK(t.voice.made == std::vector<std::string>{"Hold, friend."});
-  Show u({"I am here, and I wait."});  // long enough: no wait
-  u.v.text("I am here, and I wait.", false);
+  CHECK(t.voice.made == std::vector<std::string>{"Ask at St."});
+  Show u({"Aye."});  // a sentence, if a short one: no wait
+  u.v.text("Aye.", false);
   CHECK(u.v.orders().size() == 1);
 }
 
@@ -193,6 +219,33 @@ TEST_CASE("voiced: held, it falls silent; the page that comes back is said from 
   s.run();
   CHECK(s.voice.played.size() == 2);
   CHECK(*s.ended >= 16000 + 31 * 60);
+}
+
+TEST_CASE("voiced: how long a page will be up, once its sound is made, and as long as it is read before") {
+  en::proto::SpeechId next = 0;
+  Voiced v(next, "test", {});
+  const std::string text = "The ford is shut. Go by the mill.";
+  v.text(text, true);
+  const std::size_t first = solid("The ford is shut."), all = solid(text);
+  CHECK(v.takes({0, all}, 4'000) == 4'000);
+  std::vector<en::proto::SpeechState> now;
+  using At = en::proto::SpeechState::At;
+  now.push_back({1 + v.voice(), At::Ready, 1'400, 0});
+  now.push_back({2 + v.voice(), At::Making, 0, 0});
+  v.told(now);
+  CHECK(v.takes({0, first}, 4'000) == 1'400 + Voiced::kAfterMs);
+  CHECK(v.takes({0, all}, 4'000) == 4'000);
+  now[1] = {2 + v.voice(), At::Ready, 1'600, 0};
+  v.told(now);
+  CHECK(v.takes({0, all}, 4'000) == 3'000 + Voiced::kAfterMs);
+  // A sentence that goes on on the next page: its letters' part of it.
+  const std::size_t half = first + (all - first) / 2;
+  CHECK(v.takes({0, half}, 4'000) < 3'000);
+  CHECK(v.takes({0, half}, 4'000) > 1'400 + Voiced::kAfterMs);
+  CHECK(v.takes({half, all}, 4'000) >= Voiced::kLeastMs);
+  now[1].at = At::Failed;
+  v.told(now);
+  CHECK(v.takes({first, all}, 4'000) == 4'000);
 }
 
 TEST_CASE("voiced: cut off, the sentence that sounds is the last") {

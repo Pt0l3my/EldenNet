@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <span>
@@ -20,7 +21,9 @@ namespace {
 constexpr std::size_t kStarts = 8, kPictures = 400;  // the starts of a test that go in, and their pictures
 constexpr int kDeep = 4;                             // the folders in the caller's, one in another
 constexpr int kNumbers = 999;                        // the archives by one name
-constexpr const wchar_t* kArchives[] = {L"EldenNet-logs-*.7z", L"EldenNet-logs-*.part"};
+constexpr const wchar_t* kLast = L"EldenNet-logs-*.7z";     // the one by our own name: a new one takes its place
+constexpr const wchar_t* kAny = L"EldenNet-*.7z";           // and one by a name of the caller's
+constexpr const wchar_t* kCutOff = L"EldenNet-logs-*.part";
 
 struct Found {
   std::wstring path;
@@ -80,7 +83,8 @@ std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, 
   return out;
 }
 
-// The answers and notes of a test's last starts, and their pictures.
+// The answers and notes of a test's last starts, and the pictures the launcher took: one by another name is the
+// tester's own, and stays where it is.
 void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<Found>& shots) {
   std::vector<Found> starts = files_of(folder, L"*", "steps/", 1000, true);
   std::vector<Weighed> weighed;
@@ -92,7 +96,7 @@ void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<F
     for (const wchar_t* one : {L"answers.jsonl", L"notes.txt"}) {
       for (Found& f : files_of(starts[i].path, one, under)) out.push_back(std::move(f));
     }
-    for (Found& f : files_of(starts[i].path + L"\\shots", L"*.jpg", under + "shots/", 2000)) {
+    for (Found& f : files_of(starts[i].path + L"\\shots", L"shot-*.jpg", under + "shots/", 2000)) {
       shots.push_back(std::move(f));
     }
   }
@@ -198,6 +202,12 @@ std::string put_beside(const std::wstring& part, const std::wstring& in, const s
   return {};
 }
 
+void remove_all(const std::wstring& in, std::initializer_list<const wchar_t*> patterns) {
+  for (const wchar_t* pattern : patterns) {
+    for (const Found& f : files_of(in, pattern, "", 5000)) DeleteFileW(f.path.c_str());
+  }
+}
+
 bool there(const std::wstring& path) {
   if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) return true;
   const DWORD why = GetLastError();
@@ -256,11 +266,7 @@ There look(const Places& places) {
   return out;
 }
 
-void remove_archives(const std::wstring& logs) {
-  for (const wchar_t* pattern : kArchives) {
-    for (const Found& f : files_of(logs, pattern, "")) DeleteFileW(f.path.c_str());
-  }
-}
+void remove_archives(const std::wstring& logs) { remove_all(logs, {kAny, kCutOff}); }
 
 Packed pack(const Ask& ask) {
   Packed out;
@@ -349,13 +355,11 @@ Packed pack(const Ask& ask) {
     return out;
   }
   const bool ours = ask.folder.empty() && given.empty();
-  if (ours) remove_archives(ask.places.logs);  // the one before, and what a pack that was cut off left
+  if (ours) remove_all(ask.places.logs, {kLast, kCutOff});  // the one before, and what a pack that was cut off left
   const std::wstring in = (ask.folder.empty() ? ask.places.logs : ask.folder) + L"\\";
   const std::wstring made_in = ask.places.logs.empty() ? scratch_folder() : ask.places.logs + L"\\";
   if (made_in.empty()) return out;
-  if (ask.places.logs.empty()) {
-    for (const Found& f : files_of(made_in, kArchives[1], "")) DeleteFileW(f.path.c_str());  // of a pack cut off there
-  }
+  if (ask.places.logs.empty()) remove_all(made_in, {kCutOff});
   const std::wstring part = made_in + wide_of(name) + L".part";
   std::optional<ArchiveMade> made;
   {

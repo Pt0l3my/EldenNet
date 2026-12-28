@@ -227,7 +227,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
+text    ink.faint     353,  15  278x25   glyphs 29 "Search pages, settings and people"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -259,8 +259,9 @@ segment gold         1188, 385    5x5    r1 w2 clip1 ^
 line    rule         1241, 361  292x1    clip1
 text    ink.hi       1256, 371   75x28   clip1 glyphs 8 "Memories"
 text    ink.mute     1256, 399  253x25   clip1 glyphs 26 "What each character remembers "
-text    ink.mute     1256, 424  253x25   clip1 glyphs 24 "of this journey. You can also "
-text    ink.mute     1256, 449  211x25   clip1 glyphs 21 "make them forget it here."
+text    ink.mute     1256, 424  228x25   clip1 glyphs 22 "of this journey, memory by "
+text    ink.mute     1256, 449  219x25   clip1 glyphs 21 "memory. You can change or "
+text    ink.mute     1256, 474  177x25   clip1 glyphs 18 "delete each one here."
 segment gold         1501, 385   14x0    w2 clip1 v
 segment gold         1510, 380    5x5    w2 clip1 v
 segment gold         1510, 385    5x5    r1 w2 clip1 ^
@@ -283,4 +284,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       916, 358  298x154  r5 w3 clip1
-# 284 items, 9124 vertices, 30474 indices, 4 commands; check_draw_list: passes
+# 285 items, 9216 vertices, 30612 indices, 4 commands; check_draw_list: passes

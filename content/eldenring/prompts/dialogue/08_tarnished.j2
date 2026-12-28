@@ -3,8 +3,9 @@
    exchange what the last talk left it feeling (MEM §2.4), the summary in the persona's own words, what the two have
    already talked through in earlier talks by its titles (MEM §4.3), then its keepsakes in four groups, each heaviest
    first (the last, what other NPCs said of the Tarnished), and under a header of its own what it remembers of the NPCs
-   near or spoken of. The core composes the parts from the store (memory.hpp) and trims them to 450 tokens (MEM §4.4);
-   without the store the block holds the player's words and, until the two have spoken this session, that they never
+   near or spoken of, and last the memories that what is said now brings back, the nearest at the end, each with whose
+   word it rests on (O283; remind.hpp). The core composes the parts from the store (memory.hpp) and trims them to 450
+   tokens and 40 for each memory brought back (MEM §4.4); without the store the block holds the player's words and, until the two have spoken this session, that they never
    have.
    The player's name appears in no prompt until told (DESIGN §8.8). #}
 [ user ]
@@ -53,6 +54,12 @@ Others told you of the Tarnished (their word only, not proof):
 [Others, as you remember them]
 {% for k in tarnished.others %}
 - {{ k.text }}
+{% endfor %}
+{% endif %}
+{% if not empty(tarnished.reminded) %}
+You remember of this:
+{% for k in tarnished.reminded %}
+- {{ k.text }}{{ k.whose }}
 {% endfor %}
 {% endif %}
 {% endif %}

@@ -36,6 +36,7 @@
 #include "en/proto/graceui_pin.hpp"
 #include "en/shell/record.hpp"
 #include "en/shell/types_facts.hpp"
+#include "search_model.hpp"
 
 namespace eldennet {
 
@@ -66,6 +67,7 @@ struct OverlayLink {
   bool heights_told = false;        // whether the log has what the known rows' heights came to
   std::string_view page_at;         // Floating Text: where a page was last logged to be, and its state (literals)
   std::string_view floating_state;
+  bool beside_shown = false;  // the screen beside somebody, as the log last had it
   en::overlay::floating::Statures statures;  // how tall those near are, kept over a snapshot that doesn't say it
   long page_up_cm = 0;                       // how high over its speaker the page was last logged to stand
   int page_ups = 0;                          // how often that was told because it had changed alone; kPageUpsMost
@@ -140,6 +142,10 @@ static_assert(en::shell::kFloatingSize.lo == en::overlay::floating::kSizeMin &&
               en::shell::kFloatingSize.hi == en::overlay::floating::kSizeMax &&
               en::shell::kFloatingHeight.lo == en::overlay::floating::kHeightMin &&
               en::shell::kFloatingHeight.hi == en::overlay::floating::kHeightMax);
+static_assert(en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Near)] == "near" &&
+              en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Talk)] == "talk" &&
+              en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Key)] == "key" &&
+              en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Never)] == "never");
 
 namespace {
 
@@ -184,6 +190,8 @@ void write_hits(const en::overlay::Surfaces& sf) {
     rect("sheet", sf.sheet_on_screen());
     hits(sf.sheet_hits(), sf.sheet_on_screen());
   }
+  // The screen beside somebody, by its panel's number: GraceUI's test build tells the stand-in game how it stands.
+  if (sf.beside_shown()) text += "beside " + std::to_string(sf.beside_panel()) + '\n';
   if (text.size() > g_hits_last.size()) return;
   if (text.size() == g_hits_len && std::equal(text.begin(), text.end(), g_hits_last.begin())) return;
   if (!write_text(std::wstring(path, n), text)) return;
@@ -348,6 +356,7 @@ struct SpaceState {
   std::uint64_t posted_ms = 0;  // when T11 was last given them
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
+  std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -375,6 +384,7 @@ SpaceState& space_state(const Shell& s) {
     sp.set_book_whole(s.settings.book_whole);
     g_space->chat = s.settings.chat;
     g_space->floating = s.settings.floating;
+    g_space->offers_screen = s.settings.offers_screen;
   }
   return *g_space;
 }
@@ -739,6 +749,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
+  if (e.key == en::overlay::kSearchModelKey) {  // the bigger search model (O284), likewise: picked, it is fetched
+    if (!search_model_pick(e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
   if (e.key.rfind("voice.", 0) == 0) {  // the spoken voices' (O260), likewise
     if (!voice_change(s, e)) {
       said("refused", LogLevel::Warn);
@@ -752,6 +770,16 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
       said("refused", LogLevel::Warn);
       return false;
     }
+    said("now");
+    return true;
+  }
+  if (e.key == "offers.screen") {  // when the screen beside somebody shows (proposal 0024 §4), likewise
+    const auto at = std::ranges::find(en::shell::kOffersScreen, std::string_view(e.text));
+    if (!e.is_text || at == en::shell::kOffersScreen.end()) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    st.offers_screen = static_cast<std::uint8_t>(at - en::shell::kOffersScreen.begin());
     said("now");
     return true;
   }
@@ -1001,7 +1029,11 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     auto* link = new OverlayLink();  // lives for the process (R14)
     link->overlay = o;
     link->steps_only = steps_only;
-    if (en::overlay::Surfaces* sf = o->surfaces()) sf->heads(&s.heads);  // before T6's first show
+    if (en::overlay::Surfaces* sf = o->surfaces()) {  // before T6's first show
+      sf->heads(&s.heads);
+      sf->stand(&s.stand);
+      sf->on_goods_tab([](std::string_view tab) { wares_turn(tab); });
+    }
     if (std::wstring own = grace_folder(found.api.table()); !own.empty()) link->grace_logs = own + L"\\user";
     s.overlay.store(link, std::memory_order_release);
     SetEvent(s.wake);  // T6 shows what it has at once
@@ -1193,6 +1225,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.perf = &perf;
       facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
       facts.samples = voice_samples(s);  // Voice › Voice samples (samples.cpp)
+      facts.search_model = search_model_tick(s);  // Behaviour › Awareness' search model (search_model.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1208,6 +1241,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (en::overlay::Surfaces* sf = o.surfaces()) {
       sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
       sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
+      sf->beside(static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen
+                                                                         : s.settings.offers_screen));
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
@@ -1247,6 +1282,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       if (space->space.take_setup_invite()) link->invite = true;
       if (const auto what = space->space.take_voice_try()) voice_try(s, *what);
       voice_samples_asked(s, space->space);
+      if (const auto what = space->space.take_search_ask()) search_model_asked(*what);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
@@ -1380,6 +1416,29 @@ void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en
   if (!done) log(Line("pictures").word("fault", "capture"), LogLevel::Error);
 }
 
+void overlay_goods(Shell& s, WaresNew news) noexcept {
+  if (!news.sheet && !news.body) return;
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || link->lost) return;
+  en::proto::ffi_guard(en::proto::Component::Overlay, [&] {
+    en::overlay::Surfaces* const sf = link->overlay->surfaces();
+    if (sf == nullptr) return;
+    if (news.sheet && news.sheet->rgba.empty()) {
+      (void)sf->goods_pictures(nullptr);
+    } else if (news.sheet) {
+      GraceUiPictureSheet sheet{};
+      sheet.size = sizeof sheet;
+      sheet.width = news.sheet->width;
+      sheet.height = news.sheet->height;
+      sheet.row_bytes = news.sheet->width * 4;
+      sheet.cell_width = sheet.cell_height = en::shell::kWaresCell;
+      sheet.pixels = news.sheet->rgba.data();
+      (void)sf->goods_pictures(&sheet);  // without them the goods stand there by name
+    }
+    if (news.body) sf->goods(std::move(*news.body));
+  });
+}
+
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept {
   std::vector<en::proto::UiEvent> out;
@@ -1436,6 +1495,16 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
         log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("on_head", run->on_head).num("spent_us", run->spent_us)
                 .num("mean_us", run->mean_us).num("gap_us", run->gap_us));
       }
+    }
+    if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->beside_shown() != link->beside_shown) {
+      // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; and how many places
+      // the reader has given it in this session, some thirty a second.
+      link->beside_shown = sf->beside_shown();
+      const auto n = s.stand.counts();
+      Line l("beside");
+      l.word("state", link->beside_shown ? "shown" : "gone");
+      if (model.person) l.num("entries", model.person->entries.size()).flag("talking", model.person->talking);
+      log(l.num("placed", n.placed).num("refused", n.refused));
     }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be

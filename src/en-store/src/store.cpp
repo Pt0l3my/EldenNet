@@ -79,6 +79,7 @@ void StoreCore::close() noexcept {
   choice_.reset();
   pt_.reset();  // the file closes with its Db
   reading_ = false;
+  undo_copied_ = false;
 }
 
 Result<void> StoreCore::init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
@@ -417,6 +418,18 @@ db::Opened StoreCore::do_resolve(const db::Resolve& r, std::optional<Fault>& fau
   return std::move(*finished);
 }
 
+// The copy that a memory changed by hand can be taken back from (O282): one before the first change of a run of the
+// game, not before each, for only the newest few are kept and the start's own copy is among them.
+Result<void> StoreCore::undo_copy() {
+  if (undo_copied_) return {};
+  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) {
+    const Fault f = b.error();
+    return Unexpected{f == Fault::Corrupt || f == Fault::NotADb ? f : Fault::Backup};
+  }
+  undo_copied_ = true;
+  return {};
+}
+
 Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
   // MEM §9.5: a backup first (the undo), then one transaction, then the WAL emptied so the rows do not linger in it.
   // A copy that cannot be written is no fault of the file it copies, which is as it was: nothing is forgotten, and
@@ -491,6 +504,34 @@ std::string key_id(const proto::PlaythroughKey& k) {
 
 }  // namespace
 
+bool StoreCore::make_vector() {
+  if (!pt_ || choice_ || reading_ || !cfg_.meaning.model || !cfg_.meaning.vector) return false;
+  const std::string model = cfg_.meaning.model();
+  if (model.empty()) return false;
+  if (memories_changed_ || model != unread_of_) {
+    memories_changed_ = false;
+    unread_of_ = model;
+    unread_.clear();
+    auto rows = without_vector(*pt_, model);
+    if (!rows) return false;
+    unread_.assign(rows->rbegin(), rows->rend());
+  }
+  while (!unread_.empty()) {
+    const proto::RowId row = unread_.back();
+    unread_.pop_back();
+    auto words = words_of(pt_->db, row);
+    if (!words) break;
+    if (words->empty()) continue;  // forgotten meanwhile
+    const Meaning::Vector v = cfg_.meaning.vector(*words);
+    if (v.vec.empty()) continue;
+    auto tx = Transaction::immediate(pt_->db);
+    if (!tx || !put_vector(*pt_, row, v.model, v.vec) || !tx->commit()) break;
+    return true;
+  }
+  unread_.clear();
+  return false;
+}
+
 std::uint64_t StoreCore::mono() const {
   if (cfg_.mono_ms) return cfg_.mono_ms();
   return static_cast<std::uint64_t>(
@@ -543,6 +584,10 @@ proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
 
 proto::DbResult StoreCore::run(const proto::DbRequest& req) {
   const std::uint64_t seq = req.seq;
+  if (std::holds_alternative<db::Open>(req.op) || std::holds_alternative<db::Resolve>(req.op) ||
+      std::holds_alternative<db::CommitJournal>(req.op) || std::holds_alternative<db::ChangeMemory>(req.op)) {
+    memories_changed_ = true;
+  }
   // A write: one transaction, Done or its fault.
   const auto write = [&](auto&& op) -> proto::DbResult {
     if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
@@ -620,6 +665,14 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           auto rows = forget(f);
                           if (!rows) return failed(seq, rows.error());
                           return proto::DbResult{seq, db::Done{}};
+                        },
+                        [&](const db::ChangeMemory& c) -> proto::DbResult {
+                          if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
+                          if (auto b = undo_copy(); !b) return failed(seq, b.error());
+                          proto::DbResult r = write([&] { return change_memory(*pt_, c); });
+                          // As after a Forget: the old words do not linger in the WAL.
+                          if (!std::holds_alternative<db::Failed>(r.result)) (void)checkpoint(pt_->db, true);
+                          return r;
                         },
                         [&](const db::Checkpoint&) -> proto::DbResult {
                           // Passive: it never waits for a reader. A failed sync or write is a fault like any other.

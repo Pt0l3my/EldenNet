@@ -23,14 +23,14 @@ add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cp
   src/caves.cpp src/script.cpp src/fights.cpp src/flags.cpp src/ways.cpp src/hearing.cpp src/event_flow.cpp src/switches.cpp
   src/image_forms.cpp src/icons.cpp src/characters.cpp src/model_view.cpp src/material.cpp src/picture_packs.cpp
   src/skin.cpp src/model_colours.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
-  src/talk_flags.cpp src/own_words.cpp)
+  src/talk_flags.cpp src/talk_order.cpp src/own_words.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
 en_link_rule(en_devkit ALLOW en_proto en_gal en_third_party)
 
 # The game's next lines (0013 §20, O267), for the reader's own process and the counts, and never for the game's.
-add_library(en_devkit_next_lines STATIC src/next_lines.cpp src/talk_leads.cpp src/talk_rows.cpp
+add_library(en_devkit_next_lines STATIC src/next_lines.cpp src/talk_choices.cpp src/talk_leads.cpp src/talk_rows.cpp
   src/talk_scripts.cpp)
 en_dll_module(en_devkit_next_lines)
 target_include_directories(en_devkit_next_lines PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -138,7 +138,7 @@ list(SORT _en_shipped)
 en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp INCLUDE shipped_texts.hpp NAMESPACE en::dk::child
   TYPE ShippedText FUNCTION shipped_texts BASE ${PROJECT_SOURCE_DIR}/content/eldenring FILES ${_en_shipped})
 add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/handed_file.cpp child/next.cpp
-  child/system.cpp child/told.cpp child/wma.cpp ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
+  child/choices.cpp child/system.cpp child/told.cpp child/wma.cpp ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
 target_include_directories(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/child)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
@@ -185,7 +185,8 @@ if(EN_BUILD_TESTS)
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
     tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_talk_named.cpp tests/test_talk_ways.cpp
     tests/invented_talk.cpp
-    tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
+    tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_talk_choices.cpp
+    tests/test_next.cpp child/next.cpp tests/test_choices.cpp child/choices.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_people.cpp
     tests/test_speaker_count.cpp tests/test_voice_names.cpp tests/test_silent_voices.cpp
     tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/invented_ogg.cpp tests/test_voice_file.cpp

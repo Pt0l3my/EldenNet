@@ -1,0 +1,8 @@
+# The replies of v112-queen-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The queen was beaten."
+first_token_ms = 600
+chunk_ms = 40

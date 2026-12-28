@@ -87,3 +87,29 @@ content = "base"
 drafted = "assisted"
 review  = "B99-what-else-walks-the-land"
 text    = "There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to life when a star fell, long ago. Their sorcery pulls at the weight of things."
+
+# B184: the few that are met outside their own city.
+[[entry]]
+id      = "lore.peoples.ancients.beastmen"
+audience = ["kind:hunter", "kind:warrior", "kind:learned~rumour", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["beastman", "beastmen", "beast that walks upright", "beast with a sword", "beast with a blade"]
+src     = ["lore-note:peoples.ancients.beastmen"]
+content = "base"
+drafted = "assisted"
+review  = "B184-the-last-foes-by-name"
+text    = "Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this land, but their home is said to lie high above it."
+
+# B184: what came down has no name in anybody's mouth. Apart from the people of the night, whose parts it would crowd.
+[[entry]]
+id      = "lore.peoples.ancients.broken_city"
+audience = ["kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["destroyed the eternal city", "broke the eternal city", "what broke the city", "city that was broken", "happened to the eternal city"]
+src     = ["lore-note:peoples.ancients.broken_city"]
+content = "base"
+drafted = "assisted"
+review  = "B184-the-last-foes-by-name"
+text    = "One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago, and its own stars went out."

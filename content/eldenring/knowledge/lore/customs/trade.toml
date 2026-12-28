@@ -47,3 +47,16 @@ text    = "Trade is done at a wayside fire: the buyer comes to the seller, and n
   id      = "no_markets"
   topics  = ["market", "markets", "war"]
   text    = "Since the war there are no markets. What is sold has been made, found or taken by its seller."
+
+# B194: what is won by felling somebody, apart from what a fallen Tarnished leaves lying (V108 mixed the two).
+[[entry]]
+id      = "lore.customs.trade.runes_won"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["get for killing", "gain by killing", "reward for killing", "gain runes", "earn runes", "get more runes"]
+src     = ["lore-note:customs.trade.runes_won"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one."

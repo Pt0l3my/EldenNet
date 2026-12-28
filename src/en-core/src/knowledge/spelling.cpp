@@ -121,6 +121,16 @@ bool same_letters(std::string_view a, std::string_view b) {
 
 }  // namespace
 
+std::string plain_letters(std::string_view word) { return plain(word); }
+
+bool letters_off(std::string_view a, std::string_view b, int letters) {
+  const std::size_t off = a.size() > b.size() ? a.size() - b.size() : b.size() - a.size();
+  if (static_cast<int>(off) > letters) return false;
+  // A letter changed is one gone and one come: more than two such apart for each, and there is nothing to work out.
+  if (std::popcount(en::core::letters(a) ^ en::core::letters(b)) > 2 * letters) return false;
+  return apart(a, b, letters * kLetter) < kNone;
+}
+
 void NameSpelling::add_name(std::string_view word) {
   if (word.empty()) return;
   Name n;

@@ -25,7 +25,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
   topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands", "to the snowy mountains", "to the snow"]
-  near    = ["this road", "lift", "out of this land", "out of here", "leave this land", "beyond this land"]
+  near    = ["this road", "lift", "do I leave", "out of here", "leave this land", "beyond this", "further on", "beyond here"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
@@ -88,15 +88,15 @@ subjects = ["region:snowfield"]
 audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3
-topics  = ["consecrated snowfield", "hidden snowfield", "snowfield"]
-near    = ["snow", "snowing"]
+topics  = ["consecrated snowfield", "hidden snowfield", "snowfield", "inner consecrated snowfield", "secret medallion"]
+near    = ["snow", "snowing", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:places.mountaintops.hidden_field"]
 lexicon = ["Consecrated", "Snowfield", "Mountaintops", "Grand", "Lift", "Rold"]
 content = "base"
 drafted = "assisted"
 review  = "B25-the-far-places"
-text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret token."
+text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret medallion."
 
   [[entry.part]]
   id      = "town"
@@ -171,6 +171,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "contender"
   topics  = ["lord contender's evergaol", "lord contender"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Lord", "Contender", "Evergaol", "Mountaintops", "Tarnished", "Elden"]
 
     [[entry.part.version]]
@@ -196,3 +197,68 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.mountaintops.wayside"
+audience = ["home:mountaintops", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.mountaintops.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "repose"
+  topics  = ["church of repose"]
+  lexicon = ["Church", "Repose", "Mountaintops", "Guardians'", "Garrison"]
+  text    = "The Church of Repose stands in the south of the Mountaintops, beyond the Guardians' Garrison, across a gorge that a great chain spans."
+
+  [[entry.part]]
+  id      = "lofty"
+  topics  = ["shack of the lofty", "lofty shack"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Shack", "Lofty", "Mountaintops", "Stargazers'", "Ruins"]
+  text    = "The Shack of the Lofty stands in the north of the Mountaintops, below the cliffs beyond Stargazers' Ruins. Misbegotten and great bats are about it."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.mountaintops.wayside_snowfield"
+audience = ["home:snowfield", "kind:learned~rumour"]
+when    = ["flag('boss.morgott') && reached('snowfield')"]
+spoiler = 3
+subjects = ["region:snowfield"]
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.mountaintops.wayside_snowfield"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "albinauric_rise"
+  topics  = ["albinauric rise"]
+  lexicon = ["Albinauric", "Rise", "Consecrated", "Snowfield"]
+  text    = "Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone before its door."
+
+  [[entry.part]]
+  id      = "derelict"
+  topics  = ["apostate derelict", "derelict"]
+  lexicon = ["Apostate", "Derelict", "Consecrated", "Snowfield"]
+  text    = "The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a walking tomb that is dangerous to come near."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.mountaintops.animals"
+audience = ["home:mountaintops", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the mountaintops", "animals on the mountaintops"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.mountaintops.animals"]
+lexicon = ["Mountaintops", "Giants"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the snow."

@@ -137,6 +137,9 @@ typedef struct GraceUiTestState {
   /* Appended for the kept pictures mods show in their own panels (D434): */
   uint32_t panel_picture_uploads; /* recorded for the GPU (O243's upload counter, invariant 11) */
   uint32_t panel_pictures_drawn;  /* the mods' slots that draw one now */
+  /* Appended for the sheets of the mods' lists (G55, D524): */
+  uint32_t sheet_uploads;         /* recorded for the GPU (invariant 11) */
+  uint32_t sheets_drawn;          /* the texture slots that draw one now: one for a mod, two for a frame or so at most */
 } GraceUiTestState;
 
 /* Whether GraceUI runs on a Steam Deck (D338), as GraceUI's Steam check answers: unknown while it cannot ask. */
@@ -169,6 +172,9 @@ typedef struct GraceUiTestFrameCost {
 
 /* Copies up to `capacity` of the newest frames' costs, oldest first; answers how many. */
 GRACEUI_API uint32_t GraceUI_Test_GetFrameCosts(GraceUiTestFrameCost* out, uint32_t capacity);
+/* Of the same frames, in the same order, the part of each spent resetting and recording the command list, in the
+ * runtime's own calls and Dear ImGui's backend, in nanoseconds (D524): under Wine its time is vkd3d's. */
+GRACEUI_API uint32_t GraceUI_Test_GetRecordCosts(uint32_t* out, uint32_t capacity);
 /* The same, of the frames that drew the menu, open or fading (D338): U4's menu-open budget, apart from closed frames.
  * GraceUI_Test_ResetCounters resets these too. */
 GRACEUI_API uint32_t GraceUI_Test_GetMenuFrameCosts(GraceUiTestFrameCost* out, uint32_t capacity);
@@ -491,6 +497,27 @@ GRACEUI_API uint32_t GraceUI_Test_GetDesktop(GraceUiTestDesktop* out);
 /* Where window `panel` is drawn: out[0..3] its frame, out[4..7] its content (x, y, width, height in the display's
  * pixels). Answers 1, or 0 if it is not open. */
 GRACEUI_API uint32_t GraceUI_Test_GetWindow(uint64_t panel, float* out);
+
+/* A panel of ABI 1.27's (G54): how it stands in the world, as it was last drawn (D519), and its list (D520). */
+typedef struct GraceUiTestStanding {
+  uint32_t size;       /* set by the caller to sizeof(GraceUiTestStanding) */
+  uint32_t stands;     /* 1 while it stands in the world, seen or not */
+  uint32_t visible;    /* 1 if the last frame drew it there */
+  float alpha;         /* how far it had faded in */
+  float angle;         /* between its face and the camera, in radians */
+  float corners[8];    /* the display's x and y of its top left, top right, bottom left and bottom right */
+  float width;         /* the panel's own size, in its pixels */
+  float height;
+  uint32_t list;       /* 1 once a list of its is laid out */
+  uint32_t held;       /* 1 while that list has the holder's input */
+  float scroll;
+  uint32_t layouts;    /* times it was laid out */
+  char focused[96];    /* the row in focus, by its id; "" without one */
+} GraceUiTestStanding;
+GRACEUI_API uint32_t GraceUI_Test_GetStanding(uint64_t panel, GraceUiTestStanding* out);
+/* Where a list's row or tab `id` was laid out: out[0..3] its x, y, width and height in the panel's pixels, out[4..5] its
+ * middle on the display. Answers 1, or 0 if it can't be seen. */
+GRACEUI_API uint32_t GraceUI_Test_GetListBox(uint64_t panel, const char* id, float* out);
 /* 1 if the menu's last layout draws `text` within one of its texts (a component's words, D184), else 0. */
 GRACEUI_API uint32_t GraceUI_Test_MenuShows(const char* text);
 /* Whether a space's page was present in the menu's last layout (D269), by the space's id and the page's: 1 present, so

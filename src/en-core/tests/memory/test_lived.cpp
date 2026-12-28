@@ -236,7 +236,7 @@ TEST_CASE("lived: another NPC comes with its keepsakes, by its letter, with a tr
   REQUIRE(m.has_value());
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
-  CHECK(all.find("k6 [kept, heard, with P2] \"Oda laughed at my prices.\"") != std::string::npos);
+  CHECK(all.find("k6 [lasting, heard, with P2] \"Oda laughed at my prices.\"") != std::string::npos);
   CHECK(all.find("P2 Oda") != std::string::npos);
   CHECK(all.find("THE LAST TALK") == std::string::npos);
   in.talk = {{true, "Oda's lamp is cheap."}, {false, "So is mine."}};

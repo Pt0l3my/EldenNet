@@ -26,6 +26,14 @@ when    = ["during('following')"]
 spoiler = 1
 text    = "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on."
 
+# Who else has brought it her (level 1; B204).
+[[segment]]
+id      = "givers"
+block   = "self"
+when    = ["during('following')"]
+spoiler = 1
+text    = "The fruit has come to you from others too, who never spoke but only wailed, and whose thin hands went over your eyes."
+
 # What the fruit is, once told (level 1). Its own flag beside since(): the church may follow without it.
 [[segment]]
 id      = "told"
@@ -42,7 +50,7 @@ block   = "self"
 when    = ["during('another_fruit')"]
 spoiler = 1
 lexicon = ["Bellum", "Church"]
-text    = "The light has brought you to Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it."
+text    = "The light has brought you to Bellum Church. The fruit you need here is of another kind, marked as if by fingers, and only this Tarnished can bring it."
 
 # The door, and whom she is to serve (level 3; rule 6).
 [[segment]]

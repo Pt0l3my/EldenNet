@@ -244,7 +244,7 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
   });
 }
 
-void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
+void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& out) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
     // the content's own id; with no one, the nearest character's row, which the content may not know.
@@ -261,6 +261,10 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
       log(l);
     }
     lines_want(s, out.talk_want);
+#if EN_HAND
+    hand_want(out.hide_lines);
+#endif
+    rows_want(s, out.rows_want);
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));
@@ -271,7 +275,7 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
       log(l);
     }
     for (const en::proto::RequestId id : out.cancels) ai_cancel(s, id);
-    voice_orders(s, out.voice);
+    voice_orders(s, core, out.voice);
     // The model calls' record (en-core's calls.hpp): each request's row and the pages shown, before the requests go,
     // so that one the model client does not take ends its row.
     en::core::record_step(s.calls, out, since_ms());

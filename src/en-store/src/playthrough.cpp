@@ -22,6 +22,12 @@ Result<std::int64_t> meta_number(const Db& db, std::string_view key, std::int64_
   return *n;
 }
 
+// The newest event as one of a persona's memories was last changed by hand (change_memory): up to it no line of their
+// talks is told word for word again. An event's id is never given twice, so it hides nothing said later.
+std::string untold_key(std::uint16_t journey, const std::string& persona) {
+  return "untold." + number_text(journey) + "." + persona;
+}
+
 proto::JobState state_of(std::string_view w) {
   if (w == "running") return proto::JobState::Running;
   if (w == "deferred") return proto::JobState::Deferred;
@@ -403,6 +409,14 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
     j->bind(1, *c.job);
     if (auto r = j->run(); !r) return r;
   }
+  if (auto r = keep_memories(pt, c); !r) return r;
+  auto untold = meta_number(pt.db, untold_key(v.journey, v.persona), 0);
+  if (!untold) return Unexpected{untold.error()};
+  if (*untold > 0) {
+    if (auto r = events::let_go_of_lines(pt.db, v.journey, v.persona, std::min(*untold, v.upto_event_id)); !r) {
+      return Unexpected{r.error()};
+    }
+  }
   return put_proofs(pt, v, c.facts);
 }
 
@@ -550,6 +564,114 @@ Result<void> put_decision(Playthrough& pt, const proto::db::PutDecision& d) {
   return s->run();
 }
 
+Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
+  namespace pdb = proto::db;
+  if (c.persona.empty() || c.item.empty() || (c.text && c.text->empty())) return Unexpected{Fault::Invalid};
+  if (c.weight && (c.text || c.item.front() != 'k' || !(*c.weight > 0 && *c.weight <= 1))) {
+    return Unexpected{Fault::Invalid};
+  }
+  // ?1 the journey, ?2 the persona, ?3 the item, ?4 its new wording, its weight or null: each named in every statement.
+  constexpr std::string_view kWhose = " WHERE journey = ?1 AND persona = ?2 AND ?3 <> '' AND (?4 IS NULL OR ?4 <> '')";
+  const auto update = [&](const std::string& table, const std::string& set,
+                          const std::string& where) -> Result<std::uint64_t> {
+    auto s = Stmt::prepare(pt.db, "UPDATE " + table + " SET " + set + std::string(kWhose) + " AND " + where);
+    if (!s) return Unexpected{s.error()};
+    s->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona)).bind(3, std::string_view(c.item));
+    if (c.weight) {
+      s->bind(4, *c.weight);
+    } else {
+      s->bind(4, c.text);
+    }
+    if (auto r = s->run(); !r) return Unexpected{r.error()};
+    return static_cast<std::uint64_t>(pt.db.changes());
+  };
+  // A list of the core's JSON objects: the one with the id gone, or with other words. A claim's check belongs to the
+  // words it was made of (MEM §2.5), so new ones have none.
+  const auto listed = [&](const std::string& table, const std::string& column, const std::string& and_is = {}) {
+    const std::string of = " FROM json_each(" + table + "." + column + ") k";
+    const std::string is = "(json_extract(k.value, '$.id') = ?3" + and_is + ")";
+    const std::string now = c.weight ? "json_set(k.value, '$.weight', ?4)"
+                                     : "json_remove(json_set(k.value, '$.text', ?4), '$.check_key')";
+    const std::string rest = c.text || c.weight
+                                 ? "(SELECT json_group_array(json(CASE WHEN " + is + " THEN " + now +
+                                       " ELSE k.value END) ORDER BY k.key)" + of + ")"
+                                 : "(SELECT json_group_array(json(k.value) ORDER BY k.key)" + of + " WHERE " + is +
+                                       " IS NOT 1)";
+    return update(table, column + " = " + rest, "EXISTS (SELECT 1" + of + " WHERE " + is + ")");
+  };
+  const auto single = [&](const std::string& column) {
+    return update("npc_lived", c.text ? column + " = json_set(" + column + ", '$.text', ?4)" : column + " = NULL",
+                  column + " IS NOT NULL");
+  };
+  const std::string newest =
+      "version = (SELECT max(n.version) FROM npc_journal n WHERE n.journey = ?1 AND n.persona = ?2)";
+  Result<std::uint64_t> changed = 0u;
+  if (c.item == pdb::kSummaryItem) {
+    changed = update("npc_journal", c.text ? "summary = ?4" : "summary = ''", c.text ? newest : "summary <> ''");
+  } else if (c.item == pdb::kFeelingItem) {
+    changed = update("npc_journal", c.text ? "feeling = ?4" : "feeling = NULL",
+                     c.text ? newest + " AND feeling IS NOT NULL" : "feeling IS NOT NULL");
+  } else if (c.item == pdb::kNameItem) {
+    changed = update("npc_journal", "told_name = ?4, told_name_verified = 0, told_name_heard = 0",
+                     "told_name IS NOT NULL");
+  } else if (c.item == pdb::kTalkItem) {
+    if (c.text) return Unexpected{Fault::Invalid};
+    changed = events::let_go_of_lines(pt.db, c.journey, c.persona, std::nullopt);
+    // Nothing is left to write of it. What else they saw meanwhile goes with their next memory, past the watermark.
+    auto j = Stmt::prepare(pt.db,
+                           "UPDATE memory_jobs SET state = 'done' WHERE journey = ?1 AND persona = ?2 "
+                           "AND kind = 'journal' AND cause = 'conversation' AND state <> 'done'");
+    if (!j) return Unexpected{j.error()};
+    j->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona));
+    if (auto r = j->run(); !r) return r;
+  } else {
+    switch (c.item.front()) {
+      case 'k': {
+        // A number was given twice in playthroughs begun before 2026-12-27: the newest memory of it is meant, and the
+        // other one in an old version, told apart by when it was first written, stays as it was.
+        const std::string since = "(SELECT json_extract(m.body, '$.since_pt') FROM memories m WHERE m.journey = ?1 AND "
+                                  "m.persona = ?2 AND m.item = ?3 ORDER BY m.version DESC LIMIT 1)";
+        changed = listed("npc_journal", "keepsakes",
+                         " AND (" + since + " IS NULL OR json_extract(k.value, '$.since_pt') IS " + since + ")");
+        if (!changed) break;
+        auto rows = change_rows(pt, c);  // one that left the list stands there alone
+        if (!rows) return Unexpected{rows.error()};
+        *changed += *rows;
+        break;
+      }
+      case 't':
+        changed = listed("npc_lived", "towards");
+        break;
+      case 'a':
+        changed = listed("npc_lived", "aims");
+        break;
+      case 'l':
+        changed = listed("npc_lived", "learned");
+        break;
+      case 's':
+        changed = c.item == "s" ? single("self_line") : changed;
+        break;
+      case 'm':
+        changed = c.item == "m" ? single("manner") : changed;
+        break;
+      default:
+        break;
+    }
+  }
+  if (!changed) return Unexpected{changed.error()};
+  if (*changed == 0) return Unexpected{Fault::Invalid};
+  if (c.weight) return {};  // its words are what they were, and so are the lines they came from
+  auto j = newest_journal(pt.db, c.journey, c.persona);
+  if (!j) return Unexpected{j.error()};
+  if (*j) {
+    if (auto r = events::let_go_of_lines(pt.db, c.journey, c.persona, (*j)->upto_event_id); !r) {
+      return Unexpected{r.error()};
+    }
+  }
+  // The lines whose memory is still to be written stay for it alone, and go with it (commit_journal).
+  return meta_set(pt.db, untold_key(c.journey, c.persona), number_text(pt.next_event_id - 1));
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.
@@ -611,7 +733,9 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
     auto some = spoke->step();
     if (!some) return Unexpected{some.error()};
     if (*some) {
-      auto tail = events::tail(pt.db, q.journey, q.persona, spoke->i64(0), kTailLines);
+      auto untold = meta_number(pt.db, untold_key(q.journey, q.persona), 0);
+      if (!untold) return Unexpected{untold.error()};
+      auto tail = events::tail(pt.db, q.journey, q.persona, spoke->i64(0), *untold, kTailLines);
       if (!tail) return Unexpected{tail.error()};
       out.prev_tail = std::move(*tail);
     }
@@ -621,6 +745,9 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
   auto n = events::count_seen_by(pt.db, q.journey, q.persona, *w);
   if (!n) return Unexpected{n.error()};
   out.pending_count = *n;
+  auto m = memories_of(pt.db, q.journey, q.persona);
+  if (!m) return Unexpected{m.error()};
+  out.memories = std::move(*m);
   return out;
 }
 
@@ -639,6 +766,9 @@ Result<proto::db::JobInputResult> job_input(const Playthrough& pt, const proto::
   auto w = watermark_of(pt.db, out.job.journey, out.job.persona);
   if (!w) return Unexpected{w.error()};
   out.watermark = *w;
+  auto untold = meta_number(pt.db, untold_key(out.job.journey, out.job.persona), 0);
+  if (!untold) return Unexpected{untold.error()};
+  out.untold = static_cast<proto::EventId>(*untold);
   auto ev = events::seen_by(pt.db, out.job.journey, out.job.persona, out.watermark, out.job.upto_event_id);
   if (!ev) return Unexpected{ev.error()};
   out.evidence = std::move(*ev);
@@ -657,6 +787,9 @@ Result<proto::db::JobInputResult> job_input(const Playthrough& pt, const proto::
     if (!*got) continue;
     out.conversations.push_back(read_conv(*cs));
   }
+  auto all = memories_of(pt.db, out.job.journey, out.job.persona);
+  if (!all) return Unexpected{all.error()};
+  out.memories = std::move(*all);
   return out;
 }
 
@@ -774,9 +907,18 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
                                  "WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' "
                                  "AND e.journey = ?2 AND e.conv_id IS NOT NULL ORDER BY e.id");
       if (!cites) return Unexpected{cites.error()};
+      auto kept = Stmt::prepare(pt.db,
+                                "SELECT count(*) FROM (SELECT max(version), state FROM memories WHERE journey = ?1 "
+                                "AND persona = ?2 GROUP BY item) WHERE state = 'held'");
+      if (!kept) return Unexpected{kept.error()};
       for (const std::string& persona : personas) {
         proto::db::MemoryCard c;
         c.persona = persona;
+        kept->reset();
+        kept->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
+        auto held = kept->step();
+        if (!held) return Unexpected{held.error()};
+        c.kept = *held ? static_cast<std::uint32_t>(kept->i64(0)) : 0;
         auto f = facts_of(pt.db, q.journey, persona);
         if (!f) return Unexpected{f.error()};
         c.facts = std::move(*f);
@@ -790,6 +932,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
             return Unexpected{r.error()};
           }
         }
+        auto l = newest_lived(pt.db, q.journey, persona);
+        if (!l) return Unexpected{l.error()};
+        c.lived = std::move(*l);
+        auto talk = events::last_talk(pt.db, q.journey, persona);
+        if (!talk) return Unexpected{talk.error()};
+        c.talk = *talk;
         jobs->reset();
         jobs->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
         auto got = jobs->step();
@@ -806,6 +954,38 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
         if (!died) return Unexpected{died.error()};
         c.fell = *died;
         out.cards.push_back(std::move(c));
+      }
+      return out;
+    }
+    case W::Kept: {
+      const std::string held = "(SELECT id, item, max(version) AS version, state, body FROM memories "
+                               "WHERE journey = ?1 AND persona = ?2 GROUP BY item)";
+      const std::string newest = " FROM " + held + " m WHERE m.state = 'held' ORDER BY "
+                                 "json_extract(m.body, '$.updated_pt') DESC, CAST(substr(m.item, 2) AS INTEGER) DESC "
+                                 "LIMIT ?3";
+      auto s = Stmt::prepare(pt.db, "SELECT m.id, m.item, m.version, m.body" + newest);
+      if (!s) return Unexpected{s.error()};
+      const auto of = [&q](Stmt& st) {
+        st.bind(1, std::int64_t{q.journey}).bind(2, std::string_view(q.persona));
+        st.bind(3, static_cast<std::int64_t>(proto::db::kPageMemories));
+      };
+      of(*s);
+      if (auto r = rows(*s, [&](const Stmt& st) {
+            out.kept.push_back(proto::MemoryRow{st.i64(0), st.text(1), static_cast<std::uint32_t>(st.i64(2)),
+                                                st.text(3), {}, {}});
+          });
+          !r) {
+        return Unexpected{r.error()};
+      }
+      auto cites = Stmt::prepare(pt.db,
+                                 "SELECT DISTINCT e.id, e.conv_id FROM (SELECT m.body" + newest + ") k, "
+                                 "json_each(k.body, '$.refs') r JOIN events e ON e.id = CAST(substr(r.value, 3) AS "
+                                 "INTEGER) WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' AND e.journey = ?1 "
+                                 "AND e.conv_id IS NOT NULL ORDER BY e.id");
+      if (!cites) return Unexpected{cites.error()};
+      of(*cites);
+      if (auto r = rows(*cites, [&](const Stmt& st) { out.cites.emplace_back(st.i64(0), st.i64(1)); }); !r) {
+        return Unexpected{r.error()};
       }
       return out;
     }

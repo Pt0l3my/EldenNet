@@ -34,6 +34,7 @@
 #include <cstdint>
 #include <deque>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -97,6 +98,8 @@ class CallRecord {
   [[nodiscard]] std::vector<proto::RequestId> requests(std::uint64_t row) const;
   // The game's own lines that the request's prompt carries, as one text; empty for nearly every one.
   [[nodiscard]] std::string_view game_words(proto::RequestId request) const;
+  // The entries of the persona's own list (O285) that its prompt holds, each by itself; none for most.
+  [[nodiscard]] std::span<const std::string> game_titles(proto::RequestId request) const;
   // System › Traces: the lines among the rows, as many as the view keeps, and the session's lines summed up.
   [[nodiscard]] const proto::TracesView& traces() const noexcept { return traces_; }
 
@@ -105,6 +108,7 @@ class CallRecord {
     proto::CallRow row;
     std::vector<proto::RequestId> requests;  // every request of the row, the one whose answer counts last
     std::vector<std::pair<proto::RequestId, std::string>> game_words;  // the requests that carry the game's own lines
+    std::vector<std::pair<proto::RequestId, std::vector<std::string>>> game_titles;  // and entries of a list of its own
     std::optional<std::uint64_t> list;       // a model list's own id
     std::optional<std::pair<proto::ConvId, proto::ReplyId>> reply;  // a conversation's reply
     bool ended = false;     // the last request (or the list) ended

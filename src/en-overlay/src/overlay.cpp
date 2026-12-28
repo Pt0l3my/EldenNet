@@ -94,7 +94,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text, panels moved in place, the
   // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
   // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
-  // GraceUI's log for a few lines of its own (D323).
+  // GraceUI's log for a few lines of its own (D323). GraceUI refuses a list longer than GRACEUI_CAPS_MAX, so each name
+  // stands once, and two small additions to what is named already go unsaid: panel-bounds and hotkey-pause.
   std::string caps;
   if (options.steps_only) {  // a read round's list of steps: what it is drawn with, and nothing more
     caps = "log panels textures faces display wake plain-text panel-bounds on-present";
@@ -102,10 +103,11 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     caps = "notices world-state hotkeys hotkey-bindings log";
     if (options.view || options.surfaces) caps += " panels textures";
     if (options.space_views != 0) caps += " pages browser-view";
-    if (options.closed) caps += " wake tiles";
+    if (options.closed) caps += " tiles";
+    if (options.closed || options.surfaces) caps += " wake";
     if (options.surfaces) {
-      caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
-              "hotkey-pause on-present";
+      caps += " faces input holder-events display pad-chords hotkey-by plain-text pointer open-page on-present world-panels "
+              "list-panels list-pictures hotkey-release";
     }
   }
   graceui::Mod mod;

@@ -43,7 +43,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
-    "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question"};
+    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -254,6 +254,11 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Character, "figure", Kind::Ptr, kWorld, true},
     {Cls::Figure, "pose", Kind::Ptr, kWorld, true},
     {Cls::FigurePose, "joints", Kind::Ptr, kWorld, true},
+    // Round 60's file, leads: a second table of the body's joints, a row of a place, a turn and a size in the body's
+    // own axes; and the turn of the body itself, which with its place brings them into the world's.
+    {Cls::Figure, "rig", Kind::Ptr, kWorld, true},
+    {Cls::FigureRig, "joints", Kind::Ptr, kWorld, true},
+    {Cls::Motion, "turn", Kind::Vec4, kWorld, true},
     // Round 38's tape, leads both, which nothing of the snapshot reads (O280): in the HUD's object the view's heading in
     // degrees, and a byte beside it that reads nothing while the HUD is put away and in a great foe's fight.
     {Cls::HudLeads, "compass_heading", Kind::F32, kUi, true},
@@ -380,6 +385,7 @@ bool kind_matches(Kind kind, FieldType type) noexcept {
     case Kind::Bit: return type == FieldType::Bit || type == FieldType::Bool8;
     case Kind::F32: return type == FieldType::F32;
     case Kind::Vec3: return type == FieldType::Vec3f;
+    case Kind::Vec4: return type == FieldType::Vec4f;
     case Kind::Mat4: return type == FieldType::Mat4f;
     case Kind::Text: return type == FieldType::Utf16;
     case Kind::Array: return type == FieldType::Array;

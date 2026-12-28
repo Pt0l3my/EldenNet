@@ -244,10 +244,11 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
     reader.again();
     r.rest_until = 0;
   }
-  std::vector<Recordings::Heard> heard;  // taken only while an answer is owed here: else it is somebody else's
-  if (r.asked) heard = reader.take_heard();
-  for (Recordings::Heard& h : heard) {
-    if (h.ref != r.asked) continue;
+  // The answer to the question asked here, and no other: a file the player adds is asked for through the same reader.
+  std::optional<Recordings::Heard> heard;
+  if (r.asked) heard = reader.take_heard(*r.asked);
+  if (heard) {
+    Recordings::Heard& h = *heard;
     r.asked.reset();
     if (const auto* word = std::get_if<std::string_view>(&h.what)) {
       if (r.ask.what == Ask::What::Sound && *word == "none") {
@@ -330,8 +331,6 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
 
 std::map<std::string, std::shared_ptr<const ev::Sample>, std::less<>> samples_now() { return run().book.samples(); }
 
-bool samples_said(std::string_view sample, bool ran) { return run().book.said(sample, ran); }
-
 std::optional<ev::Sound> samples_heard() { return run().book.take_heard(); }
 
 const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vector<std::string>& own_files) {
@@ -385,11 +384,11 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     p.unsure = e.unsure;
     p.number = e.keys.empty() ? 0 : e.keys.front();
     p.recordings = e.recordings;
-    if (e.use) {
-      p.use_ms = e.use->millis;
-      p.picked = e.use->player;
+    if (const std::optional<ev::SampleBook::Use> use = e.in_use()) {
+      p.use_ms = use->millis;
+      p.picked = use->player;
       p.choice = p.picked ? ov::SampleFacts::Choice::Player : ov::SampleFacts::Choice::EldenNet;
-      p.ready = e.sample != nullptr && e.made == e.use->recording;
+      p.ready = e.ready();
     }
     p.own_file = std::find(own_files.begin(), own_files.end(), e.id) != own_files.end();
     given(p);

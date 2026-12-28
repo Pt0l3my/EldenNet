@@ -8,6 +8,7 @@
 #include <toml.hpp>
 #include <utility>
 
+#include "en/overlay/search_model.hpp"
 #include "en/proto/toml_check.hpp"
 #include "en/proto/toml_keep.hpp"
 
@@ -53,6 +54,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "in_stone") return &f.in_stone;
   if (key == "fight_lines") return &f.fight_lines;
   if (key == "game_talks") return &f.game_talks;
+  if (key == "offers") return &f.offers;
   return nullptr;
 }
 
@@ -116,6 +118,7 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   if (key == "autonomy.with_you_s") return CountKey{&b.autonomy.with_you_s, core::Autonomy::kWithYou};
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
+  if (key == "memory.lines") return CountKey{&b.memory.lines, core::MemoryLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
     const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
     return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
@@ -309,6 +312,18 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them.
+void read_offers(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "offers." + std::string(k.str());
+    if (k.str() == "screen") {
+      if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // floating (O257): Floating Text's size, height, names and boldness.
 void read_floating(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
@@ -438,6 +453,20 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "pools." + std::string(k.str());
     if (k.str() == "max_jobs_per_session") {
       if (const auto n = r.count(v, where, core::Pools::kMaxJobs)) s.behaviour.pools.max_jobs_per_session = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// memory: how many memories a line brings back (O283), and which model finds them by their meaning (O284).
+void read_memory(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "memory." + std::string(k.str());
+    if (k.str() == "lines") {
+      if (const auto n = r.count(v, where, core::MemoryLimits::kLines)) s.behaviour.memory.lines = *n;
+    } else if (where == overlay::kSearchModelKey) {
+      if (const auto w = r.word(v, where, kSearchModels)) s.bigger_search = *w == 1;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -612,6 +641,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
           if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
+        } else if (key == "offers") {
+          if (const toml::table* t = r.table(v, key)) read_offers(r, *t, s);
         } else if (key == "voice") {
           if (const toml::table* t = r.table(v, key)) read_voice(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
@@ -648,6 +679,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
         } else if (key == "knowledge") {
           if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
+        } else if (key == "memory") {
+          if (const toml::table* t = r.table(v, key)) read_memory(r, *t, s);
         } else if (key == "safety") {
           if (const toml::table* t = r.table(v, key)) read_safety(r, *t, s);
         } else if (key == "allow") {
@@ -682,7 +715,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
                          "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
-                         "game_talks"}) {
+                         "game_talks", "offers"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
@@ -692,6 +725,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   }
   keys.emplace_back(kPoolJobsKey);
   keys.emplace_back("knowledge.lines");
+  keys.emplace_back("memory.lines");
   keys.emplace_back(kSafetyKey);
   for (const std::string_view id : core::kReactionIds) {
     keys.push_back("reactions." + std::string(id) + ".on");
@@ -767,6 +801,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   flag("debug.record_sessions", s.record_sessions);
   text("debug.log_level", to_string(s.log_level));
   number("journey.pictures", s.journey_pictures);
+  text(overlay::kSearchModelKey.data(), kSearchModels[s.bigger_search ? 1 : 0]);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
@@ -781,6 +816,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
   flag("floating.bold", s.floating.bold);
+  text("offers.screen", kOffersScreen[s.offers_screen % kOffersScreen.size()]);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);

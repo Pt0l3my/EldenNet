@@ -10,6 +10,15 @@ review  = "P28-the-mid-game-six-tracks"
 
 # The first feeding: no line of his own; the stage's road says it (P28 §6).
 
+# What he gave for the first (B204): a gift the Tarnished carries for good.
+[[segment]]
+id      = "eye"
+block   = "self"
+when    = ["passed('gurranq.fed')"]
+spoiler = 1
+lexicon = ["Deathroot"]
+text    = "For the first Deathroot they brought you gave this Tarnished an eye of stone. It stirs whenever more of it lies near."
+
 # The fit passed (level 2).
 [[segment]]
 id      = "calmed"

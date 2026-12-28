@@ -166,14 +166,14 @@ Result<std::uint32_t> count_seen_by(const Db& db, std::uint16_t journey, const s
 }
 
 Result<std::vector<StoredEvent>> tail(const Db& db, std::uint16_t journey, const std::string& persona,
-                                      proto::RowId conv, std::size_t n) {
+                                      proto::RowId conv, EventId after, std::size_t n) {
   auto s = Stmt::prepare(db, std::string("SELECT ") + std::string(kColumns) +
                                  ", a.how FROM event_audience a JOIN events e ON e.id = a.event_id "
                                  "WHERE a.persona = ?1 AND a.journey = ?2 AND a.how = 'direct' AND e.conv_id = ?3 "
-                                 "AND e.kind IN ('PlayerSaid', 'NpcSaid') ORDER BY e.id DESC LIMIT ?4");
+                                 "AND e.id > ?5 AND e.kind IN ('PlayerSaid', 'NpcSaid') ORDER BY e.id DESC LIMIT ?4");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::string_view(persona)).bind(2, std::int64_t{journey}).bind(3, conv);
-  s->bind(4, static_cast<std::int64_t>(n));
+  s->bind(4, static_cast<std::int64_t>(n)).bind(5, after);
   std::vector<StoredEvent> out;
   for (;;) {
     auto r = s->step();
@@ -325,10 +325,11 @@ Result<std::optional<JobLeft>> job_left(const Db& db, std::uint16_t journey, con
                          "SELECT max(e.id), max(e.conv_id) FROM events e JOIN event_audience a ON a.event_id = e.id "
                          "AND a.persona = ?1 AND a.journey = ?2 WHERE e.journey = ?2 AND e.id > ?3 AND e.id <= ?4 AND "
                          "(?5 = 0 OR e.conv_id IN (SELECT c.id FROM conversations c WHERE c.persona = ?1 AND "
-                         "c.player_lines >= 2 AND c.committed_lines >= 4))");
+                         "c.player_lines >= ?6 AND c.committed_lines >= ?7))");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::string_view(persona)).bind(2, std::int64_t{journey}).bind(3, after).bind(4, upto);
   s->bind(5, std::int64_t{conversations_only ? 1 : 0});
+  s->bind(6, std::int64_t{proto::db::kJobPlayerLines}).bind(7, std::int64_t{proto::db::kJobCommittedLines});
   auto r = s->step();
   if (!r) return Unexpected{r.error()};
   if (!*r || s->null(0)) return std::optional<JobLeft>{};
@@ -352,6 +353,41 @@ Result<std::uint64_t> forget_persona(const Db& db, std::uint16_t journey, const 
   if (auto r = e->run(); !r) return Unexpected{r.error()};
   rows += static_cast<std::uint64_t>(db.changes());
   return rows;
+}
+
+Result<std::uint64_t> let_go_of_lines(const Db& db, std::uint16_t journey, const std::string& persona,
+                                      std::optional<EventId> upto) {
+  auto s = Stmt::prepare(db,
+                         "DELETE FROM event_audience WHERE persona = ?1 AND journey = ?2 AND how = 'direct' "
+                         "AND (?3 IS NULL OR event_id <= ?3) AND event_id IN (SELECT id FROM events "
+                         "WHERE journey = ?2 AND conv_id IS NOT NULL AND kind IN ('PlayerSaid', 'NpcSaid'))");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::string_view(persona)).bind(2, std::int64_t{journey}).bind(3, upto);
+  if (auto r = s->run(); !r) return Unexpected{r.error()};
+  return static_cast<std::uint64_t>(db.changes());
+}
+
+Result<std::optional<proto::db::LastTalk>> last_talk(const Db& db, std::uint16_t journey, const std::string& persona) {
+  // The conversation is chosen as a prompt's last lines are (playthrough.cpp's bundle), then only what they hold of it.
+  auto s = Stmt::prepare(db,
+                         "SELECT e.conv_id, max(e.id), max(e.t_play_ms), count(*), "
+                         "(SELECT f.text FROM events f JOIN event_audience b ON b.event_id = f.id AND b.persona = ?1 "
+                         "AND b.journey = ?2 AND b.how = 'direct' WHERE f.conv_id = e.conv_id AND f.kind = 'PlayerSaid' "
+                         "ORDER BY f.id LIMIT 1) FROM event_audience a "
+                         "JOIN events e ON e.id = a.event_id WHERE a.persona = ?1 AND a.journey = ?2 "
+                         "AND a.how = 'direct' AND e.kind IN ('PlayerSaid', 'NpcSaid') AND e.conv_id = "
+                         "(SELECT c.id FROM conversations c WHERE c.journey = ?2 AND c.persona = ?1 "
+                         "AND c.ended_pt IS NOT NULL AND EXISTS (SELECT 1 FROM events n WHERE n.conv_id = c.id "
+                         "AND n.kind = 'NpcSaid') ORDER BY c.started_pt DESC, c.id DESC LIMIT 1)");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::string_view(persona)).bind(2, std::int64_t{journey});
+  auto r = s->step();
+  if (!r) return Unexpected{r.error()};
+  if (!*r || s->null(0)) return std::optional<proto::db::LastTalk>{};
+  proto::db::LastTalk out{s->i64(0), s->i64(1), s->i64(2)};
+  out.lines = static_cast<std::uint32_t>(s->i64(3));
+  if (!s->null(4)) out.said = s->text(4);
+  return std::optional<proto::db::LastTalk>{std::move(out)};
 }
 
 Result<std::vector<StoredEvent>> lines_of(const Db& db, proto::RowId conv) {

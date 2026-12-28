@@ -132,6 +132,9 @@ struct ChatBox {
   // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
   // addressee.
   std::vector<std::string> heard_keys;
+  // What the partner's own list holds now, in the game's words and its order (O285): shown over the input, and one that
+  // is clicked is said. Empty: nothing, or not known.
+  std::vector<std::string> offers;
   std::vector<HistoryLine> history;
   // The text the input holds when the box opens (a kept draft, NPC §5.4): the overlay takes it each time the view
   // becomes Open or the conversation changes, and keeps its own text from then on.
@@ -171,6 +174,21 @@ struct TalkHint {
   ChrHandle target;
 
   bool operator==(const TalkHint&) const = default;
+};
+
+// ---- What the one at hand can be asked, on a screen beside them in the world (proposal 0024 §4) ----
+
+struct PersonMenu {
+  ChrHandle body;                    // whom the screen stands beside: the render feed has their place
+  std::string name;                  // as the game shows it
+  std::vector<std::string> entries;  // as ChatBox::offers: never empty here
+  bool at_hand = false;              // the game itself offers to talk with them now
+  bool talking = false;              // the box is open on them
+  // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
+  // them in the entries' place, once they are there, until the player puts them away.
+  std::optional<std::int64_t> open = {};
+
+  bool operator==(const PersonMenu&) const = default;
 };
 
 // ---- Toasts (NPC §10.5): GraceUI notices ----
@@ -247,6 +265,8 @@ struct UiModel {
   std::optional<PageView> page;  // the lower third (or the strip's page), or nothing
   ChatBox chat;
   std::optional<TalkHint> hint;
+  // The partner's or the hint's target's, while what they can be asked is known and no talk of the game's own is up.
+  std::optional<PersonMenu> person;
   // The toasts up now, oldest first: the core keeps NPC §10.5's policy (at most two, six seconds each, the queue, the
   // rate limit, held during a boss fight), so a surface shows what is listed and lets go of what is no longer.
   std::vector<Toast> toasts;
@@ -363,8 +383,15 @@ struct UiEvent {
     friend bool operator==(const Typing&, const Typing&) = default;
   };
 
+  // The goods on the screen beside somebody were put away (PersonMenu::open): by the player, or by what took the
+  // screen's input from it, danger among that.
+  struct PutAway {
+    friend bool operator==(const PutAway&, const PutAway&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing> event;
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing, PutAway>
+      event;
 
   bool operator==(const UiEvent&) const = default;
 };
@@ -462,6 +489,8 @@ void to_json(nlohmann::json& j, const UiEvent::BarkDropped& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkDropped& v);
 void to_json(nlohmann::json& j, const UiEvent::Typing& v);
 void from_json(const nlohmann::json& j, UiEvent::Typing& v);
+void to_json(nlohmann::json& j, const UiEvent::PutAway& v);
+void from_json(const nlohmann::json& j, UiEvent::PutAway& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

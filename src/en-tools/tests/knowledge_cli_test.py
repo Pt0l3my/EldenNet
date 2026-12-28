@@ -9,6 +9,7 @@ golden, and golden update writes the new one; usage errors. Every word of the fi
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,7 @@ def main():
     # And the shipped looks that meet a search word of the invented library's (KN20): none meets a shipped one's.
     looks = [line for line in out.splitlines() if line.startswith("KN20 warn ")]
     need(all(".test_" in line or ".strangers." in line for line in looks), "lint --knowledge, the fixtures: KN20 on %s" % looks)
-    need("354 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard) + len(looks)) in out,
+    need("421 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard) + len(looks)) in out,
          "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
@@ -82,11 +83,28 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(fixtures), *only, "--golden", golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the fixtures: exit %d (%s)" % (code, err.strip()))
 
-    # The shipped content: no error, and no warning but KN16's; both its profiles have their files.
-    code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
+    # The shipped content: no error, and no warning but KN16's; both its profiles have their files. No key of the light
+    # check stands in a line its character may tell from the start, but for those the file lets stand there (KN22).
+    may_stand = os.path.join(a.root, "tests", "knowledge", "light_open.toml")
+    code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--light-open", may_stand)
     shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
-    need(code == 0 and "348 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
+    need(code == 0 and "415 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
+
+    # With nothing let stand there, each is a warning, named by its short id; a file that is no such list is refused.
+    none = os.path.join(a.work, "light_none.toml")
+    with open(none, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# none\n")
+    code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--light-open", none)
+    with open(may_stand, encoding="utf-8") as f:
+        ids = sorted(re.findall(r'"([0-9a-f]{6})"', f.read()))
+    kn22 = r"^KN22 warn lexicon/lightcheck\.toml:0: \w+: the light check's key (\w{6}) stands in"
+    told = sorted(re.findall(kn22, out, re.M))
+    need(code == 0 and ids and told == ids, "lint --knowledge, no key let stand: exit %d, %s" % (code, told))
+    with open(none, "a", encoding="utf-8", newline="\n") as f:
+        f.write('kale = "all"\n')
+    code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--light-open", none)
+    need(code == 2 and "--light-open" in err, "lint --knowledge, no such list: exit %d" % code)
 
     # The pilot's overrides replace the shipped index of characters whole, so it lists the same ones.
     pilot = os.path.join(a.root, "tests", "scenarios", "talk", "pilot-overrides")

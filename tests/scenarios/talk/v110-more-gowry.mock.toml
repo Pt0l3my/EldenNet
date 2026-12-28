@@ -1,0 +1,13 @@
+# The replies of v110-more-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Look closer and you will see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A fool's remedy, that smoke."
+first_token_ms = 600
+chunk_ms = 40

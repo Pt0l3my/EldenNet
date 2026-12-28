@@ -73,10 +73,7 @@ title = "Godrick"
 themes = ["rule", "war"]
 regions = ["stormveil", "stormhill"]
 entries = ["lore.figures.golden_lineage.godrick", "lore.places.weeping_peninsula.rule"]
-see = [
-  "person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle",
-  "person.godefroy",
-]
+see = ["person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle"]
 opens = "part"
 
   [[record.profile]]
@@ -439,7 +436,8 @@ id = "person.roderika"
 kind = "person"
 title = "Roderika"
 themes = ["grace", "death"]
-entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika"]
+entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika",
+           "lore.figures.the_hold.roderikas_gift"]
 see = ["place.roundtable_hold", "power.spirit_ashes"]
 opens = "part"
 
@@ -724,7 +722,8 @@ kind = "person"
 title = "Alberich"
 themes = ["sorcery", "danger"]
 regions = ["roundtable"]
-see = ["place.roundtable_hold", "power.tarnished"]
+entries = ["lore.figures.by_name.alberich"]
+see = ["power.tarnished"]
 opens = "start"
 
   [[record.profile]]
@@ -775,7 +774,8 @@ kind = "person"
 title = "Anastasia"
 themes = ["danger"]
 regions = ["caelid"]
-see = ["place.caelid", "power.tarnished"]
+entries = ["lore.figures.by_name.anastasia"]
+see = ["power.tarnished"]
 opens = "start"
 
   [[record.profile]]
@@ -963,7 +963,8 @@ kind = "person"
 title = "Godefroy"
 themes = ["rule", "war"]
 regions = ["altus"]
-see = ["custom.evergaols", "place.altus_plateau", "person.godrick"]
+entries = ["lore.figures.by_name.godefroy"]
+see = ["custom.evergaols", "place.altus_plateau"]
 opens = "start"
 
   [[record.profile]]
@@ -1038,6 +1039,7 @@ kind = "person"
 title = "Istvan"
 themes = ["war"]
 regions = ["limgrave"]
+entries = ["lore.figures.by_name.istvan"]
 see = ["place.coast_of_limgrave", "power.tarnished"]
 opens = "start"
 
@@ -1134,6 +1136,7 @@ kind = "person"
 title = "Miriam"
 themes = ["sorcery"]
 regions = ["liurnia"]
+entries = ["lore.figures.by_name.miriam"]
 see = ["place.liurnia_of_the_lakes", "power.glintstone_sorcery"]
 opens = "start"
 
@@ -1166,7 +1169,8 @@ kind = "person"
 title = "Moongrum"
 themes = ["war", "sorcery"]
 regions = ["raya_lucaria"]
-see = ["place.academy_of_raya_lucaria", "place.caria_manor"]
+entries = ["lore.figures.by_name.moongrum"]
+see = ["place.academy_of_raya_lucaria"]
 opens = "start"
 
   [[record.profile]]
@@ -1336,7 +1340,8 @@ kind = "person"
 title = "Vargram"
 themes = ["war"]
 regions = ["leyndell"]
-see = ["place.leyndell_the_royal_capital", "power.tarnished"]
+entries = ["lore.figures.by_name.vargram"]
+see = ["power.tarnished", "person.wilhelm"]
 opens = "start"
 
   [[record.profile]]
@@ -1361,7 +1366,8 @@ kind = "person"
 title = "Wilhelm"
 themes = ["sorcery"]
 regions = ["leyndell"]
-see = ["place.leyndell_the_royal_capital", "power.tarnished"]
+entries = ["lore.figures.by_name.wilhelm"]
+see = ["power.tarnished", "person.vargram"]
 opens = "start"
 
   [[record.profile]]

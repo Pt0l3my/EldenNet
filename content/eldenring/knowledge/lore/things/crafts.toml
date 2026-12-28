@@ -99,7 +99,7 @@ text    = "Some weapons do more than cut. A cold one chills a body until it weak
 
   [[entry.part]]
   id      = "cures"
-  topics  = ["bolus", "boluses", "stop the bleeding", "cure for the cold", "cure for bleeding"]
+  topics  = ["bolus", "boluses", "stop the bleeding", "cure for the cold", "cure for bleeding", "rid of frost", "cure frost", "cure the frost", "stop bleeding"]
   text    = "There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for bleeding, for the cold and for sleep."
 
 # B103

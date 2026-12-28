@@ -26,3 +26,11 @@ text    = "Sheep, deer and boar run wild over the open country, and no one herds
   id      = "horses"
   topics  = ["buy a horse", "sell horses", "get a horse", "find a horse", "need a horse"]
   text    = "The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no mount to sell."
+
+  # B183: small game.
+  [[entry.part]]
+  id      = "hares"
+  topics  = ["springhare", "hare", "rabbit"]
+  looks   = ["small", "leaping", "hopping", "ears", "quick"]
+  lexicon = ["Limgrave", "Liurnia"]
+  text    = "Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take them for their meat and their thin bones."

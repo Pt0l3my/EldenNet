@@ -194,6 +194,9 @@ class Characters {
   std::vector<std::pair<std::uint64_t, std::string>> answers_;
 };
 
+// An answer's error word as GraceUI passes it on: `error` itself, or "not_now" for a word of ours alone.
+[[nodiscard]] std::string_view error_word(std::string_view error) noexcept;
+
 // A result frame of EldenNet's space: ok with a body, or an error with its words and body.
 [[nodiscard]] std::string result_frame(std::uint64_t id, std::string_view error, std::string_view detail,
                                        const nlohmann::json& body);

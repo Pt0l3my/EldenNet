@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -22,6 +23,16 @@
 #include "en/store/pools.hpp"
 
 namespace en::store {
+
+// The search by meaning (proposal 0023 §5.3; en-recall, which the store doesn't link): the name of the model there is
+// now, empty while there is none, and a text's vector, one byte a number, with the name of the model that made it.
+struct Meaning {
+  struct Vector {
+    std::string model, vec;  // `vec` empty: none could be made
+  };
+  std::function<std::string()> model;
+  std::function<Vector(std::string_view words)> vector;
+};
 
 struct StoreCfg {
   std::filesystem::path saves;     // %APPDATA%\EldenNet\saves: under it, <SteamID64>\ per account (MEM §8.1)
@@ -33,6 +44,7 @@ struct StoreCfg {
   std::function<std::int64_t()> wall;
   std::function<std::uint64_t()> mono_ms;
   std::function<std::optional<std::uint64_t>(const std::filesystem::path&)> free_bytes;
+  Meaning meaning;
   int busy_timeout_ms = Db::kBusyTimeoutMs;  // MEM §8.5's 2 s; the tests' own, shorter, for a lock
   // The tests' stall: called before each request the loop runs (loop.hpp), so a test can hold T9 still.
   std::function<void()> before_request;
@@ -73,6 +85,11 @@ class StoreCore {
   // caller runs them one by one to find the bad one.
   [[nodiscard]] Result<void> append_all(const std::vector<proto::db::Append>& appends);
 
+  // The vector of one memory that has none yet of the model there is now (memories.cpp's without_vector), for the
+  // thread's idle time: true when it made one, false when there is nothing to do. It is no part of any request: what
+  // goes wrong with it is left, and tried again at the next change.
+  bool make_vector();
+
   [[nodiscard]] bool open() const noexcept { return pt_.has_value(); }
   // Whether the store tripped (MEM §8.6) for the file of a key, and why: memory is off for that file this session.
   [[nodiscard]] std::optional<Fault> tripped_for(const proto::PlaythroughKey& key) const;
@@ -107,6 +124,7 @@ class StoreCore {
   Result<void> init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
                          const std::string& account_pick);
   Result<std::uint64_t> forget(const proto::db::Forget& f);
+  Result<void> undo_copy();
   proto::DbResult run(const proto::DbRequest& request);
   void trip(Fault cause);
   proto::DbResult handle_pool(const proto::DbRequest& request);
@@ -121,6 +139,10 @@ class StoreCore {
   std::optional<Playthrough> pt_;
   std::optional<Choice> choice_;
   bool reading_ = false;  // pt_ was opened by Browse
+  std::vector<proto::RowId> unread_;  // the memories without a vector, the next last
+  std::string unread_of_;             // the model they are to be read by
+  bool memories_changed_ = false;     // since `unread_` was asked for
+  bool undo_copied_ = false;  // the open file's copy before the first change by hand is taken
   Breaker breaker_;
   std::vector<std::pair<std::string, Fault>> tripped_;  // the files tripped this session: steamid/slot/fp8, and why
   std::optional<Pools> pools_;

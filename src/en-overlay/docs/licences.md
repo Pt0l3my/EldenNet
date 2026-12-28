@@ -17,7 +17,13 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | toml++ | 3.4.0 | MIT | Reads EldenNet's files and yours |
 | SQLite | 3.54.1 | Public domain | Keeps memories, conversations and combat lines in files on this PC |
 | Dear ImGui (its core alone) | 1.93.0 | MIT | Draws the developer view |
-| GraceUI's connection files | GraceUI 0.2.186 | MIT | Connect EldenNet to GraceUI |
+| bge-small-en-v1.5 (search.model) | revision 5c38ec7 | MIT | Finds which of a character's memories a line is about |
+| libogg and libvorbis | 1.3.5, 1.3.7 | BSD, 3 clauses | Decode the voices in your own game |
+| dr_mp3, with minimp3 | 0.7.4 | Public domain | Reads the MP3 files you hand in for a voice |
+| GraceUI's connection files | GraceUI 0.2.196 | MIT | Connect EldenNet to GraceUI |
+
+A bigger model that finds memories, Bekko Embedding v1 a25m by hotchpotch, under the MIT License, isn't part of
+EldenNet: it is fetched from its author's page if you pick it on Behaviour › Awareness.
 
 Each Windows program of EldenNet also contains Microsoft's C runtime, under Microsoft's terms for its redistribution.
 EldenNet uses Windows's own HTTP library for its requests, and ships no copy of it. Its checks of saves and of

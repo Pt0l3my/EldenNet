@@ -302,84 +302,50 @@ TEST_CASE("samples: a line said slowly gives way to one said as people speak (th
   CHECK(picked({said(1, 8'000, 6), unsure}) == 1);  // a sample's words must be its own before all
 }
 
-TEST_CASE("samples: a sample that the model keeps running on with is given up for another, twice at the most") {
-  SampleBook b = known();
-  const std::vector<std::string> near = {"miller"};
-  const auto speaks = [&] { return b.samples().find("miller")->second; };
-  REQUIRE(b.next(true, false, near) == Ask{What::Lines, 20, {}, true});
-  b.told_lines(20, std::vector<GameLine>{line(200, 8'000), line(201, 7'000), line(202, 6'000), line(203, 5'000)});
-  const auto comes = [&](std::uint32_t voice, double hz) {
-    REQUIRE(b.next(true, false, near) == Ask{What::Sound, 0, {voice, 0}, true});
-    b.told_sound({voice, 0}, hum(hz, 48000, 6));
-  };
-  comes(200, 200);
-  const std::string first = speaks()->id;
+TEST_CASE("samples: with a list by the former rule and game files that can't be read, the reader isn't asked for ever") {
+  std::vector<SamplePerson> people;
+  std::vector<GameSpeaker> all;
+  for (std::uint32_t i = 0; i < 8; ++i) {  // more than are held at once
+    people.push_back({"p" + std::to_string(i), "P", {5000 + i}});
+    all.push_back({50 + i, {5000 + i}, 1, 1});
+  }
+  SampleBook first;
+  first.people(people);
+  REQUIRE(first.next(true, false, {}).has_value());
+  first.told_who(all);
+  for (std::uint32_t i = 0; i < 8; ++i) {
+    REQUIRE(first.next(true, false, {}) == Ask{What::Lines, 50 + i, {}, false});
+    first.told_lines(50 + i, std::vector<GameLine>{line(500 + i, 8'000)});
+    REQUIRE(first.next(true, false, {}) == Ask{What::Sound, 0, {500 + i, 0}, false});
+    first.told_sound({500 + i, 0}, hum(200 + 10 * i, 48000, 6));
+  }
+  first.read_kept("", "g");
+  std::string former = *first.take_kept();
+  const std::string now = "\"picks\": 2,";
+  former.erase(former.find(now), now.size());
 
-  SUBCASE("another recording, the old one speaking until it has come; and the list keeps it so") {
-    CHECK_FALSE(b.said(first, true));
-    CHECK_FALSE(b.said(first, true));  // nobody else has said anything: the server may be slow with everybody
-    for (int i = 0; i < 3; ++i) CHECK_FALSE(b.said("another's", false));
-    b.read_kept("", "g");
-    (void)b.take_kept();
-    CHECK(b.said(first, true));
-    CHECK(speaks()->id == first);
-    CHECK(b.entry("miller")->use->recording.voice == 201);
-    const auto kept = b.take_kept();
-    REQUIRE(kept);
-    comes(201, 220);
-    const std::string second = speaks()->id;
-    CHECK(second != first);
-    CHECK_FALSE(b.said(first, true));  // a late word of the old one says nothing about the new
-    CHECK_FALSE(b.said(second, true));
-    CHECK(b.said(second, true));
-    comes(202, 240);
-    const std::string third = speaks()->id;
-    for (int i = 0; i < 5; ++i) CHECK_FALSE(b.said(third, true));  // no more than twice
-    CHECK(speaks()->id == third);
-
-    SampleBook again;
-    again.people(kPeople);
-    again.read_kept(*kept, "g");
-    REQUIRE(again.next(true, false, near) == Ask{What::Lines, 20, {}, true});
-    again.told_lines(20, std::vector<GameLine>{line(200, 8'000), line(201, 7'000)});
-    CHECK(again.entry("miller")->use->recording.voice == 201);
-    again.look_again();
-    REQUIRE(again.next(true, false, near)->what == What::Who);
+  bool failing = false;
+  SUBCASE("the reader fails") { failing = true; }
+  SUBCASE("the reader finds no line of theirs any more") { failing = false; }
+  SampleBook b;
+  b.people(people);
+  b.read_kept(former, "g");
+  for (const SampleBook::File& f : first.take_files()) b.read_sample(f.id, f.wav, f.words);
+  int asked = 0;
+  while (asked < 500) {
+    const std::optional<Ask> a = b.next(true, false, {});
+    if (!a) break;
+    ++asked;
+    if (failing) {
+      b.failed();
+    } else {
+      b.told_lines(a->key, std::vector<GameLine>{});
+    }
   }
-  SUBCASE("as good as the others', now and then late: it stays") {
-    for (int i = 0; i < 3; ++i) CHECK_FALSE(b.said("another's", false));
-    CHECK_FALSE(b.said(first, true));
-    for (int i = 0; i < 4; ++i) CHECK_FALSE(b.said(first, false));
-    CHECK_FALSE(b.said(first, true));  // one in five
-    CHECK(b.entry("miller")->use->recording.voice == 200);
-  }
-  SUBCASE("a server that is slow with everybody has no fault of the sample's") {
-    for (int i = 0; i < 4; ++i) CHECK_FALSE(b.said("another's", i % 2 == 0));
-    for (int i = 0; i < 4; ++i) CHECK_FALSE(b.said(first, true));
-  }
-  SUBCASE("the player's choice stays, whatever becomes of it") {
-    b.open("miller");
-    REQUIRE(b.choose("miller", {203, 0}));
-    comes(203, 260);
-    for (int i = 0; i < 4; ++i) CHECK_FALSE(b.said("another's", false));
-    for (int i = 0; i < 4; ++i) CHECK_FALSE(b.said(speaks()->id, true));
-    CHECK(b.entry("miller")->use == SampleBook::Use{{203, 0}, 5'000, true});
-  }
-}
-
-TEST_CASE("samples: a sample is given up only where there is another") {
-  SampleBook b = known();
-  const std::vector<std::string> near = {"miller"};
-  REQUIRE(b.next(true, false, near).has_value());
-  b.told_lines(20, std::vector<GameLine>{line(200, 8'000), line(201, 2'000)});
-  REQUIRE(b.next(true, false, near) == Ask{What::Sound, 0, {200, 0}, true});
-  b.told_sound({200, 0}, hum(300, 48000, 6));
-  const std::string only = b.samples().find("miller")->second->id;
-  for (int i = 0; i < 4; ++i) (void)b.said("another's", false);
-  for (int i = 0; i < 4; ++i) (void)b.said(only, true);
-  CHECK(b.entry("miller")->use == SampleBook::Use{{200, 0}, 8'000, false});
-  CHECK(b.samples().find("miller")->second->id == only);
-  CHECK(b.next(true, false, near) != Ask{What::Sound, 0, {200, 0}, true});  // and isn't read anew
+  CHECK(asked <= 8 * SampleBook::kTries);
+  CHECK(b.samples().size() == 8);  // and all of them keep the voice they had
+  b.look_again();
+  CHECK(b.next(true, false, {})->what == What::Who);
 }
 
 TEST_CASE("samples: what EldenNet chose by the former rule is chosen anew, its file speaking until then") {
@@ -405,11 +371,20 @@ TEST_CASE("samples: what EldenNet chose by the former rule is chosen anew, its f
     next.read_sample("miller", file[0].wav, file[0].words);
     CHECK(next.samples().contains("miller"));
     CHECK(next.entry("miller")->use.has_value() == player);
+    // To the page they have a voice all the while, which somebody else may have too.
+    REQUIRE(next.entry("miller")->in_use());
+    CHECK(next.entry("miller")->in_use()->player == player);
+    CHECK(next.entry("miller")->in_use()->millis == 8'000);
+    CHECK(next.entry("miller")->ready());
+    CHECK_FALSE(next.entry("wren")->in_use());
+    CHECK_FALSE(next.entry("wren")->ready());
     if (player) continue;
     REQUIRE(next.next(true, false, near) == Ask{What::Lines, 20, {}, true});
     next.told_lines(20, std::vector<GameLine>{line(200, 8'000), {{201, 0}, 6'000, true, std::string(90, 'x')}});
     CHECK(next.entry("miller")->use->recording.voice == 201);
     CHECK(next.next(true, false, near) == Ask{What::Sound, 0, {201, 0}, true});
+    CHECK(next.entry("miller")->in_use()->recording.voice == 201);
+    CHECK_FALSE(next.entry("miller")->ready());  // the new one is on its way
   }
   // By today's rule: as it was, and nothing is asked for again.
   SampleBook same;

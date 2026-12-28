@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 41,
+  "minor": 44,
   "categories": [
     {
       "id": "home",
@@ -516,6 +516,19 @@
                 "floating.height",
                 "floating.name",
                 "floating.bold"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "their_menu",
+          "title": "A person's own menu",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.offers",
+                "offers.screen"
               ]
             }
           ]
@@ -1738,12 +1751,12 @@
       "id": "history.memories",
       "category": "history",
       "name": "Memories",
-      "description": "What each character remembered of this journey when you last played.",
+      "description": "What each character remembered of this journey when you last played, memory by memory.",
       "help": {
-        "purpose": "See what each character remembers of this journey. To make somebody forget, open this page while you play.",
+        "purpose": "See each thing a character remembers of this journey. To change one or make them forget it, open this page while you play.",
         "steps": [
           "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
-          "Choose a character: their journal, in their own words, and what they keep show beside the list.",
+          "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
           "Backups says how many copies of these memories are kept."
         ]
       },
@@ -1763,13 +1776,49 @@
       },
       "sections": [
         {
-          "id": "journal",
-          "title": "Their journal",
+          "id": "memories",
+          "title": "What they remember",
+          "description": "Press a memory to read all of it.",
           "blocks": [
             {
               "kind": "component",
-              "component": "computed_sentence",
-              "topic": "journal"
+              "component": "table",
+              "topic": "journal",
+              "props": {
+                "field": "memories",
+                "empty": "Nothing written yet."
+              },
+              "row_detail": {
+                "family": "memory.one",
+                "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "about",
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -1783,22 +1832,6 @@
               "topic": "journal",
               "props": {
                 "field": "card"
-              }
-            }
-          ]
-        },
-        {
-          "id": "keepsakes",
-          "title": "Keepsakes",
-          "description": "What they keep of this journey, at most eight; the protected one is never pushed out.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "journal",
-              "props": {
-                "field": "keepsakes",
-                "empty": "No keepsake yet."
               }
             }
           ]
@@ -2167,6 +2200,7 @@
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
           "They remember you keeps what named characters learn of you; History › Memories shows it.",
+          "How memories are found chooses the model that looks for them. The rows beneath it say which one does now.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2198,7 +2232,41 @@
             {
               "kind": "settings",
               "keys": [
-                "features.memory"
+                "features.memory",
+                "memory.lines",
+                "memory.search_model"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "search.model",
+              "props": {
+                "empty": "EldenNet is still starting."
+              },
+              "row_actions": [
+                {
+                  "id": "fetch",
+                  "label": "Fetch",
+                  "command": "search.fetch",
+                  "key": "fetch",
+                  "tone": "primary"
+                },
+                {
+                  "id": "stop",
+                  "label": "Stop",
+                  "command": "search.stop",
+                  "key": "stop",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "search.remove",
+                  "key": "remove",
+                  "tone": "destructive",
+                  "confirm": "Remove the bigger model from this PC? Choosing it again fetches it again."
+                }
               ]
             }
           ]
@@ -4457,6 +4525,10 @@
       "shape": "state"
     },
     {
+      "id": "search.people",
+      "shape": "state"
+    },
+    {
       "id": "voice.people",
       "shape": "state"
     },
@@ -4467,12 +4539,20 @@
       "private": true
     },
     {
+      "id": "search.model",
+      "shape": "state"
+    },
+    {
       "id": "voice.custom",
       "shape": "state",
       "private": true
     },
     {
       "id": "voice.library",
+      "shape": "state"
+    },
+    {
+      "id": "memory.weights",
       "shape": "state"
     },
     {
@@ -4596,6 +4676,12 @@
       "private": true
     },
     {
+      "id": "memory.one",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
       "id": "memory.state",
       "shape": "state"
     },
@@ -4706,6 +4792,7 @@
     "report.build",
     "report.part",
     "report.save",
+    "memory.weigh",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4730,6 +4817,9 @@
     "voice.words",
     "voice.remove",
     "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4754,6 +4844,7 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",
@@ -4762,6 +4853,9 @@
     "voice.hear",
     "voice.remove",
     "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4815,6 +4909,10 @@
   "scope": {
     "label": "Saved character",
     "topic": "journeys"
+  },
+  "finds": {
+    "topic": "search.people",
+    "hint": "Search pages, settings and people"
   },
   "graphs": [
     {

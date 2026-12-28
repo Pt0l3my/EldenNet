@@ -1,0 +1,13 @@
+# The replies of v105-way-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Oh, stairs. More stairs."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Quietly, I should say."
+first_token_ms = 600
+chunk_ms = 40

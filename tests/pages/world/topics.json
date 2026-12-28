@@ -280,6 +280,13 @@
         "lines": "2 lines",
         "when": "11 min",
         "with": "Oswin the Lamplighter"
+      },
+      {
+        "ended": "You ended it",
+        "id": "11",
+        "lines": "2 lines",
+        "when": "10 min",
+        "with": "Oswin the Lamplighter"
       }
     ]
   },
@@ -315,7 +322,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The bigger model that finds memories · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -1593,36 +1600,23 @@
       ],
       "rows": []
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
-        {
-          "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
         {
           "id": "about",
           "label": "About"
         },
         {
-          "id": "kept",
-          "label": "Protected"
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "stays",
+          "label": "Matters"
         }
       ],
       "rows": []
-    },
-    "sentence": "Nothing written yet."
+    }
   },
   "journal/1.lantern_keeper": {
     "card": {
@@ -1632,11 +1626,7 @@
           "value": "Warm"
         },
         {
-          "label": "What your last talk left",
-          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
-        },
-        {
-          "label": "Journal written",
+          "label": "Last written",
           "value": "After 2 h 31 of play"
         },
         {
@@ -1658,53 +1648,66 @@
       ],
       "rows": []
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
-        {
-          "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
         {
           "id": "about",
           "label": "About"
         },
         {
-          "id": "kept",
-          "label": "Protected"
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "stays",
+          "label": "Matters"
         }
       ],
       "rows": [
         {
+          "about": "The story so far",
+          "id": "1.lantern_keeper.summary",
+          "text": "A traveller who asks after the lamp, and listens to the answer."
+        },
+        {
           "about": "You",
-          "basis": "Seen",
-          "id": "1",
-          "keepsake": "They asked whose lamp it was.",
-          "kept": "Kept",
+          "id": "1.lantern_keeper.k1",
           "stays": "Never forgotten",
-          "when": "15 min"
+          "text": "They asked whose lamp it was."
+        },
+        {
+          "about": "What your last talk left",
+          "id": "1.lantern_keeper.feeling",
+          "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+        },
+        {
+          "about": "How they see you",
+          "id": "1.lantern_keeper.t1",
+          "text": "They listen, and that is rare on this road."
+        },
+        {
+          "about": "How they see Merrit of the Ferry",
+          "id": "1.lantern_keeper.t2",
+          "text": "He never asked me for a light."
+        },
+        {
+          "about": "What they want now",
+          "id": "1.lantern_keeper.a1",
+          "text": "To have the oil last the winter."
         }
       ]
-    },
-    "sentence": "A traveller who asks after the lamp, and listens to the answer."
+    }
   },
   "journal/2.lantern_keeper": {
     "card": {
       "items": [
         {
-          "label": "What your last talk left",
-          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+          "label": "How they feel",
+          "value": "Warm"
+        },
+        {
+          "label": "Last written",
+          "value": "After 11 min of play"
         },
         {
           "label": "Met",
@@ -1726,40 +1729,57 @@
       "rows": [
         {
           "id": "2.lantern_keeper",
-          "what": "Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations."
+          "what": "Everything Oswin the Lamplighter remembers of this journey: all of the above, that you met, and your conversations."
         }
       ]
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
-        {
-          "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
         {
           "id": "about",
           "label": "About"
         },
         {
-          "id": "kept",
-          "label": "Protected"
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "stays",
+          "label": "Matters"
         }
       ],
-      "rows": []
-    },
-    "sentence": "Nothing written yet."
+      "rows": [
+        {
+          "about": "The story so far",
+          "delete": "2.lantern_keeper.summary",
+          "edit": "2.lantern_keeper.summary",
+          "id": "2.lantern_keeper.summary",
+          "text": "The traveller is back, and speaks of the oil.",
+          "whole": "The traveller is back, and speaks of the oil."
+        },
+        {
+          "about": "Oil, a promise",
+          "delete": "2.lantern_keeper.k1",
+          "edit": "2.lantern_keeper.k1",
+          "id": "2.lantern_keeper.k1",
+          "stays": "Ordinary",
+          "subjects": [
+            "the Tarnished",
+            "oil",
+            "a promise"
+          ],
+          "text": "They said they would bring oil for the lamp.",
+          "weigh": "2.lantern_keeper.k1",
+          "whole": "They said they would bring oil for the lamp."
+        },
+        {
+          "about": "Your last talk",
+          "delete": "2.lantern_keeper.talk",
+          "id": "2.lantern_keeper.talk",
+          "text": "You said: \"I will bring you oil.\" And one more line."
+        }
+      ]
+    }
   },
   "journey.graph/1": {
     "chains": [
@@ -2046,24 +2066,24 @@
         "label": "Character"
       },
       {
-        "id": "keepsakes",
-        "label": "Keepsakes"
+        "id": "memories",
+        "label": "Memories"
       },
       {
         "id": "written",
-        "label": "Journal written"
+        "label": "Last written"
       }
     ],
     "rows": [
       {
         "id": "1.ferry_warden",
-        "keepsakes": "No keepsakes",
+        "memories": "Nothing yet",
         "name": "Merrit of the Ferry",
         "written": "Not yet"
       },
       {
         "id": "1.lantern_keeper",
-        "keepsakes": "1 keepsake",
+        "memories": "6 memories",
         "name": "Oswin the Lamplighter",
         "written": "2 h 31"
       }
@@ -2076,26 +2096,341 @@
         "label": "Character"
       },
       {
-        "id": "keepsakes",
-        "label": "Keepsakes"
+        "id": "memories",
+        "label": "Memories"
       },
       {
         "id": "written",
-        "label": "Journal written"
+        "label": "Last written"
       }
     ],
     "rows": [
       {
         "id": "2.lantern_keeper",
-        "keepsakes": "No keepsakes",
+        "memories": "3 memories",
         "name": "Oswin the Lamplighter",
-        "written": "Not yet"
+        "written": "11 min"
       }
     ]
+  },
+  "memory.one/1.lantern_keeper.a1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "To have the oil last the winter."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "What they want now"
+  },
+  "memory.one/1.lantern_keeper.feeling": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "What your last talk left"
+  },
+  "memory.one/1.lantern_keeper.k1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They asked whose lamp it was."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 15 min of play."
+            }
+          ],
+          [
+            {
+              "text": "How much it matters to them: most of all, the one they hold on to before any other."
+            }
+          ],
+          [
+            {
+              "text": "How they know it: seen."
+            }
+          ],
+          [
+            {
+              "text": "About: You."
+            }
+          ],
+          [
+            {
+              "text": "How it left them: curious."
+            }
+          ],
+          [
+            {
+              "text": "What it is of: kindness."
+            }
+          ],
+          [
+            {
+              "text": "From your talk after 2 h 26 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "You"
+  },
+  "memory.one/1.lantern_keeper.summary": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A traveller who asks after the lamp, and listens to the answer."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "note": [
+          {
+            "text": "They tell it to themselves from all of the others, and write it anew after each talk. It may still speak of a memory you deleted: edit it, or delete it too."
+          }
+        ]
+      }
+    ],
+    "title": "The story so far"
+  },
+  "memory.one/1.lantern_keeper.t1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They listen, and that is rare on this road."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "How they see you"
+  },
+  "memory.one/1.lantern_keeper.t2": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "He never asked me for a light."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "How they see Merrit of the Ferry"
+  },
+  "memory.one/2.lantern_keeper.k1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They said they would bring oil for the lamp."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 10 min of play."
+            }
+          ],
+          [
+            {
+              "text": "How much it matters to them: ordinary."
+            }
+          ],
+          [
+            {
+              "text": "How they know it: you told them."
+            }
+          ],
+          [
+            {
+              "text": "About: You."
+            }
+          ],
+          [
+            {
+              "text": "How it left them: hopeful."
+            }
+          ],
+          [
+            {
+              "text": "What it is of: plan."
+            }
+          ],
+          [
+            {
+              "text": "What brings it back: the Tarnished, oil, a promise."
+            }
+          ],
+          [
+            {
+              "text": "From your talk after 10 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "Oil, a promise"
+  },
+  "memory.one/2.lantern_keeper.summary": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "The traveller is back, and speaks of the oil."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 11 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "note": [
+          {
+            "text": "They tell it to themselves from all of the others, and write it anew after each talk. It may still speak of a memory you deleted: edit it, or delete it too."
+          }
+        ]
+      }
+    ],
+    "title": "The story so far"
+  },
+  "memory.one/2.lantern_keeper.talk": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "You: I will bring you oil."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Oswin the Lamplighter: Then the lamp has another winter."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "They have this word for word for a while, and what is worth keeping of it becomes a memory of its own. Deleted, it leaves none. History, Conversations keeps your own record of it."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 11 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "Your last talk"
   },
   "memory.state": {
     "can_forget": true,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
+  },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
   },
   "met/1.met.ferry_warden": {
     "heard": {
@@ -2130,7 +2465,7 @@
         }
       ]
     },
-    "sentence": "Here now. Met once, after 12 min of play."
+    "sentence": "Here now. Met once, after 12 min of play. Warm towards you."
   },
   "met/2.persona.weaver": {},
   "met/2.tarnished": {},
@@ -2481,10 +2816,15 @@
       {
         "id": "state",
         "label": "Now"
+      },
+      {
+        "id": "disposition",
+        "label": "How they feel"
       }
     ],
     "rows": [
       {
+        "disposition": "Warm",
         "id": "2.lantern_keeper",
         "name": "Oswin the Lamplighter",
         "state": "Here"
@@ -3814,7 +4154,12 @@
             "value": "Read"
           },
           {
-            "label": "All 100",
+            "code": true,
+            "label": "Changed by you",
+            "value": "memory.search_model = \"bigger\""
+          },
+          {
+            "label": "The other 103",
             "value": "As shipped"
           }
         ],
@@ -3887,8 +4232,130 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 100: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nChanged by you:\nmemory.search_model = \"bigger\"\nThe other 103: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
+  },
+  "search.model": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Model",
+        "tag": "mark",
+        "tag_tone": "tone"
+      },
+      {
+        "id": "state",
+        "label": "State"
+      }
+    ],
+    "rows": [
+      {
+        "id": "small",
+        "name": "EldenNet's own",
+        "state": "In use"
+      },
+      {
+        "fetch": "bigger",
+        "id": "bigger",
+        "mark": "Not here",
+        "name": "The bigger one",
+        "state": "huggingface.co can't be reached. 41 of 137 MB are here and stay.",
+        "tone": "ember"
+      }
+    ]
+  },
+  "search.people": {
+    "rows": [
+      {
+        "id": "named.tarnished",
+        "label": "You, the Tarnished",
+        "page": "characters.named",
+        "row": "tarnished"
+      },
+      {
+        "id": "named.persona.lantern_keeper",
+        "label": "Oswin the Lamplighter",
+        "page": "characters.named",
+        "row": "persona.lantern_keeper"
+      },
+      {
+        "id": "named.mine.p70200",
+        "label": "Tollhouse Maud",
+        "page": "characters.named",
+        "row": "mine.p70200"
+      },
+      {
+        "id": "named.mine.p70100",
+        "label": "Reed Cutter",
+        "page": "characters.named",
+        "row": "mine.p70100"
+      },
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
+      },
+      {
+        "id": "voice.you",
+        "label": "You",
+        "page": "voice.samples",
+        "row": "you"
+      },
+      {
+        "also": [
+          "Oswin",
+          "keeper of the lantern"
+        ],
+        "id": "voice.lantern_keeper",
+        "label": "Lantern-Keeper",
+        "page": "voice.samples",
+        "row": "lantern_keeper"
+      },
+      {
+        "also": [
+          "Ansel"
+        ],
+        "id": "voice.weir_ghost",
+        "label": "Weir-Ghost",
+        "page": "voice.samples",
+        "row": "weir_ghost"
+      },
+      {
+        "id": "voice.ferry_warden",
+        "label": "Ferry-Warden",
+        "page": "voice.samples",
+        "row": "ferry_warden"
+      },
+      {
+        "id": "voice.toll_boy",
+        "label": "Toll-Boy",
+        "page": "voice.samples",
+        "row": "toll_boy"
+      },
+      {
+        "id": "voice.mute_miller",
+        "label": "Mute Miller",
+        "page": "voice.samples",
+        "row": "mute_miller"
+      },
+      {
+        "id": "voice.speaker-70",
+        "label": "Bellwether",
+        "page": "voice.samples",
+        "row": "speaker-70"
+      }
+    ]
   },
   "selftest": {
     "checks": [

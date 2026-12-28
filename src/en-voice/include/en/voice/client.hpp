@@ -76,7 +76,7 @@ struct Sample {
   std::string wav;
   std::string words;
   std::string id;     // 16 hex digits of its content, its words included; none has a name in it
-  std::string sound;  // and of its sound alone: what a server that keeps recordings by name knows it by
+  std::string sound;  // and of its sound alone
   std::uint32_t length_ms = 0;
   bool from_game = false;  // taken from the player's game; else a file of the player's
 };
@@ -88,6 +88,8 @@ struct Line {
   std::string text;
   std::string voice;                     // one of the server's voices by its name, or ""
   std::shared_ptr<const Sample> sample;  // or a sample; it goes before `voice`
+  std::string called;                    // the speaker, as voice_name() says them: the sample's name for a server
+  bool unasked = false;                  // nobody waits for it: a server that broke down over it is asked once more
 };
 
 struct Reply {

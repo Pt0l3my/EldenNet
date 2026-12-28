@@ -13,10 +13,16 @@ TalkWatch::Now TalkWatch::look(const proto::WorldSnapshot& s, Mono now,
     });
   };
   if (now_.talking) {
-    const bool menu = ui.hud == proto::HudState::PopupMenu || ui.talk_cam || ui.popup_talk_id.has_value();
-    if (ui.talk_speaker || menu) told_at_ = now;
-    if (now - told_at_ < kRestMs && here(1e9f)) {
-      now_.line = ui.talk_speaker == now_.with ? ui.talk_line.value_or(0) : 0;
+    const bool window = ui.talk_window == true || ui.hud == proto::HudState::PopupMenu || ui.talk_cam ||
+                        ui.popup_talk_id.has_value();
+    const bool again = !ui.talk_speaker && !window && ui.offer_kind && ui.offer_shown == true && ui.offer_at_hand;
+    const std::uint32_t entry = ui.talk_entry.value_or(0);
+    const bool answered = entry != 0 && entry != proto::Ui::kNoEntry && here(kNearM);
+    if (ui.talk_speaker || window || answered) told_at_ = now;
+    if (!again && now - told_at_ < kRestMs && here(1e9f)) {
+      const std::uint32_t line = ui.talk_speaker == now_.with ? ui.talk_line.value_or(0) : 0;
+      if (line != 0) said_at_ = now;
+      if (line != 0 || ui.talk_speaker || now - said_at_ >= kGapMs) now_.line = line;
       return now_;
     }
     now_.talking = false;
@@ -37,7 +43,7 @@ TalkWatch::Now TalkWatch::look(const proto::WorldSnapshot& s, Mono now,
       now - offered_at_ < kOfferBeforeMs) {
     now_.talking = true;
     now_.line = ui.talk_line.value_or(0);
-    told_at_ = now;
+    told_at_ = said_at_ = now;
   }
   return now_;
 }

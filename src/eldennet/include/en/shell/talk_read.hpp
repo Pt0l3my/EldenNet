@@ -63,6 +63,7 @@ struct TalkRoad {
   std::vector<std::uint32_t> lines;    // rows, up to there
   std::vector<Answer> answers;
   std::vector<std::uint32_t> needs;    // flags it hadn't been told
+  bool ends = false;                   // known, and there the talk is over: no choice, and it waits for nothing
 };
 
 class TalkReading {

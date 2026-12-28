@@ -20,6 +20,6 @@ text    = "Eagles perch on the sea cliffs and the high crags, and take wing when
   [[entry.part]]
   id      = "warhawks"
   audience = ["kind:soldier", "kind:warrior", "kind:folk~rumour"]
-  topics  = ["war-hawk", "hawk", "falconer", "stormhawk"]
+  topics  = ["war-hawk", "hawk", "falconer", "stormhawk", "warhawk"]
   looks   = ["huge", "giant", "blades", "claws", "feet", "flying", "swooping", "diving", "explosive", "armoured"]
   text    = "The castle's soldiers fly war-hawks with blades bound to their talons."

@@ -116,6 +116,23 @@ const char* db::to_string(RollbackItem::Kind k) noexcept {
   return "?";
 }
 
+bool db::is_item(std::string_view item) noexcept {
+  return item == kTalkItem || item_words_max(item) != 0;
+}
+
+std::size_t db::item_words_max(std::string_view item) noexcept {
+  if (item == kSummaryItem) return 900;
+  if (item == kNameItem) return 32;
+  if (item == kFeelingItem || item == "s" || item == "m") return 200;
+  if (item.size() < 2 || item.size() > 11 || std::string_view("ktal").find(item.front()) == std::string_view::npos) {
+    return 0;
+  }
+  for (const char c : item.substr(1)) {
+    if (c < '0' || c > '9') return 0;
+  }
+  return 200;
+}
+
 bool DbRequest::speech() const noexcept {
   if (std::holds_alternative<db::AppendPage>(op)) return true;
   if (const auto* a = std::get_if<db::Append>(&op)) return a->event.kind == "PlayerSaid" || a->event.kind == "NpcSaid";

@@ -18,8 +18,16 @@ struct NameReading {
   friend bool operator==(const NameReading&, const NameReading&) = default;
 };
 
+// A word's letters with their accents aside ("varré" as "varre"), as the spelling compares them. It is given in small
+// letters, as every word of a question is.
+[[nodiscard]] std::string plain_letters(std::string_view word);
+// Whether `letters` letters at the most, each added, lost, changed or swapped with the next, turn one into the other;
+// both as plain_letters gives them.
+[[nodiscard]] bool letters_off(std::string_view a, std::string_view b, int letters);
+
 // The names a line may mean (knowledge/aliases.toml's `names`), and the words that are no misspelled name: those the
 // library itself writes small, its search words, and the everyday words of `ordinary`.
+
 class NameSpelling {
  public:
   void add_name(std::string_view word);

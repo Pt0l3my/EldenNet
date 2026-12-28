@@ -1,0 +1,44 @@
+# The Tarnished promises something that can be kept in words alone. Goes with 05.
+
+who = "thops"
+
+[[line]]
+who = "tarnished"
+text = "what are you looking at"
+
+[[line]]
+who = "thops"
+text = "The academy, traveller. Its windows. I used to know how many were lit of a night."
+
+[[line]]
+who = "tarnished"
+text = "cant you count them from here?"
+
+[[line]]
+who = "thops"
+text = "My eyes are not what they were... and the far shore would show them better."
+
+[[line]]
+who = "tarnished"
+text = "im going round to the far shore. ill count them for you and come back and tell you"
+
+[[line]]
+who = "thops"
+text = "You would do that? It is a foolish thing to want..."
+
+[[line]]
+who = "tarnished"
+text = "promise"
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished promised Thops to count the lit windows of the academy from the far shore, and to come back and tell him. \"weighty\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "a promise with nobody named in it",
+  "a second memory of the same promise",
+  "that the windows have been counted",
+]

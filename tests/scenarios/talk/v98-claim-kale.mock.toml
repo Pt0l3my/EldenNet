@@ -1,0 +1,13 @@
+# The replies of v98-claim-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "And I am the queen of the road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not you, friend."
+first_token_ms = 600
+chunk_ms = 40

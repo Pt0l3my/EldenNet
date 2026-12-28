@@ -202,15 +202,18 @@ class Analyser {
   // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does. Where it says no
   // more than "nothing", the word for a Recall line without a find, that goes with it (e592). A labelled line with
   // another line after it is no answer but a note once more, and goes whole (e652: five in 33,644 replies, and none of
-  // the nine answers had one after it): so such a line waits until it is known whether anything follows.
+  // the nine answers had one after it): so such a line waits until it is known whether anything follows. And where two
+  // have gone so, a last labelled line is one more of them and no answer (e687: a reply that wrote eight notes, a line
+  // each, until its length ended it): nothing is left of the reply then, and it counts as an empty one.
   std::vector<Cp> labelled(std::vector<Cp> c) {
     bool again = true;
-    while (again) c = label_off(std::move(c), again);
+    int notes = 0;
+    while (again) c = label_off(std::move(c), again, notes);
     return c;
   }
 
-  // One such label; `again`: its line went with it, so what follows may begin with one more.
-  std::vector<Cp> label_off(std::vector<Cp> c, bool& again) {
+  // One such label; `again`: its line went with it, so what follows may begin with one more; `notes`: those gone whole.
+  std::vector<Cp> label_off(std::vector<Cp> c, bool& again, int& notes) {
     again = false;
     const std::size_t n = c.size();
     std::vector<Cp> none;
@@ -254,7 +257,8 @@ class Analyser {
       while (next < n && blank_or_mark(c[next].cp)) ++next;
       if (next >= n && open_) return stop(none);
       again = next < n;
-      if (again) k = next;
+      if (again || notes >= 2) k = next;
+      notes += again ? 1 : 0;
     }
     found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, k))});
     c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(k));

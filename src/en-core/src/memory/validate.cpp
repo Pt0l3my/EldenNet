@@ -5,10 +5,12 @@
 #include <cmath>
 #include <map>
 #include <set>
+#include <utility>
 
 #include "en/core/memory_job.hpp"
 
 #include "en/core/light_check.hpp"
+#include "en/core/remind.hpp"  // stems_of
 #include "reply_text.hpp"
 
 namespace en::core {
@@ -38,9 +40,88 @@ std::vector<std::string> event_refs(const std::vector<std::string>& refs) {
   return out;
 }
 
+// Whether two texts, by their words (stems_of), tell the same: more than half of the shorter one's are the other's too.
+bool same_told(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+  const std::set<std::string_view> x(a.begin(), a.end()), y(b.begin(), b.end());
+  if (x.empty() || y.empty()) return x.empty() && y.empty();
+  const auto both = std::ranges::count_if(x, [&](std::string_view w) { return y.contains(w); });
+  return static_cast<std::size_t>(both) * 2 > std::min(x.size(), y.size());
+}
+
 template <std::size_t N>
 bool listed(const std::array<std::string_view, N>& list, std::string_view s) {
   return std::find(list.begin(), list.end(), s) != list.end();
+}
+
+// What a memory is about, by its words: without the Tarnished, whom nearly every one names, and the words that only
+// carry the rest ("holds a fear of", "has told me").
+std::set<std::string> matter_of(std::string_view text) {
+  static constexpr auto kCarry = std::to_array<std::string_view>(
+      {"tarnish", "tarnished", "hold", "held", "feel", "felt", "bear", "said", "say", "told", "tell", "speak", "spoke",
+       "mention", "name", "named", "call", "called"});
+  std::set<std::string> out;
+  for (std::string& w : stems_of(text)) {
+    if (!listed(kCarry, w)) out.insert(std::move(w));
+  }
+  return out;
+}
+
+std::size_t shared(const std::set<std::string>& a, const std::set<std::string>& b) {
+  return static_cast<std::size_t>(std::ranges::count_if(a, [&](const std::string& w) { return b.contains(w); }));
+}
+
+// Whether what an answer writes under a memory's id is that memory still. A small model puts a new one under an old
+// one's id, often with that id under "keep" too: a sister in the north went under the cloth somebody wears, a lost
+// horse under a fear (the owner's journey, 2026-12-28; WHY§2121). An id left out of "keep" is a change meant, and a
+// single matter in common will do ("owes me for the salt", "paid for the salt"); one listed there needs more than half.
+bool one_matter(const Keepsake& was, std::string_view text, std::span<const std::string> subjects, bool kept) {
+  const std::set<std::string> a = matter_of(was.text), b = matter_of(text);
+  const std::size_t both = shared(a, b);
+  if (kept) return a.empty() || b.empty() || both * 2 > std::min(a.size(), b.size());
+  if (both != 0 || a.empty() || b.empty()) return true;
+  std::set<std::string> x, y;
+  for (const std::string& s : was.subjects) x.merge(matter_of(s));
+  for (const std::string& s : subjects) y.merge(matter_of(s));
+  return shared(x, y) != 0;
+}
+
+// Whether one memory's text says all that another's does, of the same one who did it and no more denied than there.
+// "The Tarnished fears deep water and the sea" says all of "The Tarnished holds a fear of deep water".
+bool says_all_of(std::string_view more, std::string_view less) {
+  const std::set<std::string> a = matter_of(more), b = matter_of(less);
+  if (b.size() < 2 || shared(b, a) != b.size()) return false;
+  static constexpr auto kTurns = std::to_array<std::string_view>(
+      {"not", "no", "never", "nothing", "nobody", "without", "longer", "by", "to", "from", "before", "after"});
+  const auto look = [&](std::string_view text) {  // the first word, and which of those that turn the sense it holds
+    std::string first;
+    std::set<std::string_view> turns;
+    std::string w;
+    const std::string t = lower(text) + " ";
+    for (std::size_t i = 0; i < t.size(); ++i) {
+      if (std::isalpha(static_cast<unsigned char>(t[i])) != 0) {
+        w += t[i];
+        continue;
+      }
+      if (w.empty()) continue;
+      if (first.empty()) first = w;
+      if (const auto it = std::ranges::find(kTurns, w); it != kTurns.end()) turns.insert(*it);
+      if (t[i] == '\'' && w.ends_with('n') && i + 1 < t.size() && t[i + 1] == 't') turns.insert("not");
+      w.clear();
+    }
+    return std::pair{first, turns};
+  };
+  return look(more) == look(less);
+}
+
+// Whether `text` tells again what the player's own hand took away or put otherwise (O282): more than half of what it was
+// about, and, where it was put otherwise, a word of those that were changed.
+bool says_again(const ByHand& hand, std::string_view text) {
+  const std::set<std::string> now = matter_of(text);
+  return std::ranges::any_of(hand.gone, [&](const ByHand::Gone& g) {
+    const std::set<std::string> was = matter_of(g.was), instead = matter_of(g.now);
+    if (was.empty() || now.empty() || shared(was, now) * 2 <= std::min(was.size(), now.size())) return false;
+    return std::ranges::any_of(was, [&](const std::string& w) { return !instead.contains(w) && now.contains(w); });
+  });
 }
 
 std::size_t type_rank(std::string_view t) {
@@ -124,6 +205,64 @@ std::string other_of(const std::vector<const JobLine*>& cited, const JobInput& i
   return found.front()->first;
 }
 
+// The Tarnished's answer to a line the keeper spoke, when it bears out what a keepsake says: the very next line of the
+// talk, which agrees or speaks of the same thing, and neither asks nor denies ("Sixty runes, when you have them." "so
+// i owe you 60"). What the two agreed on is the Tarnished's word as well, also when the model cites the keeper's line
+// alone.
+const JobLine* answer_to(const std::vector<const JobLine*>& cited, const JobInput& in, std::string_view text) {
+  static constexpr auto kDenials = std::to_array<std::string_view>(
+      {"no", "not", "never", "nothing", "nobody", "none", "nope", "nah", "nay", "naw", "cannot", "cant", "dont",
+       "didnt", "doesnt", "wont", "wouldnt", "shouldnt", "couldnt", "isnt", "aint", "arent", "wasnt", "werent",
+       "havent", "hasnt", "hadnt", "neither", "nor", "but", "false", "lie", "lies", "liar", "wrong", "refuse",
+       "robbery"});
+  // Said at once or in a few words, they agree; far into a long line they may be about anything.
+  static constexpr auto kAgrees = std::to_array<std::string_view>(
+      {"agreed", "alright", "aye", "certainly", "deal", "gladly", "k", "ok", "okay", "promise", "sure", "swear",
+       "thank", "thanks", "thx", "true", "ty", "ye", "yea", "yeah", "yep", "yes"});
+  static constexpr auto kNoMatter = std::to_array<std::string_view>({"bother", "doubt", "problem", "trouble", "worries"});
+  static constexpr auto kPays = std::to_array<std::string_view>({"bring", "do", "give", "pay", "repay", "return"});
+  const auto agrees = [](const std::vector<std::string>& said) {
+    for (std::size_t w = 0; w < said.size(); ++w) {
+      if ((w < 2 || said.size() <= 5) && listed(kAgrees, said[w])) return true;
+      // "I will", "I'll pay you": not "I will kill you", nor "you will pay for this".
+      const bool will = said[w] == "ill" || (said[w] == "will" && w > 0 && (said[w - 1] == "i" || said[w - 1] == "we"));
+      if (will && (w + 1 == said.size() || listed(kPays, said[w + 1]))) return true;
+    }
+    if (said.size() == 1) return said[0] == "done" || said[0] == "good" || said[0] == "fine" || said[0] == "right";
+    return (said.size() == 2 || said.size() == 3) &&  // "All right then.", "That's fine."
+           (said[0] == "fine" || said[1] == "fine" || said[1] == "right");
+  };
+  for (std::size_t i = 0; i + 1 < in.lines.size(); ++i) {
+    if (std::ranges::find(cited, &in.lines[i]) == cited.end() || !in.lines[i].own) continue;
+    const JobLine& next = in.lines[i + 1];
+    if (!next.player || next.overheard || next.begins || next.text.find('?') != std::string::npos) continue;
+    std::vector<std::string> spoken;
+    std::string word;
+    std::string answer = lower(next.text) + " ";
+    for (std::size_t at = 0; (at = answer.find("\xE2\x80\x99", at)) != std::string::npos;) answer.replace(at, 3, "'");
+    for (const char c : answer) {
+      if (std::isalpha(static_cast<unsigned char>(c)) != 0) {
+        word += c;
+      } else if (c != '\'' && !word.empty()) {  // "don't" is one word
+        spoken.push_back(std::exchange(word, {}));
+      }
+    }
+    // "No problem, I'll pay": the word of refusal refuses nothing here.
+    for (std::size_t w = 0; w + 1 < spoken.size(); ++w) {
+      if (spoken[w] != "no" || !listed(kNoMatter, spoken[w + 1])) continue;
+      spoken.erase(spoken.begin() + static_cast<std::ptrdiff_t>(w));
+    }
+    if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kDenials, w); })) continue;
+    if (spoken.size() > 1 && spoken[0] == "keep" && spoken[1] == "your") continue;  // "Keep your lantern."
+    const std::vector<std::string> of = stems_of(text), said = stems_of(next.text);
+    if (agrees(spoken) ||
+        std::ranges::any_of(said, [&](const std::string& w) { return std::ranges::find(of, w) != of.end(); })) {
+      return &next;
+    }
+  }
+  return nullptr;
+}
+
 // Whether a sight's "he" or "she" is another's, whom the Tarnished met in it: every such word comes after the name of
 // an NPC its lines involve ("I saw the Tarnished strike Ada in her own shop"). A told line has no such pardon: "told
 // Ada he would come" makes a man of the Tarnished.
@@ -160,6 +299,11 @@ const char* to_string(JobFailure f) noexcept {
       return "name";
   }
   return "parse";
+}
+
+JobFailure failure_of(proto::ErrorClass e) noexcept {
+  if (e == proto::ErrorClass::Truncated) return JobFailure::Truncated;
+  return e == proto::ErrorClass::Empty ? JobFailure::Empty : JobFailure::Provider;
 }
 
 std::string_view retry_reminder(JobFailure f) noexcept {
@@ -200,7 +344,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   Validated v;
   for (auto it = o.begin(); it != o.end(); ++it) {
     if (it.key() != "summary" && it.key() != "keep" && it.key() != "keepsakes" && it.key() != "told_name" &&
-        it.key() != "disposition_delta" && it.key() != "feeling") {
+        it.key() != "disposition_delta" && it.key() != "feeling" && it.key() != "over") {
       ++v.unknown_keys;
     }
   }
@@ -239,8 +383,13 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   std::set<std::string> offered;
   for (const CheckOffer& c : in.checks) offered.insert(c.key);
-  std::uint32_t next = 1;
-  for (const Keepsake& k : old.keepsakes) {
+  std::uint32_t next = std::max(old.next_keepsake, 1u);
+  // What the job showed, on the short list and beyond it.
+  std::vector<Keepsake> known = old.keepsakes;
+  for (const Keepsake& k : in.older) {
+    if (std::ranges::find(known, k.id, &Keepsake::id) == known.end()) known.push_back(k);
+  }
+  for (const Keepsake& k : known) {
     std::uint32_t n = 0;  // "k12"'s number; an id of another form takes none
     if (k.id.size() > 1) (void)std::from_chars(k.id.data() + 1, k.id.data() + k.id.size(), n);
     if (n < 1'000'000'000) next = std::max(next, n + 1);
@@ -248,24 +397,23 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   std::vector<Keepsake> out;
   for (const json& id : o["keep"]) {
     if (!id.is_string()) continue;
-    const auto it = std::find_if(old.keepsakes.begin(), old.keepsakes.end(),
-                                 [&](const Keepsake& k) { return k.id == id.get<std::string>(); });
-    if (it != old.keepsakes.end() &&
+    const auto it = std::ranges::find(known, id.get<std::string>(), &Keepsake::id);
+    if (it != known.end() &&
         std::none_of(out.begin(), out.end(), [&](const Keepsake& k) { return k.id == it->id; })) {
       out.push_back(*it);
     }
   }
   std::uint32_t fresh = 0;
   bool name_claimed = false;
-  std::vector<std::vector<std::string>> moments;  // the event refs of each new keepsake taken (MEM §2.3)
+  // Of each new keepsake taken (MEM §2.3): the event refs it cites, and its words.
+  std::vector<std::pair<std::vector<std::string>, std::vector<std::string>>> moments;
   for (const json& item : o["keepsakes"]) {
     if (!item.is_object() || !item.contains("text") || !item["text"].is_string()) continue;
     Keepsake k;
     const Keepsake* before = nullptr;
     if (item.contains("id") && item["id"].is_string()) {
-      const auto it = std::find_if(old.keepsakes.begin(), old.keepsakes.end(),
-                                   [&](const Keepsake& x) { return x.id == item["id"].get<std::string>(); });
-      if (it != old.keepsakes.end()) before = &*it;
+      const auto it = std::ranges::find(known, item["id"].get<std::string>(), &Keepsake::id);
+      if (it != known.end()) before = &*it;
     }
     std::string t = clean(item["text"].get<std::string>());
     if (words(t) > kKeepsakeCut || t.empty()) {
@@ -294,6 +442,24 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       ++v.dropped;
       continue;
     }
+    // An id stays with its matter: what is about something else is a memory of its own, and the old one stays.
+    if (before != nullptr) {
+      std::vector<std::string> subjects;
+      if (item.contains("subjects") && item["subjects"].is_array()) {
+        for (const json& s : item["subjects"]) {
+          if (s.is_string()) subjects.push_back(s.get<std::string>());
+        }
+      }
+      const bool kept = std::ranges::any_of(o["keep"], [&](const json& id) { return id == json(before->id); });
+      if (!one_matter(*before, t, subjects, kept)) {
+        if (std::ranges::find(out, before->id, &Keepsake::id) == out.end()) out.push_back(*before);
+        before = nullptr;
+        ++v.other_matter;
+      }
+    }
+    const auto stays = [&](const Keepsake* x) {
+      return x != nullptr && std::ranges::find(in.by_hand.stays, x->id) != in.by_hand.stays.end();
+    };
     // Refs and basis (MEM §2.5).
     std::vector<const JobLine*> cited;
     if (item.contains("refs") && item["refs"].is_array()) {
@@ -307,6 +473,40 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
           if (std::find(k.refs.begin(), k.refs.end(), ref) == k.refs.end()) k.refs.push_back(ref);
         }
       }
+    }
+    if (before == nullptr && about == "tarnished" && !cited.empty() &&
+        std::ranges::all_of(cited, [](const JobLine* l) { return l->own; })) {
+      if (const JobLine* answer = answer_to(cited, in, t); answer != nullptr) {
+        cited.push_back(answer);
+        k.refs.push_back(answer->ref.empty() ? answer->id : answer->ref);
+      }
+    }
+    // And what is remembered already is no second memory: a new one that says all of an old one, and more, changes it;
+    // one that says less than an old one leaves nothing. Of the talk alone: two deeds alike are two.
+    if (before == nullptr && about == "tarnished" && !cited.empty() &&
+        std::ranges::all_of(cited, [](const JobLine* l) { return l->kind == JobLine::Kind::Talk && !l->exchange; })) {
+      const auto untouched = [&](const Keepsake& x) {
+        const auto it = std::ranges::find(out, x.id, &Keepsake::id);
+        return x.about == "tarnished" && (it == out.end() || *it == x);
+      };
+      const auto more = std::ranges::find_if(
+          known, [&](const Keepsake& x) { return untouched(x) && says_all_of(t, x.text); });
+      if (more != known.end()) {
+        before = &*more;
+      } else if (const auto less = std::ranges::find_if(
+                     known, [&](const Keepsake& x) { return untouched(x) && says_all_of(x.text, t); });
+                 less != known.end()) {
+        if (std::ranges::find(out, less->id, &Keepsake::id) == out.end()) out.push_back(*less);
+        ++v.known_already;
+        continue;
+      }
+    }
+    // What the player set right by hand after all of these lines were said stays so: they may say the old yet.
+    if (std::ranges::none_of(cited, [&](const JobLine* l) { return l->event > in.by_hand.upto; }) &&
+        (stays(before) || says_again(in.by_hand, t))) {
+      if (before != nullptr && std::ranges::find(out, before->id, &Keepsake::id) == out.end()) out.push_back(*before);
+      ++v.by_hand;
+      continue;
     }
     if (before != nullptr) {
       for (const std::string& r : before->refs) {
@@ -395,6 +595,22 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     } else if (before != nullptr) {
       k.tags = before->tags;
     }
+    // What it is about, in the model's words (O283): what a line finds it again by, beside its text.
+    if (item.contains("subjects") && item["subjects"].is_array()) {
+      for (const json& given : item["subjects"]) {
+        if (!given.is_string() || k.subjects.size() == kSubjectsMax) continue;
+        std::string s = clean(given.get<std::string>());
+        while (!s.empty() && (s.back() == '.' || s.back() == ',')) s.pop_back();
+        std::vector<std::string> bad;
+        if (s.size() < 2 || s.size() > kSubjectBytes || unfit(s, hygiene, bad)) continue;
+        const std::string same = lower(s);
+        if (std::ranges::none_of(k.subjects, [&](const std::string& x) { return lower(x) == same; })) {
+          k.subjects.push_back(std::move(s));
+        }
+      }
+    } else if (before != nullptr) {
+      k.subjects = before->subjects;
+    }
     // Code's four, from the lines it cites (MEM §2.3; O202): the strongest kind, every actor, the newest event's place
     // and every subject key; a rewritten keepsake keeps what it had, since its earlier evidence is not in this job.
     if (before != nullptr) {
@@ -422,11 +638,19 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     // memory for each it is about.
     std::vector<std::string> mine = before == nullptr ? event_refs(k.refs) : std::vector<std::string>();
     if (cites_other && !mine.empty()) mine.push_back(k.about);
-    if (!mine.empty() && std::find(moments.begin(), moments.end(), mine) != moments.end()) {
+    // One line of the talk may tell of two things, a horse and a sword: what cites nothing but the talk's own lines is
+    // the same memory only when it says the same.
+    const bool talk = std::all_of(cited.begin(), cited.end(), [](const JobLine* l) {
+      return l->kind == JobLine::Kind::Talk && !l->exchange;
+    });
+    const std::vector<std::string> said = stems_of(k.text);
+    if (!mine.empty() && std::ranges::any_of(moments, [&](const auto& m) {
+          return m.first == mine && (!talk || same_told(m.second, said));
+        })) {
       ++v.same_moment;
       continue;
     }
-    // The weight as one of three words; the one the job showed for a keepsake leaves it as it was. A number, which the
+    // The weight as one of four words; the one the job showed for a keepsake leaves it as it was. A number, which the
     // job took before, is read still.
     const auto weighed = [&]() -> double {
       const auto it = item.find("weight");
@@ -443,17 +667,33 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       k.check_key = k.check_key ? k.check_key : before->check_key;
       std::erase_if(out, [&](const Keepsake& x) { return x.id == k.id; });
     } else {
-      if (fresh >= 3) continue;  // at most 3 new per job
+      if (fresh >= 5) continue;  // at most 5 new per job (3 until O283)
       ++fresh;
-      if (!mine.empty()) moments.push_back(std::move(mine));
+      if (!mine.empty()) moments.emplace_back(std::move(mine), said);
       k.id = "k" + std::to_string(next++);
-      k.weight = round05(std::min(w, 0.9));
+      // What was done weighs more than what was said, but only the answer itself says "never forgotten".
+      const bool done = k.type == "deed" || k.type == "death";
+      k.weight = round05(done && w < 0.7 ? std::min(w + 0.1, 0.65) : std::min(w, 0.9));
       k.since_pt = j.as_of_pt;
     }
     k.updated_pt = j.as_of_pt;
     out.push_back(std::move(k));
   }
-  // The protected keepsake survives (MEM §2.3), then eviction.
+  // What the answer says is over, and nothing the persona never forgets nor what the answer changed just now.
+  if (o.contains("over") && o["over"].is_array()) {
+    for (const json& given : o["over"]) {
+      if (!given.is_string()) continue;
+      const std::string id = given.get<std::string>();
+      const auto was = std::ranges::find(known, id, &Keepsake::id);
+      if (was == known.end() || was->weight >= kNeverForgotten - 1e-9) continue;
+      if (std::ranges::find(in.by_hand.stays, id) != in.by_hand.stays.end()) continue;
+      const auto it = std::ranges::find(out, id, &Keepsake::id);
+      if (it != out.end() && std::ranges::find(known, *it) == known.end()) continue;
+      if (it != out.end()) out.erase(it);
+      if (std::ranges::find(v.over, id) == v.over.end()) v.over.push_back(id);
+    }
+  }
+  // The protected keepsake survives (MEM §2.3), then eviction: one that has no room on the short list is kept beyond it.
   if (const auto prot = protected_keepsake(old)) {
     const Keepsake& p = old.keepsakes[*prot];
     if (std::none_of(out.begin(), out.end(), [&](const Keepsake& k) { return k.id == p.id; })) out.push_back(p);
@@ -477,10 +717,12 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         }
       }
       if (n <= cap || victim == out.end()) return;
+      if (std::ranges::find(known, *victim) == known.end()) v.beyond.push_back(*victim);
       out.erase(victim);
     }
   };
-  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out.
+  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out: fourteen in all, which
+  // the file takes since migration 0006.
   std::set<std::string> people;
   for (const Keepsake& k : out) {
     if (!about_npc(k).empty()) people.insert(k.about);
@@ -489,11 +731,13 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   evict(kOthersMax, [](const Keepsake& k) { return !about_npc(k).empty(); });
   evict(8, [](const Keepsake& k) { return about_npc(k).empty(); });
   j.keepsakes = std::move(out);
-  v.next_keepsake = next;
+  j.next_keepsake = v.next_keepsake = next;
   // 7. Promotion: each check key as it stands now.
-  for (const Keepsake& k : j.keepsakes) {
-    if (k.check_key && ctx.proved && ctx.proved(*k.check_key)) {
-      v.verified.push_back(proto::FactRow{"verified:" + *k.check_key, "1", std::nullopt, ctx.now});
+  for (const auto* of : {&j.keepsakes, &v.beyond}) {
+    for (const Keepsake& k : *of) {
+      if (k.check_key && ctx.proved && ctx.proved(*k.check_key)) {
+        v.verified.push_back(proto::FactRow{"verified:" + *k.check_key, "1", std::nullopt, ctx.now});
+      }
     }
   }
   // 8. told_name: a name the Tarnished said in the persona's hearing.
@@ -506,10 +750,14 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       return std::isalpha(static_cast<unsigned char>(c)) != 0 || c == ' ' || c == '\'' || c == '-' ||
              static_cast<unsigned char>(c) >= 0x80;
     });
+    // One set right or taken away by hand gives way only to a name told after it.
+    const bool set = std::ranges::find(in.by_hand.stays, proto::db::kNameItem) != in.by_hand.stays.end();
+    const auto says = [&](const JobLine& l) {
+      return l.player && whole(l.text, n) && (!set || l.event > in.by_hand.upto);
+    };
     const bool said =
-        std::any_of(in.lines.begin(), in.lines.end(), [&](const JobLine& l) { return l.player && whole(l.text, n); }) ||
-        std::any_of(in.notes.begin(), in.notes.end(),
-                    [&](const JobLine& l) { return l.overheard && l.player && whole(l.text, n); });
+        std::any_of(in.lines.begin(), in.lines.end(), says) ||
+        std::any_of(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.overheard && says(l); });
     // "null" or "none" written as text is no name, though the Tarnished may well have said "none".
     const bool named = lower(n) != "tarnished" && lower(n) != "null" && lower(n) != "none";
     if (shape && said && named && !(ctx.banned && ctx.banned(n))) {
@@ -542,7 +790,12 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       return proto::Unexpected{JobFailure::Name};
     }
     j.summary = joined(safe);
-    std::erase_if(j.keepsakes, [&](const Keepsake& k) { return calls_by(k.text, ctx.character); });
+    for (auto* of : {&j.keepsakes, &v.beyond}) {
+      std::erase_if(*of, [&](const Keepsake& k) { return calls_by(k.text, ctx.character); });
+      for (Keepsake& k : *of) {
+        std::erase_if(k.subjects, [&](const std::string& s) { return calls_by(s, ctx.character); });
+      }
+    }
   }
   // 9. Disposition: one step at most, clamped.
   std::int64_t delta = number_of(o, "disposition_delta", std::int64_t{0});

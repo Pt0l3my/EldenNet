@@ -36,7 +36,7 @@ TEST_CASE("db: a playthrough file opens in WAL with MEM §8.5's pragmas and its 
   CHECK(test::value(db, "PRAGMA journal_mode") == "wal");
   CHECK(test::value(db, "PRAGMA synchronous") == "1");     // NORMAL
   CHECK(test::value(db, "PRAGMA foreign_keys") == "1");
-  CHECK(test::value(db, "PRAGMA secure_delete") == "2");   // FAST
+  CHECK(test::value(db, "PRAGMA secure_delete") == "1");   // ON
   CHECK(test::value(db, "PRAGMA trusted_schema") == "0");
   CHECK(test::value(db, "PRAGMA temp_store") == "2");      // MEMORY
   CHECK(test::value(db, "PRAGMA cache_size") == "-8192");

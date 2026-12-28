@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["You wait in your tower for the treasure", "The red general who held the eastern wastes has fallen at last."]
+prompt_has = ["You wait in your tower for the treasure", "The red general who held the eastern wastes is dead at last."]
 
 [[step]]
 do = "esc"

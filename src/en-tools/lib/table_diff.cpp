@@ -67,6 +67,12 @@ Value value_of(const toml::node& n, std::string_view key, bool lead) {
   return v;
 }
 
+// Each row of a list of tables ([[joints.body]]), by its place in the list; nothing for any other value.
+const toml::array* rows_of(const toml::node& n) {
+  const toml::array* a = n.as_array();
+  return a != nullptr && a->is_array_of_tables() ? a : nullptr;
+}
+
 void walk(const toml::table& t, const std::string& at, bool lead, Values& out) {
   if (const auto status = t["status"].value<std::string_view>()) lead = *status == "lead";
   for (auto&& [k, n] : t) {
@@ -75,9 +81,8 @@ void walk(const toml::table& t, const std::string& at, bool lead, Values& out) {
     const std::string here = at.empty() ? std::string(key) : at + "." + std::string(key);
     if (const toml::table* sub = n.as_table()) {
       walk(*sub, here, lead, out);
-    } else if (const toml::array* rows = n.as_array();
-               rows != nullptr && !rows->empty() && rows->is_homogeneous<toml::table>()) {
-      // A list of tables ([[joints.body]]): each row says for itself how sure it is, which is no part of what it says.
+    } else if (const toml::array* rows = rows_of(n)) {
+      // Row by row: each says for itself how sure it is, which is no part of its values.
       for (std::size_t i = 0; i < rows->size(); ++i) {
         walk(*(*rows)[i].as_table(), here + "[" + std::to_string(i) + "]", lead, out);
       }
@@ -173,22 +178,27 @@ std::string_view table_line(std::string_view line) {
   return end == std::string_view::npos ? std::string_view{} : line.substr(1, end - 1);
 }
 
-// Whether any table under `t` says how sure it is.
-bool any_status(const toml::table& t) {
-  if (t.contains("status")) return true;
+// Whether `t`, or any table or row of a list under it, is as `says` asks.
+bool any_table(const toml::table& t, bool (*says)(const toml::table&)) {
+  if (says(t)) return true;
   for (auto&& [k, n] : t) {
-    if (const toml::table* sub = n.as_table(); sub != nullptr && any_status(*sub)) return true;
+    if (const toml::table* sub = n.as_table(); sub != nullptr && any_table(*sub, says)) return true;
+    const toml::array* rows = rows_of(n);
+    for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
+      if (any_table(*(*rows)[i].as_table(), says)) return true;
+    }
   }
   return false;
 }
 
+// Whether any table under `t` says how sure it is.
+bool any_status(const toml::table& t) {
+  return any_table(t, [](const toml::table& x) { return x.contains("status"); });
+}
+
 // Whether any table under `t` is confirmed.
 bool any_confirmed(const toml::table& t) {
-  if (t["status"].value_or(std::string()) == "confirmed") return true;
-  for (auto&& [k, n] : t) {
-    if (const toml::table* sub = n.as_table(); sub != nullptr && any_confirmed(*sub)) return true;
-  }
-  return false;
+  return any_table(t, [](const toml::table& x) { return x["status"].value_or(std::string()) == "confirmed"; });
 }
 
 // A line of a file's head: `key = ...`.

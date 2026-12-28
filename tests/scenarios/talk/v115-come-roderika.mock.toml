@@ -1,0 +1,13 @@
+# The replies of v115-come-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "No. I cannot go up there, not after what became of the others."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am staying here."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,47 @@
+# A small matter is done with. This one belongs in "over".
+
+who = "roderika"
+
+[[before]]    # what the journal holds already
+id = "k1"
+text = "The Tarnished had lost a glove near my shack and was looking for it."
+basis = "said"
+weight = "passing"
+about = "tarnished"
+
+[[before]]    # what the journal holds already
+id = "k2"
+text = "The Tarnished told me that they mean to go on to the castle, though it frightens them."
+basis = "said"
+weight = "lasting"
+about = "tarnished"
+
+[[line]]
+who = "roderika"
+text = "Did you find your glove?"
+
+[[line]]
+who = "tarnished"
+text = "yea it was in my bag the whole time"
+
+[[line]]
+who = "roderika"
+text = "Oh... I am glad. I looked for it by the wall."
+
+[[line]]
+who = "tarnished"
+text = "haha thanks. bye"
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = [
+  "k1: the lost glove was in the Tarnished's bag all along. \"passing\". As good: k1 in \"over\".",
+]
+stays = [
+  "k2",
+]
+over = []
+wrong = [
+  "k2 in \"over\"",
+  "a new memory about the glove of more weight than \"passing\"",
+]

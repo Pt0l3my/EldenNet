@@ -1,7 +1,11 @@
 {# Block 11 for an own-initiative line (NPC §7.8; DESIGN §8.9): the persona speaks unasked, so this task replaces
    blocks 10 and 11. The motive line is ours and fixed, set by code (unasked.hpp), as is the addressee; the model
-   never picks either. At most 120 tokens over every motive, stage beckon and subject (lint W5). #}
+   never picks either. At most 120 tokens over every motive, stage beckon and subject (lint W5), and kOpenedRoom more
+   with what they spoke up with the last times, so that no two greetings begin alike (WHY§2120). #}
 [ user ]
 Your turn, unasked:
 {{ unasked.motive_line }}
+{% if not empty(unasked.before) %}
+You have spoken up of late with: {% for said in unasked.before %}{{ quote(said) }} {% endfor %}Say another thing now, and begin it otherwise.
+{% endif %}
 Say one line{{ unasked.to_whom }}, as {{ name }}, in {{ possessive }} own voice, in at most {{ unasked.words }} words. If the moment calls for silence, answer with a single full stop.

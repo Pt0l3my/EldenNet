@@ -164,6 +164,13 @@ struct Options {
   // threes of (from, to, number; whole seconds of the world), in the place of a talk's two; between them nobody speaks,
   // as at a choice. A number stands in the record as long as its line does.
   std::vector<std::uint32_t> talk_script;
+  // The same with line_sheet, as the game holds its lines (O279): pairs of (number, ms), the first talk's lines one after
+  // another from its beginning, each as long as its voice's sound. Its row is read as it begins: with its own voice it
+  // lasts the ms given, with a voice that sounds names the ms there, and with any other, none among them, it is skipped.
+  // A number of 0 is a wait of so long, as at a choice or a list. After the last the talk is over, whatever talk_spans
+  // says. sounds: pairs of (a voice's number, ms). talk_press_ms: at each of these times of the talk the player passes
+  // the line on.
+  std::vector<std::uint32_t> talk_run, sounds, talk_press_ms;
   // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
   // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
   // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character
@@ -193,6 +200,10 @@ struct Options {
   // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
   // end_on_change: the End key is struck so many frames after the sheet was first changed.
   bool line_sheet = false, save_keeps = false, save_drifts = false;
+  // A merchant's goods (O285): the shops' table, rows 100 to 107 one shop's, and the table of the things they are, with
+  // their names and words. For sale in the world are the goods of rows 100 to 102 and 106; what keeps the others away is
+  // a flag that isn't set, a stock that is sold, a kind that nobody knows and a thing with no name.
+  bool shop = false;
   std::uint64_t end_on_change = 0;
   std::vector<std::uint32_t> save_rests;
   std::wstring save_file;
@@ -295,7 +306,9 @@ struct Options {
   std::vector<std::uint32_t> near_rows;
   // joints: two seconds of the world: everybody is of the common human body (model 0) and has a table of joints, each
   // with its turn and its place in the world, the neck 0.105 m from the head. Between the two seconds the first
-  // character near sits, with the head 0.65 m over its feet instead of 1.48.
+  // character near sits, with the head 0.65 m over its feet instead of 1.48. With a third number, 1, whoever is near is
+  // of another body (kFrameModel): its joints stand in the second table, in the body's own axes, the head a quarter of
+  // a metre before the feet, and the body turns once round in some 6.3 seconds.
   std::vector<std::uint32_t> joints;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).

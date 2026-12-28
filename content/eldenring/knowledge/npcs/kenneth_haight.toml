@@ -14,7 +14,7 @@ id      = "fort_retaken"
 block   = "self"
 when    = ["during('fort_retaken')"]
 spoiler = 1
-text    = "The knight who held your fort is beaten, and you are in this Tarnished's debt. You would have them pledge you their service."
+text    = "The knight who held your fort is beaten, and you are in this Tarnished's debt. You are going back to it, and want them to come there and be made your knight."
 
 # Back at his fort (level 1).
 [[segment]]
