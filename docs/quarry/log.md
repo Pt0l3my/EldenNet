@@ -3516,7 +3516,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Later (2026-12-28, en-0129, game 2.7.2.0):** every lead held, so it is FACT now where the files lie: all 27 bodies read, 9,797 of 9,797 movements with their name's number, 662 tables without a fault, and all 79 movements found say how long they last. What came out is y1.227 and y1.228.
 - **Later (2026-12-28):** the owner's log left out two of the job's lines, since a word in them is also a name in the game. Nothing was lost by it: the table holds the rows. Which word it was can't be told from here, so both lines are to be worded anew with DataPiler's next version.
 
-### y1.227 The human body has no steps for a turn on the spot; the game's own scripts turn it without any (en-0129)
+### y1.227 The human body lacks the four steps by which other bodies turn; the game's own scripts turn it without any (en-0129)
 
 `2026-12-28` · FACT for what the files hold (game 2.7.2.0), LIKELY for what the four numbers mean · `#devkit` `#datapiler` `#turning` · refs: DP66; 0013§26; O261; y1.148; Lodestar 77
 
@@ -3529,7 +3529,8 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The human body, 0,** has 282 of EldenNet's 417 rows. It has 5000, 5001 and 5002 of half a second each and no 5003, which is LIKELY something else. None of 5010 to 5013 is in its first set or in any of the ten sets that Lodestar named.
 - **How long they last:** 5010 and 5011 are always alike, 5012 and 5013 too and longer (3200: 1.0 s and 1.5 s; 4110: 1.5 s and 1.7 s; 4490: 1.7 s and 2.0 s). LIKELY a quarter turn to each side and a half turn to each side.
 - **What the game itself does with a human body:** in 33 steps of the maps' scripts one is turned. Seven of these turn somebody to the player, each while a movement of that person's own plays: Varre 523010020, Hyetta 523100035, Rya 523130030 and 523130130, Sellen 523160012, Fia 523220079 and 523220266. All seven had a pose of rest before, so LIKELY they turn as they get up. The other 26 turn summoned helpers to a great fight, with no movement (12), or with one that only they have (14).
-- **So a general step for people isn't there to be found by number.** D's half turn (first-writes §2.1) is a movement made for his scene.
+- **What this doesn't say:** whether the human body has steps for a turn under other numbers. Twelve numbers were looked for, and its files hold thousands. D's half turn (first-writes §2.1) is one, made for his scene. Which movements turn a body stands LIKELY in their files; reading it is DP67, a question to the owner.
+- **METHOD:** the first messages about this (QY335, Lodestar 88, and a message to the owner) said "it has none", which is more than was looked for. "Not found by these numbers" and "not there" are two things, and the first has to be told as the first. Put right the same hour.
 
 ### y1.228 What a map's script says of how people rest: a number that means something only with the body's set (en-0129)
 
