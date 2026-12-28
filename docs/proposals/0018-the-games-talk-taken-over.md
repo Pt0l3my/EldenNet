@@ -201,6 +201,12 @@ What the trials allow is three parts, so that the one that writes has as little 
    otherwise. It knows four numbers of a row, writes nothing but none and the two sounds there, checks what stands there
    first, keeps what stood there, and puts it back by itself when nobody has called it for a second.
 
+   *2026-12-28 (O261's yes to turning people):* the file has a source for each kind of change now, one for these lines and
+   one for the turn, and a kind that the build doesn't name isn't compiled into it. So the file that turns people can go
+   into a package while the one that hides lines can't: the build refuses that kind for a package, and the package's
+   builder reads in the finished file which kinds it has. Each kind has its own switch and its own table of calls. What
+   they share is the export, the lock, the thread that looks, and the word that puts everything back.
+
 What follows from it for the rules of §3:
 
 - **Rule 1.** A line is hidden only once our own words for its passage are ready. Without a silent sound, or without the
