@@ -163,15 +163,30 @@ struct Session {
 
 }  // namespace
 
+TEST_CASE("chat: with everything on in the game, what EldenNet says it uses still fits GraceUI's own bound") {
+  fake::Grace g;  // refuses a longer list, and a name that stands in it twice, as GraceUI does the first
+  Report r;
+  Options o = options();
+  o.view = true;
+  o.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  auto all = connect(g, o, r);
+  REQUIRE(all != nullptr);
+  CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release"}) {
+    CAPTURE(std::string(cap));
+    CHECK(g.mod_caps.find(cap) != std::string::npos);
+  }
+}
+
 TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wait handle") {
   fake::Grace g;
   Report r;
   auto o = connect(g, options(), r);
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause "
-                      "on-present world-panels list-panels list-pictures hotkey-release");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures wake faces input holder-events "
+                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels "
+                      "list-pictures hotkey-release");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);

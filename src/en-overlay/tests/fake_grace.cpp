@@ -7,7 +7,10 @@
 #include <cstdio>
 #include <cstring>
 #include <nlohmann/json.hpp>
+#include <sstream>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include <windows.h>
 
@@ -219,6 +222,17 @@ GraceUiStatus connect(const GraceUiConnectRequest* request, GraceUiConnectAnswer
   GraceUiConnectAnswer out{};
   out.status = g.connect_status;
   out.reason = g.connect_reason;
+  // Its caps: within GraceUI's bound, and (the tests' own rule) none twice.
+  std::vector<std::string> named;
+  std::istringstream words(g.mod_caps);
+  for (std::string word; words >> word;) named.push_back(word);
+  std::sort(named.begin(), named.end());
+  if (g.mod_caps.size() > GRACEUI_CAPS_MAX || std::adjacent_find(named.begin(), named.end()) != named.end()) {
+    out.status = GRACEUI_REFUSED;
+    out.reason = GRACEUI_REFUSED_CAPS;
+    write_out(answer, answer_size, out);
+    return out.status;
+  }
   out.graceui_version = g.version;
   out.abi_minor = GRACEUI_ABI1_MINOR;
   out.floor = g.connect_status == GRACEUI_TOO_OLD ? in.floor : 0;
