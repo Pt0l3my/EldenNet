@@ -212,7 +212,7 @@ entity_ids = [ { id = 77001, verified = true } ]
 }
 
 // How somebody is where this body of theirs is found, for the height of the words over their head (O257).
-TEST_CASE("a row's pose goes with its binding, and only the four words are one") {
+TEST_CASE("a row's pose goes with its binding, and only the five words are one") {
   const std::string index = R"toml(schema = 1
 [[persona]]
 id = "wren"
@@ -223,19 +223,20 @@ npc_params = [
   { param = 4102, form = "default", pose = "seat" },
   { param = 4103, form = "default", pose = "kneels" },
   { param = 4104, form = "default", pose = "lies" },
+  { param = 4105, form = "default", pose = "free" },
 ]
 )toml";
   const ContentFile wren{"personas/wren.toml", kWren, ContentOrigin::Shipped};
   const ContentPack pack = pack_from({ContentFile{"identity/personas.toml", index, ContentOrigin::Shipped}, wren});
   const IdentityIndex ix = IdentityIndex::build(pack, Realm::Game);
-  const Pose poses[] = {Pose::Stands, Pose::Ground, Pose::Seat, Pose::Kneels, Pose::Lies};
-  for (std::uint32_t i = 0; i < 5; ++i) CHECK(ix.resolve(chr(4100 + i)).value().pose == poses[i]);
+  const Pose poses[] = {Pose::Stands, Pose::Ground, Pose::Seat, Pose::Kneels, Pose::Lies, Pose::Free};
+  for (std::uint32_t i = 0; i < 6; ++i) CHECK(ix.resolve(chr(4100 + i)).value().pose == poses[i]);
 
   const auto bad = load_content(std::vector<ContentFile>{
       ContentFile{"identity/personas.toml", with_replaced(index, "\"seat\"", "\"sits\""), ContentOrigin::Shipped}, wren});
   REQUIRE_FALSE(bad.has_value());
   REQUIRE(bad.error().size() == 1);
-  CHECK(describe(bad.error()[0]).find("pose is ground, seat, kneels or lies") != std::string::npos);
+  CHECK(describe(bad.error()[0]).find("pose is ground, seat, kneels, lies or free") != std::string::npos);
 }
 
 TEST_CASE("the core tells how somebody is where they are found, and whoever fights, has died or was called stands") {

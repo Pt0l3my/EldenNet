@@ -101,8 +101,11 @@ inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrid
 
 // How somebody is where this body of theirs is found, where it is not standing: on the ground, on a seat, on their knees,
 // lying down. Their words then stand lower (Floating Text, O257), until the head's own place can be read.
-enum class Pose : std::uint8_t { Stands, Ground, Seat, Kneels, Lies };
-[[nodiscard]] std::optional<Pose> read_pose(std::string_view word) noexcept;  // "ground", "seat", "kneels", "lies"
+// Free: known to stand on their feet with nothing at their back or under their hands, so they may be turned to the
+// Tarnished (O261); Stands is everybody of whom nothing is told, those who lean among them.
+enum class Pose : std::uint8_t { Stands, Ground, Seat, Kneels, Lies, Free };
+// "ground", "seat", "kneels", "lies", "free"
+[[nodiscard]] std::optional<Pose> read_pose(std::string_view word) noexcept;
 
 struct NpcParamRow {
   std::uint32_t param = 0;           // the NpcParam row

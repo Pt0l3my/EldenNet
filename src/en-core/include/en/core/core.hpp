@@ -43,6 +43,7 @@
 #include "en/core/conversation.hpp"
 #include "en/core/event_log.hpp"
 #include "en/core/game_question.hpp"
+#include "en/core/turning.hpp"
 #include "en/core/gate.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/knowledge.hpp"
@@ -367,6 +368,9 @@ struct Outputs {
   // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
   std::optional<ChosenAnswer> choose;
   std::vector<QuestionNote> question;
+  // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step, and
+  // whoever was turned is given back once it isn't.
+  std::optional<TurnOrder> turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
@@ -676,6 +680,7 @@ class Core {
                  const proto::LlmEvent* own_llm, Outputs& out);
   void run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
   void follow_game_talk(Mono at);
+  void run_turning(Mono at, bool fresh, Outputs& out);
   void run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui, const proto::LlmEvent* llm,
                     Outputs& out);
   [[nodiscard]] std::optional<TakenPerson> taken_person(proto::ChrHandle who) const;
@@ -849,6 +854,7 @@ class Core {
   QuestionBox question_;   // the game's question or list that waits for an answer (O286)
   TalkWatch rows_watch_;   // with whom a talk of the game's runs, for the list and the question
   proto::ChrHandle game_talk_with_;  // nobody: none runs
+  Turning turning_;                  // whom the game's body is turned for (O261)
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
