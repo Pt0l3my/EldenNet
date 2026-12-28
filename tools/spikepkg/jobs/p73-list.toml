@@ -42,7 +42,7 @@ button = "List open, first line lit"
 expect = ["field:1", "marker:1"]
 
 [[step]]
-wait = 90
+wait = 30
 title = "Hands off: the list open, the first line lit"
 detail = "Touch nothing. The program looks behind the list for the first time. If the list closes by itself, open it again and write CLOSED in a note (Scroll Lock)."
 

@@ -32,7 +32,7 @@ button = "Answers up, first one lit"
 expect = ["field:1", "marker:1"]
 
 [[step]]
-wait = 90
+wait = 30
 title = "Hands off: the answers up, the first one lit"
 detail = "Touch nothing. The program looks behind the question for the first time."
 
