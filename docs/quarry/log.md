@@ -3378,3 +3378,21 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Fia's two talks (322001110, 322011203) aren't read.** en-0109 asked for them, but its list was full and left them out.
 - **en-0123** (DP52, DP53, DP54; numbers only, no Smithbox) asks for both: every flag of her talks, and what stands before 48 flags of hers and Rogier's, 11109505 and 11109529 among them. It passed the check here. It waits beside en-0121 and en-0122 for a run that is needed anyway.
 - *Later (2026-12-28, the same hour):* two sentences above say too much. 11109505 isn't shown to be the first of his steps: the list is in the order of the script, not of play, and 11109530 stands before it there. What is shown is that 11109506 needs it. And of his two scripts one alone was read whole: that one doesn't set 11109529.
+- *Later (2026-12-28, en-0123):* the guess was wrong, see y1.218. 11109505 only says that the two have spoken in the Hold.
+
+### y1.218 Rogier asks for the mark at 11109527, and Fia's map waits for it; the two gaols' prisoners have their names
+
+`2026-12-28` · FACT for what the scripts set and ask and for the names' answers (en-0121, en-0123; game 2.7.2.0); LIKELY for what a flag means · `#devkit` `#datapiler` `#talk` `#quests` `#lore` · refs: y1.217, y1.197, y1.198; Lore's 71; DP38, DP52, DP53, DP54
+
+- **What 11109505 is:** set in 3907 at Rogier's first talk in the Hold if 10009616 is set, which his talk in the castle sets; otherwise 11109530 comes first and 11109505 at the talk after it. Nothing else is asked. So it stands for being acquainted, not for an errand.
+- **`rogier.mark_sought`: 11109527, LIKELY.** Three things speak for it:
+  - The Hold's event 11100750 waits for it, and only then sets 11109529.
+  - 11109529 is what his talk needs before 11109506, his second errand. So the game looks for the mark only once he has asked for it.
+  - It closes one of the entries of his list (11109508), as 11109521 closes another (11109512).
+- **Fia's map (`fia.clue`) can't come before Rogier has spoken, LIKELY.** Her talk opens six entries (11109021 to 026). Two (023, 026) open only with 11109521. For 024 the script asks 11109527 just before, and 025 comes right after, so LIKELY both hang on it. Rogier's talk sets both flags, and no other talk that was listed so far does. The other two ask her own step 11109008, or 11109625, the dagger.
+  - Not seen: which entry hands over the map, since a step that gives something isn't read. 11109024, the one behind 11109527, fits best.
+  - She asks 11109505 nowhere.
+- **Both of her scripts are alike:** the same 118 steps in the same order.
+- **The Royal Grave Evergaol's prisoner** (bar 903600520 of y1.198): the name holds "onyx lord", and not "alabaster lord".
+- **The Weeping Evergaol's prisoner** (bar 907100520 of y1.197): the name holds "zamor" and "ancient hero".
+- **An empty answer from Smithbox (METHOD):** en-0121's first run got 0 rows of a param with 7,045; the second, some seven minutes later, got them all. DataPiler took it for an empty param. From its next version it stops there and says what to do (S141).
