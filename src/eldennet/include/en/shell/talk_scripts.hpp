@@ -19,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/shell/logline.hpp"
 #include "en/shell/reader_talk.hpp"
 #include "en/shell/rows_read.hpp"
 #include "en/shell/talk_read.hpp"
@@ -77,10 +78,9 @@ class TalkScripts {
     std::uint32_t lines = 0, answers = 0, needs = 0;  // of Road, as are the next two; of Rows the last alone
     std::optional<std::uint32_t> asks;  // the kind of question it halted at, by the game's number for the kind
     bool more = false;                  // something was left out for a limit of the message
-    // What the script asks where it stays (the devkit's 0013 §20.13), each "question:how:with:times", a c before the
-    // question where a part asks that waits for another it called: "15:bare:-:3,c27:same:0:1". Of flags the times say
-    // how many, and nothing says which.
-    std::string stays;
+    // What the script asks where it stays (the devkit's 0013 §20.13); of flags how many, and nothing says which.
+    std::vector<dk::messages::LinesFound::Stay> stays;
+    bool stays_again = false;                                   // the same as the last road's that had any
     std::optional<std::uint32_t> exit;                          // of a process that had ended by itself
   };
   // Pictures have no note each: how many came, had nothing on them or weren't there, and the time they took, since this
@@ -127,8 +127,11 @@ class TalkScripts {
   std::vector<HeardPictured> heard_pictured_;
   std::optional<Pictures> pictures_;
   std::vector<Note> notes_;
+  std::vector<dk::messages::LinesFound::Stay> stays_;  // of the last road that had any
 };
 
 [[nodiscard]] std::string_view to_string(TalkScripts::Note::What what) noexcept;
+// A note for the log: its own line, and one more for each question the script stays at, unless they are the last road's.
+[[nodiscard]] std::vector<Line> lines_of(const TalkScripts::Note& note);
 
 }  // namespace en::shell

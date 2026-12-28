@@ -112,18 +112,6 @@ std::string_view word_of(msg::LinesFound::Stay::How how) noexcept {
   return "otherwise";
 }
 
-std::string stays_of(const msg::LinesFound& f) {
-  std::string out;
-  for (const msg::LinesFound::Stay& s : f.stays) {
-    if (!out.empty()) out += ',';
-    if (s.calling) out += 'c';
-    out += std::to_string(s.question) + ':' + std::string(word_of(s.how)) + ':';
-    out += s.with ? std::to_string(*s.with) : "-";
-    out += ':' + std::to_string(s.times);
-  }
-  return out;
-}
-
 TalkRoad road_of(msg::LinesFound& f) {
   TalkRoad out;
   out.known = f.of == msg::LinesFound::Of::Talk && known(f.why);
@@ -376,7 +364,11 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
     // Which kind of question it is that the reader can't answer; a flag's number stays out of the log.
     if (found->why == Why::Asks) n.asks = found->asks;
     n.more = found->more;
-    n.stays = stays_of(*found);
+    if (!found->stays.empty()) {
+      n.stays = found->stays;
+      n.stays_again = found->stays == stays_;
+      stays_ = found->stays;
+    }
     h.road = road_of(*found);
     n.lines = static_cast<std::uint32_t>(h.road->lines.size());
     n.answers = static_cast<std::uint32_t>(h.road->answers.size());
@@ -397,6 +389,31 @@ std::string_view to_string(What what) noexcept {
     case What::Closed: return "closed";
   }
   return "started";
+}
+
+std::vector<Line> lines_of(const TalkScripts::Note& n) {
+  std::vector<Line> out;
+  Line l("game_lines");
+  l.word("what", "reader").word("does", to_string(n.what)).word("how", n.how).num("ms", n.ms);
+  if (n.what == What::Road) {
+    l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs);
+    if (n.asks) l.num("asks", *n.asks);
+    if (n.more) l.flag("more", true);
+    if (!n.stays.empty()) l.num("stays", n.stays.size());
+    if (n.stays_again) l.flag("again", true);
+  }
+  if (n.exit) l.hex("exit", *n.exit);
+  out.push_back(l);
+  if (n.stays_again) return out;
+  for (const msg::LinesFound::Stay& s : n.stays) {
+    Line stay("game_lines");
+    stay.word("what", "stay").num("question", s.question).word("asked", word_of(s.how));
+    if (s.with) stay.num("with", *s.with);
+    stay.num("times", s.times);
+    if (s.calling) stay.flag("calling", true);
+    out.push_back(stay);
+  }
+  return out;
 }
 
 }  // namespace en::shell

@@ -399,6 +399,7 @@ void Wares::make_body() {
   };
   json at = {{"title", cut_words(title_.empty() ? std::string_view("Wares") : std::string_view(title_), 80)},
              {"layout", "grid"},
+             {"choose", false},  // to look at: nothing is bought by it (O285), and the foot doesn't promise it
              {"empty", !known_ ? (unread_ ? "The goods can't be read." : "Looking...")
                        : tab_ == kAll ? "Nothing for sale now."
                                       : "Nothing of this kind."}};

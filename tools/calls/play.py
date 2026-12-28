@@ -249,15 +249,15 @@ def taken(run):
         said.append(f"Talks with somebody whose body the readings didn't have: {unseen}.")
     halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
+        if f.get("what") == "stay":
+            what = f'{"c" if f.get("calling") == "1" else ""}{number(f, "question")}:{f.get("asked", "?")}:{f.get("with", "-")}'
+            stays[what] = stays.get(what, 0) + 1
         if f.get("what") != "reader":
             continue
         if f.get("does") == "road":
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
             if "asks" in f:
                 kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
-            for stay in filter(None, f.get("stays", "").split(",")):
-                what = stay.rsplit(":", 1)[0]
-                stays[what] = stays.get(what, 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
