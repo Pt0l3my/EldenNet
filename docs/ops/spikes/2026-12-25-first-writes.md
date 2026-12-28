@@ -785,3 +785,10 @@ If a holder is found, its place can be tried in a package of its own, which is a
 is, the place is not kept as those two numbers behind these objects, and the setting may need another way.
 
 With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check.
+
+### 10.8 Played once (round 69, 2026-12-28): nothing was written
+
+The End key was taken for struck before the first change, so all three were refused, and nothing told the tester. The
+questions of 10.6 are all still open. The search of 10.7 met its room's end with one object in five looked into: no
+holder among those says nothing of the others. The round's record is in `docs/ops/probes/2026-11-22-l5.md`. The same
+package may be played again under the same yes.
