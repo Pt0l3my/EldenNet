@@ -2140,6 +2140,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2122 | 2026-12-28 | A memory can be changed right after a talk, and what the player set by hand stays | FACT | `#memory` `#ui` `#engine` `#tests` |
 | 2123 | 2026-12-28 | A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed | FACT | `#engine` `#wares` `#tests` |
 | 2124 | 2026-12-28 | A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read | FACT | `#engine` `#logs` `#tests` |
+| 2125 | 2026-12-28 | A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer | FACT | `#engine` `#voices` `#test` |
 
 ## Entries
 
@@ -30427,3 +30428,22 @@ still names the person or the place.
 - Now each question has a line of its own (`game_lines what=stay`), the same ones as before are counted, not told again,
   and the test reads the lines as the log writes them. No other line of the 46 stand-in cases of talk, wares and floating
   text has a blacked-out word.
+
+### 2125. A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer
+
+`2026-12-28` · FACT · `#engine` `#voices` `#test` · refs: WHY§2032, WHY§2084, O270, O277
+
+- Found by the case for the player's voice files on prealpha.22's packed files, red once in two runs. The reader of
+  the player's sound files and of the game's recordings is one program with one list of answers. The voice samples
+  (`win/samples.cpp`) emptied that list whenever they had a question out, and threw away what wasn't theirs. A file
+  added on the page was read well, its answer thrown away, and the page would have said "Try once more" after 80
+  seconds.
+- In the test it takes the same step of the core for both. In play it takes less: a question of the samples may wait
+  while the chat box is open or a fight goes on, and every file added meanwhile is lost. It has been so since the
+  custom voices came (prealpha.16). The owner's own files all went in, so nobody saw it.
+- The answer is now taken by its number (`take_heard(ref)`), as the other asker always did. The form that takes
+  everything stays for the tests alone, and its comment says so.
+- For the next shared list of answers: whoever takes one names the one they want. Two askers behind one reader are two
+  readers of one queue.
+- The other red case of that round was the test's own haste: it read the log in the moment the answer came, and the
+  line is written by another thread some milliseconds later. It waits for the line now.

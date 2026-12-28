@@ -3805,6 +3805,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2122): the owner's round with prealpha.21 passed, but OK on Matters did nothing at first: a
     change was refused for two minutes after a talk. No change waits for a talk now, and what was set by hand stays
     (engine wip/b36).
+    That morning (engine d07cf79f3): with the owner in 0.1.0-prealpha.22, with GraceUI 0.2.196, in nine steps; 43 cases
+    ran on the packed files. Left: what they find.
 
 ## S13 v0.4 War cries
 
@@ -5689,6 +5691,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2123): the goods themselves are built and shown in the stand-in game: what is for sale now,
     its price and stock, its words and its picture from the player's own files, under the game's nineteen tabs. Every
     place in the game's tables is still a lead, so next is the first look in play beside the game's own window.
+    That morning (engine d07cf79f3): that first look is with the owner in 0.1.0-prealpha.22: the list in the chat box
+    and on the screen, held against the game's own, and the goods against the game's own shop, with one piece bought
+    there. Left: what they find, a question's answers on the screen, and a row found by the player's own words.
 
 ### S15.2 GraceUI 0.6
 
