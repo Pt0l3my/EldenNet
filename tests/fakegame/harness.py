@@ -18747,7 +18747,10 @@ def check_gal(r, kind, own=False):
     need(stores["params"] == "2" and stores["param_name_id"] == "1101", "params %s" % stores, failures)
     need(int(stores["playthroughs"]) >= (2 if kind == "reload" else 1) and stores["name_len"] == "13",
          "playthroughs %s, name %s" % (stores["playthroughs"], stores["name_len"]), failures)
-    need(int(status["renders"]) > 100 and int(status["render_present"]) > 100, "render feed %s/%s" %
+    # Nothing moves in this scene, so our own thread gives ten feeds a second (TaskOptions::rest_us). galtest follows one
+    # person of the first world alone, which with "reload" lasts 240 frames and the stall of 1.5 s: some 55 feeds.
+    present = 40 if kind == "reload" and own else 100
+    need(int(status["renders"]) > 100 and int(status["render_present"]) > present, "render feed %s/%s" %
          (status["renders"], status["render_present"]), failures)
     # The probe's slot searches found each AOB static's slot.
     found = {}
