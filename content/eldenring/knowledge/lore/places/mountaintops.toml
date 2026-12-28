@@ -88,7 +88,7 @@ subjects = ["region:snowfield"]
 audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3
-topics  = ["consecrated snowfield", "hidden snowfield", "snowfield", "inner consecrated snowfield"]
+topics  = ["consecrated snowfield", "hidden snowfield", "snowfield", "inner consecrated snowfield", "secret medallion"]
 near    = ["snow", "snowing", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:places.mountaintops.hidden_field"]
@@ -96,7 +96,7 @@ lexicon = ["Consecrated", "Snowfield", "Mountaintops", "Grand", "Lift", "Rold"]
 content = "base"
 drafted = "assisted"
 review  = "B25-the-far-places"
-text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret token."
+text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret medallion."
 
   [[entry.part]]
   id      = "town"
@@ -171,6 +171,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "contender"
   topics  = ["lord contender's evergaol", "lord contender"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Lord", "Contender", "Evergaol", "Mountaintops", "Tarnished", "Elden"]
 
     [[entry.part.version]]

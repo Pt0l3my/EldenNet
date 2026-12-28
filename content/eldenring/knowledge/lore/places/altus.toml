@@ -254,6 +254,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "lineage_gaol"
   topics  = ["golden lineage evergaol", "golden lineage"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
 
     [[entry.part.version]]

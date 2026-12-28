@@ -77,7 +77,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   id      = "crater"
   when    = ["world('star_fallen')"]
   spoiler = 1
-  topics  = ["crater", "fallen star", "where the star fell", "great pit", "hole in the ground", "big hole", "huge hole", "great hole"]
+  topics  = ["crater", "fallen star", "falling star", "star fell", "star fall", "star land", "star come down", "great pit", "hole in the ground", "big hole", "huge hole", "great hole"]
   text    = "A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it."
 
   [[entry.part]]
@@ -85,7 +85,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   audience = ["home:limgrave~rumour", "kind:learned~rumour"]
   when    = ["world('star_fallen')"]
   spoiler = 2
-  topics  = ["under the pit", "city under the earth", "bottom of the pit"]
+  topics  = ["under the pit", "city under the earth", "bottom of the pit", "into nokron", "get to nokron", "way to nokron", "reach nokron", "find nokron", "where is nokron", "road to nokron", "down to nokron"]
   text    = "The pit the fallen star left goes down to a city under the earth that no road reached before."
 
   # B107: a landmark.
@@ -318,6 +318,7 @@ id      = "lore.places.limgrave.south_gaol"
 when    = ["true"]
 spoiler = 0
 topics  = ["forlorn hound", "evergaol in the south"]
+near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
 see     = ["lore.customs.law.gaols"]
 src     = ["lore-note:places.limgrave.south_gaol"]
 lexicon = ["Forlorn", "Hound", "Evergaol"]
@@ -402,6 +403,7 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "stormhill_gaol"
   subjects = ["region:stormhill"]
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
 
     [[entry.part.version]]

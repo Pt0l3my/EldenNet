@@ -1,0 +1,25 @@
+# The general beaten and the star fallen, with the witch's service taken (B204; docs/lore/reviews/B204 on docs/lore).
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "b204_star"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid",
+           "altus", "gelmir", "volcano_manor", "leyndell", "mountaintops", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boss.radahn" = true
+"blaidd.darriwil" = true
+"blaidd.sworn" = true
+"blaidd.searching" = true
+"blaidd.festival_wait" = true
+"blaidd.after_star" = true
+"ranni.met_in_tower" = true
+"ranni.in_service" = true
+"story.star_fell" = true

@@ -606,9 +606,10 @@ known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
-known topic fact s0 text lore.places.liurnia.tombs#royal_grave
+known topic fact s0 v0 lore.places.liurnia.tombs#royal_grave
     The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
-    to it is through the house and out at the back.
+    to it is through the house and out at the back. An onyx lord is held in it, one of the tall people with skin of
+    stone.
 known topic fact s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic fact s0 text lore.places.liurnia.traders
@@ -1958,6 +1959,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
+- known topic fact s0 v0 lore.places.liurnia.tombs#royal_grave
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -2044,6 +2046,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 v1 lore.places.liurnia.tombs#malefactor
     The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
     the high ground in the south of Liurnia, looking over the lake.
++ known topic fact s1 v1 lore.places.liurnia.tombs#royal_grave
+    The onyx lord who was held in the Royal Grave Evergaol, one of the tall people with skin of stone, is in it no more.
+    It stands empty behind the manor in the north of Liurnia, to the east.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic fact s2 v2 lore.places.liurnia.talk#now

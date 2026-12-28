@@ -87,6 +87,10 @@ kinds  = ["folk", "trader", "traveller", "lowly", "robber"]
 faction = "volcano_manor"
 when    = ["since('manor_reunion') && !since('last_shop')"]
 
+[[belongs.tie]]                     # the tale he tells by the lake (B204)
+to   = "lore.beasts.horrors.iron_tale"
+when = ["passed('patches.lake')"]
+spoiler = 1
 [[belongs.tie]]                     # him, as his marks tell it
 to     = "lore.places.limgrave.river#waylaid"
 when   = ["false"]

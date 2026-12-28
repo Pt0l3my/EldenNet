@@ -10,6 +10,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
 [flags]
 "boss.adan" = true
 "boss.bols" = true
+"boss.royal_grave_prisoner" = true
 "boss.adula" = true
 "story.hub_open" = true
 "boss.margit" = true

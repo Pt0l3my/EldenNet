@@ -92,6 +92,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "sellia_gaol"
   topics  = ["sellia evergaol"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
 
     [[entry.part.version]]

@@ -55,7 +55,7 @@ block   = "self"
 when    = ["during('last_trial')"]
 spoiler = 2
 lexicon = ["Mohg"]
-text    = "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord, Mohg."
+text    = "You have given this Tarnished a white cloth to stain with a maiden's blood: any maiden's, for they have none of their own. When they bring it back you will make them a knight of your lord, Mohg."
 
 [[segment]]
 id      = "knighted"
