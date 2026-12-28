@@ -3365,3 +3365,16 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   - A state that only a way back leads to, as the flags stand, was never gone through. Its rows were missing.
   - Something chosen on one of two ways counted as chosen on both.
 - **How rare:** 258 of 800,000 comparisons before, 32 after, in 8 of 100,000 scripts. In 2 more a row is told only once the flags are known; I haven't looked into why. Both are in §25.3.
+  - Later (2026-12-28): asked the way EldenNet asks (with the flags the last reading needed, until that is nothing new), the list was the one with every flag known in each of 754,836 comparisons over the same 100,000 scripts, after three readings at most. So nothing that §25.3 names as left over comes from a flag; it can only come from what is no flag. It stands as a test (`test/persons-list`). The scripts are made up: the game's own may need more readings.
+
+### y1.217 Rogier's first errand: 11109505 is the best guess, and D waits for it; Fia's talks were never read
+
+`2026-12-28` · FACT for what the scripts set and ask (en-0081, en-0082, en-0084; game 2.7.2.0); LIKELY for what a flag means · `#devkit` `#datapiler` `#talk` `#quests` · refs: Lore's 71; DP52, DP53, DP54; y1.68
+
+- **What Lore asks:** which flag stands for `rogier.mark_sought`, and whether Fia's map (`fia.clue`, 400334) waits for it.
+- **In Rogier's talk of the Hold** 11109505 is the first of his steps in stage 3907. 11109506, his second errand, can only be set with 11109505 set. It needs 11109529 as well, which neither of his scripts sets: LIKELY that the print is carried.
+- **Both of D's scripts ask 11109505** and set 11109623 and 11109621 further on. So D has something to say once Rogier has got that far.
+- **LIKELY 11109505 is the first errand told.** One thing speaks against it: 11102750 is set right after it, and D's 11102770 looks like the same kind of flag, for the first talk in the Hold. 11109505 could then mean no more than that they have spoken there. Without it the talk goes on by 10009616, or by 11109530 where that is clear.
+- **Fia's two talks (322001110, 322011203) aren't read.** en-0109 asked for them, but its list was full and left them out.
+- **en-0123** (DP52, DP53, DP54; numbers only, no Smithbox) asks for both: every flag of her talks, and what stands before 48 flags of hers and Rogier's, 11109505 and 11109529 among them. It passed the check here. It waits beside en-0121 and en-0122 for a run that is needed anyway.
+- *Later (2026-12-28, the same hour):* two sentences above say too much. 11109505 isn't shown to be the first of his steps: the list is in the order of the script, not of play, and 11109530 stands before it there. What is shown is that 11109506 needs it. And of his two scripts one alone was read whole: that one doesn't set 11109529.
