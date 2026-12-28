@@ -1,0 +1,107 @@
+#pragma once
+// The answer the Tarnished gave in words, chosen in the game's own list or question for them (O286; proposal 0024 §7):
+// the light is moved to its line, one line at a time, and the line is chosen, by single taps that GraceUI gives the
+// game's read of the keyboard (its `tap_list`). This is the order of it, and every way it stops. Pure: the shell's
+// overlay side brings what the game's window shows and makes the taps.
+//
+// - **Looked at before each tap and after it.** A tap is asked for on a look at the game's window that is newer than
+//   the end of the tap before, and the light must have gone where it was sent. The choice is asked for only on a look
+//   that shows the right line lit, and while our own box holds the player's keys, mouse and pad: it is open as long as
+//   the question stands, so no key of theirs answers instead.
+// - **Straight there, never round.** A list goes round at its ends and a question doesn't, so neither is asked to.
+// - **Chosen once.** After the choice's tap was taken nothing more is pressed, whatever comes. The number that the
+//   game gives for what was chosen must be the wanted one; another one means that what is known of this window is
+//   wrong, and nothing is chosen for the player any more until the next start (`spoiled`).
+// - **Whatever isn't as it was ends it**: another window, another number of lines, something chosen by hand, the player
+//   pressing, the time up. Then the player chooses by hand, as without EldenNet.
+#include <cstdint>
+#include <optional>
+#include <string_view>
+
+#include "en/core/game_question.hpp"
+
+namespace en::shell {
+
+inline constexpr std::uint64_t kPickMs = 5'000;       // from the first step to the choice's tap
+inline constexpr std::uint64_t kPickLookMs = 1'200;   // for the light to stand where a tap sent it: two slow snapshots
+inline constexpr std::uint64_t kPickFreshMs = 150;    // how old the look may be on which a tap is asked for
+inline constexpr std::uint64_t kPickChosenMs = 2'000; // for the game to say what was chosen
+inline constexpr std::uint32_t kPickSpareTaps = 2;    // beyond the lines there are to go, for taps that never arrived
+inline constexpr std::uint32_t kPickLines = 16;       // no list of the game's is longer
+
+// The game's window at one look.
+struct WindowSeen {
+  std::uint32_t id = 0;     // core::GameQuestion's
+  std::uint32_t lines = 0;  // that it shows, and which is lit, from 0
+  std::uint32_t lit = 0;
+  std::optional<std::int64_t> chosen;  // the chosen one's own number, once something was
+  std::uint64_t at = 0;                // when it was looked at
+
+  friend bool operator==(const WindowSeen&, const WindowSeen&) = default;
+};
+
+enum class Tap : std::uint8_t { None, Up, Down, Choose };
+// What became of the one asked for last.
+enum class Tapped : std::uint8_t {
+  Nothing,  // no news
+  Taken,    // under way
+  Given,    // the game read it
+  Unread,   // it never arrived
+  Player,   // the player pressed something, or GraceUI let go of it for a reason of its own
+  Later,    // not just now: ask again
+  Refused,  // not at all: the player hasn't allowed it, or too many
+};
+
+// For the log, and what the core is told.
+enum class PickEnd : std::uint8_t {
+  Done,     // chosen, and the game says so
+  Gone,     // the window went, or somebody chose by hand: nothing left to do
+  Changed,  // it isn't the window that was read
+  Lost,     // the light didn't go where it was sent
+  Player,   // the player pressed something
+  Refused,  // GraceUI takes no taps of ours
+  Late,     // out of time
+  Wrong,    // the game chose another line than the wanted one
+};
+[[nodiscard]] std::string_view to_string(PickEnd e) noexcept;
+// What the core hears of it; empty: nothing, for the window's going tells it.
+[[nodiscard]] std::optional<core::ChoiceEnd> told(PickEnd e) noexcept;
+
+class LinePick {
+ public:
+  // Nothing while one is under way, or after one that went wrong.
+  bool begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now);
+
+  struct In {
+    std::uint64_t now = 0;
+    std::optional<WindowSeen> seen;  // the newest look; empty: no window of the game's is up
+    bool ours = false;               // our own box holds the keyboard, the mouse and the pad
+    Tapped tapped = Tapped::Nothing;
+  };
+  struct Out {
+    Tap tap = Tap::None;
+    std::optional<PickEnd> end;
+  };
+  Out step(const In& in);
+  void stop() noexcept { want_.reset(); }  // the feature is turned off, the world is left
+
+  [[nodiscard]] bool busy() const noexcept { return want_.has_value(); }
+  [[nodiscard]] bool spoiled() const noexcept { return spoiled_; }
+  [[nodiscard]] std::uint32_t taps() const noexcept { return taps_; }  // of the last one, for the log
+
+ private:
+  Out ended(PickEnd e);
+
+  std::optional<core::ChosenAnswer> want_;
+  std::uint32_t lines_ = 0;
+  std::uint64_t since_ = 0;
+  Tap asked_ = Tap::None;       // the tap that was asked for and isn't over
+  bool chose_ = false;          // the choice's tap was taken: nothing is pressed any more
+  std::uint64_t over_at_ = 0;   // the end of the last tap: only a look after it counts
+  std::uint32_t to_ = 0;        // where the last move leads
+  bool moved_ = false;          // it was read, and the light hasn't been seen there yet
+  std::uint32_t taps_ = 0, most_ = 0;
+  bool spoiled_ = false;
+};
+
+}  // namespace en::shell
