@@ -752,6 +752,32 @@ TEST_CASE("own lines: who speaks up again is told what they opened with the last
   CHECK(says(60, "The wind turns.").empty());
 }
 
+TEST_CASE("own lines: what somebody opened with lately isn't said once more, word for word") {
+  Road r;
+  r.live = true;
+  r.dist = 6.0f;
+  r.spoke["greet_player"] = 900;  // greeted already: these are remarks of their own, which have no seed
+  const auto says = [&](int minutes, const std::string& line) {
+    const std::size_t had = r.said.size();
+    r.at(1000 + minutes * 60000, {r.tick()});
+    r.answer(line);
+    if (r.page) {
+      r.ack_page();
+    } else if (!r.views.empty()) {
+      r.ack_view();
+    }
+    return r.said.size() == had ? std::string("-") : r.said.back().text;
+  };
+  CHECK(says(0, "The oil runs low again tonight.") == "The oil runs low again tonight.");
+  CHECK(says(10, "The oil runs low again tonight.") == "-");
+  CHECK(r.count(BarkNote::What::Dropped, "again") == 1);
+  // The rest of a line stands, and a manner of speaking of three words is nobody's to take.
+  CHECK(says(20, "The oil runs low again tonight. Mind the ford.") == "Mind the ford.");
+  CHECK(says(30, "Mind the ford.") == "Mind the ford.");
+  CHECK(says(40, "The wind has turned to the east.") == "The wind has turned to the east.");
+  CHECK(says(50, "The oil runs low again tonight.") == "The oil runs low again tonight.");  // three others since
+}
+
 TEST_CASE("own lines: one whose file says ambient = false starts no idle remark; it still greets (NPC §4.5)") {
   Road r;
   r.live = true;

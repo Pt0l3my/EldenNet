@@ -708,8 +708,8 @@ type = "choice"
 default = "talk"
 choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk, or I hold its key" }, { value = "key", label = "Only while I hold its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once."
-synonyms = ["menu", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
+help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
 home = "settings.interface"
 effect = "now"
 availability = "live"

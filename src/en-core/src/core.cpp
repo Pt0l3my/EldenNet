@@ -2476,6 +2476,12 @@ void Core::run_memory(Mono at, Outputs& out) {
   if (const std::optional<augur::Mono>& blow = augur_.world().last_combat_signal(); calm_since_ && blow) {
     calm_since_ = std::max(*calm_since_, *blow);
   }
+  // A lived record that waits to be asked for once more gives way to a talk's own memory: it is due still, and its quiet
+  // moment comes again.
+  if (memory_run_ && memory_run_->lived && memory_run_->retry_at && calm_since_ && at >= *calm_since_ + 10000 &&
+      !store_.runnable().empty()) {
+    memory_run_.reset();
+  }
   if (memory_run_) {
     if (memory_run_->retry_at && at >= *memory_run_->retry_at && calm) send_memory(at, out);
     return;
