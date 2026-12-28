@@ -600,6 +600,23 @@ animation of the game's with the turn in it, asked for by a number. Both are new
   moves, the same looks before each write, and `turn_all` is not needed. Bodies that keep the copies (beasts, and
   whoever else) are a question for later: whether theirs follow is not known.
 
+### 9.6 What round 68 showed (package 74 V2, 2026-12-28)
+
+- **FACT: he can be turned after a player who walks,** all the way round and more than once, by +0x50 alone: 22.9 s, 24
+  aims. He stayed about 40° behind. That is our plan's doing, not the game's: it aims anew only when the player is 30°
+  off, and it looks four or five times a second.
+
+- **FACT: he can be turned while he speaks,** and the game writes nothing at the place then either (703 looks). Within
+  two seconds he faced the player and stayed so, and the talk took as long as it always does.
+
+- **Not shown: a whole talk.** Our program let go after 3.1 s, for a fault of its own: one look that missed him (LIKELY;
+  the probe's log of the round says how that is known). Whether a new line or the talk's end moves the heading is open.
+  It is no reason for a round of its own: it can ride with the next package that writes beside a person, with the
+  owner's yes to that package.
+
+- **For EldenNet itself:** a reading in which the person is missing must not end the turn. Its snapshot keeps somebody
+  for 300 ms; whoever holds a turn needs at least two of its own readings.
+
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
 The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
