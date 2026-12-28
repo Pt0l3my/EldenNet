@@ -92,6 +92,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 "boss.vyke" = true
 "boss.adan" = true
 "boss.bols" = true
+"boss.crystal_knight" = true
 "boss.stormhill_prisoner" = true
 "boss.weeping_prisoner" = true
 "boss.royal_grave_prisoner" = true

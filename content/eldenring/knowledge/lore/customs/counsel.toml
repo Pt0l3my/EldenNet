@@ -77,7 +77,7 @@ text    = "Before the gate to Leyndell sits a huge knight in gold on a huge hors
 [[entry]]
 id      = "lore.customs.counsel.risen_lion"
 audience = ["home:weeping_peninsula", "kind:soldier~rumour"]
-when    = ["!passed('edgar.released')"]
+when    = ["!flag('boss.headland_beast') && !passed('edgar.released')"]
 spoiler = 0
 topics  = ["leonine", "misbegotten", "beast in the castle", "beast in morne", "beast at morne", "lion in the castle", "beat the beast", "fight the beast", "guards the sword"]
 src     = ["lore-note:customs.counsel.risen_lion"]
@@ -105,7 +105,7 @@ text    = "Whoever fights with sorcery needs a moment to shape each spell, and t
 [[entry]]
 id      = "lore.customs.counsel.red_wolf"
 audience = ["faction:academy"]
-when    = ["!flag('boss.rennala')"]
+when    = ["!flag('boss.academy_wolf') && !flag('boss.rennala')"]
 spoiler = 1
 topics  = ["red wolf", "radagon's wolf", "wolf in the academy", "beat the wolf", "fight the wolf", "red beast in the academy"]
 src     = ["lore-note:customs.counsel.red_wolf"]
@@ -132,7 +132,7 @@ text    = "Radahn is held to be more than a match for any one warrior. He shoots
 [[entry]]
 id      = "lore.customs.counsel.swamp_commander"
 audience = ["home:caelid", "kind:soldier~rumour"]
-when    = ["!passed('gowry.needle_in')"]
+when    = ["!flag('boss.swamp_commander') && !passed('gowry.needle_in')"]
 spoiler = 0
 topics  = ["o'neil", "oneil", "commander in the swamp", "beat the commander", "fight the commander"]
 src     = ["lore-note:customs.counsel.swamp_commander"]
