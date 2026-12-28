@@ -37,6 +37,15 @@ subcategory of `beasts`.
 - **Test questions:** what the woman on wheels is.
 - **Lexicon:** none.
 
+### iron_tale: the tale of the one below the waterwheel (B204)
+- **Held to be so:**
+  - [W s1, the trickster's own page] By the lake he tells of one that still stands at the bottom of the academy's great
+    waterwheel. Whoever is caught in it on purpose is sent, as he was told, to the foot of the Erdtree.
+- **Who would know it, and from when:** he alone, by a tie, from his shop by the lake on (`patches.lake`).
+- **Versions:** none.
+- **Leaves out:** that it leads to another place than he was told; the player finds that out.
+- **Lexicon:** Erdtree.
+
 ### star_beasts: the beasts from the sky
 - **Held to be so:**
   - [W, the page on them] Four-legged beasts cased in crystal, come down with falling stars, with a power over

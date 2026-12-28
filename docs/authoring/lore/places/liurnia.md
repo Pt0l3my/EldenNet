@@ -229,6 +229,8 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Later (2026-12-28, B203):** the captive is told now, with a second wording of level 1 once
   `flag('boss.royal_grave_prisoner')` holds (1036500800, y1.198). An onyx lord [WIKI s0, its page; the owner's game
   says so of the name on the bar, en-0121], one of the people of `peoples.ancients.stone_lords`.
+  The three gaols of the lake country, and the six told in the other lands, have `near` phrases since then ("any
+  evergaols", "nearest evergaol"): asked for the ones around, a speaker had only what an Evergaol is.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**
