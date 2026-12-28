@@ -16026,15 +16026,23 @@ def check_read_speaker(result, plan=13):
         hand = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] == 4]
         slots = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] < 4]
         hand_parts = [i for i, r in enumerate(tape.roots) if r["kind"] == 6 and r["part"] == 4]
-        at_hand, seated, minus = set(), set(), set()
+        # (A distance of -1 counts once it has stood for a second in all: the game makes its list anew in place, and a
+        # look into that may find one's place with another's distance, until the next look.)
+        at_hand, seated, minus, last, ms = set(), set(), {}, set(), 0
         for record in tape.records():
-            if record[0] == tool.AT and record[2] != 0:
+            if record[0] == tool.LOOK:
+                for one in last:
+                    minus[one] = minus.get(one, 0) + record[1] - ms
+                ms = record[1]
+            elif record[0] == tool.AT and record[2] != 0:
                 if hand and record[1] == hand[0]:
                     at_hand.add(record[2])
                 elif record[1] in slots:
                     seated.add(record[2])
             elif record[0] == tool.NEAR:
-                minus |= {n[1] for n in record[1] if n[4] < 0}
+                last = {n[1] for n in record[1] if n[4] < 0}
+        print("    a distance of -1: %s ms" % sorted(minus.values()))
+        minus = {one for one, stood in minus.items() if stood >= 1000}
         need(len(hand) == 1 and len(slots) == 4 and len(hand_parts) == 32,
              "the hand's roots: %s, the near slots %s, the hand's parts %d" % (hand, slots, len(hand_parts)), failures)
         need(len(at_hand) == min(shape_talks(plan), 2) and at_hand == minus and minus <= seated,
