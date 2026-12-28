@@ -2219,4 +2219,4 @@ Where the files lie and how they are laid out I know from memory and from what i
 - Invented binders, tables and scripts for each rule; the library as a whole on an invented game; DataPiler's two steps with the real library on another.
 - 24 faults put in on purpose. Three went by unseen at first: which of two faults is told, a block's length held against its pictures, and the body 0. Each has its case now.
 - The address and undefined-behaviour sanitizers, and a fuzz target each (`dk_movements`; `dk_script` now looks for played movements too), 90 seconds without a fault.
-- Not yet on the game's own files: `en-0129` does that.
+- On the game's own files (2026-12-28, `en-0129`, game 2.7.2.0): every lead of 26.2 held. 27 of 27 bodies read in 0.6 s, from 54 binders, 16 of them a part and 11 by sets; `agree` is `files` (9,797); no table amiss of 662, with 17,527 entries; `silent` is 0 of 79. Of the scripts, 586 were read, and no step of another kind holds one of our people and a movement asked about. What it says of people is y1.227 and y1.228.
