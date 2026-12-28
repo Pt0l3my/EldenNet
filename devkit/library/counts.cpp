@@ -229,6 +229,14 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
     const auto& n = x.scripts;
     give({EN_DK_TALLY_STAYS, {named(x.stir), named(x.calling), named(x.question), x.with}, {n[0], n[1], n[2], n[3], n[4]}});
   }
+  for (const auto& x : c.done) give({EN_DK_TALLY_DONE, {x.bank, x.kind}, {x.scripts}});
+  for (const auto& x : c.sought) {
+    give({EN_DK_TALLY_SOUGHT, {static_cast<std::int32_t>(x.what), named(x.of), named(x.with)}, {x.n[0], x.n[1], x.n[2], x.n[3]}});
+  }
+  for (const auto& x : c.near) {
+    give({EN_DK_TALLY_NEAR, {static_cast<std::int32_t>(x.what) + (x.sought ? 10 : 0), named(x.of), static_cast<std::int32_t>(x.how), x.with},
+          {x.n[0], x.n[1], x.n[2], x.n[3]}});
+  }
   return give.done();
 }
 

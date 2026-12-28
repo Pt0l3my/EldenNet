@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 22u
+#define EN_DK_ABI 24u
 
 #ifdef __cplusplus
 extern "C" {
@@ -518,10 +518,37 @@ enum {
                                it is another one than it had alone */
   EN_DK_TALLY_STAYS = 16,   /* What is asked where scripts stay: those that wait or come round and never came to the talk's
                                key where nothing happens, or say no line after a stir; of: the stir, 0 in the machine called last
-                               and 1 in one that waits for another, the question, a number up to 100 that its answer is held
+                               and 1 in one that waits for another, or 2 on the way from the talk's key back to it where no line
+                               is said, the question, a number up to 100 that its answer is held
                                against, -1 and -2 as in EN_DK_TALLY_COMPARED, or -3 for one that isn't known, for none and for
                                a flag; n: scripts where it is to be the same, another, above or at least, below or at most, or
                                is held against nothing */
+  EN_DK_TALLY_DONE = 17,    /* A kind of call that is done on the way from the talk's key back to it, where no line is said; of:
+                               bank, kind, which is 0 for calls of a machine; n: scripts */
+  EN_DK_TALLY_SOUGHT = 18,  /* What came of looking for the flags and answers with which those scripts say a line; of: what, and
+                               0: nothing; n: scripts, runs, scripts given up before all was tried
+                               1: 1 the key pressed later, 2 asked for again without an end; n: scripts that say a line then
+                               2: how many answers were changed, 3 for more, 4 where one is how somebody fares (gone off, dead,
+                                  struck, their health, why a talk is broken off): LIKELY no line of the talk; n: scripts that say a
+                                  line with that, 1, 2 to 5, more
+                               3: how many flags were, 8 for more; n: scripts
+                               4: a question, its answer then, -1 for one that isn't 0 to 100; n: scripts, those where no other was
+                               5: why the run ends behind the line, the question, as in EN_DK_TALLY_HALT; n: scripts */
+  EN_DK_TALLY_NEAR = 19,    /* Of those that nothing brings to a line, the place nearest to one that they come to, on a map of all
+                               ways through the script where only what can't be for somebody near and well is shut; of: what, for
+                               the flags as they stand, and 10 more for the nearest of all runs with other flags and answers, and
+                               0: the steps left, 9 for more, 10 where no way leads to a line; 0; what is shut on the map, 0 also
+                                  what flags rule out that never change, 1 how somebody fares alone, 2 words that never come out, 3
+                                  nothing; n: scripts
+                               1: a question that a branch asks which leads nearer, -1 for how the machine called stands, -2 for
+                                  none; how it is held, 0 the same, 1 another, 2 above or at least, 3 below or at most, 4 against
+                                  nothing; a number up to 100 that it is held against, and -1 to -3 as in EN_DK_TALLY_STAYS; n:
+                                  scripts, those where the branch held, didn't, and wasn't looked at
+                               2: likewise of the branch taken there instead, 3: or by a machine that had called this one
+                               4: 1 its machine came back there, 2 it was there to the end; n: scripts
+                               5: what the machine called there had come back with when a branch of 1 was looked at, up to 100,
+                                  -1 for another, -3 for none or one that isn't known, -4 while it was at it; n: scripts
+                               6: the bank of a call that is done there; 0; its kind, 0 for calls of a machine; n: scripts */
 
   /* en_dk_count_voices */
   EN_DK_TALLY_BANKS = 20,       /* n: banks, those that can't be read, those cut short, sounds that no recording holds;

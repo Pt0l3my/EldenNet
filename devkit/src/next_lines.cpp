@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <cstddef>
 #include <deque>
 #include <map>
@@ -9,6 +10,7 @@
 #include <set>
 #include <span>
 #include <tuple>
+#include <utility>
 
 #include "en/dk/sha256.hpp"
 #include "talk_calls.hpp"
@@ -34,6 +36,10 @@ class Run {
       decltype(here_before()) told;
       if (!waited) told = here_before();
       waited = false, later_.reset();
+      if (told && soon()) {
+        time_ = now_.patience, waited = true;
+        continue;
+      }
       if (told) {
         // The lines on the way into the state it came back to were said a second time.
         for (std::size_t n = told->lines; n > 0 && out_.lines.size() > told->lines && out_.lines[n - 1] == out_.lines.back(); --n) {
@@ -52,6 +58,7 @@ class Run {
         if (do_calls(d, talk_.states()[out_there_[d].state].lasts, false) && comes_back(d)) moved = true;
       }
       if (moved || halted_ || changes != changes_) continue;
+      if (soon()) later_ = std::min(later_.value_or(now_.patience), now_.patience - time_);
       if (!later_) return halt(TalkHalt::Waits), finished();
       time_ += *later_ + kMoment, waited = true;
     }
@@ -76,6 +83,12 @@ class Run {
   NextLines finished() {
     if (out_.why == TalkHalt::Choice) out_.offered = std::move(offered_);
     out_.work = limits_.max_work - left_, out_.seconds = time_;
+    if (TalkSince& s = out_.since_then; s.at != Talk::kNone) {
+      s.seconds = time_ - done_at_;
+      const std::set<std::uint32_t> once(entered_.begin() + static_cast<std::ptrdiff_t>(entered_then_), entered_.end());
+      s.states.assign(once.begin(), once.end());
+      s.lines = static_cast<std::uint32_t>(out_.lines.size() - std::min(out_.lines.size(), lines_then_));
+    }
     return std::move(out_);
   }
   void halt(TalkUnclear why) { halt(TalkHalt::Unclear, static_cast<std::int64_t>(why)); }
@@ -140,13 +153,122 @@ class Run {
     return first ? std::nullopt : std::optional(at->second);
   }
 
+  // Whether the player is still to do what is answered once, and it was asked for.
+  [[nodiscard]] bool soon() const { return awaited_ && time_ < now_.patience; }
+  [[nodiscard]] bool done() const noexcept { return out_.since_then.at != Talk::kNone; }
+  // A branch was taken: where it asked for what the player does, they have done it.
+  void taken(std::size_t d, const std::set<std::int64_t>& once) {
+    used_.insert(once.begin(), once.end());
+    if (once.empty() || done()) return;
+    out_.since_then.at = out_there_[d].state;
+    done_at_ = time_, entered_then_ = entered_.size(), lines_then_ = out_.lines.size();
+    for (std::size_t f = 0; f < out_there_.size(); ++f) been_to(f);
+  }
+
+  [[nodiscard]] TalkPlace place(std::size_t d) const { return {out_there_[d].state, out_there_[d].given}; }
+  void been_to(std::size_t d) {
+    if (now_.looks_aside && done() && out_.since_then.places.size() < kMostPlaces) out_.since_then.places.insert(place(d));
+  }
+  [[nodiscard]] TalkLook looked(std::size_t d, std::uint32_t branch, bool held) const {
+    using Called = Frame::Called;
+    using Stands = TalkLook::Stands;
+    const Frame& f = out_there_[d];
+    const Stands stands = f.called == Called::Out    ? Stands::Out
+                          : f.called == Called::Back ? Stands::Back
+                          : f.called == Called::None ? Stands::None
+                                                     : Stands::Ended;
+    return {branch, held, stands, f.with};
+  }
+  // The machine `d` goes on by a branch, and all that it had called are dropped where they stand.
+  void leaves(std::size_t d, std::uint32_t branch) {
+    if (!now_.looks_back || !done()) return;
+    for (std::size_t f = d; f < out_there_.size(); ++f) {
+      if (out_.since_then.left.size() < kMostPlaces) out_.since_then.left.emplace(place(f), std::pair(place(d), looked(d, branch, true)));
+    }
+  }
+
+  // What would have turned a branch: `aside` works out the words of the same branches with nothing known.
+  void look_aside(std::size_t d, std::uint32_t branch, bool held, TalkWords& aside) {
+    const std::size_t before = aside.held.size();
+    if (!spend(talk_.branches()[branch].words.size())) return;
+    const auto value = aside.work_out(talk_.branches()[branch].words);
+    if (!value || !aside_.emplace(branch, out_there_[d].given).second) return;
+    const Condition so = aside.holds(*value);
+    std::vector<TalkAnswer> all, one;  // those that it takes all of, and those of which one may do
+    for (const TalkHeld& h : std::span(aside.held).subspan(before)) {
+      if (h.question == kAsksFlag || used_.contains(h.question)) continue;
+      if (std::any_of(now_.clocks.begin(), now_.clocks.end(), [&](const TalkClock& c) { return c.question == h.question; })) continue;
+      const bool known = h.with || h.how == TalkHow::Bare || h.how == TalkHow::Otherwise;
+      const auto with = known ? answer_for(held ? otherwise(h.how) : h.how, h.with.value_or(0)) : std::nullopt;
+      if (!with) {
+        if (held || h.either) continue;
+        return;  // it wants what isn't known
+      }
+      if (*with != answer_of(h.question)) (held || h.either ? one : all).push_back({h.question, *with});
+    }
+    // What holds stops holding with any of its flags or answers; what doesn't may want flags and answers together.
+    const Ways& ways = held ? so.no : so.yes;
+    const auto put = [&](const Ways::Way* way, const TalkAnswer* either) {
+      TalkAside its;
+      for (std::size_t n = 0; way != nullptr && n < way->size(); ++n) {
+        const Need& need = (*way)[n];
+        if (flag_of(need.flag) != need.set) its.flags.emplace_back(need.flag, need.set);
+      }
+      if (!held) its.answers = all;
+      if (either != nullptr) its.answers.push_back(*either);
+      if (its.flags.empty() && its.answers.empty()) return;
+      if (out_.since_then.aside.size() < kMostAside) out_.since_then.aside.insert(std::move(its));
+    };
+    for (const Ways::Way& way : ways.each()) {
+      put(&way, nullptr);
+      for (std::size_t i = 0; !held && i < one.size(); ++i) put(&way, &one[i]);
+    }
+    for (std::size_t i = 0; held && i < one.size(); ++i) put(nullptr, &one[i]);
+  }
+  static TalkHow otherwise(TalkHow how) {
+    switch (how) {
+      case TalkHow::Same: return TalkHow::NotSame;
+      case TalkHow::NotSame: return TalkHow::Same;
+      case TalkHow::Above: return TalkHow::AtMost;
+      case TalkHow::AtLeast: return TalkHow::Below;
+      case TalkHow::Below: return TalkHow::AtLeast;
+      case TalkHow::AtMost: return TalkHow::Above;
+      case TalkHow::Bare: return TalkHow::Same;  // as 0
+      default: return how;
+    }
+  }
+  // An answer that is as the words want it.
+  static std::optional<std::int64_t> answer_for(TalkHow how, double with) {
+    if (!(std::abs(with) < 2'000'000'000.0)) return std::nullopt;
+    const auto below = static_cast<std::int64_t>(std::ceil(with)), above = static_cast<std::int64_t>(std::floor(with));
+    switch (how) {
+      case TalkHow::Same: return below == above ? std::optional(below) : std::nullopt;
+      case TalkHow::NotSame: return with == 0 ? 1 : 0;
+      case TalkHow::Above: return above + 1;
+      case TalkHow::AtLeast: return below;
+      case TalkHow::Below: return below - 1;
+      case TalkHow::AtMost: return above;
+      case TalkHow::Bare: return 1;
+      default: return std::nullopt;
+    }
+  }
+  [[nodiscard]] std::optional<std::int64_t> answer_of(std::int64_t question) const {
+    for (const auto* answers : {&now_.then, &now_.answers}) {
+      for (const TalkAnswer& a : *answers) {
+        if (a.question == question) return a.with;
+      }
+    }
+    return std::nullopt;
+  }
+  [[nodiscard]] std::optional<bool> flag_of(std::uint32_t flag) const {
+    if (const auto here = out_.set.find(flag); here != out_.set.end()) return here->second;
+    return now_.flag ? now_.flag(flag) : std::nullopt;
+  }
+
   // What the words of the machine `d` may ask the game.
   [[nodiscard]] TalkKnown known(std::size_t d) {
     TalkKnown k;
-    k.flag = [this](std::uint32_t flag) -> std::optional<bool> {
-      if (const auto here = out_.set.find(flag); here != out_.set.end()) return here->second;
-      return now_.flag ? now_.flag(flag) : std::nullopt;
-    };
+    k.flag = [this](std::uint32_t flag) { return flag_of(flag); };
     k.other = [this](std::int64_t question) -> TalkKnown::Answer {
       if (turns_ != 0 && now_.choices[choice_].question == question) {
         asked_ = true;
@@ -154,11 +276,17 @@ class Run {
         if (out_.choices < turns_) out_.choices = turns_, out_.since = static_cast<std::uint32_t>(out_.lines.size());
         return {now_.chosen[turns_ - 1]};
       }
-      for (const TalkAnswer& a : now_.answers) {
-        if (a.question != question) continue;
-        out_.answered.insert(question);
-        if (a.once && used_.contains(question)) return {std::nullopt, TalkHalt::Again};
-        return {a.with, TalkHalt::Asks, a.once};
+      if (!used_.empty()) out_.since_then.answered.insert(question);
+      for (const auto* answers : {&now_.then, &now_.answers}) {
+        if (used_.empty() && answers == &now_.then) continue;
+        for (const TalkAnswer& a : *answers) {
+          if (a.question != question) continue;
+          out_.answered.insert(question);
+          if (!a.once) return {a.with, TalkHalt::Asks};
+          if (used_.contains(question)) return now_.goes_on ? TalkKnown::Answer{0} : TalkKnown::Answer{std::nullopt, TalkHalt::Again};
+          if (time_ < now_.patience) return awaited_ = true, TalkKnown::Answer{0};
+          return {a.with, TalkHalt::Asks, true};
+        }
       }
       return {};
     };
@@ -205,16 +333,27 @@ class Run {
   Took take(std::size_t d, const Talk::Range& branches, TalkWords& words, std::uint32_t depth) {
     if (depth > limits_.max_depth) return halt(TalkHalt::TooLong), Took::Halted;
     bool held = false;  // one of them held and led nowhere
+    std::optional<TalkWords> aside;
+    if (now_.looks_aside && done()) {
+      aside.emplace(out_there_[d].given);
+      tell_what_came_back(d, *aside);
+    }
     for (std::uint32_t i = 0; i < branches.count; ++i) {
       const Talk::Branch& b = talk_.branches()[talk_.ways_on()[branches.first + i]];
       if (!spend(1 + b.words.size())) return Took::Halted;
       const auto value = words.work_out(b.words);
       if (!value) return halt(TalkHalt::Odd, words.stopped), Took::Halted;
       const Condition c = words.holds(*value);
+      const std::uint32_t which = talk_.ways_on()[branches.first + i];
+      if (aside) look_aside(d, which, c.yes.any(), *aside);
+      if (auto& looks = out_.since_then.looks; now_.looks_back && done() && looks.size() < kMostPlaces) {
+        looks.insert_or_assign({place(d), which}, looked(d, which, c.yes.any()));
+      }
       if (!c.yes.any()) continue;
       if (c.no.any()) return halt(words), Took::Halted;
       if (held) return halt(TalkUnclear::Held), Took::Halted;  // whether it is looked at then isn't known
-      used_.insert(words.once.begin(), words.once.end());
+      taken(d, words.once);
+      leaves(d, which);
       if (!do_calls(d, b.calls, false)) return Took::Halted;
       if (comes_back(d)) return Took::Moved;
       if (b.within.count != 0) {
@@ -241,6 +380,7 @@ class Run {
     out_there_[d].state = state, out_there_[d].called = Frame::Called::None, out_there_[d].with.reset();
     out_there_[d].since = time_;
     entered_.push_back(state);
+    been_to(d);
     if (!do_calls(d, talk_.states()[state].begins, true)) return false;
     if (comes_back(d)) return true;
     if (!calls_) return true;
@@ -259,6 +399,10 @@ class Run {
 
   // The machine `d` is done, and all that it called with it.
   void over(std::size_t d, Frame::Called how, std::optional<std::int64_t> with) {
+    if (done() && out_.since_then.back.size() < kMostPassed) ++out_.since_then.back[with];
+    if (now_.looks_back && done() && out_.since_then.left.size() < kMostPlaces) {
+      for (std::size_t f = d; f < out_there_.size(); ++f) out_.since_then.left.emplace(place(f), std::nullopt);
+    }
     if (d == 0) return halt(TalkHalt::Over);
     out_there_.resize(d);
     out_there_.back().called = how, out_there_.back().with = with;
@@ -305,6 +449,9 @@ class Run {
       }
       if (!spend(1)) return false;
       if (now_.if_bank != 0 && bank == now_.if_bank && is_read(c.kind)) continue;  // it isn't done
+      if (auto& s = out_.since_then; done() && s.done.size() < kMostPassed) {
+        ++s.done[{bank, bank == kTalkMachines ? 0 : c.kind}];
+      }
       if (says(bank, c.kind)) {
         if (out_.lines.size() >= limits_.max_lines) return halt(TalkHalt::TooLong), false;
         out_.lines.push_back({which, numbers.empty() ? std::nullopt : numbers.front()});
@@ -384,7 +531,7 @@ class Run {
     Given given;
     Parts parts;
   };
-  static constexpr std::size_t kMostPassed = 256, kMostOffered = 32;
+  static constexpr std::size_t kMostPassed = 256, kMostOffered = 32, kMostAside = 512, kMostPlaces = 4096;
   static constexpr double kMoment = 0.001;  // for what is waited for to be past
 
   const Talk& talk_;
@@ -399,6 +546,10 @@ class Run {
   std::optional<double> later_;  // until the first that a clock comes to, as this step's words ask it
   std::optional<std::optional<std::int64_t>> returned_;                // what the machine comes back with after them
   std::set<std::int64_t> used_;         // what the player does, and has done
+  bool awaited_ = false;                // it was asked for before its time
+  double done_at_ = 0;                  // when they did it, how many states had been come to, and lines said
+  std::size_t entered_then_ = 0, lines_then_ = 0;
+  std::set<std::pair<std::uint32_t, Given>> aside_;  // branches looked at with nothing known, by what the machine was handed
   std::vector<TalkOffer> offered_;      // on the list of the choice that was begun last
   std::uint32_t turns_ = 0;             // choices begun, each once the one before it was asked about
   std::size_t choice_ = 0;              // the last one's, in now_.choices

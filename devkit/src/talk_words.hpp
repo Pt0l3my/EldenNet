@@ -138,6 +138,8 @@ class TalkWords {
   // A question, and a number that its answer is held against; none for one with a part behind the point.
   std::vector<std::pair<std::int64_t, std::optional<std::int64_t>>> compared;
   std::vector<TalkHeld> held;  // all that is asked, in its order; kept only where nothing is known of the game
+  static constexpr std::int64_t kAsksCalled = -1;
+  bool tells_called = false;   // `held` tells also of how the machine called stands, as if it were a question of this number
   std::vector<double> later;   // seconds until a clock that was held against a number comes to it
 
  private:
