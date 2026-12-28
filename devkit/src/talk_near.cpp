@@ -21,7 +21,10 @@ TalkMap::TalkMap(const Talk& talk, const TalkNow& leads, std::span<const std::pa
     }
     return std::nullopt;
   };
-  known_.other = [this, shut](std::int64_t question) -> TalkKnown::Answer {
+  known_.other = [this, shut](std::int64_t question, std::span<const std::int64_t> given) -> TalkKnown::Answer {
+    if (question == leads_.parts.there && question != 0 && shut != Shut::None && given.size() == 1 && given[0] != 0) {
+      return {machines_.numbered(given[0]).has_value()};  // whatever happens
+    }
     if (shut >= Shut::Never || !is_fare(question)) return {};
     for (const TalkAnswer& a : leads_.answers) {
       if (a.question == question) return {a.with, TalkHalt::Asks};
@@ -64,6 +67,20 @@ bool TalkMap::says(const Talk::Range& calls) const {
   return false;
 }
 
+void TalkMap::parts(const Talk::Range& calls, TalkWords& words, const std::vector<std::uint32_t>& within, Node& into) {
+  for (std::uint32_t i = 0; i < calls.count; ++i) {
+    const Talk::Call& c = talk_.calls()[calls.first + i];
+    if (leads_.parts.begins == 0 || c.bank != kTalkDoes || c.kind != leads_.parts.begins || c.numbers.count != 1) continue;
+    const auto its_words = talk_.numbers()[c.numbers.first];
+    if (!spend(its_words.size())) return;
+    const auto value = words.work_out(its_words);
+    const auto number = value ? TalkWords::number(*value) : std::nullopt;
+    const auto machine = number ? machines_.numbered(*number) : std::nullopt;
+    if (!machine) continue;
+    if (const std::uint32_t to = with(*machine, {}); to != kNone) into.ways.push_back({to, within}), ++ways_;
+  }
+}
+
 void TalkMap::read(const Handed& of) {
   const Talk::Range& its = talk_.machines()[of.machine].states;
   for (std::uint32_t s = 0; s < its.count; ++s) {
@@ -86,6 +103,7 @@ void TalkMap::read(const Handed& of) {
       words.came_back(CameBack{{}, Ways::free(), CameBack::Is::Either});
     }
     std::vector<std::uint32_t> within;
+    parts(state.begins, words, within, node);
     branches(of, state.branches, words, within, node);
     nodes_[of.first + s] = std::move(node);
   }
@@ -104,6 +122,7 @@ void TalkMap::branches(const Handed& of, const Talk::Range& list, TalkWords& wor
     if (so.yes.any()) {
       within.push_back(which);
       if (says(b.calls)) into.ways.push_back({kNone, within}), ++ways_;
+      parts(b.calls, words, within, into);
       if (b.to != Talk::kNone && b.to >= its.first && b.to - its.first < its.count) {
         into.ways.push_back({of.first + (b.to - its.first), within}), ++ways_;
       }

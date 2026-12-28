@@ -28,7 +28,7 @@ class TalkMap {
 
   TalkMap(const Talk& talk, const TalkNow& leads, std::span<const std::pair<std::uint32_t, bool>> fixed, Shut shut);
 
-  // Steps from a place to a line: branches, and calls of machines. 0: it says one itself. kNone: no way leads to one.
+  // Steps from a place to a line: branches, calls of machines, and parts begun. 0: it says one itself. kNone: no way leads to one.
   [[nodiscard]] std::uint32_t steps(const TalkPlace& at) const;
   // The branches by which it is nearer, each by the one of its state that it lies within, the outer ones first.
   [[nodiscard]] std::vector<std::vector<std::uint32_t>> nearer(const TalkPlace& at) const;
@@ -53,6 +53,8 @@ class TalkMap {
   void read(const Handed& of);
   void branches(const Handed& of, const Talk::Range& list, TalkWords& words, std::vector<std::uint32_t>& within, Node& into);
   [[nodiscard]] bool says(const Talk::Range& calls) const;
+  // The ways into the parts that these calls begin, by `within`.
+  void parts(const Talk::Range& calls, TalkWords& words, const std::vector<std::uint32_t>& within, Node& into);
   void measure();
   [[nodiscard]] const Node* find(const TalkPlace& at) const;
 

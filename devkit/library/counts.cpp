@@ -192,7 +192,7 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
   give({EN_DK_TALLY_TALKS, {talks.refused}, {c.scripts, talks.unread, talks.again, c.calls, c.lost, talks.maps_unread}});
   for (const auto& k : c.kinds) give({EN_DK_TALLY_CALL, {k.bank, k.kind}, {k.scripts, k.times, k.least, k.most}});
   for (const auto& n : c.numbers) {
-    give({EN_DK_TALLY_NUMBER, {n.bank, n.kind, named(n.place)}, {n.known, n.unknown, n.rows, n.texts, n.small}});
+    give({EN_DK_TALLY_NUMBER, {n.bank, n.kind, named(n.place)}, {n.known, n.unknown, n.rows, n.texts, n.small, n.parts}});
   }
   for (const auto& q : c.questions) {
     give({EN_DK_TALLY_QUESTION, {named(q.question)}, {q.scripts, q.least, q.most, q.before}});

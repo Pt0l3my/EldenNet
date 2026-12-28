@@ -371,7 +371,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         }
         const auto clock = known_ != nullptr && known_->clock && its_number ? known_->clock(*its_number) : std::nullopt;
         const auto answer =
-            known_ != nullptr && known_->other && its_number && !clock ? known_->other(*its_number) : TalkKnown::Answer{};
+            known_ != nullptr && known_->other && its_number && !clock ? known_->other(*its_number, given) : TalkKnown::Answer{};
         right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0), mixed(given)}},
                          from);
         if (!its_number) {

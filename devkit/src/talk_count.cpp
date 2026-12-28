@@ -34,6 +34,17 @@ bool holds(Numbers sorted, std::int64_t n) {
 template <class Key>
 using Scripts = std::map<Key, std::uint32_t>;
 
+// The numbers of a script's machines that no call leads to, but for the one that it starts with.
+std::set<std::int64_t> parts_of(const Talk& talk, const TalkMachines& machines) {
+  std::set<std::int64_t> parts;
+  for (const Talk::Machine& m : talk.machines()) parts.insert(m.number);
+  if (const auto first = first_machine(talk, machines)) parts.erase(talk.machines()[*first].number);
+  for (const Talk::Call& c : talk.calls()) {
+    if (const auto m = machines.of(c)) parts.erase(talk.machines()[*m].number);
+  }
+  return parts;
+}
+
 class Kinds {
  public:
   Kinds(const TalkCountAsk& ask, TalkCount& out) : ask_(ask), out_(out) {}
@@ -83,11 +94,12 @@ class Kinds {
             }
           }
         });
+    const std::set<std::int64_t> parts = parts_of(talk, machines);
     for (const auto& [place, numbers] : known) {
       TalkCount::Number& all = number(place);
       for (const std::int64_t n : numbers) {
         ++all.known, all.rows += holds(ask_.rows, n), all.texts += holds(ask_.texts, n);
-        all.small += n >= 0 && n <= kSmall;
+        all.small += n >= 0 && n <= kSmall, all.parts += parts.contains(n);
       }
     }
     for (const Place& place : unknown) ++number(place).unknown;
@@ -265,7 +277,7 @@ class Runs {
   [[nodiscard]] TalkNow now_for(const Of& of, const Answers& answers) const {
     TalkNow now;
     now.says_bank = ask_.leads.says_bank, now.says_kind = ask_.leads.says_kind, now.if_bank = ask_.leads.if_bank;
-    now.choices = ask_.leads.choices, now.clocks = ask_.leads.clocks;
+    now.choices = ask_.leads.choices, now.clocks = ask_.leads.clocks, now.parts = ask_.leads.parts;
     now.flag = [this, way = of.way](std::uint32_t f) -> std::optional<bool> { return flag(way, f); };
     now.answers = answers, now.chosen = of.chosen;
     return now;
@@ -280,7 +292,9 @@ class Runs {
     Run out;
     out.of = std::move(of), out.before = before;
     if (left_ == 0) return out_.cut_short = true, out;
+    const bool last = left_ < limits_.max_run;  // what is left bounds the run
     NextLines lines = go(out.of, now_for(out.of, answers));
+    if (last && lines.why == TalkHalt::TooLong) out_.cut_short = true, left_ = 0;
     out.why = lines.why, out.asks = lines.asks, out.lines = static_cast<std::uint32_t>(lines.lines.size());
     out.answered = std::move(lines.answered), out.out = std::move(lines.out), out.round = std::move(lines.round);
     for (const TalkOffer& o : lines.offered) out.offered.push_back(o.answer);

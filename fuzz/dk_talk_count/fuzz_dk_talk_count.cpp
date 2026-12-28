@@ -46,7 +46,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   ask.leads.choices = {{3, 1, 7, 8, {}}, {4, 1, 9, 0, {1, 2}}};
   // As the game's own frame wants it, or else a script never comes to the talk's key and what is looked for behind it.
   const TalkNow leads = talk_leads();
-  ask.leads.answers = leads.answers, ask.leads.clocks = leads.clocks;
+  ask.leads.answers = leads.answers, ask.leads.clocks = leads.clocks, ask.leads.parts = leads.parts;
   ask.fixed = {{6000, false}, {6001, true}};
   const TalkCountLimits limits{
       .max_questions = 6, .max_followed = 2, .max_together = 20, .max_sought = 40, .max_run = 20'000, .max_work = 3'000'000,

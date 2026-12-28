@@ -22,6 +22,7 @@ using Leads = TalkChoices::Leads;
 constexpr std::uint32_t kOpenFrom = 0xf000'0000;
 constexpr std::size_t kMostOpen = 100'000;
 constexpr int kMostRounds = 3;  // of a machine, where a way back finds something new
+constexpr std::int64_t kAny = -1;  // of the parts that were over
 constexpr std::uint32_t kStart = 0xffff'ffff;  // instead of a list: from the talk's beginning, or a machine's
 
 bool nothing_asked(const Ways& w) { return w.each().size() == 1 && w.each()[0].empty() && !w.vague(); }
@@ -64,6 +65,7 @@ class Walk {
     std::set<Pick> picked;       // what it was answered with, until the next list
     std::set<Pick> behind;       // the last choices before this
     std::set<Pick> fresh;        // of them, those since which nothing has happened
+    std::int64_t over = 0;       // the part that was over last (TalkParts), 0 for none; kAny where the ways here differ
     KeptPlaces kept;
   };
   // What a choice came to first, a bit each; and beside those, that something was asked of the game before.
@@ -97,6 +99,7 @@ class Walk {
     std::optional<bool> out;
     bool came = false;
     std::optional<std::int64_t> with;
+    std::optional<std::int64_t> begun;  // a part, by the state's own calls
     std::optional<Pick> chosen;
     KeptPlaces kept;
     bool asked = false;              // its words have asked what was chosen
@@ -148,6 +151,7 @@ class Walk {
     a.up.insert(b.up.begin(), b.up.end()), a.to.insert(b.to.begin(), b.to.end());
     a.picked.insert(b.picked.begin(), b.picked.end()), a.behind.insert(b.behind.begin(), b.behind.end());
     a.fresh.insert(b.fresh.begin(), b.fresh.end());
+    if (a.over != b.over) a.over = kAny;
     for (std::size_t i = 0; i < a.kept.size(); ++i) {
       if (!same(a.kept[i], b.kept[i])) a.kept[i] = {};
     }
@@ -163,6 +167,9 @@ class Walk {
       if (its.offers_bank == kTalkDoes && (kind == its.offers || (its.clears != 0 && kind == its.clears))) return c;
     }
     return std::nullopt;
+  }
+  [[nodiscard]] bool begins(const Talk::Call& c) const {
+    return now_.parts.begins != 0 && does(c) && c.kind == now_.parts.begins;
   }
   [[nodiscard]] bool opens(std::int32_t kind) const {
     return std::find(now_.opens.begin(), now_.opens.end(), kind) != now_.opens.end();
@@ -213,6 +220,7 @@ class Walk {
       if (c.bank == kTalkMachines) {
         if (const auto called = machines_.of(c)) calls.insert(*called);
       }
+      for (std::uint32_t m = 0; begins(c) && m < talk_.machines().size(); ++m) calls.insert(m);  // which one, its caller may say
       for (std::uint32_t n = 0; n < c.numbers.count; ++n) {
         if (!asks_choice(talk_.numbers()[c.numbers.first + n]).empty()) idle_[machine] = false;
       }
@@ -272,10 +280,14 @@ class Walk {
       if (!set) out_.needs.insert(flag);
       return set;
     };
-    k.other = [this, &c](std::int64_t asked) -> TalkKnown::Answer {
+    k.other = [this, &c](std::int64_t asked, std::span<const std::int64_t> given) -> TalkKnown::Answer {
       for (const TalkAnswer& a : now_.answers) {
         if (a.question == asked) return {a.with, TalkHalt::Asks, false};
       }
+      if (now_.parts.there != 0 && asked == now_.parts.there && given.size() == 1 && given[0] != 0) {
+        return {machines_.numbered(given[0]).has_value(), TalkHalt::Asks, false};
+      }
+      if (now_.parts.last != 0 && asked == now_.parts.last && c.here.over != kAny) return {c.here.over, TalkHalt::Asks, false};
       if (!chooses(asked)) return {};
       c.asked = true;
       if (c.chosen) return {question(c.chosen->list) == asked ? c.chosen->answer : 0, TalkHalt::Asks, false};
@@ -364,7 +376,21 @@ class Walk {
     seen(state, first.here.up);
     static_cast<void>(do_calls(m, s.lasts, first.here, first, &called));
     std::vector<Case> cases;
-    if (!called) {
+    if (!called && first.begun) {  // a part goes on beside the state, and may be over while that waits for it
+      first.here.over = 0;
+      const auto part = machines_.numbered(*first.begun);
+      Gone gone = part ? call({*part, {}}, first.here, m.depth + 1) : Gone{};
+      Case out = first;
+      out.here.up.insert(gone.lists.begin(), gone.lists.end());
+      if (part && (!idle_[*part] || (gone.led.may & (kLines | kList | kCalls)) != 0)) out.here.fresh.clear();
+      cases.push_back(std::move(out));
+      m.gone.lists.insert(gone.lists.begin(), gone.lists.end());
+      for (auto& [with, there] : gone.exits) {
+        Case over = first;
+        over.here = std::move(there), over.here.over = *first.begun;
+        cases.push_back(std::move(over));
+      }
+    } else if (!called) {
       cases.push_back(std::move(first));
     } else {
       Gone gone = call(*called, first.here, m.depth + 1);
@@ -383,7 +409,7 @@ class Walk {
     for (Case& c : cases) {
       if (s.branches.count == 0) {
         if (only_after_) happens(c.here, c.here.ways, kNothing, true);
-        else if (c.out != std::optional(true)) join(m.gone.exits[std::nullopt], c.here);
+        else if (c.out != std::optional(true) && !(c.begun && c.here.over == 0)) join(m.gone.exits[std::nullopt], c.here);
         continue;
       }
       go_on(m, state, c);
@@ -573,6 +599,17 @@ class Walk {
       } else if (returns(its)) {
         join(m.gone.exits[numbers.empty() ? std::nullopt : numbers.front()], here);
         back = true;
+      } else if (begins(its)) {
+        if (numbers.size() != 1 || !numbers[0]) continue;
+        if (called != nullptr) {
+          c.begun = numbers[0];
+        } else if (const auto part = machines_.numbered(*numbers[0])) {  // gone through at once, to where it is over
+          Gone gone = call({*part, {}}, here, m.depth + 1);
+          m.gone.lists.insert(gone.lists.begin(), gone.lists.end());
+          Here after;
+          for (const auto& [with, there] : gone.exits) join(after, there);
+          here = std::move(after), here.over = *numbers[0];
+        }
       } else if (does(its)) {
         does_one(m, which, its.kind, numbers, when, surely, here);
       }
