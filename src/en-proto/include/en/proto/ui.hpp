@@ -184,6 +184,9 @@ struct PersonMenu {
   std::vector<std::string> entries;  // as ChatBox::offers: never empty here
   bool at_hand = false;              // the game itself offers to talk with them now
   bool talking = false;              // the box is open on them
+  // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
+  // them in the entries' place, once they are there, until the player puts them away.
+  std::optional<std::int64_t> open = {};
 
   bool operator==(const PersonMenu&) const = default;
 };
@@ -380,8 +383,15 @@ struct UiEvent {
     friend bool operator==(const Typing&, const Typing&) = default;
   };
 
+  // The goods on the screen beside somebody were put away (PersonMenu::open): by the player, or by what took the
+  // screen's input from it, danger among that.
+  struct PutAway {
+    friend bool operator==(const PutAway&, const PutAway&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing> event;
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing, PutAway>
+      event;
 
   bool operator==(const UiEvent&) const = default;
 };
@@ -479,6 +489,8 @@ void to_json(nlohmann::json& j, const UiEvent::BarkDropped& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkDropped& v);
 void to_json(nlohmann::json& j, const UiEvent::Typing& v);
 void from_json(const nlohmann::json& j, UiEvent::Typing& v);
+void to_json(nlohmann::json& j, const UiEvent::PutAway& v);
+void from_json(const nlohmann::json& j, UiEvent::PutAway& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

@@ -494,6 +494,16 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   REQUIRE(titles.size() == 1);
   CHECK(titles[0] == "See the lamps");
 
+  // It opens their goods: the screen is told whose entry it was, until they are put away.
+  REQUIRE(o.ui.person);
+  CHECK(o.ui.person->open == 1);
+  o = s.feed(CoreInput{CoreInput::Tick{}});
+  REQUIRE(o.ui.person);
+  CHECK(o.ui.person->open == 1);
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::PutAway{}}});
+  REQUIRE(o.ui.person);
+  CHECK_FALSE(o.ui.person->open);
+
   // What has changed counts from the next step; what is another's is nobody's here.
   o = s.feed(rows_of(0x500, {kLampwright[1]}));
   CHECK(o.ui.chat.offers == std::vector<std::string>{"Ask after the ford"});

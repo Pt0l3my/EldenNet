@@ -62,6 +62,8 @@ TEST_CASE("beside: the screen shows when the player asked for it") {
   m.at_hand = false;
   m.talking = true;
   CHECK(all(false) == std::vector<bool>{true, true, false, false});
+  m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
+  CHECK(all(false) == std::vector<bool>{true, true, true, false});
 }
 
 TEST_CASE("beside: the list has the name over what they can be asked, within GraceUI's limits") {

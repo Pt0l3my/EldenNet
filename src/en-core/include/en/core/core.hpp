@@ -821,6 +821,7 @@ class Core {
   proto::SpeechNow voice_;  // the voice as the shell last told it
   TakenLines taken_;    // the game's own talk in the person's own words (O267)
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
+  std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
@@ -828,6 +829,7 @@ class Core {
   std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
   void refresh_away();
   void want_rows(Outputs& out);
+  void ask_goods(const proto::UiEvent* ui);
   void person_menu(Outputs& out);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;

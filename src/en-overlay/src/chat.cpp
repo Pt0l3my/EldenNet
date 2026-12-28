@@ -443,6 +443,16 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       if (e.hotkey_id == 0 || e.hotkey_id != menu_) return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_);
       menu_held_ = false;
       return true;
+    case GRACEUI_EVENT_LIST:
+      if (beside_.id == 0 || e.panel_id != beside_.id) return false;
+      if (!goods_holding_) return true;  // let go of meanwhile
+      if (e.list_event == GRACEUI_LIST_BACK) {
+        release_goods();
+        out.emplace_back(proto::UiEvent::PutAway{});
+      } else if (e.list_event == GRACEUI_LIST_TAB && goods_tab_ && e.frame != nullptr) {
+        goods_tab_(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
+      }
+      return true;
     case GRACEUI_EVENT_HOTKEY_CHANGED:
       if (e.hotkey_id != 0 && e.hotkey_id == menu_) menu_held_ = false;
       if (e.hotkey_id != 0 && e.hotkey_id == talk_) describe_talk();
@@ -471,6 +481,13 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       if (e.kind == GRACEUI_EVENT_INPUT_ENDED) {
         grants_first_ = (grants_first_ + 1) % grants_.size();
         --grants_count_;
+      }
+      if (goods_holding_ && grant == goods_grant_) {
+        if (e.kind == GRACEUI_EVENT_INPUT_ENDED) {  // danger, the menu, the player's own exit
+          goods_holding_ = false;
+          out.emplace_back(proto::UiEvent::PutAway{});
+        }
+        return true;
       }
       if (choice_holding_ && grant == choice_grant_) {
         take_choice(e, out);
@@ -1321,11 +1338,45 @@ void Surfaces::stand(beside::Stand* s) noexcept {
   }
   s->through(t->set_panel_place, me_);
   stand_ = s;
+  goods_work_ = api_.has_cap(GRACEUI_CAP_LIST_PICTURES) && GRACEUI_API1_COVERS(t, set_list_pictures);
+}
+
+bool Surfaces::goods_pictures(const GraceUiPictureSheet* sheet) {
+  if (!goods_work_) return false;
+  const bool taken = api_.table()->set_list_pictures(me_, sheet) == GRACEUI_OK;
+  if (!taken) ++counts_.refused;
+  return taken;
+}
+
+void Surfaces::hold_goods(std::uint64_t now) {
+  constexpr std::uint64_t kAgainMs = 250;  // GraceUI gives none while the screen can't be seen, or somebody else holds it
+  if (goods_holding_ || holding_ || away_ || choice_holding_) return;
+  if (goods_asked_ && now < *goods_asked_ + kAgainMs) return;
+  goods_asked_ = now;
+  GraceUiInputRequest req{};
+  req.size = sizeof req;
+  req.kind = GRACEUI_HOLDER_PANEL;
+  req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | GRACEUI_WANT_MOUSE;
+  req.panel = beside_.id;
+  req.flags = GRACEUI_INPUT_EVENTS;
+  GraceUiInputAnswer a{};
+  if (api_.request_input(me_, req, a) != GRACEUI_OK || a.answer != GRACEUI_INPUT_GRANTED) return;
+  goods_holding_ = true;
+  goods_grant_ = granted();
+}
+
+void Surfaces::release_goods() {
+  goods_asked_.reset();
+  if (!goods_holding_) return;
+  (void)api_.release_input(me_);
+  goods_holding_ = false;
 }
 
 void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now) {
   if (stand_ == nullptr) return;
   const auto gone = [&] {
+    release_goods();
+    goods_up_ = false;
     if (beside_who_ != beside::Who{}) stand_->who(beside_who_ = {});
     hide(beside_);
   };
@@ -1336,6 +1387,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     d.size = sizeof d;
     d.layer = GRACEUI_LAYER_PANEL;
     d.anchor = GRACEUI_ANCHOR_CENTRE;
+    d.flags = goods_work_ ? GRACEUI_PANEL_TAKES_INPUT : 0u;  // the goods alone ask for it
     d.width = std::round(460.0f * display_.content_scale);
     d.height = std::round(200.0f * display_.content_scale);
     beside_.desc = d;
@@ -1346,7 +1398,9 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
       return;
     }
   }
-  if (std::string list = beside::list_of(*model.person); list != beside_list_) {
+  goods_up_ = goods_work_ && model.person->open && !goods_list_.empty();
+  if (!goods_up_) release_goods();
+  if (std::string list = goods_up_ ? goods_list_ : beside::list_of(*model.person); list != beside_list_) {
     if (api_.set_panel_list(me_, beside_.id, list) != GRACEUI_OK) {
       ++counts_.refused;
       return gone();  // GraceUI's log says what it refused
@@ -1356,7 +1410,10 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   const floating::Stature is = floating::tall_of(tall_, model.person->body);
   const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share};
   if (who != beside_who_) stand_->who(beside_who_ = who);
-  if (beside_.shown) return;
+  if (beside_.shown) {
+    if (goods_up_) hold_goods(now);
+    return;
+  }
   // Shown once it has a place, so that it never lies on the display first; until the feed has them, the next show tries.
   if (!camera.usable(now) || !stand_->first(*camera.feed, who)) return;
   if (api_.show_panel(me_, beside_.id) == GRACEUI_OK) {
@@ -1376,6 +1433,7 @@ void Surfaces::address(std::size_t who) {
 
 // Input for the box, whose panel is shown: `holding_` once it is granted, with the pointer when `mouse`.
 GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
+  release_goods();  // the box has it before them, and they have it again once it is done
   GraceUiInputRequest req{};
   req.size = sizeof req;
   req.kind = GRACEUI_HOLDER_PANEL;
@@ -1423,10 +1481,11 @@ void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::Cl
 
 void Surfaces::fault() noexcept {
   // First, then the report (NPC §5.5: ffi_guard releases input first).
-  if (holding_ || choice_holding_) (void)api_.release_input(me_);
+  if (holding_ || choice_holding_ || goods_holding_) (void)api_.release_input(me_);
   holding_ = false;
   away_ = false;
   choice_holding_ = false;
+  goods_holding_ = false;
   faulted_ = true;
   forget_pointer();
   close_sheet();
@@ -1437,6 +1496,8 @@ void Surfaces::lost(std::vector<proto::UiEvent>& out) {
   if (choice_holding_ && last_choice_) {
     out.emplace_back(proto::UiEvent::ChoiceClosed{last_choice_->id, proto::CloseReason::InputLost, std::string()});
   }
+  if (goods_holding_) out.emplace_back(proto::UiEvent::PutAway{});
+  goods_holding_ = false;
   holding_ = false;
   away_ = false;
   choice_holding_ = false;
@@ -1548,6 +1609,7 @@ void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::
     out.emplace_back(proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::NotNow, "not_ready"});
     return;
   }
+  release_goods();
   // The modal layer's holder, the keyboard and the pad with the holder's events (D176): EldenNet moves its own focus.
   GraceUiInputRequest req{};
   req.size = sizeof req;

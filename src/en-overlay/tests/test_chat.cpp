@@ -171,7 +171,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
                       "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause "
-                      "on-present world-panels list-panels hotkey-release");
+                      "on-present world-panels list-panels list-pictures hotkey-release");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -815,6 +815,98 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   show(m);
   CHECK(up());
   CHECK(s.g.refused_lists == 0);
+}
+
+// The goods on the same screen (proposal 0024 §6): their list in the entries' place, and the input while they show.
+TEST_CASE("chat: the goods stand where the entries stood, with the input, until they are put away") {
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause"}});
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  REQUIRE(sf.goods_work());
+  sf.keys(true);
+  std::vector<std::string> tabs;
+  sf.on_goods_tab([&](std::string_view id) { tabs.emplace_back(id); });
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    s.now += 300;
+    return sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+  };
+  const auto list = [&]() -> std::string {
+    const auto it = s.g.panels.find(sf.beside_panel());
+    return it == s.g.panels.end() || !it->second.shown ? std::string("none") : it->second.list;
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  CHECK_FALSE(s.g.holding);  // it is only looked at
+
+  // Asked for, and not read yet: the entries stay. Then the pictures, the goods, and the input for them.
+  m.person->open = 1;
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  std::vector<unsigned char> pixels(32 * 16 * 4);
+  GraceUiPictureSheet sheet{};
+  sheet.size = sizeof sheet;
+  sheet.width = 32;
+  sheet.height = 16;
+  sheet.row_bytes = 32 * 4;
+  sheet.cell_width = sheet.cell_height = 16;
+  sheet.pixels = pixels.data();
+  CHECK(sf.goods_pictures(&sheet));
+  sf.goods(R"({"title":"Lantern-Keeper","layout":"grid","rows":[{"id":"g1","label":"Brass lamp","picture":1}]})");
+  (void)show(m);
+  (void)show(m);
+  CHECK(list().find("Brass lamp") != std::string::npos);
+  CHECK(sf.goods_shown());
+  CHECK(s.g.holding);
+  CHECK(s.g.holder_panel == sf.beside_panel());
+  s.g.choose(GRACEUI_LIST_TAB, "tools");
+  s.g.choose(GRACEUI_LIST_ROW, "g1");  // looked at only: nothing is bought here
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));
+  CHECK(tabs == std::vector<std::string>{"tools"});
+  // Escape: told once, and the input is the game's again at once.
+  s.g.choose(GRACEUI_LIST_BACK, "");
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+  CHECK_FALSE(s.g.holding);
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));  // the end of a hold that was given back is no second word
+  m.person->open.reset();
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  CHECK(sf.goods_pictures(nullptr));
+  CHECK_FALSE(s.g.sheet_there);
+
+  // Danger takes the input from them: they are put away as well.
+  m.person->open = 1;
+  (void)show(m);
+  (void)show(m);
+  REQUIRE(s.g.holding);
+  s.g.end_input(GRACEUI_CLOSED_DANGER);
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+
+  // Somebody else has the input: they show, and ask again until it is theirs.
+  s.g.input_answer = GRACEUI_INPUT_REFUSED;
+  (void)show(m);
+  CHECK(sf.goods_shown());
+  CHECK_FALSE(s.g.holding);
+  s.g.input_answer = GRACEUI_INPUT_GRANTED;
+  (void)show(m);
+  CHECK(s.g.holding);
+  // Walked away from: gone, and the input with them.
+  m.person.reset();
+  (void)show(m);
+  CHECK(list() == "none");
+  CHECK_FALSE(s.g.holding);
 }
 
 TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {

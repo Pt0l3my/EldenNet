@@ -166,6 +166,7 @@ struct Grace {
   struct Mail {
     GraceUiEvent event{};
     std::uint32_t generation = 0;
+    std::string words{};  // what goes into the mod's frame with it: a list's id
   };
   std::deque<Mail> mail;             // a holder's events and ends, as GraceUI's holder mail keeps them (D176)
   std::uint32_t mail_discarded = 0;  // a holder's events not taken before it ended
@@ -263,6 +264,10 @@ struct Grace {
   void click(float x, float y) { button(x, y, true); button(x, y, false); }
   void wheel(float x, float y, float notches);
   void end_input(std::uint32_t why);
+  // Something chosen on the holder's list (ABI 1.27, D520): GRACEUI_LIST_*, and the id of what it was.
+  void choose(std::uint32_t what, const std::string& id);
+  std::uint32_t sheets = 0;     // set_list_pictures' (ABI 1.28, D524, behind "list-pictures"): how often one was given
+  bool sheet_there = false;     // ... and whether one is there now
   // The player rebinds a hotkey on GraceUI's Hotkeys page (D210): its key, and the change's event.
   void rebind(const std::string& action, std::uint32_t key);
   // Whether the wait handle is set now (it is auto-reset: looking takes it).

@@ -301,6 +301,12 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
       ++g.mail_discarded;
       continue;
     }
+    if (m.event.kind == GRACEUI_EVENT_LIST) {
+      GraceUiEvent mods{};
+      (void)read_in(event, kEvent10, mods);
+      if (mods.frame == nullptr || mods.frame_capacity < m.words.size()) return give(event, size, m.event, GRACEUI_FULL);
+      std::memcpy(mods.frame, m.words.data(), m.words.size());
+    }
     return give(event, size, m.event);
   }
   const auto take = [&](auto&& which) {
@@ -1126,6 +1132,25 @@ GraceUiStatus set_panel_list(GraceUiConsumer me, uint64_t panel, const char* jso
   return GRACEUI_OK;
 }
 
+// ABI 1.28's (D524): the pictures of the mod's lists; only that the sheet could be one is looked at.
+GraceUiStatus set_list_pictures(GraceUiConsumer me, const GraceUiPictureSheet* sheet) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  if (sheet == nullptr) {
+    g.sheet_there = false;
+    return GRACEUI_OK;
+  }
+  if (sheet->size < sizeof(GraceUiPictureSheet) || sheet->pixels == nullptr || sheet->width == 0 || sheet->height == 0 ||
+      sheet->width > GRACEUI_SHEET_SIDE_MAX || sheet->height > GRACEUI_SHEET_SIDE_MAX || sheet->cell_width < 16 ||
+      sheet->cell_height < 16 || sheet->cell_width > 512 || sheet->cell_height > 512 ||
+      sheet->row_bytes < sheet->width * 4) {
+    return GRACEUI_REFUSED;
+  }
+  ++g.sheets;
+  g.sheet_there = true;
+  return GRACEUI_OK;
+}
+
 }  // namespace
 
 void Grace::frame(std::uint64_t time_us) {
@@ -1195,6 +1220,7 @@ Grace::Grace() {
   table.set_on_present = &set_on_present;
   table.set_panel_place = &set_panel_place;
   table.set_panel_list = &set_panel_list;
+  table.set_list_pictures = &set_list_pictures;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
@@ -1256,6 +1282,19 @@ void Grace::key(std::uint32_t vk, bool down, bool repeat) {
   e.pressed = down ? 1 : 0;
   e.repeat = repeat ? 1 : 0;
   post(*this, e);
+}
+
+void Grace::choose(std::uint32_t what, const std::string& id) {
+  if (!holding || !holder_events) return;
+  Mail m;
+  m.event = event_of(GRACEUI_EVENT_LIST);
+  m.event.panel_id = holder_panel;
+  m.event.list_event = what;
+  m.event.frame_length = id.size();
+  m.generation = generation;
+  m.words = id;
+  mail.push_back(std::move(m));
+  wake_mod(*this);
 }
 
 void Grace::pointer(float x, float y) {

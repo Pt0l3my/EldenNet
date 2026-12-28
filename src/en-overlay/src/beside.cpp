@@ -39,6 +39,7 @@ bool unit(const std::array<float, 16>& m, std::size_t row, float (&out)[3]) noex
 }  // namespace
 
 bool shows(When when, const proto::PersonMenu& m, bool held) noexcept {
+  if (m.open) return when != When::Never;  // the player asked for what they sell
   switch (when) {
     case When::Near: return held || m.talking || m.at_hand;
     case When::Talk: return held || m.talking;

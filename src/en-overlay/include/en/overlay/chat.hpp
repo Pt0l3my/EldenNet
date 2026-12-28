@@ -268,6 +268,15 @@ class Surfaces {
   [[nodiscard]] bool beside_works() const noexcept { return stand_ != nullptr; }
   [[nodiscard]] bool beside_shown() const noexcept { return beside_.shown; }
   [[nodiscard]] std::uint64_t beside_panel() const noexcept { return beside_.id; }  // for the tests: 0 before its first
+  // The goods of the one it stands beside, on the same screen while the player looks at them (PersonMenu::open;
+  // proposal 0024 §6): their pictures first, one sheet that GraceUI copies here, null to take it away, and false when it
+  // wouldn't have it; then the list whole, in the grid's form, "" with none. While they show, the screen has the
+  // keyboard, the pad and the mouse; `tab` hears each tab the player turns to, and PutAway says that they are done.
+  [[nodiscard]] bool goods_work() const noexcept { return goods_work_; }
+  bool goods_pictures(const GraceUiPictureSheet* sheet);
+  void goods(std::string list) { goods_list_ = std::move(list); }
+  void on_goods_tab(std::function<void(std::string_view)> tab) { goods_tab_ = std::move(tab); }
+  [[nodiscard]] bool goods_shown() const noexcept { return beside_.shown && goods_up_; }
   // A package's test steps in the picture (steps.hpp), after each show: read from the launcher's section, drawn when
   // they, the menu or the display changed, and gone when the list is, or the launcher. `mono`: the section's clock.
   void show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono);
@@ -298,6 +307,8 @@ class Surfaces {
   void show_over(std::uint64_t now);
   // The screen beside the one at hand: made at its first use, given its list as that changes, and hidden with them.
   void show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now);
+  void hold_goods(std::uint64_t now);  // the input for the goods on it, asked for until they have it
+  void release_goods();
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -543,6 +554,13 @@ class Surfaces {
   bool menu_held_ = false;
   std::string beside_list_;
   beside::Who beside_who_;
+  // The goods there: whether GraceUI has pictures for a list, the list as last given to us, whether it is what the screen
+  // shows; and the screen's hold of the input, when it was last asked for, and its grant.
+  bool goods_work_ = false, goods_up_ = false, goods_holding_ = false;
+  std::string goods_list_;
+  std::function<void(std::string_view)> goods_tab_;
+  std::optional<std::uint64_t> goods_asked_;
+  std::uint32_t goods_grant_ = 0;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

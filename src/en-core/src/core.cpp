@@ -948,6 +948,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                        choice_up_ = false;
                        choice_closed_at_ = now;  // asked again at the next safe moment
                      }
+                   } else if (std::holds_alternative<proto::UiEvent::PutAway>(e.event)) {
+                     goods_.reset();
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
                               std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
                      bark_ui = &e;
@@ -1934,6 +1936,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
   want_rows(out);
+  ask_goods(ui);
   person_menu(out);
   if (const auto who = conversation_.bodiless()) show_portrait(*who, out);
   choice_model(at, out);
@@ -1970,9 +1973,21 @@ void Core::want_rows(Outputs& out) {
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
+// The Tarnished asked for goods by the words of an entry that opens them, as the box's button says them (O285): they
+// show once the line is the talk's. One that asks for something else leaves what is open as it is: the player puts it
+// away.
+void Core::ask_goods(const proto::UiEvent* ui) {
+  const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
+  if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
+  for (const TalkRow& row : rows_->rows) {
+    if (row.leads == TalkRow::Leads::Shop && row.words == said->text) goods_ = row.entry;
+  }
+}
+
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
 // is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
 void Core::person_menu(Outputs& out) {
+  const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
   if (augur_.world().world().native_talk_since) return;
   proto::PersonMenu m;
@@ -1981,7 +1996,10 @@ void Core::person_menu(Outputs& out) {
   m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
   if (m.name.empty()) return;
   m.at_hand = last_->ui.offer_at_hand == m.body;
-  for (const TalkRow& row : rows_->rows) m.entries.push_back(row.words);
+  for (const TalkRow& row : rows_->rows) {
+    m.entries.push_back(row.words);
+    if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;
+  }
   out.ui.person = std::move(m);
 }
 
