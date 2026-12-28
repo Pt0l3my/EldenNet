@@ -3365,3 +3365,4 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   - A state that only a way back leads to, as the flags stand, was never gone through. Its rows were missing.
   - Something chosen on one of two ways counted as chosen on both.
 - **How rare:** 258 of 800,000 comparisons before, 32 after, in 8 of 100,000 scripts. In 2 more a row is told only once the flags are known; I haven't looked into why. Both are in §25.3.
+  - Later (2026-12-28): asked the way EldenNet asks (with the flags the last reading needed, until that is nothing new), the list was the one with every flag known in each of 754,836 comparisons over the same 100,000 scripts, after three readings at most. So nothing that §25.3 names as left over comes from a flag; it can only come from what is no flag. It stands as a test (`test/persons-list`). The scripts are made up: the game's own may need more readings.
