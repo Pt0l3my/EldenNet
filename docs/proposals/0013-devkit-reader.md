@@ -1683,6 +1683,16 @@ they call a machine and switch the talk's camera, and set no flag. So a step beh
 - **How to read it:** where the way on wants the called machine to come back with one number and it came back with another, the misreading is in what that machine does. Where a machine further out took the run away, its question's lead is wrong. Where the way on was never
   looked at, the reader stops too early there. Where the count doesn't settle it, the order of the shared part's steps would: that is a new question to the owner.
 
+*Counted a seventh time (2026-12-28, `en-0126`): the lines lie in parts that no call leads to.* In all 263 scripts the map with nothing shut on it has no way at all from where the runs come to a line. So what is missing isn't a condition: it is a way that the reader
+doesn't know.
+
+- **What it is (LIKELY):** a script may have numbered parts: machines that no other machine calls. The shared frame is handed a part's number. It asks whether the script has that part (question 203), begins it by its number (step 119), and waits until the part says that
+  it is over (step 120, and question 202 for the one that was over last). The reader had an answer of its own for 203, "no", and so every talk passed its content by.
+- **What bears it out:** step 119 and both questions stand in the same 320 scripts, once each. Step 120 stands 984 times in 302 scripts, each time with another number. With 203 answered "yes", 279 scripts went on to a place that asks 202 and nothing else.
+- **The mend:** `TalkNow::parts` names the two steps and the two questions. A run lets a part go on beside the state that began it, and drops it with a machine further out. The map leads into the parts. The reading of what a list offers (O285) goes through them as well: it
+  had the same fault, and would have found no entries, or too few, for whoever has the list in such a part.
+- **What the next count shows** (`en-0127`; DataPiler's S144): how many scripts say a line behind the key now. Of the numbers that a step is given it also tells how many are those of a part of the same script: LIKELY all of step 120's, and some of step 119's.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
@@ -2136,6 +2146,7 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 
 - **Asked** as for the next lines (§20.11): a talk by its number, or a body by its map; the flags as they stand; and what is known that is no flag. Asked twice: the first answer says in `needs` which flags count, the second has them.
 - **Lists,** 16 at most, of two kinds: the list one gets on talking to somebody, and the box with a question inside a talk, whose answers are always 1 and 2. Each says whether it may come up `first`, before anything was chosen, or else behind which answers of which lists (`under`).
+- **Its `mark`** (version 17, asked for by Engine Support in ESQ71): the same number for a list at every reading of the same script, so that it is found again when others have come or gone with the flags. It is made of the machine's number, which of its states puts the list up, and the numbers that the script itself hands that machine. A number that hangs on a flag or an answer isn't in it. Two entries with one mark are the same list behind different answers. It goes through the pipe alone, into no log and no file.
 - **Rows,** 80 at most on all of them: the answer's number, its text's number, whether it is `sure`, and what it `leads` to first: somebody's lines, a further list, the same as leaving without a choice, something else that the game is asked for, or nothing.
 - **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet shows no such row.
 - **What a row opens:** the calls behind it with a first and a last number, LIKELY the rows of a shop's goods, with the call's own number (22 is LIKELY for buying, 46 for selling).
