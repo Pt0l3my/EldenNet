@@ -286,7 +286,7 @@ text    = "Jarburg is a village of living jars, tucked under the cliffs on the e
 id      = "lore.places.liurnia.academy_ways"
 when    = ["true"]
 spoiler = 0
-topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
+topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy", "into the academy", "enter the academy", "reach the academy"]
 near    = ["bridge", "gate"]
 see     = ["lore.places.raya_lucaria.academy", "lore.places.liurnia.shallows"]
 src     = ["lore-note:places.liurnia.academy_ways"]
@@ -443,7 +443,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["stillwater cave", "stillwater"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Stillwater", "Cave", "Liurnia", "Stormveil"]
-  text    = "Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it is poison, and a knight eaten by the scarlet rot holds the far end."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it is poison, and a knight eaten by the scarlet rot holds the far end."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.stillwater_knight')"]
+    spoiler = 1
+    text    = "The knight eaten by the scarlet rot, who held the far end of Stillwater Cave, is there no more. The cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil, and the water in it is poison."
 
   [[entry.part]]
   id      = "lakeside"
@@ -465,14 +473,30 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["academy crystal cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Academy", "Crystal", "Cave"]
-  text    = "The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work there, and warriors made of crystal stand guard."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work there, and warriors made of crystal stand guard."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.academy_cave_crystals')"]
+    spoiler = 1
+    text    = "The warriors made of crystal are gone from the Academy Crystal Cave. The cave goes in under the west side of the academy's rock, and sorcerers work there."
 
   [[entry.part]]
   id      = "academy_mine"
   topics  = ["raya lucaria crystal tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
-  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.academy_mine_crystal')"]
+    spoiler = 1
+    text    = "The warrior made of crystal is gone from the deepest part of the Raya Lucaria Crystal Tunnel. The tunnel is a mine in the cliffs on Liurnia's north-east shore, and miners still dig glintstone and both kinds of smithing stone there."
 
 # B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
 [[entry]]
@@ -490,7 +514,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["road's end catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Road", "End", "Catacombs", "Liurnia"]
-  text    = "The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep about in them, and a snail in the last hall calls up shades to fight for it."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep about in them, and a snail in the last hall calls up shades to fight for it."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.roads_end_snail')"]
+    spoiler = 1
+    text    = "The snail that called up shades in the last hall of the Road's End Catacombs is gone. The catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish, and imps creep about in them."
 
   [[entry.part]]
   id      = "black_knife"
@@ -504,7 +536,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["cliffbottom catacombs", "cliffbottom"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Cliffbottom", "Catacombs", "Liurnia"]
-  text    = "The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there, and a great stone cat guards the last hall."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there, and a great stone cat guards the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.cliffbottom_cat')"]
+    spoiler = 1
+    text    = "The great stone cat is gone from the last hall of the Cliffbottom Catacombs. The catacombs open at the foot of the cliffs on Liurnia's east side, and imps creep about in the dark there."
 
   [[entry.part]]
   id      = "cuckoo_gaol"

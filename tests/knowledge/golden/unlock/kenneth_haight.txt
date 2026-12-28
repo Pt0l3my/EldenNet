@@ -376,19 +376,19 @@ known topic fact s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic fact s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
-known topic fact s0 text lore.places.limgrave.caves#groveside
+known topic fact s0 v0 lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
-known topic fact s0 text lore.places.limgrave.caves#mine
+known topic fact s0 v0 lore.places.limgrave.caves#mine
     The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
-known topic fact s0 text lore.places.limgrave.caves#highroad
+known topic fact s0 v0 lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
 known topic fact s0 text lore.places.limgrave.tombs#stormfoot
     The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone
     pillar breathes fire down the passage.
-known topic fact s0 text lore.places.limgrave.tombs#murkwater
+known topic fact s0 v0 lore.places.limgrave.tombs#murkwater
     The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the
     graves waits in the last hall.
 known topic fact s0 text lore.places.limgrave.tombs#deathtouched
@@ -866,10 +866,10 @@ known topic rumour s0 text lore.places.altus.caves#sages
 known topic rumour s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
-known topic rumour s0 text lore.places.altus.caves#altus_tunnel
+known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
     South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both
     kinds of smithing stone there, and two warriors made of crystal guard the end.
-known topic rumour s0 text lore.places.altus.caves#old_tunnel
+known topic rumour s0 v0 lore.places.altus.caves#old_tunnel
     In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
 known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
@@ -878,13 +878,13 @@ known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
 known topic rumour s0 text lore.places.altus.caves#perfumers
     The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for
     a living guards the place.
-known topic rumour s0 text lore.places.altus.caves#writheblood
+known topic rumour s0 v0 lore.places.altus.caves#writheblood
     The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there,
     and a killer who works blood sorcery keeps to the cellar.
 known topic rumour s0 text lore.places.altus.tombs#unsightly
     The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are
     kept there out of sight, and a perfumer stays to look after them.
-known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
+known topic rumour s0 v0 lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
 known topic rumour s0 v0 lore.places.altus.tombs#auriza
@@ -961,10 +961,10 @@ known topic rumour s0 text lore.places.caelid.cathedral
 known topic rumour s0 text lore.places.caelid.caves#abandoned
     The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a
     fallen tree. The scarlet rot has filled it.
-known topic rumour s0 text lore.places.caelid.caves#gaol_cave
+known topic rumour s0 v0 lore.places.caelid.caves#gaol_cave
     The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of
     his wits is at the back of it.
-known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
+known topic rumour s0 v0 lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
 known topic rumour s0 v0 lore.places.caelid.caves#caelem
@@ -975,7 +975,7 @@ known topic rumour s0 text lore.places.caelid.caves#forsaken
 known topic rumour s0 text lore.places.caelid.tombs#caelid_tomb
     The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors.
     Skeletons walk there among poison flowers.
-known topic rumour s0 text lore.places.caelid.tombs#lesser_tree
+known topic rumour s0 v0 lore.places.caelid.tombs#lesser_tree
     The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the
     last hall.
 known topic rumour s0 text lore.places.caelid.tombs#war_dead
@@ -1158,10 +1158,10 @@ known topic rumour s0 text lore.places.mountaintops.snows#stargazers
 known topic rumour s0 text lore.places.mountaintops.caves#spiritcaller
     The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal. Snails in it
     call up shades to fight for them.
-known topic rumour s0 text lore.places.mountaintops.caves#giants_tomb
+known topic rumour s0 v0 lore.places.mountaintops.caves#giants_tomb
     The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul
     that grew from the Erdtree's roots lies in the last hall.
-known topic rumour s0 text lore.places.mountaintops.caves#conquering_grave
+known topic rumour s0 v0 lore.places.mountaintops.caves#conquering_grave
     The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
     seal bars part of it, and a warrior of Zamor guards the tomb.
 known topic rumour s0 v0 lore.places.mountaintops.caves#contender
@@ -1850,9 +1850,10 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
-    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
-    stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
++ known topic rumour s3 v1 lore.places.mountaintops.hidden_field#anix_tunnel
+    What came from between the stars is gone from the bottom of the Yelough Anix Tunnel. The tunnel is a mine in the
+    cliff below the Yelough Anix Ruins, and miners still dig both kinds of smithing stone there beside lords with skin
+    like stone.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
@@ -2021,7 +2022,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
-+ known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
++ known topic rumour s3 v0 lore.places.mountaintops.hidden_field#anix_tunnel
     The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig both kinds of smithing
     stone there beside lords with skin like stone, and something that came from between the stars is at the bottom.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
@@ -2113,6 +2114,10 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic fact s0 v0 lore.figures.as_found.yura#seen
 - known topic fact s0 v0 lore.figures.as_found.boc#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.limgrave.caves#groveside
+- known topic fact s0 v0 lore.places.limgrave.caves#mine
+- known topic fact s0 v0 lore.places.limgrave.caves#highroad
+- known topic fact s0 v0 lore.places.limgrave.tombs#murkwater
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -2127,11 +2132,18 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.figures.road.borealis#seen
+- known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
+- known topic rumour s0 v0 lore.places.altus.caves#old_tunnel
+- known topic rumour s0 v0 lore.places.altus.caves#writheblood
+- known topic rumour s0 v0 lore.places.altus.tombs#wyndham_tomb
 - known topic rumour s0 v0 lore.places.altus.tombs#auriza
 - known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic rumour s0 v0 lore.places.altus.talk#now
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.caves#gaol_cave
+- known topic rumour s0 v0 lore.places.caelid.caves#crystal_tunnel
 - known topic rumour s0 v0 lore.places.caelid.caves#caelem
+- known topic rumour s0 v0 lore.places.caelid.tombs#lesser_tree
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -2141,6 +2153,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
+- known topic rumour s0 v0 lore.places.mountaintops.caves#giants_tomb
+- known topic rumour s0 v0 lore.places.mountaintops.caves#conquering_grave
 - known topic rumour s0 v0 lore.places.mountaintops.caves#contender
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
@@ -2172,6 +2186,18 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v1 lore.places.limgrave.caves#groveside
+    The beastman who kept the back of Groveside Cave is there no more. The cave is among the trees just north of the
+    Church of Elleh, and wolves den in it.
++ known topic fact s0 v1 lore.places.limgrave.caves#mine
+    The troll that held the deepest chamber of the Limgrave Tunnels is gone. The tunnels are a mine in the rock on the
+    north side of Agheel Lake, and miners still dig both kinds of smithing stone there.
++ known topic fact s0 v1 lore.places.limgrave.caves#highroad
+    The golem that guarded the last chamber of Highroad Cave is gone. The cave opens low in the gorge at Limgrave's
+    northern end, and wolves and great bats live in it.
++ known topic fact s0 v1 lore.places.limgrave.tombs#murkwater
+    The great warden of the graves is gone from the last hall of the Murkwater Catacombs. The catacombs lie up the river
+    from Agheel Lake, and imps have the run of them.
 + known topic fact s0 v1 lore.places.limgrave.tombs#stormhill_gaol
     The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
     in it no more. It is an empty ring of stone in the west of Stormhill.
@@ -2208,6 +2234,18 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     breath was ice.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 v1 lore.places.altus.caves#altus_tunnel
+    The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
+    Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
++ known topic rumour s1 v1 lore.places.altus.caves#old_tunnel
+    The troll that held the deepest chamber of the Old Altus Tunnel is gone. The tunnel is an old mine in the west of
+    Altus, and miners still dig both kinds of smithing stone there.
++ known topic rumour s1 v1 lore.places.altus.caves#writheblood
+    The killer who worked blood sorcery in the cellar of the Writheblood Ruins is there no more. The ruins are in the
+    north of Altus, near the Windmill Village, and stray dogs with the rot go about there.
++ known topic rumour s1 v1 lore.places.altus.tombs#wyndham_tomb
+    The great stone cat is gone from the last hall of the Wyndham Catacombs. The catacombs open in the cliff at the top
+    of the Wyndham Ruins, and the dead do not lie quiet in them.
 + known topic rumour s2 v1 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
@@ -2218,10 +2256,19 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.caves#gaol_cave
+    The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east
+    of Fort Gael, and it is full of cells.
++ known topic rumour s1 v1 lore.places.caelid.caves#crystal_tunnel
+    The beast that came down with a star is gone from the bottom of the Sellia Crystal Tunnel. The tunnel is a mine in
+    the rock near Sellia, and miners still cut crystal there beside creatures of the rot.
 + known topic rumour s1 v1 lore.places.caelid.caves#caelem
     The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
     stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
     watch.
++ known topic rumour s1 v1 lore.places.caelid.tombs#lesser_tree
+    The two great stone cats are gone from the last hall of the Minor Erdtree Catacombs. The catacombs lie under
+    Caelid's lesser Erdtree, and imps live in them.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -2249,6 +2296,12 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s2 v1 lore.places.mountaintops.caves#giants_tomb
+    The foul thing that grew from the Erdtree's roots is gone from the last hall of the Giants' Mountaintop Catacombs.
+    The catacombs are north of Zamor, below a bridge where fire monks keep watch.
++ known topic rumour s2 v1 lore.places.mountaintops.caves#conquering_grave
+    The warrior of Zamor who guarded the tomb in the Giant-Conquering Hero's Grave is there no more. The grave is high
+    on a plateau of the Mountaintops, and fire monks walk its passages.
 + known topic rumour s2 v1 lore.places.mountaintops.caves#contender
     The Tarnished who was held in the Lord Contender's Evergaol, and once came close to being Elden Lord, is in it no
     more. It stands empty on the shore of the frozen lake on the Mountaintops.

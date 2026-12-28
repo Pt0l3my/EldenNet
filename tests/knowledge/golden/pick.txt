@@ -38,9 +38,9 @@ always  fact    stock_lacks
 
 == boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
 =7      fact    lore.places.liurnia.lake_country#academy
+=5      fact    lore.places.raya_lucaria.academy
 =5      fact    lore.places.liurnia.shallows
 =5      fact    lore.places.liurnia.shallows#gate_town
-=5      fact    lore.places.raya_lucaria.academy
 =5      fact    lore.places.liurnia.shallows#boilprawn
 =5      fact    lore.places.liurnia.shallows#descent
 =5      fact    lore.places.liurnia.shallows#irith
@@ -125,6 +125,7 @@ always  fact    stock_lacks
 =4      rumour  lore.peoples.misbegotten.servants
 =4      fact    lore.things.crafts.smithing
 =4      fact    lore.things.crafts.smithing#making
+=4      fact    lore.things.crafts.smithing#miners
 
 == melina_follow_up: melina at after_godrick
 =5      fact    lore.powers.grace.guidance

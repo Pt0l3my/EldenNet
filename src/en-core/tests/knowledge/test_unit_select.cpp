@@ -155,10 +155,11 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
       // Newest: `stranger` (4). Before it: `bridge` and `guard`: the watch 2 + 2, the bridge 2, and 2 more beside the
       // watch, a line of its own entry that scored 4 (proposal 0010: kPickRelated). At 4 the bridge segment's priority
       // (50) goes before the talk segment's (30). The wardens' trade, which the bridge's `see` names, comes with it.
+      // Two words of an older line come to as much as one of the newest; what the newest names goes first (B208).
       {"older lines count half",
        "fresh",
        {{"What of the bridge guard?", "And the stranger?"}},
-       kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kStranger + "=4 " + kTrade + "=2"},
+       kPost + " " + kStranger + "=4 " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2"},
       {"only the two lines before the newest",
        "fresh",
        {{"What of the bridge?", "Fine weather.", "Truly.", "And the stranger?"}},
@@ -243,6 +244,29 @@ TEST_CASE("Proposal 0010: `knowledge.lines` holds the whole turn, the standing l
   talk.topic_slots = kTopicLinesMax - 1;
   CHECK(at(4) == kPost + " " + kTrade + "=4 " + kBridge + "=4");
   CHECK(at(kKnowledgeLinesDefault) == kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
+}
+
+TEST_CASE("V119: the speaker's own last words find lines only where the newest line hangs on them") {
+  const UnitsWorld w = units_world();
+  const std::string reply = "Two coins is the toll, as it always was.";
+  const auto at = [&](const std::string& line) { return shape(lines_at(w, "test_tollwarden", "fresh", {{line}, reply})); };
+  const std::string found = at("How much is it?");
+  CHECK(found.find(kTrade + "=2") != std::string::npos);
+  // It points, asks for more, asks the speaker what they want, or says too little by itself.
+  for (const char* line : {"And who pays that?", "Is there no way round?", "Tell me something more about yourself.", "Why?",
+                           "What do you want from somebody like me?", "How can I help you today?", ""}) {
+    CAPTURE(line);
+    CHECK(at(line) == found);
+  }
+  // It speaks of something else, and would only bring back what the speaker spoke of.
+  for (const char* line : {"I had a dream about my mother.", "Everything went wrong this morning.", "My feet are killing me.",
+                           "I miss home.", "I've no one left to go home to."}) {
+    CAPTURE(line);
+    CHECK(at(line) == kPost);
+  }
+  // What the Tarnished said before counts as it did.
+  CHECK(shape(lines_at(w, "test_tollwarden", "fresh", {{"What is the toll?", "My feet are killing me."}, "Two coins."})) ==
+        found);
 }
 
 TEST_CASE("M2: a known piece of news block 5b has no room for is offered when the talk touches its topics") {

@@ -393,6 +393,37 @@ std::size_t first_pointing(std::span<const std::string> words) {
   return k;
 }
 
+// Whether a line hangs on what the speaker has just said: it points there ("How far is it?", "Is that so?"), asks for
+// more, asks the speaker what they want or meant, or is too short to say much by itself ("Why?", "Go on then"), unless
+// it tells of the Tarnished ("I miss home"). Only then do the speaker's own words count beside the Tarnished's: in
+// small talk they would bring back what the speaker spoke of last, and he would speak of nothing else (V117 to V119: a
+// merchant's "I've arrows" found his stock again under "I had a dream").
+bool hangs_on_reply(std::span<const std::string> words) {
+  static constexpr auto kHangs = std::to_array<std::string_view>(
+      {"that", "this", "these", "those", "there", "one", "ones", "more", "else", "other", "others", "another", "then",
+       "again"});
+  static constexpr auto kOfYou = std::to_array<std::array<std::string_view, 2>>(
+      {{"you", "want"}, {"you", "need"}, {"help", "you"}, {"for", "you"}, {"you", "mean"}, {"you", "meant"},
+       {"you", "say"}, {"you", "said"}, {"you", "told"}, {"told", "you"}, {"you", "ask"}, {"you", "asked"},
+       {"you", "sure"}});
+  static constexpr auto kTimes = std::to_array<std::string_view>(
+      {"morning", "evening", "night", "day", "week", "winter", "summer", "year", "time"});  // "this morning"
+  static constexpr auto kSelf = std::to_array<std::string_view>({"i", "im", "ive", "id", "my", "mine"});
+  static constexpr auto kNobody = std::to_array<std::string_view>({"no", "any", "some", "every"});  // "no one"
+  constexpr std::size_t kShort = 3;
+  const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+  if (words.empty() || first_pointing(words) < words.size()) return true;
+  if (words.size() <= kShort && !among(kSelf, words.front())) return true;
+  for (std::size_t k = 0; k < words.size(); ++k) {
+    const std::string_view next = k + 1 < words.size() ? std::string_view(words[k + 1]) : std::string_view();
+    const bool other = (words[k] == "this" && among(kTimes, next)) ||
+                       (words[k] == "one" && k > 0 && among(kNobody, words[k - 1]));
+    if (among(kHangs, words[k]) && !other) return true;
+    if (std::ranges::any_of(kOfYou, [&](const auto& two) { return words[k] == two[0] && next == two[1]; })) return true;
+  }
+  return false;
+}
+
 // Someone named by what they are to another ("Radahn's mother"): whether that makes them a woman or a man.
 enum class Kin { None, Woman, Man, Either };
 
@@ -1060,6 +1091,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);
   older.emplace_back(talk.npc_last, aliases_);
+  // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it.
+  const std::span<const Spoken> before =
+      std::span<const Spoken>(older).first(older.size() - (hangs_on_reply(newest.words) ? 0 : 1));
   // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
   // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.
   const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };
@@ -1106,7 +1140,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       };
       if (in(newest) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(), in)) {
+      } else if (std::any_of(before.begin(), before.end(), in)) {
         t.score = kPickOlder;
       }
     }
@@ -1155,6 +1189,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     return s;
   };
   const auto none_out = [](const Term&) { return false; };
+  const auto named_now = [&](std::span<const std::string> topics) {
+    return std::any_of(topics.begin(), topics.end(),
+                       [&](const std::string& t) { return term_of(t).score >= kPickNewest; });
+  };
   // "What is this place?" holds no word of any topic (Lore's e357). Once the newest line asks of the place itself, the
   // words of the active stage's `where` count for what is about its region: a little less than what the line names, and,
   // as all that merely stands around, bringing no neighbours.
@@ -1461,6 +1499,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const OpenUnit* unit;
     int talk;
     Met met;
+    bool now = false;  // the newest line names what it is about, and not only the lines before it
     [[nodiscard]] bool strong() const { return talk + met.moment >= kPickStrong; }
   };
   const auto entry_of = [](std::string_view id) { return id.substr(0, id.find('#')); };
@@ -1476,7 +1515,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
     Scored s{&u, touched(u), meets(u)};
-    if (in_book(u, named) || (of_kin && u.library && u.inside)) s.talk = std::max(s.talk, kPickNewest);
+    const bool titled = in_book(u, named) || (of_kin && u.library && u.inside);
+    if (titled) s.talk = std::max(s.talk, kPickNewest);
+    s.now = titled || (s.talk >= kPickNewest && (named_now(u.topics) || named_now(u.at_hand)));
     s.met.around += of_here(u);
     scored.push_back(s);
     if (s.talk > 0) {
@@ -1648,6 +1689,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     int asked = 0;     // how many of the question's own words the line or its topics hold
     int place = 0;     // what being about the region gave it, for a line that merely stands beside another
     bool named = false;  // the newest line names what it is about
+    bool first = false;  // so it does, or the moment is about it: it goes before what only the lines before found
     bool found = true;  // the talk or the moment gave it something; not only what stands around, or a line beside it
   };
   const std::vector<std::string> asking = asking_words(newest.words);
@@ -1675,7 +1717,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     // The NPC's own text, and a library text told from inside, go before the library's and the land's.
     topic.push_back(
         Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority,
-                  asked(u.text, u.topics), aside, s.talk >= kPickNewest, s.talk > 0 || s.met.moment > 0});
+                  asked(u.text, u.topics), aside, s.now, s.now || s.met.moment > 0, s.talk > 0 || s.met.moment > 0});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -1686,13 +1728,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       if (s <= 0) continue;
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
+      const bool now = named_now(topics_of(l.known.item));
       topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank,
-                                asked(l.line, topics_of(l.known.item)), 0, s >= kPickNewest});
+                                asked(l.line, topics_of(l.known.item)), 0, now, now});
     }
   }
+  // What the newest line names goes first: after three questions about the caves of a land, the lines on that land held
+  // more of the talk's words than the one that answers the fourth, and filled the turn without it (B208).
   // At an equal score, the line that holds more of the question's own words: a name brings every line that leads to it
   // alike, and "What was stolen on that night?" asks for the one on the theft.
   std::stable_sort(topic.begin(), topic.end(), [](const Candidate& a, const Candidate& b) {
+    if (a.first != b.first) return a.first;
     if (a.line.score != b.line.score) return a.line.score > b.line.score;
     if (a.own != b.own) return a.own;
     if (a.priority != b.priority) return a.priority > b.priority;

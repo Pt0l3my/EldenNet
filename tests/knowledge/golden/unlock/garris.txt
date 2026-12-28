@@ -187,10 +187,10 @@ known topic fact s0 text lore.places.altus.caves#sages
 known topic fact s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
-known topic fact s0 text lore.places.altus.caves#altus_tunnel
+known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
     South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both
     kinds of smithing stone there, and two warriors made of crystal guard the end.
-known topic fact s0 text lore.places.altus.caves#old_tunnel
+known topic fact s0 v0 lore.places.altus.caves#old_tunnel
     In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.altus.caves#sealed_tunnel
@@ -199,13 +199,13 @@ known topic fact s0 text lore.places.altus.caves#sealed_tunnel
 known topic fact s0 text lore.places.altus.caves#perfumers
     The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for
     a living guards the place.
-known topic fact s0 text lore.places.altus.caves#writheblood
+known topic fact s0 v0 lore.places.altus.caves#writheblood
     The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there,
     and a killer who works blood sorcery keeps to the cellar.
 known topic fact s0 text lore.places.altus.tombs#unsightly
     The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are
     kept there out of sight, and a perfumer stays to look after them.
-known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
+known topic fact s0 v0 lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
 known topic fact s0 v0 lore.places.altus.tombs#auriza
@@ -580,25 +580,25 @@ known topic rumour s0 text lore.places.liurnia.ruins#fringe
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
     A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
     strikes at whoever comes near.
-known topic rumour s0 text lore.places.liurnia.caves#stillwater
+known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
 known topic rumour s0 v0 lore.places.liurnia.caves#lakeside
     The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights
     like a hound bars the far end.
-known topic rumour s0 text lore.places.liurnia.caves#academy_cave
+known topic rumour s0 v0 lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
-known topic rumour s0 text lore.places.liurnia.caves#academy_mine
+known topic rumour s0 v0 lore.places.liurnia.caves#academy_mine
     The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone
     and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part.
-known topic rumour s0 text lore.places.liurnia.tombs#roads_end
+known topic rumour s0 v0 lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.
 known topic rumour s0 text lore.places.liurnia.tombs#black_knife
     The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless knight stands
     before the doors, and skeletons walk inside.
-known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
+known topic rumour s0 v0 lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
 known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
@@ -1046,6 +1046,10 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.figures.dragons.lansseax#seen
 - known topic fact s0 v0 lore.places.altus.shaded_castle#holder
+- known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
+- known topic fact s0 v0 lore.places.altus.caves#old_tunnel
+- known topic fact s0 v0 lore.places.altus.caves#writheblood
+- known topic fact s0 v0 lore.places.altus.tombs#wyndham_tomb
 - known topic fact s0 v0 lore.places.altus.tombs#auriza
 - known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1061,7 +1065,12 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
+- known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
 - known topic rumour s0 v0 lore.places.liurnia.caves#lakeside
+- known topic rumour s0 v0 lore.places.liurnia.caves#academy_cave
+- known topic rumour s0 v0 lore.places.liurnia.caves#academy_mine
+- known topic rumour s0 v0 lore.places.liurnia.tombs#roads_end
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cliffbottom
 - known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic rumour s0 v0 lore.places.liurnia.tombs#royal_grave
@@ -1083,6 +1092,18 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     Erdtree-Gazing Hill, travelling alone.
 + known topic fact s2 v1 lore.places.altus.shaded_castle#holder
     Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
++ known topic fact s1 v1 lore.places.altus.caves#altus_tunnel
+    The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
+    Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
++ known topic fact s1 v1 lore.places.altus.caves#old_tunnel
+    The troll that held the deepest chamber of the Old Altus Tunnel is gone. The tunnel is an old mine in the west of
+    Altus, and miners still dig both kinds of smithing stone there.
++ known topic fact s1 v1 lore.places.altus.caves#writheblood
+    The killer who worked blood sorcery in the cellar of the Writheblood Ruins is there no more. The ruins are in the
+    north of Altus, near the Windmill Village, and stray dogs with the rot go about there.
++ known topic fact s1 v1 lore.places.altus.tombs#wyndham_tomb
+    The great stone cat is gone from the last hall of the Wyndham Catacombs. The catacombs open in the cliff at the top
+    of the Wyndham Ruins, and the dead do not lie quiet in them.
 + known topic fact s2 v1 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
@@ -1121,9 +1142,24 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
++ known topic rumour s1 v1 lore.places.liurnia.caves#stillwater
+    The knight eaten by the scarlet rot, who held the far end of Stillwater Cave, is there no more. The cave is at the
+    foot of the cliffs in the south of Liurnia, below the path from Stormveil, and the water in it is poison.
 + known topic rumour s1 v1 lore.places.liurnia.caves#lakeside
     The knight who fought like a hound at the far end of the Lakeside Crystal Cave is there no more. The cave is on the
     south shore of Liurnia's lake, and demi-humans live in it.
++ known topic rumour s1 v1 lore.places.liurnia.caves#academy_cave
+    The warriors made of crystal are gone from the Academy Crystal Cave. The cave goes in under the west side of the
+    academy's rock, and sorcerers work there.
++ known topic rumour s1 v1 lore.places.liurnia.caves#academy_mine
+    The warrior made of crystal is gone from the deepest part of the Raya Lucaria Crystal Tunnel. The tunnel is a mine
+    in the cliffs on Liurnia's north-east shore, and miners still dig glintstone and both kinds of smithing stone there.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#roads_end
+    The snail that called up shades in the last hall of the Road's End Catacombs is gone. The catacombs are at the end
+    of a path in the south-west of Liurnia, past drifting jellyfish, and imps creep about in them.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cliffbottom
+    The great stone cat is gone from the last hall of the Cliffbottom Catacombs. The catacombs open at the foot of the
+    cliffs on Liurnia's east side, and imps creep about in the dark there.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
     The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
     in the west of Liurnia, north of the lesser Erdtree.

@@ -1,0 +1,19 @@
+# v42_lake, with five of the land's keepers underground beaten (B208).
+schema = 1
+state = "v42_lake"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"boss.stillwater_knight" = true
+"boss.academy_cave_crystals" = true
+"boss.academy_mine_crystal" = true
+"boss.roads_end_snail" = true
+"boss.cliffbottom_cat" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true

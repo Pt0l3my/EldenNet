@@ -1,0 +1,17 @@
+# v42_caelid, with three of the land's keepers underground beaten (B208).
+schema = 1
+state = "v42_caelid"
+journey = 1
+region = "caelid"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "caelid"]
+
+[flags]
+"boss.gaol_duellist" = true
+"boss.sellia_star_beast" = true
+"boss.lesser_tree_cats" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true

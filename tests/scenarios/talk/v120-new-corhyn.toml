@@ -1,0 +1,66 @@
+# corhyn: V120's questions, each at a first meeting (docs/lore/reviews/V120 on docs/lore). Our own scenario, invented data
+# and replies. What the prompt must hold stands in the talks of B206, B207 and B208.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v120-new-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v120-new-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v81_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is the age of plenty?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why is there a giant tree root in there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0

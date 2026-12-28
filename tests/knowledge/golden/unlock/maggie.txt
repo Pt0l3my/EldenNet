@@ -178,10 +178,10 @@ known topic fact s0 text lore.places.altus.caves#sages
 known topic fact s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
-known topic fact s0 text lore.places.altus.caves#altus_tunnel
+known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
     South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both
     kinds of smithing stone there, and two warriors made of crystal guard the end.
-known topic fact s0 text lore.places.altus.caves#old_tunnel
+known topic fact s0 v0 lore.places.altus.caves#old_tunnel
     In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of
     smithing stone there, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.altus.caves#sealed_tunnel
@@ -190,13 +190,13 @@ known topic fact s0 text lore.places.altus.caves#sealed_tunnel
 known topic fact s0 text lore.places.altus.caves#perfumers
     The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for
     a living guards the place.
-known topic fact s0 text lore.places.altus.caves#writheblood
+known topic fact s0 v0 lore.places.altus.caves#writheblood
     The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there,
     and a killer who works blood sorcery keeps to the cellar.
 known topic fact s0 text lore.places.altus.tombs#unsightly
     The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are
     kept there out of sight, and a perfumer stays to look after them.
-known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
+known topic fact s0 v0 lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
 known topic fact s0 v0 lore.places.altus.tombs#auriza
@@ -874,6 +874,10 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 
 == maggie @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.caves#altus_tunnel
+- known topic fact s0 v0 lore.places.altus.caves#old_tunnel
+- known topic fact s0 v0 lore.places.altus.caves#writheblood
+- known topic fact s0 v0 lore.places.altus.tombs#wyndham_tomb
 - known topic fact s0 v0 lore.places.altus.tombs#auriza
 - known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v0 lore.places.gelmir.caves#volcano_cave
@@ -893,6 +897,18 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
++ known topic fact s1 v1 lore.places.altus.caves#altus_tunnel
+    The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser
+    Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there.
++ known topic fact s1 v1 lore.places.altus.caves#old_tunnel
+    The troll that held the deepest chamber of the Old Altus Tunnel is gone. The tunnel is an old mine in the west of
+    Altus, and miners still dig both kinds of smithing stone there.
++ known topic fact s1 v1 lore.places.altus.caves#writheblood
+    The killer who worked blood sorcery in the cellar of the Writheblood Ruins is there no more. The ruins are in the
+    north of Altus, near the Windmill Village, and stray dogs with the rot go about there.
++ known topic fact s1 v1 lore.places.altus.tombs#wyndham_tomb
+    The great stone cat is gone from the last hall of the Wyndham Catacombs. The catacombs open in the cliff at the top
+    of the Wyndham Ruins, and the dead do not lie quiet in them.
 + known topic fact s2 v1 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
