@@ -10276,7 +10276,11 @@ def browse_matters(paths, out):
         out["weigh"] = view.command(E, "memory.weigh", {"weigh": one["weigh"], "value": "Never forgotten"})
         out["open"] = "ended=" not in talk_since(paths)
         out["edit"] = view.command(E, "memory.edit", {"edit": one["edit"], "value": FORGET_EDITED})
-        out["ended"] = talk_since(paths)
+        for _ in range(50):  # the answer is there before the line: another thread writes the log
+            out["ended"] = talk_since(paths)
+            if "ended=" in out["ended"]:
+                break
+            time.sleep(0.1)
         out["after"] = view.wait(E, page, lambda b: any(m.get("whole") == MATTERS_SECOND["summary"] for m in kept(b)),
                                  timeout=60)
     except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:

@@ -102,6 +102,7 @@ class Recordings {
     // reader looked into and can't use is a PlayerFile, which says why.
     std::variant<std::string_view, Speakers, Sayings, Sound, PlayerFile> what;
   };
+  // Every answer that is there: for whoever is the only one to ask (the tests). The DLL's askers share one reader.
   [[nodiscard]] std::vector<Heard> take_heard() { return std::exchange(heard_, {}); }
   // The answer with this number alone, once it is there; the others stay for whoever asked for them.
   [[nodiscard]] std::optional<Heard> take_heard(std::uint32_t ref);
