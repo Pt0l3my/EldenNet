@@ -38,12 +38,22 @@ metres away. If several do, EldenNet takes your words, whom you look at and whom
 you mean: type **@** and a name to choose for yourself. If nobody hears you, your line stays in the box.
 
 Over the line you type stand the entries of the character's own menu in the game, as they are at that moment. Click one
-to say it, or ask in your own words: they know of it either way, and answer in theirs. The wares of a trader still open
-in the game's own way. **What you can ask of them**, on **Settings › Interface**, turns this off.
+to say it, or ask in your own words: they know of it either way, and answer in theirs. **What you can ask of them**, on
+**Settings › Interface**, turns this off.
 
 The same entries stand on a floating screen beside them while you talk, and while you hold **N** near them. It is only
 to look at: say an entry, or click it in the chat box. **Beside them in the world**, on the same page, shows the screen
 whenever the game offers you a talk with them, only with the key, or never.
+
+Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
+are left, as they are for sale at that moment, with the words on the one you look at. They are only to look at: you buy
+in the game's own way. With **Beside them in the world** on Never, no goods are shown.
+
+| While the goods show | Key | Pad |
+|---|---|---|
+| Look at another of the goods | The arrows, or the mouse | D-pad |
+| The next kind of goods, or the one before | E or Q | RB or LB |
+| Put them away | Esc | B |
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
