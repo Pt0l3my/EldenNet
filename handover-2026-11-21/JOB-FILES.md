@@ -148,6 +148,12 @@ end the steps that were not gathered by number, with a second run of the job, wh
   walk enters this one alone, and goes four steps deep. A walk of everything meets more points three steps deep than it
   keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
   and any job that takes the player to somebody of another model can carry it to find the head of that model.
+- `points_of = [44909310, ...]`, in `[seek]` (from package 76 on, 54e27e31d and 63abfc773; it needs `points`): the npc
+  rows of those the job is for, 32 at most, each once. Only they are walked: nobody else takes one of the 24 places a run
+  has for bodies, and of the player there is the pose alone (so `points:player` is refused beside it). Without it whoever
+  comes within 8 m takes a place, beasts too, and a job with a ride in it spends them on the way (round 66: the 24th was
+  gone half a minute before the tester came to the person). Name every row of the person that the maps hold
+  (`docs/research/eldenring/leads/named-census.json`): where they stand by now depends on the tester's character.
 - `turns = true`, in `[seek]` (from package 70 on; Engine's K1214 and K1215): the numbers that turn with the view, for
   the game's own compass (O280). From the first press on the walk goes through the HUD's own object and the menus' whole,
   then behind their pointers, copies each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
