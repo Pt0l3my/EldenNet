@@ -2131,6 +2131,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
 | 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
 | 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
+| 2116 | 2026-12-28 | A stand-in that writes a place twice in a frame shows an enemy where none is | METHOD | `#tests` `#fakegame` |
 
 ## Entries
 
@@ -30218,3 +30219,20 @@ still names the person or the place.
 - The stand-in's camera stands two hundred metres from the player unless it is told to follow, which no words over a
   head had ever shown, since they keep their size. A panel in the world was smaller than GraceUI draws at all. A case
   for anything in the world has the camera follow the player, and a picture of it is looked at once.
+
+### 2116. A stand-in that writes a place twice in a frame shows an enemy where none is
+
+`2026-12-28` · METHOD · `#tests` `#fakegame` · refs: WHY§1857, WHY§2092
+
+- In the full check of prealpha.20's head one case of 296 was red: the box of a call-out closed by itself a second
+  after it had opened. Run alone it passed.
+- (FACT) The stand-in game wrote the foe's place on its ring first, exactly ten metres off, and the asked place at
+  fourteen metres after it, in every frame. Our reader has a beat of its own. A reading that falls between the two
+  sees an enemy at ten metres, which is a danger, and the box closes, as it should. With two milliseconds put between
+  the two writings the case is red each time; with the place written once it is green with those two milliseconds
+  still there.
+- The same fault had been mended for somebody who comes near (WHY§2092), and only there. Whoever finds a stand-in's
+  fault of a kind looks for the other places of that kind at once.
+- A case that is red once and green alone is held up against the reader's beat: what does the stand-in write twice,
+  and what would a reading in between say?
+- (FACT) The head is on main since (engine 6059aba0; pull requests 293 and 294), with nothing red of its own.
