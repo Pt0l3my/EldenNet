@@ -38,8 +38,15 @@ is, a trial can only use the game's default layout, and its sheet asks the teste
 **Recommended: k1.** With k2 a wrong answer can't be ruled out, for the player's own press can fall between our look
 and our key.
 
-Not known, for either way: whether the game's menus take their keys by the same road as its play. The chat box keeps
-them from the play; nobody has looked at a list with it yet.
+Whether a talk's window takes its keys by a road on which GraceUI's filter stands: LIKELY yes. In round 66 the note
+box, which holds the game's keys back as the chat box does, was open three times over a list or a question; each note
+was ended with Enter, nothing was chosen, and the lit line didn't move in the two that were followed. Package 76 asks
+it of the arrows and of the key that chooses. If they are held back too, the window has no other road for them.
+
+By which of the filter's roads (the window's messages, DirectInput, a pad) it asks need not be known for a press: a
+real key shows on all of them at once, and so must ours. If Grace wants to know, her filter can count, while EldenNet
+says that a window of a talk is up, how often each road was asked, and nothing of what was answered. A road that is
+never asked is out.
 
 ## 4. One answer, step by step
 
@@ -49,13 +56,16 @@ kind by its class; and no row on the way there is unsure. If one of them fails, 
 the order in which the script puts them on the list, those alone that hold now. That the game shows them in that order
 is LIKELY; the round with prealpha.22 holds the two against each other.
 
+A question of which one answer is unsure is never answered by us, even where the wanted one is sure (K1393).
+
 1. **Take hold.** The window is up, of the expected kind, and nothing is chosen. The player holds no key.
 2. **Go to the line,** one press at a time, always the straight way and never round the end. A press is held for three
    frames. Then the lit line must be the next one within half a second. If it is any other, or hasn't moved: stop.
 3. **Hold the player's keys back,** for this step and the next alone, 150 ms at the most.
 4. **Look once more:** the same window, the same number of lines, the wanted line lit in three looks after the keys
    were held back. Then the key that chooses, once. If the mouse moves the lit line (the next reading round asks), the
-   last look and the press belong in the same frame.
+   last look and the press belong in the same frame. This look also asks that the talk is still with the person whom the
+   player answered (the talk record's speaker), since another's window may take the first one's place.
 5. **Look afterwards.** The number of the chosen entry must be the wanted one within a second: the one that the script
    gave that entry, which Engine holds for each row. If it is, done. If nothing was chosen, give up: the choosing key is
    never pressed twice for one answer. If it is another number, the choice was wrong. That is seen at once but can't be
