@@ -63,7 +63,8 @@ en_link_never(en_devkit_counts REACHES en_devkit_voice_files en_mp3)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
 add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_near.cpp src/talk_before.cpp src/talk_named.cpp src/talk_ways.cpp
-  src/voice_count.cpp src/speaker_count.cpp src/voice_name_count.cpp src/model_count.cpp src/colour_count.cpp)
+  src/voice_count.cpp src/speaker_count.cpp src/voice_name_count.cpp src/model_count.cpp src/colour_count.cpp
+  src/movements.cpp src/movement_table.cpp src/plays.cpp)
 en_dll_module(en_devkit_counts)
 target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_counts PUBLIC en_devkit_next_lines en_devkit_voices en_devkit)
@@ -191,7 +192,7 @@ if(EN_BUILD_TESTS)
     tests/test_speaker_count.cpp tests/test_voice_names.cpp tests/test_silent_voices.cpp
     tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/invented_ogg.cpp tests/test_voice_file.cpp
     tests/test_model_count.cpp tests/test_model_view.cpp tests/test_material.cpp tests/test_colour_count.cpp tests/test_model_colours.cpp
-    tests/test_own_words.cpp)
+    tests/test_own_words.cpp tests/test_movements.cpp tests/test_plays.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests
     ${CMAKE_CURRENT_SOURCE_DIR}/child)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines
@@ -199,7 +200,7 @@ if(EN_BUILD_TESTS)
     en_devkit en_dk_messages en_vorbis_encoder en_vorbis en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_material*,*test_colour_count*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voice*,*test_silent_voices*,*test_own_words*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_material*,*test_colour_count*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voice*,*test_silent_voices*,*test_own_words*,*test_movements*,*test_plays*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)
