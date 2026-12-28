@@ -1061,6 +1061,12 @@ keeps its lines for two turns.
 equals the one that holds more of the question's own words goes first: words of four letters and more, in the line's
 text or its topics, without those any question has. They choose nothing and give no point.
 
+*Since 2026-12-28 (engine 59b8d4d57 and ed2d07bb9, Lore's B208; V116 to V119):* `npc_last` counts only where the newest
+line hangs on it: it points there ("How far is it?"), asks for more or for what they want or meant, or is no more than
+three words. In small talk the speaker's own last words brought back what they had just spoken of, and they spoke of
+nothing else. And what the newest line names, or the moment is about, goes before what only the lines before it found,
+then by score: after three questions on one land the line that answers the fourth had no place.
+
 - **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
   rule, `rank` standing for `priority`, inside the shared room (§12.6). The cue's own line takes one of the room.
 - **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on
