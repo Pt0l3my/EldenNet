@@ -221,12 +221,30 @@ see = ["thing.lone_rises", "custom.beginning_anew"]
 opens = "start"
 
 [[record]]
+id = "thing.what_traders_sell"
+kind = "thing"
+title = "What traders sell"
+themes = ["trade", "craft"]
+entries = ["lore.things.wares.for_the_road", "lore.things.wares.for_makers"]
+see = ["thing.things_to_throw", "thing.arms_that_traders_sell"]
+opens = "start"
+
+[[record]]
+id = "thing.arms_that_traders_sell"
+kind = "thing"
+title = "Arms that traders sell"
+themes = ["trade", "war"]
+entries = ["lore.things.wares.arms"]
+see = ["thing.what_traders_sell"]
+opens = "start"
+
+[[record]]
 id = "thing.things_to_throw"
 kind = "thing"
 title = "Things to throw"
 themes = ["war", "craft"]
 entries = ["lore.things.crafts.thrown"]
-see = ["thing.greases"]
+see = ["thing.greases", "thing.what_traders_sell"]
 opens = "start"
 
 [[record]]
