@@ -10,6 +10,7 @@
 
 #include "en/dk/next_lines.hpp"
 #include "en/dk/talk.hpp"
+#include "en/dk/talk_leads.hpp"
 #include "invented_talk.hpp"
 
 // Talks made up here, and so is what speaks in them: which call it is in the game's isn't known.
@@ -394,6 +395,122 @@ TEST_CASE("the next lines: time passes while nothing else goes on, up to what is
   }
 }
 
+namespace {
+
+// Somebody in the frame that the game's own talks have LIKELY: one part looks after their being there at all, one after
+// harm, one after meeting them; and in it one waits for the key and the next talks. A part that calls another looks first
+// for the number it came back with, then whether it is done, and then for what breaks it off.
+constexpr std::int64_t kDead = 3, kStruck = 5, kBroken = 12, kGone = 26, kHelpUp = 14, kGuest = 19, kFallen = 27;
+constexpr std::int64_t kFar = 1, kLineOver = 57;
+std::vector<TalkMachine> framed() {
+  const Words done = no(still_out());
+  const auto clear = [&] {
+    return both(both(is(asks(kHelpUp), 0), is(asks(kGuest), 0)), both(is(asks(kFallen), 0), is(asks(kGone), 0)));
+  };
+  const auto held = [&] { return either(flag(handed(1)), both(flag(handed(2)), no(flag(handed(3))))); };
+  const auto far = [&](std::int64_t metres) { return invented::with(kAbove, asks(kFar), plain(metres)); };
+  return {
+      {1, {waits({to(1, invented::with(kAbove, asks(103), plain(1)))}),
+           does({call(0)}, {to(2, is(asks(kGone), 1))}), does({call(6)}, {to(1, is(asks(kGone), 0))})}},
+      {called(0), {does({call(1)}, {to(1, is(asks(kDead), 1)), to(2, is(asks(kGuest), 1))}), does({}),
+                   waits({to(0, is(asks(kGuest), 0))})}},
+      {called(1), {does({call(2)}, {to(1, is(came_back(), 1)), to(0, done), to(1, is(asks(kStruck), 1))}),
+                   does({says(700)}, {to(0, is(asks(kLineOver), 1))})}},
+      {called(2), {does({call(3, {plain(6000), plain(6001), plain(6000), plain(6000)})},
+                        {to(2, is(came_back(), 1)), to(1, done), to(2, far(10))}),
+                   does({call(4)}, {to(2, is(came_back(), 0)), to(3, done), to(2, far(12)), to(2, is(asks(kBroken), 6))}),
+                   does({back(0)}), does({back(1)})}},
+      // The key: when nothing stands in its way and a flag allows it, which is looked at again beside the key itself.
+      {called(3), {waits({to(1, clear())}), waits({to(2, held())}),
+                   waits({to(0, no(clear())), to(0, no(held())), to(3, is(invented::ask(kTalkKeyAsked, handed(0)), 1))}),
+                   does({back(0)})}},
+      {called(4), {waits({to(1, no(flag(10))), to(2)}), does({call(5, {plain(100), plain(10)})}, {to(3, done)}),
+                   does({call(5, {plain(200), plain(11)})}, {to(3, done)}), does({back(0)})}},
+      {called(5), {does({says(handed(0))}, {to(1, is(asks(kLineOver), 1))}),
+                   does({{1, 11, {handed(1), plain(1)}}, says(invented::with(0x8c, handed(0), plain(10)))},
+                        {to(2, is(asks(kLineOver), 1))}),
+                   does({back(0)})}},
+      {called(6), {waits({to(0, is(asks(kGone), 0))})}},
+  };
+}
+
+}  // namespace
+
+TEST_CASE("the next lines: a talk in the frame that the game's own have comes to the key, and to what is said behind it") {
+  const Bytes file = invented::talk(framed());
+  const auto t = Talk::open(file);
+  REQUIRE(t);
+  TalkNow now = talk_leads();
+  now.says_kind = kSays;
+  Flags flags{{kFlagAlwaysOff, false}, {kFlagAlwaysOn, true}, {10, false}, {11, false}};
+  now.flag = [&](std::uint32_t f) -> std::optional<bool> {
+    return flags.contains(f) ? std::optional(flags.at(f)) : std::nullopt;
+  };
+  const auto answer = [&](std::int64_t question, std::int64_t with, bool once = false) {
+    std::erase_if(now.answers, [&](const TalkAnswer& a) { return a.question == question; });
+    now.answers.push_back({question, with, once});
+  };
+  SUBCASE("nobody presses it") {
+    const NextLines n = next_lines(*t, now);
+    CHECK(n.why == TalkHalt::Waits);
+    CHECK(n.lines.empty());
+    CHECK(n.answered.contains(kTalkKeyAsked));
+    CHECK(n.out.size() == 5);
+  }
+  answer(kTalkKeyAsked, 1, true);
+  SUBCASE("pressed once, up to where it is asked for again") {
+    const NextLines n = next_lines(*t, now);
+    CHECK(lines(n) == Lines{100, 110});
+    CHECK(n.why == TalkHalt::Again);
+    CHECK(n.asks == kTalkKeyAsked);
+    flags[10] = true;
+    CHECK(lines(next_lines(*t, now)) == Lines{200, 210});
+  }
+  SUBCASE("struck while they wait") {
+    answer(kStruck, 1);
+    CHECK(lines(next_lines(*t, now)) == Lines{700});
+  }
+  SUBCASE("with somebody gone, or too far off") {
+    answer(kGone, 1);
+    CHECK(next_lines(*t, now).why == TalkHalt::Waits);
+    answer(kGone, 0), answer(kFar, 11);
+    const NextLines n = next_lines(*t, now);
+    CHECK(n.why == TalkHalt::Round);
+    CHECK(n.lines.empty());
+  }
+}
+
+TEST_CASE("the next lines: whether a machine is done is one byte held against another, either way round") {
+  constexpr std::uint8_t kCalled = 0xb9, kAtIt = 0xba, kSame = 0x95, kNotSame = 0x96, kAtMost = 0x91, kBelow = 0x93;
+  const auto of = [](std::initializer_list<int> bytes) {
+    Words w;
+    for (const int b : bytes) w.bytes.push_back(static_cast<std::byte>(b));
+    return w;
+  };
+  // One that waits for flag 3, and comes back with 1.
+  const auto run = [&](const Words& asked, bool three) {
+    return lines(next({{1, {does({call(0)}, {to(1, asked)}), does({says(1)})}},
+                       {called(0), {waits({to(1, flag(3))}), does({back(1)})}}},
+                      {{3, three}}));
+  };
+  const Lines none, one{1};
+  for (const Words& done : {of({kCalled, kAtIt, kNotSame}), of({kAtIt, kCalled, kNotSame}),
+                            no(of({kAtIt, kCalled, kSame}))}) {
+    CHECK(run(done, false) == none);
+    CHECK(run(done, true) == one);
+  }
+  for (const Words& out : {of({kCalled, kAtIt, kSame}), of({kAtIt, kCalled, kSame}), of({kCalled, kAtIt, kAtMost})}) {
+    CHECK(run(out, false) == one);
+  }
+  CHECK(run(of({kCalled, kAtIt, kSame}), true) == one);  // it is looked at while it is at it, and is out for that long
+  CHECK(run(of({kCalled, kAtIt, kBelow}), false) == none);
+  CHECK(run(of({kAtIt, kAtIt, kSame}), false) == one);
+  CHECK(run(is(came_back(), 1), false) == none);
+  CHECK(run(is(came_back(), 1), true) == one);
+  CHECK(run(is(came_back(), 0), true) == none);
+  CHECK(run(no(is(came_back(), 1)), false) == one);  // no number yet, and so not that one
+}
+
 TEST_CASE("the next lines: why it isn't clear what comes next") {
   const auto why = [](std::vector<TalkMachine> machines) {
     const NextLines n = next(machines, {{3, false}});
@@ -412,7 +529,14 @@ TEST_CASE("the next lines: why it isn't clear what comes next") {
   // Or by the byte that put it there: a number that wasn't handed, whether a machine is out that wasn't called.
   CHECK(why(one({waits({to(0, handed(4))})})) == 0xb8);
   CHECK(why(one({waits({to(0, still_out())})})) == 0xb9);
-  CHECK(why(one({waits({to(0, came_back())})})) == 0xba);
+  CHECK(why(one({waits({to(0, came_back())})})) == 0xb9);
+  // One that is back with a number that isn't known is done all the same, and only what asks for the number stops there.
+  const auto unknown_back = [&](const Words& asked) {
+    return std::vector<TalkMachine>{{1, {does({call(0)}, {to(1, asked)}), does({says(1)})}},
+                                    {called(0), {does({{7, -1, {asks(kShop)}}})}}};
+  };
+  CHECK(why(unknown_back(is(came_back(), 1))) == 0xb9);
+  CHECK(lines(next(unknown_back(no(still_out())))) == Lines{1});
   // Or the one that couldn't work with what it had; and where a value is fetched that nobody kept.
   CHECK(why(one({waits({to(0, invented::with(0x90, plain(1), plain(0)))})})) == 0x90);
   CHECK(why(one({waits({to(0, is(fetched(2), 1))})})) == 0xb1);
