@@ -45,7 +45,7 @@ part = 13
 
 [[watch]]
 object = "near_parts"
-span = 0x200
+span = 0x400
 part = 16
 
 [[step]]

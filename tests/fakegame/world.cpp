@@ -264,6 +264,9 @@ FG::ActorParts* make_parts(std::int32_t max_hp, std::int32_t hp) {
                           fg_static_gauges,   fg_static_menu,   fg_static_veil,  fg_static_sky,
                           fg_static_eye,      fg_static_tables, fg_static_phrases};
   for (std::size_t i = 0; i < 11; ++i) parts->more[i] = more[i];
+  // --quick-turns: the part that moves the body stands at the holder's 0x68 too, as in the game.
+  static_assert(offsetof(FG::ActorParts, more) + 8 * sizeof(void*) == 0x68);
+  if (!options().quick_turns.empty()) parts->more[8] = parts->motion;
   return parts;
 }
 
@@ -2035,13 +2038,31 @@ void FG::ClockTask::run(const FrameInfo* frame) {
   }
 }
 
+// --quick-turns: the player on their feet, a little further round in every frame of a span.
+void turn_quickly(FG::Actor& player, float world_s, float dt) {
+  constexpr float kQuickTurn = 3.0f;  // radians a second: half round in about one
+  static float heading = 0.0f;
+  const std::vector<std::uint32_t>& spans = fakegame::options().quick_turns;
+  float (&turns)[2][4] = player.a.parts->motion->turns;
+  std::copy_n(turns[0], 4, turns[1]);
+  for (std::size_t i = 0; i + 1 < spans.size(); i += 2) {
+    const float from = static_cast<float>(spans[i]) / 10.0f, to = static_cast<float>(spans[i + 1]) / 10.0f;
+    if (world_s >= from && world_s < to) heading += kQuickTurn * dt;
+  }
+  turns[0][0] = turns[0][2] = 0.0f;
+  turns[0][1] = std::sin(heading / 2.0f);
+  turns[0][3] = std::cos(heading / 2.0f);
+}
+
 void FG::MotionTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   if (w.phase != Phase::World || w.player == nullptr) return;
   // --walk-from-s, --walk-to-s: the player moves only between those seconds of the world.
   const fakegame::Options& o = fakegame::options();
-  const bool walks = (o.walk_from_s == 0 && o.walk_to_s == 0) ||
-                     (w.world_s >= static_cast<float>(o.walk_from_s) && w.world_s < static_cast<float>(o.walk_to_s));
+  const bool walks = o.quick_turns.empty() &&
+                     ((o.walk_from_s == 0 && o.walk_to_s == 0) ||
+                      (w.world_s >= static_cast<float>(o.walk_from_s) && w.world_s < static_cast<float>(o.walk_to_s)));
+  if (!o.quick_turns.empty()) turn_quickly(*w.player, w.world_s, frame->dt);
   if (o.walk_turn == 0) {
     if (walks) w.player_angle += (o.turns != 0 ? 0.3f : 0.05f) * frame->dt;
   } else if (fakegame::g_body_out == o.walk_turn && fakegame::g_body_away) {
@@ -2299,6 +2320,7 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
 
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
+  bool own = false;  // a menu of the game's own is up
   if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
     gauges->hud_state = w.phase == Phase::World ? 3 : 0;
     const auto& up = fakegame::options().own_menu;  // --own-menu
@@ -2310,11 +2332,14 @@ void FG::MenuTask::run(const FrameInfo* frame) {
       if (w.phase == Phase::World && since >= 30 && since < 90) gauges->hud_state = 1;
     }
     if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
+    own = gauges->hud_state == 1;
   }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     if (w.desk != nullptr) {
       show_list(w.desk, w.world_s, w.phase == Phase::World);
       menu->wide[1] = w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
+    } else if (!fakegame::options().hud_off.empty()) {
+      menu->wide[1] = own ? 0x100u : 0u;  // and of the map
     }
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }

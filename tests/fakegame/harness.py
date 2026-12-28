@@ -16505,6 +16505,25 @@ def read_drawn_gal(gal):
     compass_fields(gal, 'compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }\n')
 
 
+def read_steps_gal(gal):
+    """Package 77's second job's: the first's, and the part that moves a body at the holder's 0x68, as the game's own table
+    has it (--quick-turns), with the body's heading, twice."""
+    read_drawn_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    turn = 'turn = { off = 0x0, ty = "vec4f", group = "world" }'
+    for old, new in (('[class.character_parts]\ncopy_size = 0x58\n', '[class.character_parts]\ncopy_size = 0x70\n'),
+                     ('motion = { off = 0x10, ty = "ptr", group = "world" }', 'motion = { off = 0x68, ty = "ptr", group = "world" }'),
+                     (turn, turn + ', turns = { off = 0x0, ty = "array", elem = "turn", len = 2, stride = 0x10, '
+                                   'group = "world", status = "lead" }')):
+        assert body.count(old) == 1, old
+        body = body.replace(old, new, 1)
+    body += '\n[class.turn]\ncopy_size = 0x10\nstatus = "lead"\n'
+    with open(layout, "w") as f:
+        f.write(body)
+
+
 def compass_fields(gal, more=""):
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -20260,6 +20279,40 @@ def job_drawn(result, d, foes, pictured, folder):
     return failures + check_pack(result, "p77-compass", folder)
 
 
+# --quick-turns for package 77's second job, in tenths of a second of the world: one span of a second in the middle of each
+# of the four steps in which the player is to turn.
+QUICK_TURNS = [210, 220, 260, 270, 310, 320, 360, 370]
+
+
+def kept_turns(path):
+    """What the tape has of a body that turns quickly: the heading, twice, and the place of the player and of the four near
+    are kept at every look, whatever they do, and so the heading's numbers follow each other without a gap."""
+    failures = []
+    tool, _ = load_tape_tool()
+    with open(path, "rb") as f:
+        data = f.read()
+    tape = tool.Tape(data)
+    for _ in tape.records():
+        pass
+    # (The job's own come first; the round's own reading of the player's place follows them.)
+    moves = [k for k, r in enumerate(tape.roots)
+             if (r["kind"], r["part"]) == (2, 13) or (r["kind"], r["offset"]) == (6, 13)][:5]
+    need(len(moves) == 5 and all({(0, 0x20), (0x20, 12)} <= set(tape.targets[k].keeps) for k in moves),
+         "the words kept of what moves a body: %s" % [(k, tape.targets[k].keeps) for k in moves], failures)
+    player = [k for k in moves if tape.roots[k]["kind"] == 2]
+    for word in (0x4, 0xC, 0x14, 0x1C) if player else ():
+        rows = tool.field_series(data, player[0], word)
+        need(not any(r[4] for r in rows), "the heading's word 0x%x was given up as noise" % word, failures)
+        bursts = []  # the looks in which it changed, by turn
+        for ms in (r[1] for r in rows[1:]):
+            if not bursts or ms - bursts[-1][-1] > 1000:
+                bursts.append([])
+            bursts[-1].append(ms)
+        need(len(bursts) == len(QUICK_TURNS) // 2 and all(len(b) >= 25 for b in bursts),
+             "the heading's word 0x%x: its turns' values %s" % (word, [len(b) for b in bursts]), failures)
+    return failures
+
+
 def job_steps(result, d, foes, pictured, folder):
     """The compass's place and a body's turns (package 77): the search looks into all it meets and finds the one object that
     holds the place, by both numbers, 16 bytes apart; and the tape has the parts of the player and of those near that say
@@ -20277,6 +20330,7 @@ def job_steps(result, d, foes, pictured, folder):
         need(told.get("turn_places") == len(f.places) == 1 and told.get("turn_stage") == 5 and told.get("turn_full") is False,
              "the search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
         need([(f.way(p[0]), *p[1:]) for p in f.places] == [(STRIP_ROAD[:3], 0x8C, 0x9C, 0, 1)], "the place: %s" % f.places, failures)
+    failures += kept_turns(os.path.join(folder, "lodestar-tape.bin"))
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_pack(result, "p77-steps", folder)
 
@@ -20452,8 +20506,9 @@ JOB_CASES = {
     # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
     # thirteenth's and as it was in the fifteenth's; the map is up in the last.)
     "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "6150,6210"], 7600, job_drawn),
-    "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1"], 5700, job_steps),
+                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "5850,5910"], 7600, job_drawn),
+    "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1",
+                        "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
@@ -20580,7 +20635,7 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_drawn_gal if job.startswith("p77-") else
+                                  read_steps_gal if job == "p77-steps" else read_drawn_gal if job.startswith("p77-") else
                                   read_window_gal if job.startswith("p76-") else read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),

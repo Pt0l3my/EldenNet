@@ -2889,6 +2889,21 @@ class Round {
       const auto at = discovery_->address(item);
       return at && *at >= base ? static_cast<std::uint32_t>(*at - base) : 0;
     };
+    // How a body moves is kept at every look for as long as it goes on: its heading twice, its place, and the number of
+    // what it does. (Any other word that changes at nearly every look is told at every tenth alone from then on.)
+    const auto bound = [&](roles::Fld f) { return discovery_->bound().field(f); };
+    const auto keep_moves = [&](std::uint32_t part, std::uint32_t span) {
+      const auto at = static_cast<std::uint32_t>(o.roots.size() - 1);
+      const auto keep = [&](roles::Fld holder, roles::Fld f, std::uint32_t least) {
+        const en::gal::FieldLayout *in = bound(holder), *word = bound(f);
+        if (in == nullptr || word == nullptr || in->off != part * 8) return;
+        const std::uint32_t size = std::max<std::uint32_t>(word->size, least);
+        if (word->off + size <= span) o.keep.push_back({at, word->off, size});
+      };
+      keep(roles::Fld::PartsMotion, roles::Fld::Turns, 0x20);
+      keep(roles::Fld::PartsMotion, roles::Fld::Pos, 12);
+      keep(roles::Fld::PartsAnimation, roles::Fld::AnimationNumber, 4);
+    };
     job_watch_roots_.assign(job_->watches.size(), {});
     for (std::size_t i = 0; i < job_->watches.size(); ++i) {
       const job::Watch& watch = job_->watches[i];
@@ -2944,6 +2959,7 @@ class Round {
             if (o.roots.size() < Tape::kMaxRoots) {
               o.roots.push_back({Tape::kPart, 0, 0, p, 0, watch.span, depth, share,
                                  depth != 0 && !watch.part ? Tape::kHotSelf : hot});
+              keep_moves(p, watch.span);
             }
           }
           break;
@@ -2959,6 +2975,7 @@ class Round {
               if (watch.part ? *watch.part != p : alone) continue;
               o.roots.push_back({Tape::kNearPart, 0, 0, slot, p, watch.span, depth, share,
                                  depth != 0 && !watch.part ? Tape::kHotSelf : hot});
+              keep_moves(p, watch.span);
             }
           }
           break;
