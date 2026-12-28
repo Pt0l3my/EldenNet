@@ -436,7 +436,8 @@ id = "person.roderika"
 kind = "person"
 title = "Roderika"
 themes = ["grace", "death"]
-entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika"]
+entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika",
+           "lore.figures.the_hold.roderikas_gift"]
 see = ["place.roundtable_hold", "power.spirit_ashes"]
 opens = "part"
 

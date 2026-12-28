@@ -217,6 +217,14 @@ review  = "B173-gone-said-first"
     left    = true
     text    = "The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there."
 
+  # B202: whoever knew him before he was the general's man.
+  [[entry.part]]
+  id      = "guest"
+  audience = ["tie:lore.figures.as_found.jerren"]
+  topics  = ["jerren", "old swordsman"]
+  lexicon = ["Jerren", "Radahn"]
+  text    = "Jerren lived for a while under the roof of the lake's royal house, long before he served the general Radahn. Few were better with a sword, and few had odder ways."
+
 [[entry]]
 id      = "lore.figures.as_found.iji"
 about   = "iji"
@@ -235,6 +243,15 @@ content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
 text    = "A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
+
+  # B202: whoever knew him when he was the royal house's smith; `inside` is the old guest's.
+  [[entry.part]]
+  id      = "of_old"
+  audience = ["tie:lore.figures.as_found.iji"]
+  topics  = ["iji", "troll smith", "old smith"]
+  lexicon = ["Iji"]
+  text    = "Iji was a smith to the lake's royal house, a proud and somewhat strange one, too big for his small workshop. The swords he made had no edge, and never rusted."
+  inside  = "You knew Iji when you were a guest of the lake's royal house and he was its smith: proud, somewhat strange, and too big for his small workshop. The swords he made had no edge, and never rusted."
 
 [[entry]]
 id      = "lore.figures.as_found.seluvis"
@@ -407,6 +424,16 @@ review  = "B173-gone-said-first"
     spoiler = 1
     left    = true
     text    = "The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late."
+
+  # B202: what the Tarnished's guide sees of him at the places of grace.
+  [[entry.part]]
+  id      = "seamster"
+  audience = ["tie:lore.figures.as_found.boc"]
+  when    = ["passed('boc.attendant') && !passed('boc.reborn') && !passed('boc.at_queens_door')"]
+  spoiler = 1
+  topics  = ["boc", "seamster", "sews for me", "who mends my clothes"]
+  lexicon = ["Boc", "Tarnished"]
+  text    = "Boc sews for this Tarnished. He is glad each time they come back to him, and a word from them is a comfort to him."
 
 [[entry]]
 id      = "lore.figures.as_found.irina"

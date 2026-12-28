@@ -425,6 +425,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B188: what to watch out for, one entry a land.
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
+    const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
     const bool b197 = (e.id.starts_with("lore.places.") && e.id.ends_with(".animals")) ||
                       e.id == "lore.places.gelmir.heat";
     const bool b196 = (e.id.starts_with("lore.places.") && e.id.ends_with(".talk")) ||
@@ -440,6 +441,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.places.liurnia.way_out" || e.id == "lore.places.altus.way_out";
     const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
                         : b196 ? "B196-any-news"
                         : b195 ? "B195-more-that-nobody-answered"
@@ -596,7 +598,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
-                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
+                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.roderikas_gift",
+                   "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha", "lore.figures.the_hold.dung_eater",
                    "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",

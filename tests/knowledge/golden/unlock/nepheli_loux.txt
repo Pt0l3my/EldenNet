@@ -1551,6 +1551,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 == nepheli_loux @ erdtree_burned
 = as @ fresh
 - self - - s0 text sent
+- known topic fact s0 v0 lore.figures.as_found.roderika#seen
 - known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1571,6 +1572,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
++ known topic fact s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1625,6 +1628,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Corhyn has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
     The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
     feared him, and no one at the Hold says what for.

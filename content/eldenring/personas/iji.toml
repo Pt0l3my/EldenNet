@@ -97,6 +97,9 @@ to = "lore.powers.moon_and_stars.stars"
 [[belongs.tie]]                     # the moon's part of the stars: the house's own sorcery, a plain tie (P7)
 to = "lore.powers.moon_and_stars.stars#moon"
 
+[[belongs.tie]]                     # the old guest of the house he served (B202)
+to = "lore.figures.as_found.jerren"
+
 [[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts; P9)
 to     = "lore.peoples.giants.trolls"
 when   = ["true"]
