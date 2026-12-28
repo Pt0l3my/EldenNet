@@ -135,6 +135,12 @@ and so does a choice inside a talk. A line is hidden only once it has been heard
 the first time still comes as made. The talk is over once no list's or choice's window is up, the menus' number for a
 list is 0 or all ones, and two seconds have passed in silence, on more than one look.
 
+*Later (2026-12-28, Lodestar's round 66, WHY§2133; still a lead):* the window that a talk opens has the choice by itself,
+for a question inside a talk too: all ones while it waits, then the script's own number of the answer. With it the
+passage behind an answer can be asked for as soon as the player has chosen; today that waits for the first line behind
+it. So far both numbers are only counted, against what the script has on offer at that moment. The takeover uses the
+window's once the log of real talks has shown that it is the script's.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 

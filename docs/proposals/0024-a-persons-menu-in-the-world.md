@@ -195,6 +195,14 @@ session, at which place of a thing's row nearly every number has a picture (the 
 Until both have agreed, nobody should believe the grid. Left is the first look in play: a shop's goods held against the
 game's own window, and one good of which there are several, before and after one is bought.
 
+*Later (2026-12-28, Lodestar's round 66: one pass over the shops' table in play, nothing bought).* Four of the leads fit
+what was counted. The first number of a row is a text's id in 1,283 of the 1,296 rows, as the number of a thing sold
+would be. Where we read that a good is sold out, 833 rows have a number, and each is a flag that the game keeps. Where
+we read that it may be offered, 480 rows have one, and 437 of them are such flags; what the other 43 ask for isn't
+known, so those goods are left out, as built. The price is LIKELY where we read it. No purchase was made, so none of the
+flags was seen at work. The first merchant's shop had 18 things in its window with nothing bought: our own count, which
+the log has, is held against that.
+
 ## 7. A row played for real
 
 A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a

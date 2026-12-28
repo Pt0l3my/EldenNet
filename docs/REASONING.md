@@ -2148,6 +2148,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2130 | 2026-12-28 | A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it | FACT | `#lore` `#prompt` `#measure` |
 | 2131 | 2026-12-28 | Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any | METHOD | `#graceui` `#probe` `#input` |
 | 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
+| 2133 | 2026-12-28 | The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question | FACT | `#takeover` `#layout` |
+| 2134 | 2026-12-28 | Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first | METHOD | `#test` `#fuzz` |
 
 ## Entries
 
@@ -30584,3 +30586,35 @@ still names the person or the place.
 - What follows for a shared sentence: before it goes in, it is tried on people and lines that had no part in finding
   it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed beforehand, for
   a fourth and a fifth would find something by chance.
+
+### 2134. The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question
+
+`2026-12-28` · FACT · `#takeover` `#layout` · refs: O267, O285, WHY§2095, 0018§9
+
+- Lodestar's round 66, one talk with one merchant and one question of two answers: the menus' number for a list
+  (`Ui::talk_entry`) keeps the shop's number after the shop is closed and the list is back, until the next choice. The
+  window that a talk opens has a number of its own: all ones while it waits, then the script's number of the entry
+  chosen, 0 for leaving, 2 both times for the second of two answers.
+- When a talk is over is still judged rightly, for the list's window counts by itself. What was wrong is our count of
+  the choices made: the first one after a shop was missed, since we looked for a number only behind all ones. A number
+  that has become another counts now too.
+- The snapshot reads the window's own as well (`Ui::talk_choice`, a lead), and the log's line of each stretch of a talk
+  has both in counts (`chose` and `on_offer`, `picked` and `picked_on_offer`), each held against the answers that the
+  script has on offer there. One evening's log can tell whether both are the script's own.
+- If they are, the takeover knows an answer as soon as it is given. Today it learns it from the line that follows, and
+  not at all where two answers begin with the same line.
+
+### 2134. Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O285, S15.3.a, 0024§6
+
+- Both are built from places in the game's tables that are leads until a first look in play, so what they read may be
+  nonsense. `en_fuzz_wares` and `en_fuzz_rows` feed them that, and hold what comes out to GraceUI's own limits, to what
+  is known to be for sale, and to how much may be asked. A quarter of an hour each found nothing.
+- "Nothing found" says little until the test is known to be able to find something. So counts were taken of what the
+  inputs reach (a shop of 200 goods with long names, cut at GraceUI's 65,536 bytes, was reached only with an input of
+  its own), and eight faults were put into the code, one at a time. Six were found. The pictures that would have stayed
+  with GraceUI after the shop is put away, and a count that asks for ever when nothing is found, were not: the test
+  looked for neither. It does now.
+- The build with clang and libstdc++, which the memory checks and the random input use, didn't take a nested struct with
+  default values in a `std::optional` inside its own class; the three compilers of the round do.
