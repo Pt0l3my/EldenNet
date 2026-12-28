@@ -196,6 +196,20 @@ bool Voiced::over(Share page, Mono shown, Mono reading_ms, Mono now) {
   return now >= std::max(quiet + kAfterMs, shown + (unsaid ? reading_ms : kLeastMs));
 }
 
+Mono Voiced::takes(Share page, Mono reading_ms) const {
+  std::uint64_t sound = 0;
+  std::size_t known = page.from;
+  for (const Line& l : lines_) {
+    if (!touches(l, page)) continue;
+    if (l.given_up || l.state.at == At::Failed || l.state.length_ms == 0) return reading_ms;
+    const std::size_t part = std::min(l.to, page.to) - std::max(l.from, page.from);
+    sound += std::uint64_t{l.state.length_ms} * part / (l.to - l.from);
+    known = std::max(known, std::min(l.to, page.to));
+  }
+  if (known < page.to) return reading_ms;
+  return std::max(static_cast<Mono>(sound) + kAfterMs, kLeastMs);
+}
+
 void Voiced::skip(Share page, Mono now) {
   bool sounding = false;
   for (Line& l : lines_) {

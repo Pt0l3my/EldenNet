@@ -121,8 +121,12 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
-    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
-        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
+    # What writes to the running game: the trials' file is a test package's of its own, and no play's (O268); the one that
+    # hides the game's lines waits for the owner's yes to a package (O267). A loader has the name in Windows' wide letters.
+    for writer, what in (("eldennet-trial", "the trial that writes to the game (O268)"),
+                         ("eldennet-hand", "the file that hides the game's lines (O267), which no package has yet")):
+        if writer.encode() in data or writer.encode("utf-16-le") in data:
+            raise Refused("eldennet.dll knows " + what)
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
     check_says_who(name, data)

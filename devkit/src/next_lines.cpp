@@ -115,8 +115,7 @@ class Run {
       if (const auto* part = std::get_if<double>(&k.value)) put_real(*part);
       if (const auto* c = std::get_if<Condition>(&k.value)) put(c->yes.any() * 2 + c->no.any());
       if (const auto* back = std::get_if<CameBack>(&k.value)) {
-        put(back->out), put(static_cast<std::int64_t>(back->with.size()));
-        for (const auto& [number, ways] : back->with) put(number);
+        put(static_cast<std::int64_t>(back->is));
       }
       put(static_cast<std::int64_t>(k.once.size()));
       for (const std::int64_t question : k.once) put(question);
@@ -174,15 +173,12 @@ class Run {
       const auto at = parts.find(turn);
       return at == parts.end() ? std::nullopt : std::optional(at->second);
     };
-    const Frame::Called called = out_there_[d].called;
-    if (called == Frame::Called::Out) k.out = true;
-    if (called == Frame::Called::Back) k.out = false;
     return k;
   }
   void tell_what_came_back(std::size_t d, TalkWords& words) const {
     const Frame& f = out_there_[d];
-    if (f.called == Frame::Called::Out) words.came_back({{}, Ways::none(), true});
-    if (f.called == Frame::Called::Back && f.with) words.came_back({{{*f.with, Ways::free()}}, Ways::none(), false});
+    if (f.called == Frame::Called::Out) words.still_out();
+    if (f.called == Frame::Called::Back) words.came_back_with(f.with);
   }
 
   void wait_for(const TalkWords& words) {

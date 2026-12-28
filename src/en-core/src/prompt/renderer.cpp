@@ -458,10 +458,10 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   // How often the newest line was put to the persona before, and answered (said_again.hpp): "", "once" or "often".
   const std::size_t answered =
-      !reply || context.recap.empty() || only_courtesy(context.recap.back(), context.name) ||
-              wants_it_again(context.recap.back())
+      !reply || context.recap.empty() || d["earnest"] == json(true) ||
+              only_courtesy(context.recap.back(), context.name) || wants_it_again(context.recap.back())
           ? 0
-          : answered_before(context.recap.back(), context.earlier, context.history);
+          : answered_before(context.recap.back(), context.history);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
   d["repeated"] = context.repeated;
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.

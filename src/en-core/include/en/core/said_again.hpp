@@ -17,13 +17,13 @@ namespace en::core {
 
 // Whether two lines of the Tarnished's put the same: the same words in the same order, whatever their capitals and
 // marks, without the small words that lead in or press ("please", "tell me", "then", "again"). A line of fewer than
-// three words says too little ("yes", "why?"), and so does one that only points ("what is that?").
+// three words says too little ("yes", "why?"), and so does one that only points ("what is that?") or hangs on what was
+// said just before ("How do you know?"); and one that asks for more, or for another thing, asks for the next (e707).
 [[nodiscard]] bool same_line(std::string_view a, std::string_view b);
 
-// How many times the newest line was put to the persona before and answered, in the last talk's end (`earlier`) and in
-// this one (`history`).
-[[nodiscard]] std::size_t answered_before(std::string_view line, std::span<const Turn> earlier,
-                                          std::span<const Turn> history);
+// How many times the newest line was put to the persona before and answered, in this talk (`history`): the last one may
+// have been days ago and elsewhere, where "Is it safe here?" was another question (e707).
+[[nodiscard]] std::size_t answered_before(std::string_view line, std::span<const Turn> history);
 
 // Whether a line asks to hear something once more ("What did you say?", "Say that again").
 [[nodiscard]] bool wants_it_again(std::string_view line);
@@ -31,5 +31,9 @@ namespace en::core {
 // Whether a sentence says again what the persona has said in one of these turns: all of its words on end, from four
 // words on, or of a longer one at least seven in ten of them on end, and six.
 [[nodiscard]] bool says_again(std::string_view sentence, std::span<const Turn> earlier, std::span<const Turn> history);
+
+// Whether a sentence is short enough to be a manner of speaking ("Mind the dark between lamps."): eight words at most.
+// One such may stand again after something new, as somebody's refrain does.
+[[nodiscard]] bool a_refrain(std::string_view sentence);
 
 }  // namespace en::core

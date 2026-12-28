@@ -44,11 +44,21 @@ struct RowsQuestion {
   friend bool operator==(const RowsQuestion&, const RowsQuestion&) = default;
 };
 
+// The goods behind an entry: the first and the last row of the shops' table (wares.hpp). For nobody's log.
+struct ShopRows {
+  std::int64_t entry = 0;  // core::TalkRow's
+  std::uint32_t first = 0, last = 0;
+
+  friend bool operator==(const ShopRows&, const ShopRows&) = default;
+};
+
 // And from it: the entries of the list that the talk begins with, those that hold with their words.
 struct RowsFound {
   std::vector<core::TalkRow> rows;   // that hold, in the script's order
+  std::vector<ShopRows> shops;       // of them, one for each that leads to goods to buy
   std::uint32_t lists = 0;           // that the talk has, further ones and questions among them
   std::uint32_t all = 0;             // the entries of the one it begins with, held or not
+  std::uint32_t mute = 0;            // of them, those that hold but came without words
   std::vector<std::uint32_t> asks;   // what is asked on the way to one that isn't told, and is no flag: the questions'
                                      // own numbers, each once
   std::vector<std::uint32_t> needs;  // flags it hadn't been told
@@ -62,6 +72,8 @@ class RowsReading {
     std::string_view what;  // "known", or why nothing is: "failed" (the reader had no answer), "flags", "late"
     std::uint32_t lists = 0, all = 0, held = 0, flags = 0, questions = 0, ms = 0;
     std::array<std::uint32_t, 5> leads{};  // of those that hold, by core::TalkRow::Leads
+    std::uint32_t mute = 0;                // as RowsFound's
+    std::uint32_t left = 0;                // flags it still asked for with its last question used up
     std::string asks;                      // as RowsFound's, "9-14", the first few
     bool changed = false;  // a flag did: asked for anew
     bool more = false;
@@ -78,6 +90,9 @@ class RowsReading {
   // For the core, once: the entries that hold now, none where nothing is known.
   [[nodiscard]] std::optional<core::CoreInput::Rows> rows() { return std::exchange(rows_, std::nullopt); }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
+  // The goods behind an entry of the person wanted, while the entries told hold; none where it leads elsewhere. Without
+  // an entry: of the first that leads to any.
+  [[nodiscard]] std::optional<ShopRows> shop_of(std::optional<std::int64_t> entry = std::nullopt) const;
 
  private:
   enum class Step : std::uint8_t { Idle, Flags, Asking, Look };
@@ -107,6 +122,7 @@ class RowsReading {
   std::vector<proto::TalkAsk> awaiting_;  // given out and not answered
   std::vector<std::pair<std::uint32_t, bool>> flags_;  // as the entries were asked for
   std::vector<std::pair<std::uint32_t, bool>> seen_;   // by a look
+  std::vector<ShopRows> shops_;                        // of the entries the core holds
   bool known_ = false;    // an answer came for this person: the flags are looked at again
   bool given_ = false;    // the core holds entries of theirs
   bool changed_ = false;

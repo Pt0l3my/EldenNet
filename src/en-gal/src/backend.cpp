@@ -88,12 +88,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
     if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
-      std::uint32_t status = 0, system = 0;
+      std::uint32_t status = 0, system = 0, modal = 0, held = 0;
       for (const auto& [bit, name] : names->values) {
         if (name == "status") status = bit;
         if (name == "system") system = bit;
+        if (name == "modal") modal = bit;
+        if (name == "held") held = bit;
+        if (name == "grace") grace_menu_ = bit;
       }
       if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+      if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
   params_.reserve(discovery.layout().params().size());
@@ -139,6 +143,32 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     };
     talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
                              words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
+  }
+  if (const auto& wares = discovery.layout().wares(); wares && discovery.layout().param_list()) {
+    const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
+    WareTables& t = wares_.emplace();
+    t.shop = proof(wares->shop);
+    for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
+                                      std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},
+                                      std::pair{"icon", &t.icon}, std::pair{"offer", &t.offer}, std::pair{"stock", &t.stock}}) {
+      *field = wares->shop.field(name);
+    }
+    for (std::size_t k = 0; k < proto::kItemKinds; ++k) {
+      const auto& of = wares->things[k];
+      if (!of) continue;
+      WareTables::Thing& thing = t.things[k].emplace();
+      thing.sheet = proof(of->sheet);
+      thing.icon = of->sheet.field("icon");
+      thing.group = of->sheet.field("group");
+      thing.layout = &*of;
+      thing.kind = of->kind;
+      for (const auto* const tables : {&of->infos, &of->words}) {
+        for (const std::uint32_t id : *tables) {
+          thing.texts.push_back(TextProof{});
+          thing.texts.back().table = id;
+        }
+      }
+    }
   }
 }
 
@@ -469,6 +499,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
   if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
+  if (mode_ == ReadMode::Full && wares_busy_ && wares_told_n_ == 0 && !reader_.spent()) read_wares(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -1067,10 +1098,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
     }
-    if (name_pages_ != 0) {
-      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
-        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
-      }
+    if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+      const auto kinds = static_cast<std::uint32_t>(*n);
+      if (name_pages_ != 0) out.ui.name_page = (kinds & name_pages_) != 0;
+      // A grace's own menu has both as well (Lodestar's rounds), and a bit of its own beside them.
+      if (talk_windows_ != 0) out.ui.talk_window = (kinds & (talk_windows_ | grace_menu_)) == talk_windows_;
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
     // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).

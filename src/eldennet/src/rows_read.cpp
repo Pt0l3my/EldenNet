@@ -45,6 +45,7 @@ void RowsReading::want(std::optional<proto::ChrHandle> body, const TalkWhose& wh
   flags_.clear();
   question_.reset();
   rows_.reset();
+  shops_.clear();
   known_ = given_ = changed_ = false;
   if (body_) begin(now_ms);
 }
@@ -116,6 +117,10 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   n.lists = found->lists;
   n.all = found->all;
   n.held = static_cast<std::uint32_t>(found->rows.size());
+  n.mute = found->mute;
+  for (const std::uint32_t id : found->needs) {
+    if (std::ranges::find(flags_, id, &std::pair<std::uint32_t, bool>::first) == flags_.end()) ++n.left;
+  }
   for (const core::TalkRow& row : found->rows) ++n.leads[static_cast<std::size_t>(row.leads)];
   for (const std::uint32_t ask : found->asks) {
     const std::string one = std::to_string(ask);
@@ -130,6 +135,7 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   notes_.push_back(n);
   known_ = true;
   failed_ = 0;
+  shops_ = std::move(found->shops);
   give(std::move(found->rows));
   rest(now_ms);
 }
@@ -137,6 +143,11 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
 void RowsReading::give(std::vector<core::TalkRow> rows) {
   given_ = !rows.empty();
   rows_ = core::CoreInput::Rows{core::TalkRows{*body_, std::move(rows)}};
+}
+
+std::optional<ShopRows> RowsReading::shop_of(std::optional<std::int64_t> entry) const {
+  const auto at = entry ? std::ranges::find(shops_, *entry, &ShopRows::entry) : shops_.begin();
+  return at == shops_.end() ? std::nullopt : std::optional(*at);
 }
 
 void RowsReading::fail(std::string_view why, std::uint64_t now_ms) {
@@ -150,6 +161,7 @@ void RowsReading::fail(std::string_view why, std::uint64_t now_ms) {
   ++failed_;
   known_ = false;
   flags_.clear();
+  shops_.clear();
   if (given_) give({});  // what was told before may hold no longer
   rest(now_ms);
 }

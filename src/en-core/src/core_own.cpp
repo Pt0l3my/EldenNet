@@ -229,6 +229,7 @@ void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* l
   in.safety = behaviour_.safety;
   in.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;
   in.voice = &voice_;
+  in.hush = &hush_;
   in.told = game_talk_.told;
   in.person = [this](proto::ChrHandle h) { return taken_person(h); };
   in.prompt = [this](std::size_t persona, proto::ChrHandle as, const TakenTask& t) {

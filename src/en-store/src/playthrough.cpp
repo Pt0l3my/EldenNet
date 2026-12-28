@@ -766,6 +766,9 @@ Result<proto::db::JobInputResult> job_input(const Playthrough& pt, const proto::
   auto w = watermark_of(pt.db, out.job.journey, out.job.persona);
   if (!w) return Unexpected{w.error()};
   out.watermark = *w;
+  auto untold = meta_number(pt.db, untold_key(out.job.journey, out.job.persona), 0);
+  if (!untold) return Unexpected{untold.error()};
+  out.untold = static_cast<proto::EventId>(*untold);
   auto ev = events::seen_by(pt.db, out.job.journey, out.job.persona, out.watermark, out.job.upto_event_id);
   if (!ev) return Unexpected{ev.error()};
   out.evidence = std::move(*ev);

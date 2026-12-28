@@ -24,8 +24,9 @@
 "\x4f\x82\xbc\x02\x00\x00\x85\xa1"
 "\x50\x84\xa1"
 "\xaf"
-"\xba"
 "\xb9"
+"\xb9\xba\x96"
+"\xb9\xba\x95"
 # What words do: yes, both, either, not, the comparisons, keeping and fetching, and a number that was handed over.
 "\x41\xa1"
 "\x98"

@@ -19,6 +19,7 @@
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
+#include "en/core/own_harm.hpp"
 #include "en/core/said_again.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
@@ -1683,6 +1684,7 @@ struct Conversation::Impl {
     r.voiced = voice_of_partner();
     r.sentences_done = false;
     r.kept_any = false;
+    r.held.clear();
     r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
@@ -1723,10 +1725,12 @@ struct Conversation::Impl {
   void heed_said(ReplyRun& r, const DialogueContext& ctx) {
     r.own_said.clear();
     if (ctx.recap.empty() || wants_it_again(ctx.recap.back())) return;
+    // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
+    if (std::ranges::any_of(ctx.recap, speaks_of_own_harm)) return;
     for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
       std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
     }
-    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.earlier, ctx.history); n != 0 && !r.regenerated) {
+    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history); n != 0 && !r.regenerated) {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
     }
   }
@@ -2270,7 +2274,9 @@ struct Conversation::Impl {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(r.held.size())});
       r.own_said.clear();
       std::vector<Sentence> held = std::exchange(r.held, {});
+      const proto::RequestId request = r.request;
       take(r, held);
+      if (!conv || !conv->reply || conv->reply->request != request) return;  // the lint failed the reply, or asked anew
     }
     if (!r.kept_any && !r.sentences_done) {
       LintAction action = r.lint->end().action;
@@ -2298,7 +2304,7 @@ struct Conversation::Impl {
   void take(ReplyRun& r, std::vector<Sentence>& sentences) {
     for (Sentence& s : sentences) {
       if (r.sentences_done) return;
-      if (!r.own_said.empty() && says_again(s.text, {}, r.own_said)) {
+      if (!r.own_said.empty() && says_again(s.text, {}, r.own_said) && !(r.kept_any && a_refrain(s.text))) {
         // Word for word what they said before (the owner, 2026-12-28): the reply once more, told so; later in a reply,
         // or on that second try, the sentence is left out, and held in case nothing else comes.
         const bool anew = !r.kept_any && !r.regenerated;

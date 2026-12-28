@@ -46,6 +46,7 @@ struct World {
     out.all = 4;
     out.asks = {9, 14};
     out.rows.push_back({1, "See the lamps", Leads::Shop});
+    out.shops.push_back({1, 100, 120});
     if (!flag(7001)) {
       out.needs.push_back(7001);
     } else if (*flag(7001)) {
@@ -120,7 +121,60 @@ TEST_CASE("rows: the flags the script asks about are read until none is new, the
   CHECK(notes[0].leads == std::array<std::uint32_t, 5>{0, 1, 1, 0, 0});
   CHECK(notes[0].flags == 2);
   CHECK(notes[0].questions == 3);
+  CHECK(notes[0].left == 0);
   CHECK_FALSE(notes[0].changed);
+}
+
+TEST_CASE("rows: a list that asks for another flag each time is told after so many questions, with what is left open") {
+  RowsReading r;
+  r.want(kBody, kKeeper, 1000);
+  std::uint32_t questions = 0;
+  for (std::uint64_t now = 1000; now < 3000; now += 50) {
+    r.tick(now);
+    while (const auto a = r.ask()) {
+      proto::TalkTold t;
+      t.ref = a->ref;
+      t.kind = a->kind;
+      t.got = proto::TalkTold::Got::Read;
+      r.told(t, now);
+    }
+    if (const auto q = r.question()) {
+      RowsFound f;
+      f.all = 2;
+      f.mute = 1;
+      f.needs = {7000 + questions++};
+      r.found(q->ref, f, now);
+    }
+  }
+  CHECK(questions == kRowsQuestions);
+  const std::vector<RowsReading::Note> notes = r.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].left == 1);
+  CHECK(notes[0].mute == 1);
+  CHECK(notes[0].held == 0);
+}
+
+TEST_CASE("rows: the goods behind an entry are known as long as the entries that were told") {
+  World w;
+  w.r.want(kBody, kKeeper, w.now);
+  CHECK_FALSE(w.r.shop_of());
+  w.run();
+  CHECK(w.r.shop_of(1) == ShopRows{1, 100, 120});
+  CHECK(w.r.shop_of() == ShopRows{1, 100, 120});
+  CHECK_FALSE(w.r.shop_of(2));
+  w.reader = false;
+  w.set = {7001};  // asked anew, and no answer
+  w.run(80);
+  CHECK_FALSE(w.r.shop_of());
+  w.reader = true;
+  w.run(400);
+  CHECK(w.r.shop_of(1));
+  w.r.want(kBody2, kOther, w.now);
+  CHECK_FALSE(w.r.shop_of());
+  w.run();
+  CHECK(w.r.shop_of(1));
+  w.r.want(std::nullopt, {}, w.now);
+  CHECK_FALSE(w.r.shop_of());
 }
 
 TEST_CASE("rows: while they are wanted a flag that changes asks for them anew, and nothing else does") {

@@ -511,6 +511,56 @@ TEST_CASE("the talk's words keep to their form: its tables, and a sheet with the
                   "is a lead, which a release build refuses"));
 }
 
+TEST_CASE("the wares keep to their form: the shops' table, and a table and words for each kind of thing") {
+  const std::string shop = "[wares]\nstatus = \"confirmed\"\n[wares.shop]\nslot = 2\nrows = 9\nrow_size = 0x34\n"
+                           "type_mark = 9\nstatus = \"confirmed\"\nfields = { thing = { off = 0x0, ty = \"i32\" }, "
+                           "kind = { off = 0x17, ty = \"u8\" }, price = { off = 0x4, ty = \"i32\" } }\n";
+  const std::string goods = "[wares.goods]\nkind = 3\ntab = \"tools\"\ninfos = [320, 20]\nwords = [324, 24]\n[wares.goods.sheet]\nslot = 3\n"
+                            "rows = 9\nrow_size = 0xB0\nstatus = \"confirmed\"\nfields = { icon = { off = 0x30, ty = \"u16\" } }\n";
+  const auto with = [](std::string words, std::string_view from = "", std::string_view to = "") {
+    if (!from.empty()) words.replace(words.rfind(from), from.size(), to);
+    return changed("[param_list]\n", words + "[param_list]\n");
+  };
+  const auto l = load_layout(gated(), with(shop + goods), kNeeds, LayoutMode::Release);
+  REQUIRE(l.has_value());
+  REQUIRE(l->wares().has_value());
+  CHECK(l->wares()->shop.slot == 2);
+  CHECK(l->wares()->shop.field("price")->off == 0x4);
+  const auto& of = l->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Goods)];
+  REQUIRE(of.has_value());
+  CHECK(of->kind == 3);
+  CHECK(of->infos == std::vector<std::uint32_t>{320, 20});
+  CHECK(of->words == std::vector<std::uint32_t>{324, 24});
+  CHECK(of->sheet.field("icon")->off == 0x30);
+  CHECK_FALSE(l->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Weapon)].has_value());
+  CHECK(l->max_copy_size() >= 0xB0);
+  CHECK_FALSE(l->has_leads());
+  CHECK(has_error(refusal(with(shop)), "layout.toml: wares", "names no kind of thing"));
+  CHECK(has_error(refusal(with(shop + goods, "slot = 3", "slot = 5")), "layout.toml: wares.goods.sheet.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
+                  "must be icon and, where known, group (whole numbers)"));
+  CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
+  std::string twice = goods;
+  while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");
+  CHECK(has_error(refusal(with(shop + goods + twice)), "layout.toml: wares.ashes.kind", "is another kind's as well"));
+  CHECK(has_error(refusal(with(shop + goods, "confirmed", "lead")), "layout.toml: wares.goods.sheet",
+                  "is a lead, which a release build refuses"));
+  CHECK(has_error(refusal(with(shop + goods, "\"tools\"", "\"rings\"")), "layout.toml: wares.goods.tab", "is no tab of the wares"));
+  CHECK(has_error(refusal(with(shop + goods, "\"tools\"", "\"tools\"\ntabs = { keys = [1] }")), "layout.toml: wares.goods.tabs",
+                  "needs either the sheet's group or by_number"));
+  CHECK(load_layout(gated(), with(shop + goods, "\"tools\"", "\"tools\"\nby_number = [100, 100]\ntabs = { keys = [1] }"), kNeeds,
+                    LayoutMode::Release)
+            .has_value());
+  CHECK(has_error(refusal(with(shop + goods, "\"tools\"", "\"tools\"\nby_number = [100, 0]")), "layout.toml: wares.goods.by_number",
+                  "must be two numbers above 0"));
+  const auto leads = load_layout(gated(), with(shop + goods, "confirmed", "lead"), kNeeds, LayoutMode::Dev);
+  REQUIRE(leads.has_value());
+  CHECK(leads->has_leads());
+}
+
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
   CHECK(has_error(refusal(changed("run_slot = 2", "run_slot = 4")), "layout.toml: task.run_slot",
                   "must be below vtable_slots"));

@@ -489,9 +489,10 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
   std::map<std::uint32_t, Ids> versions;   // answered
   std::set<std::uint32_t> spoken_for;      // the lines whose version was begun in this talk
   std::uint32_t saying = 0;
-  std::size_t begun = 0, met_ours = 0, met_theirs = 0;
+  std::size_t begun = 0, met_ours = 0, met_theirs = 0, over_each_other = 0, gave_way = 0;
+  std::uint32_t cut = 0;  // the version that was ended at once by the last step
   const auto take = [&](const std::vector<TakenAct>& acts) {
-    std::uint32_t cut = 0;
+    cut = 0;
     for (const TakenAct& a : acts) {
       if (const auto* x = std::get_if<TakenAsk>(&a)) {
         REQUIRE_FALSE(x->matter.lines.empty());
@@ -527,6 +528,10 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
     for (std::uint32_t a = 0, n = roll(6); a < n; ++a) {
       ahead.answers.push_back({a, "Answer", lines(id + 100 * (a + 1), id + 100 * (a + 1) + roll(5))});
     }
+    ahead.ends = ahead.answers.empty();
+    // In half of the rounds somebody writes, who holds a line back now and then.
+    const bool writes = roll(2) == 0;
+    Ids held;
     std::size_t at = 0;
     int silent = 0;
     for (int tick = 0, ticks = 20 + static_cast<int>(roll(80)); tick < ticks; ++tick) {
@@ -543,7 +548,7 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
           const auto a = ahead.answers[roll(static_cast<std::uint32_t>(ahead.answers.size()))];
           ++seen.choices;
           seen.chosen = roll(5) ? std::optional(a.answer) : std::nullopt;
-          ahead = {seen.choices, a.lines, {}};
+          ahead = {seen.choices, a.lines, {}, true};
           at = 0;
           seen.line = 0;
         } else {
@@ -573,7 +578,31 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
         saying = 0;
         take(talk.spoken(ref, "Yes."));
       }
-      take(talk.step(seen, roll(10) ? &ahead : nullptr));
+      if (writes) seen.held = held;
+      const bool knows = roll(10) != 0;
+      take(talk.step(seen, knows ? &ahead : nullptr));
+      // Ours gave way to a line that the game says itself: what the passage has behind it is nobody's, until it is made
+      // anew.
+      if (cut != 0 && writes && std::count(held.begin(), held.end(), seen.line) == 0) {
+        Ids& ids = versions.at(cut);
+        if (const auto from = std::find(ids.begin(), ids.end(), seen.line); from != ids.end()) {
+          for (auto l = from + 1; l != ids.end(); ++l) spoken_for.erase(*l);
+          ids.erase(from + 1, ids.end());
+          ++gave_way;
+        }
+      }
+      // What is hidden is what stands in for a version, and no other; and ours is never heard over the game's line.
+      std::size_t covered = 0;
+      for (const TakenTalk::Covered& c : talk.covered()) covered += c.lines.size();
+      REQUIRE(covered == talk.hidden().size());
+      if (writes && seen.hides && saying != 0 && seen.line != 0 &&
+          std::count(held.begin(), held.end(), seen.line) == 0) {
+        ++over_each_other;
+      }
+      if (writes) {
+        held = talk.hidden();
+        if (roll(20) == 0 && !held.empty()) held.erase(held.begin() + roll(static_cast<std::uint32_t>(held.size())));
+      }
       std::set<std::uint32_t> can;
       for (const auto& [ref, ids] : versions) can.insert(ids.begin(), ids.end());
       for (const std::uint32_t h : talk.hidden()) REQUIRE(can.count(h) == 1);
@@ -585,6 +614,7 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
       if (!seen.allowed || !seen.hides || (!seen.close_by && !seen.talking)) REQUIRE(talk.hidden().empty());
     }
     seen.allowed = false;
+    seen.held.reset();
     take(talk.step(seen, nullptr));
     REQUIRE(talk.hidden().empty());
     REQUIRE(open.empty());
@@ -596,4 +626,6 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
   CHECK(begun > 5'000);
   CHECK(met_ours > 5'000);
   CHECK(met_theirs > 5'000);
+  CHECK(over_each_other == 0);
+  CHECK(gave_way > 50);
 }

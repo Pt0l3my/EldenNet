@@ -32,13 +32,21 @@ struct Unknown {
   std::uint64_t given = 0;    // and the numbers it was asked with, mixed into one
   friend bool operator==(const Unknown&, const Unknown&) = default;
 };
-// What a machine that was called came back with: the ways to each number, and to one that isn't known.
+// How a machine that was called stands: back with a number, or still at it. Words that go every way that may be have the
+// ways to each number here, and to one that isn't known; and then it may as well be still at it.
 struct CameBack {
+  enum class Is : std::uint8_t {
+    Either,
+    Out,    // it is still at it: then it is no number at all, neither equal to one nor above or below. A lead
+    Untold  // it is back, with a number that isn't known
+  };
   std::map<std::int64_t, Ways> with;
   Ways other = Ways::none();
-  bool out = false;  // it is still at it: then it is no number at all, neither equal to one nor above or below. A lead
-
-  [[nodiscard]] Condition is(std::int64_t number) const;
+  Is is = Is::Either;
+};
+// What stands for "still at it" in the words: a machine's stand is held against it.
+struct StillAtIt {
+  friend bool operator==(const StillAtIt&, const StillAtIt&) = default;
 };
 // How long something has lasted, by a clock that goes on while the script waits.
 struct Clock {
@@ -47,7 +55,7 @@ struct Clock {
   friend bool operator==(const Clock&, const Clock&) = default;
 };
 // A number is whole where it can be: a double is one with a part behind the point.
-using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack>;
+using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack, StillAtIt>;
 
 // What words ask, and what the answer is held against (en/dk/next_lines.hpp has the ways of it).
 struct TalkHeld {
@@ -79,7 +87,6 @@ struct TalkKnown {
   std::function<Answer(std::int64_t question)> other;
   std::function<std::optional<Clock>(std::int64_t question)> clock;
   std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
-  std::optional<bool> out;  // whether the machine that was called is still at it
   // For one that goes every way that may be: what stands for it. A flag that isn't known then stands for itself.
   std::function<Condition(const Open&)> open;
 };
@@ -105,7 +112,12 @@ class TalkWords {
 
   // None when the words don't come out: a byte that isn't known, or a pile that doesn't fit.
   [[nodiscard]] std::optional<Value> work_out(std::span<const std::byte> words);
-  void came_back(CameBack with) { back_ = std::move(with); }  // from here on
+  // The machine that was called, from here on: how it stands, that it is still at it, and that it is back with a number.
+  void came_back(CameBack back) { back_ = std::move(back); }
+  void still_out() { back_ = CameBack{{}, Ways::none(), CameBack::Is::Out}; }
+  void came_back_with(std::optional<std::int64_t> number) {
+    back_ = number ? Value{*number} : Value{CameBack{{}, Ways::none(), CameBack::Is::Untold}};
+  }
   // so(), for the last words: and where they ask what a machine that is still out came back with, `lacks` tells it.
   [[nodiscard]] Condition holds(const Value& v);
 
@@ -142,7 +154,7 @@ class TalkWords {
   const TalkKnown* known_;
   KeptPlaces* places_;
   KeptPlaces own_;
-  std::optional<CameBack> back_;
+  std::optional<Value> back_;
 };
 
 }  // namespace en::dk

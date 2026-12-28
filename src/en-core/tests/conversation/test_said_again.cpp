@@ -40,20 +40,35 @@ TEST_CASE("said again: the same line whatever its marks and small words, never o
   CHECK_FALSE(same_line("", ""));
 }
 
+// Lore's e707: read against the questions people do put twice.
+TEST_CASE("said again: who asks for more asks for the next thing, and what hangs on the last line is about another") {
+  CHECK_FALSE(same_line("Tell me about the ford.", "Tell me more about the ford."));
+  CHECK_FALSE(same_line("What can you tell me of the ford?", "What more can you tell me of the ford?"));
+  for (const char* line : {"What else do you know?", "Is there anything else to say?", "Tell me more about the ford.",
+                           "Do you know another way over?", "What do you mean?", "What do you mean by that?",
+                           "How do you know?", "How do you know that?", "Are you sure about that?", "I don't understand.",
+                           "What do you think of it?", "Why do you say so?", "What happened then?"}) {
+    CHECK_FALSE_MESSAGE(same_line(line, line), std::string(line));
+  }
+  for (const char* line : {"What do you mean by a black tide?", "How do you know my name?", "Are you sure of the ford?",
+                           "What do you think of the abbot?", "Who made the lamp?", "What was my trade?"}) {
+    CHECK_MESSAGE(same_line(line, line), std::string(line));
+  }
+}
+
 TEST_CASE("said again: a line counts as answered once for each time the persona spoke after it") {
-  const std::vector<Turn> earlier = {they("Good day."), own("And to you."), they("Who wove your rug?"), own("My aunt.")};
-  const std::vector<Turn> talk = {they("Is the ford open?"), own("Not since the rain."), they("who wove your rug?"),
+  const std::vector<Turn> talk = {they("Good day."), own("And to you."), they("Who wove your rug?"), own("My aunt."),
+                                  they("Is the ford open?"), own("Not since the rain."), they("who wove your rug?"),
                                   own("My aunt, long ago.")};
-  CHECK(answered_before("Who wove your rug?", {}, {}) == 0);
-  CHECK(answered_before("Who wove your rug?", earlier, {}) == 1);
-  CHECK(answered_before("Who wove your rug?", earlier, talk) == 2);
-  CHECK(answered_before("Is the ford open", earlier, talk) == 1);
-  CHECK(answered_before("Is the bridge open", earlier, talk) == 0);
+  CHECK(answered_before("Who wove your rug?", {}) == 0);
+  CHECK(answered_before("Who wove your rug?", talk) == 2);
+  CHECK(answered_before("Is the ford open", talk) == 1);
+  CHECK(answered_before("Is the bridge open", talk) == 0);
   // Put twice before one answer: answered once. Not answered at all: no answer to go by.
   const std::vector<Turn> run = {they("Who wove your rug?"), they("Who wove your rug?"), own("My aunt.")};
-  CHECK(answered_before("Who wove your rug?", {}, run) == 1);
+  CHECK(answered_before("Who wove your rug?", run) == 1);
   const std::vector<Turn> open = {they("Who wove your rug?")};
-  CHECK(answered_before("Who wove your rug?", {}, open) == 0);
+  CHECK(answered_before("Who wove your rug?", open) == 0);
 }
 
 TEST_CASE("said again: a sentence is the same by its words on end, whatever stands around them") {
@@ -73,6 +88,12 @@ TEST_CASE("said again: a sentence is the same by its words on end, whatever stan
   CHECK_FALSE(says_again("Who wove your rug?", {}, talk));  // the Tarnished's words, not their own
   CHECK(says_again("My aunt, most likely.", talk, {}));
   CHECK_FALSE(says_again("", {}, talk));
+}
+
+TEST_CASE("said again: a short sentence may be somebody's refrain, a long one is none") {
+  CHECK(a_refrain("Mind the dark between lamps."));
+  CHECK(a_refrain("So it was, and so it shall be."));  // eight
+  CHECK_FALSE(a_refrain("Only her knots hold like that, though the damp's been hard on it."));
 }
 
 TEST_CASE("said again: who asks to hear it once more may hear it as it was") {

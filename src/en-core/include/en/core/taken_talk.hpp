@@ -12,8 +12,14 @@
 //   it is ready and the game has come to it, and at a choice one behind each answer.
 // - **Nobody waits** (rule 5): a passage of ours is spoken to its end when the game's lines are over sooner, and begins
 //   before the game comes to it when ours was over sooner. A choice made ends ours with its sentence.
+//   But a person has one mouth: ours ends at once where the game says a line of its own, seen and heard, and never
+//   begins over one.
 // - **The list to be hidden is the whole of it, at every step** (rule 7). Whoever writes holds it for kTakenLeaseMs at
 //   a time: when no step comes, for whatever reason, everything is put back.
+// - **Hidden is what the one who writes says is hidden.** A line it holds back stays the game's, and with it all that
+//   ours says for that passage. Where a row is lost in the middle of a passage, what stands behind it is asked for anew.
+// - **A talk with a list or a question is taken over as any other:** both open by themselves after hidden lines, and the
+//   answer counts (rounds 63 and 64; WHY§2095).
 //
 // The game's words are in memory alone, and gone with the talk.
 #pragma once
@@ -52,6 +58,7 @@ struct TalkAhead {
   std::uint32_t choices = 0;  // how many choices had been made in this talk when this was read
   std::vector<GameLine> lines;
   std::vector<Answer> answers;  // where it halts at a choice
+  bool ends = false;            // the talk is over there: no choice, no list, and it waits for nothing
 
   friend bool operator==(const TalkAhead&, const TalkAhead&) = default;
 };
@@ -70,6 +77,9 @@ struct TalkSeen {
   std::uint32_t choices = 0;           // choices made in this talk so far
   std::optional<std::int64_t> chosen;  // the last one's answer, where it is known
   bool key = false;                    // the game's key for the next line went down since the last look
+  // The lines that were hidden in truth at the last look, so before the one that is said now was read; none: nobody
+  // writes, and what would have been hidden counts as hidden.
+  std::optional<std::span<const std::uint32_t>> held = {};
 };
 
 struct TakenAsk {  // ask the model for a passage in the person's own words
@@ -116,6 +126,13 @@ class TakenTalk {
 
   // The game's lines that are to be hidden and silent now, both or neither.
   [[nodiscard]] const std::vector<std::uint32_t>& hidden() const noexcept { return hidden_; }
+  // The same by the version that stands in for them, in the talk's order; without a line once the game is beyond them,
+  // while ours is still said. Good until the next step.
+  struct Covered {
+    std::uint32_t ref = 0;
+    std::span<const std::uint32_t> lines;
+  };
+  [[nodiscard]] const std::vector<Covered>& covered() const noexcept { return covered_; }
   [[nodiscard]] bool speaking() const noexcept { return saying_ != 0; }
   // The version that would be said next, once the game comes to it, while it is ready and stands behind no answer: what
   // takes time before it can be heard is made for this one alone.
@@ -151,7 +168,8 @@ class TakenTalk {
   void prepare(const TalkAhead& ahead, std::span<const std::uint32_t> told, Acts& out);
   void add(std::span<const GameLine> rest, const TalkAhead::Answer* behind, std::span<const std::uint32_t> told,
            Acts& out);
-  void speak(const TalkSeen& seen, Acts& out);
+  // `beyond`: the game was past the lines of what is being said at the last look already.
+  void speak(const TalkSeen& seen, bool beyond, Acts& out);
   void hide(const TalkSeen& seen);
   // Those of the talk's own road that `gone` names go, and what was asked for them is cancelled.
   template <class Gone>
@@ -177,6 +195,7 @@ class TakenTalk {
   std::vector<std::pair<std::int64_t, std::string>> offered_;
   std::vector<Part> parts_;  // in order; those behind answers last
   std::vector<std::uint32_t> hidden_;
+  std::vector<Covered> covered_;
   std::optional<Kept> kept_;
   std::optional<Part> ending_;  // cut off by a release: what was said of it is still told
 };

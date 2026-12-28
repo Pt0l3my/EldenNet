@@ -38,6 +38,7 @@ namespace eldennet {
 using en::shell::Line;
 using en::shell::LogLevel;
 using en::shell::RowsReading;
+using en::shell::ShopRows;
 using en::shell::TalkReading;
 using en::shell::TalkScripts;
 using en::shell::TalkWhose;
@@ -72,6 +73,7 @@ struct Talk {
   bool unseen = false;                       // said once of a talk with somebody whose body no snapshot has
   bool lines_on = false;                     // debug.game_talk, in the world
   std::optional<en::proto::ChrHandle> rows_wanted, rows_of;  // by the core now, and as last given to `rows`
+  std::vector<ShopRows> test_shops;    // of a test's file, in place of the reader's
   bool rows_asked = false;                   // since the tests' file last answered
   bool rows_on = false;                      // the reader is wanted for them
   std::uint64_t rows_ms = 0;                 // the last wake that somebody's were wanted
@@ -83,7 +85,7 @@ struct Talk {
 constinit Talk* g_talk = nullptr;  // T6's alone: made when the setting is first on, never destroyed
 
 Talk& talk(const Shell& s) {
-  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path(s));
+  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", reader_game(s));
   return *g_talk;
 }
 
@@ -117,16 +119,7 @@ void write_tallies(Talk& t) {
 void write_notes(Talk& t) {
   using What = TalkScripts::Note::What;
   for (const TalkScripts::Note& n : t.scripts.take_notes()) {
-    Line l("game_lines");
-    l.word("what", "reader").word("does", en::shell::to_string(n.what)).word("how", n.how).num("ms", n.ms);
-    if (n.what == What::Road) {
-      l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs);
-      if (n.asks) l.num("asks", *n.asks);
-      if (n.more) l.flag("more", true);
-      if (!n.stays.empty()) l.word("stays", n.stays);
-    }
-    if (n.exit) l.hex("exit", *n.exit);
-    log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
+    for (const Line& l : en::shell::lines_of(n)) log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
   }
   // First what the game said in the stretch that ended: the reading's notes may be of the next one already.
   for (const en::shell::TalkSaid::Note& n : t.said.notes()) {
@@ -293,6 +286,8 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
     for (const Leads of : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Other, Leads::Leave}) {
       if (const std::uint32_t c = n.leads[static_cast<std::size_t>(of)]; c != 0) l.num(en::core::to_string(of), c);
     }
+    if (n.mute != 0) l.num("mute", n.mute);  // held without words: where those lie is a guess of the layout's
+    if (n.left != 0) l.num("left", n.left);
     if (!n.asks.empty()) l.word("asks", n.asks);
     if (n.changed) l.flag("changed", true);
     if (n.more) l.flag("more", true);
@@ -340,6 +335,21 @@ std::optional<en::core::CoreInput::Rows> rows_from(const std::wstring& path, en:
   return out;
 }
 
+// The goods that a test's file puts behind an entry: "goods": [first, last].
+std::vector<ShopRows> shops_from(const std::wstring& path, std::uint32_t row) {
+  std::vector<ShopRows> out;
+  const nlohmann::json all = json_of(path);
+  for (const nlohmann::json& p : all.at("people")) {
+    if (p.at("row").get<std::uint32_t>() != row) continue;
+    for (const nlohmann::json& e : p.at("entries")) {
+      if (const auto g = e.find("goods"); g != e.end()) {
+        out.push_back({e.at("entry").get<std::int64_t>(), g->at(0).get<std::uint32_t>(), g->at(1).get<std::uint32_t>()});
+      }
+    }
+  }
+  return out;
+}
+
 std::vector<en::core::GameLine> lines_of(const nlohmann::json& in) {
   std::vector<en::core::GameLine> out;
   for (const nlohmann::json& l : in) out.push_back({l.at("id").get<std::uint32_t>(), l.at("text").get<std::string>()});
@@ -357,6 +367,7 @@ std::optional<en::core::CoreInput::GameLines> from_file(const en::core::TalkWant
   for (const nlohmann::json& road : all.at("roads")) {
     if (road.at("after").get<std::vector<std::int64_t>>() != want.chosen) continue;
     out.ahead = lines_of(road.at("lines"));
+    out.ends = road.value("ends", false);
     if (!road.contains("answers")) continue;
     for (const nlohmann::json& a : road["answers"]) {
       out.answers.push_back(
@@ -368,6 +379,8 @@ std::optional<en::core::CoreInput::GameLines> from_file(const en::core::TalkWant
 #endif
 
 }  // namespace
+
+TalkScripts* talk_reader() noexcept { return g_talk != nullptr ? &g_talk->scripts : nullptr; }
 
 void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
@@ -411,6 +424,14 @@ void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexce
   });
 }
 
+std::optional<ShopRows> rows_shop(std::optional<std::int64_t> entry) noexcept {
+  if (g_talk == nullptr) return std::nullopt;
+  const std::vector<ShopRows>& test = g_talk->test_shops;
+  if (test.empty()) return g_talk->rows.shop_of(entry);
+  const auto at = entry ? std::ranges::find(test, *entry, &ShopRows::entry) : test.begin();
+  return at == test.end() ? std::nullopt : std::optional(*at);
+}
+
 std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
                                                    const en::proto::WorldSnapshot* snapshot,
                                                    std::uint64_t now) noexcept {
@@ -418,11 +439,20 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
 #if EN_PROBE
     if (const std::wstring path = test_file(L"ELDENNET_TEST_ROWS"); !path.empty()) {
+      if (g_talk != nullptr && !g_talk->rows_wanted) g_talk->test_shops.clear();
+      if (g_talk != nullptr) {  // the reader for the pictures of their goods, as read_rows has it
+        g_talk->rows_on = !g_talk->test_shops.empty();
+        if (!g_talk->lines_on) {
+          g_talk->scripts.step(g_talk->rows_on, now);
+          write_notes(*g_talk);
+        }
+      }
       if (g_talk == nullptr || snapshot == nullptr || !g_talk->rows_asked) return;
       std::uint32_t row = 0;
       out = rows_from(path, *g_talk->rows_wanted, *snapshot, row);
       if (!out) return;
       g_talk->rows_asked = false;
+      g_talk->test_shops = shops_from(path, row);
       log(Line("own_list").word("what", "known").num("row", row).num("held", out->rows.rows.size()));
       return;
     }

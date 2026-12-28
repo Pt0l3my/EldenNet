@@ -1633,6 +1633,41 @@ TEST_CASE("chat: without GraceUI's frame callback the test steps stay in the lau
   CHECK_FALSE(st::in_picture(share, 1000));
 }
 
+TEST_CASE("chat: Floating Text: while somebody's goods are up, their words are at the foot, and over the head after") {
+  constexpr proto::ChrHandle kWho{0x500};
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause"}});
+  auto& sf = *s.o->surfaces();
+  proto::Latest<proto::RenderFeed> heads;
+  sf.heads(&heads);
+  beside::Stand stand;
+  sf.stand(&stand);
+  proto::UiModel m;
+  m.person = proto::PersonMenu{kWho, "Lantern-Keeper", {"See the lamps"}, true, true};
+  m.page = speech(0);
+  m.page->body = kWho;
+  const auto turns = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+      feed.seq = s.now;
+      feed.self_ok = true;
+      heads.publish(feed);
+      s.g.frame(s.now * 1000);
+      (void)sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+      s.now += 100;
+    }
+  };
+  turns(8);
+  CHECK(sf.page_over_head());  // beside the list the words are where they always are
+  m.person->open = 1;
+  sf.goods(R"({"title":"Lantern-Keeper","layout":"grid","rows":[{"id":"g1","label":"Brass lamp"}]})");
+  turns(8);
+  REQUIRE(sf.goods_shown());
+  CHECK_FALSE(sf.page_over_head());
+  m.person->open.reset();
+  turns(12);
+  CHECK(sf.page_over_head());
+}
+
 TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callback or frames, and is acknowledged") {
   constexpr proto::ChrHandle kWho{0xC1};
   SUBCASE("a page with no body (Floating Text off, or nobody there)") {

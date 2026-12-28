@@ -3,6 +3,7 @@
 #include <bit>
 #include <array>
 #include <string_view>
+#include <utility>
 
 namespace invented {
 namespace {
@@ -96,9 +97,10 @@ Words flag(std::int64_t n) { return flag(plain(n)); }
 Words flag(const Words& n) { return joined({plain(15), n}, {0x85}); }
 Words elsewise() { return joined({plain(5), plain(1), plain(2)}, {0x86}); }
 Words ask(std::int64_t question) { return joined({plain(question)}, {0x84}); }
-Words still_out() { return joined({}, {0xb9}); }
+Words ask(std::int64_t question, const Words& given) { return joined({plain(question), given}, {0x85}); }
+Words still_out() { return joined({}, {0xb9, 0xba, 0x95}); }
 Words handed(std::int64_t turn) { return joined({plain(turn)}, {0xb8}); }
-Words came_back() { return joined({}, {0xba}); }
+Words came_back() { return joined({}, {0xb9}); }
 Words with(std::uint8_t what, const Words& a, const Words& b) { return joined({a, b}, {what}); }
 Words is(const Words& a, std::int64_t n) { return with(0x95, a, plain(n)); }
 Words both(const Words& a, const Words& b) { return with(0x98, a, b); }
@@ -174,6 +176,52 @@ Bytes talk(const std::vector<TalkMachine>& machines) {
   for (const std::size_t p : t.places) put(b, at[3] + kBytes[3] * p, 8);
   append(b, t.words);
   return b;
+}
+
+std::vector<TalkMachine> framed(std::int32_t kind) {
+  constexpr std::int64_t kTop = 0x7fff'ffff;
+  constexpr std::int64_t kFar = 1, kDead = 3, kStruck = 5, kBroken = 12, kHelpUp = 14, kGuest = 19, kGone = 26, kFallen = 27;
+  constexpr std::int64_t kKey = 56, kLineOver = 57, kSeconds = 103;
+  const auto called = [](int n) { return kTop - n; };
+  const auto call = [](int n, std::vector<Words> numbers = {}) {
+    return TalkCall{6, static_cast<std::int32_t>(kTop - n), std::move(numbers)};
+  };
+  const auto back = [](std::int64_t number) { return TalkCall{7, -1, {plain(number)}}; };
+  const auto says = [&](const Words& line) { return TalkCall{1, kind, {line, plain(-1)}}; };
+  const auto to = [](int state, Words words = plain(1)) { return TalkBranch{std::move(words), state}; };
+  const auto does = [](std::vector<TalkCall> calls, std::vector<TalkBranch> branches = {}) {
+    return TalkState{std::move(branches), std::move(calls)};
+  };
+  const auto waits = [](std::vector<TalkBranch> branches) { return TalkState{std::move(branches)}; };
+  const Words done = no(still_out());
+  const auto clear = [&] {
+    return both(both(is(ask(kHelpUp), 0), is(ask(kGuest), 0)), both(is(ask(kFallen), 0), is(ask(kGone), 0)));
+  };
+  const auto held = [&] { return either(flag(handed(1)), both(flag(handed(2)), no(flag(handed(3))))); };
+  const auto far = [&](std::int64_t metres) { return with(0x94, ask(kFar), plain(metres)); };
+  return {
+      {1, {waits({to(1, with(0x94, ask(kSeconds), plain(1)))}),
+           does({call(0)}, {to(2, is(ask(kGone), 1))}), does({call(6)}, {to(1, is(ask(kGone), 0))})}},
+      {called(0), {does({call(1)}, {to(1, is(ask(kDead), 1)), to(2, is(ask(kGuest), 1))}), does({}),
+                   waits({to(0, is(ask(kGuest), 0))})}},
+      {called(1), {does({call(2)}, {to(1, is(came_back(), 1)), to(0, done), to(1, is(ask(kStruck), 1))}),
+                   does({says(plain(700))}, {to(0, is(ask(kLineOver), 1))})}},
+      {called(2), {does({call(3, {plain(6000), plain(6001), plain(6000), plain(6000)})},
+                        {to(2, is(came_back(), 1)), to(1, done), to(2, far(10))}),
+                   does({call(4)}, {to(2, is(came_back(), 0)), to(3, done), to(2, far(12)), to(2, is(ask(kBroken), 6))}),
+                   does({back(0)}), does({back(1)})}},
+      // The key: when nothing stands in its way and a flag allows it, which is looked at again beside the key itself.
+      {called(3), {waits({to(1, clear())}), waits({to(2, held())}),
+                   waits({to(0, no(clear())), to(0, no(held())), to(3, is(ask(kKey, handed(0)), 1))}),
+                   does({back(0)})}},
+      {called(4), {waits({to(1, no(flag(10))), to(2)}), does({call(5, {plain(100), plain(10)})}, {to(3, done)}),
+                   does({call(5, {plain(200), plain(11)})}, {to(3, done)}), does({back(0)})}},
+      {called(5), {does({says(handed(0))}, {to(1, is(ask(kLineOver), 1))}),
+                   does({{1, 11, {handed(1), plain(1)}}, says(with(0x8c, handed(0), plain(10)))},
+                        {to(2, is(ask(kLineOver), 1))}),
+                   does({back(0)})}},
+      {called(6), {waits({to(0, is(ask(kGone), 0))})}},
+  };
 }
 
 }  // namespace invented

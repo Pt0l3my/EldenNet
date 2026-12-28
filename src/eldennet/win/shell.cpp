@@ -59,6 +59,20 @@ class Io final : public en::gal::TaskIo {
     return true;
   }
 
+  bool pop_wares(en::proto::WaresAsk& out) noexcept override { return s_.wares_asks.try_pop(out); }
+  bool push_wares(const en::proto::WaresTold& told) noexcept override {
+    en::proto::WaresTold copy = told;
+    if (!s_.wares_tolds.try_push(copy)) return false;  // told again at the next reading
+    SetEvent(s_.wake);
+    return true;
+  }
+
+#if EN_HAND
+  void after_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept override {
+    hand_step(gt, backend, now_us);
+  }
+#endif
+
   en::shell::SnapSlot snaps;
   en::shell::SpscRing<en::proto::Lifecycle, 64> life;
   en::shell::SpscRing<en::proto::GameCommand, 64> cmds;
@@ -652,10 +666,18 @@ DWORD core_loop(void* param) noexcept {
       if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*lines)}, now);
       }
+#if EN_HAND
+      if (auto hidden = hand_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*hidden)}, now);
+      }
+#endif
       // And what the person at hand can be asked (O285).
       if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*rows)}, now);
       }
+      // And a merchant's goods (O285), for the screen beside them.
+      overlay_goods(s, wares_tick(s, core->state().snapshots > 0 ? latest.get() : nullptr,
+                                  ui_model.person ? &*ui_model.person : nullptr, now));
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);
