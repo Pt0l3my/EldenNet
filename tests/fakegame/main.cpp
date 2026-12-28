@@ -469,7 +469,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--look-emptied") o.look_emptied = true;
-    else if (n == L"--turns") ok = p.number(o.turns) && o.turns >= 1 && o.turns <= 3;
+    else if (n == L"--turns") ok = p.number(o.turns) && o.turns >= 1 && o.turns <= 4;
     else if (n == L"--walk-turn") ok = p.number(o.walk_turn) && o.walk_turn != 0;
     else if (n == L"--line-sheet") o.line_sheet = true;
     else if (n == L"--end-on-change") ok = p.number(o.end_on_change);

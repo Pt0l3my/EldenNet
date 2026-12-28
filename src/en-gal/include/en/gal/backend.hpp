@@ -555,7 +555,8 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
   // Where a character's heading stands and what stands there (motion.turns and turn_copies.turns), with the words that
   // lead to the two parts, their place and what they do: as look_place, for the probe's trials alone. `copies`: how many
-  // places were read, 2 or 4. Nothing where the layout binds no row of the way, or a place holds no numbers.
+  // places were read, 2 or 4: not every body has the copies. Nothing where the layout binds no row of the way, or the
+  // first two hold no heading.
   struct TurnPlace {
     static constexpr std::size_t kCopies = 4;
     std::uint64_t handle = 0;

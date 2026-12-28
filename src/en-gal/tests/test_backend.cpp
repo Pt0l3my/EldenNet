@@ -2487,6 +2487,14 @@ TEST_CASE("backend: where a body's heading stands is told with the words that le
     REQUIRE(two.has_value());
     CHECK(two->copies == 2);
     CHECK(two->copied == 0);
+    // Noughts are no heading: a body that has no copies there.
+    heading(copied + 0x3A0, 0.0f, 0.0f);
+    heading(copied + 0x3B0, 0.0f, 0.0f);
+    two = backend.turn_place(gt, who);
+    REQUIRE(two.has_value());
+    CHECK(two->copies == 2);
+    CHECK(two->copied == 0);
+    heading(copied + 0x3A0, 0.8f, 0.6f);
     heading(copied + 0x3B0, 1.0f, 0.0f);
     w.mem.put<std::uint64_t>(parts + 0x60, 0);
     two = backend.turn_place(gt, who);

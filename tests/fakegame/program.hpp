@@ -178,8 +178,9 @@ struct Options {
   // small circle, a metre and a half from the player, who is behind them at first and goes a quarter of a metre and more
   // a second round them between walk_from_s and walk_to_s. Their body has its heading in four places: twice in the
   // motion part and twice in a part of its own. In each frame the game draws the body, and brings all four up to it:
-  // 1, by the first place; 2, by a heading of its own, which nobody can change; 3, by the last place alone. A line
-  // tells how far the body as drawn is turned from where it stood, at each 15 degrees and when it is back.
+  // 1, by the first place; 2, by a heading of its own, which nobody can change; 3, by the last place alone; 4, as 1, and
+  // noughts stand in the part of its own, as in White Mask Varre's (round 67). A line tells how far the body as drawn is
+  // turned from where it stood, at each 15 degrees and when it is back.
   std::uint32_t turns = 0;
   // walk_turn (with turns): the player goes round them while they are turned for the Nth time, from an eighth round on and
   // whenever that is, and is back at the first place soon after; and stands otherwise.

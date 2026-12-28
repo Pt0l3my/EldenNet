@@ -745,15 +745,16 @@ void turn_body(FG::Actor& actor, std::uint32_t how, std::uint64_t frame) {
     drawn = last = kRest;
     told = 0;
     put(part->turns[1], kRest);
-  } else if (how == 1) {
+  } else if (how == 1 || how == 4) {
     std::copy_n(parts->motion->turns[0], 4, drawn.begin());
   } else if (how == 3 && !std::equal(last.begin(), last.end(), part->turns[1])) {
     std::copy_n(part->turns[1], 4, drawn.begin());
   }
   put(parts->motion->turns[0], drawn);
-  put(part->turns[0], drawn);
-  put(parts->motion->turns[1], how == 1 ? last : drawn);
-  put(part->turns[1], how == 1 ? last : drawn);
+  put(parts->motion->turns[1], how == 1 || how == 4 ? last : drawn);
+  constexpr std::array<float, 4> kNone{};
+  put(part->turns[0], how == 4 ? kNone : drawn);
+  put(part->turns[1], how == 4 ? kNone : how == 1 ? last : drawn);
   last = drawn;
   float off = 2.0f * (std::atan2(drawn[1], drawn[3]) - std::atan2(kRest[1], kRest[3])) * 180.0f / kPi;
   off -= 360.0f * std::round(off / 360.0f);

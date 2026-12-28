@@ -1,0 +1,72 @@
+# Package 74 V2 (the owner's "Try turning people", 2026-12-27; round 67): the two changes of package 74 that our own look
+# refused, done by the one place that round 67 showed to lead. Package 74 wanted all four places for them, and Varre's
+# body holds two alone: a body without the other two has noughts there, no heading.
+schema = 1
+id = "p74-walk"
+what = "Varre turned to you: walking, talking"
+
+[seek]
+fields = ["speech_a.offer_kind", "talk_record.speaker", "menus.screen_state", "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x100
+part = 13
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 24
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 4 MINUTES, no fight. BRING: a character made for tests, for whom White Mask Varre still stands at the start. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Stand BEHIND Varre, without talking"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Stand behind his back, so near that the game offers the talk. NO TALK KEY. Press Pause, then WALK slowly round him, past his front and on to his back, two steps from him. AFTER THE PRESS THE CHANGE. Not there? Quit, and tell me."
+button = "I am behind him, talk offered"
+expect = ["looks"]
+
+[[step]]
+wait = 25
+title = "CHANGE 1: walk slowly once round him"
+detail = "Two steps from him. He should turn to you first, and then after you, a piece at a time. Watch his feet and his robe. End, above the arrow keys, stops it at once."
+trial = "turn"
+mark = true
+
+[[step]]
+wait = 8
+title = "He is turned back: stand still and watch"
+mark = true
+
+[[step]]
+do = "Behind him again: press Pause, THEN talk"
+detail = "So near that the game offers the talk. Press Pause FIRST, then the talk key at once. Stay behind him while he speaks, and skip nothing. THREE SECONDS AFTER THE PRESS THE CHANGE: he is turned to you while he speaks."
+button = "Now I talk to him"
+expect = ["looks"]
+
+[[step]]
+wait = 3
+title = "Talk to him now, and stay behind him"
+detail = "Press the talk key at once, and skip nothing. The change begins when this row's time is up."
+
+[[step]]
+wait = 20
+title = "CHANGE 2: he is turned while he speaks"
+detail = "Do his voice and his lines go on as ever? Does his head still look at you? End stops it at once."
+trial = "turn"
+expect = ["line"]
+mark = true
+
+[[step]]
+do = "Let him finish, then look at him"
+detail = "Nothing is changed any more. When he is silent and stands still, press Pause. Has he turned back, and does he stand as at first?"
+button = "He is silent and stands still"
+expect = ["looks"]

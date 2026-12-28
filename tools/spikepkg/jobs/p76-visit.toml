@@ -62,7 +62,7 @@ expect = ["field:7"]
 # its keys (Engine's K1393): the lit line and the chosen number are read all the while, and neither may change here.
 [[step]]
 do = "Press the list's own keys in the note box"
-detail = "The second line is still lit. Press Scroll Lock: the note box opens. In it press the DOWN arrow twice, type the letter E twice (the key that chooses a line, if you never changed it), then press Enter. Did the light in the game's list move, or was a line chosen? It should not. If it did, keep a note: MOVED. Count to three, and press Pause."
+detail = "The second line is still lit. Press Scroll Lock: the note box opens. In it press the DOWN arrow twice. Did the light in the game's list move? Then type MOVED, press Enter, and leave the rest of this row out. If not, type the letter E twice (the key that chooses a line, if you never changed it), then press Enter. Nothing should be chosen. Press Pause."
 button = "I pressed them in the box"
 expect = ["looks"]
 

@@ -18012,7 +18012,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
+                "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19377,7 +19377,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p75-compass")
+JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20211,7 +20211,7 @@ def job_trial_look(result, d, foes, pictured, folder):
 
 
 # How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
-TURN_FIRST, TURN_OWN, TURN_LAST = "1", "2", "3"
+TURN_FIRST, TURN_OWN, TURN_LAST, TURN_BARE = "1", "2", "3", "4"
 # Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
 TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
@@ -20315,6 +20315,14 @@ def job_trial_turn(result, d, foes, pictured, folder):
         # The walk: new ways are asked for on the way; and in the talk, whose line is spoken as ever.
         need([t["aims"] > 1 for t in turns] == [False, False, True, False], "ways asked for: %s" % [t["aims"] for t in turns],
              failures)
+    return failures
+
+
+def job_trial_walk(result, d, foes, pictured, folder):
+    """Package 74 V2: the walk round them and the talk, by the first place of their heading alone."""
+    failures = job_fields(d, PACKAGE.read_job("p74-walk")[0].decode())[0]
+    turns, _ = check_turns(d, result, failures, [(12, 1, True)] * 2)
+    need([t["aims"] > 1 for t in turns] == [True, False], "ways asked for: %s" % [t["aims"] for t in turns], failures)
     return failures
 
 
@@ -20461,6 +20469,8 @@ for _name, _how, _check, _what in (
          "gives it all back, and the report tells how often the game's own stood there"),
         ("last", TURN_LAST, check_trial_turn([(12, 1, False), (13, 4, True)], turn_ignored),
          "a game that draws a body by the last place alone: the first place turns nobody, all four do"),
+        ("bare", TURN_BARE, check_trial_turn([(12, 1, True), (13, 2, True)]),
+         "a body with noughts where others have the two copies, as White Mask Varre's (round 67): the two places it has are led"),
         ("end", TURN_FIRST, check_turn_end, " ".join(check_turn_end.__doc__.split()))):
     case("launcher-eldennet-trial-turn-" + _name,
          trial_args(TRIAL_TURN, *TRIAL_NEAR, *TURN_NEAR, "--turns", _how, *(["--end-on-change", "30"] if _name == "end" else [])),
@@ -20708,9 +20718,12 @@ TRIAL_CASES = {
                                    "2,100"], 5400, job_trial_turn),
     "job-compass": ("p75-compass", "5", ["--view-turns", "0,100", "--compass-switch", SWITCH_ONCE, "--compass-menu", "3"], 5000,
                     job_trial_compass),
+    "job-walk": ("p74-walk", "5", ["--turns", TURN_BARE, "--near-life", "1,3,0,0", "--walk-turn", "1",
+                                   "--talk-lines", "--talk-who", "0", "--talk-spans", "33,43", "--prompt", "--prompt-spans",
+                                   "2,100"], 3900, job_trial_walk),
     "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
 }
-TRIAL_GAL = {"p74-turn": turn_gal, "p75-compass": switch_gal}
+TRIAL_GAL = {"p74-turn": turn_gal, "p74-walk": turn_gal, "p75-compass": switch_gal}
 for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
     case("launcher-eldennet-trial-" + _name,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +

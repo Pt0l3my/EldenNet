@@ -511,6 +511,7 @@ TRIAL_JOBS = [
 # same day: one person's voice led to a silent sound of the game's own, which the devkit's reader looks up), package 67's two that write (of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the
 # harness still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
 TRIAL_PROOF_JOBS = [
+    ("1-walk.cmd", "p74-walk", False),
     ("1-turn.cmd", "p74-turn", False),
     ("1-choice.cmd", "p72-choice", False),
     ("1-list.cmd", "p71-list", False),

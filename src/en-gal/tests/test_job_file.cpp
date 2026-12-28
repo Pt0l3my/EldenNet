@@ -556,7 +556,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   }
   std::ranges::sort(trials);
   CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk", "p67-hush", "p67-save", "p69-mute", "p71-list",
-                                           "p72-choice", "p74-turn", "p75-compass"});
+                                           "p72-choice", "p74-turn", "p74-walk", "p75-compass"});
   const auto of = [&](std::string_view name) {
     std::vector<Trial> out;
     for (const JobText& job : kAllJobs) {
@@ -571,6 +571,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   };
   CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
   CHECK(of("p74-turn") == std::vector{Trial::Turn, Trial::TurnAll, Trial::TurnAll, Trial::TurnAll});
+  CHECK(of("p74-walk") == std::vector{Trial::Turn, Trial::Turn});
   CHECK(of("p75-compass") == std::vector{Trial::SwitchOff, Trial::SwitchHold, Trial::SwitchHold});
   CHECK(of("p66-save") == std::vector{Trial::Row});
   CHECK(of("p67-save") == std::vector{Trial::Row});

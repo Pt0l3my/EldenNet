@@ -247,15 +247,18 @@ std::optional<ErBackend::TurnPlace> ErBackend::turn_place(const GameThread& gt, 
     out.pos[i] = motion->f32(pos, i).value_or(NAN);
     if (!std::isfinite(out.pos[i])) return std::nullopt;
   }
+  // (A body without the copies has noughts in their place: round 67, White Mask Varre.)
   const auto take = [&](std::uint64_t place) {
     const auto is = reader_.copy<std::array<float, 4>>(gt, Group::World, place);
     if (!is || !std::all_of(is->begin(), is->end(), [](float x) { return std::isfinite(x); })) return false;
+    const float whole = (*is)[0] * (*is)[0] + (*is)[1] * (*is)[1] + (*is)[2] * (*is)[2] + (*is)[3] * (*is)[3];
+    if (std::abs(whole - 1.0f) > 0.01f) return false;  // no heading
     out.at[out.copies] = place;
     out.is[out.copies++] = *is;
     return true;
   };
   if (!take(out.motion + turns->off) || !take(out.motion + turns->off + turns->stride)) return std::nullopt;
-  // The copies in the other part, where the layout has them: both or neither.
+  // The copies in the other part, where the layout and the body have them: both or neither.
   const FieldLayout* const copies_word = b_.field(Fld::PartsTurnCopies);
   const FieldLayout* const copied = b_.field(Fld::TurnsCopied);
   if (copies_word == nullptr || copied == nullptr || !two(*copied)) return out;
