@@ -117,7 +117,8 @@ shows there: a mark stands in for its value, and for anything shaped like a file
 EldenNet also writes every request and every answer to two files on this PC, so that you can look up afterwards why a
 character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They hold what AI ›
 Payloads shows, with the same marks in place of keys, paths, addresses and SteamIDs. The entries of a character's own
-menu in the game are left out: EldenNet keeps the game's words in memory alone. Your own words are in them, and what
+menu in the game are left out: EldenNet keeps the game's words in memory alone, and so it does with the names, the words
+and the pictures of a trader's goods, which go to no provider either. Your own words are in the two files, and what
 the characters answered. EldenNet sends them to nobody and puts them in no bug report, so read one before you give it
 to anyone. Each time you play they begin anew, and the last time's are kept beside them, as `requests.1.log` and
 `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own there, whose names
