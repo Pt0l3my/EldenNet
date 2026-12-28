@@ -30341,6 +30341,19 @@ still names the person or the place.
   as they should: it is asked once more now.
 - What is not measured yet: how the owner's models take the sentence. That he brings up his wares in nearly every
   reply is another matter, and no check can tell it from a shopkeeper's manner.
+- Later (2026-12-28, Lore's e707 and e708, Engine Support's ES216): read by others, the rule was too wide in five
+  places. "Tell me more about the ford" is no second time of "Tell me about the ford", and what asks for more, for
+  something else or for another asks for the next thing. "What do you mean?" and its like hang on the line before, and
+  are about another thing each time. The last talk may have been days ago and elsewhere, where "Is it safe here?" was
+  another question: the prompt's sentence counts this talk alone, while a sentence of a reply is still held against the
+  last talk's end. The sentence on a deed no talk can do stands last again, where it was tried. "Begin with the matter
+  itself." stays away beside it, since it pulls the other way. And a second try begun afresh by the provider held the
+  same sentence twice, so that it would have been said twice.
+- Two kinds of a repeated sentence are none of this. A short one (eight words at most) may come again after something
+  new, as somebody's refrain does. And who speaks of their own harm hears the same as often as it takes, with nothing
+  held against it.
+- Method: a word rule is read by somebody else against questions people really put, before it goes out. One of us had
+  tried it on made-up pairs alone, and they all passed.
 
 ### 2121. A memory was written over by another matter under its number
 
@@ -30377,6 +30390,13 @@ still names the person or the place.
   until the job has read them.
 - Method: a refusal that a page can't show is a fault of whoever refuses. Ask first whether the refusal is needed at
   all: here none was.
+- Later (2026-12-28, ES216): what is kept aside lived in the running game alone. With the game closed before that
+  talk's memory was written, the job at the next load knew nothing of the change. The file has a mark of when a memory
+  was last changed by hand; it goes to the job now, and everything that stood then gives way to nothing said before it.
+  What was taken away isn't in the file, on purpose, so a memory deleted in just that moment can come back from the
+  talk's own lines. That is left as it is.
+- Later (2026-12-28): the round is a case of its own now (`launcher-eldennet-graceui-matters`): the same question twice,
+  the weight set and the words changed while the talk is open, and that talk's memory written after it.
 
 ### 2123. A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed
 
