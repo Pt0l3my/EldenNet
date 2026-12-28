@@ -2157,6 +2157,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2139 | 2026-12-28 | After three questions about one land, the line that answers the fourth had no place | FACT | `#lore` `#knowledge` `#pick` |
 | 2140 | 2026-12-28 | Asked by a name that the line leaves out, a character doesn't know what they were told | FACT | `#lore` `#knowledge` `#prompt` |
 | 2141 | 2026-12-28 | A rule beside a list isn't read by who reads the list | LIKELY | `#lore` `#prompt` |
+| 2142 | 2026-12-28 | The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do | LIKELY | `#takeover` `#layout` `#engine` |
+| 2143 | 2026-12-28 | Invented talks that know their own truth found in a minute what a dozen tests by hand had not | METHOD | `#test` `#fuzz` |
 | 2144 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
 | 2145 | 2026-12-28 | Many lines of one mould make everyday words common, and other lines are lost | METHOD | `#lore` `#search` `#data` |
 | 2146 | 2026-12-28 | What somebody sells finds their list by its own name, and only in the newest line | DECIDED | `#lore` `#search` `#trade` |
@@ -30724,6 +30726,36 @@ still names the person or the place.
   list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
   model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
   things of a list belongs in the list. V122 tries that.
+
+### 2142. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
+
+`2026-12-28` · LIKELY · `#takeover` `#layout` `#engine` · refs: O285, O286, WHY§2133, 0024§7
+
+- The window of a list or a question has how many lines there are, which is lit and, once chosen, the script's number of
+  the choice (Lodestar's round 66; leads until a look in play). Nothing in it leads back to the script's own list.
+- The script's lists are read with what each lies behind (Quarry's `under`), so the way there tells which it is: a list
+  the talk begins with, then what lies behind the choice, else the one before or one above it.
+- Two readings are never mixed: the flags are looked at once more after the window has come up, and only that answer
+  counts. A number of our own, one more for each window, tells the same list put up twice from one that stayed.
+- It is told in two degrees: to show (it fits, and nothing else that fits says other words) and to choose from (nothing
+  else fits at all). The second needs the window's kind, which isn't read before package 76.
+
+### 2143. Invented talks that know their own truth found in a minute what a dozen tests by hand had not
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O286, WHY§2134, S15.3.a
+
+- `en_fuzz_question` makes up a talk (lists, questions, what lies behind what, which flags hold and which are known),
+  plays it with looks that miss some of it, readings that come late and lists left out, and holds what is told against
+  the list that it had put up itself. A test that only looks for a crash would have found nothing.
+- Its find: a window that came and was chosen from between two looks passed for one that had never been, so the next list
+  was named by the wrong way there. The tests by hand had windows that went unseen, but none seen for the first time with
+  its choice made.
+- Fourteen faults were put in by hand. All fourteen came back "not seen" at first, and that was the script: the folder of
+  starting inputs didn't exist, so the test ended before it began. A test of a test has to say that it ran.
+- Of the fourteen it finds eleven, two of them only since the invented talks go back further up and since "certain" is
+  held to its rows. Two can't lead to a wrong list, only to none. The last, a talk of which a list was left out first and
+  not later, is so rare that it has a test of its own.
+
 - Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
   list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
   its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
