@@ -43,7 +43,7 @@ constexpr std::uint32_t kNobodysVoice = 999'999'999;
 // The reading thread's: a line's row found in the game, and handed over.
 class Rows final : public en::shell::RowHand {
  public:
-  explicit Rows(const en::hand::Api& api) noexcept : api_(api) {}
+  explicit Rows(const en::hand::Api& api) noexcept : api_(api), lines_(*api.lines) {}
   void at(const en::proto::GameThread* gt, ErBackend* backend) noexcept {
     gt_ = gt;
     backend_ = backend;
@@ -56,11 +56,11 @@ class Rows final : public en::shell::RowHand {
     const auto number = [](const ErBackend::LinePlace::Number& n) { return en::ledger::RowPlace::Number{n.at, n.is}; };
     const en::ledger::RowPlace place{row->id,          row->id_at,         row->offset,         row->offset_at,
                                      number(row->text), number(row->voice), number(row->text_f), number(row->voice_f)};
-    return api_.hold(&place, sound);
+    return lines_.hold(&place, sound);
   }
-  bool change(std::int32_t id, std::uint32_t sound) noexcept override { return api_.exchange(id, sound) == 0; }
-  void let_go(std::int32_t id) noexcept override { api_.let_go(id); }
-  bool stands(std::int32_t id) noexcept override { return api_.stands(id) != 0; }
+  bool change(std::int32_t id, std::uint32_t sound) noexcept override { return lines_.exchange(id, sound) == 0; }
+  void let_go(std::int32_t id) noexcept override { lines_.let_go(id); }
+  bool stands(std::int32_t id) noexcept override { return lines_.stands(id) != 0; }
   void heard() noexcept override { api_.heard(); }
   bool stopped() noexcept override { return api_.stopped() != 0; }
 
@@ -68,6 +68,7 @@ class Rows final : public en::shell::RowHand {
   static constexpr std::int32_t kNoRow = -100;  // not found in the game's list, or the list not proved yet
 
   const en::hand::Api& api_;
+  const en::hand::Lines& lines_;
   const en::proto::GameThread* gt_ = nullptr;  // of the step under way
   ErBackend* backend_ = nullptr;
 };
@@ -98,8 +99,8 @@ constinit bool g_tried = false;  // T6's
 Hand* open_hand(const Shell& s) {
   if (std::exchange(g_tried, true)) return g_hand.load(std::memory_order_relaxed);
   const en::hand::Loaded file = en::hand::load(s.paths.dll_dir);
-  if (file.api == nullptr) {
-    log(Line("hand").word("what", "missing").word("why", file.why), LogLevel::Warn);
+  if (file.api == nullptr || file.api->lines == nullptr) {
+    log(Line("hand").word("what", "missing").word("why", file.api != nullptr ? "kind" : file.why), LogLevel::Warn);
     return nullptr;
   }
   log(Line("hand").word("what", "loaded").num("abi", file.api->abi));
@@ -122,7 +123,7 @@ void ask_sounds(Hand& h, std::uint64_t now) {
     ms[n] = sound->ms;
     h.order.sounds[n++] = {sound->number, sound->ms};
   }
-  if (n != 0 && h.api.give(h.order.sounds[0].number, h.order.sounds[1].number) == 0) {
+  if (n != 0 && h.api.lines->give(h.order.sounds[0].number, h.order.sounds[1].number) == 0) {
     h.order.sounds = {};
     n = 0;
   }

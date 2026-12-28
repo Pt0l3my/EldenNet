@@ -1,5 +1,6 @@
 // How eldennet.dll finds the file that may change the game (hand.hpp). It is the one place that names it, a library of
-// its own (en_hand_loader) that only a build with EN_HAND links.
+// its own (en_hand_loader) that only a build with EN_HAND links. Each kind asks for the file by itself, and finds the
+// same one.
 #pragma once
 
 #include <string>

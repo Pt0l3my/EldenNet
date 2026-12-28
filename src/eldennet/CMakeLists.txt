@@ -211,7 +211,8 @@ if(EN_TRIAL)
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
 endif()
 # Likewise the build that takes a talk over whole (EN_HAND, src/en-hand; O267): the probe build with the one place that
-# loads eldennet-hand.dll, until the owner's yes puts it into the two above.
+# loads eldennet-hand.dll for its lines, until the owner's yes puts it into the two above. With EN_HAND_PLAY the probe
+# build itself links the loader, for the kinds named there and no other.
 if(EN_HAND)
   en_dll(eldennet_hand en_gal_game_probe ON)
   target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp)
@@ -250,11 +251,19 @@ if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
     endif()
     if(EN_HAND)
       list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_hand> --writer $<TARGET_FILE:eldennet-hand>
-        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand)
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand --hand-kinds $<TARGET_FILE:eldennet-hand>=lines,turn)
+    endif()
+    set(_en_plain_dlls --dll $<TARGET_FILE:eldennet>)
+    if(EN_HAND_PLAY)  # the probe build's DLL goes with a file of its own, in a test package (O261)
+      string(REPLACE ";" "," _en_play_kinds "${EN_HAND_PLAY}")
+      list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_probe> --writer $<TARGET_FILE:eldennet-hand-play>
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand --hand-kinds $<TARGET_FILE:eldennet-hand-play>=${_en_play_kinds})
+    else()
+      list(APPEND _en_plain_dlls --dll $<TARGET_FILE:eldennet_probe>)
     endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py
         --source ${CMAKE_CURRENT_SOURCE_DIR} --module ${PROJECT_SOURCE_DIR}/src/en-overlay --objdump ${CMAKE_OBJDUMP}
-        --dll $<TARGET_FILE:eldennet> --dll $<TARGET_FILE:eldennet_probe> ${_en_trial_dlls})
+        ${_en_plain_dlls} ${_en_trial_dlls})
   endif()
 endif()

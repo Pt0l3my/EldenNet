@@ -62,6 +62,13 @@ TOPS = (PROGRAM, HOME, "GraceUI/")
 # The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
 STEP_LIMITS = {"title": 56, "do": 400, "where": 240, "should": 240, "button": 32}
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
+# The one file of ours that may change a number in the running game, and the kinds of change it can make, each by the mark
+# that its own source puts into the file (src/en-hand; EN_HAND_PLAY). A test package has it only when its build names a
+# kind, and only with the kinds the owner said yes to for a package: people turned to the player (O261, 2026-12-28).
+HAND = "eldennet-hand.dll"
+HAND_KIND = re.compile(rb"eldennet-hand kind: ([a-z]+)\0")
+HAND_MAY = {"turn"}
+HAND_AT = ("src", "en-hand", "play", HAND)
 
 
 def _spikepkg():
@@ -105,14 +112,32 @@ def check_tree(cache, kind):
             raise Refused("%s must be off" % option)
     if kind == "player" and cache.get("EN_GAME_TALK", "off") != "off":  # O267: a player's own choice, off by itself
         raise Refused("EN_GAME_TALK must be off")
+    if kind == "player" and hand_kinds(cache):
+        raise Refused("EN_HAND_PLAY must be empty: %s goes with test builds alone" % HAND)
+    if not hand_kinds(cache) <= HAND_MAY:
+        raise Refused("EN_HAND_PLAY names %s, and no package may change that" % sorted(hand_kinds(cache) - HAND_MAY))
     return label
 
 
-def check_program(name, data, label, kind):
-    """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be."""
+def hand_kinds(cache):
+    return {k for k in cache.get("EN_HAND_PLAY", "").split(";") if k}
+
+
+def check_hand(data, kinds):
+    """The file that changes numbers in the running game: with the kinds its build named, and not one more."""
+    found = {k.decode() for k in HAND_KIND.findall(data)}
+    if found != kinds:
+        raise Refused("%s can change %s, and its build named %s" % (HAND, sorted(found), sorted(kinds)))
+
+
+def check_program(name, data, label, kind, kinds=frozenset()):
+    """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be.
+    `kinds`: what the package's own file may change in the running game; nothing, and it has no such file."""
     shared.launcher_checks(name, data, label)
     if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
         raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
+    if name == HAND:
+        check_hand(data, kinds)
     if name != "eldennet.dll":
         check_says_who(name, data)
         return
@@ -121,12 +146,15 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
-    # What writes to the running game: the trials' file is a test package's of its own, and no play's (O268); the one that
-    # hides the game's lines waits for the owner's yes to a package (O267). A loader has the name in Windows' wide letters.
-    for writer, what in (("eldennet-trial", "the trial that writes to the game (O268)"),
-                         ("eldennet-hand", "the file that hides the game's lines (O267), which no package has yet")):
-        if writer.encode() in data or writer.encode("utf-16-le") in data:
-            raise Refused("eldennet.dll knows " + what)
+    # What writes to the running game: the trials' file is a test package's of its own, and no play's (O268); the other
+    # goes with a DLL that knows it, and never without. A loader has the name in Windows' wide letters.
+    def knows(writer):
+        return writer.encode() in data or writer.encode("utf-16-le") in data
+    if knows("eldennet-trial"):
+        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
+    if knows("eldennet-hand") != bool(kinds):
+        raise Refused("eldennet.dll %s the file that changes numbers in the game, and this package has %s" % (
+            ("doesn't know", "it") if kinds else ("knows", "none")))
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
     check_says_who(name, data)
@@ -353,6 +381,7 @@ def steps(label):
 
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
+    kinds = hand_kinds(shared.cache(build))
     talk = shared.cache(build).get("EN_GAME_TALK", "off")
     commit = shared.git_commit()
     if kind == "player" and commit.endswith("+changes"):
@@ -369,10 +398,11 @@ def package(kind, build, graceui, engine, out):
     for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
                        ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
                        ("eldennet-devkit.exe", os.path.join(build, "devkit", "eldennet-devkit.exe")),
-                       ("eldennet.dll", os.path.join(build, "src", "eldennet", *dll))):
+                       ("eldennet.dll", os.path.join(build, "src", "eldennet", *dll)),
+                       *([(HAND, os.path.join(build, *HAND_AT))] if kinds else [])):
         with open(path, "rb") as f:
             data = f.read()
-        check_program(name, data, label, kind)
+        check_program(name, data, label, kind, kinds)
         files.append((name, data))
     files.append(("search.model", search_model(build)))
     files += shared.gal_files()
@@ -436,7 +466,7 @@ def debug(build, out):
     cache = shared.cache(build)
     label = check_tree(cache, "play" if cache.get("EN_PROBE") == "ON" else "player")
     files = {}
-    for parts in DEBUGGED:
+    for parts in (*DEBUGGED, *([HAND_AT] if hand_kinds(cache) else [])):
         if parts[-1] == "eldennet.dll" and cache.get("EN_PROBE") == "ON":
             parts = (*parts[:-1], "probe", parts[-1])
         with open(os.path.join(build, *parts), "rb") as f:

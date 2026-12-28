@@ -288,13 +288,42 @@ class Package(unittest.TestCase):
         self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
         self.refused("GraceUI's alone")
         for name, why in (("eldennet-trial.dll", "knows the trial that writes to the game"),
-                          ("eldennet-hand.dll", "knows the file that hides the game's lines")):
+                          ("eldennet-hand.dll", "knows the file that changes numbers in the game, and this package has none")):
             for letters in ("ascii", "utf-16-le"):
                 self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" " + name.encode(letters))
                 self.refused(why, "play")
         self.eldennet("player", "0.1.0")
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
         self.refused("no presets")
+
+    def test_the_file_that_changes_numbers_in_the_game(self):
+        """It goes with a test build that named its kinds, and with those alone (O261); the game's own lines are hidden in
+        no package before the owner's yes to that very one (O267)."""
+        label, mark = "0.1.0-prealpha.3", b"eldennet-hand kind: %s\0"
+        knows = build.SPECIAL_BUILD + " eldennet-hand.dll".encode("utf-16-le")
+
+        def hand(*kinds, details=DETAILS):
+            write(os.path.join(self.tree, *build.HAND_AT),
+                  program(0, label.encode() + b"".join(mark % k for k in kinds), details))
+        self.eldennet("play", label, dll=knows, EN_HAND_PLAY="turn")
+        for kinds in ((), (b"lines",), (b"turn", b"lines")):
+            hand(*kinds)
+            self.refused("and its build named ['turn']", "play")
+        hand(b"turn", details=DETAILS[1:])
+        self.refused("eldennet-hand.dll doesn't say whose it is", "play")
+        hand(b"turn")
+        code, said = self.run_build("play")
+        self.assertEqual(code, 0, said)
+        with zipfile.ZipFile(self.out) as z:
+            self.assertIn("EldenNet/EldenNet/eldennet-hand.dll", z.namelist())
+        os.remove(self.out)
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD, EN_HAND_PLAY="turn")
+        self.refused("doesn't know the file that changes numbers in the game", "play")
+        for named in ("lines", "turn;lines"):
+            self.eldennet("play", label, dll=knows, EN_HAND_PLAY=named)
+            self.refused("EN_HAND_PLAY names ['lines']", "play")
+        self.eldennet("player", "0.1.0", EN_HAND_PLAY="turn")
+        self.refused("EN_HAND_PLAY must be empty")
 
     def test_the_wrong_graceui(self):
         self.graceui(version="0.2.1")
