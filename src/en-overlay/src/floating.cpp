@@ -232,10 +232,13 @@ Follower::Moment Follower::moment(std::uint64_t now_us) noexcept {
   const proto::RenderFeed* fresh = feed_ != nullptr ? feed_->newest() : nullptr;
   if (fresh == nullptr) return {};
   if (kept_count_ == 0 || kept_[newest_].seq != fresh->seq || kept_[newest_].qpc_us != fresh->qpc_us) {
-    if (kept_count_ > 0 && fresh->qpc_us > kept_[newest_].qpc_us &&
+    // Where nothing moves a reading comes now and then, and how far it is from its neighbours says nothing of a frame.
+    const bool was_moving = std::exchange(
+        moving_, kept_count_ > 0 && !(fresh->view == kept_[newest_].view && fresh->heads == kept_[newest_].heads));
+    if (moving_ && (was_moving || gap_us_ == 0.0f) && fresh->qpc_us > kept_[newest_].qpc_us &&
         fresh->qpc_us - kept_[newest_].qpc_us <= kGapMaxUs) {
       const auto gap = static_cast<float>(fresh->qpc_us - kept_[newest_].qpc_us);
-      gap_us_ = gap_us_ > 0.0f ? gap_us_ + (gap - gap_us_) * 0.1f : gap;
+      gap_us_ = gap_us_ > 0.0f ? gap_us_ + (gap - gap_us_) * 0.1f : std::min(gap, kGapFirstUs);
       gap_told_.store(static_cast<std::uint32_t>(gap_us_), std::memory_order_relaxed);
     } else if (kept_count_ > 0 && fresh->qpc_us <= kept_[newest_].qpc_us) {
       kept_count_ = 0;  // a clock that went back: nothing before it counts
@@ -250,9 +253,13 @@ Follower::Moment Follower::moment(std::uint64_t now_us) noexcept {
   for (std::size_t back = 1; back < kept_count_ && at < to->qpc_us; ++back) {
     const proto::RenderFeed* from = &kept_[(newest_ + kept_.size() - back) % kept_.size()];
     if (!from->camera_ok || !to->camera_ok) break;
-    if (at >= from->qpc_us) {
-      return {from, to, static_cast<float>(at - from->qpc_us) / static_cast<float>(to->qpc_us - from->qpc_us)};
+    // After a rest what moved did so in the last frame alone, not all along since the reading before.
+    std::uint64_t since = from->qpc_us;
+    if (to->qpc_us - since > 2 * behind && behind > 0) since = to->qpc_us - behind;
+    if (at >= since) {
+      return {from, to, static_cast<float>(at - since) / static_cast<float>(to->qpc_us - since)};
     }
+    if (at >= from->qpc_us) return {from, from, 1.0f};
     to = from;
   }
   return {to, to, 1.0f};

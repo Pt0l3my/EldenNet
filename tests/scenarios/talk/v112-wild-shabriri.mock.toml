@@ -1,0 +1,8 @@
+# The replies of v112-wild-shabriri.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Crows, in the snow."
+first_token_ms = 600
+chunk_ms = 40

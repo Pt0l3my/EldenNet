@@ -25,6 +25,16 @@ bool stand_at(std::span<const GameLine> lines, std::size_t from, std::span<const
   return true;
 }
 
+// Whether the game says a line itself now, seen and heard, where lines are hidden: ours is never said over it.
+bool heard_as_made(const TalkSeen& seen) {
+  return seen.hides && seen.held && seen.line != 0 && !holds(*seen.held, seen.line);
+}
+
+// Whether nothing of these lines will be heard as the game made it.
+bool all_held(const TalkSeen& seen, std::span<const std::uint32_t> lines) {
+  return !seen.held || std::all_of(lines.begin(), lines.end(), [&](std::uint32_t id) { return holds(*seen.held, id); });
+}
+
 // The game's own words, a space for every break.
 void put_words(std::string& to, std::string_view words) {
   if (!to.empty()) to += ' ';
@@ -58,6 +68,8 @@ std::vector<TakenAct> TakenTalk::step(const TalkSeen& seen, const TalkAhead* ahe
   if (talking_ && seen.choices != choices_) choose(seen, out);
   if (ahead && ahead->choices != choices_) ahead = nullptr;  // read before the choice, or for the talk before
   if (ahead) hold_to(*ahead, out);
+  const Part* const said_now = part(saying_);
+  const bool beyond = said_now != nullptr && said_now->passed;
   if (talking_) meet(seen, ahead, out);
   if (!talking_ && std::all_of(parts_.begin(), parts_.end(), [](const Part& p) {
         return p.state == State::Said || (p.state == State::Failed && p.met);
@@ -65,7 +77,7 @@ std::vector<TakenAct> TakenTalk::step(const TalkSeen& seen, const TalkAhead* ahe
     parts_.clear();
   }
   if (ahead) prepare(*ahead, told, out);
-  speak(seen, out);
+  speak(seen, beyond, out);
   hide(seen);
   return out;
 }
@@ -143,6 +155,7 @@ void TakenTalk::release(bool keep, std::uint64_t now_ms, Acts& out) {
   drop([](const Part&) { return true; }, out);
   parts_.clear();
   hidden_.clear();
+  covered_.clear();
   offered_.clear();
   before_.clear();
   answered_.clear();
@@ -167,7 +180,12 @@ void TakenTalk::talk_begins(Acts& out) {
 
 void TakenTalk::talk_ends(Acts& out) {
   talking_ = false;
-  // Ours is spoken to its end, and what the game has said and we have not; what it never came to stays unsaid.
+  // Cut off before the game came to the last line of what ours is saying: ours ends too, with its sentence.
+  if (Part* p = part(saying_); p && !p->old && !p->passed && p->lines.back() != line_) {
+    p->old = true;
+    out.emplace_back(TakenEnd{saying_, true});
+  }
+  // Else ours is spoken to its end, and what the game has said and we have not; what it never came to stays unsaid.
   drop([](const Part& p) { return !p.met || (p.state != State::Ready && p.state != State::Asked); }, out);
   for (Part& p : parts_) p.passed = true;
   choices_ = line_ = misses_ = 0;
@@ -263,7 +281,7 @@ void TakenTalk::meet(const TalkSeen& seen, const TalkAhead* ahead, Acts& out) {
       out);
   Part& p = *part(ref);
   const auto count = static_cast<std::uint32_t>(p.lines.size());
-  if (p.state == State::Ready || p.state == State::Saying || p.state == State::Said) {
+  if ((p.state == State::Ready && all_held(seen, p.lines)) || p.state == State::Saying || p.state == State::Said) {
     out.emplace_back(TakenMet{count, true, seen.now_ms - p.ready_ms});
     return;
   }
@@ -361,12 +379,17 @@ void TakenTalk::add(std::span<const GameLine> rest, const TalkAhead::Answer* beh
   put(std::move(p));
 }
 
-void TakenTalk::speak(const TalkSeen& seen, Acts& out) {
+void TakenTalk::speak(const TalkSeen& seen, bool beyond, Acts& out) {
   if (saying_ != 0) {
-    const Part* p = part(saying_);
-    if (seen.key && p && !p->old) {
-      // The player hurries: where the game's own lines are over already, so is ours.
-      if (p->passed) {
+    Part* const p = part(saying_);
+    if (p && heard_as_made(seen)) {
+      // Ours gives way. What its passage has behind that line is asked for anew: nobody would say it.
+      out.emplace_back(TakenEnd{saying_, false});
+      const auto at = std::find(p->lines.begin(), p->lines.end(), seen.line);
+      if (at != p->lines.end()) p->lines.erase(at + 1, p->lines.end());
+    } else if (seen.key && p && !p->old) {
+      // The player hurries: where the game's own lines were over before, so is ours.
+      if (beyond) {
         out.emplace_back(TakenEnd{saying_, false});
       } else {
         out.emplace_back(TakenPass{saying_});
@@ -384,9 +407,9 @@ void TakenTalk::speak(const TalkSeen& seen, Acts& out) {
     if (p.state != State::Ready || !p.checked) return;
     // Hidden, ours begins as the game comes to the passage, or goes straight on from what we said before it. Else it
     // comes after the game's own, once that is silent.
-    const bool now = seen.hides ? p.met || (talking_ && before && before->state == State::Said)
-                                : p.passed && (!talking_ || seen.line == 0);
-    if (!now) return;
+    const bool on = talking_ && before && before->state == State::Said && all_held(seen, p.lines);
+    const bool now = seen.hides ? p.met || on : p.passed && (!talking_ || seen.line == 0);
+    if (!now || heard_as_made(seen)) return;
     p.state = State::Saying;
     saying_ = p.ref;
     out.emplace_back(TakenSay{p.ref, p.words});
@@ -406,10 +429,17 @@ std::optional<TakenTalk::Next> TakenTalk::next() const {
 
 void TakenTalk::hide(const TalkSeen& seen) {
   hidden_.clear();
+  covered_.clear();
   if (!seen.hides) return;
   for (const Part& p : parts_) {
     const bool ours = p.state == State::Ready || p.state == State::Saying || p.state == State::Said;
-    if (ours && !p.old && !p.passed && p.checked) hidden_.insert(hidden_.end(), p.lines.begin(), p.lines.end());
+    if (!ours || p.old || !p.checked) continue;
+    if (p.passed) {
+      covered_.push_back(Covered{p.ref, {}});
+      continue;
+    }
+    covered_.push_back(Covered{p.ref, p.lines});
+    hidden_.insert(hidden_.end(), p.lines.begin(), p.lines.end());
   }
 }
 

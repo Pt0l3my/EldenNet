@@ -1,0 +1,41 @@
+# alexander: where they go next (B205; docs/lore/reviews/B205 on docs/lore). Our own scenario, invented data and
+# replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b205-next-alexander-stuck"
+persona = "alexander"
+overrides = "pilot-overrides"
+mock = "b205-next-alexander-stuck.mock.toml"
+
+[world]
+param = 81406
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b205_stuck"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where will you go next?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["to harden yourself in its fire"]
+prompt_lacks = ["tells of a fiercer flame"]

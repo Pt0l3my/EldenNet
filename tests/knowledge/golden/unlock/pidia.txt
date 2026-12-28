@@ -52,13 +52,19 @@ known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
 known topic fact s0 text lore.customs.daily.getting_by
-    It rains on the Weeping Peninsula more days than not, the wind hardly drops on Stormhill, and in the far north-east
-    the snow lies all year.
-known topic fact s0 text lore.customs.daily.getting_by#water
     Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or
     wade.
 known topic fact s0 text lore.customs.daily.getting_by#healing
     A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer.
+known topic fact s0 text lore.customs.daily.unwelcome
+    Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
+    soldiers who still hold their post.
+known topic fact s0 text lore.customs.daily.inns
+    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
+    grace.
+known topic fact s0 text lore.customs.daily.weather
+    Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
+    The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
@@ -83,12 +89,19 @@ known topic fact s0 text lore.customs.roads.perils#mist
 known topic fact s0 text lore.customs.roads.carriages
     Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
     are empty, and some still have a chest in the back.
+known topic fact s0 text lore.customs.roads.deep_water
+    Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across.
+known topic fact s0 text lore.customs.roads.climbing
+    Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
+    round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.runes_won
+    A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -118,6 +131,11 @@ known topic fact s0 text lore.customs.war.arms#bow
 known topic fact s0 text lore.customs.war.arms#pair
     Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither
     hand is left to guard with.
+known topic fact s0 text lore.customs.war.great_foes
+    What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
+    it down, and then its head is in reach.
+known topic fact s0 text lore.customs.war.flying_foes
+    What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -164,6 +182,9 @@ known topic fact s0 text lore.figures.carian.rennala#children
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic fact s0 text lore.figures.carian.made_anew
+    Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
+    larval tear.
 known topic fact s0 v0 lore.figures.dragons.smarag#seen
     In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
     name is Smarag.
@@ -222,8 +243,8 @@ known topic fact s0 text lore.peoples.commoners.miners
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.merchants.road_traders
@@ -299,6 +320,9 @@ known topic fact s0 text lore.places.liurnia.manor#seat
     Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
+known topic fact s0 text lore.places.liurnia.manor#snare
+    The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
+    whoever comes uninvited.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -398,9 +422,10 @@ known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
-known topic fact s0 text lore.places.liurnia.tombs#royal_grave
+known topic fact s0 v0 lore.places.liurnia.tombs#royal_grave
     The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
-    to it is through the house and out at the back.
+    to it is through the house and out at the back. An onyx lord is held in it, one of the tall people with skin of
+    stone.
 known topic fact s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic fact s0 text lore.places.liurnia.traders
@@ -419,6 +444,16 @@ known topic fact s0 text lore.places.liurnia.wayside#artists_shack
 known topic fact s0 text lore.places.liurnia.wayside#moon_heights
     High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
     built there, long ago.
+known topic fact s0 text lore.places.liurnia.way_out
+    The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
+    Grand Lift of Dectus or a steep climb through the cliffs.
+known topic fact s0 text lore.places.liurnia.wading
+    Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across.
+known topic fact s0 v0 lore.places.liurnia.talk#now
+    The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic fact s0 text lore.places.liurnia.animals
+    The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are
+    not.
 known topic fact s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic fact s0 text lore.places.raya_lucaria.academy
@@ -440,6 +475,8 @@ known topic fact s0 text lore.powers.erdtree.tree#within
 known topic fact s0 text lore.powers.erdtree.tree#keepers
     Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
     nobody near.
+known topic fact s0 text lore.powers.erdtree.light
+    All that gold comes from the Erdtree, which shines over nearly every part of the land.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -573,6 +610,11 @@ known topic fact s0 text lore.things.gathered.string
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
+known topic fact s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb, and a light runs from it when it is touched.
+known topic fact s0 text lore.things.wayside.walking_tombs
+    Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
 known topic fact s0 text lore.things.wayside.talismans#twig
@@ -734,12 +776,29 @@ known topic rumour s0 v0 lore.places.altus.rule#lord
 known topic rumour s0 text lore.places.altus.peril
     On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
     stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
+known topic rumour s0 text lore.places.altus.way_out
+    The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
+    cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 v0 lore.places.caelid.talk#now
+    The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
+known topic rumour s0 text lore.places.caelid.animals
+    Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
+known topic rumour s0 v0 lore.places.gelmir.talk#now
+    The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests.
+known topic rumour s0 text lore.places.gelmir.animals
+    What lives on Mount Gelmir is seldom tame: there are wolves, bears and great rats.
+known topic rumour s0 text lore.places.gelmir.heat
+    The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst
+    from the ground.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -758,6 +817,11 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
+known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
+known topic rumour s0 text lore.places.limgrave.animals
+    The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
@@ -767,6 +831,9 @@ known topic rumour s0 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
+known topic rumour s0 text lore.places.mountaintops.animals
+    What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the
+    snow.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.stormveil.within
@@ -791,6 +858,10 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+    The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
+known topic rumour s0 text lore.places.weeping_peninsula.animals
+    The sheep and tortoises of the Weeping Peninsula are harmless, but its wolves and great bats are not.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
@@ -801,6 +872,8 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic rumour s0 text lore.powers.grace.called_back
+    What brought the Tarnished back is grace: it showed itself to them again, even to those who lay dead in other lands.
 known topic rumour s0 text lore.things.crafts.wounds
     Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
     with blood, and a few put a foe to sleep.
@@ -881,6 +954,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.dragons.smarag#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
@@ -918,6 +992,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -988,7 +1063,9 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
+- known topic fact s0 v0 lore.places.liurnia.tombs#royal_grave
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+- known topic fact s0 text lore.powers.erdtree.light
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.boc#seen
 - known topic rumour s0 v0 lore.figures.as_found.edgar#seen
@@ -1035,6 +1112,9 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s1 v1 lore.places.liurnia.tombs#malefactor
     The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
     the high ground in the south of Liurnia, looking over the lake.
++ known topic fact s1 v1 lore.places.liurnia.tombs#royal_grave
+    The onyx lord who was held in the Royal Grave Evergaol, one of the tall people with skin of stone, is in it no more.
+    It stands empty behind the manor in the north of Liurnia, to the east.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

@@ -156,6 +156,18 @@ struct JournalVersion {
   friend bool operator==(const JournalVersion&, const JournalVersion&) = default;
 };
 
+// One memory of a character in its newest wording (proposal 0023 §5.1, §8.7's `memories`): every one the journal ever
+// kept, on its short list still or not. `body` is the core's JSON of one keepsake.
+struct MemoryRow {
+  RowId row = 0;              // one a wording: another wording is another row
+  std::string item;           // its number, "k12"
+  std::uint32_t version = 0;  // the journal version that wrote this wording
+  std::string body;
+  std::string model;  // what its vector was made with; empty while it has none
+  std::string vec;    // one byte a number, for the search by meaning (en-recall)
+  friend bool operator==(const MemoryRow&, const MemoryRow&) = default;
+};
+
 // A lived version (MEM §13, §8.7's `npc_lived`): its parts are the core's JSON.
 struct LivedVersion {
   std::uint16_t journey = 1;
@@ -268,6 +280,11 @@ struct CommitJournal {
   JournalVersion version;
   std::optional<RowId> job;
   std::vector<FactRow> facts;
+  // Beside the version's own list, whose memories the store takes into its rows by itself (MemoryRow): those the job
+  // wrote that found no room on it, in the same JSON, and the numbers of those that no longer hold, which are never
+  // recalled again. One that only left the list is neither.
+  std::string beyond = "[]";
+  std::vector<std::string> over;
 };
 struct CommitLived {
   LivedVersion version;
@@ -296,7 +313,8 @@ struct ChangeMemory {
   std::uint16_t journey = 1;
   std::string persona;
   std::string item;
-  std::optional<std::string> text;  // the new wording; none: it goes
+  std::optional<std::string> text;  // the new wording; with no weight either: it goes
+  std::optional<double> weight = {};  // a keepsake's alone: how much it matters to them from now on, its words kept
 };
 inline constexpr std::string_view kSummaryItem = "summary";  // the journal's: how things stand between the two
 inline constexpr std::string_view kFeelingItem = "feeling";  // what the last talk left
@@ -386,10 +404,11 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 // oldest first), or what the Tarnished perceived on a journey (History › Events, §4.6.5: the newest kPageSeen, newest
 // first).
 struct PageQuery {
-  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph, Seen };
+  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph, Seen, Kept };
   What what = What::Journeys;
-  std::uint16_t journey = 1;  // Conversations, Memories, Graph, Seen
+  std::uint16_t journey = 1;  // Conversations, Memories, Graph, Seen, Kept
   RowId conv = 0;             // Transcript
+  std::string persona = {};   // Kept: every memory of one character, of which Memories' cards hold the short list
 };
 
 // The bark pools (NPC §9.5; MEM §8.1, §8.4), in `pools.sqlite`: a global file of its own, shared by playthroughs and
@@ -593,13 +612,16 @@ struct BundleResult {
   std::optional<RowId> prev_conv;
   std::string prev_shown;           // that conversation's `shown_context`; without one, the newest before it that has
   std::uint32_t pending_count = 0;  // events above the watermark visible to the persona
+  std::vector<MemoryRow> memories;  // every one it holds, by number
 };
 struct JobInputResult {
   MemoryJob job;
   std::optional<JournalVersion> journal;
   EventId watermark = 0;
+  EventId untold = 0;  // the newest event as the player last changed a memory of theirs by hand; 0: never
   std::vector<StoredEvent> evidence;          // above the watermark, up to the job's upto, the persona's own rows
   std::vector<ConversationRow> conversations;  // those the evidence's speech belongs to, for `shown_context`
+  std::vector<MemoryRow> memories;             // every one it holds, by number (O283)
 };
 struct LivedInputResult {
   std::optional<LivedVersion> lived;
@@ -620,11 +642,16 @@ struct JourneyRow {
   bool current = false;
   friend bool operator==(const JourneyRow&, const JourneyRow&) = default;
 };
+// A talk of at least this many lines of the Tarnished's, and committed in all, becomes memories (MEM §3.1): a single
+// line that was answered is enough, for people tell the greatest things in passing (WHY§2102).
+inline constexpr std::uint32_t kJobPlayerLines = 1, kJobCommittedLines = 2;
 // The last talk that a persona still holds word for word (BundleResult's prev_tail is its end).
 struct LastTalk {
   RowId conv = 0;
   EventId last = 0;  // its last line
   Pt pt = 0;         // that line's
+  std::string said = {};    // the Tarnished's first line of it, for the row that stands for the talk; empty: none
+  std::uint32_t lines = 0;  // how many lines of it the persona holds
   friend bool operator==(const LastTalk&, const LastTalk&) = default;
 };
 struct MemoryCard {
@@ -639,6 +666,7 @@ struct MemoryCard {
   std::uint32_t queued = 0, running = 0;  // its memory work: jobs waiting (queued, deferred, parked) and running
   std::optional<JobState> last;           // its newest job's state
   bool fell = false;  // a stored PersonaDied of theirs in the journey that the Tarnished perceived (`seen`; SP7)
+  std::uint32_t kept = 0;  // how many memories they hold, the short list's among them (`memories`, proposal 0023)
   friend bool operator==(const MemoryCard&, const MemoryCard&) = default;
 };
 struct PageRows {
@@ -656,7 +684,10 @@ struct PageRows {
   std::vector<StoredEvent> fights;         // Graph: oldest first, without text or audience (events' fights_of)
   std::vector<StoredEvent> seen;  // Seen: newest first, without text; each with its audience's personas
   std::vector<EventId> pictured;  // Graph: those of its moments and fights with a picture (S14.3.e), ascending
+  std::vector<MemoryRow> kept;    // Kept: the newest first, kPageMemories at most, without their numbers
+  std::vector<std::pair<EventId, RowId>> cites;  // Kept: their cited talk lines, as MemoryCard's
 };
+inline constexpr std::size_t kPageMemories = 400;  // GraceUI's 256 KiB a topic, at some 600 bytes a row
 inline constexpr std::size_t kPageConversations = 200;
 inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::size_t kPageFights = 4096;  // a start and an end each: 2,048 fights

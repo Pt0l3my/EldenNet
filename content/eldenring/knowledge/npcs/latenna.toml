@@ -25,7 +25,7 @@ block   = "self"
 when    = ["since('trusting')"]
 spoiler = 2
 lexicon = ["Lobo"]
-text    = "This Tarnished showed you half of the secret token, given them by an elder of your people, and you trust them. Lobo, your wolf, is dead: you have taken leave of him."
+text    = "This Tarnished showed you half of the secret medallion, given them by an elder of your people, and you trust them. Lobo, your wolf, is dead: you have taken leave of him."
 
 [[segment]]
 id      = "trusting_bound"
@@ -41,7 +41,7 @@ block   = "self"
 when    = ["since('trusting') && !since('errand_done')"]
 spoiler = 3
 lexicon = ["Castle", "Sol", "Mountaintops", "Giants", "Haligtree"]
-text    = "You have told this Tarnished to seek the token's other half in Castle Sol, on the Mountaintops of the Giants. Both halves together open the way to the Haligtree, the haven your people seek."
+text    = "You have told this Tarnished to seek the medallion's other half in Castle Sol, on the Mountaintops of the Giants. Both halves together open the way to the Haligtree, the haven your people seek."
 
 # The errand done (level 3).
 [[segment]]

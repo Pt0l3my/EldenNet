@@ -73,6 +73,9 @@ request holds:
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
 - The last lines of your previous conversation with this character, and what they last heard others say.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
+- The entries of the character's own menu in the game, as you would see them at that moment, such as one that opens
+  their wares. EldenNet reads them from your game's files. **What you can ask of them**, on Settings › Interface, turns
+  this off.
 - What the character has just seen you or others do near them, such as killing a foe, and what they just heard said.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name or its title, a length limit for the reply and similar settings for the
@@ -97,10 +100,10 @@ or EldenNet's logs.
 
 ## What a memory sends
 
-After a conversation with at least two of your lines, EldenNet asks Memory's provider to write what that person
-remembers. It asks the same for someone who overheard you, saw you do something they would remember, or talked with
-another character. It sends what they saw and heard since their last memory, that memory, and a short account of who
-they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
+After a conversation, EldenNet asks Memory's provider to write what that person remembers, unless you only said hello,
+thanks or goodbye. It asks the same for someone who overheard you, saw you do something they would remember, or talked
+with another character. It sends what they saw and heard since their last memory, that memory, and a short account of
+who they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
 profile. Neither holds anything else of your files. What comes back is kept in your character's file in saves.
 
 ## What a profile draft sends

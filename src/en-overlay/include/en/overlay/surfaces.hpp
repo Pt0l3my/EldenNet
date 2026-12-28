@@ -496,6 +496,11 @@ struct Addressed {
   std::string_view rest;
 };
 [[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
+// What the game would let the player ask of the partner now (`box.offers`; proposal 0024 §3), in the game's own words:
+// a button an entry, side by side over the hints, on at most half of the history's rows (one at least), which end above
+// them. The history has the rest, and all of it where there is nothing to ask.
+inline constexpr float kAskPx = 15.0f;
+inline constexpr std::size_t kAskRowsShare = 2;
 inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
@@ -519,7 +524,9 @@ inline constexpr std::uint64_t kTipMs = 400;
 enum class HitKind : std::uint8_t {
   None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input, Reset,
   // §3.6: the gear, and on its sheet a row's step down and up (by its row), a row itself and the last line's link.
-  Gear, SheetDown, SheetUp, SheetRow, SheetLink
+  Gear, SheetDown, SheetUp, SheetRow, SheetLink,
+  // An entry of the partner's own list (O285), by its index in `box.offers`.
+  Ask
 };
 [[nodiscard]] std::string_view to_string(HitKind k) noexcept;  // "gear", "sheet_up", … (the tests' probe build)
 struct Hit {

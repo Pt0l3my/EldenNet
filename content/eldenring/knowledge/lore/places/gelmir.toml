@@ -11,7 +11,7 @@ subjects = ["boss:rykard", "w:manor_lord_fallen", "region:volcano_manor"]
 when    = ["true"]
 spoiler = 0
 topics  = ["gelmir", "burnt mountain", "volcano", "burning mountain", "mountain on fire", "fire mountain", "smoking mountain"]
-near    = ["mountain", "out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+near    = ["mountain"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.gelmir.mountain"]
 lexicon = ["Mount", "Gelmir", "Altus", "Plateau"]
@@ -160,3 +160,81 @@ review  = "B180-every-place-on-the-map"
   near    = ["that shack", "old shack", "any shacks", "that hut"]
   lexicon = ["Hermit", "Shack", "Mount", "Gelmir"]
   text    = "The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a bear hunts close by."
+
+# B191: the way out, told from inside. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.gelmir.way_out"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["down from the mountain", "leave the manor", "out of the manor"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.gelmir.way_out"]
+lexicon = ["Volcano", "Manor", "Mount", "Gelmir", "Altus", "Plateau", "Bridge", "Iniquity"]
+content = "base"
+drafted = "assisted"
+review  = "B191-the-way-out-from-inside"
+text    = "From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the Bridge of Iniquity, to the Altus Plateau."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.gelmir.talk"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the mountain", "talk on the mountain"]
+near    = ["news.", "what's new.", "what is new.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.gelmir.talk"]
+lexicon = ["Mount", "Gelmir", "Volcano", "Manor", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the mountain"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on Mount Gelmir is, as ever, of Volcano Manor, and of the Tarnished whom it takes in as guests."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "The talk on Mount Gelmir is of the death of the lord of Volcano Manor."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.gelmir.animals"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the mountain", "animals on the mountain"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.gelmir.animals"]
+lexicon = ["Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "What lives on Mount Gelmir is seldom tame: there are wolves, bears and great rats."
+
+# B197: why it is hot there.
+[[entry]]
+id      = "lore.places.gelmir.heat"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["heat of the mountain", "heat on the mountain"]
+near    = ["so hot", "hot here", "this heat", "the heat", "such heat", "is it hot"]
+src     = ["lore-note:places.gelmir.heat"]
+lexicon = ["Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst from the ground."

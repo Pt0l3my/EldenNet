@@ -226,6 +226,8 @@ class OwnLines {
   // A Forget (MEM §9.5) of this persona, or of everybody (none given): a line of its own not yet shown was asked with
   // what it remembered, so its call is cancelled and the line let go; nor may the Tarnished answer one that was.
   void forget(std::optional<std::size_t> persona, Pacer& pacer);
+  // What everybody opened with last goes, which clear() keeps over a loading screen: the title, or other content.
+  void forget_openings() noexcept { opened_.clear(); }
 
   [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
   // Whose own page is up, to the Tarnished.
@@ -392,6 +394,7 @@ class OwnLines {
   std::vector<proto::RequestId> decision_calls_;  // sent and not ended yet, for their rows (the oldest go past 16)
   std::map<std::uint64_t, Track> tracks_;  // by handle
   std::set<std::string> blocked_;          // pacer keys after an unshown discard, until a line for them shows
+  std::map<std::size_t, std::vector<std::string>> opened_;  // what each persona said last (UnaskedTask::before)
   std::optional<OwnAnswer> answer_;
   std::optional<proto::PageView> page_;  // the page up, until its hold ends
   Mono page_until_ = 0;

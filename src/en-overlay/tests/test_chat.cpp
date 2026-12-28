@@ -163,15 +163,30 @@ struct Session {
 
 }  // namespace
 
+TEST_CASE("chat: with everything on in the game, what EldenNet says it uses still fits GraceUI's own bound") {
+  fake::Grace g;  // refuses a longer list, and a name that stands in it twice, as GraceUI does the first
+  Report r;
+  Options o = options();
+  o.view = true;
+  o.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  auto all = connect(g, o, r);
+  REQUIRE(all != nullptr);
+  CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release"}) {
+    CAPTURE(std::string(cap));
+    CHECK(g.mod_caps.find(cap) != std::string::npos);
+  }
+}
+
 TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wait handle") {
   fake::Grace g;
   Report r;
   auto o = connect(g, options(), r);
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause "
-                      "on-present");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures wake faces input holder-events "
+                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels "
+                      "list-pictures hotkey-release");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -720,6 +735,207 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   n.now += 100;
   (void)n.show(w);
   CHECK(n.o->surfaces()->portrait_panel() == 0);
+}
+
+// The screen beside somebody (proposal 0024 §4), with a GraceUI that can stand one in the world.
+TEST_CASE("chat: what somebody can be asked stands beside them when the player wants it, and only with a place") {
+  using beside::When;
+  Session s(Session::Extra{{"world-panels", "list-panels", "hotkey-release", "hotkey-pause"}});
+  REQUIRE(s.g.hotkeys.size() == 3);
+  CHECK(s.g.hotkeys[2].action == "their-menu");
+  CHECK(s.g.hotkeys[2].key == 0x4E);  // N
+  beside::Stand stand;
+  s.o->surfaces()->stand(&stand);
+  REQUIRE(s.o->surfaces()->beside_works());
+  s.o->surfaces()->keys(true);
+  const auto screen = [&]() -> const fake::Panel* {
+    const auto it = s.g.panels.find(s.o->surfaces()->beside_panel());
+    return it == s.g.panels.end() ? nullptr : &it->second;
+  };
+  const auto up = [&] { return screen() != nullptr && screen()->shown; };
+
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = true;
+  feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    s.now += 100;
+    (void)s.o->surfaces()->show(m, s.now, barks::Camera{&feed, s.now, true});
+  };
+
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Ask after the ford"}};
+  show(m);
+  CHECK(screen() == nullptr);  // near them, and no key: nothing, and no panel made for it
+  // Its key held: the list, a place, and then the screen, which never lay on the display.
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  REQUIRE(up());
+  REQUIRE(screen()->place);
+  CHECK(screen()->place->beside[2] == 2.0f);
+  CHECK(screen()->list.find("Ask after the ford") != std::string::npos);
+  CHECK(screen()->lists_given == 1);
+  show(m);
+  CHECK(screen()->lists_given == 1);  // the same words are given once
+  // From then on the reader's thread moves it, with each feed.
+  feed.seq = 2;
+  feed.heads[0].pos[2] = 2.5f;
+  stand.frame(feed);
+  CHECK(screen()->place->beside[2] == 2.5f);
+  // Let go: gone, and no place given any more.
+  s.g.let_go("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK_FALSE(up());
+  feed.seq = 3;
+  feed.heads[0].pos[2] = 3.0f;
+  stand.frame(feed);
+  CHECK(screen()->place->beside[2] == 2.5f);
+
+  // In a talk with them it stands without the key, and what has changed on the list is given.
+  m.person->talking = true;
+  m.person->entries.pop_back();
+  show(m);
+  CHECK(up());
+  CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
+  s.o->surfaces()->beside(When::Never);
+  show(m);
+  CHECK_FALSE(up());
+  // Whenever the game offers a talk with them.
+  s.o->surfaces()->beside(When::Near);
+  m.person->talking = false;
+  show(m);
+  CHECK_FALSE(up());
+  m.person->at_hand = true;
+  show(m);
+  CHECK(up());
+  m.person.reset();  // walked away
+  show(m);
+  CHECK_FALSE(up());
+
+  // Nobody to stand beside in the feed: no screen, until there is.
+  m.person = proto::PersonMenu{proto::ChrHandle{0x501}, "Ferry guard", {"Pay the toll"}, true};
+  show(m);
+  CHECK_FALSE(up());
+  feed.heads[0].handle = proto::ChrHandle{0x501};
+  feed.seq = 4;
+  show(m);
+  CHECK(up());
+  CHECK(s.g.refused_lists == 0);
+}
+
+// The goods on the same screen (proposal 0024 §6): their list in the entries' place, and the input while they show.
+TEST_CASE("chat: the goods stand where the entries stood, with the input, until they are put away") {
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause"}});
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  REQUIRE(sf.goods_work());
+  sf.keys(true);
+  std::vector<std::string> tabs;
+  sf.on_goods_tab([&](std::string_view id) { tabs.emplace_back(id); });
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    s.now += 300;
+    return sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+  };
+  const auto list = [&]() -> std::string {
+    const auto it = s.g.panels.find(sf.beside_panel());
+    return it == s.g.panels.end() || !it->second.shown ? std::string("none") : it->second.list;
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  CHECK_FALSE(s.g.holding);  // it is only looked at
+
+  // Asked for, and not read yet: the entries stay. Then the pictures, the goods, and the input for them.
+  m.person->open = 1;
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  std::vector<unsigned char> pixels(32 * 16 * 4);
+  GraceUiPictureSheet sheet{};
+  sheet.size = sizeof sheet;
+  sheet.width = 32;
+  sheet.height = 16;
+  sheet.row_bytes = 32 * 4;
+  sheet.cell_width = sheet.cell_height = 16;
+  sheet.pixels = pixels.data();
+  CHECK(sf.goods_pictures(&sheet));
+  sf.goods(R"({"title":"Lantern-Keeper","layout":"grid","rows":[{"id":"g1","label":"Brass lamp","picture":1}]})");
+  (void)show(m);
+  (void)show(m);
+  CHECK(list().find("Brass lamp") != std::string::npos);
+  CHECK(sf.goods_shown());
+  CHECK(s.g.holding);
+  CHECK(s.g.holder_panel == sf.beside_panel());
+  s.g.choose(GRACEUI_LIST_TAB, "tools");
+  s.g.choose(GRACEUI_LIST_ROW, "g1");  // looked at only: nothing is bought here
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));
+  CHECK(tabs == std::vector<std::string>{"tools"});
+  // Escape: told once, and the input is the game's again at once.
+  s.g.choose(GRACEUI_LIST_BACK, "");
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+  CHECK_FALSE(s.g.holding);
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));  // the end of a hold that was given back is no second word
+  m.person->open.reset();
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  CHECK(sf.goods_pictures(nullptr));
+  CHECK_FALSE(s.g.sheet_there);
+
+  // Danger takes the input from them: they are put away as well.
+  m.person->open = 1;
+  (void)show(m);
+  (void)show(m);
+  REQUIRE(s.g.holding);
+  s.g.end_input(GRACEUI_CLOSED_DANGER);
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+
+  // Somebody else has the input: they show, and ask again until it is theirs.
+  s.g.input_answer = GRACEUI_INPUT_REFUSED;
+  (void)show(m);
+  CHECK(sf.goods_shown());
+  CHECK_FALSE(s.g.holding);
+  s.g.input_answer = GRACEUI_INPUT_GRANTED;
+  (void)show(m);
+  CHECK(s.g.holding);
+  // Walked away from: gone, and the input with them.
+  m.person.reset();
+  (void)show(m);
+  CHECK(list() == "none");
+  CHECK_FALSE(s.g.holding);
+}
+
+TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {
+  Session s;
+  CHECK(s.g.hotkeys.size() == 2);
+  beside::Stand stand;
+  s.o->surfaces()->stand(&stand);
+  CHECK_FALSE(s.o->surfaces()->beside_works());
+  s.o->surfaces()->beside(beside::When::Near);
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->beside_panel() == 0);
 }
 
 TEST_CASE("chat: with the box gone as the line is sent, the portrait stands beside the words and goes with them (O243, O253)") {
@@ -1415,6 +1631,41 @@ TEST_CASE("chat: without GraceUI's frame callback the test steps stay in the lau
   s.o->surfaces()->show_steps(share, s.now, 1000);
   CHECK(s.o->surfaces()->steps_panel() == 0);
   CHECK_FALSE(st::in_picture(share, 1000));
+}
+
+TEST_CASE("chat: Floating Text: while somebody's goods are up, their words are at the foot, and over the head after") {
+  constexpr proto::ChrHandle kWho{0x500};
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause"}});
+  auto& sf = *s.o->surfaces();
+  proto::Latest<proto::RenderFeed> heads;
+  sf.heads(&heads);
+  beside::Stand stand;
+  sf.stand(&stand);
+  proto::UiModel m;
+  m.person = proto::PersonMenu{kWho, "Lantern-Keeper", {"See the lamps"}, true, true};
+  m.page = speech(0);
+  m.page->body = kWho;
+  const auto turns = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+      feed.seq = s.now;
+      feed.self_ok = true;
+      heads.publish(feed);
+      s.g.frame(s.now * 1000);
+      (void)sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+      s.now += 100;
+    }
+  };
+  turns(8);
+  CHECK(sf.page_over_head());  // beside the list the words are where they always are
+  m.person->open = 1;
+  sf.goods(R"({"title":"Lantern-Keeper","layout":"grid","rows":[{"id":"g1","label":"Brass lamp"}]})");
+  turns(8);
+  REQUIRE(sf.goods_shown());
+  CHECK_FALSE(sf.page_over_head());
+  m.person->open.reset();
+  turns(12);
+  CHECK(sf.page_over_head());
 }
 
 TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callback or frames, and is acknowledged") {
@@ -2418,6 +2669,23 @@ TEST_CASE("chat: a clicked name in hearing replies to them, replacing the line's
   click(s, hit(s, surfaces::HitKind::Foot, 0));
   (void)s.poll();
   CHECK(draft_at_close(s) == "@Lantern-Keeper there");
+}
+
+TEST_CASE("chat: an entry of the partner's own list is said to them by a click, and the line begun stays (O285)") {
+  Session s(0, true, true);
+  s.open();
+  proto::UiModel m = heard_box();
+  m.chat.offers = {"See the lamps", "Ask after the ford"};  // invented
+  REQUIRE(redraw(s, m).empty());
+  s.g.type("hello");
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Ask, 1));
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "Ask after the ford");
+  CHECK(sent->to == (m.chat.partner == "Lantern-Keeper" ? "lantern_keeper" : ""));
+  CHECK(draft_at_close(s) == "hello");
 }
 
 TEST_CASE("chat: \"+N more\" lists every name in hearing; a row of the list completes it; a hint does its key's deed") {

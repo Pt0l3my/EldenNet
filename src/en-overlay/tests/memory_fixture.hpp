@@ -211,10 +211,11 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper2.written_pt = 665000;
     keeper2.summary = "The traveller is back, and speaks of the oil.";
     keeper2.feeling.clear();
-    keeper2.keepsakes = {KeepsakeFacts{"They said they would bring oil for the lamp.", Stays::Long, Learned::Told, "You",
-                                       false, 655000, {11}, {}, "k1", "hopeful", {"plan"}}};
+    keeper2.keepsakes = {KeepsakeFacts{"They said they would bring oil for the lamp.", Stays::Ordinary, Learned::Told, "You",
+                                       false, 655000, {11}, {}, "k1", "hopeful", {"plan"},
+                                       {"the Tarnished", "oil", "a promise"}}};
     keeper2.lived.clear();
-    keeper2.talk = TalkFacts{11, 660000};
+    keeper2.talk = TalkFacts{11, 660000, "I will bring you oil.", 2};
     keeper2.queued = 1;
     second.members = {keeper2};
     second.conversations = {ConversationFacts{12, "lantern_keeper", "Oswin the Lamplighter", 700000, std::nullopt, "",

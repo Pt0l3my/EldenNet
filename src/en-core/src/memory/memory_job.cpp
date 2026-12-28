@@ -172,6 +172,49 @@ bool starts_job(const proto::StoredEvent& ev, proto::How how) {
          (ev.kind == "BossFightEnded" && payload_text(ev, "outcome") == "Victory");
 }
 
+namespace {
+
+// The memories the evidence touches that the journal's short list no longer has (JobInput::older): each of the
+// Tarnished's longest lines, and each talk overheard, asked for on its own, since one text of a whole talk is about
+// nothing in particular.
+std::vector<Keepsake> touched(const std::vector<Memory>& all, const JobInput& in, const MeaningSearch* meaning) {
+  constexpr std::size_t kAsked = 4, kEach = 4, kOlder = 8;
+  std::vector<std::string> listed;
+  if (in.journal) {
+    for (const Keepsake& k : in.journal->keepsakes) listed.push_back(k.id);
+  }
+  if (all.size() <= listed.size()) return {};
+  std::vector<std::string_view> said;
+  for (const JobLine& l : in.lines) {
+    if (l.player) said.push_back(l.text);
+  }
+  std::ranges::stable_sort(said, [](std::string_view a, std::string_view b) { return a.size() > b.size(); });
+  if (said.size() > kAsked) said.resize(kAsked);
+  if (said.empty()) said.emplace_back();
+  TalkMoment m;
+  for (const auto& [id, name] : in.others) m.people.push_back(id);
+  for (const auto* group : {&in.lines, &in.notes}) {
+    for (const JobLine& l : *group) add_unique(m.keys, l.keys);
+  }
+  std::map<std::size_t, double> found;
+  for (const std::string_view line : said) {
+    m.line = std::string(line);
+    for (const Reminded& r : reminded(all, m, meaning, listed, kEach)) {
+      double& best = found[r.at];
+      best = std::max(best, r.score);
+    }
+  }
+  std::vector<std::pair<double, std::size_t>> order;
+  for (const auto& [at, score] : found) order.emplace_back(score, at);
+  std::ranges::sort(order, std::greater<>());
+  if (order.size() > kOlder) order.resize(kOlder);
+  std::vector<Keepsake> out;
+  for (const auto& [score, at] : order) out.push_back(all[at].k);
+  return out;
+}
+
+}  // namespace
+
 JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx) {
   JobInput in;
   in.persona = r.job.persona;
@@ -194,6 +237,15 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   }
   in.new_world = ctx.new_world;
   if (r.journal) in.journal = journal_of(*r.journal);
+  const std::vector<Memory> all = memories_of(r.memories);
+  // Changed by hand since the last journal: what stands now is as the player left it, and none of it gives way to the
+  // lines from before that. Which one it was, and what it said, the running game alone knows (StorePath::by_hand): the
+  // file holds no word that was taken away, so after a load all of them stay (WHY§2122).
+  if (r.untold > r.watermark) {
+    in.by_hand.upto = r.untold;
+    in.by_hand.stays.emplace_back(proto::db::kNameItem);
+    for (const Memory& m : all) in.by_hand.stays.push_back(m.k.id);
+  }
   const std::string self = "persona:" + r.job.persona;
   std::vector<proto::RowId> own_convs;
   for (const proto::ConversationRow& c : r.conversations) {
@@ -226,6 +278,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       l.text = *e.text;
       l.event = e.id;
       l.ref = "e:" + std::to_string(e.id);
+      l.begins = talk_conv.empty() || talk_conv.back() != *e.conv_id;
       take_event(l, e, self, true);
       talk.push_back(std::move(l));
       talk_conv.push_back(*e.conv_id);
@@ -424,9 +477,11 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   for (const JobLine& l : in.notes) {
     for (const std::string& a : l.actors) other(persona_of(a));
   }
+  in.older = touched(all, in, ctx.meaning);
   if (in.journal) {
     for (const Keepsake& k : in.journal->keepsakes) other(about_npc(k));
   }
+  for (const Keepsake& k : in.older) other(about_npc(k));
   return in;
 }
 
@@ -442,7 +497,16 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
       return proto::Unexpected{"the pack has no " + std::string(kMemoryFolder) + "/" + std::string(part)};
     }
   }
-  json keepsakes = json::array();
+  json keepsakes = json::array(), older = json::array();
+  const auto shown = [&in](const Keepsake& k, bool prot) {
+    return json{{"id", k.id},
+                {"basis", to_string(k.basis)},
+                {"weight", std::string(weight_word(k.weight))},
+                {"about", about_words(k, in)},
+                {"protected", prot},
+                {"emotion", k.emotion},
+                {"text", k.text}};
+  };
   std::string summary, told;
   int disposition = 0;
   if (in.journal) {
@@ -451,16 +515,10 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
     disposition = in.journal->disposition;
     const auto prot = protected_keepsake(*in.journal);
     for (std::size_t i = 0; i < in.journal->keepsakes.size(); ++i) {
-      const Keepsake& k = in.journal->keepsakes[i];
-      keepsakes.push_back({{"id", k.id},
-                           {"basis", to_string(k.basis)},
-                           {"weight", std::string(weight_word(k.weight))},
-                           {"about", about_words(k, in)},
-                           {"protected", prot && *prot == i},
-                           {"emotion", k.emotion},
-                           {"text", k.text}});
+      keepsakes.push_back(shown(in.journal->keepsakes[i], prot && *prot == i));
     }
   }
+  for (const Keepsake& k : in.older) older.push_back(shown(k, false));
   const auto lines = [](const std::vector<JobLine>& v) {
     json a = json::array();
     for (const JobLine& l : v) a.push_back({{"id", l.id}, {"who", l.who}, {"text", l.text}, {"when", l.when}});
@@ -479,7 +537,8 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
   const bool others =
       std::any_of(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.exchange || someone(l); }) ||
       (in.journal && std::any_of(in.journal->keepsakes.begin(), in.journal->keepsakes.end(),
-                                 [](const Keepsake& k) { return !about_npc(k).empty(); }));
+                                 [](const Keepsake& k) { return !about_npc(k).empty(); })) ||
+      std::ranges::any_of(in.older, [](const Keepsake& k) { return !about_npc(k).empty(); });
   const json context = {{"name", in.name},
                         {"others", others},
                         {"brief", in.brief},
@@ -489,10 +548,12 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
                         {"new_world", in.new_world},
                         {"summary", summary},
                         {"keepsakes", keepsakes},
+                        {"older", older},
                         {"disposition", disposition},
                         {"disposition_words", disposition_words(static_cast<std::int8_t>(disposition))},
                         {"told_name", told},
                         {"talk_cut", in.talk_cut},
+                        {"set_right", !in.by_hand.stays.empty()},
                         {"lines", lines(in.lines)},
                         {"notes", lines(in.notes)},
                         {"context", lines(in.context)},
@@ -531,7 +592,7 @@ json memory_schema() {
       {"type", "object"},
       {"additionalProperties", false},
       {"required",
-       json::array({"id", "text", "basis", "weight", "about", "emotion", "tags", "refs", "check_key"})},
+       json::array({"id", "text", "basis", "weight", "about", "emotion", "tags", "subjects", "refs", "check_key"})},
       {"properties",
        {{"id", id},
         {"text", {{"type", "string"}, {"maxLength", 200}}},
@@ -540,20 +601,24 @@ json memory_schema() {
         {"about", {{"enum", json::array({"tarnished", "self", "world", "other"})}}},
         {"emotion", {{"enum", emotions}}},
         {"tags", {{"type", "array"}, {"maxItems", kKeepsakeTagsMax}, {"items", {{"enum", tags}}}}},
+        {"subjects",
+         {{"type", "array"}, {"maxItems", kSubjectsMax}, {"items", {{"type", "string"}, {"maxLength", kSubjectBytes}}}}},
         {"refs",
          {{"type", "array"}, {"maxItems", 4}, {"items", {{"type", "string"}, {"pattern", "^[LNC][0-9]{1,3}$"}}}}},
         {"check_key", {{"type", json::array({"string", "null"})}, {"maxLength", 32}}}}}};
   return {
       {"type", "object"},
       {"additionalProperties", false},
-      {"required", json::array({"summary", "keep", "keepsakes", "told_name", "disposition_delta", "feeling"})},
+      {"required", json::array({"summary", "keep", "over", "keepsakes", "told_name", "disposition_delta", "feeling"})},
       {"properties",
        {{"summary", {{"type", "string"}, {"maxLength", 900}}},
         {"keep",
          {{"type", "array"},
           {"maxItems", 8 + kOthersMax},
           {"items", {{"type", "string"}, {"pattern", "^k[0-9]{1,4}$"}}}}},
-        {"keepsakes", {{"type", "array"}, {"maxItems", 6}, {"items", keepsake}}},
+        {"over",
+         {{"type", "array"}, {"maxItems", 6}, {"items", {{"type", "string"}, {"pattern", "^k[0-9]{1,4}$"}}}}},
+        {"keepsakes", {{"type", "array"}, {"maxItems", 10}, {"items", keepsake}}},
         {"told_name", {{"type", json::array({"string", "null"})}, {"maxLength", 32}}},
         {"disposition_delta", {{"enum", json::array({-1, 0, 1})}}},
         {"feeling", {{"type", json::array({"string", "null"})}, {"maxLength", 200}}}}}};

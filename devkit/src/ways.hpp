@@ -12,9 +12,12 @@ struct Need {
   std::uint32_t flag = 0;
   bool set = false;
   bool past = false;  // the event has waited since, so the flag may be otherwise by now
+  bool again = false; // Ways::after: that it was otherwise later on, beside what was needed first
   friend bool operator==(const Need&, const Need&) = default;
 };
-[[nodiscard]] inline bool same(const Need& a, const Need& b) noexcept { return a.flag == b.flag && a.set == b.set; }
+[[nodiscard]] inline bool same(const Need& a, const Need& b) noexcept {
+  return a.flag == b.flag && a.set == b.set && a.again == b.again;
+}
 
 class Ways {
  public:
@@ -30,12 +33,16 @@ class Ways {
 
   void wait();                                    // time passes
   [[nodiscard]] Ways both(const Ways& now) const;  // where one of these leads there, and one of `now` holds as well
+  // The same, but what was needed before a wait is needed still, beside what is needed now: for something that hangs on
+  // the whole way there, and not on how things stand at its end.
+  [[nodiscard]] Ways after(const Ways& now) const;
   void join(const Ways& other);                   // where either does
   friend bool operator==(const Ways&, const Ways&) = default;
 
  private:
   friend struct Condition;
   explicit Ways(std::vector<Way> ways) : ways_(std::move(ways)) {}
+  [[nodiscard]] Ways with(const Ways& now, bool keep) const;
   void settle();
 
   std::vector<Way> ways_;

@@ -21,7 +21,7 @@ checked against its SHA-256 when the build is configured.
 | [toml++](https://github.com/marzer/tomlplusplus) | 3.4.0 | MIT (downloaded with it) | Configuration files (en-llm); gal/'s files (en-gal, built there with `TOML_EXCEPTIONS=0`) |
 | [doctest](https://github.com/doctest/doctest) | 2.4.11 | MIT (`third_party/doctest/LICENSE.txt`) | Unit tests only; never shipped |
 | [Dear ImGui](https://github.com/ocornut/imgui) | 1.93.0 (tag v1.93.0, commit `c1aaac65e896a45f81f47a4d68f9959e0f86c859`; each file's SHA-256 in `CMakeLists.txt`, GraceUI's own pins) | MIT (`LICENSE.txt`, downloaded with it) | The F11 view's frames (en-overlay): the core alone (`imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp` and their headers), headless, with GraceUI's `gu_imgui_core` definitions; no backend (DESIGN O25, GraceUI D156) |
-| GraceUI's `graceui-sys` and ABI header | GraceUI `main` at `52fe6e3`, GraceUI 0.2.192, protocol 1.44, ABI 1.26 (D169 to D516; it contains `3f1352b`, D164, D165, `c781a85`, D170, `4040b19`, D350, `16d1084`, G46, and `5930c8f`, D369), `graceui_test.h` included, the commit GraceUI itself is pinned at; ABI 1.16's desktop of windows declared, not used | MIT (`third_party/graceui-sys/LICENSE`, GraceUI's) | `graceui.h`, `graceui_sys.h`, `graceui_sys.hpp` and `graceui_imgui.hpp`: en-overlay's connection to GraceUI (part 12) and EldenNet's space (its pages, S11.4.a); `graceui_test.h`, the test build's exports, read by the fake game in the tests alone. All five vendored unmodified from the one commit, each checked against its SHA-256 at configure time (`CMakeLists.txt`) |
+| GraceUI's `graceui-sys` and ABI header | GraceUI `main` at `397455f`, GraceUI 0.2.196, protocol 1.44, ABI 1.28 (D169 to D525; it contains `3f1352b`, D164, D165, `c781a85`, D170, `4040b19`, D350, `16d1084`, G46, and `5930c8f`, D369), `graceui_test.h` included, the commit GraceUI itself is pinned at; ABI 1.16's desktop of windows declared, not used | MIT (`third_party/graceui-sys/LICENSE`, GraceUI's) | `graceui.h`, `graceui_sys.h`, `graceui_sys.hpp` and `graceui_imgui.hpp`: en-overlay's connection to GraceUI (part 12) and EldenNet's space (its pages, S11.4.a); `graceui_test.h`, the test build's exports, read by the fake game in the tests alone. All five vendored unmodified from the one commit, each checked against its SHA-256 at configure time (`CMakeLists.txt`) |
 
 ## SQLite
 
@@ -36,6 +36,20 @@ checked against its SHA-256 when the build is configured.
 - Licence: public domain. Its authors dedicated the code to the public domain (https://www.sqlite.org/copyright.html,
   and the blessing in the source's header in place of a legal notice), read on 2026-11-27, with no clause on AI use.
   It needs no notice; it is credited here.
+
+## The search model
+
+- **bge-small-en-v1.5** (O284; proposal 0023), by the Beijing Academy of Artificial Intelligence: the weights and the word
+  list of [its own page](https://huggingface.co/BAAI/bge-small-en-v1.5) at revision
+  `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, fetched when a build is configured and checked by SHA-256:
+  `model.safetensors` `3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad`, `tokenizer.json`
+  `d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66` (`cmake/search_model.cmake`). Changed:
+  `tools/recall/make_model.py` writes its numbers with one byte each, in a file of our own form, which ships as
+  `EldenNet\search.model` and is checked by its SHA-256 as well. No weight is in this repository.
+- Use: en-recall reads it, our own code, to find which of a character's memories a line is about, on the player's PC.
+- Licence: MIT, as its page says, read on 2026-12-27, with no clause on AI use; the text is the one of its authors'
+  [FlagEmbedding](https://github.com/FlagOpen/FlagEmbedding) (`third_party/bge-small/LICENSE`), and goes with every
+  package.
 
 ## libogg and libvorbis
 
@@ -67,6 +81,17 @@ checked against its SHA-256 when the build is configured.
 - Licence: the public domain (Unlicense) or MIT No Attribution, as one chooses; minimp3 is in the public domain (CC0).
   Both read on 2026-12-26, with no clause on AI use. Neither asks for a notice; a program that holds it comes with the
   text all the same.
+
+## Bekko Embedding v1 a25m (not shipped)
+
+[bekko-embedding-v1-a25m](https://huggingface.co/hotchpotch/bekko-embedding-v1-a25m) by hotchpotch, MIT: the bigger
+search model (O284). EldenNet holds none of it. Where the player picks it on Behaviour › Awareness, the DLL fetches
+`bekko-embedding-v1-a25m-Q8_0.gguf` from the author's page
+[hotchpotch/bekko-embedding-v1-a25m-GGUF](https://huggingface.co/hotchpotch/bekko-embedding-v1-a25m-GGUF) at revision
+`e66a79ccc629ecce20a9c54c55bf3d5a8d7a4b13`, 137,000,384 bytes, held to SHA-256
+`f905325002c0ac60729f0abefaf5ea515a8e233f74fe07445ec2a613b5694795` (`src/eldennet/src/search_model.cpp`), and reads it
+with code of its own (`src/en-recall`). `tests/fixtures/recall/bekko-embedding-v1-a25m.json` holds the published net's
+numbers for a few invented lines.
 
 ## System libraries (not vendored)
 

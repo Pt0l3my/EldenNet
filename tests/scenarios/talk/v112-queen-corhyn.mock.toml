@@ -1,0 +1,13 @@
+# The replies of v112-queen-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The king keeps to himself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "She was beaten, they say."
+first_token_ms = 600
+chunk_ms = 40

@@ -25,8 +25,8 @@ id      = "learned"
 block   = "self"
 when    = ["during('learned')"]
 spoiler = 1
-lexicon = ["Lanya"]
-text    = "You have learnt who killed your servant Lanya: the recusants. You are set on revenge."
+lexicon = ["Lanya", "Mount", "Gelmir", "Dominula"]
+text    = "You have learnt who killed your servant Lanya: the recusants. They hide in a manor high on Mount Gelmir, by the old road west of Dominula, the windmill village. You are set on revenge."
 
 # The Manor (level 2).
 [[segment]]

@@ -4,7 +4,7 @@
 // of the wrong type or out of its range refuses the whole file, and the defaults are used, with the problems for the log
 // (never a value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
 // first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
-// `pools`, `knowledge`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
+// `pools`, `knowledge`, `memory`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
 // §11.5 defines for later increments (ui, budget, hotkeys, augur) are accepted as tables and not read yet. Two tables
 // are this build's own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only
 // round and S0-D's fault injection).
@@ -93,6 +93,13 @@ struct FloatingSettings {
 inline constexpr core::WholeBounds kFloatingSize{75, 200};
 inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 
+// offers.screen's words: when the screen with what somebody can be asked stands beside them (proposal 0024 §4), in the
+// order of en-overlay's beside::When (the DLL checks that they agree).
+inline constexpr std::array<std::string_view, 4> kOffersScreen = {"near", "talk", "key", "never"};
+
+// memory.search_model's words (O284).
+inline constexpr std::array<std::string_view, 2> kSearchModels = {"small", "bigger"};
+
 // The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: the player's own speech server. Its address
 // is theirs, for no log. The address is what turns voices on: without one nothing is sent and nothing sounds, and whoever
 // gives one wants to hear them (the owner's test of prealpha.11: address, recording and try right, the switch overlooked).
@@ -117,8 +124,10 @@ struct Settings {
   bool debug_panel = false;       // debug.panel: the F11 debug view (PAGES SP8: a developer view, off by default)
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
+  bool bigger_search = false;     // memory.search_model: the bigger one is picked (search_model.hpp)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
   FloatingSettings floating;      // floating.*: Floating Text's size, height and names
+  std::uint8_t offers_screen = 1;  // offers.screen, by kOffersScreen's index: in a talk, and with its key
   VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
@@ -172,7 +181,7 @@ struct SettingsEdit {
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 
 // Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*`, `range.*`, `pacing.*`,
-// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `safety.level` and kPoolJobsKey).
+// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `memory.lines`, `safety.level` and kPoolJobsKey).
 [[nodiscard]] bool is_behaviour_key(std::string_view key) noexcept;
 // The behaviour as the pages show it: each of those keys with its value, as the change that gives it.
 [[nodiscard]] std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b);
@@ -182,8 +191,8 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
 
 // Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
-// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
-// each `allow.<slot>` the file has.
+// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, memory.search_model, the
+// chat box's five and each `allow.<slot>` the file has.
 [[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
 // What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose
 // value differs, one no longer there with its default, and an `allow.<slot>` no longer there with an empty set.

@@ -1,0 +1,18 @@
+# A flag state of B205's talks alone: the warrior jar stuck fast in the lake country. Invented test data of our own:
+# catalogue aliases and their values; an alias not listed reads false.
+schema = 1
+state = "b205_stuck"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"alexander.tunnel" = true
+"alexander.festival" = true
+"alexander.stuck_again" = true

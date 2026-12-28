@@ -244,10 +244,11 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
     reader.again();
     r.rest_until = 0;
   }
-  std::vector<Recordings::Heard> heard;  // taken only while an answer is owed here: else it is somebody else's
-  if (r.asked) heard = reader.take_heard();
-  for (Recordings::Heard& h : heard) {
-    if (h.ref != r.asked) continue;
+  // The answer to the question asked here, and no other: a file the player adds is asked for through the same reader.
+  std::optional<Recordings::Heard> heard;
+  if (r.asked) heard = reader.take_heard(*r.asked);
+  if (heard) {
+    Recordings::Heard& h = *heard;
     r.asked.reset();
     if (const auto* word = std::get_if<std::string_view>(&h.what)) {
       if (r.ask.what == Ask::What::Sound && *word == "none") {

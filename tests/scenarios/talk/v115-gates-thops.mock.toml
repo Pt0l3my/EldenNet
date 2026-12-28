@@ -1,0 +1,18 @@
+# The replies of v115-gates-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You would need a key of the academy. The gates are sealed, and open to nobody without one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only with a key, I am afraid. They have been shut since the war began."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "With a key."
+first_token_ms = 600
+chunk_ms = 40

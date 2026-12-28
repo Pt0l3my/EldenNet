@@ -1,0 +1,13 @@
+# The replies of v106-out-gurranq.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Down. Go down."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Little. Bones."
+first_token_ms = 600
+chunk_ms = 40

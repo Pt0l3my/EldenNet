@@ -1,0 +1,18 @@
+# The replies of v115-built-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That I could not tell you, my friend. It is an old road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do not know who built it. I only walk it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nobody ever told me."
+first_token_ms = 600
+chunk_ms = 40

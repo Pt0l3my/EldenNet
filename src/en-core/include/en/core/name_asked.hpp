@@ -19,7 +19,7 @@
 
 namespace en::core {
 
-// Every word the content holds, whatever text it stands in, the everyday ones of aliases.toml's `everyday`, and the
+// Every word the content holds, whatever text it stands in, the everyday ones of words.toml's `everyday`, and the
 // names among them: what is written with a capital within a sentence, and what add_name gives.
 class WordsHeld {
  public:

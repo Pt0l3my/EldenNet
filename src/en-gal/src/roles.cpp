@@ -197,8 +197,8 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // LEADS for the game's menus (the thirty-fifth round; Engine's K211, named by K264): three of that round's
     // fifteen, each seen in all five holds of ten seconds by EldenNet's reader. Read by world_alone only where the
     // caller asks (set_menu_leads). menu_up: one value of its top byte with no menu and through a talk's lines,
-    // another with an NPC's list, a page under it, a shop, the main menu or the map. npc_menu: all ones while an
-    // NPC's list is up, one while a page under it is, nothing otherwise. hud_state (class hud_leads: the HUD's
+    // another with an NPC's list, a page under it, a shop, the main menu or the map. npc_menu: as at
+    // Ui::talk_entry (en/proto/snapshot.hpp). hud_state (class hud_leads: the HUD's
     // object read a second time, at its own size, so that a layout can bind it without binding the HUD's class,
     // whose state the ui group's check and every snapshot would then ask for): its low two bits tell the HUD up,
     // hidden, and the main menu apart. Not yet seen through a fade, on a grace's seat or around a death.

@@ -1,0 +1,53 @@
+# Package 72: a choice inside a talk that opens after hidden lines (0018's P5, its second half; the owner's yes of
+# 2026-12-27 for this person, with the change of packages 69 and 71 and none beside it). A first meeting is spoken once,
+# and the program hides only lines that it has heard. By the scripts, nothing that is set before the answer tells her
+# talk that its first lines were heard, and a talk's own memory is gone after a loading: so the player goes back to the
+# title as she asks, loads the same character, and she LIKELY begins anew (1042369407 and 408 both clear then). Lines
+# learned stay until the next learning step, over the title too, so there is none between the two. Her answer and what
+# follows is as ever: the change ends when nobody has spoken for a second, and an open question is just that. open_kinds
+# and npc_menu tell when the question is up; 60110 and 1042369407 stand for her gift, so that the answer counted.
+schema = 1
+id = "p72-choice"
+what = "Ranni's question at the church, after lines not heard"
+
+[seek]
+flags = [[4680, 4681], [60100, 60100], [60110, 60110], [1042369400, 1042369415]]
+fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "menus.screen_state", "menus.npc_menu",
+          "hud_leads.hud_state"]
+
+[[step]]
+do = "Travel by the MAP to the Church of Elleh"
+detail = "ABOUT 7 MINUTES, no fight. BRING the test character that has the whistle: the sheet says how it must stand. Open the map and travel to the grace Church of Elleh (on foot she does not come). WHO: Ranni the witch, in a wide white hat, sitting on the ruined church's wall. She calls to you. Stay where you are. When she is silent, press Pause."
+button = "She called, and is silent"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Ranni. As she asks, OPEN THE MENU"
+detail = "Skip nothing: the program notes her lines. In the end she asks about the steed. WHILE SHE ASKS, open the game's menu, then press Pause. DO NOT ANSWER HER. The menu does not open? Walk away from her before the answers come, then press Pause. Answers up already? Choose none, press Pause, write ANSWERS UP (Scroll Lock), and only then try the menu. Shut? Answer yes, and F8 for the rest."
+button = "Menu open, or I walked away"
+expect = ["line"]
+trial = "learn"
+
+[[step]]
+do = "Quit to the title, load the SAME character"
+detail = "Menu, System, Quit Game, back to the TITLE. Do not close the game: the program would forget her lines. Load the same character. She should sit where she sat. DO NOT TALK TO HER YET. Not there? Travel by the map to The First Step and back to the church. When you stand in the world near her, press Pause."
+button = "Loaded, and I see her"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay where you are, and don't talk to her"
+detail = "WHEN THIS TIME IS OVER THE CHANGE BEGINS: no voice of hers and no subtitle, up to her question."
+mark = true
+
+[[step]]
+do = "CHANGE: talk to her. Does the question open?"
+detail = "Count to five, talk to her, then TOUCH NOTHING. Nothing may be heard or seen, for up to a minute. Do the two answers open by themselves? DO NOT ANSWER YET: press Pause while they are up. You hear her after all? Go on, and write OTHER WORDS, or LAST ONE if it was her last sentence only. No answers after 90 seconds? The talk key once, then Pause, and write NO QUESTION. Stuck? End, and quit."
+button = "Her two answers are up"
+trial = "mute_both"
+
+[[step]]
+do = "Answer yes, and hear her out"
+detail = "Nothing is changed any more. Choose the answer that says you CAN call the steed. Do you hear her and see the text again? Does she go on, and give you the bell? When she is silent, press Pause."
+button = "She has finished"
+expect = ["line"]

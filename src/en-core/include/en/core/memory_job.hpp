@@ -20,6 +20,7 @@
 #include "en/core/gate.hpp"  // Mono
 #include "en/core/knowledge.hpp"
 #include "en/core/memory.hpp"
+#include "en/core/remind.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/store.hpp"
@@ -47,6 +48,7 @@ struct JobLine {
   bool just_now = false;   // a "just now" context line
   bool exchange = false;   // a talk between NPCs, the Tarnished no part of it (MEM §3.1)
   bool took_part = false;  // an exchange the persona spoke in
+  bool begins = false;     // Talk: the first line here of its conversation; it answers nothing said in another
   proto::EventId event = 0;
   // What a keepsake citing it takes (MEM §2.3; O202): the ref it stores (Keepsake::refs: "e:<event id>", "u:<unit>",
   // "i:<item>", "c:<conversation id>"), the kind it makes it, its events' subjects and objects (the keeper and `mute`
@@ -72,11 +74,15 @@ struct JobInput {
   std::string brief, honesty, gist, road;
   std::vector<std::string> new_world;  // "(heard) the fall of …": at most 3
   std::optional<Journal> journal;
+  // Memories the talk touches that are no longer on the journal's short list (O283; proposal 0023 §5.3), the nearest
+  // first: shown, so that one the talk changes is changed, not written a second time.
+  std::vector<Keepsake> older;
   std::vector<JobLine> lines, notes, context;
   std::vector<CheckOffer> checks;
   // The other NPCs the evidence holds or the journal remembers, by profile id with the name the prompt gives each: a
   // keepsake about "other" is about one of them (MEM §3.6 step 6).
   std::vector<std::pair<std::string, std::string>> others;
+  ByHand by_hand;         // what was changed by hand since the talk
   bool talk_cut = false;  // the oldest talk lines were left out (60 at most)
   proto::EventId upto = 0;
   proto::Pt as_of_pt = 0;  // the newest evidence's
@@ -104,6 +110,8 @@ struct InputCtx {
   // (a note's), and a shown unit's or news item's by its ref ("u:<unit>", "i:<item>"). Unset, those lines carry none.
   std::function<std::vector<std::string>(const proto::StoredEvent&)> event_keys;
   std::function<std::vector<std::string>(std::string_view persona, std::string_view ref)> context_keys;
+  // The search by meaning (remind.hpp), for JobInput::older; null: words, people and subjects alone.
+  const MeaningSearch* meaning = nullptr;
 };
 // Whether a sight of `ev` starts a memory job of the witness's own (MEM §3.1): another NPC struck by the Tarnished or
 // dead, or a boss brought down. What it was part of itself waits for its next job: its facts say it at once (§2.2).
@@ -130,6 +138,9 @@ enum class JobFailure : std::uint8_t {
 };
 // "empty", "parse", "truncated", "summary", "provider", "name".
 [[nodiscard]] const char* to_string(JobFailure f) noexcept;
+// The failure of a request that ended without a reply to read: one cut short or empty is asked for again with its own
+// reminder, any other as it was.
+[[nodiscard]] JobFailure failure_of(proto::ErrorClass e) noexcept;
 // The reminder appended on the retry after a failure of that class (ours).
 [[nodiscard]] std::string_view retry_reminder(JobFailure f) noexcept;
 
@@ -146,10 +157,17 @@ struct ValidateCtx {
 
 struct Validated {
   Journal journal;
+  // What the answer wrote or changed that had no room on the journal's short list: kept beside it as any memory is
+  // (proto::db::CommitJournal::beyond); and the ids of those it says are over (CommitJournal::over).
+  std::vector<Keepsake> beyond;
+  std::vector<std::string> over;
   std::vector<proto::FactRow> verified;  // verified:<key> facts that hold now
   std::uint32_t dropped = 0;             // sentences and keepsakes left out by hygiene
   std::uint32_t kept_by_world = 0;       // world keepsakes citing only world C lines (MEM §12.7)
   std::uint32_t same_moment = 0;         // new keepsakes whose event refs equal another new one's (MEM §2.3)
+  std::uint32_t other_matter = 0;        // memories written under the id of another, which stayed (WHY§2121)
+  std::uint32_t known_already = 0;       // new ones that say no more than an old one does
+  std::uint32_t by_hand = 0;             // left out: they said again what the player had changed (WHY§2122)
   std::uint32_t off_list = 0;            // feelings off MEM §2.3's list made calm, tags off it or past two removed
   std::uint32_t unknown_keys = 0;
   std::uint32_t next_keepsake = 1;

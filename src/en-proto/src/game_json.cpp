@@ -219,7 +219,8 @@ void read(const json& j, const At& at, Ui& out) {
   Fields(j, at)("hud", out.hud)("banner", out.banner)("popup_talk_id", out.popup_talk_id)("talk_cam", out.talk_cam)(
       "subtitles_on", out.subtitles_on)("talk_speaker", out.talk_speaker)("talk_line", out.talk_line)(
       "subtitle", out.subtitle)(
-      "offer_kind", out.offer_kind)("offer_shown", out.offer_shown)("offer_at_hand", out.offer_at_hand)
+      "offer_kind", out.offer_kind)("offer_shown", out.offer_shown)("offer_at_hand", out.offer_at_hand)(
+      "talk_window", out.talk_window)("talk_entry", out.talk_entry)
       .done();
 }
 
@@ -341,7 +342,7 @@ void read(const json& j, const At& at, Head& out) {
 void read(const json& j, const At& at, RenderFeed& out) {
   out = RenderFeed{};
   Fields(j, at)("seq", out.seq)("qpc_us", out.qpc_us)("view", out.view)("fov_rad", out.fov_rad)("aspect", out.aspect)(
-      "camera_ok", out.camera_ok)("heads", out.heads)
+      "camera_ok", out.camera_ok)("self", out.self)("self_ok", out.self_ok)("heads", out.heads)
       .done();
 }
 
@@ -584,6 +585,8 @@ void to_json(json& j, const Ui& v) {
        {"offer_shown", or_null(v.offer_shown)},
        {"offer_at_hand", or_null(v.offer_at_hand)}};
   if (v.subtitle) j["subtitle"] = true;  // while one stands alone, as `carries_lobby` where it isn't carried
+  if (v.talk_window) j["talk_window"] = *v.talk_window;
+  if (v.talk_entry) j["talk_entry"] = *v.talk_entry;
 }
 void from_json(const json& j, Ui& v) { detail::read_root(j, "Ui", v); }
 
@@ -744,6 +747,8 @@ void to_json(json& j, const RenderFeed& v) {
        {"fov_rad", number(v.fov_rad)},
        {"aspect", number(v.aspect)},
        {"camera_ok", v.camera_ok},
+       {"self", numbers(v.self)},
+       {"self_ok", v.self_ok},
        {"heads", list(v.heads)}};
 }
 void from_json(const json& j, RenderFeed& v) { detail::read_root(j, "RenderFeed", v); }

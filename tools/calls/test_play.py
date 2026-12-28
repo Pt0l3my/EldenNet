@@ -246,10 +246,14 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=reader does=opened how=ok ms=2400",
                 "game_lines what=reader does=road how=asks ms=30 lines=0 answers=0 needs=70 asks=4",
                 "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0",
-                "game_lines what=reader does=road how=waits ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:3,c27:same:0:1",
-                "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:1",
-                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900",
-                "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700",
+                "game_lines what=reader does=road how=waits ms=40 lines=1 answers=0 needs=2 stays=2",
+                "game_lines what=stay question=15 asked=bare times=3",
+                "game_lines what=stay question=27 asked=same with=0 times=1 calling=1",
+                "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=1",
+                "game_lines what=stay question=15 asked=bare times=1",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900 offers=3 chose=2 on_offer=2",
+                "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700 offers=2 chose=1 on_offer=0",
+                "game_lines what=said named=0 said=0 first=0 in_order=0 known_ms=0 first_ms=0 offers=0 chose=1 on_offer=0 none=late",
                 "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
                 "game_lines what=said named=0 said=2 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
                 "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
@@ -277,6 +281,8 @@ class PlayTest(unittest.TestCase):
                   "them 1 time, with another 0 times and with none of them 1 time; 3 of its 5 lines came as named, in "
                   "their order.",
                   "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
+                  "Choices that the game's own number showed: 4; the answers on offer were known for 3, and 2 of these were "
+                  "one of them.",
                   "Talks with somebody whose body the readings didn't have: 1.",
                   "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
                   "15:bare:- (2), c27:same:0 (1).",
@@ -289,6 +295,46 @@ class PlayTest(unittest.TestCase):
             self.assertIn(s, a)
         a = answer(PLAYED + "ELDENNET game_lines what=words state=off sheet=3 text=0 table=0 t=30000\n")
         self.assertIn("The game's own words could not be read (sheet 3, text 0, table 0).", a)
+
+    def test_a_persons_own_list_and_a_shops_goods(self):
+        self.assertNotIn("Lists of people's own", answer(PLAYED))
+        rows = ["own_list what=known row=31 lists=4 entries=9 held=5 flags=12 questions=2 ms=700 talk=2 shop=1 other=1 leave=1 "
+                "mute=1 asks=9-14", "own_list what=known row=31 lists=4 entries=9 held=4 flags=12 questions=1 ms=300 talk=2",
+                "own_list what=late row=32 lists=0 entries=0 held=0 flags=0 questions=0 ms=8000",
+                "wares what=tables state=ready",
+                "wares what=goods asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
+                "goods=25 weapons=8 armour=4 unknown=1 ms=400",
+                "wares what=unread asked=9 rows=0 held=0 unsure=0 nameless=0 strange=0 flagged=0 finite=0 odd=0 icons=0 ms=9",
+                "wares what=shown asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
+                "words=21 pictures=18 blank=2 turns=4 ms=26000", "wares what=pictures drawn=18 blank=0 missing=2 ms=360 most_ms=41",
+                "wares what=place of=goods place=48 own=1 looked=88 rows=64 held=64 numbers=50 pictured=49",
+                "wares what=place of=weapons place=190 own=1 looked=300 rows=64 held=64 numbers=60 pictured=3",
+                "wares what=place of=weapons place=192 own=0 looked=300 rows=64 held=64 numbers=60 pictured=58",
+                "said_again what=asked conv=1 reply=2 n=1", "said_again what=anew conv=1 reply=2 n=1",
+                "said_again what=left_out conv=1 reply=2 n=1", "said_again what=kept conv=1 reply=3 n=2"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("Lists of people's own read: 2, of 1 person; row 31: 5 of 9 entries hold at most (2 to a talk, 1 to a shop, "
+                  "1 to something else, 1 to leaving), 1 without words, questions without an answer 9-14.",
+                  "Lists that could not be read: no answer in time (1).",
+                  "A shop's goods read 1 time, first after 0.4 s; the fullest has 38 rows (25 goods, 8 weapons, 4 armour, 1 "
+                  "unknown), 21 for sale, 9 that run out, 1 without a name, 2 paid otherwise.",
+                  "Against the places in the shops' table: 3 rows where the number of pieces and the flag that counts them "
+                  "don't fit together, 1 of no known kind.",
+                  "Shops whose goods could not be read: the game's table not read (1).",
+                  "Goods were looked at 1 time, for 26 s in all, with 4 turns of the tabs; at most 18 pictures and 21 "
+                  "descriptions had come, 2 had no picture.",
+                  "Pictures of goods: 18 drawn, 20 ms each, the slowest 41 ms; 2 not in the game's files.",
+                  "Where the pictures of goods stand: the layout's place 48 has a picture for 49 of 50 numbers, so it is right.",
+                  "Where the pictures of weapons stand: the layout's place 190 has a picture for 3 of 60 numbers, so it is "
+                  "wrong; the best is place 192 with 58 of 60.",
+                  "Lines of the player's that had been answered before: 1; replies that began with what was said before and "
+                  "were asked for once more: 1; sentences left out for it: 1, shown all the same as nothing else came: 2."):
+            self.assertIn(s, a)
+        self.assertNotIn("Blacked out", a)
+        a = answer(PLAYED + "ELDENNET game_lines what=reader does=road how=round stays=redacted t=30000\n" * 2)
+        self.assertIn("Blacked out by the log itself, a fault of ours: game_lines stays (2).", a)
+        a = answer(PLAYED + "ELDENNET wares what=tables state=off miss=3 table=27 t=30000\n")
+        self.assertIn("The game's tables of goods were refused (check 3 of table 27).", a)
 
     def test_the_reader_that_never_began(self):
         a = answer(START + "ELDENNET first_reading state=inert why=phase_a t=600\n")

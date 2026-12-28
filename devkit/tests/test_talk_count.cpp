@@ -330,6 +330,33 @@ TEST_CASE("the talks' count: people made of machines, as the game's are, are hea
   }
 }
 
+TEST_CASE("the talks' count: talks in the frame that the game's own have come to the key by the leads alone, and to their lines") {
+  Scripts s;
+  for (std::uint32_t n = 1; n <= 4; ++n) s.add(n, invented::framed(kSays));
+  const std::vector<std::int32_t> rows{100, 110, 200, 210, 700};
+  TalkCountAsk a = ask(rows);
+  a.leads = talk_leads(), a.leads.says_kind = kSays;
+  a.fixed = {{kFlagAlwaysOff, false}, {kFlagAlwaysOn, true}};
+  const TalkCount c = count_talks(s.all, a);
+  CHECK_FALSE(c.cut_short);
+  for (std::uint32_t way = 0; way < kTalkFlagWays; ++way) {
+    CAPTURE(way);
+    CHECK(halts(c, 0, way, TalkHalt::Waits, 0) == 4);
+  }
+  const TalkCount::Stir* key = stir(c, kTalkKeyAsked, 1);
+  REQUIRE(key != nullptr);
+  CHECK(key->asked == 4);
+  CHECK(key->scripts == 4);
+  REQUIRE(key->followed != 0);
+  CHECK(halts(c, key->followed, 0, TalkHalt::Again, kTalkKeyAsked) == 4);
+  // With all flags off, those that never change too, nothing lets them talk.
+  CHECK(halts(c, key->followed, kTalkFlagWays - 1, TalkHalt::Waits, 0) == 4);
+  for (const auto& x : c.halts) {
+    CAPTURE(x.question);
+    CHECK((x.why == TalkHalt::Waits || x.why == TalkHalt::Again));
+  }
+}
+
 TEST_CASE("the talks' count: two answers that lead on only together are found, and what a script stays at is told") {
   constexpr std::int64_t kThere = 301, kElse = 302, kAsleep = 303, kGone = 304;
   Scripts s;

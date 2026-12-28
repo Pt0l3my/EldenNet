@@ -1,0 +1,11 @@
+# Lore's fourteen talks as the memory job's own requests (src/en-tools/lib/eval_memory.hpp), to see what a model keeps
+# of each under the job's wording:
+#   eldennet-engine eval --set tests/recall/talks.toml --jobpack DIR
+#   eldennet-engine eval --set tests/recall/talks.toml --jobrunner-results results.jsonl --sheet FILE
+schema = 1
+name = "talks"
+kind = "memory_job"
+pack = "m2-what-to-keep"
+seed = 1
+seeds = 3
+talks = "talks"

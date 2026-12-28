@@ -475,8 +475,8 @@ TEST_CASE("store: a trim takes journal and lived versions after the cut, lowers 
 
 TEST_CASE("store: a trim queues again a done job whose version went, and a conversation cut too short takes its job") {
   // MEM §9.6's T1, both ways: a conversation's job ran and wrote its version; a trim in the conversation's last reply
-  // takes the version back. With 2 of the Tarnished's lines and 4 committed still kept, the job is queued again, down
-  // to the last kept line; cut below that (MEM §3.1), the job goes. Two jobs left with the same lines are one.
+  // takes the version back. With a line of the Tarnished's and its answer still kept, the job is queued again, down to
+  // the last kept line; cut below that (MEM §3.1), the job goes. Two jobs left with the same lines are one.
   for (const bool short_cut : {false, true}) {
     CAPTURE(short_cut);
     Rig rig;
@@ -515,8 +515,8 @@ TEST_CASE("store: a trim queues again a done job whose version went, and a conve
     j.job = id;
     rig.ok(rig.send(j));
     rig.ok(rig.send(db::Close{}));
-    // Short: between the first reply's pages (1 line of the Tarnished's, 2 committed); else between the second's.
-    const db::Opened o = rig.open_at(short_cut ? kHour + 3000 : kHour + 10000);
+    // Short: before the first reply (a line of the Tarnished's that nobody answered); else between the second's pages.
+    const db::Opened o = rig.open_at(short_cut ? kHour + 1500 : kHour + 10000);
     REQUIRE(o.rollback.kind == db::Rollback::Kind::Trimmed);
     CHECK(rig.count("npc_journal") == 0);
     CHECK(rig.count("memory_progress") == 0);  // no version left: no watermark, as before the first commit
@@ -671,6 +671,8 @@ TEST_CASE("store: one memory is taken away or worded anew by itself, in every ve
   REQUIRE(card().talk);
   CHECK(card().talk->conv == c);
   CHECK(card().talk->last == taken_in);
+  CHECK(card().talk->said == "I was a baker.");
+  CHECK(card().talk->lines == 2);
   REQUIRE(card().lived);
   const SaveFolder f = save_folder(rig.dir.path() / "saves", the_key().steamid64);
   CHECK_FALSE(fs::exists(f.backups() / "pt-s3-0a1b2c3d.2.sqlite"));
@@ -772,6 +774,67 @@ TEST_CASE("store: the last talk goes by itself, and the memory waiting to be wri
   CHECK(std::get<db::PageRows>(page.result).lines.size() == 2);
 }
 
+// The memory of the newest talk may still be to be written as one is changed (WHY§2122): its lines are for that job
+// alone from then on, and go with it.
+TEST_CASE("store: after a change by hand no line said before it is told word for word, though its memory is still written") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto said = [&](const char* text) {
+    const proto::RowId c = rig.conversation("kale", kHour + kMin);
+    for (const char* kind : {"PlayerSaid", "NpcSaid"}) {
+      db::Append a;
+      a.event = event(rig.next++, kind, kHour + kMin, {{"kale", How::Direct}});
+      a.event.conv_id = c;
+      a.event.text = text;
+      rig.ok(rig.send(a));
+    }
+    rig.end(c, kHour + 2 * kMin);
+    return c;
+  };
+  const auto journal = [&](std::uint32_t version) {
+    db::CommitJournal j;
+    j.version.persona = "kale";
+    j.version.version = version;
+    j.version.upto_event_id = rig.next - 1;
+    j.version.summary = "They came by.";
+    j.version.keepsakes = R"([{"id":"k1","text":"They were a baker.","weight":0.6}])";
+    j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+    return j;
+  };
+  const auto told = [&] {
+    const auto r = rig.send(db::Bundle{1, "kale"});
+    return std::get<db::BundleResult>(r.result).prev_tail.size();
+  };
+  said("Baker.");
+  rig.ok(rig.send(journal(1)));
+  said("Baker still.");
+  CHECK(told() == 2);
+  // How much one matters changes no words.
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", {}, 0.9}));
+  CHECK(told() == 2);
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", "They were a fisher."}));
+  CHECK(told() == 0);
+  CHECK(rig.value("SELECT count(*) FROM event_audience") == "2");  // the second talk's, for its memory
+  proto::MemoryJob job;
+  job.persona = "kale";
+  job.kind = proto::JobKind::Journal;
+  job.cause = proto::JobCause::Conversation;
+  job.state = proto::JobState::Queued;
+  job.upto_event_id = rig.next - 1;
+  const auto saved = rig.send(db::UpsertJob{job});
+  REQUIRE(std::holds_alternative<db::JobSaved>(saved.result));
+  const auto in = rig.send(db::JobInput{std::get<db::JobSaved>(saved.result).id});
+  REQUIRE(std::holds_alternative<db::JobInputResult>(in.result));
+  CHECK(std::get<db::JobInputResult>(in.result).evidence.size() == 2);
+  // And the job is told up to where the player's hand has the last word, after a load as well: the file holds it.
+  CHECK(std::get<db::JobInputResult>(in.result).untold == rig.next - 1);
+  CHECK(std::get<db::JobInputResult>(in.result).watermark < rig.next - 1);
+  rig.ok(rig.send(journal(2)));
+  CHECK(rig.value("SELECT count(*) FROM event_audience") == "0");
+  said("Well met.");  // what is said after it is told again
+  CHECK(told() == 2);
+}
+
 // What a player takes away is gone from the file too, not only from what a query finds: neither in a page the change let
 // go of nor in the log beside the file. The copies in backups are the undo, and keep it.
 TEST_CASE("store: the words of a memory that was taken away or worded anew are not left in the file") {
@@ -852,8 +915,9 @@ TEST_CASE("store: a forget reaches every table that holds something of a persona
              "INSERT INTO memory_progress (journey, persona, watermark, updated_pt) VALUES " + k + "1, 1)",
              "INSERT INTO memory_jobs (journey, persona, state, created_pt) VALUES " + k + "'queued', 1)",
              "INSERT INTO npc_intents (journey, persona, t_play_ms, raw) VALUES " + k + "1, 'x')",
-             "INSERT INTO memories (journey, persona, type, basis, about, emotion, importance, content, src_events, "
-             "src_key, t_play_ms) VALUES " + k + "'x', 'x', 'x', 'x', 1, 'x', '[]', x'00', 1)",
+             "INSERT INTO memories (journey, persona, item, version, state, body) VALUES " + k +
+                 "'k1', 1, 'held', '{\"id\":\"k1\",\"text\":\"x\"}')",
+             std::string("INSERT INTO memory_vectors SELECT max(id), 'm', x'00' FROM memories"),
              "INSERT INTO decisions (journey, subject, t_play_ms, task, options, backend) VALUES " + k +
                  "1, 'x', '[]', 'rules')",
          }) {
@@ -875,11 +939,13 @@ TEST_CASE("store: a forget reaches every table that holds something of a persona
   };
   rig.ok(rig.send(db::Forget{1, "kale", kHour + kMin}));
   CHECK(left("persona = 'kale' AND journey = 1") == "0000000");
+  CHECK(rig.count("memory_vectors") == 3);  // a memory's vector goes with it
   CHECK(left("persona = 'kale' AND journey = 2") == "1111111");
   CHECK(left("persona = 'lantern_keeper'") == "1111111");
   CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "lantern_keeper1 kale2");
   rig.ok(rig.send(db::Forget{1, "", kHour + 2 * kMin}));
   CHECK(left("journey = 1") == "0000000");
+  CHECK(rig.count("memory_vectors") == 1);
   CHECK(left("journey = 2") == "1111111");
   CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "kale2");
 }

@@ -103,9 +103,8 @@ mood = "genial, curious"
 journey_title = "The chapel"
 journey = "He kept to the chapel of the storm castle, a sorcerer who said he was looking for something there, and traded with the Tarnished."
 
-# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §21). Of his steps
-# `named` has a number (en-0075); the others are never read in game (O209), save `hold`, which the castle lord's own
-# fall opens (tracks.md §10). His death has no line (§10).
+# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §21). Every step of his has a
+# number now, most of them LIKELY ones (flags/catalog.toml). His death has no line (§10).
 
 [[stages]]
 id = "hold"
@@ -125,7 +124,7 @@ seeks = ["Find someone fit to go where he no longer can"]
 
 [[stages]]
 id = "mark_sought"
-when = "passed('rogier.mark_sought')" # no lead yet (id 0; tracks.md §10)
+when = "passed('rogier.mark_sought')" # LIKELY read in the scripts (en-0123; tracks.md §10)
 road = "You keep to your balcony in the Hold, waiting on this Tarnished to find the mark the knives left."
 where = "on a balcony of the Roundtable Hold"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)

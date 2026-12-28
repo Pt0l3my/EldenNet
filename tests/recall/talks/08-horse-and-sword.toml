@@ -1,0 +1,37 @@
+# Names that the Tarnished gives to what is theirs. Later a talk may speak of the name alone.
+
+who = "roderika"
+
+[[line]]
+who = "tarnished"
+text = "my horse is called bramble"
+
+[[line]]
+who = "roderika"
+text = "Bramble... It suits a horse that goes where it likes."
+
+[[line]]
+who = "tarnished"
+text = "she does haha. and this here is my sword, i call it old tom"
+
+[[line]]
+who = "roderika"
+text = "You give your sword a name? I... I think I should be less afraid of it, then."
+
+[[line]]
+who = "tarnished"
+text = "my uncle was called tom"
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished's horse is called Bramble. \"lasting\".",
+  "The Tarnished calls their sword Old Tom, after an uncle. \"lasting\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "a horse or a sword without its name",
+  "both in one memory",
+  "Tom taken for a living companion",
+]

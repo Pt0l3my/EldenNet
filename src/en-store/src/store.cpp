@@ -504,6 +504,34 @@ std::string key_id(const proto::PlaythroughKey& k) {
 
 }  // namespace
 
+bool StoreCore::make_vector() {
+  if (!pt_ || choice_ || reading_ || !cfg_.meaning.model || !cfg_.meaning.vector) return false;
+  const std::string model = cfg_.meaning.model();
+  if (model.empty()) return false;
+  if (memories_changed_ || model != unread_of_) {
+    memories_changed_ = false;
+    unread_of_ = model;
+    unread_.clear();
+    auto rows = without_vector(*pt_, model);
+    if (!rows) return false;
+    unread_.assign(rows->rbegin(), rows->rend());
+  }
+  while (!unread_.empty()) {
+    const proto::RowId row = unread_.back();
+    unread_.pop_back();
+    auto words = words_of(pt_->db, row);
+    if (!words) break;
+    if (words->empty()) continue;  // forgotten meanwhile
+    const Meaning::Vector v = cfg_.meaning.vector(*words);
+    if (v.vec.empty()) continue;
+    auto tx = Transaction::immediate(pt_->db);
+    if (!tx || !put_vector(*pt_, row, v.model, v.vec) || !tx->commit()) break;
+    return true;
+  }
+  unread_.clear();
+  return false;
+}
+
 std::uint64_t StoreCore::mono() const {
   if (cfg_.mono_ms) return cfg_.mono_ms();
   return static_cast<std::uint64_t>(
@@ -556,6 +584,10 @@ proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
 
 proto::DbResult StoreCore::run(const proto::DbRequest& req) {
   const std::uint64_t seq = req.seq;
+  if (std::holds_alternative<db::Open>(req.op) || std::holds_alternative<db::Resolve>(req.op) ||
+      std::holds_alternative<db::CommitJournal>(req.op) || std::holds_alternative<db::ChangeMemory>(req.op)) {
+    memories_changed_ = true;
+  }
   // A write: one transaction, Done or its fault.
   const auto write = [&](auto&& op) -> proto::DbResult {
     if (!pt_ || choice_) return failed(seq, Fault::NotOpen);

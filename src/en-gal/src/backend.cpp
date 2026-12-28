@@ -88,12 +88,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
     if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
-      std::uint32_t status = 0, system = 0;
+      std::uint32_t status = 0, system = 0, modal = 0, held = 0;
       for (const auto& [bit, name] : names->values) {
         if (name == "status") status = bit;
         if (name == "system") system = bit;
+        if (name == "modal") modal = bit;
+        if (name == "held") held = bit;
+        if (name == "grace") grace_menu_ = bit;
       }
       if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+      if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
   params_.reserve(discovery.layout().params().size());
@@ -139,6 +143,32 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     };
     talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
                              words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
+  }
+  if (const auto& wares = discovery.layout().wares(); wares && discovery.layout().param_list()) {
+    const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
+    WareTables& t = wares_.emplace();
+    t.shop = proof(wares->shop);
+    for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
+                                      std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},
+                                      std::pair{"icon", &t.icon}, std::pair{"offer", &t.offer}, std::pair{"stock", &t.stock}}) {
+      *field = wares->shop.field(name);
+    }
+    for (std::size_t k = 0; k < proto::kItemKinds; ++k) {
+      const auto& of = wares->things[k];
+      if (!of) continue;
+      WareTables::Thing& thing = t.things[k].emplace();
+      thing.sheet = proof(of->sheet);
+      thing.icon = of->sheet.field("icon");
+      thing.group = of->sheet.field("group");
+      thing.layout = &*of;
+      thing.kind = of->kind;
+      for (const auto* const tables : {&of->infos, &of->words}) {
+        for (const std::uint32_t id : *tables) {
+          thing.texts.push_back(TextProof{});
+          thing.texts.back().table = id;
+        }
+      }
+    }
   }
 }
 
@@ -469,6 +499,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
   if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
+  if (mode_ == ReadMode::Full && wares_busy_ && wares_told_n_ == 0 && !reader_.spent()) read_wares(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -1067,10 +1098,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
     }
-    if (name_pages_ != 0) {
-      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
-        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
-      }
+    if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+      const auto kinds = static_cast<std::uint32_t>(*n);
+      if (name_pages_ != 0) out.ui.name_page = (kinds & name_pages_) != 0;
+      // A grace's own menu has both as well (Lodestar's rounds), and a bit of its own beside them.
+      if (talk_windows_ != 0) out.ui.talk_window = (kinds & (talk_windows_ | grace_menu_)) == talk_windows_;
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
     // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).
@@ -1095,6 +1127,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
+  if (talk_asked_) out.ui.talk_entry = talk_entry(gt);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
@@ -1103,6 +1136,17 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       }
     }
   }
+}
+
+// A lead: copies of its own, so that one that fails costs this number alone and not the menus.
+std::optional<std::uint32_t> ErBackend::talk_entry(const GameThread& gt) {
+  const FieldLayout* const row = b_.field(Fld::NpcMenu);
+  const auto at = d_.address(Item::Menus);
+  if (row == nullptr || !at) return std::nullopt;
+  const auto menus = reader_.copy<std::uint64_t>(gt, Group::Ui, *at);
+  if (!menus || *menus < 0x10000 || *menus % 8 != 0 || *menus >= 0x0000'8000'0000'0000ull) return std::nullopt;
+  const auto number = reader_.copy<std::uint32_t>(gt, Group::Ui, *menus + row->off);
+  return number ? std::optional(*number) : std::nullopt;
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
@@ -2319,6 +2363,25 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   reader_.begin_tick();
   out.camera_ok = camera_now(gt, out);
   out.heads.clear();
+  const auto motion = [&](const ObjView& c) -> std::optional<ObjView> {
+    const auto parts_addr = c.ptr(b_.field(Fld::ChrParts));
+    const auto parts = parts_addr
+                           ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
+                           : std::nullopt;
+    const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
+    return mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
+  };
+  // The Tarnished's own feet, by the last snapshot's address of them; as below, no fault where they are gone since.
+  out.self = {};
+  out.self_ok = false;
+  if (main_player_ != 0) {
+    const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kRenderChr, nullptr, false);
+    if (const auto mot = p ? motion(*p) : std::nullopt) {
+      for (std::size_t i = 0; i < 3; ++i) out.self[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
+      out.self_ok = finite3(out.self);
+      if (!out.self_ok) out.self = {};
+    }
+  }
   for (const proto::ChrHandle h : want) {
     proto::Head head{h};
     for (std::size_t k = 0; k < seen_count_; ++k) {
@@ -2327,13 +2390,7 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
       // Not the group's faults: a character gone since the snapshot is simply not present.
       const auto c = object(gt, Group::World, Cls::Character, seen_[k].address, kRenderChr, &mismatch, false);
       if (c && c->u64(b_.field(Fld::ChrHandle)) == std::optional<std::uint64_t>(h.raw)) {
-        const auto parts_addr = c->ptr(b_.field(Fld::ChrParts));
-        const auto parts = parts_addr ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
-                                      : std::nullopt;
-        const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
-        const auto mot =
-            mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
-        if (mot) {
+        if (const auto mot = motion(*c)) {
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
           std::array<float, 4> turn{};

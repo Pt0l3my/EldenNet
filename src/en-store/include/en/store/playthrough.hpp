@@ -43,6 +43,23 @@ struct Playthrough {
 [[nodiscard]] Result<proto::RowId> upsert_job(Playthrough& pt, const proto::MemoryJob& job);
 [[nodiscard]] Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c);
 [[nodiscard]] Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c);
+// Every memory a row of its own (memories.cpp; proposal 0023 §5.1). What a journal version adds to them, in its own
+// transaction: the memories of its list and of `beyond` that are new or changed, and the word that one is over. More
+// than kMemoriesMax of one character on one journey: those over go first, whatever they weighed, then the lightest and
+// oldest, never one that is not to be forgotten or stands on the list.
+inline constexpr std::int64_t kMemoriesMax = 5000;
+[[nodiscard]] Result<void> keep_memories(Playthrough& pt, const proto::db::CommitJournal& c);
+// The newest wording of every memory the character holds, by number.
+[[nodiscard]] Result<std::vector<proto::MemoryRow>> memories_of(const Db& db, std::uint16_t journey,
+                                                                const std::string& persona);
+// Taken away, or worded anew in every row; the vectors made of the old words go. How many rows it was.
+[[nodiscard]] Result<std::uint64_t> change_rows(Playthrough& pt, const proto::db::ChangeMemory& c);
+// What the search by meaning still has to read: the rows that hold and have no vector of the model's, the journey's own
+// first, then the newest; and the words a vector is made of, its subjects after the text.
+[[nodiscard]] Result<std::vector<proto::RowId>> without_vector(const Playthrough& pt, const std::string& model);
+[[nodiscard]] Result<std::string> words_of(const Db& db, proto::RowId row);  // empty: the row is gone
+[[nodiscard]] Result<void> put_vector(Playthrough& pt, proto::RowId row, const std::string& model,
+                                      std::string_view vec);
 // One memory taken away or worded anew by hand (O282): db::ChangeMemory's rules.
 [[nodiscard]] Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c);
 [[nodiscard]] Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f);
@@ -130,10 +147,10 @@ namespace events {
                                                               std::optional<proto::EventId> upto);
 [[nodiscard]] Result<std::uint32_t> count_seen_by(const Db& db, std::uint16_t journey, const std::string& persona,
                                                   proto::EventId after);
-// The last `n` committed lines of a conversation the persona perceived directly, oldest first.
+// The last `n` committed lines of a conversation the persona perceived directly, oldest first, past the event `after`.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> tail(const Db& db, std::uint16_t journey,
                                                            const std::string& persona, proto::RowId conv,
-                                                           std::size_t n);
+                                                           proto::EventId after, std::size_t n);
 // Every event of the journey with every audience row, by id (the refold, MEM §9.2).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> all_of(const Db& db, std::uint16_t journey);
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.

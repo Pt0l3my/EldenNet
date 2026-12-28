@@ -521,6 +521,19 @@
           ]
         },
         {
+          "id": "their_menu",
+          "title": "A person's own menu",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.offers",
+                "offers.screen"
+              ]
+            }
+          ]
+        },
+        {
           "id": "game_talk",
           "title": "The game's own talks",
           "blocks": [
@@ -1778,6 +1791,33 @@
               "row_detail": {
                 "family": "memory.one",
                 "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "about",
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
               }
             }
           ]
@@ -2160,6 +2200,7 @@
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
           "They remember you keeps what named characters learn of you; History › Memories shows it.",
+          "How memories are found chooses the model that looks for them. The rows beneath it say which one does now.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2191,7 +2232,41 @@
             {
               "kind": "settings",
               "keys": [
-                "features.memory"
+                "features.memory",
+                "memory.lines",
+                "memory.search_model"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "search.model",
+              "props": {
+                "empty": "EldenNet is still starting."
+              },
+              "row_actions": [
+                {
+                  "id": "fetch",
+                  "label": "Fetch",
+                  "command": "search.fetch",
+                  "key": "fetch",
+                  "tone": "primary"
+                },
+                {
+                  "id": "stop",
+                  "label": "Stop",
+                  "command": "search.stop",
+                  "key": "stop",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "search.remove",
+                  "key": "remove",
+                  "tone": "destructive",
+                  "confirm": "Remove the bigger model from this PC? Choosing it again fetches it again."
+                }
               ]
             }
           ]
@@ -4464,12 +4539,20 @@
       "private": true
     },
     {
+      "id": "search.model",
+      "shape": "state"
+    },
+    {
       "id": "voice.custom",
       "shape": "state",
       "private": true
     },
     {
       "id": "voice.library",
+      "shape": "state"
+    },
+    {
+      "id": "memory.weights",
       "shape": "state"
     },
     {
@@ -4709,6 +4792,7 @@
     "report.build",
     "report.part",
     "report.save",
+    "memory.weigh",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4733,6 +4817,9 @@
     "voice.words",
     "voice.remove",
     "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4757,6 +4844,7 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",
@@ -4765,6 +4853,9 @@
     "voice.hear",
     "voice.remove",
     "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove",
     "devkit.agree",
     "devkit.check",
     "devkit.text",

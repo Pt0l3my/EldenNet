@@ -53,6 +53,7 @@ struct Scene {
   std::string before;                 // how they looked at the last meeting, where that was otherwise
   std::vector<std::string> just_now;  // at most three lines this persona saw or heard
   std::string you_now;                // the "you, now" line, when the persona is hurt, fighting or afflicted (O35)
+  std::vector<std::string> offers;    // what the Tarnished can have of this persona here, as the game words it (O285)
 
   friend bool operator==(const Scene&, const Scene&) = default;
 };
@@ -106,6 +107,8 @@ struct DialogueContext {
   // Block 11's matter to be told on this turn, the game's own next lines (game_lines.hpp; proposal 0017); null: none.
   const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
+  bool plainly = false;                    // block 11 asks for no Recall line: the last try's held no answer
+  bool repeated = false;                   // the last try said again what the persona had said before (said_again.hpp)
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
   // The talk's number: with the replies so far it settles on which turns block 11 lends the persona one of its openers
@@ -152,6 +155,7 @@ struct RenderedPrompt {
   std::vector<proto::Message> messages;  // in order, consecutive roles merged, the cache marks on their parts
   std::uint32_t tokens = 0;              // the estimate, ceil(bytes / 3.6 × 1.15) (§7.1), after any trim
   std::uint32_t topics_trimmed = 0;      // block 7's topic lines the trim left out, the last first
+  std::vector<std::string> titles{};     // the entries of the persona's own list it tells (O285), for the call's note
 
   friend bool operator==(const RenderedPrompt&, const RenderedPrompt&) = default;
 };

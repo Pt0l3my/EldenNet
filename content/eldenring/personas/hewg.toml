@@ -79,6 +79,11 @@ to     = "lore.peoples.misbegotten.servants"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # the girl whose gift he saw and taught (B202), until his memory goes
+to     = "lore.figures.the_hold.roderikas_gift"
+when   = ["!since('forgetting')"]
+inside = true
+
 [[stages]]
 id = "at_the_forge"
 when = "true"

@@ -425,7 +425,32 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B188: what to watch out for, one entry a land.
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
+    const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
+    const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
+    const bool b197 = (e.id.starts_with("lore.places.") && e.id.ends_with(".animals")) ||
+                      e.id == "lore.places.gelmir.heat";
+    const bool b196 = (e.id.starts_with("lore.places.") && e.id.ends_with(".talk")) ||
+                      e.id == "lore.powers.erdtree.light";
+    const bool b195 = e.id == "lore.customs.daily.unwelcome" || e.id == "lore.customs.daily.inns" ||
+                      e.id == "lore.customs.daily.weather" ||
+                      e.id == "lore.powers.grace.called_back";
+    const bool b194 = e.id == "lore.customs.war.flying_foes" || e.id == "lore.customs.trade.runes_won" ||
+                      e.id == "lore.places.liurnia.wading";
+    const bool b193 = e.id == "lore.customs.roads.deep_water" || e.id == "lore.customs.roads.climbing" ||
+                      e.id == "lore.customs.war.great_foes" || e.id == "lore.figures.carian.made_anew";
+    const bool b192 = e.id == "lore.places.stormhill.way_out" || e.id == "lore.places.limgrave.way_out" ||
+                      e.id == "lore.places.liurnia.way_out" || e.id == "lore.places.altus.way_out";
+    const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b204 ? "B204-where-to-look"
+                        : b202 ? "B202-what-stands-behind-a-list"
+                        : b197 ? "B197-animals-heat-and-the-queen"
+                        : b196 ? "B196-any-news"
+                        : b195 ? "B195-more-that-nobody-answered"
+                        : b194 ? "B194-each-in-its-own-place"
+                        : b193 ? "B193-questions-that-missed-their-line"
+                        : b192 ? "B192-directions-that-hold-everywhere"
+                        : b191 ? "B191-the-way-out-from-inside"
                         : b190 ? "B190-the-way-on"
                         : b188 ? "B188-what-to-watch-out-for"
                         : b186 ? "B186-fighters-by-name"
@@ -522,18 +547,21 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   }
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
-                   "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.horrors.creeping_hands",
+                   "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.iron_tale", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.horrors.creeping_hands",
                    "lore.beasts.horrors.revenants", "lore.beasts.horrors.tree_wardens",
                    "lore.beasts.horrors.poison_flowers", "lore.beasts.horrors.imps", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests", "lore.beasts.vermin.slugs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.customs.daily.unwelcome", "lore.customs.daily.inns", "lore.customs.daily.weather",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
-                   "lore.customs.roads.heights",
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
+                   "lore.customs.roads.heights", "lore.customs.roads.deep_water", "lore.customs.roads.climbing",
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside",
+                   "lore.customs.trade.runes_won", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
+                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -548,7 +576,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
                    "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
                    "lore.figures.carian.seluvis",
-                   "lore.figures.carian.loretta", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
+                   "lore.figures.carian.loretta", "lore.figures.carian.made_anew", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
                    "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
                    "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",
                    "lore.figures.further_on.corhyn_on_the_road", "lore.figures.further_on.corhyn_in_the_capital",
@@ -572,7 +600,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
-                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
+                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.roderikas_gift",
+                   "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha", "lore.figures.the_hold.dung_eater",
                    "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
@@ -602,6 +631,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.altus.traders",
                    "lore.places.altus.wayside",
                    "lore.places.altus.peril",
+                   "lore.places.altus.way_out",
+                   "lore.places.altus.talk",
+                   "lore.places.altus.animals",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral",
@@ -610,17 +642,24 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.caelid.rule",
                    "lore.places.caelid.traders",
                    "lore.places.caelid.wayside",
+                   "lore.places.caelid.way_out",
+                   "lore.places.caelid.talk",
+                   "lore.places.caelid.animals",
                    "lore.places.depths.roots",
                    "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
                    "lore.places.dragonbarrow.caves",
                    "lore.places.dragonbarrow.traders",
                    "lore.places.dragonbarrow.wayside",
+                   "lore.places.dragonbarrow.way_out",
                    "lore.places.farum_azula.city", "lore.places.gelmir.mountain",
                    "lore.places.gelmir.fort_laiedd",
                    "lore.places.gelmir.hermit_village",
                    "lore.places.gelmir.caves",
                    "lore.places.gelmir.traders",
                    "lore.places.gelmir.wayside",
+                   "lore.places.gelmir.way_out",
+                   "lore.places.gelmir.talk",
+                   "lore.places.gelmir.animals", "lore.places.gelmir.heat",
                    "lore.places.haligtree.tree", "lore.places.haligtree.tale",
                    "lore.places.leyndell.capital",
                    "lore.places.leyndell.wayside",
@@ -637,6 +676,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.caves", "lore.places.limgrave.tombs",
                    "lore.places.limgrave.traders",
                    "lore.places.limgrave.wayside",
+                   "lore.places.limgrave.way_out",
+                   "lore.places.limgrave.talk",
+                   "lore.places.limgrave.animals",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
@@ -647,15 +689,21 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.rule",
                    "lore.places.liurnia.traders",
                    "lore.places.liurnia.wayside",
+                   "lore.places.liurnia.way_out", "lore.places.liurnia.wading",
+                   "lore.places.liurnia.talk",
+                   "lore.places.liurnia.animals",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field",
                    "lore.places.mountaintops.caves", "lore.places.mountaintops.traders",
                    "lore.places.mountaintops.wayside",
                    "lore.places.mountaintops.wayside_snowfield",
+                   "lore.places.mountaintops.animals",
                    "lore.places.raya_lucaria.academy",
                    "lore.places.raya_lucaria.peril",
-                   "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
-                   "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.stormveil.peril",
+                   "lore.places.roundtable.hold", "lore.places.roundtable.company",
+                   "lore.places.roundtable.talk", "lore.places.stormhill.hill",
+                   "lore.places.stormhill.tower", "lore.places.stormhill.way_out",
+                   "lore.places.stormveil.within", "lore.places.stormveil.peril",
                    "lore.places.stormveil.beyond",
                    "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.underground.traders",
@@ -665,16 +713,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.weeping_peninsula.rule",
                    "lore.places.weeping_peninsula.traders",
                    "lore.places.weeping_peninsula.wayside",
+                   "lore.places.weeping_peninsula.talk",
+                   "lore.places.weeping_peninsula.animals",
                    "lore.powers.blood.mother", "lore.powers.blood.blades",
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",
                    "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
-                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers",
+                   "lore.powers.erdtree.tree", "lore.powers.erdtree.light", "lore.powers.fingers.two_fingers",
                    "lore.powers.frenzy.yellow_madness", "lore.powers.frenzy.three_fingers",
                    "lore.powers.gods.greater_will", "lore.powers.gods.outer",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
-                   "lore.powers.grace.passing",
+                   "lore.powers.grace.passing", "lore.powers.grace.called_back",
                    "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",

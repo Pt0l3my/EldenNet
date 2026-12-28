@@ -1,0 +1,77 @@
+# V112: the animals of each land, the heat on Mount Gelmir, and the queen who was beaten and lives
+# (docs/lore/reviews/V112 on docs/lore).
+#   eldennet-engine eval --set tests/v112/v112.toml --jobpack <folder>
+schema = 1
+name = "v112"
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-shabriri.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "wild"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-wild-tanith.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "queen"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-queen-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v112-animals-and-the-queen"
+code = "queen"
+kind = "test_question"
+scenario = "../scenarios/talk/v112-queen-thops.toml"
+arms = ["positive"]
+repeat = 8

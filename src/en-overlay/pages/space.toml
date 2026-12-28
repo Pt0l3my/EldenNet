@@ -35,10 +35,10 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "memory.edit", "memory.delete", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
+            "memory.edit", "memory.delete", "memory.weigh", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder",
             "voice.hear", "voice.use", "voice.back", "voice.again", "voice.choose", "voice.turn", "voice.take_off",
-            "voice.part", "voice.words", "voice.remove", "voice.add"]
+            "voice.part", "voice.words", "voice.remove", "voice.add", "search.fetch", "search.stop", "search.remove"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 # And the archive of all logs, which a slow disk and long logs hold up (O258); and a voice file, which is read in a
 # process of its own and judged (O277).
@@ -48,8 +48,8 @@ slow_commands = ["profile.draft", "logs.pack", "voice.add"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
-                      "voice.add"]
+                      "memory.edit", "memory.delete", "memory.weigh", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
+                      "voice.add", "search.fetch", "search.stop", "search.remove"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
 # Each comes with one file (GraceUI D226): a sound file of a voice that the player brings (O277).
@@ -200,12 +200,21 @@ private = true
 # Voice › Custom voice samples (O277): the player's own files, by their names. And what a window to choose from shows of
 # them: names and lengths alone, as GraceUI takes no private topic for a choice (GR170); it keeps, logs and searches none.
 [[topic]]
+id = "search.model"
+shape = "state"
+
+[[topic]]
 id = "voice.custom"
 shape = "state"
 private = true
 
 [[topic]]
 id = "voice.library"
+shape = "state"
+
+# How much a memory matters to them: the four a player chooses from (proposal 0023 §5.5).
+[[topic]]
+id = "memory.weights"
 shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
@@ -678,6 +687,32 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 sensitive = true
+
+# What the game's own menu of a person holds now, told to them and shown in the chat box (O285; proposal 0024 §3).
+[[setting]]
+key = "features.offers"
+type = "bool"
+default = true
+label = "What you can ask of them"
+help = "The chat box shows what a person's own menu in the game holds at that moment, and a click on an entry says it to them. They know of it as they answer. EldenNet reads the menu from your game's files. Its entries go to the AI model you use for dialogue. Takes effect at once."
+synonyms = ["menu", "options", "choices", "entries", "purchase", "wares", "talk", "chat box", "features"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# When the same stands beside the person, on a screen GraceUI stands in the world (proposal 0024 §4; settings.toml's
+# `[offers]`, beside.hpp's When). The key is GraceUI's hotkey "their-menu", N at first.
+[[setting]]
+key = "offers.screen"
+type = "choice"
+default = "talk"
+choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk, or I hold its key" }, { value = "key", label = "Only while I hold its key" }, { value = "never", label = "Never" }]
+label = "Beside them in the world"
+help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
 
 # The game's own talk in the person's own words (O267; proposal 0018 §7). It is on the pages of a build that does something
 # with it, and there alone (space.hpp's Described); one that only tries has a help of its own.
@@ -1202,6 +1237,36 @@ synonyms = ["memory", "memories", "remember", "journal", "forget", "features"]
 home = "behaviour.awareness"
 effect = "next_moment"
 availability = "live"
+
+# How many of a character's memories a reply holds (O283; proposal 0023 §5.5), found by what the talk is about.
+[[setting]]
+key = "memory.lines"
+type = "integer"
+default = 8
+min = 3
+max = 16
+step = 1
+label = "Memories in a reply"
+help = "How many of a character's memories of you and of others go into each reply. All of them are kept; these are the weightiest, and those that what you say brings back. More makes each reply cost a little more and start a little later. Takes effect from the next reply."
+synonyms = ["memory", "memories", "remember", "recall", "lines", "prompt", "tokens"]
+home = "behaviour.awareness"
+effect = "next_request"
+availability = "live"
+
+# Which model finds memories by their meaning (O284; proposal 0023 §5.3). Picking the bigger one fetches it, from this
+# PC's own page or menu alone, as whatever else is written to its disk.
+[[setting]]
+key = "memory.search_model"
+type = "choice"
+default = "small"
+choices = [{ value = "small", label = "EldenNet's own" }, { value = "bigger", label = "A bigger one" }]
+label = "How memories are found"
+help = "A small model on this PC finds what a line of yours brings back to somebody. It is made for English. The bigger one knows other languages too, and finds more surely where they have hundreds of memories. Choosing it fetches it once: 137 MB, from its maker's page at huggingface.co. Until it is here, EldenNet's own goes on. Nothing you say, and nothing they remember, is sent anywhere for this."
+synonyms = ["memory", "memories", "remember", "recall", "search", "model", "embedding", "bekko", "languages"]
+home = "behaviour.awareness"
+effect = "now"
+availability = "requires:features.memory"
+sensitive = true
 
 # Behaviour › Speaking up's five (PAGES §4.6.6; O31, O32): who speaks unasked, and thoughts of their own.
 [[setting]]
@@ -2281,6 +2346,11 @@ description = "What people say, over their heads."
 blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"] }]
 
 [[page.sections]]
+id = "their_menu"
+title = "A person's own menu"
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen"] }]
+
+[[page.sections]]
 id = "game_talk"
 title = "The game's own talks"
 blocks = [{ kind = "settings", keys = ["features.game_talks"] }]
@@ -2689,7 +2759,7 @@ help.purpose = "See each thing a character remembers of this journey, and change
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
-  "Edit gives a memory other words, and Delete makes them forget that one alone.",
+  "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
   "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
   "A backup is taken before you change or forget anything; Backups says how many are kept.",
 ]
@@ -2709,7 +2779,7 @@ confirm_after_ms = 1000
 [[page.sections]]
 id = "memories"
 title = "What they remember"
-description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again."
+description = "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -2717,7 +2787,11 @@ component = "table"
 topic = "journal"
 props = { field = "memories", empty = "Nothing written yet." }
 row_detail = { family = "memory.one", key = "id" }
-row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "weigh", label = "Matters", command = "memory.weigh", key = "weigh", tone = "secondary", choices_from = "memory.weights", chosen = "stays" }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+
+[page.sections.blocks.filter_bar]
+search = { columns = ["about", "text", "subjects"], label = "Find a memory" }
+filters = [{ column = "stays", label = "How much it matters" }]
 
 [[page.sections]]
 id = "card"
@@ -2995,6 +3069,7 @@ help.purpose = "Choose whether people take notice of wounds and statuses, and wh
 help.steps = [
   "They know how they are lets a character you talk with speak of their wounds.",
   "They remember you keeps what named characters learn of you; History › Memories shows it.",
+  "How memories are found chooses the model that looks for them. The rows beneath it say which one does now.",
   "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
   "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game.",
 ]
@@ -3007,7 +3082,17 @@ blocks = [{ kind = "settings", keys = ["features.self_awareness"] }]
 [[page.sections]]
 id = "memory"
 title = "Their memory"
-blocks = [{ kind = "settings", keys = ["features.memory"] }]
+
+[[page.sections.blocks]]
+kind = "settings"
+keys = ["features.memory", "memory.lines", "memory.search_model"]
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "search.model"
+props = { empty = "EldenNet is still starting." }
+row_actions = [{ id = "fetch", label = "Fetch", command = "search.fetch", key = "fetch", tone = "primary" }, { id = "stop", label = "Stop", command = "search.stop", key = "stop", tone = "secondary" }, { id = "remove", label = "Remove", command = "search.remove", key = "remove", tone = "destructive", confirm = "Remove the bigger model from this PC? Choosing it again fetches it again." }]
 
 [[page.sections]]
 id = "statuses"

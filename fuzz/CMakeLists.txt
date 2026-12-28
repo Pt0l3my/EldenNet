@@ -41,6 +41,9 @@ en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; l
 en_fuzz_target(launcher_files en_launcher_core)   # Steam's texts, the launcher's record, a test's answers so far
 en_fuzz_target(speech en_voice)    # whatever answers as the player's speech server: its calls, and its sounds
 en_fuzz_target(voices_kept en_voice)  # the lists of whose voice is which, back from the player's disk
+en_fuzz_target(recall_model en_recall)  # the search model's file, and any text cut and turned into its numbers
+target_compile_definitions(en_fuzz_recall_model PRIVATE
+  EN_RECALL_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/recall")
 foreach(name answers speech)  # their server is a script of the input's
   target_include_directories(en_fuzz_${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
@@ -64,6 +67,9 @@ en_fuzz_target(dk_next_lines en_devkit_next_lines)  # what follows a talk script
 en_fuzz_target(dk_next_answer en_devkit_next_lines en_dk_messages)  # and what the reader's process answers of them
 target_sources(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/next.cpp)
 target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
+en_fuzz_target(dk_choices en_devkit_next_lines en_dk_messages)  # and of a person's lists
+target_sources(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/choices.cpp)
+target_include_directories(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
 en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
 en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
 en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it

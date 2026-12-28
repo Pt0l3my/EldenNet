@@ -1192,6 +1192,9 @@ TEST_CASE("backend: real faults trip an optional group's breaker (L3), and a str
   CHECK(state_of(r, Group::World) == GroupState::Tripped);
   CHECK(r.task.status().state.load() == TaskState::Inert);
   CHECK(r.task.status().inert_why.load() == InertWhy::Structural);
+  const std::uint64_t steps = r.io.steps;
+  r.w.sys->tick(16'667);
+  CHECK(r.io.steps == steps);  // no step of an inert task is told
   // Inert: the closure returns at once; nothing more is read.
   const auto& copier = static_cast<const FakeCopier&>(r.w.sys->copier());
   const std::uint64_t copies = copier.copies;
@@ -1510,6 +1513,8 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   REQUIRE(r.io.render.heads.size() == 2);
   CHECK(r.io.render.heads[0].present);
   CHECK(r.io.render.heads[0].pos[0] == doctest::Approx(107.0));
+  CHECK(r.io.render.self_ok);  // the Tarnished's own feet beside them
+  CHECK(r.io.render.self[0] == doctest::Approx(100.0));
   CHECK_FALSE(r.io.render.heads[1].present);
   CHECK(r.io.render.camera_ok);
   // The camera is this frame's, not the last snapshot's (four a second): it turns, and the very next feed has it. One
@@ -1546,6 +1551,13 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   CHECK_FALSE(feed.heads[0].present);
   CHECK_FALSE(feed.heads[1].present);
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+  // The Tarnished gone since the snapshot, as a world is unmade: no place, and no fault either.
+  CHECK(feed.self_ok);
+  r.w.mem.release(r.w.player);
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK_FALSE(feed.self_ok);
+  CHECK(feed.self == std::array<float, 3>{});
+  CHECK(r.task.backend().book().breaker_total(Group::Player) == 0);
 }
 
 // The joints of somebody of the common body: the way from the character to their table, and its two top rows.
@@ -2757,6 +2769,41 @@ TEST_CASE("backend: a page that shows the player's name is up, by the layout's n
   CHECK(pages("", 64) == Page());                                   // and neither can a layout without the names
 }
 
+TEST_CASE("backend: a talk's window is up, by the layout's names for the open kinds (O267)") {
+  const auto window = [](const std::string& values, std::uint32_t up) {
+    FakeWorld w;
+    w.world();
+    std::string layout = w.layout;
+    const std::string kinds = "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\"";
+    const std::size_t at = layout.find(kinds);
+    REQUIRE(at != std::string::npos);
+    layout.insert(at + kinds.size(), ", bits = \"kinds\"");
+    layout += "\n[bits.kinds.values]\n" + values;
+    auto gated = gate_image(*w.sys, w.builds);
+    REQUIRE(gated.has_value());
+    DiscoveryOptions options;
+    options.frame = FrameProvider::OwnThread;
+    const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+    REQUIRE(d.has_value());
+    ErBackend backend(*w.sys, *d);
+    const auto gt = en::proto::GameThread::issue();
+    (void)backend.first_tick(gt, false);
+    w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, up);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.talk_window;
+  };
+  using Window = std::optional<bool>;
+  const std::string both = "4 = \"modal\"\n32 = \"subtitle\"\n64 = \"grace\"\n128 = \"held\"\n";
+  CHECK(window(both, 0) == Window(false));
+  CHECK(window(both, 4) == Window(false));    // a prompt over the menus
+  CHECK(window(both, 128) == Window(false));  // held for a moment of the game's own
+  CHECK(window(both, 128 | 4) == Window(true));
+  CHECK(window(both, 128 | 4 | 32) == Window(true));
+  CHECK(window(both, 128 | 4 | 64) == Window(false));  // a grace's own menu
+  CHECK(window("4 = \"modal\"\n", 4) == Window());  // both names, or nothing is told
+}
+
 TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "
           "by a copy of its own and the HUD's through a class of its own") {
   FakeWorld w;
@@ -2847,6 +2894,20 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   w.mem.put<std::uint64_t>(hud_static, hud);
   en::proto::WorldSnapshot snap;
   REQUIRE(backend.snapshot(gt, snap).has_value());
+  CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
+  // The snapshot itself has the number of the entry chosen last only once the talk's words have been asked for.
+  using Entry = std::optional<std::uint32_t>;
+  CHECK(snap.ui.talk_entry == Entry());
+  backend.set_menu_leads(false);
+  CHECK(backend.ask_talk({}));
+  const auto entry = [&](std::uint32_t number) {
+    w.mem.put<std::uint32_t>(menus + 0x200, number);
+    REQUIRE(backend.snapshot(gt, snap).has_value());
+    return snap.ui.talk_entry;
+  };
+  CHECK(entry(en::proto::Ui::kNoEntry) == Entry(en::proto::Ui::kNoEntry));
+  CHECK(entry(99) == Entry(99));
+  CHECK(entry(0) == Entry(0));
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

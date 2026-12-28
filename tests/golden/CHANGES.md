@@ -11,6 +11,21 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-28 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt` and the browser's
+  text of the closed game: The screen beside them, on Settings › Interface (`offers.screen`, 0024 §4), and the guides'
+  words on it and on a merchant's goods (keys, privacy); drawn by GraceUI 0.2.196.
+- 2026-12-27 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt`, the browser's text of
+  the closed game and topics.json of the six states: What you can ask of them, on Settings › Interface (O285), and the
+  guides' words on it (keys, privacy, what is sent).
+- 2026-12-27 `tests/pages/golden/*` whose pages show History › Memories, Behaviour › Awareness or Tools › Report, the
+  browser's texts and topics.json of two states: a memory's row begins with what it is about (WHY§2102), the bigger
+  search model's card (0023 R7), the provider guide's words on when a memory is asked for; drawn by GraceUI 0.2.193.
+- 2026-12-27 topics.json of the six states: `search.model`, the bigger search model's state on Behaviour › Awareness
+  (0023 R7), and that page's new setting.
+- 2026-12-27 `tests/pages/golden/*` whose pages show History › Memories or Behaviour › Awareness, and topics.json of the
+  six states: memory recall (O283). A character's memories are all listed, with how much each matters to them, a search
+  over their words and subjects and two filters; Matters stands beside Edit and Delete; and Awareness has Memories in a
+  reply.
 - 2026-12-27 `tests/pages/golden/*` (all 56): the menu's search says that it finds people too, drawn by GraceUI
   0.2.190's viewer (GraceUI D508); `history.memories*` has Edit beside Delete on each memory (its D511) and one more
   sentence, and the graph's floor on `characters.journey` stands as that version draws it.

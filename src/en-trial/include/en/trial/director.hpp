@@ -44,17 +44,6 @@ struct Person {
   bool fit = false;                         // alive, at peace, on their feet and no foe
 };
 
-// A row of the list of lines: where its number and its place stand in the list's own table, and its four numbers.
-struct RowPlace {
-  std::uint32_t id = 0;
-  std::uint64_t id_at = 0, offset = 0, offset_at = 0;
-  struct Number {
-    std::uint64_t at = 0;
-    std::uint32_t is = 0;
-  };
-  Number text, voice, text_other, voice_other;
-};
-
 struct Seen {
   std::uint32_t marks = 0, since_mark_ms = 0;
   bool busy = false;       // a danger, a loading screen, a filmed scene, the page for quitting: no trial

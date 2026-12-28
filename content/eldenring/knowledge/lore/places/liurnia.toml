@@ -31,7 +31,6 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   id      = "road"
   audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
-  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
   # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
@@ -81,6 +80,14 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate", "at the gate of the manor", "died at the manor"]
   lexicon = ["Caria", "Manor"]
   text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
+
+  # B202: why the smith by the road tells strangers to turn back.
+  [[entry.part]]
+  id      = "snare"
+  audience = ["faction:carian"]
+  topics  = ["way to the manor", "go to the manor", "into the manor", "inside the manor", "in the manor", "at the manor"]
+  near    = ["stay away", "keep away", "keep out", "turn back", "advice", "any tips"]
+  text    = "The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against whoever comes uninvited."
 
 [[entry]]
 id      = "lore.places.liurnia.lift"
@@ -173,7 +180,7 @@ text    = "A highway follows the east shore of Liurnia's lake north, from the cl
   [[entry.part]]
   id      = "bellum"
   topics  = ["bellum highway", "road to the lift", "north-east"]
-  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+  near    = ["beyond this", "further on", "beyond here"]
   text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
 
   [[entry.part]]
@@ -233,7 +240,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
   [[entry.part]]
   id      = "dew"
   audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
-  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven", "miracle"]
   text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]
@@ -494,6 +501,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "cuckoo_gaol"
   topics  = ["cuckoo's evergaol"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Cuckoo", "Evergaol", "Liurnia", "Erdtree", "Caria"]
 
     [[entry.part.version]]
@@ -508,6 +516,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "malefactor"
   topics  = ["malefactor's evergaol", "malefactor"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Malefactor", "Evergaol", "Liurnia"]
 
     [[entry.part.version]]
@@ -522,8 +531,17 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "royal_grave"
   topics  = ["royal grave evergaol", "royal grave", "evergaol by the manor"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Royal", "Grave", "Evergaol", "Liurnia"]
-  text    = "The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back. An onyx lord is held in it, one of the tall people with skin of stone."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.royal_grave_prisoner')"]
+    spoiler = 1
+    text    = "The onyx lord who was held in the Royal Grave Evergaol, one of the tall people with skin of stone, is in it no more. It stands empty behind the manor in the north of Liurnia, to the east."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]
@@ -547,7 +565,7 @@ review  = "B164-who-rules-here"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     spoiler = 1
-    text    = "Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy."
+    text    = "Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives."
 
 # B165: where the land's traders are to be found.
 [[entry]]
@@ -608,3 +626,76 @@ review  = "B180-every-place-on-the-map"
   topics  = ["moonlight altar", "heights in the south-west", "tableland in the south-west", "moonfolk"]
   lexicon = ["Liurnia"]
   text    = "High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have built there, long ago."
+
+# B192: the ways out, told from inside, as B191 has it for other lands.
+[[entry]]
+id      = "lore.places.liurnia.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of liurnia", "leave liurnia"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.liurnia.way_out"]
+lexicon = ["Liurnia", "Stormveil", "Castle", "Altus", "Plateau", "Grand", "Lift", "Dectus"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the Grand Lift of Dectus or a steep climb through the cliffs."
+
+# B194: how deep the lake is, for whoever asks in its land about swimming (V108: "the lake takes what it touches").
+[[entry]]
+id      = "lore.places.liurnia.wading"
+when    = ["true"]
+spoiler = 0
+topics  = ["wade the lake", "ride across the lake"]
+near    = ["can I swim", "can you swim", "swim here", "swim across", "across the water", "cross the water", "over the water"]
+src     = ["lore-note:places.liurnia.shallows"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.liurnia.talk"
+subjects = ["region:raya_lucaria"]
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of liurnia", "talk by the lake"]
+near    = ["news.", "what's new.", "what is new.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.liurnia.talk"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of liurnia"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk by the lake is, as ever, of the academy, and of why its gates are shut."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    spoiler = 1
+    text    = "The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk by the lake, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.liurnia.animals"
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of liurnia", "animals by the lake"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.liurnia.animals"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are not."

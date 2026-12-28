@@ -91,6 +91,7 @@ class Package(unittest.TestCase):
         for name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
             write(os.path.join(self.tree, "src", "en-launcher", name), program(flags, label.encode() + manifest, details))
         write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), program(0x800, label.encode()))
+        self.model(b"a net")
         body = label.encode() + b" cloud-budget " + dll
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), program(0, body))
         write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), program(0, body + build.SPECIAL_BUILD))
@@ -99,6 +100,14 @@ class Package(unittest.TestCase):
         for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):
             write(os.path.join(self.tree, "_deps", lib, "COPYING"), "The licence of %s.\n" % lib)
         write(os.path.join(self.tree, "_deps", "dr_mp3-0.7.4", "LICENSE"), "The licence of dr_mp3-0.7.4.\n")
+
+    def model(self, data):
+        """A search model of the tree's own, pinned as this checkout would pin it."""
+        write(os.path.join(self.tree, "search", "search.model"), data)
+        write(os.path.join(self.dir, "pins", "cmake", "search_model.cmake"),
+              "set(EN_SEARCH_SHA256 %s)\n" % hashlib.sha256(data).hexdigest())
+        self.addCleanup(setattr, build, "PINS", build.PINS)
+        build.PINS = os.path.join(self.dir, "pins")
 
     def graceui(self, version=VERSION, dll=program(0, b"grace"), listed=None, more=None, **options):
         cache(self.grace, **options)
@@ -146,8 +155,8 @@ class Package(unittest.TestCase):
         self.assertEqual({n.split("/")[0] for n in files}, {"EldenNet.exe", "EldenNet", "GraceUI"})
         self.assertEqual([n for n in files if n.split("/")[1:2] == ["user"]], [])
         self.assertTrue({"EldenNet.exe", "GraceUI/graceui.dll", "GraceUI/graceui.toml"} | {"EldenNet/" + n for n in (
-            "eldennet-dashboard.exe", "eldennet-devkit.exe", "eldennet.dll", "gal/builds.toml", "README.txt", "LICENSE.txt",
-            "THIRD_PARTY.md", "THIRD-PARTY-NOTICES.txt", "SHA256SUMS")} <= set(files))
+            "eldennet-dashboard.exe", "eldennet-devkit.exe", "eldennet.dll", "search.model", "gal/builds.toml", "README.txt",
+            "LICENSE.txt", "THIRD_PARTY.md", "THIRD-PARTY-NOTICES.txt", "SHA256SUMS")} <= set(files))
         # Every file but the sums themselves is in them, at its own hash.
         sums = dict(reversed(line.split("  ", 1)) for line in files["EldenNet/SHA256SUMS"].decode().splitlines())
         self.assertEqual(set(sums), set(files) - {"EldenNet/SHA256SUMS"})
@@ -167,7 +176,8 @@ class Package(unittest.TestCase):
             page = f.read().split("## What is in the download", 1)[1].split("\n## ", 1)[0]
         named = re.findall(r"^- (?:The )?`([^`]+)`", page, re.M)
         self.assertEqual(named, ["EldenNet.exe", "EldenNet", "GraceUI", "EldenNet/eldennet.dll",
-                                 "EldenNet/eldennet-dashboard.exe", "EldenNet/eldennet-devkit.exe", "EldenNet/gal"])
+                                 "EldenNet/eldennet-dashboard.exe", "EldenNet/eldennet-devkit.exe",
+                                 "EldenNet/search.model", "EldenNet/gal"])
         for name in named:
             self.assertTrue(any(f == name or f.startswith(name + "/") for f in files), name)
         with open(self.out, "rb") as f:
@@ -215,6 +225,13 @@ class Package(unittest.TestCase):
         build.STEPS = os.path.join(HERE, "steps")
         for name in os.listdir(build.STEPS):
             self.assertIn(b"[[step]]", build.steps("0.1.0-" + name[:-len(".toml")].replace("-", ".")), name)
+
+    def test_the_search_model_is_the_one_that_is_pinned(self):
+        path = os.path.join(self.tree, "search", "search.model")
+        write(path, b"another net")
+        self.refused("the build's search model isn't the one this checkout pins")
+        os.remove(path)
+        self.refused("the build has no search model")
 
     def test_a_table_that_cannot_carry_a_conversation(self):
         self.engine(1)
@@ -270,8 +287,11 @@ class Package(unittest.TestCase):
         self.refused("the probe build")
         self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
         self.refused("GraceUI's alone")
-        self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" eldennet-trial.dll")
-        self.refused("knows the trial that writes to the game", "play")
+        for name, why in (("eldennet-trial.dll", "knows the trial that writes to the game"),
+                          ("eldennet-hand.dll", "knows the file that hides the game's lines")):
+            for letters in ("ascii", "utf-16-le"):
+                self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" " + name.encode(letters))
+                self.refused(why, "play")
         self.eldennet("player", "0.1.0")
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
         self.refused("no presets")

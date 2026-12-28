@@ -10,7 +10,7 @@ audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour", "ki
 when    = ["true"]
 spoiler = 0
 topics  = ["dragonbarrow", "dragon country"]
-near    = ["dragon", "out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+near    = ["dragon"]
 see     = ["lore.places.caelid.rot_country", "lore.beasts.dragons.dragons"]
 src     = ["lore-note:places.dragonbarrow.heights"]
 lexicon = ["Dragonbarrow"]
@@ -92,6 +92,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "sellia_gaol"
   topics  = ["sellia evergaol"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
 
     [[entry.part.version]]
@@ -136,3 +137,18 @@ review  = "B180-every-place-on-the-map"
   near    = ["this well", "that well", "old well", "a lift down"]
   lexicon = ["Dragonbarrow", "Deep", "Siofra", "Well"]
   text    = "In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down."
+
+# B191: the way out, told from inside. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.dragonbarrow.way_out"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour", "kind:warrior~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["out of the dragonbarrow", "leave the dragonbarrow"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.dragonbarrow.way_out"]
+lexicon = ["Dragonbarrow"]
+content = "base"
+drafted = "assisted"
+review  = "B191-the-way-out-from-inside"
+text    = "The way out of the Dragonbarrow goes down into Caelid, across the deep gorge that parts the two."

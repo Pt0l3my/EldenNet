@@ -34,6 +34,7 @@
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/overlay/samples.hpp"
+#include "en/overlay/search_model.hpp"
 #include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
@@ -311,6 +312,8 @@ struct SpaceFacts {
   const VoiceFacts* voice = nullptr;
   // Voice › Voice samples (samples.hpp): the recordings in the player's game; null before the DLL has any.
   const SampleFacts* samples = nullptr;
+  // Behaviour › Awareness' bigger search model (search_model.hpp); null before the DLL has looked for its file.
+  const SearchFacts* search_model = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -586,6 +589,8 @@ class Space {
   }
   // Whether the search at the top of the menu is open (names.hpp): whoever it finds goes by the name shown now.
   [[nodiscard]] bool search_open() const;
+  // T6: what the player asked for of the bigger search model.
+  [[nodiscard]] std::optional<SearchAsk> take_search_ask() { return std::exchange(search_ask_, std::nullopt); }
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
@@ -752,6 +757,7 @@ class Space {
   std::optional<Adding> adding_;                                           // and the answer it waits for
   // Each watched voice.person as last published: SampleFacts::change, and how their try stood.
   std::map<std::string, std::pair<std::uint64_t, std::string>> samples_sent_;
+  std::optional<SearchAsk> search_ask_;                                    // the search model's, until taken
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_

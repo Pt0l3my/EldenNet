@@ -281,11 +281,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
-  All that was said, word for word. Your last talk 11 min
+  About Memory Matters
+  Actions
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -416,7 +420,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 104
   As shipped
   Content
   Included
@@ -764,11 +768,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
-  All that was said, word for word. Your last talk 11 min
+  About Memory Matters
+  Actions
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -899,7 +907,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 104
   As shipped
   Content
   Included
@@ -1249,11 +1257,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
-  All that was said, word for word. Your last talk 11 min
+  About Memory Matters
+  Actions
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -1384,7 +1396,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 104
   As shipped
   Content
   Included

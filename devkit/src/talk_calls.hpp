@@ -36,4 +36,8 @@ class TalkMachines {
   std::uint32_t calls_ = 0, lost_ = 0;
 };
 
+// The machine that a talk begins with: the first with a state that no other calls. Where all are called, by one another,
+// the first.
+[[nodiscard]] std::optional<std::uint32_t> first_machine(const Talk& talk, const TalkMachines& machines);
+
 }  // namespace en::dk

@@ -71,11 +71,24 @@ text    = "You have taken this Tarnished into your service, beside your three: B
 [[segment]]
 id      = "task"
 block   = "self"
-when    = ["since('in_service') && !since('gone_ahead')"]
+when    = [   # until the star has fallen: its number counts beside the general's fall alone (the catalogue's note)
+  "since('in_service') && !since('gone_ahead') && !flag('boss.radahn')",
+  "since('in_service') && !since('gone_ahead') && !flag('story.star_fell')",
+]
 spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
 over    = ["lore.powers.grace.road#on", "lore.places.liurnia.rays"]   # B75: this errand, not the common road
 text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
+
+# The same once the star has fallen: where the way down is (level 2; B204).
+[[segment]]
+id      = "way_down"
+block   = "self"
+when    = ["since('in_service') && !since('gone_ahead') && knows('star_fallen')"]
+spoiler = 2
+lexicon = ["Nokron", "Eternal", "City", "Limgrave"]
+over    = ["lore.powers.grace.road#on", "lore.places.liurnia.rays"]   # B75
+text    = "The treasure you want lies in Nokron, the Eternal City; the star that fell in Limgrave opened the way down. To find it is this Tarnished's task. Why, you leave unsaid."
 
 # The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling can be
 # passed by, so past its stage the line asks for the step itself (B59).

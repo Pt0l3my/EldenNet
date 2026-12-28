@@ -1,0 +1,464 @@
+// A merchant's goods as GraceUI's grid (O285; wares.hpp): what stands for sale, the tabs, the words and the pictures as
+// they come in, and that nothing of them stays once it is closed. The goods are invented.
+#include <doctest.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "en/shell/wares.hpp"
+
+using namespace en;
+using namespace en::shell;
+using nlohmann::json;
+using proto::ItemKind;
+using proto::WareTab;
+using proto::WaresAsk;
+using proto::WaresTold;
+
+namespace {
+
+struct Thing {
+  std::uint32_t row = 0;
+  std::string name;
+  std::int32_t price = 10;
+  WareTab tab = WareTab::Tools;
+  std::uint32_t icon = 0;
+  std::int32_t amount = -1;
+  std::uint8_t sold = 0;
+  bool offered = true;
+  std::uint16_t set = 1;
+  std::uint8_t coin = 0;
+};
+
+const std::vector<Thing> kStall = {
+    {.row = 101, .name = "Copper kettle", .price = 40, .icon = 7},
+    {.row = 102, .name = "Rough arrows", .price = 5, .tab = WareTab::Ammunition, .icon = 8, .set = 10},
+    {.row = 103, .name = "Storm lantern", .price = 2000, .icon = 9, .amount = 3, .sold = 0b1000'0000},
+    {.row = 104, .name = "Mail hood", .price = 900, .tab = WareTab::Head, .icon = 10, .amount = 1, .sold = 0b1000'0000},
+    {.row = 105, .name = "Sealed note", .price = 1, .tab = WareTab::Keys, .icon = 7, .offered = false},
+    {.row = 106, .name = "Bell without a tongue", .price = 3, .tab = WareTab::Keys, .icon = 11, .coin = 2},
+};
+
+// The game's thread and the reader, as they answer.
+struct Stall {
+  Wares w;
+  std::vector<Thing> things = kStall;
+  std::uint64_t now = 1000;
+  std::vector<WaresAsk> asks;
+  std::vector<Wares::PictureAsk> pictures;
+  std::vector<json> bodies;
+  std::vector<WareSheet> sheets;
+  bool answers = true, draws = true;
+
+  static WarePicture plain(std::uint32_t side, char shade) {
+    return {side, side, std::string(std::size_t{4} * side * side, shade)};
+  }
+  void answer(const WaresAsk& a) {
+    WaresTold t;
+    t.ref = a.ref;
+    if (a.kind == WaresAsk::Kind::Goods) {
+      for (const Thing& x : things) {
+        if (x.row < a.first || x.row > a.last) continue;
+        t = {};
+        t.ref = a.ref;
+        t.what = WaresTold::What::Good;
+        t.row = x.row;
+        t.thing = ItemKind::Goods;
+        t.tab = x.tab;
+        t.number = 1000 + x.row;
+        t.price = x.price;
+        t.coin = x.coin;
+        t.amount = x.amount;
+        t.set = x.set;
+        t.offered = x.offered;
+        t.icon = x.icon;
+        if (x.amount >= 0) {
+          t.stock_flag = 5000 + x.row;
+          t.sold = x.sold;
+        }
+        REQUIRE(t.text.try_assign(x.name));
+        w.told(t, now);
+      }
+    } else {
+      t.what = WaresTold::What::Short;
+      REQUIRE(t.text.try_assign("Words of " + std::to_string(a.number) + "."));
+      if (a.number % 2 != 0) w.told(t, now);
+      t.what = WaresTold::What::Long;
+      REQUIRE(t.text.try_assign("The long tale of " + std::to_string(a.number) + "."));
+      w.told(t, now);
+    }
+    t = {};
+    t.ref = a.ref;
+    w.told(t, now);
+  }
+  void step(std::uint64_t ms = 50) {
+    now += ms;
+    if (const auto a = w.ask()) {
+      asks.push_back(*a);
+      if (answers) answer(*a);
+    }
+    if (const auto p = w.picture()) {
+      pictures.push_back(*p);
+      if (draws) w.drawn(p->ref, p->icon == 11 ? std::nullopt : std::optional(plain(64, static_cast<char>(p->icon))), now);
+    }
+    w.tick(now);
+    if (auto s = w.sheet()) sheets.push_back(std::move(*s));
+    if (auto b = w.body()) bodies.push_back(json::parse(*b));
+  }
+  void run(std::uint64_t ms) {
+    for (const std::uint64_t end = now + ms; now < end;) step();
+  }
+  const json& last() {
+    REQUIRE_FALSE(bodies.empty());
+    return bodies.back();
+  }
+};
+
+std::vector<std::string> ids(const json& list) {
+  std::vector<std::string> out;
+  for (const json& x : list) out.push_back(x.at("id"));
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("wares: read ahead, and nothing shown, no word and no picture asked for before the player asks") {
+  Stall s;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.run(10'000);
+  REQUIRE(s.asks.size() == 1);
+  CHECK(s.asks[0].first == 100);
+  CHECK(s.asks[0].last == 199);
+  CHECK(s.pictures.empty());
+  CHECK(s.bodies.empty());
+  // What is for sale: not the one whose flag isn't set, nor the one that is sold out.
+  REQUIRE(s.w.goods().size() == 4);
+  CHECK(s.w.goods()[1].left == 2u);  // one of three is sold
+  CHECK_FALSE(s.w.goods()[0].left.has_value());
+  const auto notes = s.w.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].what == "goods");
+  CHECK(notes[0].rows == 6);
+  CHECK(notes[0].held == 4);
+  CHECK(notes[0].strange == 1);
+  CHECK(notes[0].icons == 4);
+  CHECK(notes[0].finite == 2);
+  CHECK(notes[0].odd == 0);
+  CHECK(notes[0].flagged == 0);
+  CHECK(notes[0].things[static_cast<std::size_t>(ItemKind::Goods)] == 6);
+  CHECK_FALSE(notes[0].more);
+}
+
+TEST_CASE("wares: the goods at once by their names, then their pictures and their words") {
+  Stall s;
+  s.w.held(1240);
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.run(500);
+  s.w.show(true, s.now);
+  s.step();
+  const json first = s.last();
+  CHECK(first.at("title") == "Tinker's wares");
+  CHECK(first.at("layout") == "grid");
+  CHECK(first.at("choose") == false);
+  CHECK(first.at("note") == "1,240");
+  CHECK(first.at("tab") == "all");
+  const std::vector<std::string> tabs = ids(first.at("tabs"));
+  REQUIRE(tabs.size() == 1 + proto::kWareTabs.size());  // those that the merchant has nothing of too
+  CHECK(tabs[0] == "all");
+  CHECK(tabs[1] == "tools");
+  // Kind after kind, and within one as the table has them.
+  CHECK(ids(first.at("rows")) == std::vector<std::string>{"g101", "g103", "g106", "g102"});
+  CHECK(first["rows"][0].at("label") == "Copper kettle");
+  CHECK(first["rows"][0].at("value") == "40");
+  CHECK_FALSE(first["rows"][0].contains("picture"));
+  CHECK_FALSE(first["rows"][0].contains("value_note"));
+  CHECK_FALSE(first["rows"][0].contains("dear"));
+  CHECK(first["rows"][3].at("label") == "Rough arrows (10)");
+  CHECK(first["rows"][1].at("value") == "2,000");
+  CHECK(first["rows"][1].at("value_note") == "2");
+  CHECK(first["rows"][1].at("dear") == true);
+  CHECK(first["rows"][2].at("kind") == "Key item");
+  CHECK_FALSE(first["rows"][2].contains("value"));  // paid with something that isn't runes
+  CHECK(first["rows"][2].at("facts")[0].at("label") == "Paid with");
+
+  s.run(3000);
+  // Each number once, and none of a good that isn't there.
+  std::vector<std::uint32_t> icons;
+  for (const auto& p : s.pictures) icons.push_back(p.icon);
+  std::ranges::sort(icons);
+  CHECK(icons == std::vector<std::uint32_t>{7, 8, 9, 11});
+  const json& rows = s.last().at("rows");
+  CHECK(rows[0].at("picture") == 0);
+  CHECK(rows[1].at("picture") == 1);
+  CHECK_FALSE(rows[2].contains("picture"));  // the game has none of that number: its name stays
+  CHECK(rows[3].at("picture") == 3);
+  const auto sign = [&](std::string_view tab) {
+    const json& all = s.last().at("tabs");
+    return std::ranges::find_if(all, [&](const json& t) { return t.at("id").get<std::string>() == tab; })->value("picture", -1);
+  };
+  CHECK(sign("ammunition") == 3);
+  CHECK(sign("tools") == 0);
+  CHECK(sign("keys") == -1);
+  CHECK(sign("all") == -1);
+  CHECK(rows[0].at("note") == "Words of 1101.");
+  CHECK(rows[3].at("note") == "The long tale of 1102.");  // with no short words
+  // The sheet: two cells a side, each picture in the middle of its own.
+  REQUIRE_FALSE(s.sheets.empty());
+  const WareSheet& sheet = s.sheets.back();
+  CHECK(sheet.width == 2 * kWaresCell);
+  CHECK(sheet.height == 2 * kWaresCell);
+  REQUIRE(sheet.rgba.size() == std::size_t{4} * sheet.width * sheet.height);
+  const auto pixel = [&](std::uint32_t x, std::uint32_t y) { return sheet.rgba[4 * (y * sheet.width + x)]; };
+  CHECK(pixel(64, 64) == 7);
+  CHECK(pixel(128 + 64, 64) == 9);
+  CHECK(pixel(64, 128 + 64) == 0);
+  CHECK(pixel(128 + 64, 128 + 64) == 8);
+  CHECK(pixel(10, 10) == 0);
+  CHECK(s.sheets.size() <= 4);
+}
+
+TEST_CASE("wares: a tab has its own goods, and one with none says so") {
+  Stall s;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  s.w.turn("nowhere");
+  s.w.turn("ammunition");
+  s.step();
+  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(ids(s.last().at("rows")) == std::vector<std::string>{"g102"});
+  s.things[1].offered = false;
+  s.run(kWaresLookMs + 500);
+  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(s.last().at("rows").empty());
+  CHECK(s.last().at("empty") == "Nothing of this kind.");
+}
+
+TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an empty shop says so") {
+  Stall s;
+  s.things.clear();
+  for (std::uint32_t i = 0; i < proto::kWareTabs.size(); ++i) {  // the last kind first
+    const auto tab = static_cast<WareTab>(proto::kWareTabs.size() - 1 - i);
+    s.things.push_back({.row = 100 + i, .name = "Thing " + std::to_string(i), .tab = tab});
+  }
+  s.w.open(100, 199, "", s.now);
+  s.w.show(true, s.now);
+  s.run(500);
+  CHECK(s.last().at("title") == "Wares");
+  CHECK(s.last()["rows"][0].at("id") == "g117");
+  CHECK(s.last()["rows"][17].at("id") == "g100");
+  for (const std::string& id : ids(s.last().at("tabs"))) {
+    s.w.turn(id);
+    s.step();
+    CHECK(s.last().at("tab") == id);
+    CHECK(s.last().at("rows").size() == (id == "all" ? 18 : 1));
+  }
+  s.w.turn("all");
+  s.things.clear();
+  s.run(kWaresLookMs + 500);
+  CHECK(s.last().at("rows").empty());
+  CHECK(s.last().at("empty") == "Nothing for sale now.");
+}
+
+TEST_CASE("wares: what can't be known isn't told: no flag, no count, no name") {
+  Stall s;
+  s.answers = false;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.step();
+  REQUIRE(s.asks.size() == 1);
+  const auto good = [&](std::uint32_t row) {
+    WaresTold t;
+    t.ref = s.asks[0].ref;
+    t.what = WaresTold::What::Good;
+    t.row = row;
+    t.price = 5;
+    t.offered = true;
+    REQUIRE(t.text.try_assign("Kettle"));
+    return t;
+  };
+  WaresTold t = good(101);
+  t.offered.reset();
+  s.w.told(t, s.now);
+  t = good(102);
+  t.amount = 2;
+  t.stock_flag = 77;
+  s.w.told(t, s.now);
+  t = good(103);
+  t.got = WaresTold::Got::Unread;
+  s.w.told(t, s.now);
+  t = good(104);
+  t.text = {};
+  s.w.told(t, s.now);
+  s.w.told(good(105), s.now);
+  t = {};
+  t.ref = s.asks[0].ref + 1;  // of another question
+  s.w.told(t, s.now);
+  CHECK(s.w.goods().empty());
+  t.ref = s.asks[0].ref;
+  s.w.told(t, s.now);
+  REQUIRE(s.w.goods().size() == 1);
+  CHECK(s.w.goods()[0].row == 105);
+  const auto notes = s.w.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].unsure == 3);
+  CHECK(notes[0].nameless == 1);
+}
+
+TEST_CASE("wares: a shop that can't be read is asked for again only while it is shown, and says so") {
+  Stall s;
+  s.answers = false;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.step();
+  WaresTold t;
+  t.ref = s.asks.at(0).ref;
+  t.got = WaresTold::Got::Unread;
+  s.w.told(t, s.now);
+  s.run(10'000);
+  CHECK(s.asks.size() == 1);
+  s.w.show(true, s.now);
+  s.step();
+  CHECK(s.last().at("empty") == "The goods can't be read.");
+  s.step();
+  CHECK(s.asks.size() == 2);
+  // And one that nobody answers, after a while.
+  s.run(kWaresLateMs + 200);
+  CHECK(s.asks.size() == 3);
+  CHECK(s.w.notes().size() == 1);
+}
+
+TEST_CASE("wares: once closed the pictures are taken away, and nothing of the words is left") {
+  Stall s;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(3000);
+  const std::size_t sheets = s.sheets.size(), asked = s.pictures.size();
+  s.w.show(false, s.now);
+  s.step();
+  REQUIRE(s.sheets.size() == sheets + 1);
+  CHECK(s.sheets.back().rgba.empty());
+  const auto notes = s.w.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[1].what == "shown");
+  CHECK(notes[1].words == 4);
+  CHECK(notes[1].pictures == 3);
+  CHECK(notes[1].blank == 1);
+  CHECK(notes[1].turns == 0);
+  // Shown again, everything is asked for again: nothing was kept.
+  s.w.show(true, s.now);
+  s.run(3000);
+  CHECK(s.pictures.size() == 2 * asked);
+  s.w.close(s.now);
+  s.step();
+  CHECK(s.sheets.back().rgba.empty());
+  CHECK(s.w.goods().empty());
+  CHECK(s.w.chosen("g101") == nullptr);
+}
+
+TEST_CASE("wares: another merchant's pictures never stand under the numbers of the one before") {
+  Stall s;
+  s.w.open(100, 103, "One", s.now);
+  s.w.show(true, s.now);
+  s.run(2000);
+  const std::size_t before = s.sheets.size();
+  s.w.open(106, 106, "Two", s.now);
+  s.w.show(true, s.now);
+  s.things[5].icon = 12;
+  s.run(2000);
+  REQUIRE(s.sheets.size() >= before + 2);
+  CHECK(s.sheets[before].rgba.empty());
+  CHECK(s.sheets.back().rgba[4 * (64 * s.sheets.back().width + 64)] == 12);
+  CHECK(s.last().at("title") == "Two");
+}
+
+TEST_CASE("wares: more goods come up for sale while it is open: a sheet with new numbers comes after the old is gone") {
+  Stall s;
+  s.things = {{.row = 101, .name = "One", .icon = 1}};
+  for (std::uint32_t i = 2; i < 8; ++i) {
+    s.things.push_back({.row = 100 + i, .name = "Thing " + std::to_string(i), .icon = i + 20, .offered = false});
+  }
+  s.w.open(100, 199, "Stall", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  REQUIRE(s.sheets.size() == 1);
+  CHECK(s.sheets[0].width == kWaresCell);
+  for (Thing& t : s.things) t.offered = true;
+  s.run(kWaresLookMs + 3000);
+  REQUIRE(s.sheets.size() >= 3);
+  CHECK(s.sheets[1].rgba.empty());
+  CHECK(s.sheets.back().width == 3 * kWaresCell);
+  for (const json& row : s.last().at("rows")) CHECK(row.contains("picture"));
+}
+
+TEST_CASE("wares: a body is never longer than GraceUI takes, and a word's cut stands at a sentence's end") {
+  CHECK(cut_words("Short.", 400) == "Short.");
+  CHECK(cut_words("One is here. Two is there. Three goes on and on", 30) == "One is here. Two is there.");
+  CHECK(cut_words("no end in sight at all", 10) == "no end in\xE2\x80\xA6");
+  CHECK(cut_words("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9", 4) == "\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9");
+  CHECK(cut_words("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9", 4) == "\xC3\xA9\xC3\xA9\xC3\xA9\xE2\x80\xA6");
+  CHECK(ware_sold(0b1000'0000, 1) == 1);
+  CHECK(ware_sold(0b0100'0000, 1) == 0);  // another's flag
+  CHECK(ware_sold(0b0100'0000, 3) == 2);
+  CHECK(ware_sold(0b1111'1111, 5) == 5);
+
+  Stall s;
+  s.answers = false;
+  s.w.open(1, 200, "Stall", s.now);
+  s.step();
+  for (std::uint32_t i = 1; i <= proto::kWaresMost; ++i) {
+    WaresTold t;
+    t.ref = s.asks[0].ref;
+    t.what = WaresTold::What::Good;
+    t.row = t.number = i;
+    t.thing = ItemKind::Goods;
+    t.price = 100;
+    t.offered = true;
+    REQUIRE(t.text.try_assign(std::string(60, 'n')));
+    s.w.told(t, s.now);
+  }
+  WaresTold end;
+  end.ref = s.asks[0].ref;
+  s.w.told(end, s.now);
+  s.w.show(true, s.now);
+  std::size_t most = 0;
+  for (std::size_t i = 0; i < 900; ++i) {
+    s.now += 100;
+    s.w.tick(s.now);
+    if (const auto a = s.w.ask(); a && a->kind == WaresAsk::Kind::Words) {
+      WaresTold t;
+      t.ref = a->ref;
+      t.what = WaresTold::What::Long;
+      REQUIRE(t.text.try_assign(std::string(390, 'w')));
+      s.w.told(t, s.now);
+      t.what = WaresTold::What::End;
+      s.w.told(t, s.now);
+    } else if (a) {
+      WaresTold t;
+      t.ref = a->ref;
+      t.got = WaresTold::Got::Unread;
+      s.w.told(t, s.now);
+    }
+    if (const auto b = s.w.body()) most = std::max(most, b->size());
+  }
+  CHECK(most <= kWaresBytes);
+  CHECK(most > kWaresBytes / 2);
+  CHECK(s.w.goods().size() == proto::kWaresMost);
+}
+
+TEST_CASE("wares: names too long for one body leave the last goods out of it, not the grid") {
+  Stall s;
+  s.things.clear();
+  std::string name;
+  for (int c = 0; c < 200; ++c) name += "\u3042";  // three bytes each
+  for (std::uint32_t i = 1; i <= proto::kWaresMost; ++i) s.things.push_back({.row = i, .name = name});
+  s.w.open(1, 400, "A shop", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  REQUIRE(s.w.goods().size() == proto::kWaresMost);
+  for (const json& b : s.bodies) CHECK(b.dump(-1, ' ', false).size() <= kWaresBytes);
+  const auto rows = s.last().at("rows").size();
+  CHECK(rows > 80);
+  CHECK(rows < proto::kWaresMost);
+}

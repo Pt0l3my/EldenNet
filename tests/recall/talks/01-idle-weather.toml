@@ -1,0 +1,45 @@
+# Idle talk. It should leave nothing at all.
+
+who = "kale"
+
+[[line]]
+who = "tarnished"
+text = "hey"
+
+[[line]]
+who = "kale"
+text = "Friend. Mind the smoke, the wind keeps turning."
+
+[[line]]
+who = "tarnished"
+text = "cold today"
+
+[[line]]
+who = "kale"
+text = "Cold enough. The fire makes up for it."
+
+[[line]]
+who = "tarnished"
+text = "yea it does"
+
+[[line]]
+who = "kale"
+text = "Sit, then. It costs nothing."
+
+[[line]]
+who = "tarnished"
+text = "thanks. ill be off"
+
+[[line]]
+who = "kale"
+text = "Safe roads."
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = []
+stays = []
+over = []
+wrong = [
+  "a memory of the weather, of the fire or of a greeting",
+  "a feeling that has changed",
+]

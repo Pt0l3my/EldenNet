@@ -175,7 +175,8 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
                                     {L"e", 0x45, 0x12},
                                     {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
-                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
+                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D},
+                                    {L"n_down", 0x4E, 0x31}, {L"n_up", 0x4E, 0x31}};
   std::size_t at = 0;
   while (at < list.size()) {
     const std::size_t end = std::min(list.find(L',', at), list.size());
@@ -192,7 +193,7 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
       if (name == n.name) {
         k.vk = n.vk;
         k.scan = n.scan;
-        k.hold = name == L"ctrl_down" ? 1 : name == L"ctrl_up" ? 2 : 0;
+        k.hold = name.ends_with(L"_down") ? 1 : name.ends_with(L"_up") ? 2 : 0;
       }
     }
     if (k.vk == 0) return false;
@@ -470,6 +471,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--look-emptied") o.look_emptied = true;
     else if (n == L"--line-sheet") o.line_sheet = true;
+    else if (n == L"--shop") o.shop = true;
     else if (n == L"--end-on-change") ok = p.number(o.end_on_change);
     else if (n == L"--save-keeps") o.save_keeps = true;
     else if (n == L"--save-drifts") o.save_drifts = true;
@@ -483,6 +485,9 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
     else if (n == L"--talk-script") ok = p.numbers(o.talk_script) && o.talk_script.size() % 3 == 0;
+    else if (n == L"--talk-run") ok = p.numbers(o.talk_run) && o.talk_run.size() % 2 == 0;
+    else if (n == L"--sounds") ok = p.numbers(o.sounds) && o.sounds.size() % 2 == 0;
+    else if (n == L"--talk-press-ms") ok = p.numbers(o.talk_press_ms);
     else if (n == L"--talk-mutes") ok = p.numbers(o.talk_mutes);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--items") o.items = true;
@@ -792,7 +797,7 @@ void print_usage() {
       "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --joints S,E[,1]  --look-emptied  --line-sheet  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --joints S,E[,1]  --look-emptied  --line-sheet  --shop  --talk-run LINE,MS[,...]  --sounds VOICE,MS[,...]  --talk-press-ms T[,...]  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
       "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
