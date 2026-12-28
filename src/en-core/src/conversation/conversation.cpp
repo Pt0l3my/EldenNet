@@ -1684,6 +1684,7 @@ struct Conversation::Impl {
     r.voiced = voice_of_partner();
     r.sentences_done = false;
     r.kept_any = false;
+    r.held.clear();
     r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
@@ -2273,7 +2274,9 @@ struct Conversation::Impl {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(r.held.size())});
       r.own_said.clear();
       std::vector<Sentence> held = std::exchange(r.held, {});
+      const proto::RequestId request = r.request;
       take(r, held);
+      if (!conv || !conv->reply || conv->reply->request != request) return;  // the lint failed the reply, or asked anew
     }
     if (!r.kept_any && !r.sentences_done) {
       LintAction action = r.lint->end().action;

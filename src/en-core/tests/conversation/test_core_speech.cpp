@@ -87,6 +87,12 @@ struct Talk {
     d.text = text;
     (void)feed(CoreInput{d});
   }
+  void reset() {  // the provider begins its answer afresh
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Reset;
+    e.id = requests.back().id;
+    (void)feed(CoreInput{e});
+  }
   void ended() {
     proto::LlmEvent e;
     e.kind = proto::EventKind::Ended;
@@ -292,6 +298,16 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     REQUIRE(s.shown().size() == 2);
     CHECK(s.shown()[1] == first);
     CHECK(s.again == std::vector<std::string>{"asked 1", "anew 1", "left_out 1", "left_out 1", "kept 2"});
+  }
+  SUBCASE("the second try begun afresh by the provider: said once all the same (ES216)") {
+    s.delta(first);
+    s.delta(first);
+    s.reset();
+    s.delta(first);
+    s.ended();
+    s.world(40);
+    REQUIRE(s.shown().size() == 2);
+    CHECK(s.shown()[1] == first);
   }
   SUBCASE("a short one may come again after something new, as a refrain does") {
     s.delta("Did I not say? My father made it, and his father the stand.");  // eleven words: none
