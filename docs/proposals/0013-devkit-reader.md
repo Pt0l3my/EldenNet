@@ -1664,6 +1664,17 @@ talk's key (prealpha.21, four roads). So "what is left is LIKELY flags" above is
   reading of lists (O285) went by the same two bytes.
 - **Four questions more have an answer in the leads:** 14 (0, beside 19, 26 and 27 in the 352 scripts that ask for the key), 9 and 203 (0; held against 1 in the frame that 319 and 320 scripts share). 202 stays open: the run stops there and says so.
 
+*Counted a fifth time (2026-12-28, `en-0124`, the mended reader): the scripts come to the key, and most of them back to it without a line.* 276 of the 365 come to where they ask for the talk's key, none before. With the key pressed 8 say a line; 7 stop at a choice;
+263 come back to the key without a line where all flags are clear.
+
+- **What it isn't:** an answer that the search missed while nothing happens (none changed when they were tried together), or a machine further out that takes the key away (none of those that wait asks for it).
+- **What it doesn't say:** whether a step behind the key is still misread, or whether the flags suit nobody. The count sets them in seven ways, the same for every script. A talk that wants one flag set and three others clear meets that by luck alone. The last count but one was
+  read as "LIKELY flags" and was a misreading, so neither is taken for granted now.
+- **What the next count does** (`en-0125`; DataPiler's S142): for each such script it looks for the settings with which it speaks. A run tells of each branch behind the key what it would have wanted: flags, and answers to questions. These are tried, the fewest changed answers first,
+  and the search goes on from each that leads to something new. On made-up talks it finds a line in just those that an exact solver finds one in.
+- **How to read it:** where most scripts speak with other flags alone, the reading is right, and in play the flags are the true ones. Where many need the same answer changed, that question's lead is wrong, and the count names it. Where nothing brings a line, a step is
+  misread, and the kinds of question and step on the way round say where to look.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in

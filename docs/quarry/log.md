@@ -3420,3 +3420,14 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Later (2026-12-28, Lodestar 74, a lead):** the menus' memory has a second place for the number of what was chosen, and it serves a list and a question inside a talk alike: 1 at his shop's entry, 0 at leaving, 2 at the second answer of a
   question, twice. The scripts agree as far as en-0110 goes: a choice from a list is held against 1 in 161 of 161 scripts, against 2 in 131 and against 0 in 10; a question in a box against 1 in 15 of 42, against 2 in one.
 
+### y1.221 The mend brings the talks to the key, and most of them back to it without a line (en-0124)
+
+`2026-12-28` · FACT for the counts (en-0124; game 2.7.2.0, 365 scripts, 13 s); the cause is open · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.219, y1.144; 0013 §20.9; DP58; O264, O267; QY322, QY323
+
+- **What changed with the mend of y1.219:** 276 of 365 scripts come to where they ask for the talk's key; before it was none. 33 questions have an answer while nothing happens, and none changed when they were tried together.
+- **What is left:** with the key pressed 8 scripts say a line and 7 stop at a choice. 263 come back to the key without a line with all flags clear, 218 and 219 with one flag in eight set. With most flags set they never come to the key at all.
+- **What it isn't:** an outer machine that takes the key away. None of those that wait asks for it.
+- **What it doesn't say (METHOD):** I first told Engine "so the flags aren't it" and took it back within the hour (QY323). Seven settings, the same for every script, show nothing about a talk that wants one flag set and three others clear. A count that finds nothing says
+  as much as the settings that it tried.
+- **What comes next:** en-0125 looks for the flags and answers with which each silent script speaks. Where flags alone do, the reading is right and play has the true ones; where one answer changes many, that lead is wrong. The search was held against an exact solver on
+  made-up talks and found a line in just those that have one.
