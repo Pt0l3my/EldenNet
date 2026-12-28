@@ -1712,7 +1712,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           was_talking = talking;
         }
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
-          put(menu, 0x1C, kind);
+          // (With --list-marker the list's own state stands there: MenuTask writes it, later in the same frame.)
+          if (t.list_marker.empty()) put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);
           if (t.talk_lines) {
             // Who is spoken to, and the line's text: words of our own, behind a pointer of the desk's pane.
