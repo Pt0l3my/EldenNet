@@ -3457,6 +3457,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The mend:** both readings begin the parts (`TalkNow::parts`). The invented frame of the tests has its talk in such a part now. 1,000 random talks and more offer the same alone and begun as a part, 3,000 say the same, and in scripts that begin parts at random no
   choice that a run comes to is missing from the lists.
 - **METHOD:** a question that is asked with a number of its own needs that number looked at before its answer is taken for a constant. And a step that is held to tell nothing, as 119 and 120 were, isn't done with while nobody knows what it is for.
+- **Later (2026-12-28, en-0127):** borne out: 126 scripts say a line with the key pressed, where 8 did (y1.225).
 
 ### y1.224 The falls of 19 guardians of caves, tunnels, catacombs and ruins (from en-0067)
 
@@ -3488,3 +3489,14 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The Writheblood Ruins rest on less:** the model and the square of the map. That foe sets its own number and no flag of the 9200s, as most of the open land do (y1.56).
 - **The Perfumer's Ruins have none:** no script shows a bar there or sets a flag for a fall. Its guard is LIKELY an ordinary foe, who comes back after a rest.
 - **Under DP43** these stand here because Lore's lines on what is left in each place are to use them. The other fights of en-0067 stay out.
+
+### y1.225 The talks come to their lines: 126 instead of 8, and those that were given up piled up a part (en-0127)
+
+`2026-12-28` · FACT for the counts (game 2.7.2.0), LIKELY for the cause of "too long" · `#devkit` `#datapiler` `#talk` · refs: y1.223; 0013§20.9; DP58 (S144, S145)
+
+- **The counts, with the talk's key pressed and every flag clear:** 126 of 365 scripts say a line (8 before), 95 come back to the key silent (263 before), 45 stop at a list or a question. Of the 984 numbers that step 120 says are over, 983 are parts of the same script (machines that no call leads to), and step 119 is handed the numbers of 980 such parts.
+- **The silent ones want other flags:** 73 of the 95 speak with other flags alone, 72 of them with one changed. For none did an answer to a question have to change, so the leads for the questions hold.
+- **50 are given up as "too long"** (167 where somebody only stands near). LIKELY a part that is begun again while it is out was put on top of itself, up to the limit of 24. In an invented script it is so.
+- **The mend:** one part at a time for each machine; every machine takes its step before the first takes another; time goes on for a part while the script goes round beside it. en-0128 counts again, and tells of each halt what there was too much of.
+- **METHOD:** a limit that is reached has to say which one it was. "Too long" alone left five causes open, and a run on the owner's PC was spent without telling them apart.
+- **METHOD:** the header that explains a table had two of its numbers the wrong way round ("too long" and "odd"), and only the code showed it. The meaning of a number belongs in one place, or in a test that holds the two together.
