@@ -1,11 +1,11 @@
 #!/bin/bash
-# pack76.sh: the package of p76/wt's whole check. Never without the tool's own yes for that commit (K1199). SHEETS=commit: a
+# pack77.sh: the package of c77/wt's whole check. Never without the tool's own yes for that commit (K1199). SHEETS=commit: a
 # later commit of eldennet-next whose only changes are the sheets, build.py's lists or the job's own file (K345); then its dry run comes first.
 set -e
-S=/tmp/claude-0/s/673202702535/scratchpad; W=$S/p76/wt; P=$S/p76/pk; V=$S/verify-76; D=$S/p76/pack/76
-Z=EldenNet-Read-76; T=$W/build-v-rel; B=read; Y=PACKAGE-MAY-GO; J=p76-visit
+S=/tmp/claude-0/s/673202702535/scratchpad; W=$S/c77/wt; P=$S/c77/pk; V=$S/verify-77; D=$S/c77/pack/77
+Z=EldenNet-Read-77; T=$W/build-v-rel; B=read; Y=PACKAGE-MAY-GO; J="p77-\(visit\|compass\|steps\)"
 C=$(git -C $W rev-parse HEAD); [ -z "$(git -C $W status --porcelain --untracked-files=no)" ] || { echo "the tree is changed"; exit 1; }
-grep "$Y" $V/verify.log | grep -q "on ${C:0:8}" || { echo "THE TOOL HAS NOT SAID $Y on ${C:0:8}: nothing is packed"; [ "$LOOK" = 1 ] || exit 1; echo "(packed to be looked at, never to be sent)"; Z=LOOK-ONLY-76; }
+grep "$Y" $V/verify.log | grep -q "on ${C:0:8}" || { echo "THE TOOL HAS NOT SAID $Y on ${C:0:8}: nothing is packed"; [ "$LOOK" = 1 ] || exit 1; echo "(packed to be looked at, never to be sent)"; Z=LOOK-ONLY-77; }
 H=$(git -C /home/user/eldennet-next rev-parse ${SHEETS:-$C}); other=$(git -C $W diff --name-only $C $H | grep -v "^tools/spikepkg/README\|^tools/spikepkg/build.py$\|^tools/spikepkg/jobs/$J.toml$" || true)
 [ -z "$other" ] || { echo "more than the sheets differs: $other"; exit 1; }
 [ -d $P ] || git -C /home/user/eldennet-next worktree add -q --detach $P $H; git -C $P checkout -q --detach $H
