@@ -199,7 +199,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -217,6 +217,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.in_stone);
   CHECK_FALSE(b.features.fight_lines);
   CHECK(b.features.game_talks);
+  CHECK_FALSE(b.features.offers);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -445,9 +446,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, hi + step));
   }
   // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
-  // Conversation's five, Awareness's four, Interface's switches for the labels and the game's own talks, and the
-  // fight lines' switch; the light check's switch has no row yet.
-  CHECK(seen == 69);
+  // Conversation's five, Awareness's four, Interface's switches for the labels, a person's own menu and the game's
+  // own talks, and the fight lines' switch; the light check's switch has no row yet.
+  CHECK(seen == 70);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {
@@ -735,6 +736,24 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
   for (const SettingsEdit& e : page_values(back.settings)) {
     if (e.key == "floating.height") CHECK(e.number == 0.3);
   }
+}
+
+TEST_CASE("settings: when the screen beside somebody shows, and back from the pages' edit (proposal 0024 §4)") {
+  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "talk");
+  for (std::size_t i = 0; i < kOffersScreen.size(); ++i) {
+    const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
+    REQUIRE(s.problems.empty());
+    CHECK(s.settings.offers_screen == i);
+  }
+  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
+    CAPTURE(std::string(wrong));
+    const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
+    CHECK(s.refused);
+    CHECK(kOffersScreen[s.settings.offers_screen] == "talk");
+  }
+  const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
+  REQUIRE(edited.ok);
+  CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {

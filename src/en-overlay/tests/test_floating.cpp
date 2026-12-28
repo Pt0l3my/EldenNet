@@ -340,6 +340,38 @@ TEST_CASE("floating: even steps where the screen shows more frames than the game
   CHECK(*most < 6.0f * static_cast<float>(shown_us / kGame) * 2.0f);
 }
 
+TEST_CASE("floating: the camera begins to turn after a rest: even steps from the first, no matter how long the rest") {
+  Stand s;
+  s.sheet({Stand::item(1, kA)}, {U"aaa"});
+  constexpr std::uint64_t kGame = 16'667;
+  std::uint64_t at = kNow * 1000;
+  std::vector<float> xs;
+  std::uint64_t sheet_at = kNow;
+  // Twice a rest, read ten times a second, and a turn, read in each of its frames; the screen shows twice as many.
+  for (int round = 0; round < 2; ++round) {
+    std::uint64_t given = 0;
+    const float from = 0.1f * static_cast<float>(round);
+    for (int i = 0; i < 100; ++i, at += kGame / 2) {
+      const int turned_by = std::max(0, i / 2 - 26);  // the turn's first frame comes in the middle of a rest's reading
+      if (at / 1000 >= sheet_at + 100) s.sheet({Stand::item(1, kA)}, {U"aaa"}, sheet_at = at / 1000);
+      if (i % 2 == 0 && (turned_by > 0 || given == 0 || at - given >= 100'000)) {
+        s.feed(turned(from + 0.004f * static_cast<float>(turned_by)), given = at);
+      }
+      REQUIRE(s.frame(at));
+      if (i >= 40) xs.push_back(middle(s.spot(0)));
+    }
+    std::vector<float> steps;
+    for (std::size_t i = 1; i < xs.size(); ++i) {
+      if (const float d = std::abs(xs[i] - xs[i - 1]); d > 0.05f) steps.push_back(d);
+    }
+    REQUIRE(steps.size() >= 40);
+    const auto [least, most] = std::minmax_element(steps.begin(), steps.end());
+    CAPTURE(round);
+    CHECK(*least > 0.75f * *most);
+    xs.clear();
+  }
+}
+
 TEST_CASE("floating: a camera that cuts to another place takes the words there at once, never across the screen") {
   Stand s;
   s.sheet({Stand::item(1, kA)}, {U"aaa"});

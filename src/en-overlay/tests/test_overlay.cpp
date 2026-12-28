@@ -1176,7 +1176,7 @@ TEST_CASE("overlay: the dashboard with the game closed: a space's events with no
   CHECK(r.pages == GRACEUI_OK);
   CHECK_FALSE(r.hotkeys);
   CHECK(r.world);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view wake tiles");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view tiles wake");
   CHECK(o->wake() != nullptr);  // T6 waits for a view's press as in the game
   CHECK(g.woken());             // set once as it is asked for
   CHECK_FALSE(g.woken());

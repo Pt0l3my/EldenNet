@@ -264,6 +264,7 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
 #if EN_HAND
     hand_want(out.hide_lines);
 #endif
+    rows_want(s, out.rows_want);
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));

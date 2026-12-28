@@ -278,6 +278,10 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
+  // What the Tarnished could ask of them now (O285): one who speaks first may begin with it.
+  if (behaviour_.features.offers && rows_ && rows_->body == as) {
+    for (const TalkRow& row : rows_->rows) ctx.scene.offers.push_back(row.words);
+  }
   std::optional<TarnishedBlock> tarnished;
   const bool sees = p.sees() && !p.shut_in(persona_stage(persona));
   const std::string looks = sees ? directory_.pack().tarnished_seen : std::string();

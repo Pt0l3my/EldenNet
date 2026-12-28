@@ -32,6 +32,8 @@ struct RenderFeed {
   float fov_rad = 0;
   float aspect = 0;
   bool camera_ok = false;
+  std::array<float, 3> self{};  // the Tarnished's own feet, this frame's: what a screen in the world turns to
+  bool self_ok = false;
   FixedVector<Head, 8> heads;
 
   friend constexpr bool operator==(const RenderFeed&, const RenderFeed&) = default;

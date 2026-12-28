@@ -62,6 +62,7 @@
 #include "en/core/store_path.hpp"
 #include "en/core/there.hpp"
 #include "en/core/taken_lines.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/visits.hpp"
 #include "en/core/who.hpp"
@@ -236,6 +237,11 @@ struct CoreInput {
     std::vector<TalkAhead::Answer> answers = {};
     bool ends = false;  // the talk is over behind them (TalkAhead)
   };
+  // What the list of the one named by Outputs::rows_want holds now (talk_rows.hpp; O285), whenever that changes; none,
+  // when it isn't known any more.
+  struct Rows {
+    TalkRows rows;
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -252,7 +258,7 @@ struct CoreInput {
   // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow,
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
                proto::SpeechNow, Break>
       payload;
 };
@@ -339,6 +345,9 @@ struct Outputs {
   // time (HushNow answers); and what came of it, in numbers, for the log.
   std::optional<TalkWant> talk_want;
   std::vector<Hush> hide_lines;
+  // Whose own list the reader is to follow, as long as it stands (O285): the partner of the talk, or whom the talk key
+  // would reach. None: nobody's.
+  std::optional<proto::ChrHandle> rows_want;
   std::vector<TakenNote> taken;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
@@ -813,12 +822,17 @@ class Core {
   proto::SpeechNow voice_;  // the voice as the shell last told it
   HushNow hush_;            // and what of the game's own lines is hidden
   TakenLines taken_;    // the game's own talk in the person's own words (O267)
+  std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
+  std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
   std::vector<augur::AwayPoint> away_;
   std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
   void refresh_away();
+  void want_rows(Outputs& out);
+  void ask_goods(const proto::UiEvent* ui);
+  void person_menu(Outputs& out);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play

@@ -5,10 +5,12 @@
 // FakeSys, a process of the tests' own bytes, with the clock the tests set.
 #include <doctest.h>
 
+#include <cmath>
 #include <cstdint>
 #include <initializer_list>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "en/gal/backend.hpp"
 #include "en/gal/discovery.hpp"
@@ -97,6 +99,107 @@ TEST_CASE("frame: a reader on a thread of our own reads about ten times a second
   for (std::size_t g = 0; g < en::proto::kGroupCount; ++g) {
     CHECK(r.task.backend().book().breaker_total(static_cast<Group>(g)) == 0);
   }
+}
+
+namespace {
+
+// A game that shows `rate` frames a second, whose camera turns in each at `camera_at` of the frame and whose people move
+// at its start, read as the DLL's thread reads it: what was given, and when.
+struct Watching {
+  struct Given {
+    std::uint64_t us;
+    float turn;
+  };
+  Watching() {
+    r.start();
+    r.w.world();
+    r.steps(12);
+    en::proto::GameCommand::SetTracked tracked;
+    REQUIRE(tracked.handles.try_push_back(en::proto::ChrHandle{r.w.npc_handles[1]}));
+    r.io.push_command(en::proto::GameCommand{tracked});
+    r.steps(1);
+    motion = r.w.mem.get<std::uint64_t>(r.w.mem.get<std::uint64_t>(r.w.npcs[1] + 0x30) + 0x8);
+    at = r.now;
+  }
+  void camera(float a) {
+    r.w.mem.put<float>(r.w.view + 0x0, std::cos(a));
+    r.w.mem.put<float>(r.w.view + 0x8, std::sin(a));
+    r.w.mem.put<float>(r.w.view + 0x20, -std::sin(a));
+    r.w.mem.put<float>(r.w.view + 0x28, std::cos(a));
+  }
+  // `ms` more of it. `late`: how much later than asked each step of ours comes, in turns of 0 to 0.9 ms.
+  void play(std::uint64_t ms, double rate, double camera_at, bool turns, bool walks) {
+    const std::uint64_t until = at + ms * 1000;
+    while (at < until) {
+      const double frame = 1e6 / rate, t = static_cast<double>(at - 1'000'000) / frame;
+      if (turns) camera(0.01f * static_cast<float>(std::floor(t - camera_at)));
+      if (walks) r.w.mem.put<float>(motion + 0x10, 107.0f + 0.01f * static_cast<float>(std::floor(t)));
+      r.w.sys->set_now_us(at);
+      r.w.advance_play(0);
+      const std::uint64_t n = r.io.renders;
+      const std::uint64_t wait = r.loop.step();
+      CHECK(r.io.renders - n <= 1);
+      if (r.io.renders != n) given.push_back({at, std::asin(r.io.render.view[2])});
+      at += wait + 300 * (step++ % 4);
+    }
+  }
+  Reading r;
+  std::uint64_t motion = 0;  // where the tracked one stands
+  std::uint64_t at = 0;
+  std::uint32_t step = 0;
+  std::vector<Given> given;
+};
+
+}  // namespace
+
+TEST_CASE("frame: while somebody is tracked the camera's every frame is given once, soon after the game has moved it") {
+  for (const double rate : {60.0, 120.0, 30.0}) {
+    for (const double camera_at : {0.0, 0.3, 0.7}) {
+      CAPTURE(rate);
+      CAPTURE(camera_at);
+      Watching w;
+      w.play(100, rate, camera_at, true, true);
+      w.given.clear();
+      const std::uint64_t runs = w.r.loop.steps();
+      w.play(1000, rate, camera_at, true, true);
+      // One for each frame of the game's, none twice, each within a look of the moment it was there.
+      CHECK(w.given.size() >= static_cast<std::size_t>(rate) - 1);
+      CHECK(w.given.size() <= static_cast<std::size_t>(rate) + 1);
+      for (std::size_t i = 1; i < w.given.size(); ++i) {
+        CHECK(std::abs(w.given[i].turn - w.given[i - 1].turn) == doctest::Approx(0.01f).epsilon(0.02));
+        const double frame = 1e6 / rate;
+        const double since = std::fmod(static_cast<double>(w.given[i].us - 1'000'000) - camera_at * frame, frame);
+        CHECK(since < 4'000.0);
+      }
+      // What else the reader does keeps its thirty a second, whatever is given between.
+      CHECK(w.r.loop.steps() - runs >= 28);
+      CHECK(w.r.loop.steps() - runs <= 31);
+      CHECK(w.r.task.status().looks_torn.load() == 0);
+    }
+  }
+}
+
+TEST_CASE("frame: with the camera still, whoever moves is given once a frame, and what stands still ten times a second") {
+  Watching w;
+  w.play(100, 60, 0, false, true);
+  w.given.clear();
+  w.play(1000, 60, 0, false, true);
+  CHECK(w.given.size() >= 58);
+  CHECK(w.given.size() <= 61);
+  w.play(100, 60, 0, false, false);
+  w.given.clear();
+  w.play(1000, 60, 0, false, false);
+  CHECK(w.given.size() >= 9);
+  CHECK(w.given.size() <= 11);
+  // Nobody tracked: no look and no feed, and the loop waits for its next run.
+  w.r.io.push_command(en::proto::GameCommand{en::proto::GameCommand::SetTracked{}});
+  w.play(100, 60, 0, true, true);
+  w.given.clear();
+  const std::uint64_t looks = w.r.task.status().looks.load();
+  w.play(500, 60, 0, true, true);
+  CHECK(w.given.empty());
+  CHECK(w.r.task.status().looks.load() == looks);
+  CHECK(w.r.loop.step() > 10'000);
 }
 
 namespace {

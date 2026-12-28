@@ -2,6 +2,7 @@
 #include "en/shell/callfiles.hpp"
 
 #include <algorithm>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -67,6 +68,21 @@ void leave_out_game_words(ordered& sent, std::string_view words) {
   }
 }
 
+// The entries of a list of the game's own (O285): each stands in the prompt between quotation marks, as its `quote`
+// writes them, or in what the model wrote of it, where only one long enough to be nothing else is looked for without.
+constexpr std::size_t kTitleAloneBytes = 8;
+
+void leave_out_titles(ordered& v, std::span<const std::string> titles) {
+  for (const std::string& t : titles) {
+    std::string quoted = t;
+    std::replace(quoted.begin(), quoted.end(), '"', '\'');
+    (void)leave_out(v, "\"" + quoted + "\"");
+    if (quoted.size() < kTitleAloneBytes) continue;
+    (void)leave_out(v, quoted);
+    if (quoted != t) (void)leave_out(v, t);
+  }
+}
+
 std::string entry(std::string_view when, const ordered& e) {
   return "[" + std::string(when) + "] " + e.dump(2, ' ', false, ordered::error_handler_t::replace) + "\n";
 }
@@ -125,13 +141,15 @@ std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub,
   if (info.minimal_effort) e["minimal_effort"] = true;
   ordered sent = ordered::parse(body.begin(), body.end(), nullptr, false);
   const std::string_view game_words = calls.game_words(id);
+  const std::span<const std::string> titles = calls.game_titles(id);
   if (!sent.is_object()) {  // never so for en-llm's own bodies: as it is, as one text
-    e["body"] = game_words.empty() ? masked(scrub, body) : std::string(kGameLinesLeftOut);
+    e["body"] = game_words.empty() && titles.empty() ? masked(scrub, body) : std::string(kGameLinesLeftOut);
     return entry(when, e);
   }
   std::string model;
   if (const auto m = sent.find("model"); m != sent.end() && m->is_string()) model = model_shown(m->get<std::string>());
   if (!game_words.empty()) leave_out_game_words(sent, game_words);
+  if (const auto m = sent.find("messages"); m != sent.end()) leave_out_titles(*m, titles);
   mask_all(scrub, sent);
   if (!sent.is_object()) {
     e["body"] = std::move(sent);
@@ -183,8 +201,14 @@ std::string reply_entry(const core::CallRecord& calls, const CallScrub& scrub, s
     attempts.push_back(std::move(one));
   }
   if (attempts.size() > 1 || c.error != pr::ErrorClass::None) e["attempts"] = std::move(attempts);
-  e["content"] = masked(scrub, c.raw_text);
-  if (!c.reasoning.empty()) e["reasoning"] = masked(scrub, c.reasoning);
+  const std::span<const std::string> titles = calls.game_titles(ev.id);
+  const auto written = [&](const std::string& text) {
+    ordered v = text;
+    leave_out_titles(v, titles);
+    return masked(scrub, v.get_ref<const std::string&>());
+  };
+  e["content"] = written(c.raw_text);
+  if (!c.reasoning.empty()) e["reasoning"] = written(c.reasoning);
   return entry(when, e);
 }
 

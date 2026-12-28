@@ -225,35 +225,81 @@ std::size_t trailing(std::span<const std::string> said, std::span<const std::str
   return said.size() - kept;
 }
 
+// What a line of the Tarnished's is read with: the names, the search words, and every word that is no slip of either.
+struct Reading {
+  const NameSpelling& names;
+  const WordSlips& slips;
+  const WordsHeld& held;
+
+  // The line's words with the short forms written out, the names spelled right, and each slip of the fingers read as
+  // the search word it is one of (B200). No slip is read in a line of which half the words or more are strange to us:
+  // that is another language ("Quién gobierna este castillo?" asks for no queen).
+  [[nodiscard]] LineRead plainly(std::string_view text, std::span<const std::string> leave) const {
+    LineRead out{written_out(text), {}, {}};
+    if (!names.empty()) {
+      NameSpelling::Line line = names.read(out.words, leave);
+      out.words = std::move(line.words);
+      out.names = std::move(line.read);
+    }
+    std::vector<std::pair<std::size_t, std::string_view>> meant;
+    std::size_t strange = 0;
+    for (std::size_t i = 0; i < out.words.size(); ++i) {
+      const std::string& w = out.words[i];
+      if (held.holds(w) || std::find(leave.begin(), leave.end(), w) != leave.end()) continue;
+      const std::string_view as = slips.meant(w);
+      if (as.empty()) {
+        ++strange;
+      } else {
+        meant.emplace_back(i, as);
+      }
+    }
+    if (2 * strange < out.words.size()) {
+      for (const auto& [i, as] : meant) {
+        out.slips.push_back({std::exchange(out.words[i], std::string(as)), std::string(as)});
+      }
+    }
+    return out;
+  }
+};
+
 // A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
 // some hundreds of terms of up to four lines, and going through every alias for each was nearly all of its time; the
 // answer is topic_words_in's.
 struct Spoken {
   std::vector<std::string> words;
-  std::vector<std::string> typed;  // as they were typed, where a name was read in one (spelling.hpp); else none
-  std::vector<NameReading> read;                 // which
+  std::vector<std::string> typed;  // as they were typed, where another word or name was read in one; else none
+  std::vector<NameReading> read;                 // the names read (spelling.hpp)
+  std::vector<NameReading> slips;                // the other words read (word_slips.hpp)
   std::vector<std::vector<std::string>> stands;  // each a topic's words
   std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
-  // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as another
-  // name, those of the two who speak and of whoever is near.
-  Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
+  // `reading`: for the Tarnished's own lines, whose words may be misspelled; `leave`, the words never read as another,
+  // those of the two who speak and of whoever is near.
+  Spoken(std::string_view text, std::span<const TopicAlias> aliases, const Reading* reading = nullptr,
          std::span<const std::string> leave = {})
       : words(topic_words(text)) {
     if (words.empty()) return;
     for (std::size_t from = 0; from < text.size();) {
       const std::size_t to = std::min(text.find_first_of(".?!,;:\n", from), text.size());
-      std::vector<std::string> said = topic_words(text.substr(from, to - from));
-      said.resize(said.size() - trailing(said, leave));
-      if (!said.empty()) closes.push_back(std::move(said));
+      const std::vector<std::string> said = topic_words(text.substr(from, to - from));
+      const auto close = [&](std::vector<std::string> s) {
+        s.resize(s.size() - trailing(s, leave));
+        if (!s.empty()) closes.push_back(std::move(s));
+      };
+      close(said);
+      if (reading != nullptr) {
+        std::vector<std::string> plain = reading->plainly(text.substr(from, to - from), leave).words;
+        if (plain != said) close(std::move(plain));
+      }
       from = to + 1;
     }
-    if (spelling != nullptr && !spelling->empty()) {
-      NameSpelling::Line line = spelling->read(words, leave);
-      if (!line.read.empty()) {
+    if (reading != nullptr) {
+      LineRead plain = reading->plainly(text, leave);
+      read = std::move(plain.names);
+      slips = std::move(plain.slips);
+      if (plain.words != words) {
         typed = std::move(words);
-        words = std::move(line.words);
-        read = std::move(line.read);
+        words = std::move(plain.words);
       }
     }
     for (const TopicAlias& a : aliases) {
@@ -592,6 +638,10 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
   return out;
 }
 
+LineRead Knowledge::line_read(std::string_view line, std::span<const std::string> leave) const {
+  return Reading{spelling_, slips_, held_}.plainly(line, leave);
+}
+
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
                                 std::span<const Seen> seen, const Recall& recall,
                                 std::span<const std::string> leave, std::span<const SaidBefore> before) const {
@@ -600,8 +650,10 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
   if (file == nullptr) return out;
   const std::vector<std::string> left = words_of(leave);
-  const Spoken line(newest, aliases_, &spelling_, left);
+  const Reading reading{spelling_, slips_, held_};
+  const Spoken line(newest, aliases_, &reading, left);
   out.read = line.read;
+  out.slips = line.slips;
   if (files_.records.empty()) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
@@ -737,6 +789,28 @@ void Knowledge::index_words(const ContentPack& pack) {
   for (const std::string& n : persona_names_) held_.add_name(n);
   for (const KnowledgeFiles::BookRecord& r : files_.records) held_.add_name(r.title);
   held_.settle();
+
+  // The words the library is searched by, for the slips in a line (word_slips.hpp): those that somebody is described by
+  // among them. A name is read by its own rules.
+  const auto searched = [&](std::string_view phrase) {
+    for (const std::string& w : topic_words(phrase)) {
+      if (!spelling_.is_name(w)) slips_.add_word(w);
+    }
+  };
+  for (const LoreEntry& e : files_.entries) {
+    for (const std::string& t : e.topics) searched(t);
+    for (const std::string& t : e.at_hand) searched(t);
+    for (const KnPart& p : e.parts) {
+      for (const std::string& t : p.topics) searched(t);
+      for (const std::string& t : p.at_hand) searched(t);
+      for (const std::string& t : p.looks) searched(t);
+    }
+  }
+  for (const TopicAlias& a : aliases_) {
+    for (const std::string& s : a.says) searched(s);
+    searched(a.topic);
+  }
+  slips_.settle();
 }
 
 void Knowledge::index_texts() {
@@ -981,9 +1055,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &spelling_, leave);
+  const Reading reading{spelling_, slips_, held_};
+  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &reading, leave);
   std::vector<Spoken> older;
-  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &spelling_, leave);
+  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);
   older.emplace_back(talk.npc_last, aliases_);
   // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
   // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.

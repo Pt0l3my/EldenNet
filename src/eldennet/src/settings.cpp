@@ -54,6 +54,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "in_stone") return &f.in_stone;
   if (key == "fight_lines") return &f.fight_lines;
   if (key == "game_talks") return &f.game_talks;
+  if (key == "offers") return &f.offers;
   return nullptr;
 }
 
@@ -305,6 +306,18 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
       if (const auto w = r.word(v, where, kChatAttachX)) s.chat.attach_x = static_cast<std::uint8_t>(*w);
     } else if (key == "attach_y") {
       if (const auto w = r.word(v, where, kChatAttachY)) s.chat.attach_y = static_cast<std::uint8_t>(*w);
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them.
+void read_offers(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "offers." + std::string(k.str());
+    if (k.str() == "screen") {
+      if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -628,6 +641,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
           if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
+        } else if (key == "offers") {
+          if (const toml::table* t = r.table(v, key)) read_offers(r, *t, s);
         } else if (key == "voice") {
           if (const toml::table* t = r.table(v, key)) read_voice(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
@@ -700,7 +715,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
                          "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
-                         "game_talks"}) {
+                         "game_talks", "offers"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
@@ -801,6 +816,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
   flag("floating.bold", s.floating.bold);
+  text("offers.screen", kOffersScreen[s.offers_screen % kOffersScreen.size()]);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);

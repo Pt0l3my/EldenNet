@@ -1182,6 +1182,40 @@ TEST_CASE("B199: an alias's phrase with a full stop holds only where a sentence 
   CHECK(folk_asked(w, {"Any gossip of the castle?"}).empty());
 }
 
+TEST_CASE("B200: a question typed in a hurry finds what it finds when it is typed well") {
+  const std::string tidings = folk_entry("figures.test_folk.tidings", "any tidings.", "", "A sluice broke upstream.");
+  const std::string wright = folk_entry("figures.test_folk.wright", "who is the wheelwright", "", "Wat mends wheels.");
+  const UnitsWorld w = folk_world(tidings + wright);
+  for (const char* asked : {"any tidigns", "any tidngs pls", "got any tidinggs for me lol", "Well met. Any tidimgs?"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "tidings");
+  }
+  for (const char* asked : {"Who is the wheelwright?", "Who's the wheelwright?", "whos the wheelwright",
+                            "who is teh wheelwrihgt", "whos the wheelwrigt"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "wright");
+  }
+  // What the pages show of it: what was typed, and what it was read as. A short form is no slip.
+  const FlagState fs = units_state(w, "fresh");
+  const auto read = [&](const char* line, const std::vector<std::string>& leave = {}) {
+    std::string out;
+    for (const NameReading& r : w.knowledge.turn_asked(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), line,
+                                                       {}, {}, leave).slips) {
+      out += r.typed + ">" + r.name + " ";
+    }
+    return out;
+  };
+  CHECK(read("Who is the wheelwrihgt, and any tidigns?") == "wheelwrihgt>wheelwright tidigns>tidings ");
+  CHECK(read("who is the tidigns", {"Tidigns"}).empty());  // the name of one of those near
+  CHECK(read("whos the wheelwright").empty());
+  CHECK(w.knowledge.line_read("whos the wheelwrihgt").words == topic_words("who is the wheelwright"));
+  for (const char* asked : {"any tdgns", "any timings", "any tidigns of him", "whose wheelwright",
+                            "who is the whelwrihgt", "Zwei Mal any tidigns"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}).empty());
+  }
+}
+
 TEST_CASE("B142: somebody described by their looks and not named") {
   const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");
   const UnitsWorld w = folk_world(wat);

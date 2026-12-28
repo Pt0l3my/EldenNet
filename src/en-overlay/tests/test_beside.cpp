@@ -1,0 +1,149 @@
+// The screen beside somebody (proposal 0024 §4): when it shows, the list GraceUI is given, and its place in each frame.
+#include <doctest.h>
+
+#include <cmath>
+#include <nlohmann/json.hpp>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "en/overlay/beside.hpp"
+
+namespace {
+
+using namespace en;
+using namespace en::overlay;
+using beside::When;
+using beside::Who;
+
+proto::PersonMenu lampwright() {
+  return proto::PersonMenu{proto::ChrHandle{7}, "Oswin the Lamplighter", {"See the lamps", "Ask after the ford"}};
+}
+
+// A camera 5 m behind the Tarnished, turned a quarter to the left, its rows as the game has them: right, up, forward, place.
+proto::RenderFeed feed_at(std::uint64_t seq) {
+  proto::RenderFeed f;
+  f.seq = seq;
+  f.view = {0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 5, 2, 1, 1};
+  f.fov_rad = 0.8f;
+  f.aspect = 1.7f;
+  f.camera_ok = true;
+  f.self = {0, 0, 1};
+  f.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{7};
+  h.present = true;
+  h.pos = {-2, 0.5f, 1};
+  REQUIRE(f.heads.try_push_back(h));
+  return f;
+}
+
+std::vector<GraceUiPlace> g_given;
+GraceUiStatus g_answer = GRACEUI_OK;
+GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiPlace* place) {
+  CHECK(consumer == 3);
+  CHECK(panel == 11);
+  g_given.push_back(*place);
+  return g_answer;
+}
+
+}  // namespace
+
+TEST_CASE("beside: the screen shows when the player asked for it") {
+  proto::PersonMenu m = lampwright();
+  const auto all = [&](bool held) {
+    return std::vector<bool>{beside::shows(When::Near, m, held), beside::shows(When::Talk, m, held),
+                             beside::shows(When::Key, m, held), beside::shows(When::Never, m, held)};
+  };
+  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // some way off, and no key
+  CHECK(all(true) == std::vector<bool>{true, true, true, false});
+  m.at_hand = true;
+  CHECK(all(false) == std::vector<bool>{true, false, false, false});
+  m.at_hand = false;
+  m.talking = true;
+  CHECK(all(false) == std::vector<bool>{true, true, false, false});
+  m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
+  CHECK(all(false) == std::vector<bool>{true, true, true, false});
+}
+
+TEST_CASE("beside: the list has the name over what they can be asked, within GraceUI's limits") {
+  proto::PersonMenu m = lampwright();
+  nlohmann::json list = nlohmann::json::parse(beside::list_of(m));
+  CHECK(list["title"] == "Oswin the Lamplighter");
+  CHECK(list["back"] == false);
+  REQUIRE(list["rows"].size() == 2);
+  CHECK(list["rows"][0]["label"] == "See the lamps");
+  CHECK(list["rows"][1]["label"] == "Ask after the ford");
+  CHECK(list["rows"][0]["id"] != list["rows"][1]["id"]);
+
+  std::string eighty, more;
+  for (int i = 0; i < 80; ++i) eighty += "\u00e9";
+  more = eighty + "\u00e9";
+  m.name = eighty;
+  CHECK(nlohmann::json::parse(beside::list_of(m))["title"] == eighty);  // characters are counted, not bytes
+  m.name = more;
+  CHECK(nlohmann::json::parse(beside::list_of(m))["title"] == eighty.substr(0, 79 * 2) + "\u2026");
+}
+
+TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's of the same frame") {
+  const proto::RenderFeed f = feed_at(42);
+  const auto p = beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f});
+  REQUIRE(p);
+  CHECK(p->size == sizeof(GraceUiPlace));
+  CHECK(p->frame == 42);
+  CHECK(p->camera[0] == 5.0f);
+  CHECK(p->camera_right[2] == 1.0f);
+  CHECK(p->camera_up[1] == 1.0f);
+  CHECK(p->camera_forward[0] == -1.0f);
+  CHECK(p->fov_y == 0.8f);
+  CHECK(p->aspect == 0.0f);  // the display's own, as the words over people's heads have it
+  CHECK(p->world_up[1] == 1.0f);
+  CHECK(p->beside[0] == -2.0f);
+  CHECK(p->beside[1] == 0.5f);
+  CHECK(p->faces[2] == 1.0f);
+  CHECK(p->beside_height == doctest::Approx(1.7));
+  CHECK(p->beside_radius == 0.0f);
+  // Somebody large: as tall as they are, and the screen stands clear of them.
+  const auto large = beside::place_of(f, Who{11, proto::ChrHandle{7}, 7.2f});
+  REQUIRE(large);
+  CHECK(large->beside_height == doctest::Approx(7.2));
+  CHECK(large->beside_radius > 1.8f);
+
+  // Without one of the three there is no place: GraceUI hides the screen by itself.
+  proto::RenderFeed g = f;
+  g.camera_ok = false;
+  CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
+  g = f;
+  g.self_ok = false;
+  CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
+  g = f;
+  g.heads[0].present = false;
+  CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
+  CHECK_FALSE(beside::place_of(f, Who{11, proto::ChrHandle{8}}));
+  CHECK_FALSE(beside::place_of(f, Who{0, proto::ChrHandle{7}}));
+  g = f;
+  g.view[8] = 0.0f;  // a camera with no direction, as while a world loads
+  CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
+}
+
+TEST_CASE("beside: each feed gives a place, and none for nobody") {
+  g_given.clear();
+  g_answer = GRACEUI_OK;
+  beside::Stand s;
+  s.who(Who{11, proto::ChrHandle{7}});
+  s.frame(feed_at(1));
+  CHECK(g_given.empty());  // GraceUI isn't there yet
+  s.through(take, 3);
+  s.frame(feed_at(2));
+  s.frame(feed_at(3));
+  REQUIRE(g_given.size() == 2);
+  CHECK(g_given[1].frame == 3);
+  s.who(Who{});
+  s.frame(feed_at(4));
+  CHECK(g_given.size() == 2);
+  s.who(Who{11, proto::ChrHandle{7}});
+  g_answer = GRACEUI_REFUSED;
+  s.frame(feed_at(5));
+  CHECK(s.counts().placed == 2);
+  CHECK(s.counts().refused == 1);
+}

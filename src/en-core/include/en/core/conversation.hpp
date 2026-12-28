@@ -53,6 +53,7 @@
 #include "en/core/remind.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
@@ -262,6 +263,7 @@ struct ConversationWorld {
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
+  const TalkRows* rows = nullptr;  // what somebody's own list holds now, as offered() leaves it; null: not known
   const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
@@ -344,7 +346,8 @@ struct CallNote {
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
   // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
-  // lines of the game's own that the prompt carries (proposal 0017), so that no file of ours takes them.
+  // lines of the game's own that the prompt carries (proposal 0017), and `titles` the entries of the persona's own list
+  // (O285), so that no file of ours takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -366,6 +369,7 @@ struct CallNote {
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
                                  // Sent: the game's own lines in the prompt
   std::string name{};            // NameRead: the name
+  std::vector<std::string> titles{};  // Sent: the entries of the persona's own list that the prompt holds
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

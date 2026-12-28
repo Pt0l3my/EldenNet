@@ -53,6 +53,7 @@ struct Scene {
   std::string before;                 // how they looked at the last meeting, where that was otherwise
   std::vector<std::string> just_now;  // at most three lines this persona saw or heard
   std::string you_now;                // the "you, now" line, when the persona is hurt, fighting or afflicted (O35)
+  std::vector<std::string> offers;    // what the Tarnished can have of this persona here, as the game words it (O285)
 
   friend bool operator==(const Scene&, const Scene&) = default;
 };
@@ -153,6 +154,7 @@ struct RenderedPrompt {
   std::vector<proto::Message> messages;  // in order, consecutive roles merged, the cache marks on their parts
   std::uint32_t tokens = 0;              // the estimate, ceil(bytes / 3.6 × 1.15) (§7.1), after any trim
   std::uint32_t topics_trimmed = 0;      // block 7's topic lines the trim left out, the last first
+  std::vector<std::string> titles{};     // the entries of the persona's own list it tells (O285), for the call's note
 
   friend bool operator==(const RenderedPrompt&, const RenderedPrompt&) = default;
 };

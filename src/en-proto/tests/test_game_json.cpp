@@ -314,6 +314,8 @@ TEST_CASE("the render feed survives a round trip") {
   for (std::size_t i = 0; i < 16; ++i) feed.view[i] = static_cast<float>(i) * 0.125f - 1.0f;
   feed.fov_rad = 1.0471976f;
   feed.aspect = 1.7777778f;
+  feed.self = {12.5f, -3.0f, 0.25f};
+  feed.self_ok = true;
   feed.camera_ok = true;
   for (std::uint64_t i = 0; i < 8; ++i) {
     REQUIRE(feed.heads.try_push_back(

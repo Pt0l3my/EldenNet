@@ -342,7 +342,7 @@ void read(const json& j, const At& at, Head& out) {
 void read(const json& j, const At& at, RenderFeed& out) {
   out = RenderFeed{};
   Fields(j, at)("seq", out.seq)("qpc_us", out.qpc_us)("view", out.view)("fov_rad", out.fov_rad)("aspect", out.aspect)(
-      "camera_ok", out.camera_ok)("heads", out.heads)
+      "camera_ok", out.camera_ok)("self", out.self)("self_ok", out.self_ok)("heads", out.heads)
       .done();
 }
 
@@ -747,6 +747,8 @@ void to_json(json& j, const RenderFeed& v) {
        {"fov_rad", number(v.fov_rad)},
        {"aspect", number(v.aspect)},
        {"camera_ok", v.camera_ok},
+       {"self", numbers(v.self)},
+       {"self_ok", v.self_ok},
        {"heads", list(v.heads)}};
 }
 void from_json(const json& j, RenderFeed& v) { detail::read_root(j, "RenderFeed", v); }

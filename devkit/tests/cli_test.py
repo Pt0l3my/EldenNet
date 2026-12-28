@@ -143,13 +143,14 @@ def text_table(texts, first=100):
 
 
 def binder(files):
-    """A binder of numbered and named files: flags, -1, the stored size, the own size, the place, the number, the name."""
+    """A binder of numbered and named files: flags, -1, the stored size, the own size, the place, the number, the name. A
+    file's number is its turn, unless it stands behind its name and content."""
     record, names, data = 0x24, b"", b""
     names_at = 0x40 + record * len(files)
-    start = names_at + sum(2 * len(name) + 2 for name, _ in files)
+    start = names_at + sum(2 * len(name) + 2 for name, *_ in files)
     records = b""
-    for i, (name, content) in enumerate(files):
-        records += struct.pack("<B3xiQQIiI", 0x02, -1, len(content), len(content), start + len(data), i,
+    for i, (name, content, *number) in enumerate(files):
+        records += struct.pack("<B3xiQQIiI", 0x02, -1, len(content), len(content), start + len(data), *(number or [i]),
                                names_at + len(names))
         names += name.encode("utf-16-le") + b"\0\0"
         data += content

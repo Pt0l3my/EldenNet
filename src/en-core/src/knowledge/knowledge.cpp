@@ -115,15 +115,17 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // say nothing of anything else.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 14> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 13> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
                                           list("whole", 0, 16, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
-                                          list("everyday", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
+constexpr std::array<Field, 3> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
+                                        list("as_typed", 0, 255, 0, 120)};
+constexpr Spec kWordsSpec{kWords};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
 constexpr std::array<Field, 2> kPublicLexicon = {required(integer("format", 1, 1)), required(list("words", 0, 255, 1, 32))};
@@ -1157,6 +1159,19 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   }
 
+  if (const ContentFile* f = other(pack, kWordsPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kWordsSpec, "");
+      if (errors.count() == before) {
+        for (const std::string& some : strings_at(*t, "everyday")) k.held_.add_text(some);
+        for (const std::string& some : strings_at(*t, "as_typed")) {
+          for (const std::string& w : topic_words(some)) k.slips_.add_as_typed(w);
+        }
+      }
+    }
+  }
+
   // knowledge/aliases.toml: for matching only, so an alias may name a topic no file holds yet (MEM §5.4).
   if (const ContentFile* f = other(pack, kAliasesPath)) {
     const std::size_t before = errors.count();
@@ -1175,7 +1190,6 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         for (const std::string& name : strings_at(*t, "names")) {
           for (const std::string& w : topic_words(name)) k.spelling_.add_name(w);
         }
-        for (const std::string& some : strings_at(*t, "everyday")) k.held_.add_text(some);
         for (const std::string& some : strings_at(*t, "ordinary")) {
           for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);
         }

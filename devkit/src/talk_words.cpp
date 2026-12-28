@@ -145,6 +145,12 @@ Value reckon(std::uint8_t how, const Value& a, const Value& b) {
   }
 }
 
+std::uint64_t mixed(const std::vector<std::int64_t>& numbers) noexcept {
+  std::uint64_t mix = 0xcbf2'9ce4'8422'2325;
+  for (const std::int64_t n : numbers) mix = (mix ^ static_cast<std::uint64_t>(n)) * 0x100'0000'01b3;
+  return mix;
+}
+
 TalkHow told(std::uint8_t how) noexcept {
   switch (how) {
     case kAtMost: return TalkHow::AtMost;
@@ -259,7 +265,20 @@ Value TalkWords::cleared(Value v, std::uint8_t byte) {
   return v;
 }
 
+Value TalkWords::opened(Value v, std::uint8_t how, const Value& a, const Value& b) const {
+  if (known_ == nullptr || !known_->open || !std::holds_alternative<Unknown>(v)) return v;
+  const auto* left = std::get_if<Unknown>(&a);
+  const auto* right = std::get_if<Unknown>(&b);
+  if (left != nullptr && right == nullptr) return known_->open({left->question, left->given, told(how), real(b)});
+  if (right != nullptr && left == nullptr) return known_->open({right->question, right->given, told(other_way_round(how)), real(a)});
+  return known_->open({0, 0, TalkHow::Otherwise, std::nullopt});
+}
+
 Condition TalkWords::holds(const Value& v) {
+  if (const auto* asked_for = std::get_if<Unknown>(&v); asked_for != nullptr && known_ != nullptr && known_->open) {
+    return known_->open({asked_for->question, asked_for->given, TalkHow::Bare, std::nullopt});
+  }
+
   if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->out && !lacks) {
     lacks = Lack{TalkHalt::Unclear, static_cast<std::int64_t>(TalkUnclear::Out)};
   }
@@ -315,7 +334,9 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         } else {
           const auto set = known_->flag ? known_->flag(its) : std::nullopt;
           if (!set) lacks = Lack{TalkHalt::Flag, its};
-          right = pile.put(set ? Value{std::int64_t{*set}} : Value{Unknown{}}, from);
+          right = pile.put(set           ? Value{std::int64_t{*set}}
+                           : known_->open ? Value{Condition::of(its, true)}
+                                          : Value{Unknown{}}, from);
         }
       } else {
         // The last number given is the first one taken.
@@ -331,7 +352,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         const auto clock = known_ != nullptr && known_->clock && its_number ? known_->clock(*its_number) : std::nullopt;
         const auto answer =
             known_ != nullptr && known_->other && its_number && !clock ? known_->other(*its_number) : TalkKnown::Answer{};
-        right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0)}},
+        right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0), mixed(given)}},
                          from);
         if (!its_number) {
           lack(byte);
@@ -355,7 +376,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       } else if (byte >= kAtMost) {
         note(*a, *b), note(*b, *a);
         hold_against(byte, *a, from_a.held, from_a.so, *b, from_b.held, from_b.so);
-        right = pile.put(cleared(hold(byte, *a, *b), byte), {from_a.held, true});
+        right = pile.put(opened(cleared(hold(byte, *a, *b), byte), byte, *a, *b), {from_a.held, true});
       } else {
         for (std::size_t i = from_a.held; i < held.size(); ++i) held[i].how = TalkHow::Otherwise, held[i].with.reset();
         right = pile.put(cleared(reckon(byte, *a, *b), byte), {from_a.held});

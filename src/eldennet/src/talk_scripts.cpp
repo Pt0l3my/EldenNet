@@ -14,24 +14,37 @@ using What = TalkScripts::Note::What;
 using Said = ReaderTalk::Said;
 using Why = msg::LinesFound::Why;
 
-// A question in the reader's words; none for one that its rules don't take, which would end the talk with it.
-std::optional<msg::Question> message_of(const TalkQuestion& q, std::uint32_t id) {
-  msg::Lines out;
-  out.id = id;
-  out.map = q.whose.map;
-  out.entity = q.whose.entity;
-  out.row = q.whose.row;
+// What both kinds of question begin with: whose talk, and the flags as they stand. False where its rules don't take it.
+template <class Out>
+bool begin(Out& out, const TalkWhose& whose, std::vector<std::pair<std::uint32_t, bool>> flags) {
+  out.map = whose.map;
+  out.entity = whose.entity;
+  out.row = whose.row;
   if (out.map == 0 || (out.entity == 0 && out.row == 0) || out.row > std::numeric_limits<std::int32_t>::max()) {
-    return std::nullopt;
+    return false;
   }
-  std::vector<std::pair<std::uint32_t, bool>> flags = q.flags;
   std::ranges::sort(flags);
-  if (flags.size() > msg::kMostFlags || q.chosen.size() > msg::kMostChosen) return std::nullopt;
+  if (flags.size() > msg::kMostFlags) return false;
   for (std::size_t i = 0; i < flags.size(); ++i) {
     const auto& [flag, set] = flags[i];
     if (flag == 0 || (i > 0 && flags[i - 1].first == flag)) continue;
     (set ? out.on : out.off).push_back(flag);
   }
+  return true;
+}
+
+// A question in the reader's words; none for one that its rules don't take, which would end the talk with it.
+std::optional<msg::Question> message_of(const RowsQuestion& q, std::uint32_t id) {
+  msg::Choices out;
+  out.id = id;
+  if (!begin(out, q.whose, q.flags)) return std::nullopt;
+  return out;
+}
+
+std::optional<msg::Question> message_of(const TalkQuestion& q, std::uint32_t id) {
+  msg::Lines out;
+  out.id = id;
+  if (q.chosen.size() > msg::kMostChosen || !begin(out, q.whose, q.flags)) return std::nullopt;
   for (const std::int64_t answer : q.chosen) {
     if (!std::in_range<std::int32_t>(answer)) return std::nullopt;
     out.chosen.push_back(static_cast<std::int32_t>(answer));
@@ -108,16 +121,61 @@ TalkRoad road_of(msg::LinesFound& f) {
   return out;
 }
 
+core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
+  using From = msg::ChoicesFound::Leads;
+  using To = core::TalkRow::Leads;
+  switch (row.leads) {
+    case From::Lines:
+    case From::List: return To::Talk;
+    case From::Leaves:
+    case From::Nothing: return To::Leave;  // the talk ends there: nothing to offer
+    case From::Calls: return row.opens.empty() ? To::Other : To::Shop;
+    case From::Unknown: break;
+  }
+  return To::Unknown;
+}
+
+// The entries that hold of the list that the talk begins with: of several, the first that has any.
+RowsFound rows_of(msg::ChoicesFound& f) {
+  RowsFound out;
+  out.lists = static_cast<std::uint32_t>(f.lists.size());
+  out.needs = std::move(f.needs);
+  out.more = f.more;
+  for (msg::ChoicesFound::List& l : f.lists) {
+    if (!l.first || l.box) continue;
+    out.all = static_cast<std::uint32_t>(l.rows.size());
+    out.asks.clear();
+    for (msg::ChoicesFound::Row& row : l.rows) {
+      for (const std::uint32_t ask : row.asks) {
+        if (std::ranges::find(out.asks, ask) == out.asks.end()) out.asks.push_back(ask);
+      }
+      if (row.sure && !row.words.empty()) out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
+    }
+    if (!out.rows.empty()) break;
+  }
+  return out;
+}
+
 }  // namespace
 
 TalkScripts::TalkScripts(ReaderProcess& process, std::string label, std::string game)
     : reader_(process, std::move(label), std::move(game), kOpenMs) {}
 
+void TalkScripts::nothing(std::uint32_t ref) {
+  if ((ref & kRowsRefs) != 0) {
+    heard_rows_.push_back({ref, std::nullopt});
+  } else {
+    heard_.push_back({ref, std::nullopt});
+  }
+}
+
 void TalkScripts::forget() {
-  if (asked_) heard_.push_back({*asked_, std::nullopt});
-  if (next_) heard_.push_back({next_->ref, std::nullopt});
+  if (asked_) nothing(*asked_);
+  if (next_) nothing(next_->ref);
+  if (next_rows_) nothing(next_rows_->ref);
   asked_.reset();
   next_.reset();
+  next_rows_.reset();
 }
 
 void TalkScripts::stopped(const ReaderTalk::Said& said, std::uint64_t now_ms) {
@@ -162,14 +220,17 @@ void TalkScripts::step(bool wanted, std::uint64_t now_ms) {
   if (!off_ && !reader_.runs() && (!stopped_ || now_ms - stopped_ms_ >= kAgainMs)) start(now_ms);
   read(now_ms);
   if (!reader_.runs()) return forget();  // nobody is there to ask
-  if (!reader_.open() || asked_ || !next_ || now_ms - told_ms_ < kBetweenMs) return;
-  const TalkQuestion q = *std::exchange(next_, std::nullopt);
-  const std::optional<msg::Question> question = message_of(q, reader_.next_id());
-  if (!question) {
-    heard_.push_back({q.ref, std::nullopt});
-    return;
+  if (!reader_.open() || asked_ || (!next_ && !next_rows_) || now_ms - told_ms_ < kBetweenMs) return;
+  const std::uint32_t ref = next_ ? next_->ref : next_rows_->ref;
+  const std::optional<msg::Question> question =
+      next_ ? message_of(*next_, reader_.next_id()) : message_of(*next_rows_, reader_.next_id());
+  if (next_) {
+    next_.reset();
+  } else {
+    next_rows_.reset();
   }
-  asked_ = q.ref;
+  if (!question) return nothing(ref);
+  asked_ = ref;
   if (const ReaderTalk::Said said = reader_.ask(*question, kAnswerMs, now_ms); said.what == Said::What::Ended) {
     stopped(said, now_ms);
   }
@@ -199,11 +260,32 @@ void TalkScripts::read(std::uint64_t now_ms) {
 bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
   const auto* fault = std::get_if<msg::Fault>(&said.answer);
   auto* found = std::get_if<msg::LinesFound>(&said.answer);
-  if (!asked_ || (fault == nullptr && found == nullptr)) {
+  auto* choices = std::get_if<msg::ChoicesFound>(&said.answer);
+  const bool of_rows = asked_ && (*asked_ & kRowsRefs) != 0;
+  if (!asked_ || (fault == nullptr && (of_rows ? choices == nullptr : found == nullptr))) {
     stopped(reader_.refuse(now_ms), now_ms);
     return false;
   }
   Note n;
+  if (of_rows) {
+    n.what = What::Rows;
+    n.ms = said.ms;
+    told_ms_ = now_ms;
+    HeardRows h{*std::exchange(asked_, std::nullopt), std::nullopt};
+    if (fault != nullptr) {
+      n.how = msg::to_string(fault->why);
+    } else {
+      n.how = choices->of == msg::LinesFound::Of::Talk     ? "talk"
+              : choices->of == msg::LinesFound::Of::Silent ? "silent"
+                                                           : "nobody";
+      n.more = choices->more;
+      n.needs = static_cast<std::uint32_t>(choices->needs.size());
+      h.rows = rows_of(*choices);
+    }
+    notes_.push_back(n);
+    heard_rows_.push_back(std::move(h));
+    return true;
+  }
   n.what = What::Road;
   n.ms = said.ms;
   told_ms_ = now_ms;
@@ -231,6 +313,7 @@ std::string_view to_string(What what) noexcept {
     case What::Started: return "started";
     case What::Opened: return "opened";
     case What::Road: return "road";
+    case What::Rows: return "rows";
     case What::Stopped: return "stopped";
     case What::Closed: return "closed";
   }

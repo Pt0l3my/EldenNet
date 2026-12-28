@@ -61,6 +61,13 @@ struct TaskOptions {
   std::uint32_t max_commands = 16;              // per invocation (ARCH §7.2, impl)
   std::uint32_t flag_frame_every = 4;           // snapshots
   std::uint32_t torn_steps = 0;                 // a reading torn each time is read again at so many steps more
+  // The render feed's own beat, for a reader on a thread of our own: 0, a feed at each run and no more. Else the camera
+  // and those tracked are looked at so often, and a feed goes out once the game has moved the camera: one for each of
+  // its frames, at an even distance, however the runs fall between them (GraceUI's D526; WHY§2118).
+  std::uint64_t look_us = 0;
+  std::uint64_t still_us = 40'000;  // a camera that hasn't moved for so long is still: then whoever else moves is the clock
+  std::uint64_t others_us = 4'000;  // ... this long after they were seen to, past the frame's own writing
+  std::uint64_t rest_us = 100'000;  // where nothing moves
 };
 
 // The task's and the backend's options for a reader on a thread of our own (proposal 0005 §10; O101 (b)): a snapshot
@@ -115,7 +122,10 @@ struct TaskStatus {
   std::atomic<std::uint64_t> talk_asks{0};    // the talk's, taken up
   std::array<std::atomic<std::uint64_t>, kJointLooks> joint_looks{};  // ErBackend::joint_looks
   std::array<std::atomic<std::int32_t>, kJointSeen.size()> joint_seen{};  // ErBackend::joint_seen
+  std::atomic<std::uint64_t> looks{0};        // the camera's, between the runs
+  std::atomic<std::uint64_t> looks_torn{0};   // the camera changed while it was read: looked at again
   Histogram task_us;   // every invocation, µs
+  Histogram look_us;   // every look, µs
   Histogram build_us;  // every snapshot build, µs
 };
 
@@ -127,6 +137,8 @@ class GalTask final : public TaskBody {
   GalTask& operator=(const GalTask&) = delete;
 
   void run(const proto::GameThread& gt, const FrameCtx& frame) override;
+  [[nodiscard]] std::uint64_t look_us() const noexcept override;
+  void look(const proto::GameThread& gt, const FrameCtx& frame) override;
 
   [[nodiscard]] const TaskStatus& status() const noexcept { return status_; }
   [[nodiscard]] ErBackend& backend() noexcept { return backend_; }
@@ -135,6 +147,7 @@ class GalTask final : public TaskBody {
  private:
   void go_inert(InertWhy why) noexcept;
   void tick_running(const proto::GameThread& gt, const FrameCtx& frame);
+  void give(const FrameCtx& frame);  // feed_ out to its channel
   void build(const proto::GameThread& gt, const FrameCtx& frame);
   void talk() noexcept;
   void flush(const proto::GameThread& gt);
@@ -157,12 +170,17 @@ class GalTask final : public TaskBody {
   std::uint64_t calm_since_us_ = 0;
   std::array<std::shared_ptr<const std::vector<std::uint32_t>>, 4> holdback_{};  // C5's holdback
   proto::GameCommand cmd_;  // the drain's one slot, kept so that taking a command allocates nothing
-  proto::RenderFeed feed_;
+  proto::RenderFeed feed_;            // as last given
+  proto::RenderFeed seen_, again_;    // a look's
+  std::uint64_t given_us_ = 0;        // when feed_ was
+  std::uint64_t turned_us_ = 0;       // when the camera was last seen to have moved
+  std::uint64_t others_since_us_ = 0;  // somebody has moved since, the camera hasn't: when that was seen first
 };
 
 // The frame service's own-thread provider (proposal 0005 §9.4, §10; O101 (b)): the loop a thread of EldenNet's own
 // runs. Each step runs the body once, as the game's task would be run once a frame, through the same guarded entry
 // (run_task, which alone issues the reading thread's token), with the clock's time and the time since the last step.
+// Between two steps it lets the body look, as often as the body asks for it (look_task).
 // It calls nothing of the game and writes nothing to it. Portable: the DLL owns the thread, the tests step it.
 class ReaderLoop {
  public:
@@ -171,8 +189,9 @@ class ReaderLoop {
   ReaderLoop(const ReaderLoop&) = delete;
   ReaderLoop& operator=(const ReaderLoop&) = delete;
 
-  // One step. Answers how long to wait before the next, in µs: the tick less what the step took, 1 ms at least, so a
-  // slow step never starts a burst.
+  // One step: a run when it is due, else a look. Answers how long to wait before the next, in µs: to the next run (the
+  // tick less what this one took) or to the next look, whichever comes first, 1 ms at least, so a slow step never starts
+  // a burst.
   [[nodiscard]] std::uint64_t step() noexcept;
   [[nodiscard]] std::uint64_t steps() const noexcept { return steps_; }
 
@@ -180,7 +199,8 @@ class ReaderLoop {
   SysLayer& sys_;
   TaskBody& body_;
   std::uint64_t tick_us_;
-  std::uint64_t last_us_ = 0;
+  std::uint64_t last_us_ = 0;  // the last run's
+  std::uint64_t due_us_ = 0;   // the next one's
   std::uint64_t steps_ = 0;
 };
 
