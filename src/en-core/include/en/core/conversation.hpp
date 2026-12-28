@@ -265,6 +265,7 @@ struct ConversationWorld {
   const Knowledge* world_model = nullptr;
   const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
   const TalkRows* rows = nullptr;  // what somebody's own list holds now, as offered() leaves it; null: not known
+  bool goods_screen = false;       // goods that are asked for show on the screen beside them (Behaviour::goods_screen)
   const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;

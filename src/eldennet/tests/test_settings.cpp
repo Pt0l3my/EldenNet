@@ -744,6 +744,7 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
     const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
+    CHECK(s.settings.behaviour.goods_screen == (kOffersScreen[i] != kOffersNever));
   }
   for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
     CAPTURE(std::string(wrong));
@@ -754,6 +755,13 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
   REQUIRE(edited.ok);
   CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
+  // The core hears whether there is a screen at all; the key is the surfaces' all the same.
+  en::core::Behaviour b;
+  CHECK_FALSE(is_behaviour_key(kOffersKey));
+  for (const std::string_view word : kOffersScreen) {
+    CHECK(edit_behaviour(b, SettingsEdit{std::string(kOffersKey), true, false, std::string(word), false, 0}));
+    CHECK(b.goods_screen == (word != kOffersNever));
+  }
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {

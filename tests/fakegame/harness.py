@@ -6398,13 +6398,14 @@ def install_wares_beside(paths):
         f.write(SHOP_SHEET)
 
 
-def check_wares_beside(r):
+def check_wares_beside(r, said=False):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
         server.close()
     failures = []
-    step = pointer_steps(r).get("1600", {})
-    need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
+    if not said:
+        step = pointer_steps(r).get("1600", {})
+        need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
     told = r.events("ELDENNET", "wares")
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
     goods = [e for e in told if e.get("what") == "goods"]
@@ -6437,6 +6438,20 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside), check=check_wares_beside,
      what="A merchant's goods as a player comes to them (O285): their entry pressed in the chat box, then the goods with "
           "their pictures on the screen beside the merchant, with the input, until Escape")
+# And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
+case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
+          "--press-keys", "1500:b,1640:return,1840:e,2040:escape", "--type-at", "1560:So what do you sell",
+          "--hits-file", "{hits}",
+          "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
+          "--shot-dir", "{shotdir}", frames=2160),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside),
+     check=lambda r: check_wares_beside(r, said=True),
+     what="A merchant's goods asked for in the player's own words (O285): typed and sent, and the goods stand on the "
+          "screen beside the merchant as when their entry is pressed")
 
 
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
@@ -6753,6 +6768,14 @@ def browse_voice_samples(paths, out):
         rows = {r["length"]: r["id"] for r in out["person"]["samples"]["rows"]}
         out["heard"] = view.command(E, "voice.hear", {"id": rows["2.0 s"]})
         out["short"] = view.command(E, "voice.use", {"use": rows["2.0 s"]})
+        # Files of the player's own through the same reader, while one recording of the game's after another is asked
+        # for: each asker gets its own answer (WHY 2125).
+        def hear_on():
+            for _ in range(12):  # a file takes a tenth of a second, a recording a hundredth
+                view.tell(E, "voice.hear", {"id": rows["9.5 s"]})
+                time.sleep(0.012)
+        out["beside"] = [view.upload(E, "voice.add", {"name": "Beside %d.wav" % n}, own_voice_file(), timeout=15,
+                                     meanwhile=hear_on) for n in range(3)]
         for _ in range(40):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {})
             if out["tried"].get("ok"):
@@ -6794,6 +6817,8 @@ def check_voice_samples(r):
     print("whom the page lists: %d; with a recording: %s" % (len(people), voiced))
     print("the sample: %s; the files: %s, then %s" % (d.get("sample"), d.get("files"), d.get("gone")))
     print("their page: %s" % json.dumps(d.get("person"), ensure_ascii=False)[:900])
+    need([x.get("ok") for x in d.get("beside", [])] == [True] * 3, "the player's files beside: %s" % d.get("beside"),
+         failures)
     need(list(voiced.values()) == [("3 recordings \u00b7 7.0 s in use", "Chosen by EldenNet")],
          "those with a recording: %s" % voiced, failures)
     need(len(people) > 40 and all(v[1] == "No recording in your game" for v in people.values() if v[0] == "None"),
@@ -10276,7 +10301,11 @@ def browse_matters(paths, out):
         out["weigh"] = view.command(E, "memory.weigh", {"weigh": one["weigh"], "value": "Never forgotten"})
         out["open"] = "ended=" not in talk_since(paths)
         out["edit"] = view.command(E, "memory.edit", {"edit": one["edit"], "value": FORGET_EDITED})
-        out["ended"] = talk_since(paths)
+        for _ in range(50):  # the answer is there before the line: another thread writes the log
+            out["ended"] = talk_since(paths)
+            if "ended=" in out["ended"]:
+                break
+            time.sleep(0.1)
         out["after"] = view.wait(E, page, lambda b: any(m.get("whole") == MATTERS_SECOND["summary"] for m in kept(b)),
                                  timeout=60)
     except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
@@ -10308,7 +10337,7 @@ def check_matters(r):
     need(counts.get("scripted") == 5 and counts.get("memories") == 2, "the model server answered %s" % counts, failures)
     heard = [p for p in asked if "What you said before has been heard" in p]
     need(len(heard) == 1, "the requests that say so: %d" % len(heard), failures)
-    noticed = [p for p in asked if "a second time in the same words" in p or "over and over in the same words" in p]
+    noticed = [p for p in asked if "puts this to you again" in p or "over and over in the same words" in p]
     need(len(noticed) >= 2, "the requests that say it was asked before: %d" % len(noticed), failures)
     # The memory, while the talk stood open.
     kept = lambda b: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if memory_sort(m) == "k"]
@@ -18743,7 +18772,10 @@ def check_gal(r, kind, own=False):
     need(stores["params"] == "2" and stores["param_name_id"] == "1101", "params %s" % stores, failures)
     need(int(stores["playthroughs"]) >= (2 if kind == "reload" else 1) and stores["name_len"] == "13",
          "playthroughs %s, name %s" % (stores["playthroughs"], stores["name_len"]), failures)
-    need(int(status["renders"]) > 100 and int(status["render_present"]) > 100, "render feed %s/%s" %
+    # Nothing moves in this scene, so our own thread gives ten feeds a second (TaskOptions::rest_us). galtest follows one
+    # person of the first world alone, which with "reload" lasts 240 frames and the stall of 1.5 s: some 55 feeds.
+    present = 40 if kind == "reload" and own else 100
+    need(int(status["renders"]) > 100 and int(status["render_present"]) > present, "render feed %s/%s" %
          (status["renders"], status["render_present"]), failures)
     # The probe's slot searches found each AOB static's slot.
     found = {}

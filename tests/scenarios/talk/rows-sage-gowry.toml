@@ -1,0 +1,85 @@
+# gowry: what their own list holds stands in the prompt (O285; tests/rows). Our own scenario and
+# invented data; the entries and the replies are our own, and no list of the game has them.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "rows-sage-gowry"
+persona = "gowry"
+overrides = "pilot-overrides"
+mock = "rows-sage-gowry.mock.toml"
+
+[world]
+param = 81431
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v93_caelid"
+walk = true
+meet = true
+list = [
+  { words = "Ask after the drowned chapel", leads = "talk" },
+  { words = "Ask after the woman who mends nets", leads = "talk" },
+]
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "This place stinks of rot."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "What can you do for me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "Who mends the nets around here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+
+[[step]]
+do = "say"
+text = "Do you sell anything?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0

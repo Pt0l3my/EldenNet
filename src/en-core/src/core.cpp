@@ -20,6 +20,7 @@
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/goods_asked.hpp"
 #include "en/core/here.hpp"
 #include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
@@ -1863,6 +1864,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
+  w.goods_screen = behaviour_.goods_screen;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
@@ -1969,23 +1971,22 @@ void Core::want_rows(Outputs& out) {
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
-// The Tarnished asked for goods by the words of an entry that opens them, as the box's button says them (O285): they
-// show once the line is the talk's. One that asks for something else leaves what is open as it is: the player puts it
-// away.
+// The Tarnished asked for goods, by the words of an entry that opens them, as the box's button says them, or in words of
+// their own (O285): they show once the line is the talk's. One that asks for something else leaves what is open as it
+// is: the player puts it away.
 void Core::ask_goods(const proto::UiEvent* ui) {
   const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  for (const TalkRow& row : rows_->rows) {
-    if (row.leads == TalkRow::Leads::Shop && row.words == said->text) goods_ = row.entry;
-  }
+  if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
 }
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
-// is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
+// is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
+// companion with no body has no place for one.
 void Core::person_menu(Outputs& out) {
   const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
-  if (augur_.world().world().native_talk_since) return;
+  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) return;
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;

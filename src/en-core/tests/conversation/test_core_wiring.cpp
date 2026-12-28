@@ -469,6 +469,14 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   CHECK(o.ui.person->entries == std::vector<std::string>{"See the lamps", "Ask after the ford"});
   CHECK_FALSE(o.ui.person->talking);
   CHECK_FALSE(o.ui.person->at_hand);  // the game offers nothing with them
+  // While the game's own list or question is up, ours is not there; and it comes back once that one is gone.
+  for (const bool up : {true, false}) {
+    s.t += 250;
+    proto::WorldSnapshot w = with_keeper(test::world(s.t));
+    w.ui.talk_window = up;
+    o = s.feed(in(w));
+    CHECK(o.ui.person.has_value() == !up);
+  }
   const auto tracks = std::ranges::find_if(o.game, [](const proto::GameCommand& c) {
     return std::holds_alternative<proto::GameCommand::SetTracked>(c.payload);
   });
@@ -518,6 +526,28 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   o = s.feed(in(loading(s.t)));
   CHECK_FALSE(o.rows_want);
   CHECK(o.ui.chat.offers.empty());
+}
+
+TEST_CASE("goods are asked for in the player's own words as well (0024 §5)") {
+  const auto open_after = [](std::string_view line) {
+    Session s;
+    REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+    (void)s.feed(in(data_ready()));
+    (void)s.feed(CoreInput{proto::NetHealth{true}});
+    (void)s.feed(in(playthrough_ready()));
+    s.world(30);
+    (void)s.feed(rows_of(0x500, kLampwright));
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{std::string(line)}}});
+    REQUIRE(o.ui.person);
+    REQUIRE(o.commits.size() == 1);
+    CHECK(o.commits[0].text == line);  // their own words are kept as any others
+    return o.ui.person->open;
+  };
+  CHECK(open_after("What do you sell?") == 1);
+  CHECK_FALSE(open_after("I don't want to buy anything."));
+  CHECK_FALSE(open_after("Is the lamp yours?"));
+  CHECK_FALSE(open_after("Will you teach me your craft?"));  // no entry of theirs teaches anything
 }
 
 TEST_CASE("with the switch off nobody's list is asked for or told") {

@@ -300,6 +300,9 @@ struct Behaviour {
   MemoryLimits memory;
   Safety safety = Safety::Faithful;
   AllowTable allow;
+  // The screen beside somebody may stand (offers.screen is not "never"): then whoever is asked for their goods is told
+  // that these lie open before the Tarnished.
+  bool goods_screen = true;
 
   // What is done with the game's own talk: nothing without the player's yes, whatever the build or debug.game_talk says.
   [[nodiscard]] TakenWay talk_way() const noexcept { return features.game_talks ? game_talk : TakenWay::Off; }

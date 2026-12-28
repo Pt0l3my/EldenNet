@@ -54,6 +54,7 @@ struct Scene {
   std::vector<std::string> just_now;  // at most three lines this persona saw or heard
   std::string you_now;                // the "you, now" line, when the persona is hurt, fighting or afflicted (O35)
   std::vector<std::string> offers;    // what the Tarnished can have of this persona here, as the game words it (O285)
+  bool goods_open = false;            // this line asked for their goods, and a screen shows these (0024 §5)
 
   friend bool operator==(const Scene&, const Scene&) = default;
 };

@@ -1,0 +1,91 @@
+# roderika: what their own list holds stands in the prompt (O285; tests/rows). Our own scenario and
+# invented data; the entries and the replies are our own, and no list of the game has them.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "rows-many-roderika"
+persona = "roderika"
+overrides = "pilot-overrides"
+mock = "rows-many-roderika.mock.toml"
+
+[world]
+param = 81402
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v48_stormhill"
+walk = true
+meet = true
+list = [
+  { words = "Ask after the stair into the sea", leads = "talk" },
+  { words = "Ask after the red kite", leads = "talk" },
+  { words = "Ask after her winter coat", leads = "talk" },
+  { words = "Ask after the child who counted crows", leads = "talk" },
+  { words = "Ask after the song without an end", leads = "talk" },
+  { words = "Ask after the empty cradle", leads = "talk" },
+  { words = "Ask after the ferry at dusk", leads = "talk" },
+  { words = "Ask after the candle maker", leads = "talk" },
+]
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Are you warm enough?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "What can I ask you about?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "Is there really a stair that goes down into the sea?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+
+[[step]]
+do = "say"
+text = "Can you teach me to fight?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0

@@ -325,6 +325,20 @@ TEST_CASE("eval: a scenario's errors") {
   CHECK(good->extras[0].param == 9);
   REQUIRE(good->steps[0].fact.has_value());
   CHECK(good->steps[0].fact->value == "1");
+  // What the partner's own list holds (O285): its entries by their place, each with what it leads to.
+  const std::string listed = "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n";
+  const auto list = parse_eval_scenario(listed + "list = [{ words = \"See the lamps\", leads = \"shop\" }, "
+                                                 "{ words = \"Ask after the ford\", leads = \"talk\" }]\n"
+                                                 "[[step]]\ndo = \"open\"\n",
+                                        ".");
+  REQUIRE(list.has_value());
+  CHECK(list->list == std::vector<core::TalkRow>{{1, "See the lamps", core::TalkRow::Leads::Shop},
+                                                 {2, "Ask after the ford", core::TalkRow::Leads::Talk}});
+  for (const std::string wrong : {"{ words = \"See the lamps\" }", "{ words = \"Leave\", leads = \"leave\" }",
+                                  "{ leads = \"talk\" }", "3"}) {
+    CAPTURE(wrong);
+    CHECK_FALSE(parse_eval_scenario(listed + "list = [" + wrong + "]\n[[step]]\ndo = \"open\"\n", ".").has_value());
+  }
   const auto no_state =
       parse_eval_scenario("schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n[[step]]\ndo = \"flags\"\n", ".");
   REQUIRE_FALSE(no_state.has_value());
