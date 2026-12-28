@@ -38,7 +38,7 @@ class TaskBody {
   virtual ~TaskBody() = default;
   virtual void run(const proto::GameThread& gt, const FrameCtx& frame) = 0;
   // Between two runs, for a reader on a thread of our own (ReaderLoop): how soon it wants to look again, in µs, 0 for not
-  // before the next run; and that look, which reads next to nothing.
+  // before the next run; and that look, which reads next to nothing. A body that wraps another passes both on.
   [[nodiscard]] virtual std::uint64_t look_us() const noexcept { return 0; }
   virtual void look(const proto::GameThread&, const FrameCtx&) {}
 

@@ -5608,7 +5608,8 @@ def check_talk_floating(r, up_cm=240):
         print("over the head: %s" % e)
         need(frames >= 60 and moved >= 0.95 * frames, "the words stood still in %d of %d frames: %s" % (frames - moved,
              frames, e), failures)
-        need(0 < int(e.get("gap_us", "0")) < 50000, "the camera's readings %s apart" % e.get("gap_us"), failures)
+        # One for each of the game's frames (60 a second), not for each run of the reader (30).
+        need(0 < int(e.get("gap_us", "0")) < 25000, "the camera's readings %s apart" % e.get("gap_us"), failures)
     return failures
 
 
