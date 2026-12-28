@@ -107,8 +107,6 @@ to = "lore.powers.golden_order.order#school"
 to      = "lore.places.dragonbarrow.sanctum#beast"
 when    = ["since('hold')"]
 spoiler = 1
-[[belongs.tie]]                     # what is sold here has its price beside it (B209)
-to = "lore.customs.trade.prices"
 
 [[stages]]
 id = "by_the_village"

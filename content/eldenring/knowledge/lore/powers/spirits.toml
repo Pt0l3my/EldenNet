@@ -16,7 +16,7 @@ src     = ["lore-note:powers.spirits.ashes"]
 content = "base"
 drafted = "assisted"
 review  = "B7-tarnished-ground"
-text    = "The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell."
+text    = "Spirit ashes, the ashes of the dead, can be called up to fight beside a Tarnished who carries the right bell."
 
   # Names a craft met later. It waited for one Great Rune until B46 (O235).
   [[entry.part]]

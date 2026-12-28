@@ -16,7 +16,7 @@ known asked fact s0 text me_kept
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
-    A few bears grow to a monstrous size, and nothing else in the woods will face one.
+    Runebears are bears grown to a monstrous size, and nothing else in the woods will face one.
 known topic fact s0 text lore.beasts.birds.birds
     Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.birds.birds#warhawks
@@ -24,7 +24,8 @@ known topic fact s0 text lore.beasts.birds.birds#warhawks
 known topic fact s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
 known topic fact s0 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
+    Some warriors eat a dragon's heart to take its power, which is called dragon communion, and are said to lose their
+    own shape for it in the end.
 known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
@@ -39,14 +40,14 @@ known topic fact s0 text lore.beasts.horrors.deathbirds
     On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
     is gone.
 known topic fact s0 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
+    Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their
+    arms. They can shut a man up inside them.
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
 known topic fact s0 text lore.beasts.horrors.creeping_hands
-    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
-    come in numbers, and the largest could hold a man.
+    About Caria Manor, and in other lonely places, great severed hands called fingercreepers go about on their own
+    fingers. The small ones come in numbers, and the largest could hold a man.
 known topic fact s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
@@ -54,11 +55,11 @@ known topic fact s0 text lore.beasts.horrors.revenants#bells
     Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
     is in sight.
 known topic fact s0 text lore.beasts.horrors.tree_wardens
-    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
-    strikes down whoever comes to the tree. Fire hurts it most.
+    By many of the minor Erdtrees stands an Erdtree Avatar, a huge, headless thing like a walking tree stump, with a
+    great staff. It strikes down whoever comes to the tree. Fire hurts it most.
 known topic fact s0 text lore.beasts.horrors.poison_flowers
-    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
-    poison dust, and fire is the best thing against them.
+    The great flowers called Miranda feed on flesh, and grow in ruins and wet woods, with small ones creeping about
+    them. They scatter a poison dust, and fire is the best thing against them.
 known topic fact s0 text lore.beasts.horrors.imps
     Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
     until someone comes near.
@@ -88,7 +89,8 @@ known topic fact s0 text lore.beasts.vermin.vermin
 known topic fact s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
 known topic fact s0 text lore.beasts.vermin.scarabs
-    Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+    Scarabs are beetles that roll a shining ball before them. They flee from travellers, and leave something of worth
+    behind when caught.
 known topic fact s0 text lore.beasts.vermin.slugs
     Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
     whoever it hits can hardly run.
@@ -106,8 +108,8 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
 known topic fact s0 text lore.customs.burial.rites#watchdogs
-    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
-    them.
+    The stone guardians of the catacombs are called watchdogs, though they are made in the shape of great cats, and imps
+    creep about in the dark near them.
 known topic fact s0 text lore.customs.counsel.golden_rider
     The knight in gold on the road to the Church of Elleh throws sorcery back from his shield, and is best met from the
     saddle. Nobody has to meet him: there is room to go round him.
@@ -115,8 +117,8 @@ known topic fact s0 text lore.customs.counsel.sorcerers
     Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
     or a wall stops most of what they throw.
 known topic fact s0 text lore.customs.counsel.night_riders
-    A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given
-    room, he calls up another horse.
+    A black rider of the Night's Cavalry falls when the horse under him is killed. Whoever stays close to him then has
+    the best of it: given room, he calls up another horse.
 known topic fact s0 text lore.customs.daily.food
     Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
     pickle birds' feet and pick them clean.
@@ -148,7 +150,7 @@ known topic fact s0 text lore.customs.law.gaols#prisoner
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
-    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+    The Night's Cavalry, riders in black armour, hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
 known topic fact s0 text lore.customs.roads.perils
@@ -194,7 +196,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#fields
 known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
     Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.customs.war.arenas
-    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+    A great round arena, the Limgrave Colosseum, stands in the north of Limgrave, and there are others in the lands
+    beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.customs.war.arenas#wardens
@@ -381,8 +384,8 @@ known topic fact s0 text lore.peoples.soldiery.kaiden
     The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
     riders.
 known topic fact s0 text lore.peoples.soldiery.helmed
-    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
-    fight is near.
+    There are huge madmen who go about with the whole head locked in a great round helm, and are called pumpkin heads
+    for it. They are quiet enough until a fight is near.
 known topic fact s0 text lore.peoples.soldiery.banished
     Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They
     fight as well as any knight alive, and serve whoever will have them.
@@ -446,7 +449,8 @@ known topic fact s0 text lore.places.limgrave.shore#dens
 known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
-    A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
+    A boatman of bones, a Tibia Mariner, is said to row among the ruins of Summonwater Village, sounding a horn that
+    calls up the dead.
 known topic fact s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic fact s0 text lore.places.limgrave.burnt_ruins
@@ -518,7 +522,7 @@ known topic fact s0 text lore.places.liurnia.manor
 known topic fact s0 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 known topic fact s0 text lore.places.liurnia.manor#seat
-    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
+    Caria is the lake country's royal house, Rennala's own, and Caria Manor is its seat.
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic fact s0 text lore.places.liurnia.lift
@@ -550,7 +554,7 @@ known topic fact s0 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
 known topic fact s0 text lore.places.liurnia.highways#belfries
-    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are waygates among them that lead somewhere far
     off.
 known topic fact s0 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
@@ -654,7 +658,7 @@ known topic fact s0 text lore.places.liurnia.animals
     not.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
-    to one who carries the academy's key.
+    to one who carries the academy's glintstone key.
 known topic fact s0 text lore.powers.blood.blades
     Some of the Tarnished who hunt their own kind set their blades alight with blood.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -698,8 +702,8 @@ known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
-    Ring was broken.
+    The great shards of the Elden Ring are called Great Runes. The demigods who took them up when the Ring was broken
+    are called shardbearers.
 known topic fact s0 text lore.powers.ring_and_runes.ring#lord
     Whoever is Elden Lord sits beside the queen and rules the whole of the Lands Between. Marika had Godfrey and after
     him Radagon, and the seat has stood empty ever since.
@@ -732,7 +736,8 @@ known topic fact s0 text lore.things.crafts.smithing#miners
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
-    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+    The arts of battle are skills of arms, and what holds one is called an ash of war. They can be bought from those who
+    teach them, and set into a weapon.
 known topic fact s0 text lore.things.crafts.battle_arts#whetblades
     An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
     and give an edge another temper.
@@ -844,8 +849,8 @@ known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
-    Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
-    opening.
+    Some doors are barred by a mist and a stone imp, and open only to a stonesword key, a key of stone shaped like a
+    sword, which is spent in the opening.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals#imbued
     The gates on the hill of the Four Belfries want a stone key of another sort, one with a power set in it. Few of
     those are left.
@@ -858,12 +863,12 @@ known topic fact s0 text lore.things.wayside.pointing_statues
     By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
     the nearest catacomb, and a light runs from it when it is touched.
 known topic fact s0 text lore.things.wayside.waygates
-    Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
-    away.
+    Here and there stands a waygate, a gate of pale light between old stones, and whoever steps through it comes out
+    somewhere far away.
 known topic fact s0 text lore.things.wayside.trap_chests
     Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off.
 known topic fact s0 text lore.things.wayside.walking_tombs
-    Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+    The wandering mausoleums are great stone tombs that walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.updraughts
     Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.things.wayside.golems
@@ -899,13 +904,13 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
 known topic rumour s0 text lore.beasts.the_dead.risen#boatmen
-    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
-    Deathroot.
+    Boatmen of bone, the Tibia Mariners, have been seen adrift on shallow water, calling up the dead around them, and
+    they are said to carry Deathroot.
 known topic rumour s0 text lore.beasts.vermin.vermin#ants
     Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
 known topic rumour s0 text lore.beasts.vermin.pests
-    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
-    many arms. They make those spears themselves, so they are no mere beasts.
+    The pests are pale creatures like prawns as tall as a man. They crawl about the lands touched by the scarlet rot,
+    with spears in their many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
@@ -931,7 +936,8 @@ known topic rumour s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
-    The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
+    The black riders of the Night's Cavalry once had an omen for their captain, and were the death of many a great
+    warrior.
 known topic rumour s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
@@ -1056,8 +1062,8 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
-    of it, and went down there to look for a revelation.
+    The Claymen, slow men of clay by the rivers underground, were priests once. They served a dynasty so old that little
+    is told of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.ancients.broken_city
     One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
     and its own stars went out.
@@ -1241,7 +1247,8 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#dunes
 known topic rumour s0 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 known topic rumour s0 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+    Before the Caelid Colosseum, the arena in the north of Caelid, sits a jar of huge size, and whoever greets it is put
+    to the proof.
 known topic rumour s0 text lore.places.caelid.caves#abandoned
     The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a
     fallen tree. The scarlet rot has filled it.
@@ -1318,7 +1325,7 @@ known topic rumour s0 text lore.places.gelmir.heat
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
@@ -1334,7 +1341,7 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
     who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+    Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
@@ -1468,8 +1475,8 @@ known topic rumour s0 text lore.powers.fingers.two_fingers
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
     A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
 known topic rumour s0 text lore.powers.gods.outer
-    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
-    them.
+    There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who
+    worship them.
 known topic rumour s0 text lore.powers.gods.outer#kinds
     The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
@@ -1494,7 +1501,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 known topic rumour s0 text lore.powers.spirits.ashes
-    The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+    Spirit ashes, the ashes of the dead, can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 known topic rumour s0 text lore.powers.spirits.ashes#glovewort
@@ -1528,7 +1535,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
@@ -1589,7 +1596,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.
@@ -1659,7 +1666,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
@@ -1723,7 +1730,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 + known topic fact s0 text lore.figures.by_name.moongrum
@@ -1755,7 +1762,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s2 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic fact s2 text lore.places.underground.rivers#ancestors
-    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
+    By the Siofra live the ancestral followers, a folk apart, who keep the rites of their ancestors; the Erdtree's faith
+    is not theirs.
 + known topic fact s2 text lore.places.underground.rivers#city
     Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
 + known topic fact s0 text lore.places.underground.traders#siofra
@@ -1799,7 +1807,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
@@ -1841,8 +1849,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
-    The boatman of bones who rowed among the ruins of Summonwater Village is gone from there, and his horn is heard no
-    more.
+    The Tibia Mariner, the boatman of bones who rowed among the ruins of Summonwater Village, is gone from there, and
+    his horn is heard no more.
 + known topic fact s0 v1 lore.places.limgrave.sentinel_road#rider
     The Tree Sentinel, the knight in gold who long rode the road to the Church of Elleh, is seen there no more.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
@@ -1891,7 +1899,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 + known topic rumour s3 text lore.places.underground.blood_palace
@@ -1937,7 +1945,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
@@ -2024,7 +2032,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.
@@ -2071,7 +2079,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.
 
@@ -2346,7 +2354,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.
@@ -2487,7 +2495,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s2 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic fact s2 text lore.places.underground.rivers#ancestors
-    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
+    By the Siofra live the ancestral followers, a folk apart, who keep the rites of their ancestors; the Erdtree's faith
+    is not theirs.
 + known topic fact s0 text lore.places.underground.traders#siofra
     By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
     outside.
@@ -2529,6 +2538,6 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula was Godrick's, and has had no lord since his death.

@@ -44,5 +44,5 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   audience = ["kind:death_wise", "kind:traveller~rumour"]
   topics  = ["boatman", "boatmen of bone", "skeleton in a boat", "tibia mariner", "mariner"]
   looks   = ["skeleton", "rowing", "paddling", "floating", "water", "blowing", "purple"]
-  lexicon = ["Deathroot"]
-  text    = "Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."
+  lexicon = ["Deathroot", "Tibia", "Mariners"]
+  text    = "Boatmen of bone, the Tibia Mariners, have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."

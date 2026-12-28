@@ -27,7 +27,8 @@ text    = "Margit, the horned warden on the bridge to Stormveil Castle, holds ea
   audience = ["kind:robber"]
   spoiler  = 1
   topics   = ["old shackle", "the shackle", "that shackle", "margit's shackle", "bind the warden"]
-  text     = "An old shackle, made long ago to bind the horned warden of Stormveil's bridge, can still pull him to the ground for a moment."
+  lexicon = ["Margit"]
+  text     = "An old shackle, made long ago to bind Margit, the horned warden of Stormveil's bridge, can still pull him to the ground for a moment."
 
 [[entry]]
 id      = "lore.customs.counsel.castle_lord"
@@ -151,8 +152,9 @@ audience = [
 when    = ["true"]
 spoiler = 0
 topics  = ["night's cavalry", "beat the black rider", "fight the black rider", "kill the black rider", "beat the night rider", "fight the night rider", "beat the dark rider", "beat the black knight", "fight the black knight"]
+lexicon = ["Night", "Cavalry"]
 src     = ["lore-note:customs.counsel.night_riders"]
 content = "base"
 drafted = "assisted"
 review  = "B206-how-the-great-foes-fight"
-text    = "A rider in black falls when the horse under him is killed. Whoever stays close to him then has the best of it: given room, he calls up another horse."
+text    = "A black rider of the Night's Cavalry falls when the horse under him is killed. Whoever stays close to him then has the best of it: given room, he calls up another horse."

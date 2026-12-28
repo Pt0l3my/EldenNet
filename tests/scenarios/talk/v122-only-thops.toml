@@ -1,11 +1,11 @@
-# thops: asked what a thing costs, the prompt says where the price is seen (B209; docs/lore/reviews/B209 on docs/lore).
-# Our own scenario, invented data and replies.
+# thops: V122's questions, each at a first meeting (docs/lore/reviews/V122 on docs/lore). Our own scenario, invented data
+# and replies.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
-name = "b209-price-thops"
+name = "v122-only-thops"
 persona = "thops"
 overrides = "pilot-overrides"
-mock = "b209-price-thops.mock.toml"
+mock = "v122-only-thops.mock.toml"
 
 [world]
 param = 81427
@@ -26,7 +26,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "What does a spell cost?"
+text = "What are the omenkillers?"
 
 [[step]]
 do = "wait"
@@ -37,5 +37,3 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["What a thing costs, be it goods"]
-prompt_lacks = ["a trader names a price"]

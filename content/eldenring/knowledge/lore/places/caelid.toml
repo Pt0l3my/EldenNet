@@ -189,13 +189,14 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
+lexicon = ["Colosseum"]
 near    = ["arena", "big jar", "giant jar"]
 see     = ["lore.customs.war.arenas"]
 src     = ["lore-note:places.caelid.arena"]
 content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
-text    = "Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof."
+text    = "Before the Caelid Colosseum, the arena in the north of Caelid, sits a jar of huge size, and whoever greets it is put to the proof."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]

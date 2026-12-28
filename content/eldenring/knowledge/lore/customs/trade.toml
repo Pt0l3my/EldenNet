@@ -48,19 +48,6 @@ text    = "Trade is done at a wayside fire: the buyer comes to the seller, and n
   topics  = ["market", "markets", "war"]
   text    = "Since the war there are no markets. What is sold has been made, found or taken by its seller."
 
-# B209: asked what a thing costs, a seller made up a number (V119, V120), while the game shows the true one beside it.
-[[entry]]
-id      = "lore.customs.trade.prices"
-audience = ["kind:trader", "kind:teacher", "kind:crafter"]
-when    = ["true"]
-spoiler = 0
-topics  = ["price", "cost", "how much for", "how much is", "how much are", "how much do you want", "how much do you ask", "how many runes", "discount", "cheaper", "too expensive", "lesson cost"]
-src     = ["lore-note:customs.trade.prices"]
-content = "base"
-drafted = "assisted"
-review  = "B209-what-it-costs"
-text    = "What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the same for every buyer, and nobody names it beforehand."
-
 # B194: what is won by felling somebody, apart from what a fallen Tarnished leaves lying (V108 mixed the two).
 [[entry]]
 id      = "lore.customs.trade.runes_won"

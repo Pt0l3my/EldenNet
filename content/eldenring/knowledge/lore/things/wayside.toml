@@ -43,7 +43,7 @@ src     = ["lore-note:things.wayside.waygates"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far away."
+text    = "Here and there stands a waygate, a gate of pale light between old stones, and whoever steps through it comes out somewhere far away."
 
 [[entry]]
 id      = "lore.things.wayside.trap_chests"
@@ -71,7 +71,7 @@ src     = ["lore-note:things.wayside.walking_tombs"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
+text    = "The wandering mausoleums are great stone tombs that walk the land on legs of their own, tolling a bell as they go."
 
   # B20: what they carry, as those who know the dead hold it. No names.
   [[entry.part]]

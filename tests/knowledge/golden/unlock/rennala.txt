@@ -15,8 +15,8 @@ known always fact s0 text bio_knows#line_1
 known always fact s0 text bio_knows#line_2
     You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
+    Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their
+    arms. They can shut a man up inside them.
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
@@ -93,7 +93,7 @@ known topic fact s0 text lore.places.liurnia.animals
     not.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
-    to one who carries the academy's key.
+    to one who carries the academy's glintstone key.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 text lore.powers.moon_and_stars.stars#moon
@@ -124,8 +124,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
 known topic rumour s0 text lore.beasts.horrors.creeping_hands
-    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
-    come in numbers, and the largest could hold a man.
+    About Caria Manor, and in other lonely places, great severed hands called fingercreepers go about on their own
+    fingers. The small ones come in numbers, and the largest could hold a man.
 known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
     has looked down on whoever came to him.
@@ -150,8 +150,8 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
-    of it, and went down there to look for a revelation.
+    The Claymen, slow men of clay by the rivers underground, were priests once. They served a dynasty so old that little
+    is told of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.ancients.broken_city
     One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
     and its own stars went out.
@@ -184,7 +184,7 @@ known topic rumour s0 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
 known topic rumour s0 text lore.places.liurnia.highways#belfries
-    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are waygates among them that lead somewhere far
     off.
 known topic rumour s0 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
@@ -273,8 +273,8 @@ known topic rumour s0 text lore.places.liurnia.way_out
 known topic rumour s0 text lore.places.liurnia.wading
     Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across.
 known topic rumour s0 text lore.powers.gods.outer
-    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
-    them.
+    There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who
+    worship them.
 known topic rumour s0 text lore.powers.gods.outer#kinds
     The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon

@@ -39,11 +39,12 @@ audience = ["kind:warrior", "kind:folk~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["arena", "colosseum", "duel"]
+lexicon = ["Colosseum"]
 src     = ["lore-note:customs.war.arenas"]
 content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
-text    = "A great round arena stands in the north of Limgrave, and there are others in the lands beyond."
+text    = "A great round arena, the Limgrave Colosseum, stands in the north of Limgrave, and there are others in the lands beyond."
 
   [[entry.part]]
   id      = "rite"

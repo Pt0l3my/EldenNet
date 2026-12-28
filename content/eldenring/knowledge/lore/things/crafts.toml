@@ -41,13 +41,13 @@ audience = ["kind:teacher", "kind:warrior", "kind:crafter", "kind:tarnished", "k
 subjects = ["npc:bernahl"]
 when    = ["true"]
 spoiler = 0
-topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill", "weapon get a skill", "skill for a weapon", "skills for my weapon"]
+topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill", "weapon get a skill", "skill for a weapon", "skills for my weapon", "ash of war"]
 see     = ["lore.things.crafts.smithing"]
 src     = ["lore-note:things.crafts.battle_arts"]
 content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
-text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
+text    = "The arts of battle are skills of arms, and what holds one is called an ash of war. They can be bought from those who teach them, and set into a weapon."
 
   # B103
   [[entry.part]]

@@ -37,5 +37,5 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["The horned warden who barred the bridge to Stormveil Castle is gone from it"]
+prompt_has = ["Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it"]
 prompt_lacks = ["holds each blow back"]
