@@ -754,8 +754,7 @@ class Runs {
         ++one[0], one[1] += answers.size() == 1;
       }
       const TalkHalt why = found->lines.why;
-      const bool names = why == TalkHalt::Asks || why == TalkHalt::Again || why == TalkHalt::Choice || why == TalkHalt::Unclear ||
-                         why == TalkHalt::Odd;
+      const bool names = why != TalkHalt::Flag;
       ++all[{What::Then, static_cast<std::int64_t>(why), names ? found->lines.asks : 0}][0];
     }
     if (const auto silent = all.find({What::Silent, 0, 0}); silent != all.end()) silent->second[1] = runs;
@@ -774,8 +773,7 @@ class Runs {
     std::array<TalkCount::Said, kTalkFlagWays> said{};
     for (const Run& its : runs) {
       const std::uint32_t way = its.of.way, lines = its.lines - std::min(its.lines, its.before);
-      const bool names = its.why == TalkHalt::Asks || its.why == TalkHalt::Again || its.why == TalkHalt::Choice ||
-                         its.why == TalkHalt::Unclear || its.why == TalkHalt::Odd;
+      const bool names = its.why != TalkHalt::Flag;
       auto& [scripts, spoke] = halts[{way, its.why, names ? its.asks : 0}];
       ++scripts, spoke += lines != 0;
       if (its.lines != 0) {

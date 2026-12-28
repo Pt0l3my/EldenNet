@@ -11,7 +11,8 @@
 // How a script runs is a lead, borne out by no game: every machine that is out looks at its branches once a step, the one
 // that called before the one it called; the first branch that holds is taken; a machine that is called begins after the
 // calls beside it; one whose caller goes on is dropped. A part (TalkParts) looks after the state that began it, and is
-// dropped with a machine further out.
+// dropped with a machine further out. A machine has one part out at a time: another that it begins comes in place of the
+// first, and the same one goes on where it is.
 #include <algorithm>
 #include <compare>
 #include <cstdint>
@@ -110,9 +111,11 @@ enum class TalkHalt : std::uint8_t {
   Unclear,  // the script does what isn't read here, and what it does next isn't known: `asks` is a TalkUnclear, or the
             // byte (128 and more) of its words that something not known came from
   Odd,      // words that don't come out: `asks` is the byte at which they stop
-  TooLong,
+  TooLong,  // more than a NextLineLimits allows: `asks` is a TalkBound
   Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
 };
+
+enum class TalkBound : std::uint8_t { Steps = 1, Lines, Depth, Work, Offered };
 
 enum class TalkUnclear : std::uint8_t {
   Words = 1,  // words that come to something not known, and nothing tells why

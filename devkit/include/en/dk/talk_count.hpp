@@ -172,7 +172,7 @@ struct TalkCount {
   struct Halt {
     std::uint32_t stir = 0, flags = 0;
     TalkHalt why = TalkHalt::Over;
-    std::int64_t question = 0;  // with Asks, Again and Choice; with Unclear and Odd what TalkHalt tells of
+    std::int64_t question = 0;  // with Asks, Again and Choice; with Unclear, Odd and TooLong what TalkHalt tells of
     std::uint32_t scripts = 0, spoke = 0;
   };
   struct Said {

@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 25u
+#define EN_DK_ABI 26u
 
 #ifdef __cplusplus
 extern "C" {
@@ -509,10 +509,11 @@ enum {
                                its turn among the stirs that were followed, 0 for none, scripts that then ask what
                                they didn't ask before */
   EN_DK_TALLY_HALT = 12,    /* of: the stir, the way of the flags, why (0 over, 1 asks again, 2 comes round, 3 waits, 4 asks
-                               what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 too long, 8 odd, 9 a
+                               what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 odd, 8 too long, 9 a
                                choice), the question; with 6 what isn't read (1 to 10, or from 128 the byte that put
-                               something not known into the words: en/dk/next_lines.hpp), with 8 the byte at which the
-                               words stop; n: scripts, those of them that said a line */
+                               something not known into the words: en/dk/next_lines.hpp), with 7 the byte at which the
+                               words stop, with 8 what there is too much of (1 steps, 2 lines, 3 machines out at once, 4
+                               words worked out, 5 answers offered); n: scripts, those of them that said a line */
   EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */
   EN_DK_TALLY_WORK = 14,    /* n: millions of bytes worked out, 1 when the search was cut short */
   EN_DK_TALLY_SETTLED = 15, /* of: a question, the answer that it has where nothing happens; n: scripts that ask it then, 1 when
