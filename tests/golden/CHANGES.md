@@ -11,6 +11,9 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-28 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt` and the browser's
+  text of the closed game: The screen beside them, on Settings › Interface (`offers.screen`, 0024 §4), and the guides'
+  words on it and on a merchant's goods (keys, privacy); drawn by GraceUI 0.2.196.
 - 2026-12-27 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt`, the browser's text of
   the closed game and topics.json of the six states: What you can ask of them, on Settings › Interface (O285), and the
   guides' words on it (keys, privacy, what is sent).
