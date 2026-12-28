@@ -573,6 +573,20 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
         CAPTURE(turned);
         CHECK(only_these(open, then, true));
         CHECK(only_these(then, open, false));
+        // And asked again with what it needs, until that is nothing new, it is the list with every flag known.
+        Flags told = {{1, true}, {2, false}};
+        TalkChoices at = c;
+        for (bool more = true; more && !at.cut_short;) {
+          more = false;
+          for (const std::uint32_t flag : at.needs) {
+            if (const auto its = so.find(flag); its != so.end()) more = told.insert(*its).second || more;
+          }
+          if (more) at = choices(talk, now(told), {});
+        }
+        const TalkChoices known = choices(talk, now(so), {});
+        if (at.cut_short || known.cut_short) continue;
+        CHECK((only_these(at, known, true) && only_these(known, at, true)));
+        CHECK((only_these(at, known, false) && only_these(known, at, false)));
       }
     }
     const Bytes file = invented::talk(talk);
