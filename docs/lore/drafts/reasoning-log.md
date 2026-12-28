@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2126 (2026-12-28). Three wait.
+The last numbered one is WHY 2126 (2026-12-28). Four wait.
 
 **2026-12-27 · METHOD · A search word typed with one slip of the fingers can be read, if the words that lie beside it
 are listed.** `#lore #prompt #pick`
@@ -43,3 +43,16 @@ stands at every turn is written to be true at every turn ("what you have already
 program lends it only where it holds. And a test of what a sentence takes away needs as many replies as the test of
 what it mends: here all of the loss hung on one person's four. Refs: V117
 (`docs/lore/reviews/V117-the-flow-second-round.md`), V116, WHY§2126.
+
+**2026-12-28 · METHOD · A sentence that worked in two rounds with much the same people failed with others: what was
+measured was the talks, not the sentence.** `#lore #prompt #measure`
+Two rounds had shown that one sentence in the task nearly ends the pressing of a want with one larger model: 32
+replies down to 3 of 36, then 39 down to 9 of 48. Both used much the same people and the same kind of talk. A third
+round took other lines and three other people, and the same sentence brought 38 down to 27 of 48. So the first two had
+measured those talks more than the sentence. Two things made the difference. Somebody whose manner is to command goes
+on commanding whatever the sentence says (7 or 8 of 8). And some lines lead to the want by themselves: who mends
+clothes is right to speak of the lost needle when told of a torn sleeve, and counting that as pressing blames a good
+reply. What follows for a shared sentence: before it goes in, it is tried on people and lines that had no part in
+finding it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed
+beforehand, for a fourth and a fifth would find something by chance. Refs: V118
+(`docs/lore/reviews/V118-the-flow-third-round.md`), V116, V117, WHY§2126.
