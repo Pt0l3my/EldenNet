@@ -60,3 +60,7 @@ one away.
 
 - The names' own rule (B87) is untouched.
 - What the pages show as read ("malania" as Malenia) shows names alone. The slips read are not shown.
+
+Later (2026-12-27, B201): the check behind point 4 had counted every word of the content files as known, and the game
+counts only those of its texts. 21 common words more were misread ("area" as arena, "class" as claws). They stand in
+`as_typed` now, which holds 1,043 words. Check a new list with the game's own reading, never with a copy of its rule.
