@@ -572,3 +572,67 @@ undone within a frame. The trial counts that.
 
 If neither way stays, the heading is worked out elsewhere. Then the ways left are a call of the game's own code, or an
 animation of the game's with the turn in it, asked for by a number. Both are new questions to the owner.
+
+## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
+
+The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
+turned off for ten seconds and put back, offline, on a test character, with the saves copied first and End as the way
+out. They were told what could go wrong: the game may switch it straight back on, so that nothing is seen; the compass
+may stay hidden; at worst a crash. Not in it: moving the compass, any other part of the HUD, a call or a hook, a file, and
+the switch in EldenNet itself.
+
+### 10.1 What is written, and what is known of it
+
+One byte: the HUD's object +0x1070, from 1 to 0 and back to 1. Round 65 (FACT): 1 while the compass is drawn; 0 with HUD
+Off, on the map and on the System page. Round 38 (FACT for the reading): 0 in a great foe's fight as well, while the bars
+of the player and of the foe are up. So the byte is the compass's and not the whole HUD's, and the test needs no fight.
+Beside it, +0x1068 reads 1 while a menu is open and 0 in the world (round 65; one round, so it serves as a caution alone).
+
+Not known: whether the game works the byte out anew at each frame, or only when something changes. The test tells.
+
+### 10.2 The two ways, in one package
+
+- **Once** (`switch_off`): one write of 0, then only looks, a thousand a second. If the game writes over it, the count
+  says after how long, and the change is over.
+- **Held** (`switch_hold`): the same, and 0 is written again whenever the game has put 1 there, at most once a
+  millisecond. It shows whether holding is enough to keep the compass away, or whether it flickers.
+
+If the first stays, a setting needs one write. If only the second works, it needs a write at each frame, before the HUD is
+drawn: a frame step is a question of its own (O65).
+
+### 10.3 What it looks at before each write
+
+- The HUD's static still leads to the same object, and that object's first word is still its class's.
+- The memory is the game's plain data, and the byte holds 1, or our 0.
+- No menu is open, by +0x1068. **Under a menu nothing is written, neither ours nor the way back:** there the byte is the
+  game's to set. It goes back the moment the menu is closed, unless the game has put 1 there by itself.
+- What can't be told apart: a 0 of ours and one of the game's own. Should a great foe's fight begin in those ten seconds,
+  the way back shows the compass until the game sets the byte again. Nothing else hangs on it.
+
+### 10.4 How it ends
+
+At the step's end; at once for the End key, a danger, the player hurt, a loading screen, the page for quitting and our own
+silence for two seconds; and after 12 s in any case. The byte is part of what is drawn and stands in no save. If the
+compass stays away after all: open the map and close it, or load the character again.
+
+### 10.5 The steps (about four minutes, no fight)
+
+1. The First Step, a few steps off the grace, on the test character; the game's HUD at On, so that the bars stand too.
+2. Change 1, once: ten seconds. Does the compass go? Do the bars and the runes stay?
+3. Ten seconds as ever. Is the compass back?
+4. Change 2, held: the same ten seconds. Does it go, does it flicker?
+5. Held once more, and the map opened and closed within it: does the compass come back by itself afterwards?
+6. The HUD as the player had it; F7.
+
+### 10.6 What it shows
+
+| Question | Told by |
+|---|---|
+| Does the game write the byte at each frame? | the first way: how many looks found ours, and when it was 1 again |
+| Does the compass go by this byte alone? | the owner's eye and the pictures, in both ways |
+| Does anything else of the HUD go with it? | the same, with the HUD at On |
+| Is it enough to hold it from outside? | the second way: how often it had to be written, and whether it flickers |
+| Does the game set it right by itself after a menu? | the map's step |
+
+With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check. The search
+for what holds the compass's place (read-only) rides in the same job if Engine says yes to it.
