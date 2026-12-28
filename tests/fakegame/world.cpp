@@ -2173,7 +2173,13 @@ void turn_the_view(float world_s, bool shown) {
     degrees = static_cast<float>(at[i - 1]) + part * (static_cast<float>(at[i + 1]) - static_cast<float>(at[i - 1]));
   }
   const float heading = std::fmod(degrees, 360.0f), place = 640.0f - 4.0f * heading;
-  const std::uint8_t on = shown ? 1 : 0;
+  bool drawn = shown;
+  const auto& off = fakegame::options().hud_off;
+  for (std::size_t i = 0; i + 1 < off.size(); i += 2) {
+    const float at_ds = world_s * 10;
+    if (at_ds >= static_cast<float>(off[i]) && at_ds < static_cast<float>(off[i + 1])) drawn = false;
+  }
+  const std::uint8_t on = drawn ? 1 : 0;
   std::memcpy(w.compass + 0x1074, &heading, sizeof heading);
   static int was = -1, wanted = -1;
   const std::uint32_t how = fakegame::options().compass_switch;
@@ -2196,6 +2202,12 @@ void turn_the_view(float world_s, bool shown) {
   if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
   wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
+  if (!off.empty()) {
+    const std::uint8_t flags = drawn ? 0x53 : 0x51;
+    const float share = drawn ? 1.0f : 0.0f;
+    std::memcpy(w.strip + 0x30, &flags, 1);
+    std::memcpy(w.strip + 0x34, &share, sizeof share);
+  }
   std::uint32_t count = 0;
   std::memcpy(&count, w.strip + 0x28, sizeof count);
   ++count;

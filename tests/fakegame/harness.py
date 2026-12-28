@@ -16499,6 +16499,12 @@ def read_compass_gal(gal):
     compass_fields(gal)
 
 
+def read_drawn_gal(gal):
+    """Package 77's: package 70's, with the byte that says a menu is up."""
+    read_foes_gal(gal)
+    compass_fields(gal, 'compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }\n')
+
+
 def compass_fields(gal, more=""):
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -19096,7 +19102,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20197,6 +20203,80 @@ def job_compass(result, d, foes, pictured, folder):
     return failures + check_pack(result, "p70-compass", folder)
 
 
+def compass_users(result):
+    """Which of the program's functions use the compass's three places: the stand-in sets all three in one function, which
+    the log tells with each place, how it is used and of how many bytes; and a caller at least of one of those told."""
+    lines = [{k: e.get(k) for k in ("stage", "fn", "place", "how", "size", "bytes", "calls", "met", "told")}
+             for e in result.events("ELDENNET", "read") if e.get("stage") in ("uses", "user", "use", "caller")]
+    told = [e for e in lines if e["stage"] == "uses"]
+    by = {}
+    for e in lines:
+        if e["stage"] == "use":
+            by.setdefault(e["fn"], set()).add((int(e["place"], 16), e["how"], int(e["size"])))
+    print("    uses: %s, %s" % (told[:1], {fn: sorted(u for u in uses if 0x1060 <= u[0] < 0x1080) for fn, uses in by.items()}))
+    failures = []
+    need(len(told) == 1 and int(told[0]["met"]) == int(told[0]["told"]) == len(by) >= 1, "the functions told: %s of %s" % (
+        told, sorted(by)), failures)
+    need(any({(0x1068, "writes", 1), (0x1070, "writes", 1), (0x1074, "writes", 4)} <= uses for uses in by.values()),
+         "no function sets the three: %s" % by, failures)
+    return failures
+
+
+def job_drawn(result, d, foes, pictured, folder):
+    """What draws the compass (package 77): the view's search comes to its five stages as in package 70 and tells the strip;
+    then the HUD is set to On, Off, On and Off, and over the same objects the search finds the strip's bit and its share,
+    which went with it each time, by the strip's own way, and tells how each went on: with the HUD, and with the map."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p77-compass")[0].decode())
+    failures += compass_users(result)
+    tool, path = tape_tool("turns")
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode != 0:
+        return failures
+    with open(file, "rb") as f:
+        data = f.read()
+    told, f = d.get("view_turns") or {}, tool.File(data)
+    counts = {k: v for k, v in told.items() if not isinstance(v, list)}
+    need(f.schema == 4 and told.get("turn_bytes") == len(data) and told.get("turn_stage") == 10 and told.get("turn_missed") is False and
+         told.get("turn_full") is False and told.get("turn_again") == 0, "the search's counts: %s" % counts, failures)
+    print("    turns: stages %s, %d numbers" % ({s: t / 1000 for s, t in f.stages.items()}, len(f.numbers)))
+    if f.before is None:
+        return failures + ["the switch's search never began"]
+    turned, _, passes = f.before
+    need([p[0] for p in passes] == [1, 2, 3, 4] and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 1.0), (4, 2.0)],
+         "the passes: %s, then %s" % (passes, f.passes), failures)
+    need(len([n for n in turned if (f.way(n.node), n.offset, n.form) == (STRIP_ROAD, STRIP_AT, 0)]) == 1,
+         "the strip's place is not told once: %s" % [(f.way(n.node), n.offset) for n in turned][:12], failures)
+    by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
+    print("    with the HUD: %s" % [(k, list(n.read), n.values[:8]) for k, n in sorted(by.items())][:12])
+    for what, key in (("bit", (STRIP_ROAD, 0x30, 6)), ("share", (STRIP_ROAD, 0x34, 0))):
+        need(key in by, "the strip's %s is not told: %s" % (what, sorted(by)[:12]), failures)
+    need(pictured == list(range(1, 13)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p77-compass", folder)
+
+
+def job_steps(result, d, foes, pictured, folder):
+    """The compass's place and a body's turns (package 77): the search looks into all it meets and finds the one object that
+    holds the place, by both numbers, 16 bytes apart; and the tape has the parts of the player and of those near that say
+    which way a body faces, what it does and what was asked of it."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p77-steps")[0].decode())
+    failures += compass_users(result)
+    tool, path = tape_tool("turns")
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode == 0:
+        with open(file, "rb") as f:
+            f = tool.File(f.read())
+        told = d.get("view_turns") or {}
+        need(told.get("turn_places") == len(f.places) == 1 and told.get("turn_stage") == 5 and told.get("turn_full") is False,
+             "the search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+        need([(f.way(p[0]), *p[1:]) for p in f.places] == [(STRIP_ROAD[:3], 0x8C, 0x9C, 0, 1)], "the place: %s" % f.places, failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p77-steps", folder)
+
+
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
 # the mark; the head's joint; and the mark's place.
 STANCE_ROAD = (0x3B0, 0x1D8, 0x28)  # --joints: from the body to its bones in the world, 48 bytes each
@@ -20365,6 +20445,11 @@ JOB_CASES = {
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
+    # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
+    # thirteenth's and as it was in the fifteenth's; the map is up in the last.)
+    "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
+                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "6150,6210"], 7600, job_drawn),
+    "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1"], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
@@ -20471,7 +20556,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20491,6 +20576,7 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
+                                  read_drawn_gal if job.startswith("p77-") else
                                   read_window_gal if job.startswith("p76-") else read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),

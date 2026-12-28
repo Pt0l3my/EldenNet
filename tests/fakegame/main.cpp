@@ -514,6 +514,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--own-menu") ok = p.numbers(o.own_menu) && o.own_menu.size() % 2 == 0;
     else if (n == L"--compass-switch") ok = p.number(o.compass_switch) && o.compass_switch >= 1 && o.compass_switch <= 2;
     else if (n == L"--compass-menu") ok = p.number(o.compass_menu) && o.compass_menu != 0;
+    else if (n == L"--hud-off") ok = p.numbers(o.hud_off) && o.hud_off.size() % 2 == 0;
     else if (n == L"--view-turns") ok = p.numbers(o.view_turns) && !o.view_turns.empty() && o.view_turns.size() % 2 == 0;
     else if (n == L"--list-marker") ok = p.numbers(o.list_marker) && !o.list_marker.empty() && o.list_marker.size() % 2 == 0;
     else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
@@ -820,7 +821,8 @@ void print_usage() {
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
       "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
-      "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --list-marker T,LINE[,T,LINE...]",
+      "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
+      "  --list-marker T,LINE[,T,LINE...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
