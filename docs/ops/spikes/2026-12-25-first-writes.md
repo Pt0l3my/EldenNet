@@ -792,3 +792,15 @@ The End key was taken for struck before the first change, so all three were refu
 questions of 10.6 are all still open. The search of 10.7 met its room's end with one object in five looked into: no
 holder among those says nothing of the others. The round's record is in `docs/ops/probes/2026-11-22-l5.md`. The same
 package may be played again under the same yes.
+
+### 10.9 Played again (round 70, 2026-12-28): the switch can't be held from outside
+
+| Question of 10.6 | Answer |
+|---|---|
+| Does the game write the byte at each frame? | yes: 598 times in 9.97 s; the first came 9.7 to 16.7 ms after ours |
+| Does the compass go by this byte alone? | not told: it never went. What draws it LIKELY takes the byte in the same turn in which the game writes it |
+| Is it enough to hold it from outside? | no: held for nine tenths of the time, it changed nothing in the picture |
+| Does anything else go with it? Does a menu set it right? | not told, and no longer needed |
+
+This closes the first road of the owner's wish. The next is reading alone: the drawn object behind the compass, and the
+functions that write and read the switch. Any further write, and any hook, is a new question to the owner.
