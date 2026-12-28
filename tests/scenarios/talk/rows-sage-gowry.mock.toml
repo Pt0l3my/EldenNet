@@ -1,0 +1,23 @@
+# The replies of rows-sage-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You stop noticing, in time. That ought to worry you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Advise you, if you are the sort who listens."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Somebody with more patience than I have left."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am no pedlar, whatever my roof may look like."
+first_token_ms = 600
+chunk_ms = 40

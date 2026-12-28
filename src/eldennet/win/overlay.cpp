@@ -773,13 +773,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
-  if (e.key == "offers.screen") {  // when the screen beside somebody shows (proposal 0024 §4), likewise
+  if (e.key == en::shell::kOffersKey) {  // when the screen beside somebody shows (proposal 0024 §4), likewise
     const auto at = std::ranges::find(en::shell::kOffersScreen, std::string_view(e.text));
     if (!e.is_text || at == en::shell::kOffersScreen.end()) {
       said("refused", LogLevel::Warn);
       return false;
     }
     st.offers_screen = static_cast<std::uint8_t>(at - en::shell::kOffersScreen.begin());
+    s.behaviour_edits.push_back(e);
     said("now");
     return true;
   }

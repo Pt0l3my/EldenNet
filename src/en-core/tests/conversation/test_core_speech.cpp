@@ -489,3 +489,22 @@ TEST_CASE("the light check: off by the player's switch, or a later sentence, as 
     CHECK(s.shown()[0] == "Not I.");
   }
 }
+
+TEST_CASE("asked for their goods, they know that these lie open, wherever a screen can show them (0024 §5)") {
+  const std::string open = "What you have on offer lies open before them now";
+  const auto told = [&](std::string_view line, bool screen) {
+    Talk talk;
+    Behaviour b = talk.core.behaviour();
+    b.goods_screen = screen;
+    REQUIRE_FALSE(talk.core.set_behaviour(b));
+    (void)talk.feed(CoreInput{CoreInput::Rows{TalkRows{
+        proto::ChrHandle{0x500}, {{1, "See the lamps", TalkRow::Leads::Shop}, {2, "Ask after the ford", TalkRow::Leads::Talk}}}}});
+    talk.say(std::string(line));
+    return talk.prompt_of(talk.requests.size() - 1).find(open) != std::string::npos;
+  };
+  CHECK(told("What do you sell?", true));
+  CHECK(told("See the lamps", true));  // the box's button
+  CHECK_FALSE(told("What do you sell?", false));
+  CHECK_FALSE(told("Ask after the ford", true));
+  CHECK_FALSE(told("How far is the ford?", true));
+}

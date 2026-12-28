@@ -19,8 +19,9 @@ enum class GoodsAsked : std::uint8_t { None, Goods, Lessons };
 
 [[nodiscard]] GoodsAsked goods_asked(std::string_view line);
 
-// The entry of `rows` that `line` asks for: one that opens goods, and for lessons one whose own words speak of them.
-// None when the line asks for nothing of the kind or nothing is on offer.
+// The entry of `rows` that opens the goods `line` asks for: the one whose words the line is, as the box's button says
+// them, else the one that is meant, which for lessons is one whose own words speak of them. None when the line asks for
+// nothing of the kind or nothing is on offer.
 [[nodiscard]] const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows);
 
 }  // namespace en::core

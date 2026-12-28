@@ -1864,6 +1864,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
+  w.goods_screen = behaviour_.goods_screen;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
@@ -1976,9 +1977,7 @@ void Core::want_rows(Outputs& out) {
 void Core::ask_goods(const proto::UiEvent* ui) {
   const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  const auto chosen = std::ranges::find(rows_->rows, said->text, &TalkRow::words);
-  const TalkRow* row = chosen != rows_->rows.end() ? &*chosen : goods_row(said->text, rows_->rows);
-  if (row != nullptr && row->leads == TalkRow::Leads::Shop) goods_ = row->entry;
+  if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
 }
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own

@@ -227,6 +227,8 @@ GoodsAsked goods_asked(std::string_view line) {
 const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows) {
   const auto opens = [](const TalkRow& r) { return r.leads == TalkRow::Leads::Shop; };
   if (std::none_of(rows.begin(), rows.end(), opens)) return nullptr;
+  const auto chosen = std::find_if(rows.begin(), rows.end(), [&](const TalkRow& r) { return r.words == line; });
+  if (chosen != rows.end()) return opens(*chosen) ? &*chosen : nullptr;
   const GoodsAsked asked = goods_asked(line);
   if (asked == GoodsAsked::None) return nullptr;
   const auto teaches = [](const TalkRow& r) {
