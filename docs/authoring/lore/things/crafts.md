@@ -26,7 +26,7 @@ smith is named or placed here.
 - **Who would know it, and from when:** anyone who carries arms, from the start; those who teach them, as their
   trade.
 - **Versions:** none.
-- **Leaves out:** the game's name for the thing that carries an art (it stands among the search words only); what
+- **Leaves out:** what
   is needed to set one; any art by name; who teaches where (questlines: bernahl, rogier).
 - **Test questions:** none that spoil.
 - **Lexicon:** none.

@@ -50,6 +50,8 @@ The giants' war is `peoples/giants`'.
   fallen and the snowfield reached (O207). The entry is `places.mountaintops.hidden_field`, its part `#town`.
 - **Versions:** none: the town stays empty, and "sealed against the way beyond" is told of the town, not of the
   seal's state.
+- **Second wordings (B208, 2026-12-28):** Once what is at the bottom of the Yelough Anix Tunnel is beaten
+  (`boss.astel_dark`), the line says so.
 - **Leaves out:** where the token's halves are and who keeps them; how the seal is broken and what hunts there;
   where the way beyond leads (the tree's own lines); the gate of light to the palace of blood.
 - **Test questions:** how to reach it; what lies past the town.
@@ -75,6 +77,8 @@ The giants' war is `peoples/giants`'.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** the mountains' own people; the learned as rumour, from the start.
+- **Second wordings (B208, 2026-12-28):** Once its keeper is beaten, the line on the Giants' Mountaintop Catacombs and
+  on the Giant-Conquering Hero's Grave says so (`boss.giants_tomb_rot`, `boss.giant_queller`).
 - **Leaves out:** what the snails call up at the end, and who is held in the gaol by name (his own entry says it).
 - **Later (B159, 2026-12-26):** the miners of the Yelough Anix Tunnel "still" dig, as at the other mines (V81).
 - **Later (B160, 2026-12-26):** [WIKI s3] the page of the Yelough Anix Tunnel lists both kinds of smithing stone, and

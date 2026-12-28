@@ -132,8 +132,8 @@ down, those mean that one.
     great one. Fire works well on them.
 - **Who would know it, and from when:** kind:traveller, kind:tarnished, kind:crafter, kind:folk~rumour; from the start.
 - **Versions:** none.
-- **Leaves out:** the ruins where they are met first; the name Miranda stands in the search words and in the
-  encyclopedia's title, not in the line.
+- **Leaves out:** the ruins where they are met first; that the name is Miranda was left out until B210,
+  and the line says it since.
 - **Test questions:** what poisoned the player in the ruins.
 
 ### imps: the small ones in the tombs (B141)

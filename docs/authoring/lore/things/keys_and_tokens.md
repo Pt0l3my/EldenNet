@@ -2,8 +2,8 @@
 
 For `knowledge/lore/things/keys_and_tokens.toml` (B13). Rests on the primer's `things.keys_and_tokens`, added with
 this batch, whose claims are general knowledge: the line is what a traveller meets at such a door. Ids are
-`lore-note:things.keys_and_tokens.<section>`. The key is not called by the game's name for it, which stands among the
-search words only.
+`lore-note:things.keys_and_tokens.<section>`. Since B210 the lines call the key and the remembrance by the game's names,
+for a Tarnished asks for them by those.
 
 ### imp_seals: the imp-sealed doors
 - **Held to be so:**
@@ -22,7 +22,7 @@ search words only.
 - **Who would know it, and from when:** the hold's people; a Tarnished once they hold one Great Rune, when they
   first have such a thing to bring (`runes >= 1`).
 - **Versions:** none.
-- **Leaves out:** the game's name for the thing (among the search words only); what any one of them yields; that
+- **Leaves out:** what any one of them yields; that
   they can be doubled, and where; whose they are.
 - **Test questions:** what a named demigod's memory gives; where else it can be used.
 - **Lexicon:** Roundtable, Hold (a map name: O191).

@@ -85,3 +85,26 @@ larger.
 - The lord without his fort presses on in all 8 replies to "I've never been good at waiting." with `about` as well:
   that line is as good as an answer to him. It is a fourth line that leads there by itself, and a fault of the test.
 
+## What was done with it (2026-12-28)
+
+**The merchant's notes.** What he wants is now "Sell plain goods to those who come for them", and he turns an unwanted
+question toward the road or the weather, no longer toward trade. The card of the test had also lost four search words
+of his stock. That stays out: this test asked only "What do you sell, then?", and of 16 plain questions about a single
+thing ("Do you have any arrows?") 10 would no longer have found his stock.
+
+**The cause behind the search words.** The pick counted the speaker's own last reply beside the Tarnished's lines, so
+whatever he had just offered came back at the next line. It counts now only where the newest line hangs on it: it
+points ("How far is it?"), asks for more, asks the speaker what they want or meant, or has three words at most and
+doesn't tell of the Tarnished. Over the 94 turns as shipped of V116 to V119 the merchant's stock stood in 16 of his 25
+turns and stands in 8: six ask for goods, trade or a price, two hold a word that points. What everybody is told in a
+turn went from 105 words to 80.
+
+A stricter rule was tried beside it: not even then, if the line has a word of its own that finds something. It lost
+the price in "How much would that cost me?", so it was dropped.
+
+**What the change brought to light.** Of 420 prompts in seven older sets, 32 changed. "How do I get into the academy?"
+had found the key and the bridges only because the speaker had named the key himself; the lines have the plain words
+now, and so has the one on sewing ("What can you sew?").
+
+With the change, the merchant's five turns of this round hold what the tested card held or less of his goods, but for
+the turn that asks for the price. So the card's result is taken to hold; it was not run again.

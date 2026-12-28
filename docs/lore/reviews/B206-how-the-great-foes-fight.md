@@ -56,3 +56,5 @@ stay as they are until Quarry has one: what somebody has heard of a cave may wel
 not a fault.
 
 Two test talks (`b206-fallen-*`); no pick of the 21,255 differs, for none of their states has these foes fallen.
+
+Later, 2026-12-28: Quarry had the numbers of 19 of the twenty; the twentieth has no fall at all. See B208.
