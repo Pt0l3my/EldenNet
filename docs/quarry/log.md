@@ -3420,3 +3420,27 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Later (2026-12-28, Lodestar 74, a lead):** the menus' memory has a second place for the number of what was chosen, and it serves a list and a question inside a talk alike: 1 at his shop's entry, 0 at leaving, 2 at the second answer of a
   question, twice. The scripts agree as far as en-0110 goes: a choice from a list is held against 1 in 161 of 161 scripts, against 2 in 131 and against 0 in 10; a question in a box against 1 in 15 of 42, against 2 in one.
 
+### y1.221 The mend brings the talks to the key, and most of them back to it without a line (en-0124)
+
+`2026-12-28` · FACT for the counts (en-0124; game 2.7.2.0, 365 scripts, 13 s); the cause is open · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.219, y1.144; 0013 §20.9; DP58; O264, O267; QY322, QY323
+
+- **What changed with the mend of y1.219:** 276 of 365 scripts come to where they ask for the talk's key; before it was none. 33 questions have an answer while nothing happens, and none changed when they were tried together.
+- **What is left:** with the key pressed 8 scripts say a line and 7 stop at a choice. 263 come back to the key without a line with all flags clear, 218 and 219 with one flag in eight set. With most flags set they never come to the key at all.
+- **What it isn't:** an outer machine that takes the key away. None of those that wait asks for it.
+- **What it doesn't say (METHOD):** I first told Engine "so the flags aren't it" and took it back within the hour (QY323). Seven settings, the same for every script, show nothing about a talk that wants one flag set and three others clear. A count that finds nothing says
+  as much as the settings that it tried.
+- **What comes next:** en-0125 looks for the flags and answers with which each silent script speaks. Where flags alone do, the reading is right and play has the true ones; where one answer changes many, that lead is wrong. The search was held against an exact solver on
+  made-up talks and found a line in just those that have one.
+
+### y1.222 No flags and no answers bring a line: a step behind the key that nearly all scripts share is misread (en-0125)
+
+`2026-12-28` · FACT for the counts (en-0125; game 2.7.2.0, 365 scripts, 54 s); the conclusion is LIKELY; which step it is, is open · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.221, y1.219; 0013 §20.9; DP58; O264, O267; QY324, QY325
+
+- **The counts:** 263 scripts come back to the talk's key without a line. None of them says one with other flags alone, and none with one answer or more changed too: 74,592 runs. 87 were tried to the end, 176 were given up at the limit. The key pressed later, and a talk
+  asked for again without an end, bring none either.
+- **What they do on the way round:** they call a machine and it comes back (263), and 255 switch the talk's camera. No flag is set and no line is spoken. So the run comes into the part that every script shares, and leaves it before the talk's own part does anything.
+- **What it says (LIKELY):** a step in that shared part is read wrongly. Were it the talks' own conditions, some of 263 talks would have found a line.
+- **What it doesn't say:** which step. The count tells what is asked on the way round, and not at which place the run could have gone on and didn't.
+- **What comes next:** en-0126 (DataPiler 0.2.80, reader devkit.31). The reader draws a map of all ways through a script, on which only what can't be for somebody near and well is shut, and finds the place nearest to a line that the runs come to. Of that place it counts
+  which question the way on asks and whether it held, which way was taken instead, and what the machine called there came back with. Counts alone, as DP58 has them.
+- **A gap in the fuzzing, mended:** the counts' fuzz target never came to the search behind the key. It had no seed in the game's own frame, and a run's work was spent before. It has two such seeds now. 95,780 runs with them found nothing (58,663 and 37,117).
