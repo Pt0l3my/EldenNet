@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/gal/image_bytes.hpp"
@@ -588,4 +590,71 @@ TEST_CASE("SizeOfImage short of the last section's alignment reads, as the loade
   REQUIRE(e.section.has_value());
   CHECK(e.section->rule == SectionRule::PastImage);
   CHECK(e.section->bound == aligned - 0x1000);
+}
+
+TEST_CASE("the functions an image takes by name, asked for by name") {
+  // One section at 0x1000 of a mapped image: the import table at its start, the one of delayed imports at 0x1100, the
+  // lists from 0x1200 and the names from 0x1300.
+  std::vector<std::byte> bytes(0x2000);
+  const auto put = [&](std::uint32_t rva, auto value) { std::memcpy(bytes.data() + rva, &value, sizeof(value)); };
+  const auto name = [&](std::uint32_t rva, std::string_view text) {
+    std::memcpy(bytes.data() + rva, text.data(), text.size());
+  };
+  ImageInfo image;
+  image.layout = ImageLayout::Memory;
+  image.source_size = image.size_of_image = 0x2000;
+  image.size_of_headers = 0x200;
+  image.sections.push_back(Section{".rdata", 0x1000, 0x1000, 0, 0, kSectionRead});
+  image.directories[kDirImport] = {0x1000, 60};
+  image.directories[kDirDelayImport] = {0x1100, 64};
+  const auto taken = [&](std::uint32_t row, std::uint32_t first, std::uint32_t module) {
+    put(row, first);
+    put(row + 12, module);
+    put(row + 16, std::uint32_t{0x1280});
+  };
+  taken(0x1000, 0x1200, 0x1300);
+  taken(0x1014, 0x1220, 0x1310);
+  put(0x1100 + 4, std::uint32_t{0x1320});
+  put(0x1100 + 12, std::uint32_t{0x1280});
+  put(0x1100 + 16, std::uint32_t{0x1240});
+  put(0x1200, std::uint64_t{0x1330});
+  put(0x1208, (std::uint64_t{1} << 63) | 7);  // by its number
+  put(0x1210, std::uint64_t{0x1340});
+  put(0x1220, std::uint64_t{0x1350});
+  put(0x1240, std::uint64_t{0x1360});
+  for (const std::uint32_t at : {0x1300u, 0x1310u, 0x1320u}) name(at, "a.dll");
+  name(0x1332, "FirstOne");
+  name(0x1342, "FirstOneMore");
+  name(0x1352, "Second");
+  name(0x1362, "Later");
+  const SpanSource source(bytes);
+  const std::array<std::string_view, 5> asked = {"FirstOneMore", "First", "Second", "Later", "Nowhere"};
+  const auto in = find_imports(image, source, asked);
+  REQUIRE(in.has_value());
+  CHECK(in->found == 0b01101u);  // a name's beginning is no name
+  CHECK(in->modules == 3);
+  CHECK(in->functions == 4);
+  CHECK(in->unread == 0);
+  // No second list: in memory the names are gone, and that is said; in a file the first list has them still.
+  put(0x1014, std::uint32_t{0});
+  put(0x1014 + 16, std::uint32_t{0x1220});
+  const auto without = find_imports(image, source, asked);
+  REQUIRE(without.has_value());
+  CHECK(without->found == 0b01001u);
+  CHECK(without->unread == 1);
+  ImageInfo file = image;
+  file.layout = ImageLayout::File;
+  file.sections[0].raw_offset = 0x1000;
+  file.sections[0].raw_size = 0x1000;
+  const auto on_disk = find_imports(file, source, asked);
+  REQUIRE(on_disk.has_value());
+  CHECK(on_disk->found == 0b01101u);
+  CHECK(on_disk->unread == 0);
+  // A list or a table that runs out of the section answers nothing, and an image without either takes nothing.
+  put(0x1000, std::uint32_t{0x2000});
+  CHECK_FALSE(find_imports(image, source, asked).has_value());
+  image.directories[kDirImport] = {0x1FF8, 60};
+  CHECK_FALSE(find_imports(image, source, asked).has_value());
+  image.directories[kDirImport] = image.directories[kDirDelayImport] = {};
+  CHECK(find_imports(image, source, asked)->modules == 0);
 }

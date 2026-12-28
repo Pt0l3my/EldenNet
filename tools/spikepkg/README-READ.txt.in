@@ -1,36 +1,48 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-WHERE THE GAME KEEPS ITS COMPASS. One job, about 6 minutes, no fight, with any character. This round looks for the
-compass and changes nothing. Delete the older packages' folders; keep those whose job is still to be played.
+ONE RIDE: A MERCHANT, ALEXANDER, BLAIDD. One job, about 14 minutes, no fight. It only reads, and nothing changes for
+your character but what you do yourself. Delete the older packages' folders; keep those whose job is still to be played.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-What for: you asked for a switch that shows or hides the game's own compass, and for an X and a Y to move it. An older
-recording of yours showed where the game keeps the heading of your view, and beside it something that looks like the
-compass's own switch. This job is to show two things: whether that is the switch, and where the compass itself is kept,
-which would be the way to move it. Nothing is hidden or moved yet: that is a package of its own, and it asks you first.
+What for: you want an NPC's choices on a floating panel, answered by what you say and not through the game's menus. Your
+round with package 73 showed where the game keeps Kale's list and Fia's question: which line is lit, how many there are,
+and the number of the one you chose. EldenNet's own reader has that now, and this job proves it on another list and
+another question. It also reads what tells a list, a shop and a question apart, since a question must never be taken
+for a list. The rest is for the words over an NPC's head: package 73 missed the heads of Alexander and Blaidd, by a
+fault of the program's and none of yours. It now looks for those two alone. Nothing is hidden, chosen or pressed for
+you.
+
 
 
 Which character
 ---------------
 
-  1-compass.cmd: any character. The grace The First Step must be lit; every character has it from the start.
+  BEST: one for whom IRON FIST ALEXANDER is still stuck in his hole in the north of Stormhill, as he only asks his
+  question there. Any character with a horse can ride to him, a new one too: no fight is needed on the way.
+  You have none? Take any character all the same, and do the merchant's rows and Blaidd's.
+  Can't find Alexander or Blaidd? Press F8 for each of his rows, not Pause: Pause says that the thing was done. (The
+  timed row between them passes by itself.)
 
 
 The jobs
 --------
 
-  about 6 minutes   1-compass.cmd   turn the view, open the map once, and set the game's HUD to Off, Auto and back
+  about 14 minutes   1-visit.cmd      a nomadic merchant's list and shop; half round Alexander, and his question
+                                      answered twice; half round Blaidd, and one talk
+
 
 
 Before you start
 ----------------
 
   - Close the game, and EldenNet if it is open. Start Steam.
+  - Use the clean copy of the game, Steam's own, without mods. If the launcher asks where eldenring.exe is, show it that
+    one.
   - Unzip this package into a folder of its own, not the game's folder and not an older package's.
   - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
     program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of
@@ -58,9 +70,9 @@ The steps
    so on its console. Look at it before you go on: it is shot-000000000-test.jpg in the job's shots folder (step 5).
    It must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
 
-   THE LIST IS THE NEW ONE you asked for: drawn in the game's own picture, by the GraceUI in your game's folder. F7
-   moves it to the other side of the screen; at the last row F7 packs your files instead (step 4). Where no GraceUI is
-   there, or one too old, the list stands in a window of its own as before, and the console says which and why.
+   THE LIST OF STEPS is drawn in the game's own picture, by the GraceUI in your game's folder. F7 moves it to the other
+   side of the screen; at the last row F7 packs your files instead (step 4). Where no GraceUI is there, or one too old,
+   the list stands in a window of its own, and the console says which and why.
 
 3. DO THE LIST'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
    confirmed with the PAUSE KEY. Press it when the row says so, not sooner: each press marks a moment in the files, and
@@ -70,21 +82,26 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-compass.cmd:
-
-     WHERE: the grace The First Step in Limgrave, the first one in the open. Walk a few steps off it, on foot, away from
-     the man in the white mask, with no foe near.
-     YOUR CHARACTER STAYS ON ONE SPOT from the first press to the step with the map. Only the view turns. The compass
-     is found by what turns with the view and comes back with it.
-     THE KEY THAT TURNS THE VIEW BEHIND YOU is the one you lock on to a foe with (Q or the middle mouse button, unless
-     you changed it). With no foe there it swings the view behind your character. It is used in the first step and in
-     the fifth, so that the view stands the same way twice.
-     THE WAIT OF 90 SECONDS IS THE WORK of this job: the program goes through what lies behind the game's display,
-     twice. Hands off the mouse and the keyboard then. A touch does no harm, but the search begins again. It takes up to
-     400 MB of memory while it compares the four directions, and gives them back after the fourth.
-     THE HUD SETTING is in the game's own menu, under System: look through its pages for the line HUD, which can be On,
-     Auto or Off. Remember how it stands before you change it; the last step sets it back.
-     "NOT GATHERED" AT A TURN: most likely the view moved within the ten seconds. Do the rest all the same, and tell me.
+   THE WAY: travel by the map to the grace Saintsbridge in north Limgrave. The merchant sits by a campfire beside the
+   road, just east of the big bridge between Stormhill and east Limgrave. Alexander is on the other side of the bridge,
+   in the ground in the north of Stormhill, west of the river; he calls out. For Blaidd travel by the map to the grace
+   Third Church of Marika, then follow the road south into the wood: he is at first on top of the Mistwood Ruins. He
+   howls, Kale then teaches the gesture Finger Snap, and with it Blaidd jumps down to you. Later he is by the Siofra
+   River, then at Redmane Castle.
+   ONE LINE OF THE GAME'S LIST IS LIT. Move it with the arrow keys or the controller, one press at a time, and take your
+   hands off before you press Pause. LEAVE THE MOUSE ALONE in a list or a question, but in the one row that asks for it.
+   THE KEYS IN THE NOTE BOX: one row asks you to press the list's own keys while the note box is open over the list.
+   They should reach the box alone. In package 73 you wrote three notes over an open list or question, and no line was
+   chosen by it. This row asks it of the very keys that the list listens to. What lands in the note doesn't matter.
+   LEAVING THE MERCHANT: choose the last line itself, not the key that goes back. The two may give the game different
+   numbers, and the row is about the line's.
+   ALEXANDER'S QUESTION: the second answer first. Saying no costs nothing, and he should ask again. Then the first one.
+   Don't hit him before you have done all of his rows: once he is out, he goes his way.
+   THE LONG WAITS ARE THE WORK, 45 seconds in front of each of the two. Hands off then: no step, no talk.
+   THE WALK HALF ROUND THEM shows which of the places found turns after you as the head does. Slowly, near them, and
+   with no talk. "NOT GATHERED" AT A ROW: do the rest all the same.
+   PRESSED THE WRONG KEY, or the list closed? Talk to them again, put the lit line where the row wants it, and go on. If
+   you had already pressed Pause, tell me which row it was.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
@@ -112,13 +129,13 @@ The steps
    packing begins once the game has closed, since only then are the logs whole. The console says whether the job's
    files passed their check, a page of the job's pictures is written for you to look at (foes-sheet.html in the job's
    folder; it stays on your PC), and the files are packed into YOUR DOWNLOADS FOLDER, as you chose. It can take a
-   minute or two. Explorer then opens with the packed file chosen in it. It names itself: EldenNet-p70-compass- and the
-   day, and a second one of the same day ends in -2.
-   Forgot F7? The console asks once more after the game has closed: press F7 there, or any other key to close it.
+   minute or two. Explorer then opens with the packed file chosen in it. It names itself after the job,
+   EldenNet-p76-visit- and the day; a second one of the same day ends in -2. Forgot F7? The console asks once more after
+   the game has closed: press F7 there, or any other key to close it.
 
 5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe\job-p70-compass
+     %APPDATA%\EldenNet\probe\job-p76-visit
 
    (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
    nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
@@ -126,17 +143,18 @@ The steps
    What is in the packed file: job.toml (the job's own file), job-runs.json (which run each file came from, and how the
    game ended), lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the
    pictures, answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the
-   steps you were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
-   lodestar-turns.bin (the numbers that turned with the view: the one file this job is about, 64 MB at the very most);
-   beside them start-files.log and launcher-last.log, and EldenNet's own record if the game ended with an error. The
-   page of the pictures is not in it, nor any save, nor any other job's files, nor anything else that you may have put
-   into the job's folder: the console says how many files it left out.
+   steps you were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape), and the
+   places near the two bodies, lodestar-points.bin (in millimetres, 384 MB at the very most); beside them
+   start-files.log and launcher-last.log, and EldenNet's own record if the game ended with an error. The page of
+   the pictures is not in it, nor any save, nor any other job's files, nor anything else that you may have put into the
+   job's folder: the console says how many files it left out.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.
 
-6. TELL ME IN THE CHAT, in a line each: did the compass go away with the HUD set to Off, and did it go away by itself
-   with Auto? Did the new list show in the game's picture, and was anything wrong with it? And did the game stutter?
+6. TELL ME IN THE CHAT only what no note of yours says already: whether Alexander's and Blaidd's heads followed you, and
+   the body turned too; and whether the game stuttered. What the light did under the mouse you type in the box when it
+   happens (Scroll Lock), so there is nothing to remember.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line
@@ -148,11 +166,15 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  THE SWITCH. With the HUD on, off and by itself, a picture at each press shows whether the compass is there, and the
-  table's two fields say what the number beside the heading reads at that moment.
-  THE COMPASS ITSELF. Its strip slides as the view turns, so somewhere the game keeps a number that goes with the view.
-  The program follows what the game's display and its menus lead to, in four directions of the view, and keeps the
-  numbers that were another each time and came back with it. The place on the screen should stand near them.
+  A TALK'S WINDOW. Behind the game's menus stands what they opened last, and three things are read there: whether a
+  window is up; which kind it is, a list, a question or a shop; and of a list or a question how many lines it has and
+  which is lit. Beside it stands the number of the line you chose, which the talk's script gave it. Your two answers to
+  Alexander, the merchant's shop and his last line give four such numbers. The floating panel will rest on them.
+  THE MOUSE. If the light follows the mouse, EldenNet must expect the lit line to move at any time.
+  THE NOTE BOX'S KEYS. GraceUI keeps the keys of a box from the game. That it does so for the game's lists too is what
+  an answer by your words would rest on one day. That is a question of its own, which Engine will put to you.
+  WHERE A HEAD IS. The program enters the one pointer behind which the joints of every body we met so far lie, and keeps
+  each place that could be a joint. The head's is the one that turns after you as you walk round.
 
 
 What it reads, and what goes into the files
@@ -165,7 +187,7 @@ data on 22 December ("Allow from now on"). This job reads neither the sheet nor 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 209 of the game's event flags; the spots of the game's display
+has, and its two numbers); the spirits you have called; 208 of the game's event flags; the spots of the game's display
 that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
@@ -173,19 +195,16 @@ that name a character; and the numbers that say which menu is up.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
-  a second, from the moment your save is loaded until two seconds after the last press. In it is a small part of the
-  display's own object, where the heading is.
+  a second, from the moment your save is loaded until two seconds after the last press. In it is the first part of the
+  menus' own object, and of the four characters nearest to you their own objects and what drives them.
   Each tape also has the camera and the objects of the older tapes. Before anything reaches a tape, text is blanked,
   and so are your character's name and your account's number. The name is read for that at every look; where it cannot
   be read, that look is not kept. A tape is 512 MB at the very most.
 
-  THE NUMBERS THAT TURN (lodestar-turns.bin), new in this package. For each number that turned with the view and came
-  back: by which steps from the display or the menus it is reached (places in objects, by number), what it was in the
-  four directions, and how it went on, about ten times a second, beside the view's heading. And of the objects on the
-  way to one, the numbers that stood still, from 0.05 to 100,000 and to a twentieth: a width, a height or a place on
-  the screen is among them if it is kept there. Nothing else can be written there, no text and no name: what reads as
-  four letters is never told as a number. The save data and your character's sheet are not entered. 64 MB at the very
-  most, 12 steps deep, 262,144 objects; the report says if it met one of these.
+  THE POINTS (lodestar-points.bin), as in package 73, but for Alexander and Blaidd alone, whom the job's file names by
+  the numbers of their kinds: by which steps from the body a place is reached, where that place is in millimetres from
+  the feet, about ten times a second, and with it where the body stands, how it is turned and the number of its
+  animation. Of your character only the last three. Nothing else can be written there.
 
   No word of a line goes into any file. (The tape has the game's record of the talk, and with it the number of the line
   that is spoken.)
@@ -221,7 +240,7 @@ What it never does
     game ends. F7 packs files of this job on your PC and sends them nowhere. The note box takes the keyboard only while
     it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
+    or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
@@ -232,12 +251,12 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  the .cmd files          The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
-  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
+  1-visit.cmd             The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, lists the steps, takes the pictures, watches the game until it ends, and
                           packs the job's files into one where you ask for it with F7.
-  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs this job and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.

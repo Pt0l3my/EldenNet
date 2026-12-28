@@ -194,6 +194,7 @@ struct Game {
     o.motion_at = 0x8;
     o.pos_at = 0x10;
     o.save_slot = static_cast<std::uint32_t>(w.at("st_save_data") - w.base);
+    o.few_points = 0;  // these bodies have few, and are whole from the start
   }
   [[nodiscard]] std::uint64_t motion(std::uint64_t body) {
     return w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(body + 0x30) + 0x8);
@@ -463,6 +464,74 @@ TEST_CASE("the points of a body: one of a low kind with whom the game offers a t
   seek.nearby(near);
   g.look(seek, 1);
   CHECK(seek.held().talker);
+}
+
+TEST_CASE("the points of a body: a job that names the kinds it is made for spends no place on anybody else") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const Rig theirs(g.w, g.w.npcs[1], g.feet(g.w.npcs[1]));
+  g.o.only_kinds = {44'900'008, 41'109'010};
+  Seek seek(g.o);
+  // Far more beasts pass than there is room for bodies, each another; and one of them stays at hand.
+  std::array<Seek::Near, 2> near{{{0, g.w.npcs[0], 0, 60'600'010, -1.0f, false},
+                                  {g.w.npc_handles[1], g.w.npcs[1], 1234, 41'109'010, 30.0f, false}}};
+  for (std::uint64_t k = 0; k < 2 * Seek::kMaxSubjects; ++k) {
+    near[0].handle = 0x7700'0000 + k;
+    seek.nearby(near);
+    g.look(seek, 1);
+  }
+  CHECK(seek.found().subjects == 1);
+  CHECK(seek.found().walked.empty());  // nor is the player walked: only where they stand is told
+  near[1].distance = 5.0f;
+  seek.nearby(near);
+  g.look(seek, 25);
+  const lodestar::PointsFound f = seek.found();
+  CHECK(f.subjects == 2);
+  CHECK(f.subjects_more == 0);
+  REQUIRE(f.walked.size() == 8);
+  CHECK(f.walked[2] == 41'109'010);
+  CHECK(seek.held().talker);  // the one the job is made for, though of a low kind and offered no talk
+  CHECK_FALSE(seek.held().player);
+  const File file(seek.drain());
+  REQUIRE(file.subjects.size() == 2);
+  CHECK(file.subjects[0].points.empty());
+  CHECK(file.subjects[0].poses.size() > 60);
+  CHECK(File::at(file.subjects[1], Seek::kTurnAfter, 48 * Rig::kHead, {Rig::kAt, Rig::kJoints}) != nullptr);
+}
+
+TEST_CASE("the points of a body: one that is hardly there yet is walked again, and nothing is told of it before") {
+  Game g;
+  const Rig rig(g.w, g.w.player, g.feet(g.w.player));
+  const auto behind = g.w.mem.get<std::uint64_t>(g.w.player + Rig::kAt);
+  g.w.mem.put<std::uint64_t>(g.w.player + Rig::kAt, 0);
+  g.o.only_word = Rig::kAt;  // the road to what draws it, and there is nothing at its end
+  g.o.few_points = 16;
+  Seek seek(g.o);
+  g.look(seek, 12);
+  CHECK(seek.found().walked.empty());
+  CHECK(seek.found().left == 1);
+  g.w.mem.put<std::uint64_t>(g.w.player + Rig::kAt, behind);
+  g.look(seek, 25);
+  const lodestar::PointsFound f = seek.found();
+  CHECK(f.left == 1);
+  REQUIRE(f.walked.size() == 8);
+  CHECK(f.walked[6] > 90);
+  const File file(seek.drain());
+  CHECK(File::at(file.subjects[0], Seek::kTurnAfter, 48 * Rig::kHead, {Rig::kAt, Rig::kJoints}) != nullptr);
+}
+
+TEST_CASE("the points of a body: a body that never has points is given up after a few walks, and told so") {
+  Game g;
+  const Rig rig(g.w, g.w.player, g.feet(g.w.player));
+  g.w.mem.put<std::uint64_t>(g.w.player + Rig::kAt, 0);
+  g.o.only_word = Rig::kAt;
+  g.o.few_points = 16;
+  Seek seek(g.o);
+  g.look(seek, 120);
+  const lodestar::PointsFound f = seek.found();
+  CHECK(f.left == Seek::kMostWalks - 1);
+  REQUIRE(f.walked.size() == 8);
+  CHECK(f.walked[6] < 16);
 }
 
 TEST_CASE("the points of a body: the nearest are walked too, by the same way, and nobody's object is another's") {

@@ -100,11 +100,123 @@ class Reads(unittest.TestCase):
                 self.assertEqual(turns.main(["turns.py", "check", str(path)]), 1)
 
 
+MARKER = turns.MAGIC + struct.pack("<II", 2, 16)
+
+
+def stirs(k, rows):
+    return struct.pack("<BIH", 9, k, len(rows)) + b"".join(struct.pack("<HBI", *r) for r in rows)
+
+
+def stands(k, rows):
+    return struct.pack("<BIH", 10, k, len(rows)) + b"".join(struct.pack("<HBI", *r) for r in rows)
+
+
+def marked():
+    """A list of five: the marker on the lines 1, 2, 3 and 1, then past the first line to the last; the shop; closed."""
+    out = MARKER + look(0, 1.0, marks=2) + WAYS
+    for k, line in enumerate((1.0, 2.0, 3.0, 1.0)):
+        out += look(k * 100, line, k + 1, k + 2) + one_pass(k + 1, line)
+    out += number(9, 0x40, 1, read=(0, 1, 2, 0)) + number(9, 0x28, 5, read=(0, 64, 128, 0)) + \
+        number(9, 0x48, 0, read=(312, 348.5, 385, 312)) + number(4, 0x12, 4, read=(1, 0, 0, 1))
+    out += stands(9, [(0x54, 0, 5), (0x88, 1, 0x140)])
+    out += look(500, 1.0, 4, 5) + moves([(0, 0.0), (1, 0.0), (2, 312.0), (3, 1.0)])
+    out += look(600, 1.0, 5, 6) + moves([(0, 4.0), (1, 256.0), (2, 458.0), (3, 0.0)])
+    out += look(700, 1.0, 5, 7) + stirs(4, [(0x50, 0, 0x100), (0x50, 0, 0), (0x54, 1, 0x3F800000), (0x54, 0, 0)])
+    return out + look(800, 1.0, 5, 8) + moves([(0, turns.GONE)]) + stirs(4, [(0, 3, 0)])
+
+
+class Marker(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(marked())
+        self.assertEqual([turns.rank(f, n) for n in f.numbers], [0, 1, 2, 3])
+        self.assertEqual(turns.said(f, f.numbers[1]), "menus 0x1218 0x40 +0x28 ptr")
+        self.assertEqual((f.numbers[0].values, f.numbers[0].marks), ([0.0, 4.0, None], [5, 6, 8]))
+        self.assertEqual([s[1:] for s in f.stands[9]], [(5, [(0x54, 0, 5), (0x88, 1, 0x140)])])
+        self.assertEqual([turns.stir(*s[3:]) for s in f.stirs[4]], ["0 1 0 0", "0 0 0 0", "1.000", "0 0 0 0", "the object is gone"])
+
+    def test_a_number_that_goes_to_minus_0(self):
+        f = turns.File(MARKER + look(0, 1.0) + WAYS + number(9, 0x40, read=(0.0, 0.0, -0.0, 0.0)))  # as one of round 66 did
+        self.assertEqual([math.copysign(1, v) for v in f.numbers[0].read], [1, 1, -1, 1])
+
+    def test_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            for data, args, code, words in ((marked(), [], 0, "by one a line: node 9, menus 0x1218 0x40 +0x40 i32: 0 1 2 0; then "
+                                             "press 5: 0; press 6: 4; press 8: gone"), (marked(), ["4"], 0, "press 7, 0.7 s: +0x50 0 1 0 0"),
+                                            (marked(), ["9"], 0, "press 5, 0.3 s: +0x54 5 0 0 0, +0x88 320 bytes to the next"),
+                                            (turning(), [], 1, "not a marker's file")):
+                path.write_bytes(data)
+                with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(turns.main(["turns.py", "marker", str(path)] + args), code)
+                    self.assertIn(words, out.getvalue())
+
+    def test_what_it_does_not_allow(self):
+        text, wide = struct.unpack("<I", b"WALK")[0], struct.unpack("<I", "Wa".encode("utf-16-le"))[0]
+        start = MARKER + look(0, 1.0) + WAYS
+        for what, data in (
+                ("a heading", MARKER + look(0, 1.5)), ("a heading", MARKER + look(0, 17.0)), ("a pass", MARKER + one_pass(1, 20.0)),
+                ("a number that turned", start + number(9, 0x40, 1, read=(0, 1, 40, 0))),
+                ("a number that turned", start + number(9, 0x41, 4, read=(97, 98, 99, 97))),
+                ("a number that turned", start + number(9, 0x28, 5, read=(0, 1 << 21, 1 << 22, 0))),
+                ("a number that turned", start + number(9, 0x40, 1, read=(0, 0, 0, 0))),
+                ("a number that turned", start + number(9, 0x40, 0, read=(0, struct.unpack("<f", b"WALK")[0], 1, 0))),
+                ("a stir", start + stirs(4, [(0x50, 0, text)])), ("a stir", start + stirs(4, [(0x50, 0, wide)])),
+                ("a stir", start + stirs(4, [(0x50, 1, text)])), ("a stir", start + stirs(4, [(0x50, 2, 7)])),
+                ("a stir", start + stirs(4, [(0x51, 0, 1)])), ("an object that stirs", start + stirs(77, [(0x50, 0, 1)])),
+                ("what stands", start + stands(4, [(0x50, 0, text)])), ("what stands", start + stands(4, [(0x50, 0, wide)])),
+                ("what stands", start + stands(4, [(0x50, 0, 0)])), ("what stands", start + stands(4, [(0x54, 1, 64)])),
+                ("what stands", start + stands(4, [(0x50, 1, 0x4008)])), ("what stands", start + stands(4, [(0x50, 1, 0)])),
+                ("what stands", start + stands(4, [(0x50, 2, 1)])), ("an object that stands", start + stands(77, [(0x50, 0, 1)])),
+                ("an object that stands", start + stands(4, [(0x50, 0, 1)] * 257)),
+                ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stands(4, [(0x50, 0, 1)])),
+                ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stirs(4, [(0x50, 0, 1)]))):
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
+
+
+def place(k, first, second, form=0, unit=1):
+    return struct.pack("<BIHHBB", turns.PLACE, k, first, second, form, unit)
+
+
+def placed(extra=b""):
+    data = turns.MAGIC + struct.pack("<II", 3, 16) + look(0, 100.0, 0) + WAYS + place(9, 0x7C, 0x8C) + place(4, 0x20, 0x18, 2, 0)
+    data += look(5000, 100.0, 5) + still(9, [(0x7C, 0, -2800), (0x34, 0, 1085)]) + still(4, [(0x18, 2, -8700)])
+    return data + look(8000, 100.0, 5, 2) + still(9, [(0x7C, 0, -2800)]) + extra
+
+
+class Place(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(placed())
+        self.assertEqual([(9, 0x7C, 0x8C, 0, 1), (4, 0x20, 0x18, 2, 0)], f.places)
+        self.assertEqual([(1, {(0x7C, 0): -140.0, (0x34, 0): 54.25}), (2, {(0x7C, 0): -140.0})], f.told[9])
+
+    def test_the_commands(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "t.bin"
+            path.write_bytes(placed())
+            for command, says in (("check", "places=2"), ("places", "after press 2: +0x34 f32 None, before it 54.25")):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(0, turns.main(["turns.py", command, str(path)]))
+                self.assertIn(says, out.getvalue())
+            path.write_bytes(turning())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(1, turns.main(["turns.py", "places", str(path)]))
+
+    def test_what_it_does_not_allow(self):
+        for name, extra in (("an unknown object", place(5, 0, 4)), ("too far apart", place(9, 0, 0x44)),
+                            ("one number", place(9, 8, 8)), ("whole pixels", place(9, 0, 4, 1, 0)),
+                            ("another object's numbers", still(0, [(0x10, 0, 200)])), ("a number", number(9, 0x20)),
+                            ("a pass", one_pass())):
+            with self.subTest(name), self.assertRaises(turns.TurnsError):
+                turns.File(placed(extra))
+
+
 class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 2, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 4, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),

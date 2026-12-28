@@ -43,7 +43,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
-    "figure_rig",  "windows",    "window",     "window_list", "window_question"};
+    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -263,8 +263,16 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // degrees, and a byte beside it that reads nothing while the HUD is put away and in a great foe's fight.
     {Cls::HudLeads, "compass_heading", Kind::F32, kUi, true},
     {Cls::HudLeads, "compass_on", Kind::Int, kUi, true},
-    // Round 66's tapes, leads all, of which the snapshot reads the choice alone (Ui::talk_choice): the window a talk
-    // opens. Behind the menus' object stands one of the windows: whether one is up, the one that was opened last, and the number of the entry
+    // Round 65: 1 while a menu is open, 0 in the world. For the trials' own look alone (switch_place).
+    {Cls::HudLeads, "compass_cover", Kind::Int, kUi, true},
+    // Rounds 52 to 60's tapes, leads all: a body's heading as an upright quaternion (0, y, 0, w), twice in the part that
+    // moves it, and twice more in the part at slot 24. 0 looks along the negative third axis. No snapshot reads them:
+    // they are for the trials' own look alone (turn_place).
+    {Cls::Motion, "turns", Kind::Array, kWorld, true},
+    {Cls::Parts, "turn_copies", Kind::Ptr, kWorld, true},
+    {Cls::TurnCopies, "turns", Kind::Array, kWorld, true},
+    // Round 66's tapes, leads all: the window a talk opens (Ui::talk_choice, talk_list, talk_question). Behind the menus'
+    // object stands one of the windows: whether one is up, the one that was opened last, and the number of the entry
     // chosen there (all ones until one is; the script's own number, not the line's place). The opened one holds either
     // a list's lines or a question's answers, each with how many there are and which is lit, from 0. Which of the two
     // it is, `kind` tells: the place in the game's image that the object's first word points to.

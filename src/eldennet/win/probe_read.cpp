@@ -3029,7 +3029,7 @@ class Round {
       }
     }
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
-    if (job_->turns && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
+    if ((job_->turns || job_->marker.from != 0) && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
     if (job_->talk_words && words_ == nullptr) {
       words_ = new lodestar::WordsProof();  // lives for the process
       body_->set_words(words_);
@@ -3092,27 +3092,32 @@ class Round {
         o.reach = lodestar::PointsSeek::kWideReach;
         o.highest = lodestar::PointsSeek::kWideHighest;
       }
+      o.only_kinds = job_->points_of;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
       points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
       for (std::uint32_t m = 0; m < marks_seen_; ++m) points_->mark();
       body_->set_points(points_);
     }
-    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from),
+    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from)
+            .num("of", job_->points_of.size()),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
-  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so.
+  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so. For a
+  // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading.
   void make_turns() {
     turns_tried_ = true;
     namespace roles = en::gal::roles;
+    const bool marker = job_->marker.from != 0;
     const std::uint64_t base = s_.sys->module_base();
     const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
                menus = discovery_->address(roles::Item::Menus);
     const en::gal::FieldLayout *sheet = discovery_->bound().field(roles::Fld::SavePlayerData),
                                *heading = discovery_->bound().field(roles::Fld::CompassHeading);
-    const bool made = save && *save >= base && hud && *hud >= base && sheet != nullptr && heading != nullptr && image_ != nullptr;
+    const bool made = save && *save >= base && sheet != nullptr && image_ != nullptr &&
+                      (marker ? menus && *menus >= base : hud && *hud >= base && heading != nullptr);
     if (made) {
       lodestar::TurnSeek::Options o;
       o.image = &s_.sys->image();
@@ -3122,8 +3127,17 @@ class Round {
         if ((part.characteristics & en::gal::kSectionWrite) == 0 || (part.characteristics & en::gal::kSectionExecute) != 0) continue;
         o.data.push_back({part.rva, part.mapped_size()});
       }
-      o.roots = {static_cast<std::uint32_t>(*hud - base), menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0};
-      o.heading_at = heading->off;
+      const std::uint32_t desk = menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0;
+      if (marker) {
+        o.roots = {desk, 0};
+        o.root_spans = {o.root_spans[1], 0};
+        o.marker = {job_->marker.from, job_->marker.at};
+      } else {
+        o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
+        o.heading_at = heading->off;
+        o.place = job_->place;
+        if (o.place[0] != 0) o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
+      }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
@@ -3132,7 +3146,7 @@ class Round {
       for (std::uint32_t m = 0; m < marks_seen_; ++m) turns_->mark();
       body_->set_turns(turns_);
     }
-    log(Line("read").word("stage", "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
+    log(Line("read").word("stage", marker ? "marker" : "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
@@ -4219,8 +4233,27 @@ class Round {
           LogLevel::Warn);
       return;
     }
+    tell_imports();
     layout_ = new en::gal::Discovery(std::move(*found));  // lives for the process
     layout_ms_ = since_ms() - t0;
+  }
+
+  // By which of Windows' functions the game may ask for the keyboard beside DirectInput: whether each of five stands in
+  // its import tables, yes or no, in one line of the log (Engine's K1396). "no" is no proof: a program can look a
+  // function up itself.
+  void tell_imports() {
+    static constexpr std::array<std::string_view, 5> kAsked = {"GetKeyState", "GetAsyncKeyState", "GetKeyboardState",
+                                                                "RegisterRawInputDevices", "GetRawInputData"};
+    const auto in = en::gal::find_imports(gated_->image, s_.sys->image(), kAsked);
+    Line line("read");
+    line.word("stage", "imports").flag("read", in.has_value());
+    if (in) {
+      const auto has = [&](unsigned i) { return (in->found >> i & 1u) != 0; };
+      line.num("modules", in->modules).num("functions", in->functions).num("unread", in->unread)
+          .flag("key_state", has(0)).flag("async_key_state", has(1)).flag("keyboard_state", has(2))
+          .flag("raw_register", has(3)).flag("raw_data", has(4));
+    }
+    log(line, LogLevel::Info);
   }
 
   void prepare_backend() {

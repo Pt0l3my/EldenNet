@@ -289,6 +289,11 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
       continue;
     }
+    if (&f == b_.field(Fld::PartsTurnCopies)) {
+      // The way to the copies of a body's heading: turn_place reads it by itself, and nobody else does.
+      std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
+      continue;
+    }
     if (slot != kRenderChr && &f == b_.field(Fld::ChrFigure)) {
       // The way to a body's joints is asked for by the render feed alone.
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});

@@ -41,6 +41,7 @@ std::uint32_t FieldPlotImp::plot_kind() const { return 0x404; }
 std::uint32_t ActorRosterImp::roster_kind() const { return 0x405; }
 std::uint32_t LobbyWardenImp::lobby_kind() const { return 0x406; }
 std::uint32_t SpeakPart::speak_kind() const { return 0x40F; }
+std::uint32_t TurnPart::turn_kind() const { return 0x410; }
 std::uint32_t MenuDeskImp::menu_kind() const { return 0x407; }
 std::uint32_t GaugeBoardImp::gauge_kind() const { return 0x408; }
 std::uint32_t VeilKeeperImp::veil_kind() const { return 0x409; }
@@ -87,6 +88,10 @@ struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
   std::uint8_t* compass = nullptr;  // --view-turns: the block of 64 KiB that begins with the board
   std::uint8_t* strip = nullptr;    // --view-turns: the strip three pointers behind it
+  std::uint8_t* desk = nullptr;     // --list-marker: the block that begins with the menu desk
+  std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
+  std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
+  std::uint8_t* gone = nullptr;            // --list-marker: the window that went in the last frame
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -720,6 +725,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   // --near-rig: the third of a kind that can speak; with --joints too of none, and only the offered talk tells it.
   if (index == 3 && !options().near_rig.empty() && options().joints.empty()) a.a.npc_param_id = 523'990'000;
+  if (index != 0 && index <= options().near_rows.size()) a.a.npc_param_id = options().near_rows[index - 1];  // --near-rows
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
@@ -773,8 +779,7 @@ void pose_rig(FG::Actor& actor, bool sits) {
     actor.a.rig = make<FG::Rig>();
     actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
     actor.a.rig->mark = make<FG::RigMark>();
-    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, 0x20 before its place: none, (0, 0, 0, 1)
-    actor.a.parts->motion->spare[14] = 0x80;
+    actor.a.parts->motion->turns[0][3] = 1.0f;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
   }
   const float head = sits ? 0.85f : 1.6f;
   for (std::uint32_t k = 0; k < FG::kRigJoints; ++k) {
@@ -809,6 +814,55 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
   }
 }
 
+bool g_body_turned = false;
+bool g_body_away = false;       // anywhere but at rest
+bool g_compass_away = false;    // --compass-switch: off, and not by the game
+std::uint32_t g_compass_out = 0;       // so many times so far, and the world's frame of the last
+std::uint64_t g_compass_out_at = 0;
+std::uint32_t g_body_out = 0;  // so many times it has got an eighth round away
+
+// --turns: the third character near in the middle of the player's circle, their back to the player at first, and the
+// four places of their body's heading, read and brought up to the body as drawn once a frame (program.hpp).
+void turn_body(FG::Actor& actor, std::uint32_t how, std::uint64_t frame) {
+  FG::ActorParts* const parts = actor.a.parts;
+  auto* const part = static_cast<FG::TurnPart*>(parts->more[6]);
+  constexpr std::array<float, 4> kRest{0.0f, 0.70710677f, 0.0f, 0.70710677f};  // a quarter round
+  static const void* whose = nullptr;
+  static std::array<float, 4> drawn{}, last{};  // the body as drawn now, and in the frame before
+  static int told = 0;
+  static bool counted = false;
+  float* const pos = parts->motion->pos;
+  pos[0] = 100.0f, pos[1] = 12.0f, pos[2] = 200.0f;
+  const auto put = [](float (&to)[4], const std::array<float, 4>& is) { std::copy(is.begin(), is.end(), to); };
+  if (whose != part) {
+    whose = part;
+    drawn = last = kRest;
+    told = 0;
+    put(part->turns[1], kRest);
+  } else if (how == 1 || how == 4) {
+    std::copy_n(parts->motion->turns[0], 4, drawn.begin());
+  } else if (how == 3 && !std::equal(last.begin(), last.end(), part->turns[1])) {
+    std::copy_n(part->turns[1], 4, drawn.begin());
+  }
+  put(parts->motion->turns[0], drawn);
+  put(parts->motion->turns[1], how == 1 || how == 4 ? last : drawn);
+  constexpr std::array<float, 4> kNone{};
+  put(part->turns[0], how == 4 ? kNone : drawn);
+  put(part->turns[1], how == 4 ? kNone : how == 1 ? last : drawn);
+  last = drawn;
+  float off = 2.0f * (std::atan2(drawn[1], drawn[3]) - std::atan2(kRest[1], kRest[3])) * 180.0f / kPi;
+  off -= 360.0f * std::round(off / 360.0f);
+  const int now = static_cast<int>(std::lround(off));
+  g_body_away = drawn != kRest;
+  if (std::abs(now) >= 45 && !counted) ++g_body_out;
+  counted = g_body_away && (counted || std::abs(now) >= 45);
+  g_body_turned = std::abs(now) >= 45;
+  if (std::abs(now - told) >= 15 || (now == 0 && told != 0 && drawn == kRest)) {
+    told = now;
+    status("faces who=3 off=%d frame=%llu", now, static_cast<unsigned long long>(frame));
+  }
+}
+
 // --joints S,E,1: the same for a body of the second table, which turns about its own feet with its joints.
 void place_frame(FG::Actor& actor, bool sits, float turn) {
   if (actor.a.figure == nullptr) {
@@ -818,7 +872,7 @@ void place_frame(FG::Actor& actor, bool sits, float turn) {
         static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kStanceJoints>>()));
   }
   const std::array<float, 4> turned{0.0f, std::sin(turn / 2.0f), 0.0f, std::cos(turn / 2.0f)};
-  std::memcpy(actor.a.parts->motion->spare, turned.data(), sizeof turned);  // 0x20 before its place, as in the game
+  std::copy(turned.begin(), turned.end(), actor.a.parts->motion->turns[0]);  // 0x20 before its place, as in the game
   const float head = sits ? 0.65f : 1.48f;
   for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
     const float up = k == FG::kStanceHead   ? head
@@ -852,6 +906,7 @@ void spawn() {
     fill_actor(*npc, i + 1, w.generation, parts);
     // --offer: the two characters the talks are held with have a speech part of their own (the parts' 0x50).
     if (options().offer && (i == 2 || i == 3)) parts->more[5] = make<FG::SpeakPart>();
+    if (options().turns != 0 && i == 2) parts->more[6] = make<FG::TurnPart>();  // --turns: the parts' 0x58
     if (hp == 0) npc->a.flags = static_cast<std::uint8_t>(npc->a.flags | (1u << FG::kActorDeadBit));
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
@@ -1025,12 +1080,21 @@ void world_create_singletons() {
     }
     const std::array<float, 2> size{1920.0f, 1080.0f};
     std::memcpy(behind[1] + 0x30, size.data(), sizeof size);
+    if (options().compass_switch != 0) {
+      const float across = -140.0f, down = -8700.0f;  // in twentieths, as two rows of four hold them
+      std::memcpy(behind[1] + 0x8C, &across, sizeof across);
+      std::memcpy(behind[1] + 0x9C, &down, sizeof down);
+    }
     state().compass = room;
     state().strip = behind[2];
   } else {
     fg_static_gauges = make<FG::GaugeBoardImp>();
   }
-  auto* menu = make<FG::MenuDeskImp>();
+  if (!options().list_marker.empty()) {
+    state().desk = static_cast<std::uint8_t*>(alloc_block(0x4000));
+    for (auto*& one : state().windows) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+  }
+  auto* menu = state().desk != nullptr ? new (state().desk) FG::MenuDeskImp() : make<FG::MenuDeskImp>();
   menu->popup = make<FG::PopupState>();
   fg_static_menu = menu;
   fg_static_veil = make<FG::VeilKeeperImp>();
@@ -1273,6 +1337,8 @@ std::vector<ClassSample> class_samples() {
   return unique;
 }
 
+bool body_turned() { return g_body_turned; }
+bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
 }  // namespace fakegame
@@ -1796,7 +1862,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           was_talking = talking;
         }
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
-          put(menu, 0x1C, kind);
+          // (With --list-marker the list's own state stands there: MenuTask writes it, later in the same frame.)
+          if (t.list_marker.empty()) put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);
           if (t.talk_lines) {
             // Who is spoken to, and the line's text: words of our own, behind a pointer of the desk's pane.
@@ -2005,11 +2072,18 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   const fakegame::Options& o = fakegame::options();
   const bool walks = (o.walk_from_s == 0 && o.walk_to_s == 0) ||
                      (w.world_s >= static_cast<float>(o.walk_from_s) && w.world_s < static_cast<float>(o.walk_to_s));
-  if (walks) w.player_angle += 0.05f * frame->dt;
+  if (o.walk_turn == 0) {
+    if (walks) w.player_angle += (o.turns != 0 ? 0.3f : 0.05f) * frame->dt;
+  } else if (fakegame::g_body_out == o.walk_turn && fakegame::g_body_away) {
+    w.player_angle += 0.3f * frame->dt;  // --walk-turn: round the one who is turned, and back once they stand as at first
+  } else {
+    w.player_angle = std::max(0.0f, w.player_angle - frame->dt);
+  }
+  const float round = o.turns != 0 ? 1.5f : 20.0f;  // --turns: about the third character near
   float* pp = w.player->a.parts->motion->pos;
-  pp[0] = 100.0f + 20.0f * std::cos(w.player_angle);
+  pp[0] = 100.0f + round * std::cos(w.player_angle);
   pp[1] = 12.0f;
-  pp[2] = 200.0f + 20.0f * std::sin(w.player_angle);
+  pp[2] = 200.0f + round * std::sin(w.player_angle);
   std::memcpy(w.player->p.map_pos, pp, sizeof w.player->p.map_pos);  // one map, whose origin is the world's
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
@@ -2025,6 +2099,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
   }
+  if (o.turns != 0 && w.npcs.size() > 2) fakegame::turn_body(*w.npcs[2], o.turns, w.world_frames);
   // --near-rig S,E: where everybody's joints and the mark over the head are now.
   if (!o.near_rig.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.near_rig[0]) && w.world_s < static_cast<float>(o.near_rig[1]);
@@ -2130,12 +2205,112 @@ void turn_the_view(float world_s, bool shown) {
   const float heading = std::fmod(degrees, 360.0f), place = 640.0f - 4.0f * heading;
   const std::uint8_t on = shown ? 1 : 0;
   std::memcpy(w.compass + 0x1074, &heading, sizeof heading);
-  std::memcpy(w.compass + 0x1070, &on, 1);
+  static int was = -1, wanted = -1;
+  const std::uint32_t how = fakegame::options().compass_switch;
+  if (how != 0) {
+    std::uint8_t is = 0;
+    std::memcpy(&is, w.compass + 0x1070, 1);
+    if (is != was && w.phase == Phase::World) {
+      was = is;
+      fakegame::status("compass shown=%d wanted=%d frame=%llu", is, wanted, static_cast<unsigned long long>(w.world_frames));
+    }
+    const bool away = wanted == 1 && is == 0;
+    if (away && !fakegame::g_compass_away) {
+      ++fakegame::g_compass_out;
+      fakegame::g_compass_out_at = w.world_frames;
+    }
+    fakegame::g_compass_away = away;
+    const std::uint8_t covered = w.phase == Phase::World && !shown ? 1 : 0;
+    std::memcpy(w.compass + 0x1068, &covered, 1);
+  }
+  if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
+  wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
   std::uint32_t count = 0;
   std::memcpy(&count, w.strip + 0x28, sizeof count);
   ++count;
   std::memcpy(w.strip + 0x28, &count, sizeof count);
+}
+
+}  // namespace
+
+namespace {
+
+// --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
+// byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
+// place in the picture and the marked entry, how many entries there are (0x54) and where the first begins and the last ends
+// (0x88, 0x90); and the five entries (0x20), each with a switch of its own. A question's window has another control (0x38),
+// with the marked answer (0x20) and how many there are (0x24). The first word of either tells which it is. The keeper of
+// the windows, which the desk points to at 0x208: the last window (0x10), whether one is up (0x40), and the chosen
+// entry's own number (0x48): all ones until one is chosen, then nothing for the list's last entry, which leaves, and
+// else the entry's place from 1.
+void show_list(std::uint8_t* desk, float world_s, bool in_world) {
+  constexpr std::uint32_t kWindowAt = 0x200, kControl = 0x400, kRows = 0x800, kRow = 0x40, kEntries = 5, kShop = 100;
+  constexpr std::uint32_t kKeeperAt = 0x208, kKeeper = 0x3000, kQuestion = 0x600, kFirstAnswer = 201, kAnswers = 2;
+  static constexpr std::uint64_t kKinds[2] = {0x1157, 0xA5C3};  // where a list's and a question's first word leads
+  auto& w = fakegame::state();
+  const auto& at = fakegame::options().list_marker;
+  std::uint32_t line = 0;
+  for (std::size_t i = 0; in_world && i < at.size() && world_s * 10 >= static_cast<float>(at[i]); i += 2) line = at[i + 1];
+  std::uint8_t* const keeper = desk + kKeeper;
+  if (w.opened == 0 && w.listed == 0) {  // nothing was up yet
+    const std::uintptr_t to = reinterpret_cast<std::uintptr_t>(keeper);
+    std::memcpy(desk + kKeeperAt, &to, sizeof to);
+  }
+  // A window that has gone holds other things from the next frame on, as its last pointer still leads there.
+  if (auto* gone = std::exchange(w.gone, nullptr); gone != nullptr) std::memset(gone, 0xCD, 0x1000);
+  if (line == w.listed) return;
+  const bool asks = line >= kFirstAnswer, asked = w.listed >= kFirstAnswer;
+  std::uint8_t* window = w.windows[w.opened % 2];
+  const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
+  // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+  const auto address = [](const std::uint8_t* p) { return reinterpret_cast<std::uintptr_t>(p); };
+  if ((line == 0 && w.listed != kShop) || line == kShop) {
+    const auto place = static_cast<std::int32_t>(asked ? w.listed - kFirstAnswer + 1 : w.listed);
+    put(keeper + 0x48, line == kShop ? 1 : !asked && w.listed == kEntries ? 0 : place);
+  }
+  if (line == 0) {
+    put(desk + kWindowAt, std::uintptr_t{0});
+    put(keeper + 0x40, 0u);
+    w.gone = window;
+  } else if (w.listed == 0) {
+    window = w.windows[++w.opened % 2];
+    std::memset(window, 0, 0x1000);
+    put(window, address(reinterpret_cast<const std::uint8_t*>(&kKinds[asks ? 1 : 0])));
+    put(keeper + 0x10, address(window));
+    put(keeper + 0x40, 1u);
+  }
+  if (line != 0 && line != kShop && (w.listed == 0 || w.listed == kShop)) put(keeper + 0x48, -1);
+  if (asks) {
+    put(window + 0x38, address(window + kQuestion));
+    put(window + kQuestion + 0x20, line - kFirstAnswer);
+    put(window + kQuestion + 0x24, kAnswers);
+    put(desk + kWindowAt, address(window));
+    w.listed = line;
+    return;
+  }
+  if (line != 0 && w.listed == 0) {
+    put(window + 0x30, address(window + kControl));
+    put(window + kControl + 0x20, address(window + kRows));
+    put(window + kControl + 0x54, kEntries);
+    put(window + kControl + 0x88, address(window + kRows));
+    put(window + kControl + 0x90, address(window + kRows + std::size_t{kRow} * kEntries));
+    put(desk + kWindowAt, address(window));
+  }
+  if (line != 0) {
+    put(window + 0x51, static_cast<std::uint8_t>(line != kShop));
+    put(window + 0x54, line != kShop ? 1.0f : 0.0f);
+  }
+  if (line != 0 && line != kShop) {
+    const std::uint32_t n = line - 1;
+    put(window + kControl + 0x40, n);
+    put(window + kControl + 0x48, 312.0f + 36.5f * static_cast<float>(n));
+    put(window + kControl + 0x28, address(window + kRows + std::size_t{kRow} * n));
+    for (std::uint32_t i = 0; i < kEntries; ++i) put(window + kRows + std::size_t{kRow} * i + 0x12, static_cast<std::uint8_t>(i == n));
+    const std::array<char16_t, 4> words{static_cast<char16_t>(u'a' + n), u'x', static_cast<char16_t>(u'k' + n), u'\0'};
+    put(window + 0x80, words);
+  }
+  w.listed = line;
 }
 
 }  // namespace
@@ -2148,9 +2323,17 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
       if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
     }
+    if (const std::uint32_t nth = fakegame::options().compass_menu; nth != 0 && fakegame::g_compass_out == nth) {
+      const std::uint64_t since = w.world_frames - fakegame::g_compass_out_at;
+      if (w.phase == Phase::World && since >= 30 && since < 90) gauges->hud_state = 1;
+    }
     if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
   }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
+    if (w.desk != nullptr) {
+      show_list(w.desk, w.world_s, w.phase == Phase::World);
+      menu->wide[1] = w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
+    }
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }
   (void)fg_run_warden_slot();

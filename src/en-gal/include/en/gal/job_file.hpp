@@ -94,12 +94,13 @@ enum class Expect : std::uint8_t {
   Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
   Talker,   // likewise somebody near who can speak ("points:talker")
   Turned,   // [seek] turns: the search has come to this stage of its five, 1 to 5 ("turned:1")
+  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1")
 };
 inline constexpr std::uint32_t kTurnStages = 5;
 struct Ask {
   Expect what = Expect::Looks;
   std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
-                            // of the fields, likewise ("field:1"); Turned: the stage, 1 to 5
+                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, 1 to 5
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -108,10 +109,15 @@ struct Ask {
 // learned as it is, then with its lines' texts, voices or both at none, or with their voices led to a number that no
 // sound has: one near the row's own (Hush), one far from any (HushFar), or the near one and the text at none (HushBoth).
 // Or their voices are led to a silent sound of the game's own: the longest (Mute), a shorter one (MuteShort), or the
-// longest and the text at none (MuteBoth).
+// longest and the text at none (MuteBoth). Or a person's body is turned to the Tarnished and back, by the first place of
+// its heading alone (Turn) or by every place of it (TurnAll). Or the compass is put away by its switch: in one write
+// (SwitchOff), or again whenever the game puts it on (SwitchHold).
 enum class Trial : std::uint8_t {
-  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth
+  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll,
+  SwitchOff, SwitchHold
 };
+[[nodiscard]] constexpr bool turns(Trial t) noexcept { return t == Trial::Turn || t == Trial::TurnAll; }
+[[nodiscard]] constexpr bool switches(Trial t) noexcept { return t == Trial::SwitchOff || t == Trial::SwitchHold; }
 [[nodiscard]] constexpr bool is_mute(Trial t) noexcept {
   return t == Trial::Mute || t == Trial::MuteShort || t == Trial::MuteBoth;
 }
@@ -119,6 +125,8 @@ enum class Trial : std::uint8_t {
 // or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
 enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };
 inline constexpr std::uint32_t kMaxLookS = 10;  // a look's step, in seconds: the owner's yes is for ten
+inline constexpr std::uint32_t kMaxSwitchS = 10;  // the switch's: the same, by a yes of its own
+inline constexpr std::uint32_t kMaxTurnS = 30;  // a turn's: the file with the hands turns them back after 60
 
 struct Step {
   bool wait = false;          // a timed step; otherwise the tester's, confirmed by a press
@@ -134,6 +142,7 @@ struct Step {
 inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxPointsOf = 32;    // npc rows in [seek] points_of: one person has up to fifteen, by place and time
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
 
@@ -167,9 +176,24 @@ struct JobFile {
   // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer. With it places further from the feet count too:
   // 4 m aside and 8 m above, for a body greater than a person's.
   std::uint32_t points_from = 0;
+  // [seek] points_of: the npc rows whose bodies' points are looked for, and nobody else's; the player's body is told by
+  // where it stands alone. It needs `points`. Empty: the player's and those of whoever comes near, up to 24 bodies.
+  std::vector<std::uint32_t> points_of;
   // [seek] turns: the numbers behind the HUD's and the menus' pointers that turn with the view (lodestar_trial.hpp's
   // TurnSeek). It goes by the heading, never by the presses.
   bool turns = false;
+  // [seek] place, beside `turns`: the two numbers of a place on the screen, in whole pixels, looked for by value in every
+  // object that walk meets; the view need not turn.
+  std::array<std::int32_t, 2> place{};
+  // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
+  // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
+  // after each of them. Not beside `turns`.
+  struct Marker {
+    std::uint32_t from = 0;  // 0: none
+    std::array<std::uint8_t, 4> at{};
+    friend bool operator==(const Marker&, const Marker&) = default;
+  };
+  Marker marker;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

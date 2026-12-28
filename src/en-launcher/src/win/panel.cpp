@@ -87,7 +87,10 @@ void draw_text(HDC dc, HFONT font, COLORREF colour, const std::wstring& text, RE
   if (text.empty()) return;
   const HGDIOBJ old = SelectObject(dc, font);
   SetTextColor(dc, colour);
-  DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &r, format | DT_NOPREFIX);
+  // Text of several lines may reach a few pixels past the width it was measured for: drawn whole into the margin, and not
+  // cut within a letter.
+  const UINT whole = (format & DT_WORDBREAK) != 0 ? DT_NOCLIP : 0;
+  DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &r, format | whole | DT_NOPREFIX);
   SelectObject(dc, old);
 }
 

@@ -125,22 +125,25 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", heads = name == "p68-heads";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p76-visit";
+    const bool heads = name == "p68-heads" || three || two;
     CHECK(job->points == (points || again || heads));
     CHECK(job->points_from == (heads ? 0x3B0 : 0));
-    CHECK(asks(*job, Expect::Player) == (again ? 7 : heads ? 1 : 0));
-    CHECK(asks(*job, Expect::Talker) == (again ? 3 : heads ? 4 : 0));
+    CHECK(job->points_of.size() == (two ? 28 : 0));  // two people, wherever they stand by now
+    CHECK(asks(*job, Expect::Player) == (again ? 7 : heads && !two ? 1 : 0));
+    CHECK(asks(*job, Expect::Talker) == (again ? 3 : three ? 6 : heads ? 4 : 0));
     if (!points && !again && !heads) continue;
     ++seen;
     CHECK(job->bodies == !heads);
     CHECK_FALSE(job->needs_word());
     std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
     if (again) watches.push_back({Object::Parts, 0, 0x400, true});
+    if (two) watches.push_back({Object::Menus, 0, 0x1000});
     CHECK(job->watches == watches);
-    CHECK(job->marks() == (name == "p64-hold" ? 3 : heads ? 7 : 8));
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : two ? 15 : heads ? 7 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 4);
+  CHECK(seen == 6);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
@@ -152,6 +155,14 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   const auto job = read_job(from, kBothWords);
   REQUIRE(job);
   CHECK(job->points_from == 0x3B0);
+  CHECK(job->points_of.empty());
+  // Whose points they are to be, and then never the player's.
+  from.replace(from.find("points = true\n"), 14, "points = true\npoints_of = [41109010, 44900008]\n");
+  CHECK(refusal(from, kBothWords).find("asks for the player's points, and seek.points_of leaves them out") != std::string::npos);
+  for (std::size_t at = 0; (at = from.find(", \"points:player\"")) != std::string::npos;) from.erase(at, 17);
+  const auto of = read_job(from, kBothWords);
+  REQUIRE_MESSAGE(of, refusal(from, kBothWords));
+  CHECK(of->points_of == std::vector<std::uint32_t>{41'109'010, 44'900'008});
 }
 
 TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
@@ -159,8 +170,9 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    CHECK(job->turns == (name == "p70-compass"));
-    if (!job->turns) continue;
+    CHECK(job->turns == (name == "p70-compass" || name == "p75-compass"));
+    CHECK((job->place[0] != 0) == (name == "p75-compass"));  // package 75's looks for a place alone, at one stage
+    if (!job->turns || job->place[0] != 0) continue;
     ++seen;
     std::vector<std::uint32_t> stages;
     for (const Step& s : job->steps) {
@@ -184,6 +196,39 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
     }
   }
   CHECK(seen == 1);
+}
+
+TEST_CASE("job file: package 73's jobs look for a list's marker, each line held still after its press") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    const bool list = name == "p73-list", question = name == "p73-question";
+    if (!list && !question) {
+      CHECK(job->marker == JobFile::Marker{});
+      continue;
+    }
+    ++seen;
+    CHECK(job->marker == JobFile::Marker{2, list ? std::array<std::uint8_t, 4>{1, 2, 3, 1} : std::array<std::uint8_t, 4>{1, 2, 1, 2}});
+    CHECK_FALSE(job->turns);
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == (list ? 11 : 9));
+    CHECK(job->flags.size() == (list ? 100 : 0));  // whole groups around the merchant's talk
+    check_limits(*job, false);
+    // The first line's hold is the search's first walk; the others' a copy. The stages are asked in their order.
+    std::vector<std::uint32_t> stages, holds;
+    for (std::size_t i = 0; i < job->steps.size(); ++i) {
+      for (const Ask& a : job->steps[i].expect) {
+        if (a.what != Expect::Marker) continue;
+        stages.push_back(a.watch);
+        if (a.watch <= 4) holds.push_back(job->steps[i + 1].wait && !job->steps[i + 1].mark ? job->steps[i + 1].seconds : 0);
+      }
+    }
+    CHECK(stages == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
+    CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10});
+  }
+  CHECK(seen == 2);
 }
 
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
@@ -313,6 +358,11 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job("[[step]]\nwait = 11\ntitle = \"Look\"\ntrial = \"look\"\n"), "look is only for a wait of at most 10 seconds");
   says(job(press("trial = \"look\"\n")), "look is only for a wait of at most 10 seconds");
   says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
+  says(job("[[step]]\nwait = 31\ntitle = \"Turn\"\ntrial = \"turn\"\n"), "turn is only for a wait of at most 30 seconds");
+  says(job(press("trial = \"turn_all\"\n")), "turn_all is only for a wait of at most 30 seconds");
+  says(job("[[step]]\nwait = 11\ntitle = \"Off\"\ntrial = \"switch_off\"\n"),
+       "switch_off is only for a wait of at most 10 seconds");
+  says(job(press("trial = \"switch_hold\"\n")), "switch_hold is only for a wait of at most 10 seconds");
   for (const char* const word :
        {"text", "voice", "both", "hush", "hush_far", "hush_both", "mute", "mute_short", "mute_both"}) {
     CAPTURE(word);
@@ -321,7 +371,7 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"first\"\n")), "has a first one already");
-  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short or mute_both");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short, mute_both, turn, turn_all, switch_off or switch_hold");
   says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
   says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
 }
@@ -400,10 +450,31 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
       {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
+      {"[[watch]]", "[seek]\npoints_of = [41109010]\n[[watch]]", "seek.points_of: needs points"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = []\n[[watch]]", "seek.points_of: must be 1 to 32 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,"
+       " 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]\n[[watch]]",
+       "seek.points_of: must be 1 to 32 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [5, 5]\n[[watch]]", "seek.points_of[1]: is named twice"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [0]\n[[watch]]", "seek.points_of[0]: must be between 1 and 4294967294"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nturns = 1\n[[watch]]", "seek.turns"},
+      {"[[watch]]", "[seek]\nplace = [-7, -435]\n[[watch]]", "seek.place: needs turns"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [-7]\n[[watch]]", "seek.place: must be 2 numbers, in whole pixels"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [0, -435]\n[[watch]]", "seek.place[0]: must not be 0"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [-7, 5000]\n[[watch]]", "seek.place[1]: must be between -4096 and 4096"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\n[[watch]]", "seek.marker.at"},
+      {"[[watch]]", "[seek.marker]\nfrom = 0\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: must be between 1 and 15"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 1]\n[[watch]]", "seek.marker.at: must be 4 lines"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 17, 1]\n[[watch]]", "seek.marker.at[2]: must be between 1 and 16"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 2, 1]\n[[watch]]", "seek.marker.at: must name another line at each press"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 4]\n[[watch]]", "seek.marker.at: must come back to a line"},
+      {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: leaves fewer than 4 presses"},
+      {"[[watch]]", "[seek]\nturns = true\n[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]",
+       "seek.marker: is not for a job with turns"},
+      {"[\"looks\", \"changed:1\"]", "[\"marker:1\"]", "step[1].expect: asks for a list's marker, and there is no [seek.marker]"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
@@ -485,7 +556,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   }
   std::ranges::sort(trials);
   CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk", "p67-hush", "p67-save", "p69-mute", "p71-list",
-                                           "p72-choice"});
+                                           "p72-choice", "p74-turn", "p74-walk", "p75-compass"});
   const auto of = [&](std::string_view name) {
     std::vector<Trial> out;
     for (const JobText& job : kAllJobs) {
@@ -499,6 +570,9 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
     return out;
   };
   CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
+  CHECK(of("p74-turn") == std::vector{Trial::Turn, Trial::TurnAll, Trial::TurnAll, Trial::TurnAll});
+  CHECK(of("p74-walk") == std::vector{Trial::Turn, Trial::Turn});
+  CHECK(of("p75-compass") == std::vector{Trial::SwitchOff, Trial::SwitchHold, Trial::SwitchHold});
   CHECK(of("p66-save") == std::vector{Trial::Row});
   CHECK(of("p67-save") == std::vector{Trial::Row});
   CHECK(of("p67-hush") == std::vector{Trial::Learn, Trial::Hush, Trial::HushFar, Trial::HushBoth, Trial::Learn});

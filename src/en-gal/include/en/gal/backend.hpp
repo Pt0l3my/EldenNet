@@ -593,8 +593,32 @@ class ErBackend final : public proto::GameBackend {
     std::uint64_t speech = 0, speech_at = 0;
     std::uint64_t looks = 0, looks_at = 0;
     std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
+    bool dead = false;
   };
   [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where a character's heading stands and what stands there (motion.turns and turn_copies.turns), with the words that
+  // lead to the two parts, their place and what they do: as look_place, for the probe's trials alone. `copies`: how many
+  // places were read, 2 or 4: not every body has the copies. Nothing where the layout binds no row of the way, or the
+  // first two hold no heading.
+  struct TurnPlace {
+    static constexpr std::size_t kCopies = 4;
+    std::uint64_t handle = 0;
+    std::uint32_t copies = 0;
+    std::array<std::uint64_t, kCopies> at{};
+    std::array<std::array<float, 4>, kCopies> is{};
+    std::uint64_t motion = 0, motion_at = 0, copied = 0, copied_at = 0;
+    std::array<float, 3> pos{};
+    std::optional<std::int64_t> animation;
+  };
+  [[nodiscard]] std::optional<TurnPlace> turn_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where the compass's switch stands (hud_leads.compass_on) with the byte beside it (compass_cover), what both hold, and
+  // the words that lead there: the HUD's static, and the first word of its object. For the probe's trials alone.
+  struct SwitchPlace {
+    std::uint64_t object = 0, object_at = 0, cls = 0;
+    std::uint64_t address = 0, cover = 0;
+    std::int64_t is = 0, covered = 0;
+  };
+  [[nodiscard]] std::optional<SwitchPlace> switch_place(const proto::GameThread& gt);
   // Where the four numbers of a line of the talk's sheet stand ([talk_words.sheet]), for the DLL of the trials alone
   // (O268; line_places.cpp): a round's own look, outside a snapshot. The sheet is proved first, over the looks that ask.
   struct LinePlace {

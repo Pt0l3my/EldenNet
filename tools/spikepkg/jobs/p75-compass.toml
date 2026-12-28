@@ -1,0 +1,87 @@
+# Package 75 (the owner's "Allow compass test", 2026-12-28; O280; docs/ops/spikes/2026-12-25-first-writes.md section 10): the
+# game's compass put away for ten seconds by its own switch, one byte, and put back. First with one write, then held.
+# Beside it, reading alone: what holds the compass's place in the picture, looked for by the two numbers that say it.
+schema = 1
+id = "p75-compass"
+what = "the compass put away for ten seconds, and back"
+
+[seek]
+turns = true
+place = [-7, -435]
+fields = ["hud_leads.compass_on", "hud_leads.compass_cover", "hud_leads.hud_state", "hud_leads.compass_heading",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "hud"
+from = 0x1000
+span = 0x400
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 4 MINUTES, no fight. BRING: a character made for tests. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. Walk a few steps off it, on foot, away from everybody. When you stand still, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Set the game's HUD to On"
+detail = "In the game's own menu, under System, look through the pages for the line HUD (On, Auto or Off). REMEMBER how it stands now, set it to On, and go back to the world. See the compass at the top of the screen, and your three bars at the top left. Then press Pause, and hands off."
+button = "HUD is On, I see the compass"
+expect = ["looks"]
+
+[[step]]
+wait = 30
+mark = true
+title = "Hands off: the program looks, and changes nothing"
+detail = "Stand still and open no menu. It looks for the place in memory that says where the compass is drawn."
+expect = ["looks", "turned:5"]
+
+[[step]]
+do = "Look at the compass, then press Pause"
+detail = "AFTER THE PRESS THE FIRST CHANGE: for ten seconds the compass is put away. Look at the top of the screen, at your bars and at the runes. End, above the arrow keys, stops it at once."
+button = "I look at the compass"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "CHANGE 1: the compass is put away"
+detail = "Stand still. Does the compass go? Do your bars and the runes stay? Press F9 once in these ten seconds: it keeps a picture."
+trial = "switch_off"
+mark = true
+
+[[step]]
+do = "Is the compass back as it was?"
+detail = "Look at it for a few seconds, and turn the view a little: does it go with you? Then press Pause. Not back? Open the map and close it, press F10 and tell me. AFTER THE PRESS THE SECOND CHANGE: the same ten seconds, done another way."
+button = "I looked at it"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "CHANGE 2: put away again, and held away"
+detail = "Stand still. Does the compass go now? Does it stay away, or does it flicker? Press F9 once in these ten seconds."
+trial = "switch_hold"
+mark = true
+
+[[step]]
+do = "Is it back? Then get ready to open the map"
+detail = "Look at the compass for a few seconds. Then press Pause, and open the map AT ONCE. AFTER THE PRESS THE THIRD CHANGE: the compass is put away once more, and you open the map and close it again while it is."
+button = "Now I open the map"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "CHANGE 3: open the map, and close it again"
+detail = "Open the map at once, count to three, close it. Under the map nothing is changed. Does the compass come back with the world?"
+trial = "switch_hold"
+mark = true
+
+[[step]]
+do = "Is the compass back as it was?"
+detail = "Nothing is changed any more. Close the map if it is still open, look at the compass for a few seconds, and turn the view once round. Then press Pause. Not back? Press F10 and tell me."
+button = "It is as it was"
+expect = ["looks"]
+
+[[step]]
+do = "Set the HUD back as you had it"
+detail = "The same line as at the start, as it stood before this job. Back in the world, press Pause."
+button = "HUD is as I had it"
+expect = ["looks"]

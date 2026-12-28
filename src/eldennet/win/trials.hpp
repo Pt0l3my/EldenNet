@@ -61,12 +61,21 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   bool row(std::uint32_t id, en::trial::RowPlace& out) noexcept override;
   bool last(en::trial::RowPlace& out) noexcept override;
   bool give(const en::trial::Mutes& mutes) noexcept override { return api_.give(mutes.longest, mutes.shorter) == 1; }
+  std::int32_t turn(const en::trial::TurnAsk& ask) noexcept override { return api_.turn(&ask); }
+  void turn_aim(float to) noexcept override { api_.turn_aim(to); }
+  void turn_back(bool now) noexcept override { api_.turn_back(now ? 1u : 0u); }
+  bool turn_open() noexcept override { return api_.turn_open() != 0; }
+  std::int32_t switch_off(const en::trial::SwitchAsk& ask) noexcept override { return api_.switch_off(&ask); }
+  void switch_back() noexcept override { api_.switch_back(); }
+  bool switch_open() noexcept override { return api_.switch_open() != 0; }
   void hand_sounds() noexcept;
   void tell(en::gal::lodestar::TrialsFound& out) const;
   [[nodiscard]] bool row_stands() const noexcept;  // a number of a row is ours in the game now, by the file's own look
 
   const en::trial::Api& api_;
   std::vector<en::trial::Span> spans_;
+  bool turns_ = false;  // a step turns somebody: how they stand is read too
+  bool switches_ = false;  // a step puts the compass away: where its switch stands is read
   en::trial::Director director_;
   const en::proto::GameThread* gt_ = nullptr;  // of the look under way
   en::gal::ErBackend* backend_ = nullptr;
@@ -82,6 +91,9 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   std::int32_t hp_ = 0;           // the Tarnished's health at the look before
   std::uint32_t marks_ = 0;
   std::uint64_t chosen_ = 0;      // whom the game offered to talk with, for as long as the press lasts
+  std::uint64_t chosen_at_ = 0;   // where they stood on the list of who is near, and when they last did
+  std::uint64_t chosen_us_ = 0;
+  float chosen_m_ = -1.0f;        // and how far off, by that list
   mutable std::mutex mutex_;      // the reader's thread only ever tries it
   en::gal::lodestar::TrialsFound mine_, shared_;
 };

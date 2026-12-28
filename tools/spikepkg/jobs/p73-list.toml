@@ -1,0 +1,116 @@
+# Package 73: which line of a person's list is marked, whether the list goes round, and what may say that its window is seen
+# (the owner's wish of 2026-12-27: a person's choices on a floating panel, answered by words; Engine's K1321). A reading
+# alone; nothing is changed, and no key is pressed for the player.
+# The search ([seek.marker]) goes behind the menus' pointer once the list is open, and keeps the numbers that go with the
+# marker: on the first line, the second, the third and the first again. Then it follows them past both ends of the list,
+# into the shop (the one ordinary moment at which the list is not seen while the talk goes on), back, and through a list
+# opened anew. The merchant's list has three lines at least: his wares, selling, and leaving.
+# Whom and where: rounds 48, 52, 54, 55, 60 and 63 met him there.
+# Beside it, with no step of its own (Engine Support's ESR35 and ESR36; the owner's yes to reading what a shop sells,
+# O285): six of the game's param tables, by their numbers in its list, each field counted. They are the weapons (0), the
+# armour (1), the talismans (2), the goods (3), what the shops sell (27) and the ashes of war (154). The next table (28)
+# has the mark of the shops' type too, but no shop's goods point to it, so it is left out (Engine's K1354). The walk
+# begins at the title, and again at the first press: a second or two in round 41.
+# And whole groups of the game's event flags around his talk, by number alone: his list is made anew at each visit, so
+# what they say while it is open should agree with the lines counted by the search. None is told apart here.
+schema = 1
+id = "p73-list"
+what = "Merchant Kale's list: which line is marked"
+
+[seek]
+tables = true
+sheets = [0, 1, 2, 3, 27, 154]
+flags = [[4700, 4719], [60830, 60839], [1042362700, 1042362719], [1042369300, 1042369339], [1045379200, 1045379209]]
+fields = ["menus.open_kinds", "menus.npc_menu", "menus.screen_state", "hud_leads.hud_state", "talk_record.speaker"]
+
+[seek.marker]
+from = 2
+at = [1, 2, 3, 1]
+
+# The menus' own object on the tape: whatever the search doesn't reach, the change at a list, a shop or a question is there.
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[step]]
+do = "Travel to the Church of Elleh, to Merchant Kale"
+detail = "ABOUT 6 MINUTES, no fight, any character. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire with his donkey beside him. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys or the controller, for the talk and for this list too. Then press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Kale until his list is open"
+detail = "Hear him out until his list of choices is up. ONE LINE of it is lit. It should be the FIRST line. If not, go to the first with the keys. Choose nothing. Hands off, and press Pause."
+button = "List open, first line lit"
+expect = ["field:1", "marker:1"]
+
+[[step]]
+wait = 30
+title = "Hands off: the list open, the first line lit"
+detail = "Touch nothing. The program looks behind the list for the first time. If the list closes by itself, open it again and write CLOSED in a note (Scroll Lock)."
+
+[[step]]
+do = "Lit line ONE down, to the second"
+detail = "Press down ONCE, with the key or the controller. The second line is lit. Choose nothing. Hands off, and press Pause."
+button = "The second line is lit"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the second line lit"
+
+[[step]]
+do = "Lit line ONE more down, to the third"
+detail = "Press down ONCE. The third line is lit. Choose nothing. Hands off, and press Pause."
+button = "The third line is lit"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the third line lit"
+
+[[step]]
+do = "Lit line back up to the FIRST"
+detail = "Press up TWICE. The first line is lit again. Choose nothing. Hands off, and press Pause."
+button = "The first line is lit again"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the first line lit"
+
+[[step]]
+do = "From the first line, press up ONCE more"
+detail = "Now you are at the top and go further up. Does the light jump to the LAST line, or stay on the first? Count to three. Scroll Lock, type JUMPED or STAYED, Enter; then press Pause."
+button = "I pressed up at the top"
+expect = ["looks"]
+
+[[step]]
+do = "Down line by line to the last, and once further"
+detail = "First go back to the first line. Then press down again and again, ONE SECOND between the presses, until the LAST line is lit, and then once more. Does it jump to the first line? Count to three. Scroll Lock, type JUMPED or STAYED and HOW MANY LINES the list has (such as JUMPED 5), Enter; then press Pause."
+button = "I went past the last line"
+expect = ["marker:5"]
+
+[[step]]
+do = "Open his wares, and leave them open"
+detail = "Go to the line for buying, and choose it. The shop is up, the list is not seen. BUY NOTHING. Count to five with the shop open, then press Pause."
+button = "The shop is open"
+expect = ["looks"]
+
+[[step]]
+do = "Close the shop: the list is back"
+detail = "Go back once. The list of choices is up again. Press nothing more, count to five, and press Pause."
+button = "The list is back"
+expect = ["looks"]
+
+[[step]]
+do = "Leave him, talk again, and go one line down"
+detail = "Leave the list, wait until he is silent, and count to five. Talk to him again until the list is open. Press down ONCE, so that the second line is lit. Count to three, and press Pause."
+button = "New list, second line lit"
+expect = ["looks"]
+
+[[step]]
+do = "Leave the list"
+detail = "Leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+button = "The list is gone"
+expect = ["looks"]

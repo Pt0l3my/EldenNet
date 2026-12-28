@@ -1215,8 +1215,17 @@ constexpr auto kKeys = std::to_array<Key>({
     U("turn_kept_bytes"), U("turn_kept_more"), B("turn_deepest"), U("turn_followed"), U("turn_followed_more"),
     U("turn_holders"), U("turn_holders_more"), U("turn_degrees"), U("turn_changes"), U("turn_bytes"), U("turn_cut"),
     B("turn_full"), AU("turn_walks"), AU("turn_by_depth"), AU("turn_passes"),
+    // Since schema 56 (package 73, a list's marker; K1321): the same search led by the presses, one of which may have come
+    // too soon, and the small numbers told on the ways to its marker.
+    B("turn_by_marks"), B("turn_missed"), U("turn_stirs"),
+    // Since schema 57 (package 75): the objects that hold a place's two numbers.
+    U("turn_places"), U("turn_places_more"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
     O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"), AU("trial_lines"),
+    // Since schema 56 too (package 74; the owner's "Try turning people"): the bodies turned.
+    AU("trial_turns"),
+    // Since schema 57 (package 75; the owner's "Allow compass test"): the times the compass was put away.
+    AU("trial_switches"),
     // Since schema 54 (package 69): the game's own silent sounds, by where they lie and how long they last.
     AU("trial_sound"),
     // And the talk's words as EldenNet's own reader proved and found them (lodestar.hpp's WordsFound): counts alone.
@@ -1253,7 +1262,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 55, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 57, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -3026,6 +3035,11 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "turn_walks", f.walked);
     numbers(w, "turn_by_depth", f.by_depth);
     numbers(w, "turn_passes", f.passes);
+    w.boolean("turn_by_marks", f.by_marks);
+    w.boolean("turn_missed", f.missed);
+    w.number("turn_stirs", f.stirs);
+    w.number("turn_places", f.places);
+    w.number("turn_places_more", f.places_more);
     w.end_object();
   }
   if (found.trials) {
@@ -3038,6 +3052,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "trial_spans", f.spans);
     numbers(w, "trial_places", f.places);
     numbers(w, "trial_lines", f.lines);
+    numbers(w, "trial_turns", f.turns);
+    numbers(w, "trial_switches", f.switches);
     w.end_object();
   }
   if (found.words) {
