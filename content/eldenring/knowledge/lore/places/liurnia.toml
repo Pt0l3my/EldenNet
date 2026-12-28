@@ -501,6 +501,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "cuckoo_gaol"
   topics  = ["cuckoo's evergaol"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Cuckoo", "Evergaol", "Liurnia", "Erdtree", "Caria"]
 
     [[entry.part.version]]
@@ -515,6 +516,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "malefactor"
   topics  = ["malefactor's evergaol", "malefactor"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Malefactor", "Evergaol", "Liurnia"]
 
     [[entry.part.version]]
@@ -529,8 +531,17 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "royal_grave"
   topics  = ["royal grave evergaol", "royal grave", "evergaol by the manor"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
   lexicon = ["Royal", "Grave", "Evergaol", "Liurnia"]
-  text    = "The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back. An onyx lord is held in it, one of the tall people with skin of stone."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.royal_grave_prisoner')"]
+    spoiler = 1
+    text    = "The onyx lord who was held in the Royal Grave Evergaol, one of the tall people with skin of stone, is in it no more. It stands empty behind the manor in the north of Liurnia, to the east."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]

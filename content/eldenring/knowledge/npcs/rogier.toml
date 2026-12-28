@@ -26,7 +26,7 @@ block   = "self"
 when    = ["during('mark_sought')"]
 spoiler = 2
 lexicon = ["Godwyn"]
-text    = "You have told this Tarnished that the great face under the castle is a relic of the plot that killed Godwyn, and that the mark the knives left would name its maker. You have asked them to find it."
+text    = "You have told this Tarnished that the great face under the castle is a relic of the plot that killed Godwyn, and that the mark the knives left would name its maker. You have asked them to find it. Where it lies, you do not know."
 
 # The name (level 2). `during` where §21 has `since`, so that his open self lines stay within 80 words at `counsel`;
 # the counsel's own line names the witch.
@@ -36,7 +36,7 @@ block   = "self"
 when    = ["during('named')"]
 spoiler = 2
 lexicon = ["Night", "Black", "Knives", "Ranni"]
-text    = "You have told this Tarnished what others only guess at: by the mark, Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives. You have asked them to find her."
+text    = "You have told this Tarnished what others only guess at: by the mark, Ranni, the witch of the lake country's royal house, was behind the Night of the Black Knives. You have asked them to find her: she may be back at her family's manor, north of the academy."
 over    = ["lore.figures.golden_lineage.godwyn#sender"]   # B68
 
 # His counsel once she has sent the Tarnished away (level 2; tracks.md §21).

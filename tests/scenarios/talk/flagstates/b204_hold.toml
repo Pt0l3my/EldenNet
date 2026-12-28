@@ -1,0 +1,16 @@
+# The Hold, with the young knight back from his servant's body (B204; docs/lore/reviews/B204 on docs/lore). Invented
+# test data, our own; an alias not listed reads false.
+schema = 1
+state = "b204_hold"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"diallos.at_body" = true
+"diallos.learned" = true

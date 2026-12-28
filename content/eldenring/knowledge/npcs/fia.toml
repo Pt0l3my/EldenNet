@@ -10,13 +10,14 @@ review  = "P12-the-road-of-the-dead"
 
 # ---- Block 3, her own road (tracks.md §10): each opened by a stage of her persona's track ----
 
-# The map she gave (level 2).
+# The map she gave (level 2), and where it leads (B203).
 [[segment]]
 id      = "map"
 block   = "self"
 when    = ["during('clue')"]
 spoiler = 2
-text    = "You have given this Tarnished a map to where a mark of the black knives lies, because the sorcerer on the balcony seeks it."
+lexicon = ["Liurnia"]
+text    = "You have given this Tarnished a map to where a mark of the black knives lies, in a tomb in the north-east of Liurnia, because the sorcerer on the balcony seeks it."
 
 # The dagger, only as she said it aloud (level 2; rule 5).
 [[segment]]

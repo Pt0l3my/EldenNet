@@ -1,0 +1,40 @@
+# patches: what they asked of the Tarnished, and where to look for it (B204; docs/lore/reviews/B204 on docs/lore). Our
+# own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b204-asked-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "b204-asked-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b204_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What was that about the waterwheel?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["below the academy's great waterwheel"]

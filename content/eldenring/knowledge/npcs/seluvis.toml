@@ -24,7 +24,7 @@ id      = "scheme"
 block   = "self"
 when    = ["during('scheme')"]
 spoiler = 3
-text    = "You have let this Tarnished into a scheme to trick your lady herself: a draught that would make a puppet even of a demigod. You have asked them to find you a rare starlight of amber colour for it."
+text    = "You have let this Tarnished into a scheme to trick your lady herself: a draught that would make a puppet even of a demigod. You have asked them for a rare starlight of amber colour, but told them no place."
 
 # The second draught (level 3; rule 6): that it is to be given to her opens here alone.
 [[segment]]

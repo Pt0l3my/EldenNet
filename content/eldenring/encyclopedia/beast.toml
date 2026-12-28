@@ -69,9 +69,9 @@ id = "beast.iron_women"
 kind = "beast"
 title = "The iron women"
 themes = ["danger"]
-entries = ["lore.beasts.horrors.iron_women"]
+entries = ["lore.beasts.horrors.iron_women", "lore.beasts.horrors.iron_tale"]
 see = ["place.academy_of_raya_lucaria", "place.volcano_manor"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "beast.fallen_star_beasts"

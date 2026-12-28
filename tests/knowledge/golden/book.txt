@@ -9,15 +9,16 @@
 @ after_rykard: 368 records, 27 locked texts open
 @ ashen: 386 records, 116 locked texts open
 @ capital_reached: 368 records, 23 locked texts open
-@ erdtree_burned: 382 records, 91 locked texts open
+@ erdtree_burned: 382 records, 92 locked texts open
 @ festival: 366 records, 25 locked texts open
 @ fresh: 366 records, 0 locked texts open
 @ lake_no_rune: 366 records, 0 locked texts open
-@ late_on: 376 records, 137 locked texts open
+@ late_on: 376 records, 139 locked texts open
 @ midway: 368 records, 49 locked texts open
 @ two_runes: 366 records, 18 locked texts open
-= 901 texts open from the start, 199 locked
+= 901 texts open from the start, 201 locked
 
+lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -225,6 +226,7 @@ lore.places.gelmir.caves#volcano_cave~1 event: late_on
 lore.places.limgrave.tombs#stormhill_gaol~1 event: late_on
 lore.places.liurnia.tombs#cuckoo_gaol~1 event: late_on
 lore.places.liurnia.tombs#malefactor~1 event: late_on
+lore.places.liurnia.tombs#royal_grave~1 event: late_on
 lore.places.dragonbarrow.caves#sellia_gaol~1 event: late_on
 lore.places.mountaintops.caves#contender~1 event: late_on
 lore.places.weeping_peninsula.tombs#weeping_gaol~1 event: late_on
