@@ -1471,6 +1471,9 @@ class PointsSeek {
   // The kinds of those who can speak begin here (rounds 41 to 54), but for a few great ones, who are known by the talk
   // the game offers with them (the war counsellor's kind is 46040220).
   static constexpr std::uint32_t kPeople = 500'000'000;
+  // How often a walk that found next to nothing is made again (Options::few_points), and how long after.
+  static constexpr std::uint32_t kMostWalks = 5;
+  static constexpr std::uint64_t kAgainUs = 1'500'000;
   static constexpr float kReach = 1.0f, kLowest = 0.25f, kHighest = 2.6f, kNearTo = 8.0f, kLeaveAt = 14.0f;
   static constexpr float kWideReach = 4.0f, kWideHighest = 8.0f;
   static constexpr std::int16_t kGone = 32767;
@@ -1504,6 +1507,13 @@ class PointsSeek {
     // step is known (round 55's to the bones): a walk of everything has more points three steps deep than it can keep.
     // There a joint that a person's proportions stretch is kept too (kColumn), which elsewhere could be anything.
     std::uint32_t only_word = kNotRead;
+    // The kinds whose points are looked for, where a job names them: nobody else but the player takes a place, and the
+    // player's body is told by its pose alone. Round 66 passed kMaxSubjects bodies, beasts for the most part, before it
+    // came to the second of the three it was made for.
+    std::vector<std::uint32_t> only_kinds;
+    // A walk with fewer points than this, whose body is still there, is made again after a while: a body is seen before
+    // what draws it is made (round 66: one object, and no way to a joint).
+    std::size_t few_points = 16;
     // How far from the feet a place may lie, aside and above. A troll who sits has his head beyond a person's bounds,
     // and the narrow road above has room for the wider ones (kWide...).
     float reach = kReach, highest = kHighest;

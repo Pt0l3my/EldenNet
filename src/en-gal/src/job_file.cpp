@@ -193,6 +193,19 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
     if (!out.points) errors.add(seek.where("points_from"), "needs points");
     out.points_from = static_cast<std::uint32_t>(*from);
   }
+  if (const toml::array* const of = seek.array("points_of", false)) {
+    const std::string where = seek.where("points_of");
+    if (!out.points) errors.add(where, "needs points");
+    if (of->empty() || of->size() > kMaxPointsOf) errors.add(where, "must be 1 to " + std::to_string(kMaxPointsOf) + " npc rows");
+    for (std::size_t i = 0; i < of->size() && i < kMaxPointsOf; ++i) {
+      const std::string one = toml_read::indexed(where, i);
+      const auto n = toml_read::integer_of(*of->get(i), one, errors, 1, 4'294'967'294);
+      if (!n) continue;
+      const auto row = static_cast<std::uint32_t>(*n);
+      if (std::find(out.points_of.begin(), out.points_of.end(), row) != out.points_of.end()) errors.add(one, "is named twice");
+      else out.points_of.push_back(row);
+    }
+  }
   out.turns = seek.boolean("turns", false).value_or(false);
   if (const toml::array* const place = seek.array("place", false)) {
     const std::string where = seek.where("place");
@@ -594,6 +607,8 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if ((a.what == Expect::Player || a.what == Expect::Talker) && !out.points) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a body's points, and seek.points is not set");
+      } else if (a.what == Expect::Player && !out.points_of.empty()) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the player's points, and seek.points_of leaves them out");
       } else if (a.what == Expect::Turned && !out.turns) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the numbers that turn, and seek.turns is not set");
       } else if (a.what == Expect::Marker && out.marker.from == 0) {

@@ -1621,7 +1621,7 @@ struct PointsFound {
   std::uint64_t changes = 0, bytes = 0;                      // a point's new places written; the file's bytes
   std::uint32_t breaks = 0;                                  // steps of a way that led elsewhere later on
   std::uint32_t turns_cut = 0;                               // looks whose time did not reach every kept object
-  std::uint32_t left = 0;                                    // walks given up, as the body had gone
+  std::uint32_t left = 0;                                    // walks given up: the body had gone, or was hardly there yet
   std::uint32_t probes_most = 0;                             // the longest search of a walk's table for one address
   bool full = false;                                         // the file's cap was met
   std::vector<std::uint32_t> walked, under_way;

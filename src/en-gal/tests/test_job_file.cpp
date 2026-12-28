@@ -153,6 +153,14 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   const auto job = read_job(from, kBothWords);
   REQUIRE(job);
   CHECK(job->points_from == 0x3B0);
+  CHECK(job->points_of.empty());
+  // Whose points they are to be, and then never the player's.
+  from.replace(from.find("points = true\n"), 14, "points = true\npoints_of = [41109010, 44900008]\n");
+  CHECK(refusal(from, kBothWords).find("asks for the player's points, and seek.points_of leaves them out") != std::string::npos);
+  for (std::size_t at = 0; (at = from.find(", \"points:player\"")) != std::string::npos;) from.erase(at, 17);
+  const auto of = read_job(from, kBothWords);
+  REQUIRE_MESSAGE(of, refusal(from, kBothWords));
+  CHECK(of->points_of == std::vector<std::uint32_t>{41'109'010, 44'900'008});
 }
 
 TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
@@ -440,6 +448,11 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
       {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
+      {"[[watch]]", "[seek]\npoints_of = [41109010]\n[[watch]]", "seek.points_of: needs points"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = []\n[[watch]]", "seek.points_of: must be 1 to 8 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.points_of: must be 1 to 8 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [5, 5]\n[[watch]]", "seek.points_of[1]: is named twice"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [0]\n[[watch]]", "seek.points_of[0]: must be between 1 and 4294967294"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},

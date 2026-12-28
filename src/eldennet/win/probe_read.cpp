@@ -3092,13 +3092,15 @@ class Round {
         o.reach = lodestar::PointsSeek::kWideReach;
         o.highest = lodestar::PointsSeek::kWideHighest;
       }
+      o.only_kinds = job_->points_of;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
       points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
       for (std::uint32_t m = 0; m < marks_seen_; ++m) points_->mark();
       body_->set_points(points_);
     }
-    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from),
+    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from)
+            .num("of", job_->points_of.size()),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 

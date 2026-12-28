@@ -142,6 +142,7 @@ struct Step {
 inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxPointsOf = 8;     // npc rows in [seek] points_of
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
 
@@ -175,6 +176,9 @@ struct JobFile {
   // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer. With it places further from the feet count too:
   // 4 m aside and 8 m above, for a body greater than a person's.
   std::uint32_t points_from = 0;
+  // [seek] points_of: the npc rows whose bodies' points are looked for, and nobody else's; the player's body is told by
+  // where it stands alone. It needs `points`. Empty: the player's and those of whoever comes near, up to 24 bodies.
+  std::vector<std::uint32_t> points_of;
   // [seek] turns: the numbers behind the HUD's and the menus' pointers that turn with the view (lodestar_trial.hpp's
   // TurnSeek). It goes by the heading, never by the presses.
   bool turns = false;
