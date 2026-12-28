@@ -5830,8 +5830,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     watches them all from now on, and a long run with them all follows. Later the same day: that run, 150 rounds in 5 h
     14 min, passes; the heap ends at 34.8 MB and still rises by less than one MB an hour, and what rises has not been
     named.
-    Later (2026-12-28, engine d0b89517, WHY§2118): two hours from a journey of 500 memories on, once with each search
-    model: both pass, and the heap rises by 0.8 MB an hour once it has settled.
+    Later (2026-12-28, engine d0b89517, WHY§2118): two hours from a journey of 500 memories on, once with each of
+    the search models: both pass, and the heap rises by 0.8 MB an hour once it has settled.
     Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
     store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
     that EldenNet stays off.

@@ -30272,7 +30272,7 @@ still names the person or the place.
 
 `2026-12-28` · FACT · `#memory` `#engine` `#tests` · refs: O283, O284, WHY§1911, WHY§1824, roadmap S16.1.a
 
-- Two long plays in the stand-in game at engine d0b89517, which prealpha.21 holds, side by side:
+- Two long plays in the stand-in game at engine d0b89517, whose sources are prealpha.21's:
   60 rounds of two minutes each, a journey that begins with 500 memories, a browser that comes and goes, 116 lines
   answered. One searched with the model that comes with EldenNet, one with the bigger one a player can choose. Both
   passed.
