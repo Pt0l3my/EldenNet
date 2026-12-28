@@ -3160,3 +3160,16 @@ Each source is the person's own page [WIKI], read for what they say themselves; 
 - **The blind girl.** `following`: others gave her the fruit before, who wailed without words and touched her eyes
   with thin, shaking hands. `another_fruit`: by its name the second kind bears the print of fingers.
 - **The secret medallion.** It is called so now by the three who speak of it, and in the line on the hidden snowfield.
+
+## 42. Where they go next (2026-12-28; sheet B205)
+
+Each source is the person's own page [WIKI], read for what they say themselves; the words are ours.
+
+- **The warrior jar.** `stuck_again`: once free he goes to the burning mountain in the north, to be forged anew there
+  without fear of cracking. `lava`: he finds it hardly more than lukewarm, may go eastward, and knows an old saying
+  about the fire on the giants' peak above the clouds. The line leaves out what that fire can do.
+- **The teacher of prayers.** `at_the_hold`, once the Tarnished has stood on the plateau: he thinks of leaving the
+  Hold to seek the scholar, who has come to these lands alone to think on the Golden Order. `seeking`: he supposes
+  that the scholar is nearer the Erdtree.
+- **The lord on the ruin.** `fort_retaken`: he sets out for his fort at once and will await the Tarnished there, to
+  knight them.
