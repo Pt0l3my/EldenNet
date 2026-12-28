@@ -23,8 +23,8 @@ namespace en::ledger {
 struct TurnRules {
   float most_speed = 0;  // radians a second
   float gain = 0;        // and how fast the speed is gained and lost, a second
-  std::uint32_t most = 0;       // persons turned in a run, one after another: kTurns at most
-  std::uint64_t most_us = 0;    // until it turns back by itself
+  std::uint32_t most = 0;       // persons turned in a run, one after another; 0: as many as come
+  std::uint64_t most_us = 0;    // until it turns back by itself; 0: it doesn't, it waits for the caller's word
   std::uint64_t leave_us = 0;   // for the way back, before it is cut short
   std::uint64_t silent_us = 0;  // of the caller
 };
@@ -35,6 +35,15 @@ inline constexpr TurnRules kTrialTurn{.most_speed = 2.0943951f,  // 120 degrees
                                       .most_us = 60'000'000,
                                       .leave_us = 4'000'000,
                                       .silent_us = 2'000'000};
+// Play's (O261, the owner's "Add turning people" of 2026-12-28): as softly, for as long as the talk needs it and for
+// everybody one talks to. What ends it is the caller: by their word, or by being silent, as a caller that hangs or has
+// gone is.
+inline constexpr TurnRules kPlayTurn{.most_speed = kTrialTurn.most_speed,
+                                     .gain = kTrialTurn.gain,
+                                     .most = 0,
+                                     .most_us = 0,
+                                     .leave_us = kTrialTurn.leave_us,
+                                     .silent_us = kTrialTurn.silent_us};
 
 // The way a heading looks, in radians: twice the angle of its two numbers. Not brought into one round, so that a
 // heading made from it has the signs of the one it came from.
@@ -80,7 +89,7 @@ struct TurnTold {
 
 class Turner {
  public:
-  static constexpr std::size_t kTurns = 8;
+  static constexpr std::size_t kTurns = 8;  // told of: the last ones
 
   Turner(Memory& memory, const TurnRules& rules) noexcept : memory_(memory), rules_(rules) {}
 
@@ -100,7 +109,7 @@ class Turner {
     return at_ != nullptr && (at_->end == TurnEnd::Open || at_->end == TurnEnd::Leaving);
   }
   [[nodiscard]] std::uint32_t count() const noexcept { return taken_; }
-  // Nothing (no copies) for a number that is not one of ours.
+  // Nothing (no copies) for a number that is not one of ours, or is older than the last kTurns.
   [[nodiscard]] TurnTold told(std::int32_t id) const noexcept;
 
  private:

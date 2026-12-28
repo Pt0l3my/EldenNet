@@ -72,7 +72,7 @@ std::int32_t Turner::open(const TurnAsk& ask, std::uint64_t now_us) noexcept {
     const bool twice = std::find(ask.address.begin(), ask.address.begin() + i, at) != ask.address.begin() + i;
     if (at % sizeof(Heading) != 0 || !in_part || twice || !upright(ask.rest[i])) return no(No::Unknown);
   }
-  if (open_now() || taken_ >= std::min<std::size_t>(rules_.most, kTurns)) return no(No::Full);
+  if (open_now() || (rules_.most != 0 && taken_ >= rules_.most)) return no(No::Full);
   if (!guarded(ask)) return no(No::Unguarded);
   Found found;
   if (!read_all(ask, found)) return no(No::NotPlain);
@@ -81,7 +81,7 @@ std::int32_t Turner::open(const TurnAsk& ask, std::uint64_t now_us) noexcept {
     if (!same_bits(found[i], ask.rest[i]) || !near_to(found[i], way, kAlike)) return no(No::NotAtRest);
   }
   ask_ = ask;
-  at_ = &told_[taken_];
+  at_ = &told_[taken_ % kTurns];
   *at_ = {};
   at_->copies = ask.copies;
   way_ = rest_way_ = way;
@@ -151,7 +151,8 @@ void Turner::stop(std::uint64_t now_us) noexcept {
 void Turner::tick(std::uint64_t now_us) noexcept {
   if (!open_now()) return;
   if (now_us > heard_us_ && now_us - heard_us_ > rules_.silent_us) return let_go(TurnEnd::Back, now_us);
-  if (at_->end == TurnEnd::Open && now_us - since_us_ > rules_.most_us) back(false, now_us);
+  const bool over = rules_.most_us != 0 && now_us - since_us_ > rules_.most_us;
+  if (at_->end == TurnEnd::Open && over) back(false, now_us);
   if (at_->end == TurnEnd::Leaving && now_us - leaving_us_ > rules_.leave_us) return let_go(TurnEnd::Back, now_us);
   Found found;
   if (!guarded(ask_) || !read_all(ask_, found)) return let_go(TurnEnd::Gone, now_us);
@@ -181,7 +182,8 @@ void Turner::tick(std::uint64_t now_us) noexcept {
 }
 
 TurnTold Turner::told(std::int32_t id) const noexcept {
-  return id >= 0 && static_cast<std::uint32_t>(id) < taken_ ? told_[static_cast<std::size_t>(id)] : TurnTold{};
+  const auto n = static_cast<std::uint32_t>(id);
+  return id >= 0 && n < taken_ && taken_ - n <= kTurns ? told_[n % kTurns] : TurnTold{};
 }
 
 }  // namespace en::ledger

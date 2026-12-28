@@ -62,11 +62,11 @@ struct Body final : Memory {
 
 struct Fix {
   Body g;
-  Turner t{g, kTrialTurn};
+  Turner t;
   std::uint64_t now = 7 * kSec;
   float most_step = 0;  // the farthest that the first place moved between two ticks
 
-  explicit Fix(float stands = 30.0f) {
+  explicit Fix(float stands = 30.0f, const TurnRules& rules = kTrialTurn) : t{g, rules} {
     g.words[kBody + 0x8] = 0x1234;
     g.words[kParts + 0x68] = kMotion;
     g.words[kParts + 0xC0] = kCopied;
@@ -446,6 +446,39 @@ TEST_CASE("one at a time, and eight in a run") {
   CHECK(f.t.count() == 8);
   CHECK(f.t.told(8).copies == 0);
   CHECK(f.t.told(-1).copies == 0);
+}
+
+TEST_CASE("in play a person is held for as long as the caller is heard") {
+  Fix f(30.0f, kPlayTurn);
+  const Heading rest = f.first();
+  REQUIRE(f.t.open(f.ask(120.0f), f.now) == 0);
+  f.run(5 * 60'000);
+  CHECK(f.t.told(0).end == TurnEnd::Open);
+  CHECK(apart(f.first(), 120.0f) < 0.01f);
+  SUBCASE("then the word") {
+    f.t.back(false, f.now);
+    f.run(2'000);
+  }
+  SUBCASE("then silence") { f.run(2'002, {}, false); }
+  SUBCASE("then the key") { f.t.stop(f.now); }
+  CHECK(f.t.told(0).end == TurnEnd::Back);
+  CHECK(same(f.first(), rest));
+}
+
+TEST_CASE("in play as many are turned as come, one at a time, and the last eight are told of") {
+  Fix f(30.0f, kPlayTurn);
+  for (int i = 0; i < 20; ++i) {
+    REQUIRE(f.t.open(f.ask(120.0f), f.now) == i);
+    CHECK(f.t.open(f.ask(120.0f), f.now) == no(No::Full));
+    f.run(100 + static_cast<std::uint64_t>(i));
+    f.t.back(true, f.now);
+  }
+  CHECK(f.t.count() == 20);
+  CHECK(f.t.told(20).copies == 0);
+  CHECK(f.t.told(11).copies == 0);
+  CHECK(f.t.told(12).open_ms == 112);
+  CHECK(f.t.told(19).open_ms == 119);
+  CHECK(f.t.told(12).end == TurnEnd::Back);
 }
 
 }  // namespace
