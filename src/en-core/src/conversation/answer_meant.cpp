@@ -79,8 +79,9 @@ constexpr auto kYes = std::to_array<std::string_view>({
     "by all means", "absolutely", "with pleasure", "it is", "it would", "you may", "please do", "why not", "fine",
     "fine by me", "thats fine", "that is fine", "it is a deal", "its a deal", "deal", "definitely", "naturally",
 });
+// ("Not yet", "not now" and "not today" put it off: no answer by rule, unless one says so in its own words.)
 constexpr auto kNo = std::to_array<std::string_view>({
-    "no", "nope", "nah", "nay", "never", "not now", "not yet", "not today", "not really", "not at all", "i do not",
+    "no", "nope", "nah", "nay", "never", "not really", "not at all", "i do not",
     "i dont", "i will not", "i wont", "i would not", "i wouldnt", "i shall not", "i am not", "im not", "i refuse",
     "i decline", "i cannot", "i cant", "i would rather not", "id rather not", "rather not", "absolutely not",
     "certainly not", "of course not", "definitely not", "by no means", "no way", "not a chance", "out of the question",

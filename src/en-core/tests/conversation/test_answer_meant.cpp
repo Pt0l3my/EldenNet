@@ -36,7 +36,7 @@ TEST_CASE("the answer meant: a plain yes or no, however it is put") {
     CHECK(meant(yes, kTurned) == 2);  // the one that refuses stands first here
     CHECK(meant(yes, kDeed) == 1);
   }
-  for (const char* no : {"no", "No.", "No, thank you.", "never", "Not today, friend.", "I won't", "I won\xE2\x80\x99t.",
+  for (const char* no : {"no", "No.", "No, thank you.", "never", "I won't", "I won\xE2\x80\x99t.",
                          "No, I do not", "I would rather not", "Of course not!", "nay", "No, never, Lantern-Keeper"}) {
     CAPTURE(std::string(no));
     CHECK(meant(no, kPlain) == 2);
@@ -49,11 +49,12 @@ TEST_CASE("the answer meant: what says more than yes or no is no rule's to tell"
   for (const char* line : {"Yes, but who are you?", "No, of course I will.", "Who are you?", "Yes, if you tell me why.",
                            "I do not know.", "Let me think.", "I would, were it mine.", "Tell me of the ford first.",
                            "What happens if I say yes?", "", "...", "thank you", "Lantern-Keeper", "maybe",
-                           "I am not sure", "Not without a lamp"}) {
+                           "I am not sure", "Not without a lamp", "Not today, friend.", "not yet", "Not now."}) {
     CAPTURE(std::string(line));
     CHECK(meant(line, kPlain) == 0);
     CHECK(meant(line, kDeed) == 0);
   }
+  CHECK(meant("Not yet.", {"Yes", "Not yet"}) == 2);  // put off, by an answer's own words
   // Where neither refuses, or both do, a yes says nothing.
   CHECK(meant("yes", {"The ford", "The mill"}) == 0);
   CHECK(meant("no", {"No, not I", "Never"}) == 0);
