@@ -1,0 +1,40 @@
+# corhyn: where they go next (B205; docs/lore/reviews/B205 on docs/lore). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b205-next-corhyn-plateau"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "b205-next-corhyn-plateau.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v81_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where will you look for him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["he is somewhere nearer the Erdtree"]
+prompt_lacks = ["You mean to leave the Roundtable Hold soon"]

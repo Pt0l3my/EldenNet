@@ -41,14 +41,14 @@ id      = "stuck_again"
 block   = "self"
 when    = ["during('stuck_again')"]
 spoiler = 2
-text    = "You are stuck fast in a hole again, in the lake country near your home village, and need a hard blow to get free."
+text    = "You are stuck fast in a hole again, in the lake country near your home village, and need a hard blow to get free. Then you mean to go north to the burning mountain, to harden yourself in its fire."
 
 [[segment]]
 id      = "fire"
 block   = "self"
 when    = ["during('lava')"]
 spoiler = 2
-text    = "You sit in the mountain's molten rock to harden yourself: a jar that cracks in battle is no champion."
+text    = "You sit in the mountain's molten rock to harden yourself: a jar that cracks in battle is no champion. It is hardly hot enough. You may go on eastward: an old saying tells of a fiercer flame there, high above the clouds, where the giants lived."
 
 [[segment]]
 id      = "duel"
