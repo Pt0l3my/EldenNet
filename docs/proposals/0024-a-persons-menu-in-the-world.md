@@ -221,7 +221,7 @@ It needs the owner's yes, a test package of its own on a character made for test
 inside talks.
 
 *2026-12-28, on paper (the plan: [a key for the player](../ops/spikes/2026-12-28-a-key-for-the-player.md); the
-question: O286, Open):*
+question: O286, decided the same day):*
 
 - **How the key gets there.** Through GraceUI's filter, which already stands between the keyboard and the game while
   the chat box is open. It would answer one read or a few with "this key is held". No other program sees it, and
@@ -233,8 +233,8 @@ question: O286, Open):*
 - **Which line is which.** A line is pressed for only when as many lines stand in the window as rows are read from the
   script, the window is a list or a question by its kind, and no row is unsure. Afterwards the game's own number of the
   chosen entry must be the one that the script gave it.
-- **In two steps.** First EldenNet lights the line for what was said, and the player presses the key that chooses.
-  Choosing for them comes after that has gone well for a round.
+- **In one step, by the owner's word:** EldenNet lights the line for what was said and chooses it. The recommendation
+  had been the light alone at first.
 - **Before either is built:** the round with prealpha.22, which holds our rows against the game's; and a look at which
   road the game's list takes its keys by.
 
@@ -285,3 +285,18 @@ What it rests on, and what is known of it:
 Two things in it need a yes of their own before anything is tried, each with a package and what could go wrong: the
 game's keys pressed for the player (§7), and the game's own window put out of sight. Neither is taken as given by the
 words above. The first step stays the reading of the rows (O285), without which nobody can answer by speaking.
+
+*2026-12-28, the owner's next words (O286):* the choice is made for the player, with no key and no second yes; the
+answers stay in the chat box; and whoever is asked and says nothing is told so by the person:
+
+> "we will still show the answers in the chatbox, so they will be visible. one thing we need to do though is to signal
+> for the player that there is a choice to be made, so if the player does not answer within 10-15 seconds, then prompt
+> the NPC to explain there is a choice to be made."
+
+- **What a question brings.** Its answers stand in the chat box, over them the question itself, and on the screen
+  beside the person when that is on.
+- **After 12 seconds** without a word from the player the person says, unasked and in their own words, that there is a
+  choice to be made, and what it is. Once a question. The time stands still while the player types.
+- **What is said is matched to the answers** by rule first ("yes", "no", an answer's own words), and by the decisions
+  model where the rules don't tell. Words that fit neither bring the question back from the person, never a guess.
+- **Built before the key:** all of it but the last step, in which the game's own window is still answered by hand.

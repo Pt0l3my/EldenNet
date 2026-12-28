@@ -5698,8 +5698,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     gives way to any window of the game's own talk (wip/b37). A round of reading found a question's lit answer and what
     was chosen last (package 73), so a question's answers can be read whole. To answer one by speaking still needs the
     game's keys pressed for the player (0024 §7), which is the owner's question, after their round with prealpha.22.
-    That day (O286, Open; 0024 §7): how it could be done is on paper: through GraceUI's filter, three keys alone, first
-    the lit line moved and the player chooses, the choice later. Nothing of it is built before the owner's yes.
+    That day (O286; 0024 §7 and §9): the owner's yes: the line that matches the player's words is lit and chosen, by
+    three keys that GraceUI's filter answers for. The answers stay in the chat box, and after twelve seconds of silence
+    the person says that there is a choice to be made. Next: a question's answers in the chat box and matched to what is
+    said; then the key, once package 76 shows that the game's list listens there.
 
 ### S15.2 GraceUI 0.6
 

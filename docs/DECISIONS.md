@@ -7130,7 +7130,7 @@ sight, are questions of their own.
 
 ## O286
 
-**May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Open*
+**May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Decided by the owner: the choice too, at once*
 
 **Question.** The owner wishes to deal with people by speaking alone, and not through the game's own menus (O285's
 note; proposal 0024 §9). EldenNet can read the lines of the game's list and which one is lit. What is missing is that
@@ -7150,10 +7150,26 @@ question by its kind, and none of the lines is unsure; the lit line is looked at
 the player's own keys are held back for that moment, 150 ms at the most; and any key or movement of the mouse before
 it ends the whole thing. What stays: a mouse resting on a line, and a pad that the filter doesn't see.
 
-**Not asked yet.** It goes to the owner once their round with prealpha.22 has shown that the lines we read are the
-lines the game shows. Two things are looked at before: whether the game's list takes its keys by the road the filter
-stands on (LIKELY: three notes typed over an open list chose nothing), and, for (b), the kind of the window
-(package 76). It is asked as one question for both projects; GraceUI holds its side as G56. The first package that
-presses a key for the player is a further question of its own.
+**Decision.** (b), at once: EldenNet lights the line that matches what the player said and chooses it. No key for the
+player to press, and no second yes from them.
+
+**Owner's words.** Typed to Grace, who had told them of the question and the two steps (relayed the same hour). To the
+first step, the light alone: "those are mostly yes or no answers, not much there to them. player just needs to say
+yes/no." To the second, the choice for them later: "this is not a pony riding game, if they mess up they can start
+over." (2026-12-28)
+
+**What it changes.** The lines of a list and the answers of a question may be chosen for the player by the player's own
+words. What was recommended against a wrong choice is kept as checks that nobody has to answer. Not covered, each a
+question of its own: buying and selling, anything on a page of goods, opening the game's own shop as an act of its own,
+the game's own window put out of sight, a write into the game's memory or a call of its code. The first package that
+presses a key for the player is told of beforehand, with what can go wrong, and is played with a character made for
+tests. Nothing that chooses goes out before it is seen in play that the game's list takes its keys by the filter's
+road (package 76).
 
 **Follows from.** O285, O267, O41, O65; proposal 0024 §7 and §9; docs/ops/spikes/2026-12-28-a-key-for-the-player.md.
+*Note (2026-12-28, the owner to Grace, right after).* "we will still show the answers in the chatbox, so they will be
+visible. one thing we need to do though is to signal for the player that there is a choice to be made, so if the player
+does not answer within 10-15 seconds, then prompt the NPC to explain there is a choice to be made." So the answers stand
+in the chat box as ever, and after 12 seconds of silence before an open question the person says in their own words that
+there is something to choose, and what. Settled by us: they say it once a question, and the time stands still while the
+player types.
