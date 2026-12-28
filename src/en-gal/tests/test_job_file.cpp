@@ -449,8 +449,10 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
       {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
       {"[[watch]]", "[seek]\npoints_of = [41109010]\n[[watch]]", "seek.points_of: needs points"},
-      {"[[watch]]", "[seek]\npoints = true\npoints_of = []\n[[watch]]", "seek.points_of: must be 1 to 8 npc rows"},
-      {"[[watch]]", "[seek]\npoints = true\npoints_of = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.points_of: must be 1 to 8 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = []\n[[watch]]", "seek.points_of: must be 1 to 32 npc rows"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_of = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,"
+       " 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]\n[[watch]]",
+       "seek.points_of: must be 1 to 32 npc rows"},
       {"[[watch]]", "[seek]\npoints = true\npoints_of = [5, 5]\n[[watch]]", "seek.points_of[1]: is named twice"},
       {"[[watch]]", "[seek]\npoints = true\npoints_of = [0]\n[[watch]]", "seek.points_of[0]: must be between 1 and 4294967294"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},

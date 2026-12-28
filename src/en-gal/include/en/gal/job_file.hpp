@@ -142,7 +142,7 @@ struct Step {
 inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
-inline constexpr std::size_t kMaxPointsOf = 8;     // npc rows in [seek] points_of
+inline constexpr std::size_t kMaxPointsOf = 32;    // npc rows in [seek] points_of: one person has up to fifteen, by place and time
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
 
