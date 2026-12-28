@@ -29,6 +29,7 @@
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
 #include "en/logs/pack.hpp"
+#include "en/overlay/beside.hpp"
 #include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/voice.hpp"
@@ -307,6 +308,7 @@ struct Shell {
   std::atomic<bool> task_set{false};
   Io* io = nullptr;
   en::proto::Latest<en::proto::RenderFeed> heads;  // the render feed again, for the present thread (Floating Text, O257)
+  en::overlay::beside::Stand stand;  // the screen beside somebody, given its place by the reader's thread (0024 §4)
   HANDLE wake = nullptr;              // the core's one wake signal
   std::atomic<bool> anticheat{false};  // C14
   std::atomic<bool> ersc{false};
@@ -628,6 +630,11 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
+// Likewise what the list of the person at hand holds (O285), while features.offers is on.
+void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
+                                                                 const en::proto::WorldSnapshot* snapshot,
+                                                                 std::uint64_t now) noexcept;
 
 // ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----
 // T6 alone: who has some, what each says and the sound of one, asked for in the background. With the game closed too,

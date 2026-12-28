@@ -15,6 +15,8 @@
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
+#include "en/core/said_again.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 #include "en/prompt/source.hpp"
@@ -424,9 +426,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   for (const std::string& n : s.just_now) {
     if (!n.empty() && just_now.size() < 3) just_now.push_back(n);
   }
+  json offers = json::array();
+  for (const std::string& n : s.offers) {
+    if (!n.empty() && offers.size() < kTalkRowsMost) offers.push_back(n);
+  }
   d["scene"] = {{"place", s.place},    {"time_word", s.time_word}, {"weather_word", s.weather_word},
                 {"nearby", nearby},    {"tarnished", s.tarnished}, {"before", s.before},
-                {"just_now", just_now}, {"you_now", s.you_now}};
+                {"just_now", just_now}, {"you_now", s.you_now},    {"offers", offers}};
   json recap = json::array();
   const std::size_t from = context.recap.size() > 3 ? context.recap.size() - 3 : 0;
   for (std::size_t i = from; i < context.recap.size(); ++i) {
@@ -450,6 +456,14 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!its_own) d["asked_deed"] = deed;
     break;
   }
+  // How often the newest line was put to the persona before, and answered (said_again.hpp): "", "once" or "often".
+  const std::size_t answered =
+      !reply || context.recap.empty() || only_courtesy(context.recap.back(), context.name) ||
+              wants_it_again(context.recap.back())
+          ? 0
+          : answered_before(context.recap.back(), context.earlier, context.history);
+  d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
+  d["repeated"] = context.repeated;
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
@@ -495,7 +509,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   const UnaskedTask none;
   const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
   d["unasked"] = {{"motive", u.motive},           {"about", u.about}, {"motive_line", u.motive_line},
-                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
+                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}, {"before", u.before}};
   // And the game's own line in the person's own words (taken_task.hpp; proposal 0018 §4).
   const TakenTask no_line;
   const TakenTask& t = context.taken != nullptr ? *context.taken : no_line;
@@ -736,15 +750,17 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       ++report.nearby_trimmed;
       return true;
     };
+    // The entries of the persona's own list (talk_rows.hpp) have room of their own.
+    const std::uint32_t offers_room = kOfferRoom * static_cast<std::uint32_t>(data["scene"]["offers"].size());
     while (tokens[kHistory] > kBlocks[kHistory].cap && trim_history()) render_block(kHistory);
-    while (tokens[kScene] > kBlocks[kScene].cap && trim_nearby()) render_block(kScene);
+    while (tokens[kScene] > kBlocks[kScene].cap + offers_room && trim_nearby()) render_block(kScene);
     while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);
     std::vector<prompt::Message> all = assembled();
     const json& note = data["persona"]["instructions"];
     const std::uint32_t note_room = note.is_string() && !note.get_ref<const std::string&>().empty() ? kNoteRoom : 0;
     // What the moment brings back has room of its own, a memory's for each, so that nothing else is cut for it.
     const std::uint32_t memory_room = kRemindedRoom * static_cast<std::uint32_t>(data["tarnished"]["reminded"].size());
-    while (tokens_of(all) > kPromptTarget + note_room + memory_room) {
+    while (tokens_of(all) > kPromptTarget + note_room + memory_room + offers_room) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
@@ -759,7 +775,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       all = assembled();
     }
     const std::uint32_t total = tokens_of(all);
-    if (total > kPromptHardCap + note_room + memory_room) {
+    if (total > kPromptHardCap + note_room + memory_room + offers_room) {
       return proto::Unexpected{refusal(PromptRefusal::OverCap, "persona " + persona + ": about " +
                                                                    std::to_string(total) + " tokens after every trim")};
     }
@@ -767,16 +783,22 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       // Block 11's other forms have caps of their own (NPC §7.8).
       const bool task = kBlocks[i].block == Block::Task;
       const std::uint32_t cap = task && form == TaskForm::Taken     ? kTakenCap
-                                : task && form == TaskForm::Unasked ? kUnaskedCap
+                                : task && form == TaskForm::Unasked
+                                    ? kUnaskedCap + (data["unasked"]["before"].empty() ? 0 : kOpenedRoom)
                                 : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
                                       (kBlocks[i].block == Block::Tarnished ? memory_room : 0) +
+                                      (kBlocks[i].block == Block::Scene ? offers_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
-                                      (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0);
+                                      (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0) +
+                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
     report.prompt.tokens = total;
     report.prompt.topics_trimmed = report.topics_trimmed;
+    const std::size_t told = data["scene"]["offers"].size();
+    report.prompt.titles.assign(context.scene.offers.begin(),
+                                context.scene.offers.begin() + static_cast<std::ptrdiff_t>(told));
     return report;
   } catch (const prompt::TemplateError& e) {
     return proto::Unexpected{refusal(PromptRefusal::Template, "persona " + persona + ": " + e.what())};

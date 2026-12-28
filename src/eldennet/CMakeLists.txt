@@ -8,7 +8,7 @@
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
-#   read for the engine (talk_read.hpp, talk_scripts.hpp), its people's recordings (recordings.hpp), and the bigger
+#   read for the engine (talk_read.hpp, rows_read.hpp, talk_scripts.hpp), its people's recordings (recordings.hpp), and the bigger
 #   search model as the player's choice (search_model.hpp). en-tools links
 #   it for the lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
@@ -39,6 +39,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/rows_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -74,6 +75,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rows_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp

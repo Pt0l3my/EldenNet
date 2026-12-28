@@ -348,7 +348,7 @@ struct JourneyFacts {
 struct MemoryFacts {
   std::uint64_t revision = 0;  // changes whenever anything below does
   bool loaded = false;         // a playthrough is loaded and its file open
-  bool can_forget = false;     // the file open on its current journey, and no conversation open
+  bool can_forget = false;     // the file open on its current journey, in the game
   std::uint16_t current = 1;
   std::vector<JourneyFacts> journeys;  // in order
   std::map<std::uint64_t, std::vector<LineFacts>> transcripts;  // the conversations read, by id

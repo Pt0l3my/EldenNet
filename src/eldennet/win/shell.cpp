@@ -46,6 +46,7 @@ class Io final : public en::gal::TaskIo {
   void push_render(const en::proto::RenderFeed& feed) noexcept override {
     render.publish(feed);
     s_.heads.publish(feed);
+    s_.stand.frame(feed);  // the screen beside somebody, at the place this feed gives it
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 
@@ -400,6 +401,7 @@ DWORD core_loop(void* param) noexcept {
     std::deque<en::proto::GameCommand> outbox;
     std::uint64_t last_tick = mono_ms();
     std::uint64_t last_status = 0;
+    std::uint64_t cam_looks_told = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
 #if EN_PROBE
@@ -471,6 +473,10 @@ DWORD core_loop(void* param) noexcept {
       for (const en::core::RemindNote& n : out.reminded) {  // counts alone: no memory's word, nor its number
         log(Line("memory_recall").num("all", n.all).num("weighty", n.weighty).num("brought", n.ids.size())
                 .num("meaning", n.by[0]).num("words", n.by[1]).num("kin", n.by[2]).num("us", search_took_us()));
+      }
+      for (const en::core::AgainNote& n : out.again) {  // the same said twice: counts alone
+        log(Line("said_again").word("what", en::core::to_string(n.what)).num("conv", n.conv).num("reply", n.reply)
+                .num("n", n.n));
       }
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
@@ -645,6 +651,10 @@ DWORD core_loop(void* param) noexcept {
       // The game's own lines for the talk at hand (O267), once they are read.
       if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*lines)}, now);
+      }
+      // And what the person at hand can be asked (O285).
+      if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*rows)}, now);
       }
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
@@ -831,6 +841,12 @@ DWORD core_loop(void* param) noexcept {
             f.word("text_off", en::gal::to_string(miss)).num("text_table", task->backend().text_missed());
           }
           log(f);
+          // The camera's looks between the runs, once there were any: how many, half written ones, and what one costs.
+          if (const en::gal::TaskStatus& ts = task->status(); ts.looks.load() != cam_looks_told) {
+            cam_looks_told = ts.looks.load();
+            log(Line("looks").num("all", cam_looks_told).num("torn", ts.looks_torn.load()).num("feeds", ts.render_feeds.load())
+                    .num("p50_us", ts.look_us.percentile_us(500)).num("p99_us", ts.look_us.percentile_us(990)));
+          }
         }
         store_status();          // the store's counts
         spike_tick(s, tripped);  // an S0 run's report, with the reader's counts (spike.cpp)

@@ -1560,6 +1560,47 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   const std::optional<Hit> more = crowded.find(HitKind::FootMore);
   REQUIRE(more);
   CHECK(count(crowded, HitKind::Foot) == more->index);
+  // What can be asked of the partner (O285): a button an entry, in their order, under the history and over the hints;
+  // the history has that many rows fewer.
+  box.heard_by = {"A", "B"};
+  box.offers = {"See the lamps", "Ask after the ford"};
+  HitMap asked;
+  paint(asked);
+  CHECK(view.shown == 5);
+  CHECK(count(asked, HitKind::Ask) == 2);
+  const std::optional<Hit> lamps = asked.find(HitKind::Ask, 0);
+  const std::optional<Hit> ford = asked.find(HitKind::Ask, 1);
+  REQUIRE(lamps);
+  REQUIRE(ford);
+  CHECK(lamps->x1 < ford->x0);
+  CHECK(lamps->y0 == ford->y0);
+  CHECK(ford->y1 <= asked.find(HitKind::Hint, 0)->y0);
+  CHECK(asked.find(HitKind::Hint, 0)->y0 == hits.find(HitKind::Hint, 0)->y0);  // the foot stays where it was
+  for (std::size_t i = 0; i < asked.count; ++i) {
+    if (asked.hits[i].kind == HitKind::Speaker) CHECK(asked.hits[i].y1 <= lamps->y0);
+  }
+  // Twelve long ones: three of the six rows, and the rest counted; none past the box's edge.
+  box.offers.assign(12, "Ask after the ford and the reeds beside it");
+  HitMap full;
+  paint(full);
+  CHECK(view.shown == 3);
+  CHECK(count(full, HitKind::Ask) >= 3);
+  CHECK(count(full, HitKind::Ask) < 12);
+  for (std::size_t i = 0; i < full.count; ++i) {
+    if (full.hits[i].kind != HitKind::Ask) continue;
+    CHECK(full.hits[i].x0 >= 0);
+    CHECK(full.hits[i].x1 <= panel.width);
+    CHECK(full.hits[i].y1 <= full.find(HitKind::Hint, 0)->y0);
+  }
+  box.offers.assign(1, std::string(400, 'w'));  // wider than the box: cut short, still one button
+  HitMap wide;
+  paint(wide);
+  REQUIRE(count(wide, HitKind::Ask) == 1);
+  CHECK(wide.find(HitKind::Ask, 0)->x1 <= panel.width);
+  box.offers.clear();
+  paint(wide);
+  CHECK(view.shown == 6);
+  CHECK(count(wide, HitKind::Ask) == 0);
   // The caret: before the text, after it, between letters by the nearest edge, never inside a character.
   const float px = hits.text_px;
   CHECK(caret_index(f.text, px, "hello", -5.0f) == 0);

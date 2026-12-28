@@ -51,6 +51,9 @@ struct Panel {
   std::uint32_t last_commands = 0;
   GraceUiPresentHook hook{};  // set_on_present's (ABI 1.8, D259): `callback` null for none
   std::vector<GraceUiDrawVert> drawn;  // what its callback drew in the last frame; empty where it kept its own list
+  std::string list;                    // set_panel_list's (ABI 1.27, D520, behind "list-panels"), as it was given
+  std::optional<GraceUiPlace> place;   // set_panel_place's last (ABI 1.27, D519, behind "world-panels")
+  std::uint32_t lists_given = 0;
 };
 
 struct Hotkey {
@@ -163,6 +166,7 @@ struct Grace {
   struct Mail {
     GraceUiEvent event{};
     std::uint32_t generation = 0;
+    std::string words{};  // what goes into the mod's frame with it: a list's id
   };
   std::deque<Mail> mail;             // a holder's events and ends, as GraceUI's holder mail keeps them (D176)
   std::uint32_t mail_discarded = 0;  // a holder's events not taken before it ended
@@ -242,6 +246,7 @@ struct Grace {
   // A press of a hotkey (by its action), as poll gives it: bound or not, as if the player had bound it since. Silent
   // while a holder has input, as GraceUI's are (D77), and while it is paused (D280). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
   // with the "hotkey-by" cap, as GraceUI 0.2.38 writes it (an older one leaves 0).
+  void let_go(const std::string& action);  // a hotkey's end (ABI 1.27, D521), told with the "hotkey-release" cap
   void press(const std::string& action, std::uint32_t count = 1, std::uint32_t by = GRACEUI_HOTKEY_BY_KEY);
   // The overlay's warm-up: the atlas baked (faces too late after it, glyph tables ready), then the display's event.
   void warm_up();
@@ -259,6 +264,10 @@ struct Grace {
   void click(float x, float y) { button(x, y, true); button(x, y, false); }
   void wheel(float x, float y, float notches);
   void end_input(std::uint32_t why);
+  // Something chosen on the holder's list (ABI 1.27, D520): GRACEUI_LIST_*, and the id of what it was.
+  void choose(std::uint32_t what, const std::string& id);
+  std::uint32_t sheets = 0;     // set_list_pictures' (ABI 1.28, D524, behind "list-pictures"): how often one was given
+  bool sheet_there = false;     // ... and whether one is there now
   // The player rebinds a hotkey on GraceUI's Hotkeys page (D210): its key, and the change's event.
   void rebind(const std::string& action, std::uint32_t key);
   // Whether the wait handle is set now (it is auto-reset: looking takes it).

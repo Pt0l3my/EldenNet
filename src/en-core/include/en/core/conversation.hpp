@@ -53,6 +53,7 @@
 #include "en/core/remind.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
@@ -210,6 +211,7 @@ struct ConversationWorld {
   bool speech = false;     // the ladder at L3 or above: a healthy dialogue model, every structural group up
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step
+  bool memory_changed = false;  // the player takes away or words anew what the open talk rests on: it ends
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
@@ -262,6 +264,7 @@ struct ConversationWorld {
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
+  const TalkRows* rows = nullptr;  // what somebody's own list holds now, as offered() leaves it; null: not known
   const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
@@ -344,7 +347,8 @@ struct CallNote {
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
   // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
-  // lines of the game's own that the prompt carries (proposal 0017), so that no file of ours takes them.
+  // lines of the game's own that the prompt carries (proposal 0017), and `titles` the entries of the persona's own list
+  // (O285), so that no file of ours takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -366,9 +370,25 @@ struct CallNote {
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
                                  // Sent: the game's own lines in the prompt
   std::string name{};            // NameRead: the name
+  std::vector<std::string> titles{};  // Sent: the entries of the persona's own list that the prompt holds
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };
+
+// What came of the same being said twice (said_again.hpp), for the log alone, never a word of it: Asked, the newest
+// line was answered `n` times before, and the prompt says so; Anew, the reply began with what the persona had said
+// before and was asked for once more; LeftOut, such a sentence later on, or of the second try, not shown; Kept, `n` of
+// them shown after all, since nothing else came.
+struct AgainNote {
+  enum class What : std::uint8_t { Asked, Anew, LeftOut, Kept };
+  proto::ConvId conv = 0;
+  proto::ReplyId reply = 0;
+  What what = What::Asked;
+  std::uint32_t n = 0;
+
+  friend bool operator==(const AgainNote&, const AgainNote&) = default;
+};
+[[nodiscard]] std::string_view to_string(AgainNote::What w) noexcept;
 
 // What a press of the talk key came to, for the log alone: a press that opens nothing is often silent on the screen
 // (NPC §5.1), and a player's log is the only witness to why. `what` is a fixed word: opened, again, retarget or call;
@@ -409,6 +429,7 @@ struct ConversationOutput {
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
   std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
   std::vector<RemindNote> reminded;  // what each reply's prompt was given to remember, for the log: counts alone
+  std::vector<AgainNote> again;      // what was said before and said again (said_again.hpp), for the log: counts alone
   std::optional<HeldNote> held;  // an answer held back, going on or dropped on this step
 };
 

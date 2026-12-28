@@ -295,3 +295,128 @@ TEST_CASE("talk scripts: a reader that stops is started again a few times, and o
     CHECK(r.process.starts == 2);
   }
 }
+
+namespace {
+
+RowsQuestion rows_question(std::uint32_t n = 1) {
+  return {kRowsRefs | n, {11'000'700, 0x0B0A0000, 81100}, {{7040, true}, {7001, false}, {7002, true}}};
+}
+
+msg::ChoicesFound choices(std::uint32_t id) {
+  using Leads = msg::ChoicesFound::Leads;
+  msg::ChoicesFound f;
+  f.id = id;
+  f.of = Of::Talk;
+  f.talk = 123;
+  const auto row = [](std::int32_t answer, bool sure, const char* words, Leads leads) {
+    msg::ChoicesFound::Row r;
+    r.answer = answer;
+    r.sure = sure;
+    if (words[0] != '\0') r.text = 500 + answer;
+    r.words = words;
+    r.leads = leads;
+    return r;
+  };
+  msg::ChoicesFound::List box, list, behind;
+  box.box = box.first = true;
+  box.rows = {row(1, true, "", Leads::Lines), row(2, true, "", Leads::Nothing)};
+  list.first = true;
+  list.rows = {row(1, true, "See the lamps", Leads::Calls), row(2, true, "Ask after the ford", Leads::Lines),
+               row(3, false, "", Leads::Lines), row(4, true, "Go", Leads::Leaves), row(5, true, "Hm", Leads::Unknown)};
+  list.rows[0].opens = {{22, 100, 120, true}};
+  list.rows[2].asks = {15};
+  behind.under = {{1, 1}};
+  behind.rows = {row(1, true, "Behind it", Leads::Lines)};
+  f.lists = {box, list, behind};
+  f.needs = {7003};
+  return f;
+}
+
+}  // namespace
+
+TEST_CASE("talk scripts: a person's own list: the entries that hold of the one the talk begins with, and what they lead to") {
+  using Leads = en::core::TalkRow::Leads;
+  Rig r;
+  r.opened();
+  r.scripts.ask(rows_question());
+  r.step();
+  msg::Choices q;
+  q.id = 1;
+  q.map = 0x0B0A0000;
+  q.entity = 11'000'700;
+  q.row = 81100;
+  q.on = {7002, 7040};
+  q.off = {7001};
+  CHECK(r.process.asked.back() == msg::Question{q});
+  r.process.say(choices(1));
+  r.step();
+  CHECK(r.scripts.take_heard().empty());
+  const auto heard = r.scripts.take_rows();
+  REQUIRE(heard.size() == 1);
+  CHECK(heard[0].ref == (kRowsRefs | 1));
+  REQUIRE(heard[0].rows);
+  CHECK(heard[0].rows->rows ==
+        std::vector<en::core::TalkRow>{{1, "See the lamps", Leads::Shop}, {2, "Ask after the ford", Leads::Talk},
+                                       {4, "Go", Leads::Leave}, {5, "Hm", Leads::Unknown}});
+  CHECK(heard[0].rows->lists == 3);
+  CHECK(heard[0].rows->all == 5);
+  CHECK(heard[0].rows->asks == std::vector<std::uint32_t>{15});
+  CHECK(heard[0].rows->needs == std::vector<std::uint32_t>{7003});
+  const auto notes = r.scripts.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].what == What::Rows);
+  CHECK(notes[0].how == "talk");
+  CHECK(notes[0].needs == 1);
+}
+
+TEST_CASE("talk scripts: the lines go before a list, and each answer to its own asker") {
+  Rig r;
+  r.opened();
+  r.scripts.ask(rows_question(1));
+  r.scripts.ask(rows_question(2));
+  r.scripts.ask(question(7));
+  r.step();
+  CHECK(std::holds_alternative<msg::Lines>(r.process.asked.back()));
+  r.process.say(found(1));
+  r.step();
+  r.step();
+  CHECK(std::holds_alternative<msg::Choices>(r.process.asked.back()));
+  CHECK(r.scripts.take_heard().size() == 1);
+  // A map the reader takes for nobody's: no question goes out, and the asker hears so.
+  RowsQuestion none = rows_question(3);
+  none.whose.map = 0;
+  msg::Fault f;
+  f.id = 2;
+  r.process.say(f);
+  r.scripts.ask(none);
+  r.step();
+  r.step();
+  const auto heard = r.scripts.take_rows();
+  REQUIRE(heard.size() == 2);
+  CHECK(heard[0].ref == (kRowsRefs | 2));
+  CHECK_FALSE(heard[0].rows);
+  CHECK(heard[1].ref == (kRowsRefs | 3));
+  CHECK_FALSE(heard[1].rows);
+  CHECK(r.scripts.runs());
+  // An answer of the other kind is nonsense.
+  r.scripts.ask(rows_question(4));
+  r.step();
+  r.process.say(found(3));
+  r.step();
+  CHECK_FALSE(r.scripts.runs());
+  REQUIRE(r.scripts.take_rows().size() == 1);
+}
+
+TEST_CASE("talk scripts: a list that waits is let go when nobody is there to ask") {
+  Rig r;
+  r.opened();
+  r.scripts.ask(rows_question(1));
+  r.step();
+  r.scripts.ask(rows_question(2));
+  r.step(100, false);
+  const auto heard = r.scripts.take_rows();
+  REQUIRE(heard.size() == 2);
+  CHECK_FALSE(heard[0].rows);
+  CHECK_FALSE(heard[1].rows);
+  CHECK(r.scripts.take_heard().empty());
+}

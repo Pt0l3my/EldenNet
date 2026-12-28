@@ -774,6 +774,64 @@ TEST_CASE("store: the last talk goes by itself, and the memory waiting to be wri
   CHECK(std::get<db::PageRows>(page.result).lines.size() == 2);
 }
 
+// The memory of the newest talk may still be to be written as one is changed (WHY§2122): its lines are for that job
+// alone from then on, and go with it.
+TEST_CASE("store: after a change by hand no line said before it is told word for word, though its memory is still written") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto said = [&](const char* text) {
+    const proto::RowId c = rig.conversation("kale", kHour + kMin);
+    for (const char* kind : {"PlayerSaid", "NpcSaid"}) {
+      db::Append a;
+      a.event = event(rig.next++, kind, kHour + kMin, {{"kale", How::Direct}});
+      a.event.conv_id = c;
+      a.event.text = text;
+      rig.ok(rig.send(a));
+    }
+    rig.end(c, kHour + 2 * kMin);
+    return c;
+  };
+  const auto journal = [&](std::uint32_t version) {
+    db::CommitJournal j;
+    j.version.persona = "kale";
+    j.version.version = version;
+    j.version.upto_event_id = rig.next - 1;
+    j.version.summary = "They came by.";
+    j.version.keepsakes = R"([{"id":"k1","text":"They were a baker.","weight":0.6}])";
+    j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+    return j;
+  };
+  const auto told = [&] {
+    const auto r = rig.send(db::Bundle{1, "kale"});
+    return std::get<db::BundleResult>(r.result).prev_tail.size();
+  };
+  said("Baker.");
+  rig.ok(rig.send(journal(1)));
+  said("Baker still.");
+  CHECK(told() == 2);
+  // How much one matters changes no words.
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", {}, 0.9}));
+  CHECK(told() == 2);
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", "They were a fisher."}));
+  CHECK(told() == 0);
+  CHECK(rig.value("SELECT count(*) FROM event_audience") == "2");  // the second talk's, for its memory
+  proto::MemoryJob job;
+  job.persona = "kale";
+  job.kind = proto::JobKind::Journal;
+  job.cause = proto::JobCause::Conversation;
+  job.state = proto::JobState::Queued;
+  job.upto_event_id = rig.next - 1;
+  const auto saved = rig.send(db::UpsertJob{job});
+  REQUIRE(std::holds_alternative<db::JobSaved>(saved.result));
+  const auto in = rig.send(db::JobInput{std::get<db::JobSaved>(saved.result).id});
+  REQUIRE(std::holds_alternative<db::JobInputResult>(in.result));
+  CHECK(std::get<db::JobInputResult>(in.result).evidence.size() == 2);
+  rig.ok(rig.send(journal(2)));
+  CHECK(rig.value("SELECT count(*) FROM event_audience") == "0");
+  said("Well met.");  // what is said after it is told again
+  CHECK(told() == 2);
+}
+
 // What a player takes away is gone from the file too, not only from what a query finds: neither in a page the change let
 // go of nor in the log beside the file. The copies in backups are the undo, and keep it.
 TEST_CASE("store: the words of a memory that was taken away or worded anew are not left in the file") {

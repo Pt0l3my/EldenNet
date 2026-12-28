@@ -688,6 +688,32 @@ effect = "now"
 availability = "live"
 sensitive = true
 
+# What the game's own menu of a person holds now, told to them and shown in the chat box (O285; proposal 0024 §3).
+[[setting]]
+key = "features.offers"
+type = "bool"
+default = true
+label = "What you can ask of them"
+help = "The chat box shows what a person's own menu in the game holds at that moment, and a click on an entry says it to them. They know of it as they answer. EldenNet reads the menu from your game's files. Its entries go to the AI model you use for dialogue. Takes effect at once."
+synonyms = ["menu", "options", "choices", "entries", "purchase", "wares", "talk", "chat box", "features"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# When the same stands beside the person, on a screen GraceUI stands in the world (proposal 0024 §4; settings.toml's
+# `[offers]`, beside.hpp's When). The key is GraceUI's hotkey "their-menu", N at first.
+[[setting]]
+key = "offers.screen"
+type = "choice"
+default = "talk"
+choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk, or I hold its key" }, { value = "key", label = "Only while I hold its key" }, { value = "never", label = "Never" }]
+label = "Beside them in the world"
+help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # The game's own talk in the person's own words (O267; proposal 0018 §7). It is on the pages of a build that does something
 # with it, and there alone (space.hpp's Described); one that only tries has a help of its own.
 [[setting]]
@@ -2318,6 +2344,11 @@ id = "lines"
 title = "Floating Text"
 description = "What people say, over their heads."
 blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"] }]
+
+[[page.sections]]
+id = "their_menu"
+title = "A person's own menu"
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen"] }]
 
 [[page.sections]]
 id = "game_talk"

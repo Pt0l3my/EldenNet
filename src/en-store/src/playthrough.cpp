@@ -22,6 +22,12 @@ Result<std::int64_t> meta_number(const Db& db, std::string_view key, std::int64_
   return *n;
 }
 
+// The newest event as one of a persona's memories was last changed by hand (change_memory): up to it no line of their
+// talks is told word for word again. An event's id is never given twice, so it hides nothing said later.
+std::string untold_key(std::uint16_t journey, const std::string& persona) {
+  return "untold." + number_text(journey) + "." + persona;
+}
+
 proto::JobState state_of(std::string_view w) {
   if (w == "running") return proto::JobState::Running;
   if (w == "deferred") return proto::JobState::Deferred;
@@ -404,6 +410,13 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
     if (auto r = j->run(); !r) return r;
   }
   if (auto r = keep_memories(pt, c); !r) return r;
+  auto untold = meta_number(pt.db, untold_key(v.journey, v.persona), 0);
+  if (!untold) return Unexpected{untold.error()};
+  if (*untold > 0) {
+    if (auto r = events::let_go_of_lines(pt.db, v.journey, v.persona, std::min(*untold, v.upto_event_id)); !r) {
+      return Unexpected{r.error()};
+    }
+  }
   return put_proofs(pt, v, c.facts);
 }
 
@@ -650,10 +663,13 @@ Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
   if (c.weight) return {};  // its words are what they were, and so are the lines they came from
   auto j = newest_journal(pt.db, c.journey, c.persona);
   if (!j) return Unexpected{j.error()};
-  if (!*j) return {};
-  auto lines = events::let_go_of_lines(pt.db, c.journey, c.persona, (*j)->upto_event_id);
-  if (!lines) return Unexpected{lines.error()};
-  return {};
+  if (*j) {
+    if (auto r = events::let_go_of_lines(pt.db, c.journey, c.persona, (*j)->upto_event_id); !r) {
+      return Unexpected{r.error()};
+    }
+  }
+  // The lines whose memory is still to be written stay for it alone, and go with it (commit_journal).
+  return meta_set(pt.db, untold_key(c.journey, c.persona), number_text(pt.next_event_id - 1));
 }
 
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
@@ -717,7 +733,9 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
     auto some = spoke->step();
     if (!some) return Unexpected{some.error()};
     if (*some) {
-      auto tail = events::tail(pt.db, q.journey, q.persona, spoke->i64(0), kTailLines);
+      auto untold = meta_number(pt.db, untold_key(q.journey, q.persona), 0);
+      if (!untold) return Unexpected{untold.error()};
+      auto tail = events::tail(pt.db, q.journey, q.persona, spoke->i64(0), *untold, kTailLines);
       if (!tail) return Unexpected{tail.error()};
       out.prev_tail = std::move(*tail);
     }

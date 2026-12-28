@@ -76,6 +76,7 @@ inline constexpr std::uint64_t kStaleUs = 2'000'000;  // a sheet older than this
 inline constexpr std::uint64_t kFeedFreshUs = 500'000;
 inline constexpr float kBehindFrames = 1.0f;     // how far behind the newest reading the text stands, in game frames
 inline constexpr std::uint64_t kGapMaxUs = 100'000;  // two readings further apart: a hitch, no measure of a frame
+inline constexpr float kGapFirstUs = 16'667.0f;  // ... taken at most for the first, which a rest may have come before
 inline constexpr float kCutNdc = 0.5f;           // a head that jumps this far from one reading to the next: a camera cut
 inline constexpr float kEdge = 0.03f;            // of the screen, kept clear at its edges
 inline constexpr float kHeadTauMs = 120.0f;           // how slowly the words follow what a head does over its body
@@ -290,6 +291,7 @@ class Follower {
   std::size_t kept_count_ = 0;
   std::size_t newest_ = 0;
   float gap_us_ = 0;  // between two of them, smoothed
+  bool moving_ = false;  // the newest differs from the one before it
   std::atomic<std::uint32_t> gap_told_{0};
   std::array<Place, kItemsMax> places_{};
   std::array<Spot, kItemsMax> spots_{};

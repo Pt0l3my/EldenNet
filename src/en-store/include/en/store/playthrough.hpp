@@ -147,10 +147,10 @@ namespace events {
                                                               std::optional<proto::EventId> upto);
 [[nodiscard]] Result<std::uint32_t> count_seen_by(const Db& db, std::uint16_t journey, const std::string& persona,
                                                   proto::EventId after);
-// The last `n` committed lines of a conversation the persona perceived directly, oldest first.
+// The last `n` committed lines of a conversation the persona perceived directly, oldest first, past the event `after`.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> tail(const Db& db, std::uint16_t journey,
                                                            const std::string& persona, proto::RowId conv,
-                                                           std::size_t n);
+                                                           proto::EventId after, std::size_t n);
 // Every event of the journey with every audience row, by id (the refold, MEM §9.2).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> all_of(const Db& db, std::uint16_t journey);
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.

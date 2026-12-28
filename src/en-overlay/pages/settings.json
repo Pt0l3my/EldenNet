@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "0007b4d6962dd7fa"
+    "hash": "c4bc220a1f475dab"
   },
   "settings": [
     {
@@ -114,6 +114,68 @@
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "features.offers",
+      "type": "bool",
+      "default": true,
+      "label": "What you can ask of them",
+      "help": "The chat box shows what a person's own menu in the game holds at that moment, and a click on an entry says it to them. They know of it as they answer. EldenNet reads the menu from your game's files. Its entries go to the AI model you use for dialogue. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "options",
+        "choices",
+        "entries",
+        "purchase",
+        "wares",
+        "talk",
+        "chat box",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "offers.screen",
+      "type": "choice",
+      "default": "talk",
+      "choices": [
+        {
+          "value": "near",
+          "label": "Whenever I could talk to them"
+        },
+        {
+          "value": "talk",
+          "label": "While we talk, or I hold its key"
+        },
+        {
+          "value": "key",
+          "label": "Only while I hold its key"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ],
+      "label": "Beside them in the world",
+      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "floating",
+        "screen",
+        "panel",
+        "beside",
+        "options",
+        "choices",
+        "hold",
+        "key"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "features.game_talks",

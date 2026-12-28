@@ -111,6 +111,26 @@ TEST_CASE("call files: a request as it went out and its answer as it came, paire
   CHECK_FALSE(came.contains("attempts"));       // one attempt that went well says nothing more
 }
 
+TEST_CASE("call files: the entries of a person's own list stand in neither what was sent nor what came back (O285)") {
+  core::CallRecord calls;
+  core::CallNote note{core::CallNote::What::Sent, 7, 1, 1, "dialogue", "Old Lamplighter", {}};
+  note.titles = {"Ask after \"the ford\"", "Lamps"};
+  calls.note(note, 1000);
+  CHECK(calls.game_titles(7).size() == 2);
+  CHECK(calls.game_titles(8).empty());
+  CHECK(calls.game_words(7).empty());
+  const std::string told = "They can ask of you here: \"Ask after 'the ford'\", \"Lamps\". Lamps burn at the shore.";
+  const json sent = object_of(request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 0,
+                                            info("invented-cloud", "invented-model"), body("invented-model", told)));
+  CHECK(sent["body"]["messages"][1]["content"][0]["text"] ==
+        "They can ask of you here: [a line of the game's own, left out], [a line of the game's own, left out]. Lamps "
+        "burn at the shore.");
+  const std::string answer = "Recall: Ask after 'the ford'\nThe lamps? \"Lamps\", then.";
+  const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 2100, ended(7, answer)));
+  CHECK(came["content"] == "Recall: [a line of the game's own, left out]\nThe lamps? [a line of the game's own, left "
+                           "out], then.");
+}
+
 TEST_CASE("call files: the game's own lines that a prompt carries stand in neither the entry nor the calls' view") {
   const std::string lines = "The miller's ford is lost. He said \"never again\", and went.";
   core::CallRecord calls;

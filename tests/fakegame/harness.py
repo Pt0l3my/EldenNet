@@ -5608,7 +5608,8 @@ def check_talk_floating(r, up_cm=240):
         print("over the head: %s" % e)
         need(frames >= 60 and moved >= 0.95 * frames, "the words stood still in %d of %d frames: %s" % (frames - moved,
              frames, e), failures)
-        need(0 < int(e.get("gap_us", "0")) < 50000, "the camera's readings %s apart" % e.get("gap_us"), failures)
+        # One for each of the game's frames (60 a second), not for each run of the reader (30).
+        need(0 < int(e.get("gap_us", "0")) < 25000, "the camera's readings %s apart" % e.get("gap_us"), failures)
     return failures
 
 
@@ -10377,6 +10378,110 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
      what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
           "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
           "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+# What a person's own list holds (O285; proposal 0024 §3), from the tests' file in place of the reader of talk scripts:
+# its entries stand in the character's prompt and as buttons in the box, all but the one that only leaves; a click on
+# the second says it, and the reply comes. The game's words are in the prompt and on the screen, and in no file: not in
+# eldennet.log, requests.log or replies.log, though the reply says one again, and not in what the journey keeps.
+ASKS = [(1, "See what the lamps are worth", "shop"), (2, "Ask after the drowned ford", "talk"),
+        (3, "Turn back to the road", "leave"), (4, "Speak of the ferry", "talk")]
+ASKS_REPLY = ["Recall: nothing\n", "You asked after the drowned ford, then. ", "It is still there, under the water."]
+ASKS_POINTER = "1600:hit:ask:1,1640:down,1644:up"
+
+
+def install_asks(paths):
+    install_chatbox(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(ASKS_REPLY)]
+    paths["rows"] = os.path.join(paths["case"], "rows.json")
+    with open(paths["rows"], "w", encoding="utf-8") as f:
+        json.dump({"people": [{"row": 81100, "entries": [{"entry": e, "text": t, "leads": l} for e, t, l in ASKS]}]}, f)
+
+
+def check_asks(r):
+    failures = []
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
+    step = pointer_steps(r).get("1600", {})
+    need(step.get("ok") == "1", "the pointer on the second entry: %s" % step, failures)
+    said = [t for _, t, l in ASKS if l != "leave"]
+    line = "The Tarnished can ask of you here: %s." % ", ".join('"%s"' % t for t in said)
+    told = [p for p in prompts if json.dumps(line)[1:-1] in p]  # each prompt is kept as its messages' JSON
+    need(len(told) == 1, "the entries in the prompt: %d of %d; the last: %s" % (len(told), len(prompts),
+                                                                               prompts[-1][-1500:] if prompts else ""),
+         failures)
+    need(ASKS[2][1] not in "".join(prompts), "an entry that only leaves was told", failures)
+    shown = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    need(shown, "no reply shown", failures)
+    texts = {name: call_text(r.paths, name) for name in ("requests.log", "replies.log")}
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        texts["eldennet.log"] = f.read()
+    for name, text in texts.items():
+        for _, words, _ in ASKS:
+            need(words.lower() not in text.lower(), "%s holds an entry: %s" % (name, words), failures)
+    need("The Tarnished can ask of you here:" in texts["requests.log"], "requests.log lost more than the entries", failures)
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
+    need([t for t, in kept] == ["(asked for something on their list)"], "what the journey keeps: %s" % kept, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", "1500:b,2300:escape", "--cursor-once", "--pointer", ASKS_POINTER,
+          "--hits-file", "{hits}", "--grace-report", "1440,1530,1590,1700,2360", frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_asks,
+     what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
+          "says one, and the game's words in no log and not in what is kept")
+# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: nothing
+# before its key; N held, the list stands beside them, turned to the player; let go, it is gone; in a talk it stands
+# without the key, while the box has the keyboard; and closed, it goes with the talk.
+BESIDE_KEYS = "1500:n_down,1640:n_up,1760:b,2000:escape"
+BESIDE_REPORTS = "1480,1560,1580,1600,1620,1700,1840,1870,1900,1930,2080"
+
+
+def check_beside(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}))(r)
+    failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    need(sorted(seen, key=int) == ["1560", "1580", "1600", "1620", "1840", "1870", "1900", "1930"],
+         "a screen beside them at frames %s" % sorted(seen, key=int), failures)
+    for frame, e in seen.items():
+        need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
+             "the screen at %s: %s" % (frame, e), failures)
+    # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
+    # fades: by the key and in the talk it is there to be read in one of the pictures at least.
+    for frames in (("1560", "1580", "1600", "1620"), ("1840", "1870", "1900", "1930")):
+        read = [e for e in (seen.get(f, {}) for f in frames) if e.get("visible") == "1" and
+                float(e.get("alpha", 0)) > 0.9 and float(e["right"]) - float(e["left"]) > 60 and
+                float(e["bottom"]) - float(e["top"]) > 60]
+        need(read, "not to be read in any of %s" % (frames,), failures)
+    states = [(e.get("state"), e.get("talking")) for e in r.events("ELDENNET", "beside")]
+    need([s for s, _ in states] == ["shown", "gone", "shown", "gone"], "shown and gone: %s" % states, failures)
+    last = r.events("ELDENNET", "beside")[-1:] or [{}]
+    need(int(last[0].get("placed", 0)) > 120 and last[0].get("refused") == "0",  # one a feed, thirty a second
+         "its places: %s" % last, failures)
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        log = f.read().lower()
+    for _, words, _ in ASKS:
+        need(words.lower() not in log, "eldennet.log holds an entry: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--press-keys", BESIDE_KEYS,
+          "--cursor-once", "--hits-file", "{hits}",
+          "--grace-report", BESIDE_REPORTS, frames=2140),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
+     what="What a person can be asked, on a screen beside them in the world: with its key held and in a talk, drawn by "
+          "GraceUI where each of the reader's feeds puts it, and gone with them")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
@@ -19770,6 +19875,35 @@ for number, job in enumerate(READ_JOBS, 1):
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
              number, job, " ".join(more.__doc__.split())))
+
+
+def check_job_in_picture(r):
+    """A focused job with GraceUI installed, as on a player's PC: EldenNet connects for the list of steps alone, the list
+    stands in the game's picture and never in a window beside it, every press is counted, and GraceUI opens no port for
+    the browser's view: its log has no line of it."""
+    # (pages=6 is GRACEUI_NOT_YET: no page was offered, so nothing asks for the browser's view.)
+    failures = any_line(r, "ELDENNET", "connect", ok=1, path="steps", graceui=graceui_version(r)[0], pages=6)
+    failures += any_line(r, "LAUNCHER", "panel", in_game=1)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
+    failures += any_line(r, "ELDENNET", "read", stage="mark", n=len(JOB_GATHERED["p61-cave"]))
+    log = os.path.join(r.paths["gamedir"], "GraceUI", "user", "graceui.log")
+    text = open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
+    need(text, "GraceUI wrote no log", failures)
+    need("browser view:" not in text, "GraceUI's log speaks of the browser's view: %s" %
+         [l[-120:] for l in text.splitlines() if "browser view:" in l][:3], failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+
+
+case("launcher-eldennet-read-job-in-picture",
+     LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+     start_file_line("p61-cave", "eldennet-launcher.exe") + ["--read-pace-s", JOB_CASES["p61-cave"][0]] + PACE_MS +
+     game("--d3d12", *(o for o in JOB_GAME if o != "--paint-window"), *JOB_CASES["p61-cave"][1], "--close-window-at",
+          str(JOB_CASES["p61-cave"][2]), frames=JOB_CASES["p61-cave"][2] + 120),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "pictures"), toolchains=("clang-cl",), timeout=300,
+     cwd="{case}", env=GRACE_ENV,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal,
+                              then=lambda paths: (with_job_file("p61-cave")(paths), install_graceui(paths))),
+     check=check_job_in_picture, what=" ".join(check_job_in_picture.__doc__.split()))
 
 
 # A job of the harness's own: every kind of `expect`, answered yes and no, over an object that holds the planted name.

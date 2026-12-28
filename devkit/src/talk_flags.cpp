@@ -9,6 +9,7 @@
 
 #include "hearing.hpp"
 #include "talk_calls.hpp"
+#include "talk_order.hpp"
 #include "talk_words.hpp"
 
 namespace en::dk {
@@ -38,7 +39,11 @@ class Walk {
       if (const auto m = machines_.of(c)) called.insert(*m);
     }
     order_.resize(talk_.machines().size());
-    for (std::uint32_t m = 0; m < talk_.machines().size(); ++m) put_in_order(m);
+    for (std::uint32_t m = 0; m < talk_.machines().size(); ++m) {
+      order_[m] = order_of(talk_, m, limits_.max_depth, [this](std::uint64_t work) { return spend(work); }, out_.cut_short);
+      const std::uint32_t states = talk_.machines()[m].states.count;
+      out_.states += states, out_.unreached += states - static_cast<std::uint32_t>(order_[m].states.size());
+    }
     std::set<TalkStep> seen;
     for (std::uint32_t m = 0; m < talk_.machines().size(); ++m) {
       // Where all of them are called, by one another, the first begins.
@@ -66,10 +71,6 @@ class Walk {
     Asked asked;
     bool returned = false;  // the machine says here what it comes back with
   };
-  struct Order {
-    std::vector<std::uint32_t> states;            // each after all that lead to it, but for those that go back
-    std::map<std::uint32_t, std::uint32_t> turn;  // of a state
-  };
   using Key = std::pair<std::uint32_t, Given>;
 
   bool spend(std::uint64_t work) {
@@ -93,52 +94,6 @@ class Walk {
   }
   void take_in(Asked& into, std::span<const std::uint32_t> more) const { hearing_.take_in(into, more); }
 
-  // The states that a branch leads to, and those within it.
-  void leads_to(const Talk::Range& branches, std::uint32_t depth, std::vector<std::uint32_t>& to) {
-    if (depth > limits_.max_depth || !spend(branches.count)) {
-      out_.cut_short = true;
-      return;
-    }
-    for (std::uint32_t i = 0; i < branches.count; ++i) {
-      const Talk::Branch& b = talk_.branches()[talk_.ways_on()[branches.first + i]];
-      if (b.within.count != 0) leads_to(b.within, depth + 1, to);
-      if (b.to != Talk::kNone) to.push_back(b.to);
-    }
-  }
-
-  void put_in_order(std::uint32_t machine) {
-    const Talk::Machine& m = talk_.machines()[machine];
-    out_.states += m.states.count;
-    if (m.states.count == 0) return;
-    struct At {
-      std::uint32_t state;
-      std::vector<std::uint32_t> to;
-      std::size_t next = 0;
-    };
-    std::vector<At> path;
-    std::set<std::uint32_t> been;
-    const auto enter = [&](std::uint32_t state) {
-      if (state < m.states.first || state - m.states.first >= m.states.count || !been.insert(state).second) return;
-      At at{state, {}, 0};
-      leads_to(talk_.states()[state].branches, 0, at.to);
-      path.push_back(std::move(at));
-    };
-    Order& order = order_[machine];
-    enter(m.begins);
-    while (!path.empty()) {
-      At& at = path.back();
-      if (at.next < at.to.size()) {
-        enter(at.to[at.next++]);  // and `at` may have moved
-      } else {
-        order.states.push_back(at.state);
-        path.pop_back();
-      }
-    }
-    std::reverse(order.states.begin(), order.states.end());
-    for (const std::uint32_t s : order.states) order.turn.emplace(s, static_cast<std::uint32_t>(order.turn.size()));
-    out_.unreached += m.states.count - static_cast<std::uint32_t>(order.states.size());
-  }
-
   struct Machine {  // one being gone through
     std::uint32_t which;
     const Given& given;
@@ -155,7 +110,7 @@ class Walk {
       return unknown_;
     }
     Gone gone;
-    const Order& order = order_[machine];
+    const TalkOrder& order = order_[machine];
     Machine m{machine, given, depth, gone, {}, {}};
     if (!order.states.empty()) m.at[order.states.front()].ways = Ways::free();
     for (const std::uint32_t state : order.states) {
@@ -362,7 +317,7 @@ class Walk {
   std::uint64_t left_;
   std::vector<TalkFlag>* every_ = nullptr;
   std::set<TalkFlag> listed_;
-  std::vector<Order> order_;
+  std::vector<TalkOrder> order_;
   std::map<Key, Gone> done_;
   std::set<Key> going_;
   const Gone unknown_{{{}, Ways::free()}, {}, {}};

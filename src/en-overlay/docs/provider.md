@@ -73,6 +73,9 @@ request holds:
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
 - The last lines of your previous conversation with this character, and what they last heard others say.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
+- The entries of the character's own menu in the game, as you would see them at that moment, such as one that opens
+  their wares. EldenNet reads them from your game's files. **What you can ask of them**, on Settings › Interface, turns
+  this off.
 - What the character has just seen you or others do near them, such as killing a foe, and what they just heard said.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name or its title, a length limit for the reply and similar settings for the

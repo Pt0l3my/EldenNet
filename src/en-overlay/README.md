@@ -72,10 +72,11 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
 2. **`Overlay::connect`** as `eldennet` (its id and its space's), display name `EldenNet`, its version, its GraceUI floor
    (0.2.149, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
-   Hotkeys page, D210), with the view `panels textures`, with the space `pages browser-view` (and `wake` with
-   the game closed), and with the surfaces `faces input
-   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page
-   hotkey-pause`. A notice's text past 512 bytes is
+   Hotkeys page, D210), with the view `panels textures`, with the space `pages browser-view` (and `tiles wake`
+   with the game closed), and with the surfaces `wake faces input holder-events display pad-chords hotkey-by plain-text
+   pointer open-page on-present world-panels list-panels list-pictures hotkey-release`. GraceUI refuses a list longer than
+   256 bytes: each name stands once, and small additions to one that is named (`panel-bounds`, `hotkey-pause`) go
+   unsaid. A notice's text past 512 bytes is
    cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay
