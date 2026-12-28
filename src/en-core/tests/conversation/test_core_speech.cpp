@@ -274,6 +274,7 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
   REQUIRE(s.requests.size() == 2);
   CHECK(s.prompt_of(1).find(kSecond) != std::string::npos);
   CHECK(s.prompt_of(1).find(kHeard) == std::string::npos);
+  CHECK(s.prompt_of(1).find("Begin with the matter itself") == std::string::npos);  // it would pull the other way (e708)
   CHECK(s.again == std::vector<std::string>{"asked 1"});
   SUBCASE("word for word the same: once more, and what is new of that shows") {
     s.delta(first);
