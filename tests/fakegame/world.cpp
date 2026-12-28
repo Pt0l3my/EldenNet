@@ -1888,6 +1888,9 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
+    // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell
+    // between the two writings took it for one (the call-out's box shut by itself, once in a full check).
+    if (o.foe_ahead != 0 && i + 1 == o.foe_actor && w.world_s > 0.0f) continue;
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
