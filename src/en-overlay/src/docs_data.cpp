@@ -1690,7 +1690,7 @@ constexpr BundledDoc kDocs[] = {
         R"docs(:"libogg and libvorbis","version":"1.3.5, 1.3.7","what_it_does_in_eldennet":"Decode the voices i)docs"
         R"docs(n your own game"},{"licence":"Public domain","part":"dr_mp3, with minimp3","version":"0.7.4","wh)docs"
         R"docs(at_it_does_in_eldennet":"Reads the MP3 files you hand in for a voice"},{"licence":"MIT","part":")docs"
-        R"docs(GraceUI's connection files","version":"GraceUI 0.2.193","what_it_does_in_eldennet":"Connect Elde)docs"
+        R"docs(GraceUI's connection files","version":"GraceUI 0.2.195","what_it_does_in_eldennet":"Connect Elde)docs"
         R"docs(nNet to GraceUI"}]}},{"paragraph":[{"text":"A bigger model that finds memories, Bekko Embedding )docs"
         R"docs(v1 a25m by hotchpotch, under the MIT License, isn't part of EldenNet: it is fetched from its aut)docs"
         R"docs(hor's page if you pick it on Behaviour › Awareness."}]},{"paragraph":[{"text":"Each Windows prog)docs"

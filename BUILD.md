@@ -85,14 +85,15 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at b9e4f56 (GraceUI 0.2.193, protocol 1.44, ABI 1.26). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, b9e4f56 (GraceUI 0.2.193, protocol 1.44, ABI 1.26),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at f00f85c (GraceUI 0.2.195, protocol 1.44, ABI 1.28). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, f00f85c (GraceUI 0.2.195, protocol 1.44, ABI 1.28),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
 invitation), 1.22's browser view with no game (D408, the dashboard with the game closed), 1.23's kept picture in a panel
 (D434, the portrait beside the box), 1.8's callback for each frame (D259, Floating Text), 1.24's file for the browser
-(D464, the logs in one file) and 1.25's soft edges (D491, Floating Text), likewise, so EldenNet connects at ABI 1.25 and
+(D464, the logs in one file), 1.25's soft edges (D491, Floating Text), 1.27's panels in the world (D519 to D521) and 1.28's pictures in a list
+(D524), a person's own menu beside them, likewise, so EldenNet connects at ABI 1.28 and
 still works with
 its floor, and a space with no maps registers as before. It uses none of their uploads,
 set_hotkey_enabled, page keys, 0.2.129's desktop of windows (ABI 1.16) or 1.18's capture bytes
@@ -214,7 +215,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (b9e4f56, GraceUI 0.2.193; third_party/graceui-sys holds its ABI 1.26 headers), so the space and the
+  (f00f85c, GraceUI 0.2.195; third_party/graceui-sys holds its ABI 1.28 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.41's since a character is given one of the player's custom
   voices in a window to choose from (GraceUI D502 to D504), after 1.40's, by which files are added there (GraceUI D499,
@@ -296,9 +297,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at b9e4f56>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at f00f85c>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at b9e4f56>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at f00f85c>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
