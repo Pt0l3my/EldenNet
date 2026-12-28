@@ -1030,8 +1030,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                      game_talk_.body = g.body;
                      game_talk_.ahead = g.ahead;
                    }
-                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers)}});
+                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers), g.ends}});
                  },
+                 [&](HushNow& h) { hush_ = std::move(h); },
                  [&](CoreInput::Rows& r) {
                    rows_ = std::move(r.rows);
                    rows_->rows = offered(std::move(rows_->rows));

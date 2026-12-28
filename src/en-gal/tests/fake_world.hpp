@@ -32,6 +32,8 @@ struct WorldOptions {
   std::uint32_t place_points = 3, place_graces = 2;  // and how many rows its layout gives each of their tables
   bool talk_voices = false;  // with talk_words: the sheet's row has its other three numbers too
   bool talk_words = false;  // and for the talk's sheet of six rows (entry 7) and its texts (tables 9 and 8, answers 10)
+  bool wares = false;       // and for the shops' table (entry 4), two kinds of things (1 and 2) and their words (11 to 14)
+  std::uint32_t ware_rows = 9;   // and the rows its layout gives the shops' table
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };
@@ -102,6 +104,9 @@ class FakeWorld {
   void put_table(std::uint32_t entry, std::uint64_t block);
   // The talk's sheet: rows by their ids, each with the number of its words.
   std::uint64_t make_talk(std::span<const std::pair<std::uint32_t, std::int32_t>> rows, std::string_view name);
+  // Any table: its rows by their ids, each with its bytes, all of one size.
+  using RawRow = std::pair<std::uint32_t, std::vector<std::byte>>;
+  std::uint64_t make_rows(std::span<const RawRow> rows, std::string_view name);
   // A text table of one group from `first` on, an entry a text: an empty one has none.
   std::uint64_t put_texts(std::uint32_t table, std::uint32_t first, std::span<const std::u16string> texts);
   // Where the player stands in the map, with [place_rows].

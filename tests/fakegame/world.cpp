@@ -443,6 +443,13 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
   tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
+  if (options().shop) {  // --shop: the goods' names, short words and long ones
+    tables[14] = make_phrases(2100, {u"Copper kettle", u"Storm lantern", u"Tide almanac", u"Sealed letter", u"Last loaf",
+                                     u"Odd parcel", u"Bell without a tongue"});
+    tables[10] = make_phrases(2100, {u"Boils water anywhere.", u"Burns in any wind."});
+    tables[11] = make_phrases(2100, {u"A kettle beaten out of one sheet.\nIts maker signed it twice.", u"Made for the ferries.",
+                                     u"The tides of nine harbours."});
+  }
   if (options().items) {  // --items: the numbers of the sheet's gear and of its goods (an id that seven divides has none)
     tables[14] = make_phrase_groups({{2000, 3}});
     tables[15] = make_phrase_groups({{1000, 10}, {2000, 20}});
@@ -499,6 +506,20 @@ struct LineSheet {
                        word(i, 0x8));  // our own row's places
     }
   }
+  // How long the line stands: as its voice's sound (--talk-run), nothing where that leads to none.
+  [[nodiscard]] std::uint32_t lasts(std::uint32_t id, std::uint32_t own_ms) const {
+    for (std::uint32_t i = 0; i < n; ++i) {
+      if (refs[i].id != id) continue;
+      const std::uint32_t voice = word(i, 0x8);
+      if (std::memcmp(&voice, made.data() + std::size_t{i} * bytes + 0x8, sizeof voice) == 0) return own_ms;
+      const auto& sounds = options().sounds;
+      for (std::size_t k = 0; k + 1 < sounds.size(); k += 2) {
+        if (sounds[k] == voice) return sounds[k + 1];
+      }
+      return 0;
+    }
+    return own_ms;
+  }
   void frame() {
     std::uint32_t now = 0;
     if (std::memcmp(rows, made.data(), made.size()) != 0) {
@@ -509,6 +530,47 @@ struct LineSheet {
   }
 };
 LineSheet g_lines;
+
+// --talk-run: the talk as the game holds one, a line after another, each as long as its sound.
+struct TalkRun {
+  std::size_t at = 0, pressed = 0;
+  std::uint64_t from_ms = 0, line_ms = 0;  // of the world: the talk's beginning, and the line's
+  std::uint32_t lasts = 0;
+  bool on = false, over = false;
+
+  // The line said now, 0 for none.
+  std::uint32_t step(std::uint64_t now_ms) {
+    const auto& run = options().talk_run;
+    const auto begin = [&](std::uint64_t ms) {  // the next one that lasts at all
+      for (; 2 * at + 1 < run.size(); ++at) {
+        const std::uint32_t id = run[2 * at], own = run[2 * at + 1];
+        if (id != 0) g_lines.spoken(id);
+        lasts = id == 0 ? own : g_lines.lasts(id, own);
+        fakegame::status("talk_line n=%zu line=%u ms=%u at_ms=%llu", at + 1, id, lasts,
+                         static_cast<unsigned long long>(ms - from_ms));
+        line_ms = ms;
+        if (lasts != 0) return;
+      }
+      over = true;
+      fakegame::status("talk_over at_ms=%llu", static_cast<unsigned long long>(ms - from_ms));
+    };
+    if (over) return 0;
+    if (!on) {
+      on = true;
+      from_ms = now_ms;
+      begin(now_ms);
+    }
+    const auto& press = options().talk_press_ms;
+    const bool key = pressed < press.size() && now_ms - from_ms >= press[pressed];
+    if (key) ++pressed;
+    if (!over && ((key && run[2 * at] != 0) || now_ms - line_ms >= lasts)) {
+      ++at;
+      begin(now_ms);
+    }
+    return over ? 0 : run[2 * at];
+  }
+};
+TalkRun g_run;
 
 // --save-rests: one save, 832 KiB: the plain part, the sealed one, zeros.
 void write_save(const std::wstring& file, std::uint32_t number, std::uint64_t seal) {
@@ -594,6 +656,37 @@ FG::TableVaultImp* make_table_vault() {
     g_lines.made.assign(g_lines.rows, g_lines.rows + std::size_t{kLineRows} * kLineBytes);
   }
   put(7, lines);
+  if (options().shop) {
+    constexpr std::uint32_t kShopRows = 60, kGoods = 40;
+    std::uint8_t* const shops = make_sheet(kShopRows, sizeof(FG::ShopRow), "INVENTED_SHOPS_ST", [](std::uint32_t i) {
+      return i < 8 ? 100 + i : 300 + 7 * i;
+    });
+    struct Good {
+      std::int32_t price;
+      std::uint32_t stock, offer;
+      std::int16_t amount;
+      std::uint8_t kind, coin;
+      std::uint16_t set;
+    };
+    // Flags: 7005 is set in the world, 100 always; 7700 and those from 7600 on never.
+    constexpr Good kStall[] = {{40, 0, 0, -1, 3, 0, 1},    {2000, 7600, 0, 3, 3, 0, 1}, {15, 0, 7005, -1, 3, 0, 5},
+                               {90, 0, 7700, -1, 3, 0, 1}, {5, 100, 0, 1, 3, 0, 1},     {60, 0, 0, -1, 9, 0, 1},
+                               {3, 0, 0, -1, 3, 2, 1},     {12, 0, 0, -1, 3, 0, 1}};
+    for (std::uint32_t i = 0; i < kShopRows; ++i) {
+      const Good& g = i < std::size(kStall) ? kStall[i] : kStall[0];
+      new (rows_of(shops, kShopRows) + i * sizeof(FG::ShopRow))
+          FG::ShopRow{static_cast<std::int32_t>(2100 + i), g.price, -1, g.stock, g.offer, g.amount, 0, g.kind, g.coin, 0, g.set,
+                      {}, -1, {}};
+    }
+    put(FG::kShopSlot, shops);
+    std::uint8_t* const goods = make_sheet(kGoods, sizeof(FG::GoodsRow), "INVENTED_GOODS_ST", [](std::uint32_t i) { return 2100 + i; });
+    for (std::uint32_t i = 0; i < kGoods; ++i) {
+      auto* const row = new (rows_of(goods, kGoods) + i * sizeof(FG::GoodsRow)) FG::GoodsRow{};
+      row->icon = static_cast<std::uint16_t>(i == 0 ? 30 : i == 1 ? 7 : 900 + i);  // two that an invented game has
+      row->group = static_cast<std::uint8_t>(i == 2 ? 12 : 0);
+    }
+    put(FG::kGoodsSlot, goods);
+  }
   // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 3> more{{{0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}}};
   for (const auto& [slot, n, size, first] : more) {
@@ -1495,6 +1588,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             talk_to = static_cast<float>(t.talk_spans[i + 1]);
           }
         }
+        std::uint32_t run_line = 0;
+        if (!t.talk_run.empty() && fakegame::g_lines.rows != nullptr && talk_n == 1) {
+          run_line = fakegame::g_run.step(static_cast<std::uint64_t>(w.world_s * 1000.0f));
+          talking = !fakegame::g_run.over;
+          if (!talking) talk_n = 0;
+        }
         if (talking) kind |= 0x40;
         // --families: which family of menu is open (0: none), and the places of the desk, of three blocks behind
         // its words and of the gauge board that tell it (program.hpp).
@@ -1603,14 +1702,14 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
         const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
         // --talk-script: the lines as they are given, each with its number, and nothing said between them.
-        std::uint32_t scripted = 0;
+        std::uint32_t scripted = run_line;
         for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
           if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
             scripted = t.talk_script[i + 2];
           }
         }
         const bool line = t.talk_lines && talking &&
-                          (t.talk_script.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
+                          (t.talk_script.empty() && t.talk_run.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1625,7 +1724,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
             // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() && t.talk_run.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1641,7 +1740,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
               line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
-              if (fakegame::g_lines.rows != nullptr) fakegame::g_lines.spoken(line_number);
+              if (fakegame::g_lines.rows != nullptr && run_line == 0) fakegame::g_lines.spoken(line_number);
             }
             if (t.offer && !line) {
               // --offer: no line's number while none is spoken, as the game's record holds it.

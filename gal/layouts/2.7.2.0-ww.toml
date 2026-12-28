@@ -1241,6 +1241,107 @@ voice = { off = 0x8, ty = "i32", status = "confirmed" }
 text_f = { off = 0x28, ty = "i32", status = "lead" }
 voice_f = { off = 0x2C, ty = "i32", status = "lead" }
 
+# WHAT A SHOP SELLS (O285): the table of the shops' goods, a row for each good, and for each kind of thing its own table,
+# where its picture's number stands, and the tables of its words, the expansion's before the game's own. The tables'
+# places, rows, sizes and marks are from four reports alike of round 42's survey (Lodestar's list of 2026-12-27): each
+# mark is worked out of its table's name by the way that gives [param.NpcParam]'s own. A second table with the shops'
+# mark, slot 28 with 188 rows, is left alone. EVERY FIELD IS A LEAD, from what is known in public of the tables of games
+# like this one, and so are the tables of words, by the spans of their ids: nothing here is told to a player before a
+# package of the owner's has shown it to be so (the count of en-shell's wares_census, and a merchant's window beside it).
+# `offer` and `stock` are event flags: what must be set for a good to be there, and the first of those that count how
+# many of it are sold. `amount` has all its bits set for a good that never runs out. A thing's `group` is its sort by the
+# game's number; of the arms and the armour the thing's own number says as much.
+[wares]
+status = "lead"
+
+[wares.shop]
+slot = 27
+rows = 1296
+row_size = 52
+type_mark = 0x2A776C87
+status = "lead"
+[wares.shop.fields]
+thing = { off = 0x0, ty = "i32", status = "lead" }
+price = { off = 0x4, ty = "i32", status = "lead" }
+stock = { off = 0xC, ty = "u32", status = "lead" }
+offer = { off = 0x10, ty = "u32", status = "lead" }
+amount = { off = 0x14, ty = "u16", status = "lead" }
+kind = { off = 0x17, ty = "u8", status = "lead" }
+coin = { off = 0x18, ty = "u8", status = "lead" }
+set = { off = 0x1A, ty = "u16", status = "lead" }
+icon = { off = 0x24, ty = "i32", status = "lead" }
+
+[wares.goods]
+kind = 3
+tab = "tools"
+tabs = { keys = [1, 10, 11], crafting = [2], upgrading = [14], spirits = [7, 8], sorceries = [5, 17], incantations = [16, 18], notes = [12] }
+infos = [420, 320, 20]
+words = [421, 321, 24]
+[wares.goods.sheet]
+slot = 3
+rows = 2329
+row_size = 176
+type_mark = 0xA1DEC29E
+status = "lead"
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" } }
+
+[wares.weapons]
+kind = 0
+tab = "melee"
+by_number = [1000000, 1000]
+tabs = { shields = [24, 30, 31, 32, 62], ranged = [33, 34, 40, 41, 42, 43, 44], ammunition = [50, 51, 52, 53] }
+infos = [411, 311, 21]
+words = [412, 312, 25]
+[wares.weapons.sheet]
+slot = 0
+rows = 3636
+row_size = 664
+type_mark = 0xAD399C3C
+status = "lead"
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" } }
+
+[wares.armour]
+kind = 1
+tab = "head"
+by_number = [100, 10]
+tabs = { body = [1], hands = [2], legs = [3] }
+infos = [414, 314, 22]
+words = [415, 315, 26]
+[wares.armour.sheet]
+slot = 1
+rows = 838
+row_size = 416
+type_mark = 0xFD38AB66
+status = "lead"
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" } }
+
+[wares.talismans]
+kind = 2
+tab = "talismans"
+infos = [417, 317, 23]
+words = [418, 318, 27]
+[wares.talismans.sheet]
+slot = 2
+rows = 157
+row_size = 96
+type_mark = 0x20122D66
+status = "lead"
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" } }
+
+# The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
+[wares.ashes]
+kind = 4
+tab = "war_ashes"
+infos = [423, 323, 36]
+words = [424, 324, 37]
+[wares.ashes.sheet]
+slot = 154
+rows = 242
+row_size = 96
+type_mark = 0x590F3C29
+status = "lead"
+fields = { icon = { off = 0x4, ty = "u16", status = "lead" } }
+
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
 # lower half holds the set's number (eight bits from bit 20 on) and, below it, the slot; its upper half the block. Sets

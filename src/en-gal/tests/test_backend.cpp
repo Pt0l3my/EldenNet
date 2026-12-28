@@ -1192,6 +1192,9 @@ TEST_CASE("backend: real faults trip an optional group's breaker (L3), and a str
   CHECK(state_of(r, Group::World) == GroupState::Tripped);
   CHECK(r.task.status().state.load() == TaskState::Inert);
   CHECK(r.task.status().inert_why.load() == InertWhy::Structural);
+  const std::uint64_t steps = r.io.steps;
+  r.w.sys->tick(16'667);
+  CHECK(r.io.steps == steps);  // no step of an inert task is told
   // Inert: the closure returns at once; nothing more is read.
   const auto& copier = static_cast<const FakeCopier&>(r.w.sys->copier());
   const std::uint64_t copies = copier.copies;
@@ -2764,6 +2767,41 @@ TEST_CASE("backend: a page that shows the player's name is up, by the layout's n
   CHECK(pages(both, 512) == Page(true));
   CHECK(pages("4 = \"modal\"\n64 = \"status\"\n", 0) == Page());  // one alone can't say that no name is up
   CHECK(pages("", 64) == Page());                                   // and neither can a layout without the names
+}
+
+TEST_CASE("backend: a talk's window is up, by the layout's names for the open kinds (O267)") {
+  const auto window = [](const std::string& values, std::uint32_t up) {
+    FakeWorld w;
+    w.world();
+    std::string layout = w.layout;
+    const std::string kinds = "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\"";
+    const std::size_t at = layout.find(kinds);
+    REQUIRE(at != std::string::npos);
+    layout.insert(at + kinds.size(), ", bits = \"kinds\"");
+    layout += "\n[bits.kinds.values]\n" + values;
+    auto gated = gate_image(*w.sys, w.builds);
+    REQUIRE(gated.has_value());
+    DiscoveryOptions options;
+    options.frame = FrameProvider::OwnThread;
+    const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+    REQUIRE(d.has_value());
+    ErBackend backend(*w.sys, *d);
+    const auto gt = en::proto::GameThread::issue();
+    (void)backend.first_tick(gt, false);
+    w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, up);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.talk_window;
+  };
+  using Window = std::optional<bool>;
+  const std::string both = "4 = \"modal\"\n32 = \"subtitle\"\n64 = \"grace\"\n128 = \"held\"\n";
+  CHECK(window(both, 0) == Window(false));
+  CHECK(window(both, 4) == Window(false));    // a prompt over the menus
+  CHECK(window(both, 128) == Window(false));  // held for a moment of the game's own
+  CHECK(window(both, 128 | 4) == Window(true));
+  CHECK(window(both, 128 | 4 | 32) == Window(true));
+  CHECK(window(both, 128 | 4 | 64) == Window(false));  // a grace's own menu
+  CHECK(window("4 = \"modal\"\n", 4) == Window());  // both names, or nothing is told
 }
 
 TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "

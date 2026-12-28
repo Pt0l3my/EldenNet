@@ -287,8 +287,11 @@ class Package(unittest.TestCase):
         self.refused("the probe build")
         self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
         self.refused("GraceUI's alone")
-        self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" eldennet-trial.dll")
-        self.refused("knows the trial that writes to the game", "play")
+        for name, why in (("eldennet-trial.dll", "knows the trial that writes to the game"),
+                          ("eldennet-hand.dll", "knows the file that hides the game's lines")):
+            for letters in ("ascii", "utf-16-le"):
+                self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" " + name.encode(letters))
+                self.refused(why, "play")
         self.eldennet("player", "0.1.0")
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
         self.refused("no presets")

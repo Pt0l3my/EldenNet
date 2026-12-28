@@ -1,0 +1,58 @@
+# Package 71: a list that opens after hidden lines (0018's P5, its first half; the owner's yes of 2026-12-27 for this
+# person, with the change of package 69 and none beside it). Round 62: a line led to a silent sound is not heard, stands
+# as long as that sound, and is not seen either with its text gone. Here the talk goes over into a list that can be
+# opened at will, the one with the wares: does it still open by itself, and at its time? Once after the words that open
+# it, once after the words that the list itself starts. npc_menu and hud_state tell when a list is up, to about a tenth
+# of a second. Two changes and no third: a run opens 64 places in all, four a line, so two times eight lines are the
+# most. The lines are learned in one step, twice over: each such step begins its list of lines anew.
+schema = 1
+id = "p71-list"
+what = "Merchant Kale's list, after lines that are not heard"
+
+[seek]
+fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "menus.screen_state", "menus.npc_menu",
+          "hud_leads.hud_state"]
+
+[[step]]
+do = "Walk with your TEST character to Merchant Kale"
+detail = "ABOUT 7 MINUTES, no fight. BRING: the test character of package 69. WHERE: the ruined Church of Elleh, straight north of the grace The First Step, a minute on foot; keep off the road, where a golden rider patrols. A grace lies inside. WHO: Merchant Kale, by his fire with his donkey beside him. Sound on, subtitles on. Before him, press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Kale until he only repeats himself"
+detail = "Nothing is changed yet. Hear him out. When his list opens, choose Talk (or what comes nearest to it), again and again, until he says words you have just heard. BUY AND SELL NOTHING. If the list has nothing of the kind, write NO TALK in the note (Scroll Lock). Then leave the list, wait until he is silent, and press Pause."
+button = "He only repeats himself"
+expect = ["line"]
+
+[[step]]
+do = "As he is, TWICE: words, list, Talk, list, leave"
+detail = "The program notes these lines. Talk to him and skip nothing: hear his words, wait for the list, choose Talk, hear those words, wait until the list is back, then leave it. When he is silent, ALL OF IT ONCE MORE. When he is silent again and the list is gone, press Pause."
+button = "I heard it all twice"
+expect = ["line"]
+trial = "learn"
+
+[[step]]
+wait = 20
+title = "Stand by him, and don't talk to him yet"
+detail = "The program looks up the silent sound in your own game files. WHEN THIS TIME IS OVER THE FIRST CHANGE BEGINS: no voice of his and no subtitle."
+mark = true
+
+[[step]]
+do = "CHANGE 1: talk to him. Does the list open?"
+detail = "Count to five, talk to him, then TOUCH NOTHING until the list is up. Nothing may be heard or seen while he speaks. Does the list open by itself? Leave it open and press Pause. No list after 40 seconds? Press the talk key once, then Pause, and write NO LIST in the note. Still stuck? End, and quit. AFTER THE PRESS THE SECOND CHANGE BEGINS."
+button = "The list is up"
+trial = "mute_both"
+
+[[step]]
+do = "CHANGE 2: choose Talk. Does the list come back?"
+detail = "The list is open: count to five, choose Talk, then TOUCH NOTHING. Nothing may be heard or seen. Does the list come back by itself? Look into his wares and go back: is all as ever? BUY NOTHING. Leave the list, and press Pause when he is silent. No list after 60 seconds? The talk key once, then Pause, and NO LIST in the note."
+button = "It came back, and I left it"
+trial = "mute_both"
+
+[[step]]
+do = "Once more as he is: words, list, Talk, list, leave"
+detail = "Nothing is changed any more. Do you hear him and see the text as at first, and does the list open as at first? Leave the list, and press Pause when he is silent."
+button = "The list is gone, he is silent"
+expect = ["line"]
+trial = "learn"

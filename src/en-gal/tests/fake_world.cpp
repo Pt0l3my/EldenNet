@@ -512,6 +512,24 @@ std::uint64_t FakeWorld::make_talk(std::span<const std::pair<std::uint32_t, std:
   return block;
 }
 
+std::uint64_t FakeWorld::make_rows(std::span<const RawRow> rows, std::string_view name) {
+  const auto n = static_cast<std::uint32_t>(rows.size());
+  const auto size = static_cast<std::uint32_t>(rows.front().second.size());
+  const std::uint32_t refs = 0x28, data = refs + n * 0x18, end = data + n * size;
+  const std::uint64_t block = mem.alloc(end + 0x50);
+  mem.write(block + end, std::as_bytes(std::span<const char>(name.data(), name.size())));
+  for (std::uint32_t i = 0; i < n; ++i) {
+    mem.put<std::uint32_t>(block + refs + 0x18 * i, rows[i].first);
+    mem.put<std::uint64_t>(block + refs + 0x18 * i + 0x8, data + size * i);
+    mem.write(block + data + size * i, rows[i].second);
+  }
+  mem.put<std::uint64_t>(block + 0x8, end);
+  mem.put<std::uint16_t>(block + 0x6, static_cast<std::uint16_t>(n));
+  mem.put<std::uint32_t>(block + 0x14, data);
+  mem.put<std::uint64_t>(block + 0x18, end);
+  return block;
+}
+
 std::uint64_t FakeWorld::put_texts(std::uint32_t table, std::uint32_t first, std::span<const std::u16string> texts) {
   const std::uint64_t entries = 0x38, strings = entries + 8 * texts.size();
   std::uint64_t end = strings;
@@ -712,6 +730,23 @@ void FakeWorld::build_image(const WorldOptions& options) {
                                                         "= \"i32\" }, voice_f = { off = 0x2C, ty = \"i32\" }"
                                                       : "") +
                       " }\n\n");
+  }
+  if (options.wares) {
+    layout.insert(layout.find("[fmg]\n"),
+                  "[wares]\nstatus = \"confirmed\"\n"
+                  "[wares.shop]\nslot = 4\nrows = " + std::to_string(options.ware_rows) +
+                      "\nrow_size = 0x34\nstatus = \"confirmed\"\n"
+                      "fields = { thing = { off = 0x0, ty = \"i32\" }, price = { off = 0x4, ty = \"i32\" }, "
+                      "stock = { off = 0xC, ty = \"u32\" }, offer = { off = 0x10, ty = \"u32\" }, "
+                      "amount = { off = 0x14, ty = \"u16\" }, kind = { off = 0x17, ty = \"u8\" }, "
+                      "coin = { off = 0x18, ty = \"u8\" }, set = { off = 0x1A, ty = \"u16\" }, "
+                      "icon = { off = 0x24, ty = \"i32\" } }\n"
+                      "[wares.goods]\nkind = 3\ntab = \"tools\"\ntabs = { keys = [1, 9], sorceries = [5] }\ninfos = [11]\nwords = [13, 12]\n"
+                      "[wares.goods.sheet]\nslot = 1\nrows = 3\nrow_size = 0x20\nstatus = \"confirmed\"\n"
+                      "fields = { icon = { off = 0x10, ty = \"u16\" }, group = { off = 0x13, ty = \"u8\" } }\n"
+                      "[wares.weapons]\nkind = 0\ntab = \"melee\"\nby_number = [1000, 1000]\ntabs = { shields = [1] }\nwords = [14]\n"
+                      "[wares.weapons.sheet]\nslot = 2\nrows = 2\nrow_size = 0x40\nstatus = \"confirmed\"\n"
+                      "fields = { icon = { off = 0x2E, ty = \"u16\" } }\n\n");
   }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";

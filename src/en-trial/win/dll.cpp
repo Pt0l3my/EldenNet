@@ -1,13 +1,14 @@
 // eldennet-trial.dll: the ledger over the game's memory, its own thread, and the tester's key (End). Loaded by
 // eldennet.dll in the package of the trials alone, for a job whose start file carries --allow-write (O268).
 //
-// Reading and writing go through the system's own calls on this very process, which answer with a failure where the
-// memory is not there, instead of ending the game.
+// It reads and writes by en-ledger's hands alone (src/en-ledger/win/hands.cpp).
+// It does not open beside eldennet-hand.dll, the file that takes a talk over in play.
 #include <windows.h>
 
 #include <cstddef>
 #include <new>
 
+#include "en/ledger/hands.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/trial/trial.hpp"
 
@@ -17,45 +18,8 @@ using namespace en::trial;
 using en::proto::Component;
 using en::proto::ffi_guard;
 
-// SAFETY: an address as a number and back, for the system's own calls alone (VirtualQuery, ReadProcessMemory and
-// WriteProcessMemory), which check it themselves: nothing here reads or writes through the pointer.
-const void* place(std::uint64_t address) noexcept {
-  return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
-}
-void* own_place(std::uint64_t address) noexcept { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
-std::uint64_t number(const void* at) noexcept {
-  return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(at));
-}
-
-class Process final : public Memory {
- public:
-  bool plain(std::uint64_t address, std::uint32_t size) noexcept override {
-    MEMORY_BASIC_INFORMATION m{};
-    if (VirtualQuery(place(address), &m, sizeof m) == 0 || m.State != MEM_COMMIT || m.Type != MEM_PRIVATE ||
-        m.Protect != PAGE_READWRITE) {
-      return false;
-    }
-    const auto from = number(m.BaseAddress);
-    return address >= from && address + size <= from + m.RegionSize;
-  }
-  bool read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept override {
-    std::uint64_t v = 0;
-    SIZE_T n = 0;
-    if (size > sizeof v || ReadProcessMemory(GetCurrentProcess(), place(address), &v, size, &n) == 0 || n != size) {
-      return false;
-    }
-    value = v;
-    return true;
-  }
-  bool write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept override {
-    SIZE_T n = 0;
-    return size <= sizeof value && WriteProcessMemory(GetCurrentProcess(), own_place(address), &value, size, &n) != 0 &&
-           n == size;
-  }
-};
-
 struct State {
-  Process memory;
+  en::ledger::Process memory;
   Ledger ledger{memory};
   SRWLOCK lock = SRWLOCK_INIT;
   HANDLE wake = nullptr;
@@ -160,6 +124,7 @@ constexpr Api kApi{kAbi,       sizeof(Api),  &api_open,  &api_close, &api_close_
 extern "C" __declspec(dllexport) const en::trial::Api* EldenNetTrial_Open(std::uint32_t abi) {
   static SRWLOCK once = SRWLOCK_INIT;
   if (abi != kAbi) return nullptr;
+  if (GetModuleHandleW(L"eldennet-hand.dll") != nullptr) return nullptr;  // two ledgers would undo each other's work
   AcquireSRWLockExclusive(&once);
   if (g_state == nullptr) {
     alignas(State) static std::byte room[sizeof(State)];  // never destroyed: it lives as long as the game

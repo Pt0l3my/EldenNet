@@ -198,14 +198,16 @@ struct Ui {
   std::optional<std::uint32_t> offer_kind;
   std::optional<bool> offer_shown;
   std::optional<ChrHandle> offer_at_hand;
+  // A talk's window is up: a person's list, or a question inside a talk (WHY§2095). Empty where the build doesn't tell.
+  std::optional<bool> talk_window;
   // A page of the game's menus that shows the Tarnished's name is up (the status page or the system page): for the
   // pictures of a test's panel (O265), which are never taken under one. Empty where it was not read or the build names
   // neither. No recording carries it.
   std::optional<bool> name_page;
-  // The number that a talk's script gave the entry chosen last in a person's list, from the choice until the list is up
-  // again; kNoEntry while a list is up with nothing chosen, and from a question inside a talk on, its answer included;
-  // 0 when neither was (rounds 56, 63 and 64; a lead). Empty where the build doesn't name it, and until the talk's
-  // words are asked for (ErBackend::ask_talk). No recording carries it.
+  // The number that a talk's script gave the entry chosen last in a person's list, from the choice on, through a shop,
+  // the entry's words and the list that comes back after them (WHY§2095); kNoEntry while a list is up with nothing
+  // chosen, and from a question inside a talk on, its answer included; 0 when neither was (rounds 56, 63 and 64; a
+  // lead). Empty where the build doesn't name it, and until the talk's words are asked for (ErBackend::ask_talk).
   static constexpr std::uint32_t kNoEntry = 0xFFFF'FFFF;
   std::optional<std::uint32_t> talk_entry;
 

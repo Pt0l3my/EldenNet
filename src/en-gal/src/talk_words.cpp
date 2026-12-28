@@ -30,28 +30,6 @@ constexpr std::uint32_t kProving = 128;  // left of a reading, or no proof goes 
 constexpr std::uint32_t kWalk = 48;      // a flags' group: the tree's head, the way down, the block
 constexpr std::uint8_t kTries = 3;       // readings, before a line that can't be read is told so
 
-// A line as it is said: a break is a space, what stands in the game's own marks (<?…?>) is left out, and no space is
-// doubled or stands at an end. In place; the units that are left.
-std::size_t said(std::span<char16_t> units) {
-  std::size_t n = 0;
-  for (std::size_t i = 0; i < units.size(); ++i) {
-    char16_t c = units[i];
-    if (c == u'<' && i + 1 < units.size() && units[i + 1] == u'?') {
-      std::size_t end = i + 2;
-      while (end + 1 < units.size() && !(units[end] == u'?' && units[end + 1] == u'>')) ++end;
-      if (end + 1 < units.size()) {
-        i = end + 1;
-        continue;
-      }
-    }
-    if (c < 0x20 || c == 0x3000) c = u' ';
-    if (c == u' ' && (n == 0 || units[n - 1] == u' ')) continue;
-    units[n++] = c;
-  }
-  while (n != 0 && units[n - 1] == u' ') --n;
-  return n;
-}
-
 }  // namespace
 
 bool ErBackend::ask_talk(const TalkAsk& ask) noexcept {

@@ -49,9 +49,10 @@ CODE_WRITES = re.compile(r"\b(?:WriteProcessMemory|VirtualProtect(?:Ex)?|Virtual
                          r"SetWindowsHookEx\w*|FlushInstructionCache)\b")
 # inject: the launcher's own injection. trampoline: the page of our own that holds our task's table, made read-only.
 MAY_WRITE = {"src/en-launcher/src/win/inject.cpp", "src/en-gal/src/sys/trampoline.cpp"}
-# The trials' own writer (O268): a file of its own, in a package of its own, built with EN_TRIAL alone. It may call
-# WriteProcessMemory on its own process, at one place, and nothing else of the list (Engine's K959).
-OWN_WRITER = "src/en-trial/win/dll.cpp"
+# The ledger's hands (O268): the one file that writes into the game's memory, linked by files of their own alone, today
+# the trials' (EN_TRIAL). It may call WriteProcessMemory on its own process, at one place, and nothing else of the list
+# (Engine's K959).
+OWN_WRITER = "src/en-ledger/win/hands.cpp"
 OWN_WRITE = re.compile(r"\bWriteProcessMemory\(\s*GetCurrentProcess\(\),")
 AS_POINTER = re.compile(r"reinterpret_cast<[^>()]*(?:\*|LPCWSTR|LPC?VOID)>\(\s*static_cast<(?:std::)?u?intptr_t>")
 MAY_POINT = {"src/en-gal/src/reader.cpp"} | {"src/en-gal/src/sys/%s.cpp" % n for n in ("boot", "native_sys")}
@@ -171,8 +172,9 @@ def self_test():
         (overlay, "std::mutex m;"), (gal, "mutable std::mutex m;"), (overlay, "throw 1;"), (gal, "std::abort();"),
         ("src/en-launcher/src/a.cpp", "MH_Initialize();"), ("devkit/src/a.cpp", "f(); // IsEnableOnlineMode"),
         ("src/en-llm/src/a.cpp", "VirtualProtect(p, 1, 2, &o);"),
-        # The trials' writer: the call anywhere else, on another process, a second time, and any other name of the list.
-        ("src/en-trial/src/ledger.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
+        # The one writer: the call anywhere else, on another process, a second time, and any other name of the list.
+        ("src/en-ledger/src/ledger.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
+        ("src/en-trial/win/dll.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
         ("src/eldennet/win/a.cpp", "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);"),
         (OWN_WRITER, "WriteProcessMemory(other, a, &v, n, &m);"), (OWN_WRITER, "VirtualProtect(p, 1, 2, &o);"),
         (OWN_WRITER, "WriteProcessMemory(GetCurrentProcess(), a, &v, n, &m);\n"

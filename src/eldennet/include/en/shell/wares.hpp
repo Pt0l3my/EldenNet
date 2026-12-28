@@ -1,0 +1,193 @@
+#pragma once
+// A merchant's goods, to look at (O285; proposal 0024 §6): from the two numbers a shop is opened with to the body of
+// GraceUI's grid (its proposal 0024: a list with "layout": "grid") and the sheet of pictures behind it.
+//
+// - **A shop is wanted, then shown.** From open() on its goods are read, over the ring to the game's thread
+//   (en/proto/wares_read.hpp), so that they are at hand when the player asks for them. Their words and their pictures
+//   are read only while it is shown, the open tab's first, and let go when it closes.
+// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its flag,
+//   and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
+// - **As the game's window has them** (what the owner showed of it, LIKELY for the rest): "All goods" and a tab for each
+//   kind, those that the merchant has nothing of too; the goods kind after kind, and within one in the table's own order.
+// - **A picture is asked of the devkit's reader** (a process of its own), once for each number and one after the other.
+//   Its cell stays its own while the shop is open; the sheet is given when something new is on it, at most every
+//   kWaresSheetMs, and a row names its cell from then on: until then the grid shows the good's name.
+// - **It only shows.** Nothing here buys, and nothing is asked of the game but to be read.
+//
+// Pure; T6's. Names, words and pictures are the game's: in memory alone, and never in a log, which has counts.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "en/proto/wares_read.hpp"
+
+namespace en::shell {
+
+inline constexpr std::uint64_t kWaresLookMs = 3'000;
+inline constexpr std::uint64_t kWaresLateMs = 15'000;   // for an answer of the game's thread: given up, and asked again
+inline constexpr std::uint64_t kWaresBodyMs = 250;      // from one body to the next, but for the first and a tab's
+inline constexpr std::uint64_t kWaresSheetMs = 500;
+inline constexpr std::uint32_t kWaresCell = 128;        // a cell's side in pixels
+inline constexpr std::size_t kWaresNote = 400;          // characters of a good's words, likewise
+inline constexpr std::size_t kWaresBytes = 65'536;      // of a body
+
+// The reader's answer to a picture's question (dk::messages::SmallDrawn's).
+struct WarePicture {
+  std::uint32_t width = 0, height = 0;  // kWaresCell at most, each
+  std::string rgba;                     // width times height of them; empty: there is nothing on it
+};
+
+// Equal cells of kWaresCell, numbered from 0 at the top left, row by row.
+struct WareSheet {
+  std::uint32_t width = 0, height = 0;
+  std::vector<std::uint8_t> rgba;
+};
+
+// The words cut at a sentence's end, or else at a word's, so that no more than `most` characters are left.
+[[nodiscard]] std::string cut_words(std::string_view words, std::size_t most);
+// How many of `amount` are sold, by the flags from the one that counts. LIKELY a number in as many of them as `amount`
+// needs, the first its lowest bit: not proved before a shop with something bought is held against the game's window.
+[[nodiscard]] std::uint32_t ware_sold(std::uint8_t flags, std::uint32_t amount) noexcept;
+
+class Wares {
+ public:
+  struct Good {
+    std::uint32_t row = 0;  // of the shops' table; its id in the grid is "g" and this
+    std::optional<proto::ItemKind> thing;
+    std::optional<proto::WareTab> tab;
+    std::uint32_t number = 0;
+    std::string name;
+    std::int32_t price = 0;
+    bool runes = true;                 // else it is paid with something that EldenNet has no name for yet
+    std::optional<std::uint32_t> left;  // none: it never runs out
+    std::uint32_t set = 1;             // how many come at once
+    std::optional<std::uint32_t> icon;
+
+    friend bool operator==(const Good&, const Good&) = default;
+  };
+
+  struct PictureAsk {
+    std::uint32_t ref = 0;
+    std::uint32_t icon = 0;
+    friend bool operator==(const PictureAsk&, const PictureAsk&) = default;
+  };
+
+  // For the log: numbers and fixed words. "goods": the shop is read, or has changed; "unread": it can't be; "shown":
+  // what there was to see when it closed.
+  struct Note {
+    std::string_view what;
+    std::uint32_t asked = 0;            // rows between the shop's two numbers, which aren't told
+    std::uint32_t rows = 0;             // of them, those that the table has
+    std::uint32_t held = 0;             // for sale now
+    std::uint32_t unsure = 0;           // left out, for something of them is not known
+    std::uint32_t nameless = 0;         // likewise, with no name
+    std::uint32_t strange = 0;          // paid with something else than runes
+    std::uint32_t icons = 0;            // different pictures among those held
+    // What shows whether the table's places are the right ones: of the rows, those that ask for a flag, those that run
+    // out, and those of either sort where the flag that counts them is there without a number or the other way about.
+    std::uint32_t flagged = 0, finite = 0, odd = 0;
+    std::uint32_t things[6]{};          // of each kind (proto::ItemKind), and of none that is known
+    std::uint32_t words = 0, pictures = 0, blank = 0;  // of "shown": come so far; and numbers that no picture has
+    std::uint32_t turns = 0;            // likewise: how often the player went to another tab
+    std::uint32_t ms = 0;               // since it was asked for; of "shown", for how long it was
+    bool more = false;                  // the shop has more than are told
+  };
+
+  // Another shop than the one before lets go of all of that one's. `title` stands over the goods: whose they are.
+  void open(std::uint32_t first, std::uint32_t last, std::string title, std::uint64_t now_ms);
+  void show(bool shown, std::uint64_t now_ms);
+  void close(std::uint64_t now_ms);
+  [[nodiscard]] bool is_open() const noexcept { return open_; }
+  [[nodiscard]] bool shown() const noexcept { return shown_; }
+
+  // One question at a time for the game's thread, and one for the reader; each given out once.
+  [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
+  void told(const proto::WaresTold& told, std::uint64_t now_ms);
+  [[nodiscard]] std::optional<PictureAsk> picture() { return std::exchange(picture_ask_, std::nullopt); }
+  // None: the game has no picture of that number, or it couldn't be read. It isn't asked for again.
+  void drawn(std::uint32_t ref, std::optional<WarePicture> picture, std::uint64_t now_ms);
+
+  void held(std::optional<std::uint32_t> runes);  // what the player has
+  void turn(std::string_view tab);                // the player turned to it (GRACEUI_LIST_TAB)
+  void tick(std::uint64_t now_ms);
+
+  // While it is shown, once each time it is new: the sheet first, then the body that names its cells. An empty sheet
+  // takes the one before away.
+  [[nodiscard]] std::optional<WareSheet> sheet() { return std::exchange(sheet_, std::nullopt); }
+  [[nodiscard]] std::optional<std::string> body() { return std::exchange(body_, std::nullopt); }
+  // The good of a row that the player chose.
+  [[nodiscard]] const Good* chosen(std::string_view id) const;
+  [[nodiscard]] const std::vector<Good>& goods() const noexcept { return goods_; }
+  [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
+
+  static constexpr std::string_view kAll = "all";  // the first tab
+
+ private:
+  enum class Asked : std::uint8_t { Nothing, Goods, Words };
+  struct Words {
+    proto::ItemKind thing{};
+    std::uint32_t number = 0;
+    std::string brief, full;
+    friend bool operator==(const Words&, const Words&) = default;
+  };
+  struct Cell {
+    std::uint32_t icon = 0;
+    enum class State : std::uint8_t { Wanted, Asked, Here, None } state = State::Wanted;
+    bool on_sheet = false;
+    WarePicture picture;
+  };
+  void look(std::uint64_t now_ms);
+  void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
+  void next_words(std::uint64_t now_ms);
+  void next_picture();
+  void place_cells();
+  void make_sheet();
+  void make_body();
+  void forget_shown();
+  // Those of a tab, by its id.
+  [[nodiscard]] std::vector<const Good*> under(std::string_view tab) const;
+  // The open tab's goods first, and then all of them.
+  [[nodiscard]] std::vector<const Good*> by_turn() const;
+  [[nodiscard]] const Words* words_of(const Good& good) const;
+  [[nodiscard]] Note note(std::string_view what) const;
+  std::uint32_t next_ref() noexcept { return ++ref_ == 0 ? ++ref_ : ref_; }
+
+  bool open_ = false, shown_ = false;
+  std::uint32_t first_ = 0, last_ = 0;
+  std::string title_;
+  std::uint64_t opened_ms_ = 0, shown_ms_ = 0, now_ms_ = 0;
+  std::optional<std::uint32_t> runes_;
+  std::string tab_{kAll};
+  std::uint32_t turns_ = 0;       // of the tab, since it is shown
+
+  std::uint32_t ref_ = 0;
+  Asked asked_ = Asked::Nothing;
+  std::uint32_t asked_ref_ = 0;
+  std::uint64_t asked_ms_ = 0;
+  std::optional<proto::WaresAsk> ask_;
+  std::vector<Good> coming_;      // of the reading at hand
+  Note counts_;                   // likewise
+  bool known_ = false, unread_ = false;
+  std::uint64_t looked_ms_ = 0;
+  std::vector<Good> goods_;       // for sale, in the shop's order
+  std::vector<Words> words_;      // read so far
+  Words word_;                    // being read
+
+  std::vector<Cell> cells_;
+  std::uint32_t across_ = 0;      // of the sheet
+  std::uint32_t picture_ref_ = 0;  // of the one asked for; 0: none
+  std::optional<PictureAsk> picture_ask_;
+  bool sheet_new_ = false, sheet_given_ = false;
+  std::uint64_t sheet_ms_ = 0;
+  std::optional<WareSheet> sheet_;
+  bool body_new_ = false, body_now_ = false;
+  std::uint64_t body_ms_ = 0;
+  std::string last_body_;
+  std::optional<std::string> body_;
+  std::vector<Note> notes_;
+};
+
+}  // namespace en::shell

@@ -35,7 +35,8 @@ struct Road {
   bool offer = true;
   std::uint32_t line = 0;
 
-  explicit Road(TakenWay way, bool yes = true) {
+  // `hides`: somebody hides the game's lines, all that the core names, and tells it so.
+  explicit Road(TakenWay way, bool yes = true, bool hides = true) : hides_(hides) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     Behaviour b;
     b.game_talk = way;
@@ -44,6 +45,7 @@ struct Road {
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
+    if (hides_) (void)feed(CoreInput{HushNow{{5'000, 1'000}, {}}});
     offer = false;
     look(6'000);  // past the gate's hold, with nobody to talk to yet
     offer = true;
@@ -87,6 +89,14 @@ struct Road {
         s.ui.talk_line = line;
       }
       const Outputs o = feed(in(s));
+      std::vector<std::uint32_t> held;
+      for (const Hush& h : o.hide_lines) held.push_back(h.line);
+      if (hides_ && held != held_) {
+        held_ = held;
+        (void)feed(CoreInput{HushNow{{5'000, 1'000}, std::move(held)}});
+        last.hide_lines = o.hide_lines;
+        last.talk_want = o.talk_want;
+      }
       if (o.ui.page && (pages.empty() || pages.back() != o.ui.page->text)) {
         pages.push_back(o.ui.page->text);
         (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{o.ui.page->id, static_cast<std::uint64_t>(t)}}});
@@ -99,6 +109,7 @@ struct Road {
     CoreInput::GameLines g{last.talk_want->body, kLines};
     g.talk = last.talk_want->talk;
     g.choices = static_cast<std::uint32_t>(last.talk_want->chosen.size());
+    g.ends = true;
     (void)feed(CoreInput{std::move(g)});
   }
   void answer(const std::string& text) {
@@ -112,6 +123,10 @@ struct Road {
     e.chat = proto::ChatResult{};
     (void)feed(CoreInput{e});
   }
+
+ private:
+  bool hides_;
+  std::vector<std::uint32_t> held_;
 };
 
 }  // namespace
@@ -133,7 +148,7 @@ TEST_CASE("the game's own talk through the core: asked for, made, shown in its p
   CHECK(r.calls.game_words(r.requests[0].id) == task);
   r.answer(kOwn);
   r.look(200);
-  CHECK(r.last.hide_lines == std::vector<std::uint32_t>{41, 42});
+  CHECK(r.last.hide_lines == std::vector<Hush>{{41, 1'000}, {42, 5'000}});
   CHECK(r.pages.empty());
   r.offer = false;
   r.line = 41;
@@ -180,6 +195,18 @@ TEST_CASE("the game's own talk through the core: off, nothing is asked of anyone
     r.look(8'000);
     CHECK(r.told.empty());
   }
+}
+
+TEST_CASE("the game's own talk through the core: nobody hides its lines, and nothing is asked for or shown") {
+  Road r(TakenWay::Over, true, false);
+  r.look(2'000);
+  CHECK_FALSE(r.last.talk_want);
+  r.offer = false;
+  r.line = 41;
+  r.look(3'000);
+  CHECK(r.requests.empty());
+  CHECK(r.pages.empty());
+  CHECK(r.last.hide_lines.empty());
 }
 
 TEST_CASE("the game's own talk through the core: a load lets go of the call, the lines and the talk") {
