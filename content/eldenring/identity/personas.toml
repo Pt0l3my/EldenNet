@@ -9,6 +9,8 @@
 # `pose`: how they are where this body is found, when not on their feet: on the "ground", on a "seat", "kneels" or "lies".
 # Words over their head then stand lower (Floating Text). Only where a source tells it (Lore's who-sits list, 2026-12-25;
 # Kalé by the owner's picture); without it they stand.
+# "free": on their feet and leaning on nothing, as somebody saw them in play. These alone may be turned to the Tarnished
+# in a talk (O261): no number of the game's tells who sits or leans, so whoever isn't known to stand free is left alone.
 schema = 1
 
 [[persona]]
@@ -137,7 +139,7 @@ flag_block = { alias = "varre", base = 3180, verified = false }   # a lead (ER07
 talk_code = 301                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
   { param = 523010000, form = "default", expect_name_id = 130100, verified = true },
-  { param = 523010010, form = "default", expect_name_id = 130100, verified = true },
+  { param = 523010010, form = "default", expect_name_id = 130100, verified = true, pose = "free" },
   { param = 523010020, form = "default", expect_name_id = 130100, verified = true },
   { param = 523010068, form = "invader", expect_name_id = 130100, verified = true, from_stage = "maze_fight", until_stage = "maze_beaten" },
   { param = 523010110, form = "default", expect_name_id = 130100, verified = true },
@@ -190,7 +192,7 @@ npc_params = [
   # At the shack she has a body and a name number of her own: the game names her by her grief there, and by her name in the
   # hold (the names' check of en-0101, DP38).
   { param = 523200010, form = "default", expect_name_id = 132000, verified = true, pose = "ground" },
-  { param = 523200079, form = "default", expect_name_id = 132001, verified = true },
+  { param = 523200079, form = "default", expect_name_id = 132001, verified = true, pose = "free" },
   { param = 523200179, form = "default", expect_name_id = 132002, verified = true, pose = "ground" },
   { param = 523200279, form = "default", expect_name_id = 132002, verified = true },
 ]
@@ -253,7 +255,7 @@ file = "personas/kenneth_haight.toml"
 talk_code = 321                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
   { param = 523210000, form = "default", expect_name_id = 132100, verified = true },
-  { param = 523210010, form = "default", expect_name_id = 132100, verified = true },
+  { param = 523210010, form = "default", expect_name_id = 132100, verified = true, pose = "free" },
   { param = 523210014, form = "default", expect_name_id = 132100, verified = true },
   { param = 523210110, form = "default", expect_name_id = 132100, verified = true },
 ]
@@ -341,7 +343,7 @@ file = "personas/d.toml"
 talk_code = 319                           # metadata only, and shared with a later character (ER04 §1)
 npc_params = [
   { param = 523190000, form = "default", expect_name_id = 131900, verified = true },
-  { param = 523190010, form = "default", expect_name_id = 131900, verified = true },
+  { param = 523190010, form = "default", expect_name_id = 131900, verified = true, pose = "free" },
   { param = 523190079, form = "default", expect_name_id = 131900, verified = true },
   { param = 523190110, form = "default", expect_name_id = 131900, verified = true },
   { param = 523190179, form = "default", expect_name_id = 131900, verified = true, from_stage = "dead" },  # his body (B90)
