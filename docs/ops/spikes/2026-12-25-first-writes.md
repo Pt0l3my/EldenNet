@@ -633,21 +633,29 @@ on the same morning: "Add turning people", asked by Engine, K1404.)
 
 **What the tapes we hold say** (seven of them, by the animation's number and the heading at every look):
 
-- **The game has a general set of turns on the spot** (FACT for the bodies seen): 5010 and 5011, about a quarter
-  round, one each way (median 67 and 81 degrees, 1.5 and 1.8 s); 5012 and 5013, about a half (142 and 118 degrees, 2.0
-  and 2.1 s). 76 starts in ten kinds of body, foes and beasts: 4050, 4060, 4070, 4100, 4361, 4362, 4600, 4630, 6010,
-  6060. Bodies that go on four or two feet have the same numbers, so they are LIKELY the game's own numbering for all.
+- **The game has a general set of turns on the spot** (FACT for the bodies seen): 5010 and 5011, about a quarter round,
+  one each way (median 67 and 76 degrees, 1.5 s both); 5012 and 5013, about a half (132 and 118 degrees, 2.0 and
+  2.1 s). 79 starts in eleven kinds of body, foes and beasts: 4050, 4060, 4070, 4100, 4352, 4361, 4362, 4600, 4630,
+  6010, 6060. Bodies that go on four or two feet have the same numbers, so they are LIKELY the game's own numbering for
+  all. (Told to Engine, Quarry and the owner at first as 76 and ten: the reader had kept an old number where a slot had
+  gone to somebody else.)
 - **Of people built like the Tarnished none was seen to turn** on these tapes. Whether they have the four is not
   known.
 - **An attack has a wish of its own, a turn has none that we hold.** Part 16's +0xF4 is empty (all ones), takes an
   animation's number for a moment, and that animation begins up to 0.55 s later: 27 seen, 15 of them followed by it,
-  all attacks. None of the 130 starts of a turn (5000 to 5021) came through it (LIKELY: the place holds a foe's next
+  all attacks. None of the 134 starts of a turn (5000 to 5021) came through it (LIKELY: the place holds a foe's next
   attack).
-- **No wanted heading either**: over 62 turns no word of any part stood out as the new heading, or the angle still to
-  go, before the body went there (the best fitted in 3 turns of 6 and in 2 of 3, as chance does). The tape leaves out
-  words that never rest.
+- **No wanted heading either**: over 57 turns no word of any part stood out as the new heading, or the angle still to
+  go, before the body went there (the best fitted in 3 turns of 4 or 5). The tape leaves out words that never rest.
 - A script's own animations (sitting, lying, D's half turn) weren't seen in any word before they began. A wish that
   stands for one frame falls between two looks 40 to 130 ms apart, so this rules out little.
+
+**Who stands free can't be told by the animation's number** (Engine's K1405, after the owner's "though NPCs that are
+sitting or leaning against something should be left alone, unless they have a good reason to turn"). Kale sits at 0. The
+people who aren't at 0 rest in a number of their own, of nine digits, none in 700 to 799, whether they stand (Varre, D,
+Kenneth Haight) or not. Proposed in 494: a list by row, given by hand, with those three at first; beside it the head's
+height over the feet for the common body (round 57: 1.43 to 1.54 m standing, 0.82 crouched, 0.65 seated), which catches
+one who sits but not one who leans.
 
 **The next steps, all reading:**
 
