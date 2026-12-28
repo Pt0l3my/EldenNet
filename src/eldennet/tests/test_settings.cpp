@@ -199,8 +199,9 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   CHECK_FALSE(Behaviour{}.features.game_answers);  // it presses the game's keys for the player (O286)
+  CHECK_FALSE(Behaviour{}.features.turns);         // it changes a place in the game (O261)
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true, turns = true }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -220,6 +221,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK(b.features.game_talks);
   CHECK_FALSE(b.features.offers);
   CHECK(b.features.game_answers);
+  CHECK(b.features.turns);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);

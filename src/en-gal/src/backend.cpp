@@ -2422,4 +2422,44 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   return {};
 }
 
+std::optional<BodyFacing> ErBackend::body_facing(const GameThread& gt, proto::ChrHandle who) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_at = b_.field(Fld::ChrParts);
+  const FieldLayout* const motion_at = b_.field(Fld::PartsMotion);
+  const FieldLayout* const turn_at = b_.field(Fld::BodyTurn);
+  if (inert_ || mode_ != ReadMode::Full || handle == nullptr || parts_at == nullptr || motion_at == nullptr ||
+      turn_at == nullptr || b_.field(Fld::Pos) == nullptr) {
+    return std::nullopt;
+  }
+  reader_.begin_tick();
+  for (std::size_t k = 0; k < seen_count_; ++k) {
+    if (seen_[k].handle != who.raw) continue;
+    bool mismatch = false;
+    const auto chr = object(gt, Group::World, Cls::Character, seen_[k].address, kRenderChr, &mismatch, false);
+    if (!chr || chr->u64(handle) != std::optional<std::uint64_t>(who.raw)) return std::nullopt;
+    const auto parts_addr = chr->ptr(parts_at);
+    const auto parts =
+        parts_addr ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false) : std::nullopt;
+    const auto motion_addr = parts ? parts->ptr(motion_at) : std::nullopt;
+    const auto motion = motion_addr
+                            ? object(gt, Group::World, Cls::Motion, *motion_addr, kRenderMotion, nullptr, false)
+                            : std::nullopt;
+    if (!motion) return std::nullopt;
+    BodyFacing f;
+    f.guard = {{{seen_[k].address + handle->off, who.raw},
+                {seen_[k].address + parts_at->off, *parts_addr},
+                {*parts_addr + motion_at->off, *motion_addr}}};
+    f.address = *motion_addr + turn_at->off;
+    for (std::size_t i = 0; i < 4; ++i) f.is[i] = motion->f32(turn_at, i).value_or(NAN);
+    for (std::size_t i = 0; i < 3; ++i) f.feet[i] = motion->f32(b_.field(Fld::Pos), i).value_or(NAN);
+    const float whole = f.is[1] * f.is[1] + f.is[3] * f.is[3];
+    if (!finite3(f.feet) || !(std::abs(f.is[0]) < 1e-3f) || !(std::abs(f.is[2]) < 1e-3f) ||
+        !(std::abs(whole - 1.0f) < 1e-3f)) {
+      return std::nullopt;
+    }
+    return f;
+  }
+  return std::nullopt;
+}
+
 }  // namespace en::gal

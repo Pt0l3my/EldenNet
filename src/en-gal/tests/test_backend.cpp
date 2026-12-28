@@ -1707,6 +1707,56 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   }
 }
 
+// The way a body faces, for the file that turns somebody (O261): where it stands, and the words that show it is theirs.
+TEST_CASE("backend: where a body's facing stands, with its guards, and nothing where it isn't a standing body's") {
+  WorldOptions wo;
+  wo.joints = true;
+  BackendOptions leads;
+  leads.joint_leads = true;
+  DiscoveryOptions dev;
+  dev.mode = LayoutMode::Dev;
+  Running r(wo, {}, leads, dev);
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  FakeMemory& mem = r.w.mem;
+  const std::uint64_t who = r.w.npcs[1];
+  const std::uint64_t parts = mem.get<std::uint64_t>(who + 0x30), motion = mem.get<std::uint64_t>(parts + 0x8);
+  const en::proto::ChrHandle handle{r.w.npc_handles[1]};
+  const auto turn = [&](std::array<float, 4> q) {
+    for (std::size_t i = 0; i < 4; ++i) mem.put<float>(motion + 4 * i, q[i]);
+  };
+  const auto gt = en::proto::GameThread::issue();
+  const auto told = [&] { return r.task.backend().body_facing(gt, handle); };
+  turn({0, 0.6f, 0, 0.8f});
+  const auto f = told();
+  REQUIRE(f.has_value());
+  CHECK(f->guard[0] == BodyFacing::Word{who + 0x8, handle.raw});
+  CHECK(f->guard[1] == BodyFacing::Word{who + 0x30, parts});
+  CHECK(f->guard[2] == BodyFacing::Word{parts + 0x8, motion});
+  CHECK(f->address == motion);
+  CHECK(f->is == std::array<float, 4>{0, 0.6f, 0, 0.8f});
+  en::proto::RenderFeed feed;
+  const en::proto::ChrHandle want[] = {handle};
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK(f->feet == feed.heads[0].pos);
+
+  turn({0.5f, 0.5f, 0.5f, 0.5f});  // lying, or carried
+  CHECK_FALSE(told().has_value());
+  turn({0, 0, 0, 0});  // nothing there
+  CHECK_FALSE(told().has_value());
+  turn({0, 1, 0, 0});
+  CHECK(told().has_value());
+  CHECK_FALSE(r.task.backend().body_facing(gt, en::proto::ChrHandle{0x5151}).has_value());  // nobody the snapshot found
+  mem.put<std::uint64_t>(who + 0x8, 0x5151);  // somebody else stands there by now
+  CHECK_FALSE(told().has_value());
+  mem.put<std::uint64_t>(who + 0x8, handle.raw);
+  CHECK(told().has_value());
+  mem.release(motion);
+  CHECK_FALSE(told().has_value());
+  CHECK(r.task.backend().book().breaker_total(Group::World) == 0);  // nobody's fault
+}
+
 // Lodestar's round 60: two bodies whose rows are known in a table of the body's own axes alone. What is drawn over the
 // head needs the world's: the place in the table, turned as the body is turned and put where it stands.
 TEST_CASE("backend: a head whose place is told in the body's own axes is brought into the world by the body's turn") {

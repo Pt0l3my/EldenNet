@@ -1059,7 +1059,8 @@ std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, c
   for (const en::proto::Chr& c : w->chars) {
     fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
     switch (core.pose_of(c)) {
-      case en::core::Pose::Stands: break;
+      case en::core::Pose::Stands:
+      case en::core::Pose::Free: break;
       case en::core::Pose::Ground: is.share = fl::kGround; break;
       case en::core::Pose::Seat: is.share = fl::kSeat; break;
       case en::core::Pose::Kneels: is.share = fl::kKneels; break;

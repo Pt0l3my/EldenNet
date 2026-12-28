@@ -67,6 +67,9 @@ struct Features {
   // The game's own question or list answered by what the Tarnished says (O286; game_question.hpp): the answers in the
   // chat box, and the line that fits lit and chosen. Off until it has been seen in play.
   bool game_answers = false;
+  // The one talked with turns to the Tarnished (O261; turning.hpp), where they are known to stand free. It is the one
+  // place in the game's memory that EldenNet changes, by a file of its own: off until a build carries that file.
+  bool turns = false;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
