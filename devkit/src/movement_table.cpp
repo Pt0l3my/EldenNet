@@ -5,6 +5,7 @@
 
 #include "en/dk/movements.hpp"
 #include "little.hpp"
+#include "movement_binders.hpp"
 
 namespace en::dk {
 namespace {
@@ -77,8 +78,8 @@ proto::Expected<MovementTable, Fault> read_movement_table(Bytes file, std::uint3
 // A movement packed by curves says in seven numbers of 4 bytes, one behind the other: how many pictures it has, in how many
 // blocks, how many a block holds at most, one number more, how many seconds a block lasts, one divided by that, and how
 // many seconds a picture stands. The last four bear one another out, so the place needn't be known. A lead as well.
-std::optional<std::uint32_t> movement_length(Bytes file) noexcept {
-  std::optional<std::uint32_t> out;
+std::optional<PackedNumbers> packed_numbers(Bytes file) noexcept {
+  std::optional<PackedNumbers> out;
   for (std::uint64_t at = 0; fits(file, at, 28); at += 4) {
     const std::uint32_t pictures = u32(file, at), blocks = u32(file, at + 4), most = u32(file, at + 8);
     if (pictures == 0 || pictures > 1'000'000 || most < 2 || most > 65'536 || blocks == 0 || blocks > pictures) continue;
@@ -88,10 +89,15 @@ std::optional<std::uint32_t> movement_length(Bytes file) noexcept {
     if (!near(block, static_cast<float>(most - 1) * stands, block) || !near(block * by, 1.0f, 1.0f)) continue;
     const double lasts = static_cast<double>(pictures - 1) * static_cast<double>(stands) * 1000.0;
     const auto whole = static_cast<std::uint32_t>(std::clamp(std::round(lasts), 1.0, 4e9));
-    if (out && *out != whole) return std::nullopt;  // two that say different things: it isn't known which
-    out = whole;
+    if (out && out->lasts != whole) return std::nullopt;  // two that say different things: it isn't known which
+    if (!out) out = PackedNumbers{at, whole};
   }
   return out;
+}
+
+std::optional<std::uint32_t> movement_length(Bytes file) noexcept {
+  const auto numbers = packed_numbers(file);
+  return numbers ? std::optional(numbers->lasts) : std::nullopt;
 }
 
 }  // namespace en::dk

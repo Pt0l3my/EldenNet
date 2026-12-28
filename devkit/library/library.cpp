@@ -49,6 +49,7 @@
 #include "en/dk/talk_flags.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "en/dk/turnings.hpp"
 
 using namespace en::dk;
 
@@ -532,6 +533,25 @@ std::int32_t movements(const en_dk_game& game, std::uint32_t character, std::spa
 }
 static_assert(static_cast<int>(Movement::Entry::Unclear) == EN_DK_ENTRY_UNCLEAR);
 
+std::int32_t turnings(const en_dk_game& game, std::uint32_t character, std::span<const std::uint32_t> wanted,
+                      en_dk_take_turning take, void* context, en_dk_turning_count& count) {
+  const auto read = find_turnings(GameFiles(*game.install, game.oodle.get()), static_cast<std::uint16_t>(character), wanted);
+  if (!read) return number_of(read.error().kind);
+  count = {read->binders, read->unread, EN_DK_OK, read->files, read->other, read->still, read->unclear, read->read,
+           read->again, read->agree, read->turned, {}, {}};
+  if (read->why) count.why = static_cast<std::uint32_t>(number_of(read->why->kind));
+  std::copy(read->steps[0].begin(), read->steps[0].end(), count.to_one);
+  std::copy(read->steps[1].begin(), read->steps[1].end(), count.to_other);
+  const auto whole = [](double v) { return static_cast<std::int32_t>(std::clamp(std::round(v), -2e9, 2e9)); };
+  for (const Turning& t : read->found) {
+    const en_dk_turning out{t.number, t.named ? 1u : 0u, static_cast<std::uint32_t>(t.way.says), whole(t.way.turned * 10),
+                            static_cast<std::uint32_t>(whole(t.way.moved * 1000)), t.way.lasts};
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+static_assert(static_cast<int>(MovementWay::Says::Other) == EN_DK_WAY_OTHER);
+
 std::int32_t plays(en_dk_game& game, std::uint32_t map, std::span<const std::uint32_t> wanted,
                    std::span<const std::uint32_t> movements, en_dk_take_play take, void* context,
                    en_dk_play_count& count) {
@@ -875,6 +895,19 @@ std::int32_t en_dk_movements(en_dk_game* game, std::uint32_t character, const st
                      wanted_count <= EN_DK_MOVEMENTS_MOST;
   const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
     return movements(*game, character, std::span(wanted, wanted_count), take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_turnings(en_dk_game* game, std::uint32_t character, const std::uint32_t* wanted,
+                            std::uint32_t wanted_count, en_dk_take_turning take, void* context,
+                            en_dk_turning_count* count) {
+  en_dk_turning_count seen{};
+  const bool right = game != nullptr && character < 10'000 && take != nullptr && (wanted != nullptr || wanted_count == 0) &&
+                     wanted_count <= EN_DK_MOVEMENTS_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return turnings(*game, character, std::span(wanted, wanted_count), take, context, seen);
   });
   if (count != nullptr) *count = seen;
   return answer;
