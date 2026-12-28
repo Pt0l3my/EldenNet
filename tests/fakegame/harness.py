@@ -10265,11 +10265,12 @@ def browse_matters(paths, out):
     E, page = "eldennet", "journal/" + FORGET_KEEPER
     kept = lambda b: (b.get("memories") or {}).get("rows", [])
     try:
-        view = browser.Browser(port, timeout=15)
-        view.sub(E, page)
+        # The page is opened once that talk has gone on: the server lets go of a view that reads nothing for so long.
         until = time.monotonic() + 200
         while "page_shown conv=2 reply=2" not in talk_since(paths) and time.monotonic() < until:
             time.sleep(0.5)
+        view = browser.Browser(port, timeout=15)
+        view.sub(E, page)
         out["before"] = view.wait(E, page, lambda b: any(memory_sort(m) == "k" for m in kept(b)), timeout=15)
         one = next(m for m in kept(out["before"]) if memory_sort(m) == "k")
         out["weigh"] = view.command(E, "memory.weigh", {"weigh": one["weigh"], "value": "Never forgotten"})
@@ -10325,10 +10326,12 @@ def check_matters(r):
     return failures + store_log_is_clean(r)
 
 
+# The model has no answer for the record of how things turned (MEM §13), asked for beside: its three tries, 35 s, stand
+# before that talk's own memory, so the game goes on that much longer.
 case("launcher-eldennet-graceui-matters", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", MATTERS_KEYS,
           "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED + ",3660:" + FORGET_TYPED + ",4360:" +
-          FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS, frames=6000),
+          FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS, frames=8000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_matters),
      during=browse_matters, check=check_matters,

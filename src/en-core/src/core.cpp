@@ -2553,7 +2553,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
   ctx.meaning = meaning_ ? &*meaning_ : nullptr;
   memory_run_->input = assemble_input(r, ctx);
-  memory_run_->input->by_hand = store_.by_hand(r.job.persona);
+  if (ByHand hand = store_.by_hand(r.job.persona); !hand.stays.empty()) memory_run_->input->by_hand = std::move(hand);
   send_memory(at, out);
 }
 

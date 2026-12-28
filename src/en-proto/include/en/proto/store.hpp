@@ -618,6 +618,7 @@ struct JobInputResult {
   MemoryJob job;
   std::optional<JournalVersion> journal;
   EventId watermark = 0;
+  EventId untold = 0;  // the newest event as the player last changed a memory of theirs by hand; 0: never
   std::vector<StoredEvent> evidence;          // above the watermark, up to the job's upto, the persona's own rows
   std::vector<ConversationRow> conversations;  // those the evidence's speech belongs to, for `shown_context`
   std::vector<MemoryRow> memories;             // every one it holds, by number (O283)
