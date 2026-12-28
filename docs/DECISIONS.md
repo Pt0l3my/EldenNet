@@ -6964,6 +6964,13 @@ packages alone.
 
 **Follows from.** O101; GraceUI's G16; GR178 and GR179.
 
+*Note (2026-12-28).* The first package that writes to it has the owner's word: "Allow compass test", to Lodestar. As it
+was put to them: a test that turns the compass's switch off for ten seconds in their game and puts it back, offline, on
+the test character, with the saves copied first, and the End key to stop it. What could go wrong was said first: the
+game may switch it straight back on and nothing is seen; the compass may stay hidden; at worst a crash. It comes after
+the packages on turning people and on a merchant's list. It does not cover moving the compass, any other part of the
+HUD, a call or a hook, nor the change in EldenNet itself: each is a question of its own.
+
 ## O281
 
 **Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
@@ -7028,6 +7035,12 @@ think there should be better memory title, there should be a subject for each me
 used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
 row begins with what the memory is about.
 
+*Later (2026-12-28, WHY§2122):* the owner's round with prealpha.21: every step as expected, and "I had an issue with the
+"Matter" UI of memories, clicking on the Ok button didn't work for the first few tries." A change was refused as busy
+while a talk was open, and one stays open for two minutes after its last line. Nothing waits for that now: how much a
+memory matters is written at once, and an edit, a delete or a Forget ends the finished talk with that person and goes
+through. What was set by hand stays also when the talk it was set after is written down later.
+
 ## O283
 
 **Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*
@@ -7085,7 +7098,7 @@ code gives the published net's numbers from that file (WHY§2099). It comes from
 
 ## O285
 
-**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Open*
+**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Decided by the owner, as recommended*
 
 **Question.** The owner asked whether the titles of a person's menu can be read and fed into the prompt, and wishes for
 that menu as a floating screen beside the person (proposal 0024). The rows stand in the talk scripts, which our reader
@@ -7096,6 +7109,16 @@ shipped. **Options:** (a) yes, for EldenNet in play and for our research, where 
 repository; (b) the menu as it stands on the screen, read from memory once the player has opened it: only a place to find,
 but nobody could then speak of their rows before the player pressed the key; (c) no.
 **Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
+
+**Decision.** (a).
+
+**Owner's words.** "May I allow that reading? sure" (2026-12-27)
+
+**What it changes.** As it was put to the owner, it covers a list's titles and a question's answers, each with when it is
+there, and which goods a shop sells, with their names and pictures; and that the titles which hold at that moment go to
+the player's own dialogue model. All of it is reading. The words and pictures are held in memory alone. DP52's bound,
+flags alone, is widened by this and by nothing else. Buying, opening the game's own shop, pressing the game's keys for
+the player and putting the game's own window out of sight each stay a question of their own.
 
 **Follows from.** DP52, O41; proposal 0024 §3.
 

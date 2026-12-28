@@ -1,7 +1,7 @@
 # Proposal 0024: a person's menu beside them in the world
 
 *2026-12-27 · Asked for by the owner, by way of the Grace session. To find out first whether it can be done; nothing
-is built. The questions for the owner are in §8.*
+is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes.*
 
 ## 1. What the owner asked for
 
@@ -74,6 +74,22 @@ In the prompt they are one line, among what the person knows of the moment: what
 It says what is there, never that they have to offer it. A person then answers "What do you sell?" as somebody who
 does sell, and doesn't offer what they have no row for.
 
+*2026-12-27, as built in the engine (O285; not yet tried on a real person's list):*
+
+- **Whose.** The partner's while a talk is open, else that of the one whom the talk key would reach. With them gone
+  the entries are let go.
+- **How they are read.** The reader is asked which flags the script asks about, the flags are read in the running game,
+  and it is asked again until none is new. While somebody is wanted the flags are looked at every three seconds, and a
+  change asks anew. It runs from the first person met until two minutes after the last.
+- **What is told.** Entries that hold, at most twelve, without those that only close the list. Block 9 of the prompt
+  ends with one line of them, with room of its own (12 tokens an entry), so nothing else is cut for it.
+- **In the chat box** each is a button over the keys' hints; a click says it, as if it had been typed.
+- **The game's words stay out of every file.** What the journey keeps of a chosen entry is "(asked for something on
+  their list)", and `requests.log` and `replies.log` leave out every entry, also where the model says one again.
+- **A switch**, What you can ask of them (`features.offers`), on Settings › Interface, on at first. With it off nothing
+  is read, shown or sent.
+- The answers of a question inside a talk come with §9.
+
 ## 4. The screen
 
 GraceUI's part is GraceUI's own proposal 0023, which the owner has decided (G54, "Build floating menu"): how the
@@ -91,11 +107,37 @@ The first screen shows the rows and nothing else. A row that leads to talk goes 
 Tarnished asks, and they answer in their own words. A row that opens a menu of the game's says that it is found at the
 person themself.
 
+*2026-12-27, as built in the engine (tried in the stand-in game with an invented list):*
+
+- **What it is.** One panel of GraceUI's, with a list that GraceUI draws: the person's name over the entries that hold
+  now, the same that stand in their prompt (§3). It shows and takes nothing yet: what is asked is typed, or clicked in
+  the chat box.
+- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character. Its
+  place goes to GraceUI with every reading of the camera, some thirty a second (some 58 since 2026-12-28, WHY§2119), out
+  of the same numbers that the words over a head go by, and GraceUI draws it between two of them as those words are
+  drawn (its D522), so it glides with the picture. The first place comes before the panel is shown, so it never lies
+  flat on the display first.
+- **When.** Beside them in the world (`offers.screen`), on Settings › Interface: whenever the game would let you talk
+  to them; while you talk, or hold its key (at first); only while its key is held; never. The key is N, and may be
+  changed on GraceUI's page of keys.
+- **When it goes.** With the person, with the list, with the key let go, and while the game's own talk with them runs.
+  While only a list or a question of the game's own is up it goes once the reader tells that window apart (Support).
+  *2026-12-28:* it does, after 0.1.0-prealpha.22: the screen goes away while any of the game's three windows of a talk
+  (a list, a shop, a question) is up.
+- **With an older GraceUI** there is no screen and no key; the prompt's line and the chat box's buttons are there.
+- **Left for later:** a hold on the entries by mouse or keys, a question's answers (§9), the goods (§6).
+
 ## 5. By what is said
 
 After a reply, the decisions model gets one small question: whether the person has just agreed to show their menu, and
 which row. It adds nothing to the reply, and it is SkyrimNet's way as well: there a character's reply is followed by a
 choice among a few acts (SN07). It asks only where the person has rows, and only when the talk was about one.
+
+*2026-12-28, as built for goods (WHY§2127; after 0.1.0-prealpha.22):* a rule on the player's own words, without a
+model. "What do you sell?", "Show me your wares" or "Will you teach me?", said to somebody whose list has goods now,
+opens these on the screen as their entry does, and on that turn the prompt says that they lie open. The decisions
+model stays for what a rule can't tell. The other rows need nothing more: they stand in the prompt, so the person
+answers to them.
 
 ## 6. A merchant's goods, to look at
 
@@ -119,6 +161,39 @@ then description of the selected items." So the shop's title, its tabs, what the
 name, words, price, stock, kind and picture; no status of the character and no scaling. Every icon is a square of 512 in
 the smaller of the game's two qualities, which is enough for a cell; forty of them take 0.8 s at the very most on the
 owner's PC (Quarry's QY295). How many goods the largest shop holds, the first look in play has to count.
+
+And to the first drawing of the grid, which had invented goods with plain marks for pictures: "yeah it looks okay, but I
+want the actual UI to be rendered with original item images though." So the layout stands, and the pictures are the
+game's own, from the player's files, as said above.
+
+*2026-12-28, as built in the engine (the seam; the goods themselves are Engine Support's):*
+
+- **What opens them.** The player's click in the chat box on an entry that LIKELY leads to a shop, while the talk goes
+  on. The person answers it as any line, and the goods stand where the list stood.
+- **Their keys.** The grid takes the keyboard, the mouse and the pad while it stands, by GraceUI's grant alone, and
+  never over the chat box or a choice. Back, the box opened again, or the grant's end puts it away and the list returns.
+- **Pictures.** One sheet for a list, let go before another sheet whose numbers mean other goods.
+
+*2026-12-28, the goods as built (WHY§2123).* The two numbers are taken from the talk's own script by Quarry's reader,
+for a call that opens a shop to buy from, and only when they stand in it plainly. The first shop on the list of whoever
+is at hand is read ahead, so that the goods stand at once when the player presses the entry that opens it. EldenNet's
+reader then reads the rows between the two numbers, a few at each reading, and every three seconds again while the wares
+are shown, so that what is sold or comes into the shop meanwhile is seen. A good is shown when all that is asked of it
+is known and holds now: its flag is set or it has none, it is not sold out, and it has a name. One whose state can't be
+read is left out and counted. The kinds and their order are the game's nineteen tabs, those the merchant has nothing of
+too. The name, price, stock and kind stand at once; the words come one good after another, the open tab's first; the
+pictures one at a time as squares of 128 from the devkit's reader, which draws them from the player's own files, and all
+of them on one sheet for GraceUI's grid.
+
+Q and E turn the tabs. The list says that its rows are to look at alone, so that no foot promises a choice. When the
+goods close, they, their words and their pictures are let go. In the log there are counts alone, neither a name nor one
+of the shop's two numbers.
+
+What is not known: every place of a field in the game's tables is a lead from public notes, and the kinds' numbers are
+too. A round of Lodestar's looks at the shops' table; and for the pictures a test build counts for itself, once a
+session, at which place of a thing's row nearly every number has a picture (the log has the place and four counts).
+Until both have agreed, nobody should believe the grid. Left is the first look in play: a shop's goods held against the
+game's own window, and one good of which there are several, before and after one is bought.
 
 ## 7. A row played for real
 

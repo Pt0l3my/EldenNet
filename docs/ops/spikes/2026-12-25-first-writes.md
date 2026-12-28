@@ -512,3 +512,145 @@ question is the same kind of window. She did begin anew after the title and a lo
 **For the takeover, the end of a talk is told so:** the talk goes on while the window of a list or a question is up (the
 menus' kinds, 0x80004), or while `npc_menu` is neither 0 nor all ones; from there on, two seconds without a line end it.
 "Not 0" alone would hold for ever after a question inside a talk, because the number stays at all ones there.
+
+## 9. A person turned to the player (the owner's "Try turning people", 2026-12-27)
+
+The yes (Engine's K1326, at O261 and O268): reading for what turns a standing body, then one package on a test character
+in which one standing person at peace is turned to the Tarnished for moments and turned back, within O268's bounds. Not in
+it: a call of the game's own code, a hook, anybody seated, lying or in a fight, and the turn in EldenNet itself.
+
+### 9.1 Which way is left
+
+- **(b), the scripts' plain order, turns nobody it was watched on** (FACT, round 56): Boc, Miriel and Rennala through the
+  very choices that give it, their heading the same to the last digit from the first look to the last.
+- **(c), a wanted heading, was not found** (rounds 52 and 56).
+- **So (d), the body's heading itself.** Section 2.2 did not propose it, because the feet will slide. The owner now judges
+  that by eye.
+
+### 9.2 Where the heading stands
+
+From the recordings of rounds 52 to 60, read again on 2026-12-27:
+
+| Place | What it holds | How sure |
+|---|---|---|
+| motion part, +0x50 | the heading as an upright quaternion (0, y, 0, w), 16 bytes. A character walks the way of its heading turned by 180°: 0 looks along the negative third axis (in 792 of 874 strides of players and others; most of the rest are two who were moved another way) | FACT |
+| motion part, +0x60 | the same. While somebody turns, it is that of the same look or lies behind it, three times as often as ahead | FACT for the counts; that it follows +0x50 is LIKELY |
+| the part at slot 24, +0x3A0 and +0x3B0 | two copies more. The first is nearly always +0x50's of the same look, the second about half the time | FACT for the counts; that they follow is LIKELY |
+
+What no recording can tell: whether the game works +0x50 out anew from something else at each step. Then a write there is
+undone within a frame. The trial counts that.
+
+### 9.3 The trial
+
+- **Two ways in one package,** so that a second round isn't needed for the second: first +0x50 alone; then all four
+  copies together. The walk round the person and the talk use the second, which has the better chance.
+- **The movement.** It starts and ends softly: at most 120° a second, gained and lost at 240° a second each second, the
+  shorter way round. A half turn takes two seconds. The person is turned again only when the player has got more than 30°
+  off, as they walk.
+- **The file that writes does the steps itself,** about a thousand a second, each at most 3° from the one before. It is
+  told whose heading, where it stands and which way to face, and nothing more often than ten times a second.
+- **What it looks at before each write:** the person's handle on the body, the word that leads to each part, plain memory,
+  and that what stands there is an upright heading within 5° of ours, or the one that stood there at rest. Anything else
+  is the game's own turn, or somebody else's memory: it lets go.
+- **How it ends.** At the step's end the person turns back as softly, and the 16 bytes that stood there go back to the
+  last bit. At once, in one write: the End key, a danger, the person hurt, a loading screen, the page for quitting, our
+  own silence for two seconds, 60 seconds in all, and the person moved by more than 30 cm.
+- **Whom:** the one the game offers a talk with, or who speaks as the step begins (the offer goes when a talk opens),
+  alive, at peace, and in no pose of rest (the number of their animation not 700 to 799). Varre at The First Step, with
+  a test character. How far off they are is measured from where the two stand: the list's own number is none while a
+  talk is offered or held, and it ended round 57's looks too soon.
+
+### 9.4 What it shows
+
+| Question | Told by |
+|---|---|
+| Does the heading stay where it is put? | the counts of each copy: found as ours, as at rest, as something else |
+| Do the copies follow by themselves? | the first way, from the tape: the other three copies while +0x50 alone is written |
+| Does it show, and how does it look: the feet, the head, the robe? | the owner's eye, and the steady pictures |
+| Does it go on while they speak, and does the talk stay as it is? | the turn within a talk already heard |
+| Is anything left of it? | the heading at the end and after a loading screen, on the tape |
+
+If neither way stays, the heading is worked out elsewhere. Then the ways left are a call of the game's own code, or an
+animation of the game's with the turn in it, asked for by a number. Both are new questions to the owner.
+
+## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
+
+The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
+turned off for ten seconds and put back, offline, on a test character, with the saves copied first and End as the way
+out. They were told what could go wrong: the game may switch it straight back on, so that nothing is seen; the compass
+may stay hidden; at worst a crash. Not in it: moving the compass, any other part of the HUD, a call or a hook, a file, and
+the switch in EldenNet itself.
+
+### 10.1 What is written, and what is known of it
+
+One byte: the HUD's object +0x1070, from 1 to 0 and back to 1. Round 65 (FACT): 1 while the compass is drawn; 0 with HUD
+Off, on the map and on the System page. Round 38 (FACT for the reading): 0 in a great foe's fight as well, while the bars
+of the player and of the foe are up. So the byte is the compass's and not the whole HUD's, and the test needs no fight.
+Beside it, +0x1068 reads 1 while a menu is open and 0 in the world (round 65; one round, so it serves as a caution alone).
+
+Not known: whether the game works the byte out anew at each frame, or only when something changes. The test tells.
+
+### 10.2 The two ways, in one package
+
+- **Once** (`switch_off`): one write of 0, then only looks, a thousand a second. If the game writes over it, the count
+  says after how long, and the change is over.
+- **Held** (`switch_hold`): the same, and 0 is written again whenever the game has put 1 there, at most once a
+  millisecond. It shows whether holding is enough to keep the compass away, or whether it flickers.
+
+If the first stays, a setting needs one write. If only the second works, it needs a write at each frame, before the HUD is
+drawn: a frame step is a question of its own (O65).
+
+### 10.3 What it looks at before each write
+
+- The HUD's static still leads to the same object, and that object's first word is still its class's.
+- The memory is the game's plain data, and the byte holds 1, or our 0.
+- No menu is open, by +0x1068. **Under a menu nothing is written, neither ours nor the way back:** there the byte is the
+  game's to set. It goes back the moment the menu is closed, unless the game has put 1 there by itself.
+- What can't be told apart: a 0 of ours and one of the game's own. Should a great foe's fight begin in those ten seconds,
+  the way back shows the compass until the game sets the byte again. Nothing else hangs on it.
+
+### 10.4 How it ends
+
+At the step's end; at once for the End key, a danger, the player hurt, a loading screen, the page for quitting and our own
+silence for two seconds; and after 12 s in any case. The byte is part of what is drawn and stands in no save. If the
+compass stays away after all: open the map and close it, or load the character again.
+
+### 10.5 The steps (package 75, `p75-compass`; about four minutes, no fight)
+
+1. The First Step, a few steps off the grace, on the test character; then the game's HUD to On, so that the bars stand too.
+2. Thirty seconds of standing still: the search of 10.7, which only reads.
+3. Change 1, once: ten seconds. Does the compass go? Do the bars and the runes stay? F9 keeps a picture.
+4. As ever. Is the compass back?
+5. Change 2, held: the same ten seconds. Does it go, does it flicker?
+6. As ever, then change 3, held once more, with the map opened and closed within it: does the compass come back by itself
+   afterwards?
+7. The HUD as the player had it; F7.
+
+### 10.6 What it shows
+
+| Question | Told by |
+|---|---|
+| Does the game write the byte at each frame? | the first way: how many looks found ours, and when it was 1 again |
+| Does the compass go by this byte alone? | the owner's eye and the pictures, in both ways |
+| Does anything else of the HUD go with it? | the same, with the HUD at On |
+| Is it enough to hold it from outside? | the second way: how often it had to be written, and whether it flickers |
+| Does the game set it right by itself after a menu? | the map's step |
+
+### 10.7 The search for the compass's place, in the same job (read-only; Engine's K1367)
+
+The compass's own place is known in the picture (round 65): 7 px left of the middle and 435 px above it, on 1,920 by
+1,080; in twentieths -140 and -8,700. The search walks once from the HUD's and the menus' objects and looks in the
+first 4 KB of each object for those two numbers within 64 bytes of each other, in either order: as pixels or as
+twentieths, in single or double precision, the twentieths as whole numbers too. A pair side by side is one case of it;
+two rows of four, 16 bytes apart, are another.
+
+Told, by our labels: how many objects were met and whether the room for 1,048,576 of them ran out; of at most 64
+holders the way from the known object, the two places within the object and the kind of number; and the numbers that
+rest in a holder's first 512 bytes, 0.05 to 100,000 either way, once after the walk and again two seconds after each
+later press, to show which of them go with the switch. No address, no text and no other byte; of all other objects
+counts alone. The numbers stay in the file on the owner's PC and in the scratch folder.
+
+If a holder is found, its place can be tried in a package of its own, which is a new question to the owner. If none
+is, the place is not kept as those two numbers behind these objects, and the setting may need another way.
+
+With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check.

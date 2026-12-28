@@ -1,0 +1,47 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0124-dp58",
+ "title": "How far the talk scripts can be followed, with the mended reader (DP58)",
+ "about": "One count from your own game, the same as in en-0110, en-0114 and en-0117. EldenNet's reader had two codes of the game's talk scripts wrong, so it never came to a line in any of the 365 talks. That is mended, and this counts how far it gets now: how many talks come to a line, and what the others stop at. It tells, before the next evening in the game, whether the mend works for everybody and not only for Kalé. Counts only: no text and no line's number leaves your PC, and nothing is played. It needs Smithbox open with its project loaded, and the game closed. It takes one to two minutes.",
+ "needs": "0.2.78",
+ "ops": [
+  {
+   "op": "fetch_rows",
+   "as": "sheet",
+   "param": "TalkParam",
+   "fields": [
+    "id"
+   ]
+  },
+  {
+   "op": "count_talks",
+   "as": "t_dp58",
+   "rows": "sheet"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0124-dp58",
+   "tables": [
+    "t_dp58"
+   ],
+   "columns": {
+    "t_dp58": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "talk_counts"
+   ]
+  }
+ ]
+}
