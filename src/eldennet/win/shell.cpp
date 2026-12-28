@@ -488,6 +488,10 @@ DWORD core_loop(void* param) noexcept {
         log(Line("memory_recall").num("all", n.all).num("weighty", n.weighty).num("brought", n.ids.size())
                 .num("meaning", n.by[0]).num("words", n.by[1]).num("kin", n.by[2]).num("us", search_took_us()));
       }
+      for (const en::core::AgainNote& n : out.again) {  // the same said twice: counts alone
+        log(Line("said_again").word("what", en::core::to_string(n.what)).num("conv", n.conv).num("reply", n.reply)
+                .num("n", n.n));
+      }
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));

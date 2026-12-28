@@ -82,6 +82,7 @@ struct JobInput {
   // The other NPCs the evidence holds or the journal remembers, by profile id with the name the prompt gives each: a
   // keepsake about "other" is about one of them (MEM §3.6 step 6).
   std::vector<std::pair<std::string, std::string>> others;
+  ByHand by_hand;         // what was changed by hand since the talk
   bool talk_cut = false;  // the oldest talk lines were left out (60 at most)
   proto::EventId upto = 0;
   proto::Pt as_of_pt = 0;  // the newest evidence's
@@ -164,6 +165,9 @@ struct Validated {
   std::uint32_t dropped = 0;             // sentences and keepsakes left out by hygiene
   std::uint32_t kept_by_world = 0;       // world keepsakes citing only world C lines (MEM §12.7)
   std::uint32_t same_moment = 0;         // new keepsakes whose event refs equal another new one's (MEM §2.3)
+  std::uint32_t other_matter = 0;        // memories written under the id of another, which stayed (WHY§2121)
+  std::uint32_t known_already = 0;       // new ones that say no more than an old one does
+  std::uint32_t by_hand = 0;             // left out: they said again what the player had changed (WHY§2122)
   std::uint32_t off_list = 0;            // feelings off MEM §2.3's list made calm, tags off it or past two removed
   std::uint32_t unknown_keys = 0;
   std::uint32_t next_keepsake = 1;

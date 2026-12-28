@@ -240,6 +240,7 @@ class StorePath {
   // A journal version, the job done and the verified facts, in one transaction; the persona's bundle again after it.
   void commit_journal(proto::db::CommitJournal c);
   [[nodiscard]] std::vector<std::pair<std::string, std::string>> job_news(std::string_view persona) const;
+  [[nodiscard]] ByHand by_hand(std::string_view persona) const;  // since their last memory was written
   // The lived layer (MEM §13): its job's input, and a new version in one transaction, the bundle again after.
   void want_lived_input(const std::string& persona);
   void commit_lived(proto::db::CommitLived c);
@@ -326,6 +327,7 @@ class StorePath {
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages
   std::map<std::string, MemoryBundle, std::less<>> bundles_;
+  std::map<std::string, std::vector<Memory>, std::less<>> on_the_way_;  // of a bundle asked for anew, till it comes
   std::map<std::uint64_t, std::string> bundle_seqs_;           // the Bundles in flight, by sequence number
   void read_anew(const std::string& persona);                  // what is held of it no longer stands
   struct Unnumbered {
@@ -341,6 +343,7 @@ class StorePath {
   std::uint64_t lived_seq_ = 0;                                // the LivedInput in flight
   std::string lived_persona_;
   std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news_;  // item, certainty
+  std::map<std::string, ByHand, std::less<>> by_hand_;
   // The newer upto of a persona's job that is running, or whose first save the store has not answered yet.
   std::map<std::string, proto::EventId, std::less<>> merge_after_;
   // The talks between NPCs going on (MEM §3.1), by the two in order: the newest line's play time, who spoke first, and

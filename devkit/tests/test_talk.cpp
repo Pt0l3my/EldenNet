@@ -25,6 +25,7 @@ using invented::is;
 using invented::kept;
 using invented::no;
 using invented::plain;
+using invented::still_out;
 using invented::TalkBranch;
 using invented::TalkCall;
 using invented::TalkMachine;
@@ -276,6 +277,21 @@ TEST_CASE("machines of a talk call each other") {
     CHECK(one(after(is(came_back(), 2))).asks == Asks{{7, 0, 1}, {8, 0, 1}});
     CHECK(after(is(came_back(), 5)).steps.empty());
     CHECK(one(after(plain(1))).asks.empty());
+    // It is done on any way that it comes back on, and while it is still at it nothing is said of them.
+    CHECK(one(after(no(still_out()))).asks.empty());
+    const TalkMachine once{called(0), {asks({to(1, both(flag(7), flag(8)))}), does({back(0)})}};
+    const TalkSteps after_once = find({{1, {does({call(0)}, {to(1, no(still_out()))}), does({set()})}}, once});
+    CHECK(one(after_once).asks == Asks{{7, 1, 0}, {8, 1, 0}});
+    CHECK(one(after(still_out())).asks.empty());
+    const TalkMachine twice{
+        1, {does({call(0)}, {to(1, is(came_back(), 1)), to(2, is(came_back(), 0)), to(3, elsewise())}), does({}),
+            does({}), does({set()})}};
+    CHECK(one(find({twice, asked})).asks.empty());
+    // Called by one that isn't there: then it may have come back with anything.
+    const TalkSteps lost =
+        find({{1, {does({call(5)}, {to(1, is(came_back(), 1)), to(1, no(still_out()))}), does({set()})}},
+              {called(4), {asks({})}}});
+    CHECK(one(lost).asks.empty());
   }
   SUBCASE("one that nothing calls begins by itself") {
     const TalkSteps s = find({{1, {asks({})}}, {1000, {does({set()})}}});

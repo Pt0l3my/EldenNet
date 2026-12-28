@@ -14,6 +14,6 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Time will tell, as it always does."
+text = "The road has taken stranger folk."
 first_token_ms = 600
 chunk_ms = 40

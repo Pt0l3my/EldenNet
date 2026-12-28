@@ -166,14 +166,14 @@ Result<std::uint32_t> count_seen_by(const Db& db, std::uint16_t journey, const s
 }
 
 Result<std::vector<StoredEvent>> tail(const Db& db, std::uint16_t journey, const std::string& persona,
-                                      proto::RowId conv, std::size_t n) {
+                                      proto::RowId conv, EventId after, std::size_t n) {
   auto s = Stmt::prepare(db, std::string("SELECT ") + std::string(kColumns) +
                                  ", a.how FROM event_audience a JOIN events e ON e.id = a.event_id "
                                  "WHERE a.persona = ?1 AND a.journey = ?2 AND a.how = 'direct' AND e.conv_id = ?3 "
-                                 "AND e.kind IN ('PlayerSaid', 'NpcSaid') ORDER BY e.id DESC LIMIT ?4");
+                                 "AND e.id > ?5 AND e.kind IN ('PlayerSaid', 'NpcSaid') ORDER BY e.id DESC LIMIT ?4");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::string_view(persona)).bind(2, std::int64_t{journey}).bind(3, conv);
-  s->bind(4, static_cast<std::int64_t>(n));
+  s->bind(4, static_cast<std::int64_t>(n)).bind(5, after);
   std::vector<StoredEvent> out;
   for (;;) {
     auto r = s->step();

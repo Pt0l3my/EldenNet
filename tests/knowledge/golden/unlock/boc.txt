@@ -1293,6 +1293,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1315,6 +1316,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
@@ -1452,9 +1455,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
+- known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+- known topic rumour s0 text lore.powers.grace.guidance#rest
++ self - - s1 text service
+    A fine hand with a needle is what you have to give, and you mean to be this Tarnished's own seamster. You are glad
+    of any work they bring you.
 + self - - s0 text us_tree
     It was this Tarnished who broke the spell that had made a small tree of you.
 + known topic fact s1 text met_first
@@ -1548,6 +1556,14 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     ring of stone in the north-west of the Weeping Peninsula.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s1 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
++ known topic fact s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic fact s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic fact s1 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 
 == boc @ midway
 = as @ after_godrick

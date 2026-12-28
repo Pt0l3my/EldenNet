@@ -809,7 +809,7 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   CHECK(done["id"] == 9);
   const json busy = ends(32, Forgot::Refused);  // a conversation opened meanwhile
   CHECK(busy["error"] == "busy");
-  CHECK(busy["detail"] == "Not while someone is talking, or memory is busy.");
+  CHECK(busy["detail"] == "Only in the game, once your journey is loaded.");
   const json failed = ends(33, Forgot::Failed);
   CHECK(failed["error"] == "internal");
   CHECK(failed["detail"] ==

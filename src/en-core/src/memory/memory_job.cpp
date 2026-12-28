@@ -545,6 +545,7 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
                         {"disposition_words", disposition_words(static_cast<std::int8_t>(disposition))},
                         {"told_name", told},
                         {"talk_cut", in.talk_cut},
+                        {"set_right", !in.by_hand.stays.empty()},
                         {"lines", lines(in.lines)},
                         {"notes", lines(in.notes)},
                         {"context", lines(in.context)},

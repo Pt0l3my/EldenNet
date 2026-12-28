@@ -124,6 +124,31 @@ TEST_CASE("W5: the shipped personas' largest task blocks are within 120; a task 
     CHECK(*tokens > 40);
     CHECK(*tokens <= kUnaskedCap);
   }
+  // With what they opened with the last times, each as long as a line may be, there is room for it (WHY§2120).
+  for (const Persona& p : pack->personas) {
+    if (p.id != "lantern_keeper") continue;
+    const nlohmann::json record = p.resolved(0, false);
+    UnaskedTask task = unasked_task(OwnMotive::GreetPlayer, "", "", p.reply_words_max);
+    DialogueContext c;
+    c.persona = p.id;
+    c.record = &record;
+    c.name = p.display_name_fallback;
+    c.unasked = &task;
+    const auto rendered = [&] {
+      auto r = speech->prompt->render(c);
+      REQUIRE(r.has_value());
+      return r->messages.back().joined();
+    };
+    CHECK(rendered().find("spoken up") == std::string::npos);
+    task.before = {"Back again, are you?", "Mind the ford."};
+    CHECK(rendered().find("You have spoken up of late with: \"Back again, are you?\" \"Mind the ford.\" Say another "
+                          "thing now, and begin it otherwise.") != std::string::npos);
+    task.before.assign(kOpenedKept, "Twenty words that a lone keeper of lamps may well say to a stranger on the old "
+                                    "road when the night is cold.");
+    const auto tokens = speech->prompt->block_tokens(c, Block::Task);
+    REQUIRE(tokens.has_value());
+    CHECK(*tokens <= kUnaskedCap + kOpenedRoom);
+  }
   // Padded past the cap, every shipped and test persona is an error naming W5 and the motive.
   std::vector<ContentFile> files = builtin_content();
   for (ContentFile& f : files) {

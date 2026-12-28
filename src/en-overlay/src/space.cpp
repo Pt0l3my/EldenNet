@@ -2604,7 +2604,7 @@ std::string Space::reset(const json& id, const json& args, const SpaceFacts& fac
 }
 
 namespace {
-constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
+constexpr std::string_view kForgetBusy = "Only in the game, once your journey is loaded.";
 constexpr std::string_view kMemoryGone = "They do not remember this any more.";
 }
 

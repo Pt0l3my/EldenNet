@@ -173,7 +173,8 @@ struct CoreInput {
     bool pools = false;    // T9 holds the bark pools' file (NPC §9.5; pool_path.hpp): its generated lines serve
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
-  // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
+  // journey, or the whole journey when `persona` is empty. A talk open with whom it is about ends first, on the same
+  // step (Core::rests_on; WHY§2122). Refused where no file is open on that journey (Core::can_forget).
   // `ask` comes back with how it ended (Outputs::forgot).
   struct Forget {
     std::uint16_t journey = 1;
@@ -181,7 +182,8 @@ struct CoreInput {
     std::uint64_t ask = 0;
   };
   // One memory taken away or worded anew, likewise (O282): its item as the store names it (db::ChangeMemory), and the
-  // new words, or none and it goes. Refused as a Forget is, for an item nobody could hold, and for words of nothing or
+  // new words, or none and it goes; a weight alone waits for no talk. Refused as a Forget is, for an item nobody could
+  // hold, and for words of nothing or
   // more than its kind takes (proto::db::item_words_max). `ask` comes back with how it ended (Outputs::forgot).
   struct ChangeMemory {
     std::uint16_t journey = 1;
@@ -340,6 +342,7 @@ struct Outputs {
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
   std::vector<std::uint32_t> told_lines;
   std::vector<RemindNote> reminded;  // what the step's replies were given to remember (O283): for the log, counts alone
+  std::vector<AgainNote> again;      // what was said before and said again (said_again.hpp): the same
   // The game's own talk in the person's own words (O267; taken_lines.hpp): what the reader is to find out, as long as
   // it stands; the game's lines that are to be hidden, and silent for so long, the whole list, for kTakenLeaseMs at a
   // time (HushNow answers); and what came of it, in numbers, for the log.
@@ -490,7 +493,9 @@ class Core {
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
   [[nodiscard]] proto::PoolsView pools_view() const;
-  // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
+  // Whether a forget may go: the file open on the journey, and not only looked at. An open talk is no hindrance: a talk
+  // stays open for two minutes after its last line, which is just when a player looks at what was remembered of it
+  // (the owner's fifteen presses of OK, 2026-12-28; WHY§2122).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
   // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
@@ -862,6 +867,13 @@ class Core {
   void drop_memory_run(std::string_view persona, Outputs& out);
   // Likewise before one memory of theirs changes under it (O282); the job runs again, on what they then hold.
   void begin_memory_again(const std::string& persona, Outputs& out);
+  // Whether the open talk rests on what these remember (of anybody's: empty): its lines, on the screen and in its next
+  // prompt, hold the old words. Such a talk ends before what it rests on goes or changes; the changes wait for it.
+  [[nodiscard]] bool rests_on(const std::string& persona) const;
+  void forget_now(const CoreInput::Forget& f, Outputs& out);
+  void change_now(const CoreInput::ChangeMemory& c, Outputs& out);
+  void changes_after_talk(Outputs& out);
+  std::vector<std::variant<CoreInput::Forget, CoreInput::ChangeMemory>> after_talk_;  // none is left after a step
   // What this session holds of a persona (of everybody: empty) beside the store's: a Forget (MEM §9.5).
   void let_go(const std::string& persona, Outputs& out);
   std::optional<Mono> calm_since_;

@@ -70,6 +70,9 @@ known topic fact s0 text lore.places.liurnia.lake_country#academy
     Liurnia's lake, and its gates are shut.
 known topic fact s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
+known topic fact s0 text lore.places.liurnia.manor#snare
+    The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
+    whoever comes uninvited.
 known topic fact s0 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 known topic fact s0 text lore.places.liurnia.academy_ways#key

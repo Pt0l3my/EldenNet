@@ -2121,7 +2121,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     said_.reset();
   }
   const bool over = ((said_ && said_->body.raw != 0) || !model.barks.empty() || over_wait_ != 0) && over_works(now);
-  place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over, now,
+  // With their goods up the words are at the foot: over the head they would lie across the pictures' names and tabs.
+  place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over && !goods_shown(), now,
                 said_ ? floating::tall_of(tall_, said_->body) : floating::Stature{});
   if (page_seq_ != 0 && follower_ && follower_->drawn() >= page_seq_) {
     page_seq_ = 0;

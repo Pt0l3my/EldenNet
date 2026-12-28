@@ -1575,29 +1575,37 @@ TEST_CASE("store path: the choice's words: play time, the gap, who, and the coun
   CHECK(choice_panel(earlier, 1, {}).lead.rfind("This save is from an earlier journey", 0) == 0);
 }
 
-TEST_CASE("store path: Forget through the core: refused while a conversation is open, then the persona's rows go") {
+// A talk stays open for two minutes after its last line; until 2026-12-28 a Forget was refused for as long (WHY§2122).
+TEST_CASE("store path: Forget through the core: a talk open with them ends first, then the persona's rows go") {
   TempDir dir;
   Session s(dir.path() / "saves");
   s.boot();
   s.world(30);
   REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
   s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
-  CHECK_FALSE(s.core.can_forget(1));  // the conversation is still open
-  CHECK_FALSE(s.core.can_forget(2));  // never another journey than the open one
   using End = Outputs::Forgot::End;
-  (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper", 6}});  // one asked as the conversation opened
+  CHECK_FALSE(s.core.can_forget(2));  // never another journey than the open one
+  (void)s.feed(CoreInput{CoreInput::Forget{2, "lantern_keeper", 6}});
   REQUIRE(s.forgot.size() == 1);
   CHECK(s.forgot[0].ask == 6);
   CHECK(s.forgot[0].end == End::Refused);
   CHECK(s.core.forgets() == 0);
-  s.t += 250;
-  (void)s.feed(in(loading(s.t)));  // travel ends it
-  s.world(4);
   REQUIRE(s.core.can_forget(1));
+  std::string whom;
+  bool open = false;
+  SUBCASE("the talk over") {
+    s.t += 250;
+    (void)s.feed(in(loading(s.t)));  // travel ends it
+    s.world(4);
+  }
+  SUBCASE("the talk open") { open = true; }
+  REQUIRE((s.core.conversation().state() != proto::ConvState::Closed) == open);
   REQUIRE(s.core.store().facts().count("lantern_keeper") == 1);
   // The page is answered once the store has done it, never before.
   s.answering = false;
   (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper", 7}});
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  CHECK(s.last.ended == (open ? std::optional(EndReason::Closed) : std::nullopt));
   CHECK(s.core.forgets() == 1);
   CHECK(s.core.store().facts().count("lantern_keeper") == 0);
   CHECK(s.forgot.size() == 1);
@@ -1697,21 +1705,53 @@ TEST_CASE("store path: one memory worded anew or taken away through the core: th
   CHECK(s.sent.size() == sent);
   CHECK(change("k1", {}) == End::Gone);  // it could be one, and they have none
   CHECK(s.core.store().mode() == StorePath::Mode::Open);
-  // Nor while a talk is open, as with a Forget.
+  // A talk open with them ends for it, as with a Forget: its lines hold the old words, and so would its next prompt.
   s.talk("Who lit it, then?", "I did.");
-  CHECK(change("summary", {}) == End::Refused);
+  REQUIRE(s.core.conversation().state() != proto::ConvState::Closed);
+  CHECK(change("summary", "They asked who lit the lamp.") == End::Done);
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  CHECK(s.last.ended == EndReason::Closed);
+  s.world(1);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->journal->summary == "They asked who lit the lamp.");
+  CHECK(held()->prev_tail.empty());  // nor what that talk said
+  // What is wrong with a change is said at once, and ends nothing.
+  s.talk("And the wick?", "Cut it short.");
+  CHECK(change("summary", " * \n") == End::Refused);
+  CHECK(s.core.conversation().state() != proto::ConvState::Closed);
+}
+
+// The owner, 2026-12-28: "clicking on the Ok button didn't work for the first few tries" (Matters; WHY§2122).
+TEST_CASE("store path: how much a memory matters is changed in the middle of a talk, which goes on") {
+  using End = Outputs::Forgot::End;
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.memory_reply(s.memory_asked(), json("I liked the asking."));
+  s.world(5);
+  REQUIRE(s.commits() == 1);
+  s.talk("Who lit it, then?", "I did.");
+  REQUIRE(s.core.conversation().state() != proto::ConvState::Closed);
+  CoreInput::ChangeMemory c{1, "lantern_keeper", "k1", {}, 5};
+  c.weight = 0.9;
+  (void)s.feed(CoreInput{c});
+  REQUIRE(s.forgot.size() == 1);
+  CHECK((s.forgot[0].end == End::Done || s.forgot[0].end == End::Gone));  // by whether the answer above kept a memory
+  CHECK(s.core.conversation().state() != proto::ConvState::Closed);
+  s.talk("And with what?", "With a spill.");
 }
 
 namespace {
 
 // The memory call's answer, with one memory in it.
-proto::LlmEvent lamp_kept(proto::RequestId id) {
+proto::LlmEvent lamp_kept(proto::RequestId id, const char* text = "They asked who lit the lamp.") {
   proto::LlmEvent e;
   e.kind = proto::EventKind::Ended;
   e.id = id;
   e.chat = proto::ChatResult{};
   e.chat->text = json{{"summary", "The Tarnished asked after the lamp."}, {"keep", json::array()}, {"over", json::array()},
-                      {"keepsakes", json::array({json{{"id", nullptr}, {"text", "They asked who lit the lamp."},
+                      {"keepsakes", json::array({json{{"id", nullptr}, {"text", text},
                                                       {"basis", "said"}, {"weight", 0.5}, {"about", "tarnished"},
                                                       {"emotion", "calm"}, {"subjects", json::array({"the lamp"})},
                                                       {"tags", json::array()}, {"refs", json::array({"L1"})},
@@ -1722,6 +1762,54 @@ proto::LlmEvent lamp_kept(proto::RequestId id) {
 }
 
 }  // namespace
+
+// A memory set right just after a talk that said the old (WHY§2122): the talk's own memory, written later, leaves it.
+TEST_CASE("store path: a memory changed by hand before the last talk's is written stays as it was put") {
+  using End = Outputs::Forgot::End;
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked(), "They were a baker once.")});
+  s.world(4);
+  REQUIRE(s.commits() == 1);
+  s.memory_id.reset();
+  s.talk("What was my trade?", "You were a baker.");
+  s.talk("Was I any good?", "You never said.");
+  REQUIRE(s.core.conversation().state() != proto::ConvState::Closed);
+  std::optional<std::string> text;
+  SUBCASE("worded anew") { text = "They were a fisher once."; }
+  SUBCASE("taken away") {}
+  (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "k1", text, 1}});
+  REQUIRE(s.forgot.back().end == End::Done);
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  s.world(1);
+  const auto texts = [&s] {
+    std::vector<std::string> out;
+    for (const Memory& m : s.core.store().bundle("lantern_keeper")->memories) out.push_back(m.k.text);
+    return out;
+  };
+  const std::vector<std::string> now = text ? std::vector{*text} : std::vector<std::string>{};
+  REQUIRE(s.core.store().bundle("lantern_keeper") != nullptr);
+  CHECK(texts() == now);
+  CHECK(s.core.store().bundle("lantern_keeper")->prev_tail.empty());
+  // The talk is remembered all the same; its answer would write the old again.
+  for (int i = 0; i < 100 && !s.memory_id; ++i) s.world(1);
+  REQUIRE(s.memory_id.has_value());
+  (void)s.feed(CoreInput{lamp_kept(*s.memory_id, "They were a baker.")});
+  s.world(4);
+  REQUIRE(s.commits() == 2);
+  REQUIRE(s.core.store().bundle("lantern_keeper") != nullptr);
+  CHECK(texts() == now);
+  CHECK(s.core.store().bundle("lantern_keeper")->prev_tail.empty());
+  // In a talk after it, it may be said again: that is their newer word.
+  s.memory_id.reset();
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked(), "They were a baker.")});
+  s.world(4);
+  REQUIRE(s.commits() == 3);
+  REQUIRE(s.core.store().bundle("lantern_keeper") != nullptr);
+  CHECK(texts().back() == "They were a baker.");
+}
 
 TEST_CASE("store path: a new memory's numbers, made after the core read it, are there without a new meeting") {
   TempDir dir;
@@ -1781,7 +1869,7 @@ TEST_CASE("store path: what was asked for before a memory was written does not s
   s.answering = false;
   s.world(6);
   REQUIRE(std::ranges::any_of(s.pending, [](const auto& r) { return std::holds_alternative<db::Bundle>(r.op); }));
-  (void)s.feed(CoreInput{lamp_kept(second)});
+  (void)s.feed(CoreInput{lamp_kept(second, "They lost a ring in the harbour.")});
   s.answering = true;
   s.answer();
   s.world(1);

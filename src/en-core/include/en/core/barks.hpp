@@ -137,6 +137,7 @@ class Barks {
   [[nodiscard]] const OwnLines& own() const noexcept { return own_; }
   [[nodiscard]] OwnLines& own() noexcept { return own_; }
   void forget(std::optional<std::size_t> persona) { own_.forget(persona, pacer_); }  // OwnLines::forget (MEM §9.5)
+  void forget_openings() noexcept { own_.forget_openings(); }
   [[nodiscard]] const LiveLines& live() const noexcept { return live_; }
 
  private:

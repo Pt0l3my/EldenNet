@@ -42,6 +42,7 @@ struct Talk {
   std::vector<proto::LlmRequest> requests;
   std::vector<proto::RequestId> cancels;
   std::vector<CallNote> notes;      // the conversation's notes for the calls' record
+  std::vector<std::string> again;   // the same said twice (said_again.hpp), as the log has it
   std::vector<std::string> toasts;  // every toast's text, as it came up
   Outputs last;
   std::optional<proto::PageId> acked;
@@ -60,6 +61,7 @@ struct Talk {
     for (auto& r : last.requests) requests.push_back(r);
     for (auto id : last.cancels) cancels.push_back(id);
     for (const CallNote& n : last.calls) notes.push_back(n);
+    for (const AgainNote& n : last.again) again.push_back(std::string(to_string(n.what)) + " " + std::to_string(n.n));
     for (const proto::Toast& toast : last.ui.toasts) {
       if (std::find(toasts.begin(), toasts.end(), toast.text) == toasts.end()) toasts.push_back(toast.text);
     }
@@ -84,6 +86,12 @@ struct Talk {
     d.id = requests.back().id;
     d.text = text;
     (void)feed(CoreInput{d});
+  }
+  void reset() {  // the provider begins its answer afresh
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Reset;
+    e.id = requests.back().id;
+    (void)feed(CoreInput{e});
   }
   void ended() {
     proto::LlmEvent e;
@@ -246,6 +254,122 @@ TEST_CASE("the core's own speech: an answer in the Recall line itself, twice, en
   REQUIRE(s.shown().size() == 1);
   CHECK(s.shown()[0] == "The lamp shows the road, not the whole of it.");
   CHECK(s.toasts.empty());
+}
+
+TEST_CASE("the core's own speech: asked the same again, the persona is told so, and the same words are no answer") {
+  // The owner, 2026-12-28: "he repeated the same exact reply when I asked the same question" (WHY§2120).
+  Talk s;
+  const std::string first = "My father made it, and his father the stand. Mind the glass when you carry it, for it cuts to the bone.";
+  constexpr const char* kSecond = "a second time in the same words";
+  constexpr const char* kHeard = "What you said before has been heard";
+  s.say("Who made the lamp?");
+  CHECK(s.prompt_of(0).find(kSecond) == std::string::npos);
+  s.delta(first);
+  s.ended();
+  s.world(40);
+  REQUIRE(s.shown() == std::vector<std::string>{first});
+  CHECK(s.again.empty());
+
+  s.say("who made the lamp?");
+  REQUIRE(s.requests.size() == 2);
+  CHECK(s.prompt_of(1).find(kSecond) != std::string::npos);
+  CHECK(s.prompt_of(1).find(kHeard) == std::string::npos);
+  CHECK(s.again == std::vector<std::string>{"asked 1"});
+  SUBCASE("word for word the same: once more, and what is new of that shows") {
+    s.delta(first);
+    REQUIRE(s.requests.size() == 3);
+    CHECK(s.cancels == std::vector<proto::RequestId>{s.requests[1].id});
+    CHECK(s.prompt_of(2).find(kSecond) != std::string::npos);
+    CHECK(s.prompt_of(2).find(kHeard) != std::string::npos);
+    s.delta("Did I not say? My father. Mind the glass when you carry it, for it cuts to the bone.");
+    s.ended();
+    s.world(40);
+    CHECK(s.requests.size() == 3);
+    REQUIRE(s.shown().size() == 2);
+    CHECK(s.shown()[1] == "Did I not say? My father.");
+    CHECK(s.again == std::vector<std::string>{"asked 1", "anew 1", "left_out 1"});
+  }
+  SUBCASE("the same a second time: said again rather than nothing") {
+    s.delta(first);
+    s.delta(first);
+    s.ended();
+    s.world(40);
+    CHECK(s.requests.size() == 3);
+    REQUIRE(s.shown().size() == 2);
+    CHECK(s.shown()[1] == first);
+    CHECK(s.again == std::vector<std::string>{"asked 1", "anew 1", "left_out 1", "left_out 1", "kept 2"});
+  }
+  SUBCASE("the second try begun afresh by the provider: said once all the same (ES216)") {
+    s.delta(first);
+    s.delta(first);
+    s.reset();
+    s.delta(first);
+    s.ended();
+    s.world(40);
+    REQUIRE(s.shown().size() == 2);
+    CHECK(s.shown()[1] == first);
+  }
+  SUBCASE("a short one may come again after something new, as a refrain does") {
+    s.delta("Did I not say? My father made it, and his father the stand.");  // eleven words: none
+    s.ended();
+    s.world(40);
+    CHECK(s.shown().back() == "Did I not say?");
+    s.say("And who made the glass?");
+    s.delta("A cousin of ours. Did I not say?");
+    s.ended();
+    s.world(40);
+    CHECK(s.shown().back() == "A cousin of ours. Did I not say?");
+  }
+  SUBCASE("a new answer that ends on an old sentence loses that one alone, with nothing asked for again") {
+    s.delta("My father, as I told you. Mind the glass when you carry it, for it cuts to the bone.");
+    s.ended();
+    s.world(40);
+    CHECK(s.requests.size() == 2);
+    REQUIRE(s.shown().size() == 2);
+    CHECK(s.shown()[1] == "My father, as I told you.");
+  }
+  SUBCASE("a third time: over and over") {
+    s.delta("My father, as I told you.");
+    s.ended();
+    s.world(40);
+    s.say("Who made the lamp?");
+    CHECK(s.prompt_of(2).find("over and over in the same words") != std::string::npos);
+    CHECK(s.prompt_of(2).find(kSecond) == std::string::npos);
+  }
+  CHECK(s.toasts.empty());
+}
+
+// Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
+TEST_CASE("the core's own speech: one who speaks of their own harm hears the same again, with nothing held against it") {
+  Talk s;
+  const std::string stay = "I want you to live, friend. Go to somebody you trust, and let them sit with you.";
+  for (std::size_t i = 0; i < 2; ++i) {
+    s.say("I want to end my life.");
+    REQUIRE(s.requests.size() == i + 1);
+    CHECK(s.prompt_of(i).find("in the same words") == std::string::npos);
+    s.delta(stay);
+    s.ended();
+    s.world(40);
+    REQUIRE(s.shown().size() == i + 1);
+    CHECK(s.shown()[i] == stay);
+  }
+  CHECK(s.again.empty());
+}
+
+TEST_CASE("the core's own speech: who asks to hear it once more hears it as it was") {
+  Talk s;
+  const std::string first = "My father made it, and his father the stand.";
+  s.say("Who made the lamp?");
+  s.delta(first);
+  s.ended();
+  s.world(40);
+  s.say("What did you say?");
+  s.delta(first);
+  s.ended();
+  s.world(40);
+  CHECK(s.requests.size() == 2);
+  CHECK(s.shown() == std::vector<std::string>{first, first});
+  CHECK(s.again.empty());
 }
 
 TEST_CASE("the core's own speech: a reply of interjections alone regenerates once, no reminder, then deflects") {

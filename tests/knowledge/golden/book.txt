@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 366 records, 12 locked texts open
-@ after_mohg: 377 records, 59 locked texts open
-@ after_morgott: 369 records, 48 locked texts open
-@ after_radahn: 366 records, 25 locked texts open
-@ after_rykard: 368 records, 26 locked texts open
-@ ashen: 386 records, 114 locked texts open
-@ capital_reached: 368 records, 22 locked texts open
-@ erdtree_burned: 382 records, 86 locked texts open
-@ festival: 366 records, 24 locked texts open
+@ after_godrick: 366 records, 13 locked texts open
+@ after_mohg: 377 records, 60 locked texts open
+@ after_morgott: 369 records, 49 locked texts open
+@ after_radahn: 366 records, 26 locked texts open
+@ after_rykard: 368 records, 27 locked texts open
+@ ashen: 386 records, 116 locked texts open
+@ capital_reached: 368 records, 23 locked texts open
+@ erdtree_burned: 382 records, 91 locked texts open
+@ festival: 366 records, 25 locked texts open
 @ fresh: 366 records, 0 locked texts open
 @ lake_no_rune: 366 records, 0 locked texts open
-@ late_on: 376 records, 134 locked texts open
-@ midway: 368 records, 47 locked texts open
-@ two_runes: 366 records, 17 locked texts open
-= 898 texts open from the start, 195 locked
+@ late_on: 376 records, 137 locked texts open
+@ midway: 368 records, 49 locked texts open
+@ two_runes: 366 records, 18 locked texts open
+= 901 texts open from the start, 199 locked
 
 lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
@@ -134,20 +134,25 @@ lore.figures.the_hold.rogier#balcony event: after_godrick, after_mohg, after_mor
     capital_reached, erdtree_burned, festival, two_runes
 lore.figures.the_hold.rogier#asleep event: midway
 lore.figures.the_hold.rogier#died event: late_on
-lore.figures.as_found.roderika#seen~1 event: ashen, late_on, midway
+lore.figures.the_hold.rogier#knives event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
+    capital_reached, erdtree_burned, festival, late_on, midway, two_runes
+lore.figures.as_found.roderika#seen~1 event: ashen, erdtree_burned, late_on, midway
 lore.figures.the_hold.roderika#newcomer event: midway
-lore.figures.the_hold.roderika#tuner event: ashen, late_on
+lore.figures.the_hold.roderika#tuner event: ashen, erdtree_burned, late_on
+lore.figures.the_hold.roderikas_gift#gift event: midway
+lore.figures.the_hold.roderikas_gift#taught event: ashen, erdtree_burned, late_on
 lore.figures.the_hold.ensha#gone event: late_on
 person.ranni#true_name event: midway
 lore.figures.as_found.varre#seen~1 event: late_on
 lore.figures.as_found.boc#seen~1 event: late_on
+lore.figures.as_found.boc#seamster event: late_on
 lore.figures.as_found.boggart#seen~1 event: late_on
 lore.figures.further_on.boggart event: late_on
 person.devin@devin place: after_mohg, ashen, erdtree_burned
 lore.figures.the_hold.dung_eater#room~1 event: after_mohg, ashen, late_on
 lore.figures.the_hold.dung_eater#room~2 event: ashen, late_on
 lore.figures.the_hold.dung_eater#room~3 event: late_on
-lore.figures.the_hold.dung_eater#cries event: ashen
+lore.figures.the_hold.dung_eater#cries event: ashen, erdtree_burned
 lore.figures.as_found.edgar#seen~1 event: late_on
 lore.figures.further_on.millicent_on_the_plateau#seen~0 event: after_morgott, late_on, midway
 lore.figures.further_on.millicent_on_the_plateau#seen~1 event: after_morgott, late_on

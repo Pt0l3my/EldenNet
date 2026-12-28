@@ -707,7 +707,8 @@ says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour
 topic = "mend my sword"
 
 [[alias]]
-says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers"]
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers",
+         "any advice", "any tips"]
 topic = "fear on the road"
 
 [[alias]]

@@ -188,6 +188,16 @@ text    = "Rogier, in his pointed hat, is a sorcerer among the Tarnished, good c
   topics  = ["rogier dead", "where rogier is", "what became of rogier"]
   text    = "Rogier has died at the Roundtable Hold, on the balcony he kept to."
 
+  # B202: what he talks of to the one who holds him.
+  [[entry.part]]
+  id      = "knives"
+  called  = "Rogier"
+  audience = ["tie:lore.figures.the_hold.rogier"]
+  when    = ["passed('rogier.at_hold')"]
+  spoiler = 2
+  topics  = ["knifeprint", "black knives", "mark of the knives", "rogier"]
+  text    = "Rogier often talked of the black knives that killed the first of the demigods. They left a print, he said, and the print can tell who was behind the plot."
+
 [[entry]]
 id      = "lore.figures.the_hold.nepheli"
 about   = "nepheli_loux"
@@ -282,6 +292,34 @@ review  = "B29-the-people-beside-them"
   topics  = ["roderika", "girl who works", "that girl", "girl by the forge", "spirit tuner", "who else", "people here"]
   looks   = ["young", "girl", "lady", "red", "hood", "hooded", "cloak", "crying", "weeping", "sobbing", "sad", "frightened", "timid", "spirits", "lost", "friends"]
   text    = "Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside the forge."
+
+# B202: what the smith sees in the girl, and what he taught her. An entry of its own, for a question that touches one
+# part of an entry opens them all, and this would crowd out the Hold's own lines.
+[[entry]]
+id      = "lore.figures.the_hold.roderikas_gift"
+about   = "roderika"
+audience = ["tie:lore.figures.the_hold.roderikas_gift"]
+when    = ["passed('roderika.in_hold')"]
+spoiler = 1
+topics  = ["roderika", "that girl", "the girl", "spirit tuning"]
+src     = ["lore-note:figures.the_hold.roderikas_gift"]
+lexicon = ["Roderika"]
+content = "base"
+drafted = "assisted"
+review  = "B202-what-stands-behind-a-list"
+
+  [[entry.part]]
+  id      = "gift"
+  when    = ["passed('roderika.in_hold') && !passed('roderika.tuner')"]
+  topics  = ["roderika", "that girl", "the girl", "spirit tuning"]
+  text    = "Roderika is cast down and can hardly swing a blade, but the gift of tuning spirits is in her. There was one like her long ago, with eyes of the same colour."
+
+  [[entry.part]]
+  id      = "taught"
+  when    = ["passed('roderika.tuner')"]
+  topics  = ["roderika", "that girl", "the girl", "spirit tuning"]
+  text    = "Roderika has her craft from the smith beside her, who told her all he knew of it. He owed that to a tuner he met long ago."
+  inside  = "You told Roderika all you know of the tuner's craft. You owed that to a tuner you met long ago, whose eyes were of the same colour."
 
 [[entry]]
 id      = "lore.figures.the_hold.twin_maidens"

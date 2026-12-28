@@ -211,6 +211,7 @@ struct ConversationWorld {
   bool speech = false;     // the ladder at L3 or above: a healthy dialogue model, every structural group up
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step
+  bool memory_changed = false;  // the player takes away or words anew what the open talk rests on: it ends
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
@@ -374,6 +375,21 @@ struct CallNote {
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };
 
+// What came of the same being said twice (said_again.hpp), for the log alone, never a word of it: Asked, the newest
+// line was answered `n` times before, and the prompt says so; Anew, the reply began with what the persona had said
+// before and was asked for once more; LeftOut, such a sentence later on, or of the second try, not shown; Kept, `n` of
+// them shown after all, since nothing else came.
+struct AgainNote {
+  enum class What : std::uint8_t { Asked, Anew, LeftOut, Kept };
+  proto::ConvId conv = 0;
+  proto::ReplyId reply = 0;
+  What what = What::Asked;
+  std::uint32_t n = 0;
+
+  friend bool operator==(const AgainNote&, const AgainNote&) = default;
+};
+[[nodiscard]] std::string_view to_string(AgainNote::What w) noexcept;
+
 // What a press of the talk key came to, for the log alone: a press that opens nothing is often silent on the screen
 // (NPC §5.1), and a player's log is the only witness to why. `what` is a fixed word: opened, again, retarget or call;
 // chat_off, held (the content's own hold), ending, nobody or mute; a refusal's (NotConversable's or Unsafe's); or the
@@ -413,6 +429,7 @@ struct ConversationOutput {
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
   std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
   std::vector<RemindNote> reminded;  // what each reply's prompt was given to remember, for the log: counts alone
+  std::vector<AgainNote> again;      // what was said before and said again (said_again.hpp), for the log: counts alone
   std::optional<HeldNote> held;  // an answer held back, going on or dropped on this step
 };
 

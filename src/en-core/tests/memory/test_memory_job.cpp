@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -714,6 +715,117 @@ TEST_CASE("memory job: two things told in one line are two memories, and one thi
   const std::string struck = "The Tarnished struck me.";
   CHECK(taken(json::array({keepsake(struck, "seen", {"N1"}), keepsake("I fled down the road.", "seen", {"N1"})})) ==
         std::pair{std::vector<std::string>{struck}, 1u});
+}
+
+// The owner's journey, 2026-12-28: a sister in the north went under the cloth somebody wore, and a lost horse under a
+// fear, each written by the model under the old one's id, with that id under "keep" as well (WHY§2121).
+TEST_CASE("memory job: an id stays with its matter: what is about something else is a memory of its own") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  r.evidence[0].text = "I am Wren. This coat is from home, and I am afraid of deep water and the sea.";
+  JobInput in = s.input(r);
+  const auto held = [](std::string id, std::string text, std::vector<std::string> subjects) {
+    Keepsake k;
+    k.id = std::move(id);
+    k.text = std::move(text);
+    k.about = "tarnished";
+    k.weight = 0.5;
+    k.subjects = std::move(subjects);
+    return k;
+  };
+  const std::string horse = "The Tarnished lost a horse named Bramble in a storm.";
+  const std::string sister = "The Tarnished looks for a sister who weaves cloth in the north.";
+  const std::string water = "The Tarnished holds a fear of deep water.";
+  const std::string salt = "The Tarnished owes me two hundred runes for salt.";
+  Journal j;
+  j.summary = "The Tarnished stopped at my fire.";
+  j.keepsakes = {held("k2", horse, {"horse", "storm"}), held("k3", sister, {"sister", "north"}),
+                 held("k4", water, {"deep water"}), held("k5", salt, {"salt", "debt"})};
+  j.next_keepsake = 6;
+  in.journal = j;
+  const ValidateCtx ctx;
+  const auto after = [&](const json& ks, json keep) {
+    const auto v = validate_reply(reply(ks, "The Tarnished came by.", nullptr, 0, std::move(keep)), "stop", in, ctx);
+    REQUIRE(v.has_value());
+    std::map<std::string, std::string> out;
+    for (const Keepsake& k : v->journal.keepsakes) out[k.id] = k.text;
+    for (const Keepsake& k : v->beyond) out[k.id] = k.text;
+    return std::pair{out, v->other_matter};
+  };
+  using Kept = std::map<std::string, std::string>;
+  const json all = {"k2", "k3", "k4", "k5"};
+  SUBCASE("written under an id that is kept too: both are there") {
+    const std::string coat = "The Tarnished wears cloth from home.";
+    CHECK(after(json::array({keepsake(coat, "said", {"L1"}, "tarnished", "k3")}), all) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", water}, {"k5", salt}, {"k6", coat}}, 1u});
+  }
+  SUBCASE("under another's id, and it is what a third one tells already: that one is worded anew") {
+    const std::string sea = "The Tarnished fears deep water and the sea.";
+    CHECK(after(json::array({keepsake(sea, "said", {"L1"}, "tarnished", "k2")}), all) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", sea}, {"k5", salt}}, 1u});
+  }
+  SUBCASE("a new one that says less than an old one, or the same, leaves nothing") {
+    CHECK(after(json::array({keepsake("The Tarnished fears deep water.", "said", {"L1"})}), all) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", "The Tarnished fears deep water."}, {"k5", salt}}, 0u});
+    CHECK(after(json::array({keepsake("The Tarnished has a sister in the north.", "said", {"L1"})}), all) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", water}, {"k5", salt}}, 0u});
+  }
+  SUBCASE("alike in words, another in sense: a second memory, never the old one's end") {
+    for (const char* other : {"The Tarnished does not fear deep water.", "I fear deep water, as the Tarnished does."}) {
+      const auto [kept, moved] = after(json::array({keepsake(other, "said", {"L1"})}), all);
+      CAPTURE(std::string(other));
+      CHECK(kept.at("k4") == water);
+      CHECK(kept.size() == 5);
+      CHECK(moved == 0);
+    }
+  }
+  SUBCASE("a change meant is one, the id left out of what is kept") {
+    const std::string paid = "The Tarnished paid what they owed for the salt.";
+    CHECK(after(json::array({keepsake(paid, "said", {"L1"}, "tarnished", "k5")}), {"k2", "k3", "k4"}) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", water}, {"k5", paid}}, 0u});
+    // Nothing in common at all: not that memory, and it stays though the answer forgot to keep it.
+    const std::string oil = "The Tarnished means to climb the bell tower.";
+    CHECK(after(json::array({keepsake(oil, "said", {"L1"}, "tarnished", "k5")}), {"k2", "k3", "k4"}) ==
+          std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", water}, {"k5", salt}, {"k6", oil}}, 1u});
+  }
+  SUBCASE("what the player set right by hand after the talk stays so, whatever the talk says of it") {
+    in.by_hand.stays = {"k4", "k9", "name"};
+    in.by_hand.gone = {{"The Tarnished holds a fear of the dark.", water}, {"The Tarnished was a baker once.", ""}};
+    in.by_hand.upto = in.lines.back().event;
+    const json said = json::array({
+        keepsake("The Tarnished has a fear of the dark.", "said", {"L1"}, "tarnished", "k4"),  // under its id
+        keepsake("The Tarnished fears the dark.", "said", {"L1"}),                             // as a new one
+        keepsake("The Tarnished was a baker.", "said", {"L1"}),                                // what was taken away
+        keepsake("The Tarnished owns a red coat.", "said", {"L1"}),
+    });
+    const auto answer = [&] {
+      const auto v = validate_reply(reply(said, "The Tarnished came by.", "Wren", 0, all), "stop", in, ctx);
+      REQUIRE(v.has_value());
+      return *v;
+    };
+    const Validated v = answer();
+    CHECK(v.by_hand == 3);
+    REQUIRE(v.journal.keepsakes.size() == 5);
+    CHECK(std::ranges::any_of(v.journal.keepsakes, [&](const Keepsake& k) { return k.id == "k4" && k.text == water; }));
+    CHECK(v.journal.keepsakes.back().text == "The Tarnished owns a red coat.");
+    CHECK_FALSE(v.journal.told_name);  // it was given in the talk, and taken away since
+    // The model is told that it may be so, and not what was changed.
+    const auto asked = memory_messages(s.prompts, in);
+    REQUIRE(asked.has_value());
+    CHECK(asked->back().joined().find("has been set right since this talk") != std::string::npos);
+    // Said after the change, it is their newer word.
+    in.by_hand.upto = in.lines.front().event - 1;
+    CHECK(answer().by_hand == 0);
+    CHECK(answer().journal.told_name == std::optional<std::string>("Wren"));
+    in.by_hand = {};
+    const auto plain = memory_messages(s.prompts, in);
+    REQUIRE(plain.has_value());
+    CHECK(plain->back().joined().find("set right") == std::string::npos);
+  }
+  SUBCASE("what cites nothing and is no change of the one it names is dropped, and the old one stays") {
+    CHECK(after(json::array({keepsake("The Tarnished wears cloth from home.", "said", json::array(), "tarnished", "k3")}),
+                all) == std::pair{Kept{{"k2", horse}, {"k3", sister}, {"k4", water}, {"k5", salt}}, 1u});
+  }
 }
 
 TEST_CASE("memory job: step 6, MEM §2.3's fields: the feeling and tags from their lists, code's four from what is cited") {

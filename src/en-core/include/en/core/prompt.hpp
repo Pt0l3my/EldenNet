@@ -108,6 +108,7 @@ struct DialogueContext {
   const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   bool plainly = false;                    // block 11 asks for no Recall line: the last try's held no answer
+  bool repeated = false;                   // the last try said again what the persona had said before (said_again.hpp)
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
   // The talk's number: with the replies so far it settles on which turns block 11 lends the persona one of its openers

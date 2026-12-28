@@ -2697,6 +2697,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 == gideon_ofnir @ erdtree_burned
 = as @ fresh
 - known topic rumour s0 v0 lore.figures.as_found.patches#seen
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 text lore.figures.as_found.goldmask
@@ -2736,6 +2737,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     you know of the shardbearers with them.
 + known topic rumour s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
@@ -2825,6 +2828,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Corhyn has left the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
     The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
     feared him, and no one at the Hold says what for.

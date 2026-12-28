@@ -88,6 +88,11 @@ kinds = ["soldier", "warrior", "hunter", "settled"]
 [[belongs.tie]]
 to = "lore.peoples.sorcerers.academy_folk"
 
+[[belongs.tie]]                     # the smith of the house he was once a guest of (B202)
+to     = "lore.figures.as_found.iji"
+when   = ["true"]
+inside = true
+
 [[belongs.tie]]                     # what he heralded: his general's fate, his own fact once it holds (P27)
 to = "lore.figures.redmane.radahn#fate"
 

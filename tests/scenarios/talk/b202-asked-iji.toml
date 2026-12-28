@@ -1,0 +1,55 @@
+# iji: asked about somebody or something that the game itself lets a player ask them of (B202, docs/lore/reviews on
+# docs/lore). Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b202-asked-iji"
+persona = "iji"
+overrides = "pilot-overrides"
+mock = "b202-asked-iji.mock.toml"
+
+[world]
+param = 81426
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you any advice for me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["a snare of sorcery was left there"]
+
+[[step]]
+do = "say"
+text = "Do you know a swordsman called Jerren?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["under the roof of the lake"]
