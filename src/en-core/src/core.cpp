@@ -1982,11 +1982,12 @@ void Core::ask_goods(const proto::UiEvent* ui) {
 }
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
-// is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
+// is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
+// companion with no body has no place for one.
 void Core::person_menu(Outputs& out) {
   const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
-  if (augur_.world().world().native_talk_since) return;
+  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) return;
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;
