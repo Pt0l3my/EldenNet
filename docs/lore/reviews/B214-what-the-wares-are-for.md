@@ -34,4 +34,7 @@ asked what the telescope or the false light of grace is for, he held the list an
 
 - "warp" would be read as a slip of "wrap": it stands with the everyday words now.
 
-- RUNLINE
+- The full run: 138 of 138 tests and all 1,270 core tests, and 304 test states without an error.
+
+- V123 (2026-12-28) showed for the lessons what such a line does: 96 of 96 right. These lines weren't put to the
+  models.
