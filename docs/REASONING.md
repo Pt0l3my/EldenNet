@@ -2150,6 +2150,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
 | 2133 | 2026-12-28 | The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question | FACT | `#takeover` `#layout` |
 | 2134 | 2026-12-28 | Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first | METHOD | `#test` `#fuzz` |
+| 2135 | 2026-12-28 | The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do | LIKELY | `#takeover` `#layout` `#engine` |
+| 2136 | 2026-12-28 | Invented talks that know their own truth found in a minute what a dozen tests by hand had not | METHOD | `#test` `#fuzz` |
 
 ## Entries
 
@@ -30618,3 +30620,32 @@ still names the person or the place.
   looked for neither. It does now.
 - The build with clang and libstdc++, which the memory checks and the random input use, didn't take a nested struct with
   default values in a `std::optional` inside its own class; the three compilers of the round do.
+
+### 2135. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
+
+`2026-12-28` · LIKELY · `#takeover` `#layout` `#engine` · refs: O285, O286, WHY§2133, 0024§7
+
+- The window of a list or a question has how many lines there are, which is lit and, once chosen, the script's number of
+  the choice (Lodestar's round 66; leads until a look in play). Nothing in it leads back to the script's own list.
+- The script's lists are read with what each lies behind (Quarry's `under`), so the way there tells which it is: a list
+  the talk begins with, then what lies behind the choice, else the one before or one above it.
+- Two readings are never mixed: the flags are looked at once more after the window has come up, and only that answer
+  counts. A number of our own, one more for each window, tells the same list put up twice from one that stayed.
+- It is told in two degrees: to show (it fits, and nothing else that fits says other words) and to choose from (nothing
+  else fits at all). The second needs the window's kind, which isn't read before package 76.
+
+### 2136. Invented talks that know their own truth found in a minute what a dozen tests by hand had not
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O286, WHY§2134, S15.3.a
+
+- `en_fuzz_question` makes up a talk (lists, questions, what lies behind what, which flags hold and which are known),
+  plays it with looks that miss some of it, readings that come late and lists left out, and holds what is told against
+  the list that it had put up itself. A test that only looks for a crash would have found nothing.
+- Its find: a window that came and was chosen from between two looks passed for one that had never been, so the next list
+  was named by the wrong way there. The tests by hand had windows that went unseen, but none seen for the first time with
+  its choice made.
+- Fourteen faults were put in by hand. All fourteen came back "not seen" at first, and that was the script: the folder of
+  starting inputs didn't exist, so the test ended before it began. A test of a test has to say that it ran.
+- Of the fourteen it finds eleven, two of them only since the invented talks go back further up and since "certain" is
+  held to its rows. Two can't lead to a wrong list, only to none. The last, a talk of which a list was left out first and
+  not later, is so rare that it has a test of its own.

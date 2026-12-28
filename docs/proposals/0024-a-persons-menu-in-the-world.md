@@ -241,6 +241,15 @@ question: O286, decided the same day):*
 - **Which line is which.** A line is pressed for only when as many lines stand in the window as rows are read from the
   script, the window is a list or a question by its kind, and no row is unsure. Afterwards the game's own number of the
   chosen entry must be the one that the script gave it.
+- **Which list it is** (built 2026-12-28, the reading alone). The window has its lines' number, the lit one and, after a
+  choice, the script's number of it, but it doesn't say which of the talk's lists it is. That follows from the script:
+  the first one is a list the talk begins with; the next lies behind what was chosen or, where nothing does, is the one
+  before again or one above it. The flags are looked at anew for each window, since a choice may just have opened a row
+  or shut one. Where the way there isn't known, a list is named only if no other has as many lines; where two could
+  stand there, none is. And a chosen number that none of the named rows has shows that the wrong one was named: nothing
+  more is told in that talk.
+- **Certain enough to choose from** is less often than certain enough to show. The window's kind must have been read
+  (which package 76 is to allow), no other list may fit, every row must be sure, and nothing may have been left out.
 - **In one step, by the owner's word:** EldenNet lights the line for what was said and chooses it. The recommendation
   had been the light alone at first.
 - **Before either is built:** the round with prealpha.22, which holds our rows against the game's; and a look at which
