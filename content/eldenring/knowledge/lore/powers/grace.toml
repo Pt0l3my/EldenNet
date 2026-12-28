@@ -53,7 +53,7 @@ audience = ["kind:tarnished", "kind:guided", "heard"]
 subjects = ["npc:melina"]
 when    = ["true"]
 spoiler = 0
-topics  = ["grace", "guidance", "gold light", "golden light", "golden ray", "ray of light"]
+topics  = ["grace", "guidance", "gold light", "golden light", "golden ray", "ray of light", "light on the ground", "glow on the ground", "glowing on the ground"]
 looks   = ["streak", "pointing", "wisps", "rays", "beams", "arrow", "lines"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
@@ -126,3 +126,20 @@ text    = "The Tarnished say that grace shows them their road: from each place o
   topics  = ["become elden lord", "be elden lord", "becoming elden lord", "how do i become lord"]
   lexicon = ["Elden", "Lord", "Erdtree"]
   text    = "Whoever would be Elden Lord must win two Great Runes at the least from the demigods who hold them, and bring them to the Erdtree."
+
+[[entry]]
+id      = "lore.powers.grace.passing"
+audience = ["kind:tarnished", "kind:guided"]
+when    = ["true"]
+spoiler = 0
+topics  = ["travel fast", "travel faster", "travel quickly", "get there faster", "get there quickly", "get there sooner", "fastest way", "from grace to grace"]
+src     = ["lore-note:powers.grace.passing"]
+content = "base"
+drafted = "assisted"
+review  = "B185-the-practical-questions"
+text    = "From one site of grace a Tarnished can pass in a moment to any other they have found. Out of a tomb or a cave it cannot be done until whatever keeps it is dead."
+
+  [[entry.part]]
+  id      = "hours"
+  topics  = ["make time pass", "make the time pass", "wait until night", "wait for night", "wait for nightfall", "wait until morning", "wait for morning", "until it is dark"]
+  text    = "A Tarnished who rests at grace can sleep on until day or until night, as they wish."

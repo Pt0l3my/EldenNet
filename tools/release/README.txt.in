@@ -11,12 +11,19 @@ on readings of the game that are not all proved yet. If something is off, or
 EldenNet stays quiet and says why, that is the answer this build is there to
 give: Tools, then Bug report, in the menu writes the file to send back.
 
-What to test stands in a small panel over the game, one step at a time. Its
-keys: Pause, it went as expected; F10, something was wrong, with room to say
-what; F8, skip; F9, take a picture; Scroll Lock, a note at any time. Pictures
-show what is on your screen. They and your notes stay on this PC until you
-send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
-panel, set it to borderless window.
+What to test stands in a list over the game, one step at a time. Its keys:
+Pause, it went as expected; F10, something was wrong, with room to say what;
+F8, skip; F9, take a picture; Scroll Lock, a note at any time, which you type
+in the list itself; F7, the list to the other side of the screen. Pictures
+show what is on your screen, without the list. If the game covers the list,
+set it to borderless window.
+
+After the last step, F7 has another use: once you have closed the game, your
+logs, notes and pictures are packed into one file in your Downloads folder,
+and its folder opens. That one file is what to send. It holds what was said in
+the game, and no key; nothing is sent by itself. If you stop before the last
+step, run EldenNet.exe, choose Logs and press "Pack all logs": the same, but
+the oldest pictures stay out where there are too many.
 
 {{/play}}
 {{#dry}}

@@ -57,9 +57,15 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 [[nodiscard]] constexpr bool may_be_picked(std::uint32_t millis) noexcept {
   return millis > kPickOverMs && millis < kPickUnderMs;
 }
+// How fast it is said: letters and marks a second, 0 when its words aren't known.
+[[nodiscard]] std::uint32_t pace_of(std::string_view words, std::uint32_t millis) noexcept;
+// A model that speaks from a slowly said sample runs past the end of a sentence far more often, and the server makes
+// the sentence anew, seconds late: below 10 letters a second one in nine, from 15 on one in a hundred (WHY§2075). So a
+// line said slowly counts as if it were so much further from 8 seconds.
+[[nodiscard]] std::uint32_t slow_as_ms(std::uint32_t pace) noexcept;
 // Of a person's lines: one that is surely theirs before one that may be another's, one whose words are surely its own
-// before one whose aren't, the nearest to 8 seconds, and the first of two alike, so that it is the same each time. Those
-// of `without` are left out.
+// before one whose aren't, the nearest to 8 seconds that isn't said too slowly, and the first of two alike, so that it
+// is the same each time. Those of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
 // Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talk code: the
@@ -72,6 +78,7 @@ struct SamplePerson {
   std::vector<std::uint32_t> rows;
   std::uint32_t talk_code = 0;  // 0: none known
   bool own = false;             // the player wrote them: no log names them
+  std::vector<std::string> also = {};  // what else they may be looked for by, never shown (O278)
   bool operator==(const SamplePerson&) const = default;
 };
 
@@ -107,7 +114,16 @@ class SampleBook {
     std::optional<GameRecording> made;
     bool none = false;  // no recording of theirs makes a sample
     bool own = false;   // SamplePerson's
+    std::vector<std::string> also;  // SamplePerson's
     std::size_t unnamed = 0;  // so many of the rows, from the first, the game has no name for
+
+    // What the page says of them: the choice, or the file they speak from while the choice is being made anew.
+    [[nodiscard]] std::optional<Use> in_use() const {
+      if (use || !ours || !sample || !made) return use;
+      return Use{*made, sample->length_ms, false};
+    }
+    // Whether they speak from it now, so that somebody else may have it too.
+    [[nodiscard]] bool ready() const { return sample && (!use || made == use->recording); }
   };
 
   // Whom EldenNet speaks for, in the order they are shown. The list made anew keeps what was chosen.
@@ -203,6 +219,7 @@ class SampleBook {
   Held& hold(std::string_view id);
   void rebuild();
   void take_file(Entry& e, std::shared_ptr<const Sample> sample);
+  [[nodiscard]] const GameLine* pick(const Entry& e, const Held& h) const;
   void settle(Entry& e, const Held& h);
   void lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed);
   void part(Entry& e, std::vector<GameLine>& lines) const;

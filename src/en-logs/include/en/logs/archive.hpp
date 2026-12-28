@@ -17,6 +17,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace en::logs {
@@ -71,5 +72,13 @@ struct Weighed {
   std::uint64_t written = 0;
 };
 [[nodiscard]] std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t most, std::size_t count);
+
+// Whether a file never goes into an archive, by its name alone, for a folder that goes in whole: a save or a copy of
+// one, a dump, the keys' file, an archive or a part of one.
+[[nodiscard]] bool kept_back(std::string_view name);
+
+// A name for a file from somebody's words: letters, digits, `.`, `_` and `-` alone, one `-` for each run of anything
+// else, none at either end, and 100 at the most. Empty where nothing is left.
+[[nodiscard]] std::string file_stem(std::string_view words);
 
 }  // namespace en::logs

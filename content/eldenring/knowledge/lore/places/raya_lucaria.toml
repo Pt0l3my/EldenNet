@@ -27,6 +27,22 @@ text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have s
   audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
   subjects = ["region:raya_lucaria"]
   when    = ["reached('raya_lucaria')"]
-  topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom"]
+  topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom", "debate parlor"]
   near    = ["library", "lectures"]
   text    = "Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a graveyard where the dead walk."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.raya_lucaria.peril"
+audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
+subjects = ["region:raya_lucaria"]
+when    = ["reached('raya_lucaria')"]
+spoiler = 0
+topics  = ["dangers of the academy", "dangers of raya lucaria"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+src     = ["lore-note:places.raya_lucaria.peril"]
+lexicon = ["Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+text    = "In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight for them. In the graveyard the dead walk."

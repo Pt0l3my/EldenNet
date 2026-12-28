@@ -1,0 +1,17 @@
+# The light check's keys that stand on purpose in a line their character may tell from the start of a journey (the lint's
+# rule KN22; O224, docs/lore's sheet L1 §14): the word names something else there, or it is common knowledge in part and
+# the key still guards the rest. By persona, each key by the short id of its first form (the first six digits of its
+# fingerprint in lexicon/lightcheck.toml), never by its word. A new one asks for the Lore session's word first: a guarded
+# thing that has become common knowledge wants a new key, not a line here.
+bernahl = ["b829f9"]
+diallos = ["b829f9"]
+gideon_ofnir = ["30cc30"]
+gostoc = ["4ad262", "741678"]
+gowry = ["1509bc"]
+hyetta = ["5d15c4"]
+melina = ["289861"]
+patches = ["b829f9"]
+rya = ["6c6542"]
+sellen = ["30cc30", "bb3e24"]
+seluvis = ["30cc30"]
+varre = ["8a6a6b"]

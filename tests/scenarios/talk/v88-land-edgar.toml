@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["The Weeping Peninsula is Godrick's"]
+prompt_has = ["Godrick rules the Weeping Peninsula from Stormveil"]
 
 [[step]]
 do = "esc"
@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Folk are afraid of the roads after dark", "A great tomb of stone walks the peninsula"]
+prompt_has = ["Folk are afraid of the roads after dark", "a great tomb of stone walks on legs of its own"]
 
 [[step]]
 do = "esc"
@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["the road runs south to Morne"]
+prompt_has = ["the road ends at Castle Morne"]
 
 [[step]]
 do = "esc"

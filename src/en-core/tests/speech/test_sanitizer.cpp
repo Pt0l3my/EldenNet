@@ -241,6 +241,10 @@ TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, 
   CHECK(texts(whole("Recall: x\nRecall: the ford.\n**Recall:** the weir.\nAye.")) == V{"Aye."});
   CHECK(texts(whole("Recall: x\nRecall: the ford.\nRecall: aye, the weir.")) == V{"Aye, the weir."});
   CHECK(texts(whole("Recall: x\nRecall: nothing\nRecall: Aye.\n")) == V{"Aye."});
+  // Two gone so, and the last is a note too: a reply of nothing but notes has no answer (e687), whole or cut short.
+  CHECK(whole("Recall: x\nRecall: the ford.\nRecall: the weir.\nRecall: the tide, and who").sentences.empty());
+  CHECK(whole("Recall: x\nRecall: a.\nRecall: b.\nRecall: c.\nRecall: d.\nRecall: e.\n").sentences.empty());
+  CHECK(texts(whole("Recall: x\nRecall: the ford.\nRecall: the weir.\nAye.")) == V{"Aye."});
   CHECK(texts(whole("Recall: x\nRecall:\nAye.\nNo.")) == V{"Aye.", "No."});  // the label alone, then the answer
   // Not a Recall line: another word, no colon, or later in the reply.
   CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});

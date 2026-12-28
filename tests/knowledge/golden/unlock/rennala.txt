@@ -21,6 +21,12 @@ known topic fact s0 text lore.beasts.horrors.star_beasts
     them without a touch.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.by_name.moongrum
+    Moongrum was one of the knights of the Carian royal house. There were never twenty of them, and yet they held their
+    own against the best that the Golden Order sent.
+known topic fact s0 text lore.figures.by_name.miriam
+    Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
+    of the lake.
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
@@ -54,6 +60,9 @@ known topic fact s0 text lore.peoples.sorcerers.joined
 known topic fact s0 text lore.peoples.sorcerers.joined#seed
     The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make
     the seed of a star.
+known topic fact s0 text lore.peoples.sorcerers.starcallers
+    Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
+    chose that name for themselves, and they turn on whoever comes near.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -68,8 +77,8 @@ known topic fact s0 text lore.places.liurnia.academy_ways#key
 known topic fact s0 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 known topic fact s0 text lore.places.liurnia.traders
-    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
-    the far end of the bridge that runs south-east from the academy's gate.
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
+    the south-east of the academy, where the bridge from its gate comes to an end.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -112,8 +121,8 @@ known topic rumour s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic rumour s0 text lore.figures.as_found.gowry
-    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
-    with a sick girl.
+    An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
+    shack near Sellia.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -131,6 +140,9 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.ancients.broken_city
+    One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
+    and its own stars went out.
 known topic rumour s0 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -149,7 +161,8 @@ known topic rumour s0 text lore.places.liurnia.shallows#rose
 known topic rumour s0 text lore.places.liurnia.shallows#boilprawn
     The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 known topic rumour s0 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 known topic rumour s0 text lore.places.liurnia.highways#bellum
     The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
 known topic rumour s0 text lore.places.liurnia.highways#west
@@ -194,8 +207,8 @@ known topic rumour s0 text lore.places.liurnia.ruins#converted
 known topic rumour s0 text lore.places.liurnia.ruins#fringe
     The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
-    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
-    at whoever comes near.
+    A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
+    strikes at whoever comes near.
 known topic rumour s0 text lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
@@ -217,14 +230,30 @@ known topic rumour s0 text lore.places.liurnia.tombs#black_knife
 known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
-known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
+known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
     Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a
     troll who was a knight of Caria.
-known topic rumour s0 text lore.places.liurnia.tombs#malefactor
+known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic rumour s0 text lore.places.liurnia.tombs#royal_grave
+    The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
+    to it is through the house and out at the back.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic rumour s0 text lore.places.liurnia.wayside#ainsel_well
+    The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem
+    before it. A lift in it goes far down.
+known topic rumour s0 text lore.places.liurnia.wayside#temple_quarter
+    The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+known topic rumour s0 text lore.places.liurnia.wayside#revenger
+    The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+known topic rumour s0 text lore.places.liurnia.wayside#artists_shack
+    The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
+    picture in it.
+known topic rumour s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.
@@ -245,6 +274,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ after_morgott
 = as @ after_godrick
@@ -258,6 +290,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ after_radahn
 = as @ after_godrick
@@ -274,6 +309,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ ashen
 = as @ after_godrick
@@ -288,6 +326,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
@@ -303,6 +344,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ erdtree_burned
 = as @ after_godrick
@@ -316,6 +360,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ festival
 = as @ after_godrick
@@ -329,6 +376,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ fresh
 = as @ after_godrick
@@ -339,6 +389,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == rennala @ late_on
 = as @ after_godrick
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
+- known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -349,8 +401,18 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 
 == rennala @ midway
 = as @ after_godrick
@@ -372,6 +434,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == rennala @ two_runes
 = as @ after_godrick
@@ -385,3 +450,6 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.

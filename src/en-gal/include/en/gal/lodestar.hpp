@@ -1627,6 +1627,30 @@ struct PointsFound {
   std::vector<std::uint32_t> walked, under_way;
 };
 
+// The numbers that turn with the view (the compass, O280; Engine's K1214; lodestar_trial.hpp's TurnSeek): counts alone;
+// the numbers themselves are in the file beside this report.
+//   walked: rows of 4, a root each and then what the image's statics point to: the objects met, those read, those refused,
+//     and how it ended (0 the room for objects was full, 1 whole, 2 its time was up).
+//   by_depth: the objects met, by their steps from the root.
+//   passes: rows of 6: which (1 to 4), the objects read, refused, the numbers that went on, those beyond the room, and the
+//     objects that had moved.
+struct TurnsFound {
+  std::uint32_t looks = 0, unread = 0;  // looks; and those in which the heading did not read
+  std::uint32_t stage = 0, again = 0;   // the stage reached; and passes begun anew, as the view had moved
+  std::uint32_t statics = 0;            // objects the image's statics point to: entered last
+  std::uint32_t late_left = 0;          // ways to one of them that were not taken
+  std::uint64_t kept_bytes = 0;         // copied of the objects met
+  std::uint32_t kept_more = 0;          // objects beyond the room for copies
+  bool deepest = false;                 // the cap on steps was met: something lay beyond it
+  std::uint32_t followed = 0, followed_more = 0;  // numbers followed; and those beyond the room
+  std::uint32_t holders = 0, holders_more = 0;    // objects on the way to one whose still numbers were read; and beyond the room
+  std::uint32_t turned = 0;                       // degrees the view has turned while they were
+  std::uint64_t changes = 0, bytes = 0;           // new values written; the file's bytes
+  std::uint32_t cut = 0;                          // looks whose time did not reach every number followed
+  bool full = false;                              // the file's cap was met
+  std::vector<std::uint32_t> walked, by_depth, passes;
+};
+
 // The proof of the talk's words by EldenNet's own reader (lodestar_trial.hpp's WordsProof): counts alone. No number of a
 // line or of a text, and no word.
 //   state: ErBackend::TalkWordsSeen's (0 unasked, 1 proving, 2 ready, 3 off), with what failed: the sheet's ParamMiss,
@@ -1645,7 +1669,8 @@ struct WordsFound {
 // The trials that change something in the game for a moment (O268; en-trial): counts and times alone, with no address,
 // no handle and no number of a line.
 //   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
-//     3 its texts, 4 its voices, 5 both), its press, whether it began and ended, why it ended early (Director::Why),
+//     3 its texts, 4 its voices, 5 both, 6 its voices at a number near that no sound has, 7 at one far off, 8 as 6 and the
+//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone), its press, whether it began and ended, why it ended early (Director::Why),
 //     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
 //     and when after its press it began.
 //   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
@@ -1654,11 +1679,15 @@ struct WordsFound {
 //   lines: rows of kLineColumns, a line spoken in a step of the talk's each, never by its number: the press before it,
 //     which it is of the lines since that press (from 1), its place in the talk learned (from 1; 0 for another), when it
 //     began after the first one there, and how long it stood, in ms.
+//   sound: the silent sounds, never by their numbers: how the asking went (0 no step wants one, 1 not asked or not yet
+//     answered, 2 found, 3 there is none, 4 no answer), then of the longest and of the shorter one each where it lies
+//     (0 there is none, 1 with the person's own voices, 2 in the common ones) and how long it lasts, in ms.
 struct TrialsFound {
   static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
   std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
+  std::array<std::uint32_t, 5> sound{};
   std::vector<std::uint32_t> spans, places, lines;
 };
 
@@ -1820,6 +1849,7 @@ struct Found {
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
   std::optional<PointsFound> points;  // the points that move with a body (the head's job)
+  std::optional<TurnsFound> turns;    // the numbers that turn with the view (the compass)
   std::optional<TrialsFound> trials;  // the trials that write (O268)
   std::optional<WordsFound> words;    // the talk's words, proved by EldenNet's own reader
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)

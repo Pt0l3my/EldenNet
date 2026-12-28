@@ -49,8 +49,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -147,7 +147,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -176,8 +176,8 @@ known topic fact s0 text lore.places.altus.plateau#stormcaller
 known topic fact s0 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
 known topic fact s0 text lore.places.altus.guard
-    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
-    lead them.
+    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead
+    them, and they take every stranger for an enemy.
 known topic fact s0 text lore.places.altus.guard#bridge
     In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
 known topic fact s0 text lore.places.altus.caves#sages
@@ -207,7 +207,7 @@ known topic fact s0 text lore.places.altus.tombs#unsightly
 known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic fact s0 text lore.places.altus.tombs#auriza
+known topic fact s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic fact s0 text lore.places.altus.tombs#side_tomb
@@ -216,14 +216,23 @@ known topic fact s0 text lore.places.altus.tombs#side_tomb
 known topic fact s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic fact s0 text lore.places.altus.tombs#lineage_gaol
+known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic fact s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps a shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
+known topic fact s0 text lore.places.altus.wayside#pastures
+    Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
+    the village, and burning dead walk the eastern one.
+known topic fact s0 text lore.places.altus.wayside#lookout
+    A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
+    hold the fields before it.
+known topic fact s0 text lore.places.altus.peril
+    On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
+    stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
 known topic fact s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic fact s0 text lore.places.leyndell.capital#dragon
@@ -236,6 +245,15 @@ known topic fact s0 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 known topic fact s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic fact s0 text lore.places.leyndell.wayside#erdtree_church
+    The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts.
+known topic fact s0 text lore.places.leyndell.wayside#colosseum
+    The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
+known topic fact s0 text lore.places.leyndell.wayside#isolated_tower
+    The Isolated Divine Tower stands apart from the others, and no road goes there.
+known topic fact s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic fact s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
@@ -295,8 +313,14 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic rumour s0 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
+known topic rumour s0 text lore.figures.by_name.godefroy
+    Godefroy was of Godrick's family, and sewed the limbs of others to himself as Godrick did. A knight of Leyndell took
+    him captive when the city was first besieged, and he was shut in a stone gaol in Altus.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn#dragons
@@ -310,21 +334,30 @@ known topic rumour s0 text lore.peoples.homelands.eochaid
     owner's will alone.
 known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
+known topic rumour s0 text lore.peoples.soldiery.hound_knights
+    Bloodhound knights wear a knight's armour but go on all fours, like the hounds they are named for, and leap in with
+    a great curved blade. None has been heard to speak. No one tracks prey as they do, and each answers to a single
+    lord.
 known topic rumour s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
+    The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 text lore.places.leyndell.wayside#catacombs
+    The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
+    circles there.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -365,7 +398,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -390,7 +423,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -409,7 +442,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
 + known topic fact s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -419,7 +452,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -439,7 +472,7 @@ known topic rumour s0 text lore.things.arms.storied
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -458,7 +491,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -468,6 +501,7 @@ known topic rumour s0 text lore.things.arms.storied
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.leyndell.peril#streets
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -481,6 +515,9 @@ known topic rumour s0 text lore.things.arms.storied
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic fact s3 v1 lore.places.leyndell.peril#streets
+    Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
+    monsters.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -490,7 +527,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -511,7 +548,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -541,7 +578,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -562,7 +599,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -581,9 +618,14 @@ known topic rumour s0 text lore.things.arms.storied
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.altus.tombs#auriza
+- known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic fact s0 v0 lore.places.leyndell.peril#streets
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+- known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known always fact s2 text bio_knows_when_0
@@ -594,8 +636,17 @@ known topic rumour s0 text lore.things.arms.storied
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic fact s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic fact s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic fact s3 v1 lore.places.leyndell.peril#streets
+    Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
+    monsters.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -604,8 +655,13 @@ known topic rumour s0 text lore.things.arms.storied
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
++ known topic rumour s2 v1 lore.places.altus.shaded_castle#holder
+    Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -641,7 +697,7 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad

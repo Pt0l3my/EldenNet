@@ -11,6 +11,7 @@ id      = "lore.places.stormhill.hill"
 when    = ["true"]
 spoiler = 0
 topics  = ["hill", "hill road", "gale", "windy", "this wind", "wind here", "so much wind", "all this wind", "the wind always", "the wind blow"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here", "road go"]
 see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]

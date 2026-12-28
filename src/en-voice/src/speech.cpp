@@ -46,23 +46,25 @@ void Speech::use(Server server) {
   client_ = std::move(client);  // the running one holds the former until it has seen the stop
 }
 
-std::uint64_t Speech::ask(Line line) {
+std::uint64_t Speech::ask(Line line, bool first) {
   std::uint64_t number = 0;
   {
     const std::lock_guard lock(mutex_);
     if (ending_ || !client_ || !thread_.joinable() || waiting_.size() >= kQueueMost) return 0;
     number = next_++;
-    waiting_.push_back({number, std::move(line)});
+    waiting_.insert(first ? waiting_.begin() : waiting_.end(), Job{number, std::move(line)});
   }
   wake_.notify_one();
   return number;
 }
 
-void Speech::drop(std::uint64_t job) {
+bool Speech::drop(std::uint64_t job) {
   const std::lock_guard lock(mutex_);
   std::erase_if(waiting_, [&](const Job& j) { return j.number == job; });
   std::erase_if(made_, [&](const Made& m) { return m.job == job; });
-  if (running_ == job) drop_running();
+  if (running_ != job) return false;
+  drop_running();
+  return true;
 }
 
 void Speech::drop_all() {

@@ -127,6 +127,11 @@ class Surfaces {
   // On T1 at connect, before any submit: null when the caps it needs are missing or a step fails (`report` says why).
   [[nodiscard]] static std::unique_ptr<Surfaces> make(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
                                                       const GraceUiConnectAnswer& answer, SurfacesReport& report);
+  // The same for a read round's connection (Options::steps_only): what the list of steps is drawn with, and no hotkey,
+  // no chord, no input and no panel but the list's own, which show_steps makes.
+  [[nodiscard]] static std::unique_ptr<Surfaces> make_steps(const graceui::Api& api, GraceUiConsumer me,
+                                                            const Fonts& fonts, const GraceUiConnectAnswer& answer,
+                                                            SurfacesReport& report);
   ~Surfaces();
   Surfaces(const Surfaces&) = delete;
   Surfaces& operator=(const Surfaces&) = delete;
@@ -281,6 +286,9 @@ class Surfaces {
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
+  [[nodiscard]] bool make_look(const Fonts& fonts, const GraceUiConnectAnswer& answer, SurfacesReport& report);
+  void take_wake(SurfacesReport& report);
+  void take_display(const GraceUiConnectAnswer& answer) noexcept;
   void describe_talk();
   void release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason);
   GraceUiStatus take_input(bool mouse, GraceUiInputAnswer& a);
@@ -380,6 +388,7 @@ class Surfaces {
   proto::steps::View steps_view_;
   bool steps_due_ = false;
   bool steps_menu_ = false;
+  steps::MenuLook steps_look_;
   std::uint32_t steps_glyphs_ = 0;  // the faces' generation its last list was laid out with
   std::optional<proto::PageId> page_seen_;
   proto::PageKind page_seen_kind_ = proto::PageKind::Speech;

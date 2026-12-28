@@ -736,7 +736,10 @@ void FakeWorld::build_image(const WorldOptions& options) {
                     "figure = { off = 0x70, ty = \"ptr\", far = true, group = \"world\", status = \"lead\" }\n");
       layout +=
           "\n[class.figure]\ncopy_size = 0x20\nstatus = \"lead\"\n"
-          "fields = { pose = { off = 0x18, ty = \"ptr\", group = \"world\" } }\n"
+          "fields = { pose = { off = 0x18, ty = \"ptr\", group = \"world\" }, "
+          "rig = { off = 0x10, ty = \"ptr\", group = \"world\" } }\n"
+          "\n[class.figure_rig]\ncopy_size = 0x20\nstatus = \"lead\"\n"
+          "fields = { joints = { off = 0x18, ty = \"ptr\", group = \"world\" } }\n"
           "\n[class.figure_pose]\ncopy_size = 0x30\nstatus = \"lead\"\n"
           "fields = { joints = { off = 0x28, ty = \"ptr\", group = \"world\" } }\n"
           "\n[joints]\nrow_size = 0x30\n"
@@ -744,7 +747,17 @@ void FakeWorld::build_image(const WorldOptions& options) {
           "aside_mm = 1000\ncrown_mm = 200\nstatus = \"lead\"\n"
           // A giant, whose joints are counted another way.
           "[[joints.body]]\nmodel = 4711\nneck = 1\nhead = 0\nneck_mm = [900, 1000]\nup_mm = [3000, 7000]\n"
-          "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"lead\"\n";
+          "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"lead\"\n"
+          // And one whose rows are of the table in the body's own axes.
+          "[[joints.body]]\nmodel = 4712\naxes = \"body\"\nneck = 1\nhead = 2\nneck_mm = [650, 850]\n"
+          "up_mm = [4500, 6500]\naside_mm = 2000\ncrown_mm = 1125\nstatus = \"lead\"\n";
+      const std::string pos = "fields = { pos = { off = 0x10, ty = \"vec3f\", group = \"world\" } }";
+      const std::size_t motion = layout.find(pos);
+      if (motion != std::string::npos) {
+        layout.replace(motion, pos.size(),
+                       "fields = { pos = { off = 0x10, ty = \"vec3f\", group = \"world\" }, "
+                       "turn = { off = 0x0, ty = \"vec4f\", group = \"world\" } }");
+      }
     }
   }
   clock_bits_ = options.clock_bits;

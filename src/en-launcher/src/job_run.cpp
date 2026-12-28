@@ -23,10 +23,12 @@ using proto::Unexpected;
 namespace {
 
 // A run's files by the names the round and the launcher give them; anything else in the folder is not ours to name.
-constexpr std::array<std::string_view, 9> kOurs{
+constexpr std::array<std::string_view, 10> kOurs{
     kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin", "lodestar-points.bin",
-    "eldennet.log", "launcher.log",        kNotesFile,            kAnswersFile};
+    "lodestar-turns.bin", "eldennet.log",  "launcher.log",        kNotesFile,            kAnswersFile};
 constexpr std::string_view kShots = "shots";
+constexpr std::string_view kPackWord = "pack-asked.txt";
+constexpr std::array<std::string_view, 2> kPackBeside{"start-files.log", "launcher-last.log"};
 
 std::string hex(std::span<const std::uint8_t> bytes) {
   constexpr char digits[] = "0123456789abcdef";
@@ -220,6 +222,78 @@ bool write_job_summary(const fs::path& probe, std::string_view id) {
                                      hex(kept->sha256) + "\", \"runs\": [" + runs + "\n]}\n");
 }
 
+bool ask_pack(const fs::path& probe, std::string_view id) {
+  return !gal::job::folder_of(id).empty() && put(probe / kPackWord, id);
+}
+
+bool take_pack(const fs::path& probe, std::string_view id) {
+  std::string said;
+  {
+    std::ifstream in(probe / kPackWord, std::ios::binary);
+    std::getline(in, said);
+  }
+  std::error_code ec;
+  fs::remove(probe / kPackWord, ec);
+  return !said.empty() && said == id;
+}
+
+std::string pack_name(std::string_view id, std::string_view stamp) {
+  if (gal::job::folder_of(id).empty()) return {};
+  std::string out = "EldenNet-" + std::string(id);
+  if (stamp.size() >= 8 && stamp.substr(0, 8).find_first_not_of("0123456789") == std::string_view::npos) {
+    out += "-" + std::string(stamp.substr(0, 4)) + "-" + std::string(stamp.substr(4, 2)) + "-" +
+           std::string(stamp.substr(6, 2));
+  }
+  return out;
+}
+
+std::vector<PackFile> pack_files(const fs::path& probe, const fs::path& crashes, std::string_view id) {
+  std::vector<PackFile> out;
+  const std::string name = gal::job::folder_of(id);
+  if (name.empty()) return out;
+  for (const std::string_view beside : kPackBeside) {
+    if (is_file(probe / beside)) out.push_back({probe / beside, std::string(beside)});
+  }
+  // The job's last run began when its copy of the job file was written: a record from before that is another run's.
+  std::optional<fs::file_time_type> began;
+  for (std::uint32_t n = 0; n <= kMaxAgain; ++n) {
+    const fs::path copy = (n == 0 ? probe / name : probe / name / again_folder(n)) / kJobCopy;
+    std::error_code ec;
+    const auto at = fs::last_write_time(copy, ec);
+    if (!ec && (!began || at > *began)) began = at;
+  }
+  if (!began) return out;
+  const std::size_t logs = out.size();
+  std::error_code ec;
+  for (fs::directory_iterator it(crashes, ec), end; !ec && it != end; it.increment(ec)) {
+    const std::string record = it->path().filename().string();
+    if (!record.starts_with("crash-") || !record.ends_with(".json") || !is_file(it->path())) continue;
+    std::error_code no_time;
+    const auto at = fs::last_write_time(it->path(), no_time);
+    if (!no_time && at >= *began) out.push_back({it->path(), record});
+  }
+  std::sort(out.begin() + static_cast<std::ptrdiff_t>(logs), out.end(),
+            [](const PackFile& a, const PackFile& b) { return a.name < b.name; });
+  return out;
+}
+
+bool is_job_file(std::string_view path) noexcept {
+  constexpr std::string_view kAgain = "again-";
+  bool first = true;
+  if (path.starts_with(kAgain)) {  // a later run's: the same names, but for the summary of them all
+    const std::size_t end = path.find('/');
+    if (end == std::string_view::npos || end == kAgain.size()) return false;
+    const std::string_view n = path.substr(kAgain.size(), end - kAgain.size());
+    if (n.find_first_not_of("0123456789") != std::string_view::npos) return false;
+    path.remove_prefix(end + 1);
+    first = false;
+  }
+  if (const std::size_t at = path.find('/'); at != std::string_view::npos) {
+    return path.substr(0, at) == kShots && proto::watch::is_shot_name(path.substr(at + 1));
+  }
+  return (first && path == kJobSummary) || std::find(kOurs.begin(), kOurs.end(), path) != kOurs.end();
+}
+
 std::string job_line(const CheckedJob& checked) {
   std::uint32_t waits = 0, seconds = 0, asks = 0;
   for (const gal::job::Step& s : checked.job.steps) {
@@ -235,7 +309,7 @@ std::string job_line(const CheckedJob& checked) {
          " ranges=" + std::to_string(checked.job.ranges.size()) +
          " sheets=" + std::to_string(checked.job.sheets.size()) + " items=" + (checked.job.items ? "1" : "0") +
          " fields=" + std::to_string(checked.job.fields.size()) + (checked.job.bodies ? " bodies=1" : "") +
-         (checked.job.points ? " points=1" : "") +
+         (checked.job.points ? " points=1" : "") + (checked.job.turns ? " turns=1" : "") +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;
 }

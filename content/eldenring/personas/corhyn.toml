@@ -83,6 +83,17 @@ to = "lore.powers.golden_order.order#hunters"
 [[belongs.tie]]
 to = "lore.peoples.albinaurics.made_folk#scorned"
 
+[[belongs.tie]]                     # on the plateau's roads he sees for himself who keeps them (B188)
+to = "lore.places.altus.peril"
+when = ["passed('corhyn.left_hold')"]
+spoiler = 2
+
+[[belongs.tie]]                     # he asks the Tarnished where his master is: nobody's hearsay tells him first (B172)
+to = "lore.figures.as_found.goldmask"
+when = ["passed('corhyn.found_master')"]
+spoiler = 2
+inside = true
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

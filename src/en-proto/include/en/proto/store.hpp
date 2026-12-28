@@ -286,6 +286,28 @@ struct Forget {
   std::string persona;
   Pt at_pt = 0;
 };
+// One of a character's memories, taken away or worded anew by the player's own hand (O282; MEM §9.7). `item` names it:
+// a keepsake or an entry of the lived layer by its id (k3, t1, a2, l1, s, m), or one of the words below. What is taken
+// away goes from every version kept, so that an older save doesn't bring it back; so does a keepsake's, an entry's or
+// a name's new wording, while a new summary or feeling is the newest version's alone, for the earlier ones tell of an
+// earlier time. With any of them, the lines the journal has taken in are told word for word no longer: they would say
+// the old again. Invalid when nobody holds such a memory.
+struct ChangeMemory {
+  std::uint16_t journey = 1;
+  std::string persona;
+  std::string item;
+  std::optional<std::string> text;  // the new wording; none: it goes
+};
+inline constexpr std::string_view kSummaryItem = "summary";  // the journal's: how things stand between the two
+inline constexpr std::string_view kFeelingItem = "feeling";  // what the last talk left
+inline constexpr std::string_view kNameItem = "name";        // the name the Tarnished gave, or was heard to give
+// The last talk, word for word, and the memory still to be written of it: it can go and can't be worded anew. The
+// player's own record of it (History › Conversations) stays.
+inline constexpr std::string_view kTalkItem = "talk";
+// The most bytes an item's new wording takes, about what the memory model may write there, for it stands in the same
+// prompts; 0 for the last talk, and for an item nobody can hold.
+[[nodiscard]] std::size_t item_words_max(std::string_view item) noexcept;
+[[nodiscard]] bool is_item(std::string_view item) noexcept;  // it is one that somebody could hold
 // The journey's first flag frame (speaking up's fold, MEM §12.14; WHY§847): kept in `meta` as `first_frame.<journey>`.
 // The first one written stands; `replace` is for a JourneyChanged's frame, which is that journey's start by definition.
 struct PutFirstFrame {
@@ -412,6 +434,7 @@ struct PoolQuery {
 struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Characters, db::Browse, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
+                          db::ChangeMemory,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
                           db::EventsForFold, db::PageQuery, db::PutReached, db::PutBook, db::PutSighting, db::PutPicture,
                           db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
@@ -597,10 +620,19 @@ struct JourneyRow {
   bool current = false;
   friend bool operator==(const JourneyRow&, const JourneyRow&) = default;
 };
+// The last talk that a persona still holds word for word (BundleResult's prev_tail is its end).
+struct LastTalk {
+  RowId conv = 0;
+  EventId last = 0;  // its last line
+  Pt pt = 0;         // that line's
+  friend bool operator==(const LastTalk&, const LastTalk&) = default;
+};
 struct MemoryCard {
   std::string persona;
   std::vector<FactRow> facts;
   std::optional<JournalVersion> journal;  // the newest version
+  std::optional<LivedVersion> lived;      // likewise
+  std::optional<LastTalk> talk;
   // The talk lines its keepsakes cite ("e:<id>", MEM §2.3) that belong to a conversation: (event id, conversation id),
   // by event id. The Journey's steps open a talk with the memories kept from it (PAGES §4.6.4, WHY§1126).
   std::vector<std::pair<EventId, RowId>> cites;

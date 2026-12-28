@@ -79,6 +79,7 @@ void StoreCore::close() noexcept {
   choice_.reset();
   pt_.reset();  // the file closes with its Db
   reading_ = false;
+  undo_copied_ = false;
 }
 
 Result<void> StoreCore::init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
@@ -417,6 +418,18 @@ db::Opened StoreCore::do_resolve(const db::Resolve& r, std::optional<Fault>& fau
   return std::move(*finished);
 }
 
+// The copy that a memory changed by hand can be taken back from (O282): one before the first change of a run of the
+// game, not before each, for only the newest few are kept and the start's own copy is among them.
+Result<void> StoreCore::undo_copy() {
+  if (undo_copied_) return {};
+  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) {
+    const Fault f = b.error();
+    return Unexpected{f == Fault::Corrupt || f == Fault::NotADb ? f : Fault::Backup};
+  }
+  undo_copied_ = true;
+  return {};
+}
+
 Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
   // MEM §9.5: a backup first (the undo), then one transaction, then the WAL emptied so the rows do not linger in it.
   // A copy that cannot be written is no fault of the file it copies, which is as it was: nothing is forgotten, and
@@ -620,6 +633,14 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           auto rows = forget(f);
                           if (!rows) return failed(seq, rows.error());
                           return proto::DbResult{seq, db::Done{}};
+                        },
+                        [&](const db::ChangeMemory& c) -> proto::DbResult {
+                          if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
+                          if (auto b = undo_copy(); !b) return failed(seq, b.error());
+                          proto::DbResult r = write([&] { return change_memory(*pt_, c); });
+                          // As after a Forget: the old words do not linger in the WAL.
+                          if (!std::holds_alternative<db::Failed>(r.result)) (void)checkpoint(pt_->db, true);
+                          return r;
                         },
                         [&](const db::Checkpoint&) -> proto::DbResult {
                           // Passive: it never waits for a reader. A failed sync or write is a fault like any other.

@@ -23,9 +23,12 @@ server nothing is sent and nobody speaks.
 ## Voices from your game
 
 Voice › Voice samples lists everybody your game has recordings of, and EldenNet's other characters too. Choose
-somebody to see each recording with its words and its length, and the one in use.
+somebody to see each recording with its words and its length, and the one in use. Many are listed by the name of a
+first meeting, or by how they look, until your game has told you their name: **Find a character** knows that name too.
 
-- EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
+- EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, near 8, and not said too slowly. From a
+  very slow one some speech models miss the end of a sentence, and the voice comes seconds late.
+- Where that keeps happening with one it chose, it takes another. What you chose stays.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
 - **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
   **Say it**, under How it sounds, has it say what you write there.
@@ -70,6 +73,10 @@ with yours still at hand. **Remove** there takes it off this character alone: it
 
 **What it says** may stay empty. Some servers come closer to the voice when they are told the words of the part in use.
 **Save the words** keeps them.
+
+Whatever your file is called, your speech server gets it under the character's name, such as `Lantern Keeper.wav`, and
+your own voice as `Tarnished.wav`. Some servers keep each voice they were given and go on using that copy. If a
+character still speaks with the old voice after you chose another, delete the copy with that name on your server.
 
 A voice marked **Can't be read** is still yours. Another program may have its file open: turn it off and on again to
 try once more. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come

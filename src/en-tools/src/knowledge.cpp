@@ -50,6 +50,7 @@
 #include "en/core/content.hpp"
 #include "en/core/core.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/speech_content.hpp"  // kLightPath
 #include "en/core/units_lint.hpp"
 #include "eval_run.hpp"    // read_content_folder
 #include "golden_run.hpp"  // read_file
@@ -71,7 +72,8 @@ void knowledge_usage(bool golden) {
                       "                              [--characters FILE]\n"
                       "       eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE\n"
                     : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
-                      "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
+                      "                            [--light-open FILE] [--overrides DIR]... [--bind ID=FILE]...\n"
+                      "                            [--characters FILE]\n",
              stderr);
 }
 
@@ -87,6 +89,7 @@ struct Args {
   std::vector<std::string> lines;  // explain --line: what the Tarnished types, for the names read in it
   bool explain = false;
   bool inside = false;   // explain --inside: every tie from inside, beside the text it gives
+  std::string light_open;  // lint --light-open: the light check's keys that may stand in an open line (KN22)
   bool release = false;
   bool update = false;
   bool per_npc = false;  // golden update: write one file per character and an index (the form is kept afterwards)
@@ -238,6 +241,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       a.lines.emplace_back(argv[++i]);
     } else if (s == "--inside" && explain) {
       a.inside = true;
+    } else if (s == "--light-open" && more && !golden && !explain && a.light_open.empty()) {
+      a.light_open = argv[++i];
     } else if (s == "--release" && !golden) {
       a.release = true;
     } else if (s == "--per-npc" && golden) {
@@ -421,7 +426,7 @@ int run_lint_knowledge(int argc, char** argv) {
   core::UnitLintOptions options;
   options.release = args->release;
   std::size_t errors = 0, warnings = 0, reports = 0;
-  std::vector<core::UnitFinding> self_block;
+  std::vector<core::UnitFinding> self_block, keys;
   // The rest of the content's rules, by the core's own load: the wording lints, the cards' and the profiles' seed
   // lines, the indexes. A folder that passes here loads in the game, so a profile is checked with no build.
   {
@@ -436,9 +441,27 @@ int run_lint_knowledge(int argc, char** argv) {
       ++warnings;
     }
     if (errors == 0) self_block = core::lint_self_block(core.directory().pack().personas, core.knowledge(), world->states);
+    if (errors == 0 && !args->light_open.empty()) {
+      const auto text = read_file(args->light_open, core::kContentFileMaxBytes);
+      const auto known = text ? core::parse_light_open(*text) : std::nullopt;
+      const auto first = std::find_if(world->states.begin(), world->states.end(),
+                                      [](const core::LintState& s) { return s.name == "fresh"; });
+      const auto file = std::find_if(world->files.rbegin(), world->files.rend(),
+                                     [](const core::ContentFile& f) { return f.path == core::kLightPath; });
+      if (!known || first == world->states.end() || file == world->files.rend()) {
+        std::fputs("knowledge: --light-open: a TOML file of short ids by persona, a state named fresh, and the keys\n",
+                   stderr);
+        return 2;
+      }
+      const auto light = core::parse_light(file->text);  // the load above has read it
+      if (light) {
+        keys = core::lint_light_keys(*light, core.directory().pack().personas, core.knowledge(), *first, *known);
+      }
+    }
   }
   std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
   for (core::UnitFinding& f : self_block) findings.push_back(std::move(f));
+  for (core::UnitFinding& f : keys) findings.push_back(std::move(f));
   for (core::UnitFinding& f : core::lint_calls(world->files)) findings.push_back(std::move(f));
   if (args->release) {
     for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));

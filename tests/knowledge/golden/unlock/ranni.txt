@@ -56,8 +56,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -143,6 +143,9 @@ known topic fact s0 text lore.peoples.sorcerers.joined
 known topic fact s0 text lore.peoples.sorcerers.joined#seed
     The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make
     the seed of a star.
+known topic fact s0 text lore.peoples.sorcerers.starcallers
+    Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
+    chose that name for themselves, and they turn on whoever comes near.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
@@ -218,6 +221,9 @@ known topic fact s0 text lore.powers.spirits.ashes#tuner
 known topic fact s0 text lore.powers.spirits.ashes#glovewort
     What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
     ashes of the renowned need ghost glovewort, and that is rarer.
+known topic fact s0 text lore.things.gathered.grave_violets
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
@@ -231,8 +237,14 @@ known topic rumour s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic rumour s0 text lore.figures.as_found.gowry
-    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
-    with a sick girl.
+    An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
+    shack near Sellia.
+known topic rumour s0 text lore.figures.by_name.moongrum
+    Moongrum was one of the knights of the Carian royal house. There were never twenty of them, and yet they held their
+    own against the best that the Golden Order sent.
+known topic rumour s0 text lore.figures.by_name.miriam
+    Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
+    of the lake.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -243,6 +255,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.ancients.broken_city
+    One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
+    and its own stars went out.
 known topic rumour s0 text lore.peoples.commoners.folk#few
     Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic rumour s0 text lore.peoples.commoners.folk#children
@@ -274,10 +289,13 @@ known topic rumour s0 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -321,6 +339,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -336,6 +357,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -358,6 +382,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -375,6 +402,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -391,6 +421,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -408,6 +441,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -424,6 +460,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -442,8 +481,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -461,8 +500,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -478,6 +517,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -485,7 +527,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 
@@ -513,11 +556,14 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -565,6 +611,9 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

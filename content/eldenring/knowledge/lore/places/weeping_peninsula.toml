@@ -22,19 +22,20 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
-  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the road runs south to Morne, and goes no farther."
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "out of here", "do I leave"]
+  text    = "The only road onto the Weeping Peninsula comes from Limgrave in the north, over the long bridge, which soldiers have been seen holding. In the south the road ends at Castle Morne."
 
   [[entry.part]]
   id      = "tomb"
-  topics  = ["walking tomb", "tomb", "bell", "headless"]
+  topics  = ["walking tomb", "tomb", "tolling bell", "headless"]
   near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
-  text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
+  text    = "In the west of the Weeping Peninsula a great tomb of stone walks on legs of its own, tolling a bell, and headless knights keep near it."
 
   [[entry.part]]
   id      = "castle"
   subjects = ["npc:edgar", "npc:irina"]
   topics  = ["castle morne", "morne", "southern castle", "castle"]
+  near    = ["out of this land", "leave this land", "beyond this", "further on", "beyond here"]    # B190
   text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
 
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
@@ -55,7 +56,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "ailing"
   topics  = ["ailing village", "sick village", "mad villagers"]
-  near    = ["village"]
+  near    = ["village", "who else lives"]
   lexicon = ["Ailing", "Village"]
   text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
 
@@ -88,7 +89,7 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   topics  = ["soldiers on the peninsula", "soldiers of the peninsula", "godrick's soldiers on the bridge"]
   near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "soldiers around", "soldiers here", "the guards", "holds the bridge"]
   lexicon = ["Stormgate"]
-  text    = "The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at the Stormgate."
+  text    = "The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are Godrick's, like those at the Stormgate."
 
   # B107: a landmark.
   [[entry.part]]
@@ -101,8 +102,9 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   [[entry.part]]
   id      = "forest_ruins"
   topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
+  near    = ["who else lives"]
   lexicon = ["Weeping", "Peninsula"]
-  text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."
+  text    = "In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]
@@ -171,7 +173,14 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "weeping_gaol"
   topics  = ["weeping evergaol", "evergaol on the peninsula"]
   lexicon = ["Weeping", "Evergaol", "Peninsula", "Zamor"]
-  text    = "The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of Zamor, a town in the far snows, is held in it."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of Zamor, a town in the far snows, is held in it."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.weeping_prisoner')"]
+    text    = "The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty ring of stone in the north-west of the Weeping Peninsula."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]
@@ -190,7 +199,7 @@ review  = "B164-who-rules-here"
   id      = "lord"
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the rising there."
+    text    = "Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the rising there."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
@@ -202,11 +211,35 @@ id      = "lore.places.weeping_peninsula.traders"
 audience = ["home:weeping_peninsula", "home:limgrave~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["traders of the peninsula", "trader in the shack"]
+topics  = ["traders of the peninsula", "trader in the shack", "isolated merchant's shack"]
 near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.weeping_peninsula.traders"]
-lexicon = ["Castle", "Morne"]
+lexicon = ["Castle", "Morne", "Isolated", "Merchant", "Shack"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack at the western end."
+text    = "On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in the Isolated Merchant's Shack at the western end."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.weeping_peninsula.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.weeping_peninsula.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "fourth_church"
+  topics  = ["fourth church", "fourth church of marika", "church of marika"]
+  lexicon = ["Fourth", "Church", "Marika", "Weeping", "Peninsula", "Evergaol"]
+  text    = "The Fourth Church of Marika stands in the west of the Weeping Peninsula, beyond the Weeping Evergaol."
+
+  [[entry.part]]
+  id      = "forest_tower"
+  topics  = ["forest lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Forest", "Lookout", "Tower", "Weeping", "Peninsula", "Bridge", "Sacrifice"]
+  text    = "The Forest Lookout Tower stands on the edge of a cliff in the north of the Weeping Peninsula, a little south-west of the Bridge of Sacrifice. Soldiers keep about it."

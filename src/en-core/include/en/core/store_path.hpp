@@ -126,6 +126,11 @@ class StorePath {
   // Effect's `forgot`, with `ask`; where the store could not (no room for the backup, say) it changed nothing, and what
   // was held here is put back.
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask = 0);
+  // One memory of theirs taken away or worded anew (db::ChangeMemory, O282), likewise: the store takes a backup first,
+  // before a session's first change alone. The bundle is asked for anew; how it ended comes back as an Effect's
+  // `forgot`, with its `item`.
+  bool change(std::uint16_t journey, const std::string& persona, const std::string& item,
+              std::optional<std::string> text, std::uint64_t ask = 0);
   // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
   // the next may be asked at once.
   void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
@@ -180,8 +185,10 @@ class StorePath {
       std::uint16_t journey = 1;
       std::string persona;
       bool done = false;
+      std::string item = {};  // one memory's change (change()); empty: a Forget
+      bool gone = false;      // not done, for they hold no such memory
     };
-    std::optional<Forgot> forgot;  // a Forget's end
+    std::optional<Forgot> forgot;  // a Forget's end, or a change's
   };
   Effect on_result(const proto::DbResult& result);
   // Time passing: a Busy open's retry.
@@ -338,6 +345,7 @@ class StorePath {
     std::uint64_t ask = 0;
     std::uint16_t journey = 1;
     std::string persona;
+    std::string item = {};            // one memory's change; empty: a Forget
     std::optional<proto::Pt> before;  // the Forget before it
     std::map<std::string, proto::PersonaFacts> facts;
     std::map<std::string, proto::MemoryJob, std::less<>> jobs;

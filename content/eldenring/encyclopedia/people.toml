@@ -26,7 +26,7 @@ id = "people.people_of_the_night"
 kind = "people"
 title = "The people of the night"
 themes = ["stars"]
-entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
+entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.broken_city"]
 see = ["place.rivers_under_the_earth", "power.two_fingers", "people.clay_priests"]
 opens = "start"
 
@@ -272,6 +272,24 @@ see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery", "people.lo
 opens = "start"
 
 [[record]]
+id = "people.starcallers"
+kind = "people"
+title = "The starcallers"
+themes = ["stars", "sorcery", "danger"]
+entries = ["lore.peoples.sorcerers.starcallers"]
+see = ["power.stars_and_fate"]
+opens = "start"
+
+[[record]]
+id = "people.beastmen"
+kind = "people"
+title = "Beastmen"
+themes = ["danger"]
+entries = ["lore.peoples.ancients.beastmen"]
+see = ["thing.stones_from_the_sky"]
+opens = "start"
+
+[[record]]
 id = "people.eochaid"
 kind = "people"
 title = "Eochaid"
@@ -304,7 +322,7 @@ kind = "people"
 title = "The banished knights"
 themes = ["war"]
 entries = ["lore.peoples.soldiery.banished"]
-see = ["people.soldiers_of_the_hosts"]
+see = ["people.soldiers_of_the_hosts", "people.bloodhound_knights"]
 opens = "start"
 
 [[record]]
@@ -314,6 +332,15 @@ title = "The vulgar militia"
 themes = ["war", "danger"]
 entries = ["lore.peoples.soldiery.militia"]
 see = ["people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "people.bloodhound_knights"
+kind = "people"
+title = "The bloodhound knights"
+themes = ["war", "danger"]
+entries = ["lore.peoples.soldiery.hound_knights"]
+see = ["people.banished_knights"]
 opens = "start"
 
 [[record]]

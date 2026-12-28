@@ -576,6 +576,71 @@ TEST_CASE("B106: what a person says of themselves, when the line is put to their
   CHECK(asked(world(""), "Who are you?") == kPost + " " + about);
 }
 
+TEST_CASE("WHY 2073: a line that gives no name says whose it is, once the Tarnished has said the name") {
+  const auto world = [](const std::string& key) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", \"waiting\", ", "\"orven\", ");
+      after(files, "knowledge/lore/figures/strangers.toml", "about   = \"test_stake\"\n", key);
+    });
+  };
+  const auto told = [](const UnitsWorld& w, std::vector<std::string> player, std::string reply = {}) {
+    Moment m;
+    m.player = std::move(player);
+    m.reply = std::move(reply);
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t warden = units_subject(w, "test_tollwarden");
+      const std::vector<KnowledgeLine> lines = w.knowledge.knowledge_lines(warden, fs, w.knowledge.derive(fs), talk);
+      for (const KnowledgeLine& l : lines) {
+        if (l.id == kStranger) return l.text;
+      }
+      return std::string();
+    });
+  };
+  const std::string line =
+      "A stranger has waited by the castle road since the last rains, and asks every traveller the same question.";
+  const UnitsWorld w = world("named   = \"Orv\u00e9n\"\n");
+  // By their name, typed with its accent or without, and from then on for the rest of the talk.
+  CHECK(told(w, {"Do you know Orven?"}) == line + " That is Orv\u00e9n.");
+  CHECK(told(w, {"Have you seen Orv\u00e9n's cloak?"}) == line + " That is Orv\u00e9n.");
+  CHECK(told(w, {"Do you know Orven?", "Hm.", "I see.", "Well.", "Where is the stranger now?"}) ==
+        line + " That is Orv\u00e9n.");
+  // Asked in any other way the name isn't told, and the speaker's own word for them is no name of the Tarnished's.
+  CHECK(told(w, {"Who is the stranger on the road?"}) == line);
+  CHECK(told(w, {"Who is the stranger on the road?"}, "Orven, they call him.") == line);
+  // A text without the key stands as it always did.
+  CHECK(told(world(""), {"Do you know Orven?"}) == line);
+}
+
+TEST_CASE("V95: a line on one who has left says so with the name") {
+  const auto told = [](const std::string& left, const std::string& asked) {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", \"waiting\", ", "\"orven\", ");
+      const std::string gone = "A stranger who waited by the castle road has gone from there.";
+      for (ContentFile& f : files) {
+        if (f.path != "knowledge/lore/figures/strangers.toml") continue;
+        const std::size_t at = f.text.find("text ");
+        REQUIRE(at != std::string::npos);
+        const std::string part = "\n  [[entry.part]]\n  id      = \"gone\"\n  topics  = [\"orven\"]\n"
+                                 "  named   = \"Orven\"\n\n    [[entry.part.version]]\n    when    = [\"true\"]\n";
+        f.text.insert(f.text.find('\n', at) + 1, part + left + "    text    = \"" + gone + "\"\n");
+      }
+    });
+    Moment m;
+    m.player = {asked};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t warden = units_subject(w, "test_tollwarden");
+      const std::vector<KnowledgeLine> lines = w.knowledge.knowledge_lines(warden, fs, w.knowledge.derive(fs), talk);
+      for (const KnowledgeLine& l : lines) {
+        if (l.id == kStranger + std::string("#gone")) return l.text;
+      }
+      return std::string();
+    });
+  };
+  const std::string gone = "A stranger who waited by the castle road has gone from there.";
+  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " Orven is there no longer.");
+  CHECK(told("", "Do you know Orven?") == gone + " That is Orven.");
+}
+
 TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
   // Words the shipped library has nowhere, since how many of its units hold a word is what counts.
@@ -1398,6 +1463,39 @@ TEST_CASE("B167: the dead are not around, and a person without a story is where 
   };
   CHECK(comes("limgrave"));
   CHECK_FALSE(comes("stormhill"));
+}
+
+TEST_CASE("B172: the dragon of the land at hand is found by the plain word, and no other land's is") {
+  // Each has a profile and no persona file: its one stage names no place, so it is where the line says.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const auto dragons = [&](const std::string& speaker, const std::string& line, const std::string& region) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      std::string out;
+      const std::string of = "lore.figures.dragons.";
+      const std::size_t who = units_subject(w, speaker);
+      for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, w.knowledge.derive(fs), talk)) {
+        if (l.id.starts_with(of) && l.score >= 4) out += (out.empty() ? "" : " ") + l.id.substr(of.size());
+      }
+      return out;
+    });
+  };
+  const std::string line = "A dragon attacked me near here.";
+  CHECK(dragons("gowry", line, "caelid") == "ekzykes#seen");
+  CHECK(dragons("kale", line, "limgrave") == "");
+  CHECK(dragons("kale", "Who is Ekzykes?", "limgrave") == "ekzykes#seen");
+}
+
+TEST_CASE("B172: he who seeks his master is told nothing of him by hearsay") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const std::string line = "Where can I find Goldmask?";
+  CHECK(among(found_people(w, "kale", line, "altus"), "goldmask"));
+  CHECK_FALSE(among(found_people(w, "corhyn", line, "altus"), "goldmask"));
+  CHECK(among(found_people(w, "corhyn", line, "altus", {"corhyn.found_master"}), "goldmask"));
 }
 
 TEST_CASE("B167: a stage past the end of a person's list reads as their last one") {

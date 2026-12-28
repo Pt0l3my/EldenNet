@@ -85,6 +85,8 @@ struct NpcMotion {
 
 struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
+  std::uint8_t* compass = nullptr;  // --view-turns: the block of 64 KiB that begins with the board
+  std::uint8_t* strip = nullptr;    // --view-turns: the strip three pointers behind it
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -493,7 +495,8 @@ struct LineSheet {
         const std::uint32_t is = word(i, off);
         return is == 0xFFFF'FFFFu ? 0 : std::memcmp(&is, made.data() + std::size_t{i} * bytes + off, sizeof is) == 0 ? 1 : 2;
       };
-      fakegame::status("spoken text=%d voice=%d other=%d", told(0x4), told(0x8), told(0x2C));
+      fakegame::status("spoken text=%d voice=%d other=%d heard=%u", told(0x4), told(0x8), told(0xC),
+                       word(i, 0x8));  // our own row's places
     }
   }
   void frame() {
@@ -619,9 +622,11 @@ void apply_session() {
 void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG::ActorParts* parts) {
   a.a.entity_id = 20000 + index;
   a.a.model = options().joints.empty() ? 0x1100 + 0x10 * (index % 5) : 0;  // --joints: the common human body
+  if (options().joints.size() == 3 && options().joints[2] == 1 && index != 0) a.a.model = FG::kFrameModel;
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
-  if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
+  // --near-rig: the third of a kind that can speak; with --joints too of none, and only the offered talk tells it.
+  if (index == 3 && !options().near_rig.empty() && options().joints.empty()) a.a.npc_param_id = 523'990'000;
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
@@ -675,7 +680,7 @@ void pose_rig(FG::Actor& actor, bool sits) {
     actor.a.rig = make<FG::Rig>();
     actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
     actor.a.rig->mark = make<FG::RigMark>();
-    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
+    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, 0x20 before its place: none, (0, 0, 0, 1)
     actor.a.parts->motion->spare[14] = 0x80;
   }
   const float head = sits ? 0.85f : 1.6f;
@@ -696,6 +701,10 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
     actor.a.figure->stance->joints = static_cast<FG::StanceJoint*>(
         static_cast<void*>(make<std::array<FG::StanceJoint, FG::kStanceJoints>>()));
   }
+  // The same figure once more where the game's own body has it, for a walk that enters by that pointer alone (package
+  // 68's job): past a small body's end, in the page of its own that every body here has (alloc_block).
+  static_assert(sizeof(FG::PlayerActor) <= 0x1000 && FG::kFigureInGame + sizeof(void*) <= 0x1000);
+  std::memcpy(static_cast<std::byte*>(static_cast<void*>(&actor)) + FG::kFigureInGame, &actor.a.figure, sizeof(void*));
   const float* pos = actor.a.parts->motion->pos;
   const float head = sits ? 0.65f : 1.48f, c = std::cos(turn), s = std::sin(turn);
   for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
@@ -704,6 +713,25 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
                                             : 0.01f * static_cast<float>(k);
     actor.a.figure->stance->joints[k] = {{{c, 0.0f, s, pos[0] + 0.03f}, {0.0f, 1.0f, 0.0f, pos[1] + up},
                                           {-s, 0.0f, c, pos[2] + 0.02f}}};
+  }
+}
+
+// --joints S,E,1: the same for a body of the second table, which turns about its own feet with its joints.
+void place_frame(FG::Actor& actor, bool sits, float turn) {
+  if (actor.a.figure == nullptr) {
+    actor.a.figure = make<FG::Figure>();
+    actor.a.figure->frame = make<FG::Frame>();
+    actor.a.figure->frame->joints =
+        static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kStanceJoints>>()));
+  }
+  const std::array<float, 4> turned{0.0f, std::sin(turn / 2.0f), 0.0f, std::cos(turn / 2.0f)};
+  std::memcpy(actor.a.parts->motion->spare, turned.data(), sizeof turned);  // 0x20 before its place, as in the game
+  const float head = sits ? 0.65f : 1.48f;
+  for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
+    const float up = k == FG::kStanceHead   ? head
+                     : k == FG::kStanceNeck ? head - 0.105f
+                                            : 0.01f * static_cast<float>(k);
+    actor.a.figure->frame->joints[k] = {{0.0f, up, 0.25f, 1.0f}, {0.0f, 0.6f, 0.0f, 0.8f}, {1.0f, 1.0f, 1.0f, 1.0f}};
   }
 }
 
@@ -888,6 +916,24 @@ void world_create_singletons() {
       std::memcpy(kids + std::size_t{i} * 0x400 + 0x10, &number, sizeof number);
     }
     state().hud_kid = kids + 5 * 0x400;
+  } else if (!options().view_turns.empty()) {
+    // --view-turns: the board, then a film (0x1078, beside the heading), its clip (0x40, with the size of its room beside
+    // it) and the clip's strip (0x18).
+    auto* room = static_cast<std::uint8_t*>(alloc_block(0x10000));
+    fg_static_gauges = new (room) FG::GaugeBoardImp();
+    std::array<std::uint8_t*, 3> behind{};
+    for (auto*& one : behind) one = static_cast<std::uint8_t*>(alloc_block(0x200));
+    std::uint8_t* from = room;
+    for (std::size_t i = 0; i < behind.size(); ++i) {
+      // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+      const auto at = reinterpret_cast<std::uintptr_t>(behind[i]);
+      std::memcpy(from + std::array{0x1078, 0x40, 0x18}[i], &at, sizeof at);
+      from = behind[i];
+    }
+    const std::array<float, 2> size{1920.0f, 1080.0f};
+    std::memcpy(behind[1] + 0x30, size.data(), sizeof size);
+    state().compass = room;
+    state().strip = behind[2];
   } else {
     fg_static_gauges = make<FG::GaugeBoardImp>();
   }
@@ -1150,10 +1196,14 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     w.clock_s += frame->dt * static_cast<float>(fakegame::options().clock_rate);  // a game minute a second, unless asked
     const float before = w.world_s;
     w.world_s += frame->dt;
-    // --pass-time: time is let pass twice, five hours and then three. --flag-set: one flag is set, once.
+    // --pass-time: time is let pass twice, five hours and then three, late enough that a watch begun late on a busy
+    // machine has seen the clock rise a few times before (at 14 s a Debug run took the first jump for the clock's own
+    // pace, 2026-12-26), and far enough apart that both never fall between two of its readings: the longer searches
+    // keep it waiting for 12 to 20 s once (with the jumps at 22 and 34 s it took the two for one, 2026-12-27).
+    // --flag-set: one flag is set, once.
     if (fakegame::options().pass_time) {
-      if (before < 14.0f && w.world_s >= 14.0f) w.clock_s += 5.0f * 3600.0f;
-      if (before < 26.0f && w.world_s >= 26.0f) w.clock_s += 3.0f * 3600.0f;
+      if (before < 22.0f && w.world_s >= 22.0f) w.clock_s += 5.0f * 3600.0f;
+      if (before < 48.0f && w.world_s >= 48.0f) w.clock_s += 3.0f * 3600.0f;
     }
     if (fakegame::options().flag_set && before < 30.0f && w.world_s >= 30.0f) fakegame::set_late_flag();
     // --foe-flag ID,S[,E]: the flag is set at the world's second S and, where given, cleared at E.
@@ -1837,6 +1887,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     fakegame::NpcMotion& m = w.motion[i];
     if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
+    if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
@@ -1875,7 +1926,10 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   if (!o.joints.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.joints[0]) && w.world_s < static_cast<float>(o.joints[1]);
     fakegame::place_joints(*w.player, false, w.world_s);
-    for (std::size_t i = 0; i < w.npcs.size(); ++i) fakegame::place_joints(*w.npcs[i], sits && i == 0, w.world_s);
+    for (std::size_t i = 0; i < w.npcs.size(); ++i) {
+      const auto place = o.joints.size() == 3 && o.joints[2] == 1 ? fakegame::place_frame : fakegame::place_joints;
+      place(*w.npcs[i], sits && i == 0, w.world_s);
+    }
   }
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.
@@ -1927,6 +1981,33 @@ void FG::SettleTask::run(const FrameInfo* frame) {
   if (w.hud_kid != nullptr) std::memcpy(w.hud_kid + 0x48, &gauges->bars[0], 12);
 }
 
+namespace {
+
+// --view-turns: the heading at this second of the world, the switch, and the strip's place: four units a degree, from 640
+// on, beginning again after a whole turn; and something small beside it that counts on whatever the view does.
+void turn_the_view(float world_s, bool shown) {
+  auto& w = fakegame::state();
+  const auto& at = fakegame::options().view_turns;
+  float degrees = static_cast<float>(at[1]);
+  for (std::size_t i = 2; i < at.size(); i += 2) {
+    const float from = static_cast<float>(at[i - 2]) / 10, to = static_cast<float>(at[i]) / 10;
+    if (world_s < from) break;
+    const float part = to > from ? std::min(1.0f, (world_s - from) / (to - from)) : 1.0f;
+    degrees = static_cast<float>(at[i - 1]) + part * (static_cast<float>(at[i + 1]) - static_cast<float>(at[i - 1]));
+  }
+  const float heading = std::fmod(degrees, 360.0f), place = 640.0f - 4.0f * heading;
+  const std::uint8_t on = shown ? 1 : 0;
+  std::memcpy(w.compass + 0x1074, &heading, sizeof heading);
+  std::memcpy(w.compass + 0x1070, &on, 1);
+  std::memcpy(w.strip + 0x20, &place, sizeof place);
+  std::uint32_t count = 0;
+  std::memcpy(&count, w.strip + 0x28, sizeof count);
+  ++count;
+  std::memcpy(w.strip + 0x28, &count, sizeof count);
+}
+
+}  // namespace
+
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
@@ -1935,6 +2016,7 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
       if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
     }
+    if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
   }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;

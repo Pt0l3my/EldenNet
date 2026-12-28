@@ -130,6 +130,14 @@ class PlayTest(unittest.TestCase):
                              made.format(2000, 4000, " again=1") + failed.format("server") + made.format(6000, 3000, "")))
         self.assertIn("Voices: 0 sentences made; 1 failed (1 nobody there).",
                       answer(PLAYED + failed.format("no_connection")))
+        # A line that nobody waited for any more is no failure of the server's.
+        self.assertIn("Voices: 1 sentence made, in 1.5 s as a rule and 1.5 s at most; a second of speech took 0.5 s to "
+                      "make; 1 failed (1 no answer in time); 2 given up before their voice came, as the talk had "
+                      "ended.",
+                      answer(PLAYED + failed.format("stopped") + made.format(1500, 3000, "") +
+                             failed.format("timed_out") + failed.format("stopped")))
+        self.assertIn("Voices: 0 sentences made; 1 given up before its voice came, as the talk had ended.",
+                      answer(PLAYED + failed.format("stopped")))
 
     def test_floating_text_the_unasked_lines_and_an_error_inside(self):
         a = answer(PLAYED + "ELDENNET key what=free who=none t=40000\n"

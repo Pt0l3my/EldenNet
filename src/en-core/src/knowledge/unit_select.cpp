@@ -542,7 +542,7 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
 
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
                                 std::span<const Seen> seen, const Recall& recall,
-                                std::span<const std::string> leave) const {
+                                std::span<const std::string> leave, std::span<const SaidBefore> before) const {
   TurnAsked out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
@@ -588,6 +588,10 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
     if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
   }
+  // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
+  if (out.unknown.size() < kAskedMax) {
+    if (auto name = name_asked(newest, held_, left, before)) out.unknown.push_back(std::move(*name));
+  }
   return out;
 }
 
@@ -628,6 +632,59 @@ void Knowledge::index_names() {
   for (const std::string& n : persona_names_) words(n);
   for (const KnowledgeFiles::BookRecord& r : files_.records) words(r.title);
   spelling_.settle();
+}
+
+void Knowledge::index_words(const ContentPack& pack) {
+  // What anybody may be told: the library, the characters' own files, the news, and their records. No criterion and no
+  // id, which write every name small.
+  const auto parts = [&](const std::vector<KnPart>& of) {
+    for (const KnPart& p : of) {
+      for (const std::string& t : p.topics) held_.add_name(t);
+      for (const KnVersion& v : p.versions) {
+        held_.add_text(v.text);
+        held_.add_text(v.inside);
+        for (const auto* more : {&v.tales, &v.said}) {
+          for (const std::string& t : *more) held_.add_text(t);
+        }
+      }
+    }
+  };
+  for (const LoreEntry& e : files_.entries) {
+    for (const std::string& t : e.topics) held_.add_name(t);
+    for (const std::string& t : e.at_hand) held_.add_name(t);
+    parts(e.parts);
+  }
+  for (const NpcKnowledge& n : files_.npcs) {
+    for (const auto& s : n.segments) parts(s.parts);
+  }
+  for (const auto& s : stages_) held_.add_text(s.line);
+  for (const Track& t : tracks_) {
+    for (const TrackStep& s : t.steps) held_.add_text(s.heard);
+  }
+  for (const TopicAlias& a : aliases_) {
+    for (const std::string& s : a.says) held_.add_name(s);
+    held_.add_name(a.topic);
+  }
+  const auto add = [&](const auto& self, const nlohmann::json& j) -> void {
+    if (j.is_string()) {
+      const std::string& s = j.get_ref<const std::string&>();
+      const bool words = s.find(' ') != std::string::npos ? s.find("('") == std::string::npos
+                                                          : !s.empty() && (s[0] < 'a' || s[0] > 'z');
+      if (words) held_.add_text(s);
+    }
+    if (j.is_structured()) {
+      for (const nlohmann::json& one : j) self(self, one);
+    }
+  };
+  for (const Persona& p : pack.personas) {
+    add(add, p.record);
+    if (p.layer) add(add, p.layer->fields);
+  }
+  for (const PersonaLayer& l : pack.layers) add(add, l.fields);  // not merged yet
+  held_.add_text(pack.tarnished_seen);
+  for (const std::string& n : persona_names_) held_.add_name(n);
+  for (const KnowledgeFiles::BookRecord& r : files_.records) held_.add_name(r.title);
+  held_.settle();
 }
 
 void Knowledge::index_texts() {
@@ -1057,7 +1114,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   }
   // "Who else is around here?" asks for those of this land who are there still (Lore's B167). A line on a person tells
   // of a place where they were found, and holds for good; its `near` words count while that place is in the land at
-  // hand and the person's own stage has them alive in it. One without stages is where the line says.
+  // hand and the person's own stage has them alive in it. One whose stages name no place is where the line says: so is
+  // every character without a persona file.
   const auto still_there = [&](const OpenUnit& u) {
     if (a_place(u) || u.at_hand.empty() || !in_land(u.subjects)) return false;
     for (std::size_t p = 0; p < personas_.size() && p < view.personas.size(); ++p) {
@@ -1069,8 +1127,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       const auto& stages = personas_[p].stages;
       if (stages.empty()) return true;
       const KnowledgePersona::StageInfo& now = stages[std::min(view.personas[p], stages.size() - 1)];
-      const std::string region = "region:" + (now.at == "here" ? now.named : now.at);
-      return !now.dead && std::find(u.subjects.begin(), u.subjects.end(), region) != u.subjects.end();
+      const std::string& at = now.at == "here" ? now.named : now.at;
+      if (now.dead || at.empty()) return !now.dead;
+      return std::find(u.subjects.begin(), u.subjects.end(), "region:" + at) != u.subjects.end();
     }
     return true;
   };
@@ -1592,6 +1651,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     answers(*u, 0);
   }
   for (Candidate& c : topic) out.push_back(std::move(c.line));
+  // A line that describes somebody and leaves out the name is lost on a smaller model when they are asked for by it
+  // (WHY 2073). Once the Tarnished has said the name in this talk, the line says whose it is, and never before.
+  for (KnowledgeLine& l : out) {
+    const auto u = std::find_if(open.begin(), open.end(), [&](const OpenUnit& o) { return o.id == l.id; });
+    if (u == open.end() || u->named.empty()) continue;
+    const std::vector<std::string> name = topic_words(u->named);
+    const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
+                      std::any_of(talk.player.begin(), talk.player.end(),
+                                  [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
+    if (said) l.text += u->left ? " " + u->named + " is there no longer." : " That is " + u->named + ".";
+  }
   return out;
 }
 

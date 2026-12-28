@@ -33,6 +33,9 @@ does, that came from the model, not from the character's profile. Pressing Esc c
 - **Characters › Named NPCs** lists every character who can talk with you from the start, by the name you would know
   them by at a first meeting, with their general profile: what anyone would see on meeting them. It is the one list
   that shows characters you may not have met, by design.
+- **Find a character**, above a list of people, finds them by any name of theirs, also one your game has not told you
+  yet. The list still shows only the name of a first meeting, or how they look. So it tells you who somebody is only
+  when you type their name yourself.
 - Nothing is counted, greyed or hinted at that you have not reached.
 - **History › World** lists a change in the land only once its sign says it has come to pass, and names only people you
   have met.

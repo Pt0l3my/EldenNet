@@ -64,6 +64,7 @@ struct Ctx {
   std::optional<CheckedJob> job;
   std::optional<List> steps;  // --steps: the package's list, once read
   std::optional<JobRun> job_run;
+  bool job_list = false;  // the game's GraceUI may draw the job's list in the game's own picture
   // A start from the launcher's window (O271), or of the copy it remembers: which one, and the window while it is open.
   std::optional<fs::path> chosen;
   std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
@@ -71,6 +72,9 @@ struct Ctx {
   bool grace_told = false;  // that copy's card said that an older GraceUI lies where a newer one was
   bool crashed = false;  // the game broke off, and not as it was closing
   bool put_right = false;  // an update stopped part way was finished or taken back by this start
+  // F7 at the end of a list of steps (the owner, 2026-12-27): the copy that was played, whose tester's files are still
+  // to be packed.
+  std::optional<fs::path> to_pack;
 };
 
 // The line under the window's list while a start goes on, and whether the player wants it stopped.
@@ -490,8 +494,9 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
       mode, inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
-  // The way of a package's steps into the game's own picture: made before EldenNet is loaded, which looks for it once.
-  const bool shares_steps = wb && ours && c.steps && !c.steps->file.steps.empty();
+  // The way of a package's steps, or of a job's, into the game's own picture: made before EldenNet is loaded, which
+  // looks for it once.
+  const bool shares_steps = wb && ours && (c.job_list || (c.steps && !c.steps->file.steps.empty()));
   const std::optional<StepsShare> steps_share = shares_steps ? StepsShare::make(pid) : std::nullopt;
   if (shares_steps && !steps_share) say("steps share=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
@@ -609,15 +614,17 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
     if (c.o.allow_write) plan.compare_saves = c.p.saves;
+    plan.packs = true;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;
+    plan.packs = !c.steps->file.steps.empty();
   }
+  if (steps_share) plan.steps_share = &steps_share->share();
   if (c.steps && !c.steps->file.steps.empty()) {
     ListFolder folder = make_steps_folder(c);
     plan.steps_pace_s = c.o.steps_pace_s;
     plan.steps_start = std::move(folder.start);
-    if (steps_share) plan.steps_share = &steps_share->share();
     if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
 #if defined(EN_LAUNCHER_SHOTS)
     if (folder.path) {
@@ -658,6 +665,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
       keep_job_logs(c.p, read_folder(c));
       // Which run each file came from (K326): beside the runs, for the tester to send back with them.
       say("read job_summary=%d", write_job_summary(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
+      if (res.pack_asked) say("pack kept=%d", ask_pack(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
     }
   }
 
@@ -671,6 +679,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
   const bool kept = worth_keeping(rec);
   if (kept) keep_record(c.p, rec, pid);
   c.crashed = rec.kind == EndKind::Crash && !rec.after_window;
+  if (plan.steps != nullptr && res.pack_asked) c.to_pack = exe;  // a job's own files: --pack-job
   if (s.pi.hThread != nullptr) CloseHandle(s.pi.hThread);
   CloseHandle(s.pi.hProcess);
 
@@ -821,9 +830,20 @@ int do_start(Ctx& c) {
       tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr),
                                             gr.result == GraceCheck::NotListed ? kDeleteThatFile : 0));
     }
-    // A read round does not use GraceUI, installed or not: say so on the console (no dialogue to click away), so
-    // that nobody waits for its notices or its keys.
-    if (c.o.read && gr.result != GraceCheck::NoFolder) {
+    // A read round uses GraceUI for one thing, a job's list in the game's own picture (the owner, 2026-12-27), and only
+    // one that is whole and new enough; eldennet.dll connects to it only where it finds the list's way (StepsShare).
+    // Which it is stands on the console (no dialogue to click away), so that nobody waits for its notices or its keys.
+    c.job_list = c.o.read && c.job && gr.result == GraceCheck::Ok;
+    if (c.job_list) {
+      say("read graceui=installed used=1");
+      console_line("GraceUI " + to_text(gr.version) + " draws the job's list in the game's own picture. It is used for "
+                   "nothing else: the keys are the launcher's.",
+                   "EldenNet read: ");
+    } else if (c.o.read && c.job) {
+      say("read graceui=%s used=0", gr.result == GraceCheck::NoFolder ? "none" : "installed");
+      const std::string why = gr.result == GraceCheck::NoFolder ? "GraceUI is not installed" : graceui_problem(gr);
+      console_line("The job's list stands in the launcher's own window, because " + why + ".", "EldenNet read: ");
+    } else if (c.o.read && gr.result != GraceCheck::NoFolder) {
       say("read graceui=installed used=0");
       console_line("GraceUI is installed, but the read-only round does not load it: the round's panel and the Pause "
                    "key are the launcher's.",
@@ -883,6 +903,7 @@ int do_start(Ctx& c) {
     }
     c.job_run = std::move(*made);
     say("job folder=1 id=%s again=%u", c.job->job.id.c_str(), c.job_run->again);
+    (void)take_pack(c.p.en / L"probe", c.job->job.id);  // the word of a run whose console was closed before it packed
     if (c.job_run->again != 0) {
       console_line("This job has run before: this run's files go into a folder of their own, again-" +
                        std::to_string(c.job_run->again) + ", and the earlier ones stay as they are.",
@@ -1123,16 +1144,15 @@ void open_place(HWND owner, const fs::path& at, const char* what) {
 
 // ---- The Logs page (proposal 0020 §9) ----
 
-// The folders a pack takes from: GraceUI's own logs lie in the copy that was started last, else in the chosen one.
-en::logs::Places log_places(const Ctx& c, const Copies& copies, std::size_t at) {
-  fs::path exe;
-  if (c.cfg.game) {
-    exe = *c.cfg.game;
-  } else if (at < copies.all().size()) {
-    exe = copies.all()[at].exe;
-  }
+// The folders a pack takes from: GraceUI's own logs lie in the game's folder.
+en::logs::Places log_places(const Ctx& c, const fs::path& exe) {
   return {c.p.logs.wstring(), c.p.crashes.wstring(), (c.p.en / L"steps").wstring(),
           exe.empty() ? std::wstring{} : (exe.parent_path() / L"GraceUI" / L"user").wstring()};
+}
+// Of the copy that was started last, else of the chosen one.
+en::logs::Places log_places(const Ctx& c, const Copies& copies, std::size_t at) {
+  if (c.cfg.game) return log_places(c, *c.cfg.game);
+  return log_places(c, at < copies.all().size() ? copies.all()[at].exe : fs::path{});
 }
 
 void show_logs(HomeWindow& w, const en::logs::Places& places) {
@@ -1146,11 +1166,14 @@ void show_file(HWND owner, const fs::path& file) {
   say("open what=packed ok=1");
 }
 
-void do_pack(HomeWindow& w, const en::logs::Places& places) {
+// One packing, told in the window as it goes where there is one: `doing` over its bar, `what` in the log. Gives what
+// became of it.
+home::LogsPacked pack_now(HomeWindow* w, en::logs::Ask ask, const char* doing, const char* what) {
   const auto going = [&](float part) {
-    w.change([&](home::Look& l) {
+    if (w == nullptr) return;
+    w->change([&](home::Look& l) {
       l.starting = true;
-      l.doing = "Packing the logs\u2026";
+      l.doing = doing;
       l.part = part;
       l.can_cancel = true;
       l.logs.said.clear();
@@ -1162,11 +1185,9 @@ void do_pack(HomeWindow& w, const en::logs::Places& places) {
   int shown = 0;  // in hundredths: the window is drawn anew for each
   const ULONGLONG from = GetTickCount64();
   try {
-    en::logs::Ask ask;
-    ask.places = places;
     ask.label = EN_LAUNCHER_VERSION;
     ask.stop = [&] {
-      said.stopped = said.stopped || !w.is_open() || w.asked_for(home::Kind::Cancel);
+      said.stopped = said.stopped || (w != nullptr && (!w->is_open() || w->asked_for(home::Kind::Cancel)));
       return said.stopped;
     };
     ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
@@ -1183,10 +1204,17 @@ void do_pack(HomeWindow& w, const en::logs::Places& places) {
   said.unread = done.unread;
   said.left = done.left;
   said.bytes = done.bytes;
-  say("logs_pack ok=%d stopped=%d files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu",
-      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, done.files, done.unread, done.pictures, done.left,
+  said.downloads = done.ok && !ask.folder.empty();
+  say("%s ok=%d stopped=%d in=%s files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu", what,
+      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, ask.folder.empty() ? "logs" : "downloads", done.files,
+      done.unread, done.pictures, done.left,
       static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(done.bytes),
       static_cast<unsigned long long>(GetTickCount64() - from));
+  return said;
+}
+
+// The window's word on it, and the file shown where it lies.
+void tell_packed(HomeWindow& w, const home::LogsPacked& said, const fs::path& folder) {
   if (!w.is_open()) return;
   w.change([&](home::Look& l) {
     l.starting = false;
@@ -1194,7 +1222,41 @@ void do_pack(HomeWindow& w, const en::logs::Places& places) {
     l.logs.said = home::logs_said(said);
     l.logs.tone = said.ok ? home::Tone::Good : said.stopped ? home::Tone::Plain : home::Tone::Attention;
   });
-  if (done.ok) show_file(w.window(), fs::path(places.logs) / widen(done.file));
+  if (said.ok) show_file(w.window(), folder / widen(said.file));
+}
+
+void do_pack(HomeWindow& w, const en::logs::Places& places) {
+  en::logs::Ask ask;
+  ask.places = places;
+  tell_packed(w, pack_now(&w, std::move(ask), "Packing the logs\u2026", "logs_pack"), fs::path(places.logs));
+}
+
+// A tester's files in one, ready to send: with the logs go every answer, note and picture of the lists' last starts, by
+// a name that says what it is and the day, into the folder where a browser puts a download. Where nothing can be put
+// there, it stands in the logs' folder.
+void pack_steps(Ctx& c, HomeWindow* w) {
+  const fs::path exe = *std::exchange(c.to_pack, std::nullopt);
+  const std::string name = home::steps_pack_name(EN_LAUNCHER_VERSION, update::day_of(local_stamp()));
+  std::error_code ec;
+  bool downloads = !c.p.downloads.empty() && fs::is_directory(c.p.downloads, ec);
+  const auto pack = [&] {
+    en::logs::Ask ask;
+    ask.places = log_places(c, exe);
+    ask.name = name;
+    ask.pictures_most = std::nullopt;
+    if (downloads) ask.folder = c.p.downloads.wstring();
+    return pack_now(w, std::move(ask), "Packing your files\u2026", "steps_pack");
+  };
+  home::LogsPacked said = pack();
+  if (!said.ok && !said.stopped && downloads) {
+    downloads = false;
+    said = pack();
+  }
+  const fs::path folder = downloads ? c.p.downloads : c.p.logs;
+  if (w != nullptr) return tell_packed(*w, said, folder);
+  console_line(home::logs_said(said), "EldenNet steps: ");
+  if (!said.ok) return tell("EldenNet", home::logs_said(said));
+  if (!c.o.no_dialogs) show_file(nullptr, folder / widen(said.file));
 }
 
 // The button on a copy's card: EldenNet put there with the GraceUI it carries, or taken out again. Nothing of it while
@@ -1552,11 +1614,14 @@ int do_home(Ctx& c, std::string note) {
     look.note = note;
     look.note_tone = home::Tone::Attention;
     look.at = first_choice(copies.all(), c.cfg);
+    if (c.to_pack) look.page = home::Page::Logs;
     copies.cards(look);
     if (!window.open(look, own.exe_dir / L"GraceUI" / L"fonts")) {
       // No window can be made here: the start goes on as it did before there was one.
       c.window = nullptr;
-      return do_start(c);
+      const int code = c.to_pack ? kExitDone : do_start(c);
+      if (c.to_pack) pack_steps(c, nullptr);
+      return code;
     }
     c.window = &window;
     set_owner(window.window());
@@ -1564,6 +1629,12 @@ int do_home(Ctx& c, std::string note) {
     updates.after_one(copies);
     if (const auto file = std::exchange(c.o.file, std::nullopt)) updates.take(path_from_utf8(*file));
     updates.opened();
+    if (c.to_pack) {
+      const en::logs::Places places = log_places(c, *c.to_pack);
+      pack_steps(c, &window);
+      if (!window.is_open()) return kExitDone;
+      show_logs(window, places);
+    }
 
     bool again = false;
     while (!again) {
@@ -1701,16 +1772,16 @@ int do_home(Ctx& c, std::string note) {
           updates.answered();
           const bool still = window.is_open();
           say("home code=%d open=%d crashed=%d", code, still ? 1 : 0, c.crashed ? 1 : 0);
-          if (!still && !c.crashed) return code;
+          if (!still && !c.crashed && !c.to_pack) return code;
           window.forget();
           copies.read_again(l.at);
-          if (still) {
+          if (still && !c.to_pack) {
             say_note(copies, code == kStopped ? "The start was stopped." : "Elden Ring was not started, or closed at once.",
                      code == kStopped ? home::Tone::Plain : home::Tone::Attention);
             break;
           }
-          // The game broke off: the window comes back, and says what is known of it.
-          note = "Elden Ring broke off. You can start it again from here.";
+          // The game broke off, or a tester's files are to be packed: the window comes back and says what is known.
+          note = c.crashed ? "Elden Ring broke off. You can start it again from here." : "";
           window.close();
           again = true;
           break;
@@ -1734,7 +1805,11 @@ int do_remembered(Ctx& c) {
   }
   if (const std::string problem = put_eldennet(c, *exe); !problem.empty()) return do_home(c, problem);
   c.chosen = *exe;
-  return do_start(c);
+  const int code = do_start(c);
+  if (!c.to_pack) return code;
+  c.chosen.reset();
+  c.carried.reset();
+  return do_home(c, {});
 }
 
 int do_watch(const Ctx& c) {
@@ -1778,6 +1853,100 @@ int do_check_job(const Ctx& c) {
     console_line(std::to_string(++n) + ". " + t.title + ". " + t.detail, "EldenNet job: ");
   }
   return kExitDone;
+}
+
+// --pack-job: a job's files into one for sending (the owner, 2026-12-27). The start file calls it once the game has
+// closed and the page of the pictures is written: at once where F7 asked for it at the list's end, else F7 here does.
+// The file goes into the player's Downloads folder (their word of that day), or into the probe folder where that can't be.
+constexpr std::string_view kPackHead = "EldenNet pack: ";
+
+int do_pack_job(const Ctx& c) {
+  const std::string& id = *c.o.pack_job;
+  const fs::path probe = c.p.en / L"probe";
+  const std::string name = gal::job::folder_of(id);
+  std::error_code ec;
+  const auto close = [&](int code) {
+    if (!c.o.no_dialogs) {
+      console_line("Press any key to close this window.", kPackHead);
+      (void)wait_key();
+    }
+    return code;
+  };
+  if (name.empty() || !fs::is_directory(probe / widen(name), ec)) {
+    say("pack_job there=0");
+    console_line("This job has no files, so there is nothing to pack.", kPackHead);
+    return close(kExitCannot);
+  }
+  const bool word = take_pack(probe, id);
+  bool now = word;
+  if (!word && c.o.no_dialogs) now = c.o.yes;
+  if (!word && !c.o.no_dialogs) {
+    console_line("Press F7 to pack this job's files into one for sending. Any other key closes this window.", kPackHead);
+    now = wait_key() == VK_F7;
+  }
+  say("pack_job there=1 asked=%d now=%d", word ? 1 : 0, now ? 1 : 0);
+  if (!now) return kExitDone;
+
+  console_line("Packing this job's files. This can take a minute or two.", kPackHead);
+  int shown = 0;  // in tenths
+  const ULONGLONG from = GetTickCount64();
+  fs::path to = c.o.pack_to ? path_from_utf8(*c.o.pack_to) : c.p.downloads;
+  if (to.empty()) to = probe;
+  en::logs::Packed done;
+  try {
+    en::logs::Ask ask;
+    ask.folder = to.wstring();
+    ask.name = pack_name(id, local_stamp());
+    ask.whole = (probe / widen(name)).wstring();
+    ask.whole_as = name;
+    ask.without = {std::string(kSheetPage)};
+    ask.takes = is_job_file;  // by name: whatever else a tester put there stays out
+    ask.pictures_most = std::nullopt;  // all of them: the round looks at each
+    for (const PackFile& f : pack_files(probe, c.p.crashes, id)) ask.files.push_back({f.file.wstring(), f.name});
+    ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
+      const int tenth = whole == 0 ? 0 : static_cast<int>(at * 10 / whole);
+      if (tenth <= shown || tenth >= 10) return;
+      console_line(std::to_string(tenth * 10) + "% packed", kPackHead);
+      shown = tenth;
+    };
+    done = en::logs::pack(ask);
+    if (!done.ok && to != probe) {
+      say("pack_job downloads=0");
+      to = probe;
+      ask.folder = to.wstring();
+      shown = 0;
+      done = en::logs::pack(ask);
+    }
+  } catch (const std::bad_alloc&) {  // told as any other failure
+    done.ok = false;
+  }
+  const bool in_downloads = to != probe;
+  say("pack_job ok=%d in=%s files=%zu unread=%zu left=%zu others=%zu bytes=%llu unpacked=%llu ms=%llu", done.ok ? 1 : 0,
+      in_downloads ? "downloads" : "probe", done.files, done.unread, done.left, done.others,
+      static_cast<unsigned long long>(done.bytes), static_cast<unsigned long long>(done.unpacked),
+      static_cast<unsigned long long>(GetTickCount64() - from));
+  if (!done.ok) {
+    console_line("The files could not be packed. They are all where they were, in the probe folder's " + name + ".",
+                 kPackHead);
+    return close(kExitCannot);
+  }
+  if (done.unread != 0) {
+    console_line(std::to_string(done.unread) + " of them could not be read and are not in it.", kPackHead);
+  }
+  if (done.others != 0) {
+    console_line("Not in it: " + std::to_string(done.others) +
+                     (done.others == 1 ? " file" : " files") + " in the job's folder that this job did not write. "
+                     "If I should have one of them, send it by itself.",
+                 kPackHead);
+  }
+  console_line("Packed: " + done.file + ", " + std::to_string(done.files) + " files, " +
+                   std::to_string((done.bytes + (std::uint64_t{1} << 20) - 1) >> 20) + " MB, in " +
+                   (in_downloads ? "your Downloads folder." : "the probe folder, since Downloads could not be written."),
+               kPackHead);
+  console_line("Look through the pictures before you send it: leave out any that shows something of your own.",
+               kPackHead);
+  if (!c.o.no_dialogs) say("open what=packed ok=%d", show_in_folder(to / widen(done.file)) ? 1 : 0);
+  return close(kExitDone);
 }
 
 // --check-steps: a package's list of steps, read as a start reads it, and each step as the panel will show it.
@@ -1894,7 +2063,7 @@ int run_launcher() {
   }
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job", "check_steps", "update"};
+                                           "check_job", "check_steps", "update", "pack_job"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -1909,6 +2078,7 @@ int run_launcher() {
         code = at_once ? do_remembered(c) : do_home(c, {});
       } else {
         code = do_start(c);
+        if (c.to_pack) pack_steps(c, nullptr);
       }
       break;
     case Action::BackupOnly:
@@ -1931,6 +2101,9 @@ int run_launcher() {
       break;
     case Action::Update:
       code = do_update(c);
+      break;
+    case Action::PackJob:
+      code = do_pack_job(c);
       break;
     case Action::Help:
       break;

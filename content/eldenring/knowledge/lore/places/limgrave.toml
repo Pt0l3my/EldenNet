@@ -22,10 +22,9 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "lie"
-  subjects = ["region:weeping_peninsula"]    # B158: the bridge is theirs too
   topics  = ["east", "south", "lake", "bridge", "headland"]
-  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
-  text    = "East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
+  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+  text    = "In Limgrave, Agheel Lake and the Mistwood lie east of the road; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]
   id      = "soldiers"
@@ -37,7 +36,9 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   [[entry.part]]
   id      = "dragon"
   audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
-  topics  = ["dragon", "lake"]
+  # B172: the plain words count in Limgrave alone. As topics they made every talk of a dragon one about this land.
+  topics  = ["agheel", "dragon at the lake", "dragon by the lake", "dragon of the lake", "dragon over the lake", "dragon in the lake"]
+  near    = ["dragon", "lake"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "A dragon is said to hunt over Agheel Lake."
@@ -115,11 +116,11 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   near    = ["who rules", "ruler", "lord of this", "who is the lord", "who is your lord", "lord like", "in charge here", "whose land"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
+    text    = "The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open."
+    text    = "Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open."
 
   [[entry.part]]
   id      = "warden"
@@ -401,7 +402,14 @@ review  = "B154-caves-and-tombs-by-name"
   subjects = ["region:stormhill"]
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
-  text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.stormhill_prisoner')"]
+    text    = "The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is in it no more. It is an empty ring of stone in the west of Stormhill."
 
 # B165: where the land's traders are to be found. The one in the Church of Elleh has a line of his own (B63).
 [[entry]]
@@ -418,3 +426,34 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by the road just east of the Saintsbridge."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.limgrave.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.limgrave.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "artists_shack"
+  topics  = ["artist's shack", "painter's shack", "shack with a painting"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Limgrave", "Summonwater", "Village", "Artist", "Shack", "Liurnia"]
+  text    = "The Artist's Shack of Limgrave stands south-west of Summonwater Village, and another of that name in the north-east of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each."
+
+  [[entry.part]]
+  id      = "siofra_well"
+  topics  = ["siofra river well", "siofra well", "well in the mistwood", "lift to the siofra"]
+  lexicon = ["Siofra", "River", "Well", "Mistwood", "Erdtree"]
+  text    = "The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down."
+
+  [[entry.part]]
+  id      = "chapel"
+  audience = ["home:limgrave~rumour", "home:liurnia~rumour", "kind:guide~rumour", "kind:learned~rumour"]
+  topics  = ["chapel of anticipation"]
+  lexicon = ["Chapel", "Anticipation", "Liurnia"]
+  text    = "The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there."

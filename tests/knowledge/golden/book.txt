@@ -2,30 +2,38 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 345 records, 11 locked texts open
-@ after_mohg: 356 records, 55 locked texts open
-@ after_morgott: 348 records, 44 locked texts open
-@ after_radahn: 345 records, 23 locked texts open
-@ after_rykard: 347 records, 23 locked texts open
-@ ashen: 365 records, 98 locked texts open
-@ capital_reached: 347 records, 20 locked texts open
-@ erdtree_burned: 361 records, 73 locked texts open
-@ festival: 345 records, 22 locked texts open
-@ fresh: 345 records, 0 locked texts open
-@ lake_no_rune: 345 records, 0 locked texts open
-@ late_on: 355 records, 103 locked texts open
-@ midway: 347 records, 45 locked texts open
-@ two_runes: 345 records, 15 locked texts open
-= 804 texts open from the start, 161 locked
+@ after_godrick: 357 records, 11 locked texts open
+@ after_mohg: 368 records, 55 locked texts open
+@ after_morgott: 360 records, 44 locked texts open
+@ after_radahn: 357 records, 23 locked texts open
+@ after_rykard: 359 records, 23 locked texts open
+@ ashen: 377 records, 102 locked texts open
+@ capital_reached: 359 records, 20 locked texts open
+@ erdtree_burned: 373 records, 75 locked texts open
+@ festival: 357 records, 22 locked texts open
+@ fresh: 357 records, 0 locked texts open
+@ lake_no_rune: 357 records, 0 locked texts open
+@ late_on: 367 records, 122 locked texts open
+@ midway: 359 records, 45 locked texts open
+@ two_runes: 357 records, 15 locked texts open
+= 865 texts open from the start, 183 locked
 
+lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
+lore.figures.road.borealis#seen~1 event: late_on
+lore.figures.dragons.ekzykes#seen~1 event: late_on
 beast.fortissax@fortissax place: after_mohg, ashen, erdtree_burned
 beast.god_serpent@god_serpent event: after_rykard, ashen, late_on, midway
+lore.figures.dragons.greyll#seen~1 event: late_on
+lore.figures.dragons.lansseax#seen~1 event: late_on
+lore.figures.dragons.makar#seen~1 event: late_on
 beast.placidusax@placidusax place: ashen, late_on
 beast.placidusax#fall event: -
 beast.regal_ancestor@regal_ancestor place: after_mohg, ashen, erdtree_burned
+lore.figures.dragons.smarag#seen~1 event: ashen
 beast.theodorix@theodorix place: ashen, erdtree_burned
+lore.places.leyndell.peril#streets~1 event: ashen, late_on
 lore.peoples.merchants.road_traders#curse event: after_mohg, ashen, erdtree_burned
 lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.figures.carian.rennala#queen~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached,
@@ -126,6 +134,7 @@ lore.figures.the_hold.dung_eater#room~1 event: after_mohg, ashen, late_on
 lore.figures.the_hold.dung_eater#room~2 event: ashen, late_on
 lore.figures.the_hold.dung_eater#room~3 event: late_on
 lore.figures.the_hold.dung_eater#cries event: ashen
+lore.figures.as_found.edgar#seen~1 event: late_on
 lore.figures.further_on.millicent_on_the_plateau#seen~0 event: after_morgott, late_on, midway
 lore.figures.further_on.millicent_on_the_plateau#seen~1 event: after_morgott, late_on
 lore.figures.further_on.millicent_on_the_plateau#seen~2 event: after_morgott
@@ -150,6 +159,7 @@ person.siluria@siluria place: after_mohg, ashen, erdtree_burned
 person.phillia@phillia place: ashen, erdtree_burned
 person.rykard@rykard place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned, late_on, midway
 person.rykard#fall event: after_rykard, ashen, late_on, midway
+lore.places.altus.shaded_castle#holder~1 event: late_on
 lore.places.caelid.redmane_castle#festival~1 event: festival, midway
 lore.places.caelid.redmane_castle#festival~2 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned,
     late_on
@@ -181,12 +191,24 @@ lore.places.mountaintops.hidden_field#yelough_anix event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#forlorn event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#anix_tunnel event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#snow_tomb event: ashen, erdtree_burned
+lore.places.mountaintops.wayside_snowfield#albinauric_rise event: ashen, erdtree_burned
+lore.places.mountaintops.wayside_snowfield#derelict event: ashen, erdtree_burned
 lore.places.roundtable.hold#burning event: ashen, erdtree_burned, late_on
 lore.places.underground.blood_palace event: after_mohg, ashen, erdtree_burned, late_on
 place.palace_of_blood#dung event: after_mohg, ashen, erdtree_burned, late_on
 lore.places.volcano_manor.house#lord~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#judge~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#lord_abroad~1 event: after_rykard, ashen, late_on, midway
+lore.places.altus.tombs#auriza~1 event: late_on
+lore.places.altus.tombs#lineage_gaol~1 event: late_on
+lore.places.caelid.caves#caelem~1 event: late_on
+lore.places.gelmir.caves#volcano_cave~1 event: late_on
+lore.places.limgrave.tombs#stormhill_gaol~1 event: late_on
+lore.places.liurnia.tombs#cuckoo_gaol~1 event: late_on
+lore.places.liurnia.tombs#malefactor~1 event: late_on
+lore.places.dragonbarrow.caves#sellia_gaol~1 event: late_on
+lore.places.mountaintops.caves#contender~1 event: late_on
+lore.places.weeping_peninsula.tombs#weeping_gaol~1 event: late_on
 lore.powers.erdtree.tree#barred event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.powers.erdtree.tree#burning event: ashen, erdtree_burned, late_on
 power.erdtree#burning event: ashen, erdtree_burned, late_on

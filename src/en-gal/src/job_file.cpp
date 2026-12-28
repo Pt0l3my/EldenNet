@@ -193,6 +193,7 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
     if (!out.points) errors.add(seek.where("points_from"), "needs points");
     out.points_from = static_cast<std::uint32_t>(*from);
   }
+  out.turns = seek.boolean("turns", false).value_or(false);
   out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
 }
@@ -258,6 +259,10 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "fewer") return Ask{Expect::Fewer, 0};
   if (text == "points:player") return Ask{Expect::Player, 0};
   if (text == "points:talker") return Ask{Expect::Talker, 0};
+  if (constexpr std::string_view turned = "turned:"; text.size() == turned.size() + 1 && text.substr(0, turned.size()) == turned &&
+                                                      static_cast<std::uint32_t>(text.back() - '1') < kTurnStages) {
+    return Ask{Expect::Turned, static_cast<std::uint32_t>(text.back() - '0')};
+  }
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -276,15 +281,18 @@ std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& wor
   return std::nullopt;
 }
 
-constexpr std::array<std::pair<std::string_view, Trial>, 9> kTrials{{{"look", Trial::Look},
-                                                                     {"row", Trial::Row},
-                                                                     {"learn", Trial::Learn},
-                                                                     {"text", Trial::Text},
-                                                                     {"voice", Trial::Voice},
-                                                                     {"both", Trial::Both},
-                                                                     {"hush", Trial::Hush},
-                                                                     {"hush_far", Trial::HushFar},
-                                                                     {"hush_both", Trial::HushBoth}}};
+constexpr std::array<std::pair<std::string_view, Trial>, 12> kTrials{{{"look", Trial::Look},
+                                                                      {"row", Trial::Row},
+                                                                      {"learn", Trial::Learn},
+                                                                      {"text", Trial::Text},
+                                                                      {"voice", Trial::Voice},
+                                                                      {"both", Trial::Both},
+                                                                      {"hush", Trial::Hush},
+                                                                      {"hush_far", Trial::HushFar},
+                                                                      {"hush_both", Trial::HushBoth},
+                                                                      {"mute", Trial::Mute},
+                                                                      {"mute_short", Trial::MuteShort},
+                                                                      {"mute_both", Trial::MuteBoth}}};
 constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
                                                                        {"again", SaveLook::Again},
                                                                        {"changed", SaveLook::Changed},
@@ -301,7 +309,8 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
   if (const auto word = s.text("trial", false)) {
     const auto trial = one_of(kTrials, *word);
     if (!trial) {
-      errors.add(s.where("trial"), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
+      errors.add(s.where("trial"),
+                 "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short or mute_both");
       return;
     }
     step.trial = *trial;
@@ -533,6 +542,8 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if ((a.what == Expect::Player || a.what == Expect::Talker) && !out.points) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a body's points, and seek.points is not set");
+      } else if (a.what == Expect::Turned && !out.turns) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the numbers that turn, and seek.turns is not set");
       }
     }
   }

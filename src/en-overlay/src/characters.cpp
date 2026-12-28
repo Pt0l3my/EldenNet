@@ -181,12 +181,22 @@ json value_of(const ProfileRow& r, std::string_view id) {
 
 }  // namespace
 
+// GraceUI's own words for a refusal (its protocol's table of codes), the only ones it takes: an answer with another is
+// refused, and ten seconds later the player reads "Something went wrong" in place of the reason. So a word of ours alone,
+// as "not_found", goes out as "not_now", and its reason says the rest.
+std::string_view error_word(std::string_view error) noexcept {
+  static constexpr auto k = std::to_array<std::string_view>(
+      {"bad_message", "unknown_topic", "unknown_command", "unknown_key", "invalid_value", "locked", "not_now", "busy",
+       "confirm_required", "unauthorised", "rate_limited", "version", "internal", "conflict"});
+  return std::ranges::find(k, error) != k.end() ? error : std::string_view("not_now");
+}
+
 std::string result_frame(std::uint64_t id, std::string_view error, std::string_view detail, const json& body) {
   json r{{"v", 1}, {"t", "result"}, {"space", "eldennet"}, {"id", id}};
   if (error.empty()) {
     r["ok"] = true;
   } else {
-    r["error"] = error;
+    r["error"] = error_word(error);
     if (!detail.empty()) r["detail"] = detail;
   }
   if (body.is_object() && !body.empty()) r["body"] = body;
@@ -249,6 +259,7 @@ json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey
     for (const ProfileRow& r : facts->rows) {
       const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
       json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : as_line(r.role)}};
+      if (!r.also.empty()) row["also"] = r.also;  // for the search alone: no column names it (O278)
       // One of the player's own, by what its heading does not say already.
       if (r.own && group == 1) {
         row["role"] = written(r) ? kOwnRole : std::string_view("Not written yet");

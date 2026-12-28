@@ -487,7 +487,7 @@ DWORD core_loop(void* param) noexcept {
       // the same step: opened before what this step asks, shut once its cancels are in.
       const bool allowed = may_call(s, *core);
       if (allowed) ai_gate(s, true);
-      conversation_out(s, out);
+      conversation_out(s, *core, out);
       if (!allowed) ai_gate(s, false);
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
       overlay_pictures(s, *core, out.db, out.forgot,
@@ -503,7 +503,7 @@ DWORD core_loop(void* param) noexcept {
     std::vector<en::core::CoreInput> store_in;
     std::vector<en::proto::DbResult> db_in;
 #if EN_PROBE
-    // A read round (not an observer's run) starts no store, as it connects to no GraceUI (boot.cpp): on the tester's
+    // A read round (not an observer's run) starts no store, whether it shows its list or not: on the tester's
     // PC the core would open a playthrough's file and take a backup under EldenNet's saves folder at the first load,
     // which a read round's README never lists (Engine's ruling, 2026-11-28). The core then runs with no account, as
     // it does where no account folder is found.
@@ -725,12 +725,17 @@ DWORD core_loop(void* param) noexcept {
           step(en::core::CoreInput{b}, now);
         }
       }
-      memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
+      const bool timed = cs.snapshots > 0 && latest && latest->player;
+      // The memory pages' facts, and the store read again when due (memory.cpp).
+      memory_tick(s, *core, now,
+                  timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
       s.forgets_asked.clear();
+      for (en::core::CoreInput::ChangeMemory& c : s.memory_changes_asked) step(en::core::CoreInput{std::move(c)}, now);
+      s.memory_changes_asked.clear();
       // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
       for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
       s.pictures_taken.clear();

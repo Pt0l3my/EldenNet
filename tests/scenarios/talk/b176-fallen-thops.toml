@@ -1,0 +1,99 @@
+# thops: who was held or hunted here until they fell (two evergaols and the dragon of the towers; B176, docs/lore/reviews on docs/lore). Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b176-fallen-thops"
+persona = "thops"
+overrides = "pilot-overrides"
+mock = "b176-fallen-thops.mock.toml"
+
+[world]
+param = 81427
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b176_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is held in the Malefactor's Evergaol?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more"]
+prompt_lacks = ["A thief is held in it"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is Cuckoo's Evergaol?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more"]
+prompt_lacks = ["The one held in it is a troll"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where can I find Adula?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["is seen there no more. Its breath was cold"]
+prompt_lacks = ["a crystal dragon has long hunted"]

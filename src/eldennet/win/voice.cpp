@@ -54,6 +54,7 @@ struct VoiceRun {
   ev::Given given;
   std::vector<std::string> own_files;  // who has one of the player's recordings
   bool samples_page = false;           // somebody looks at Voice samples
+  bool search_open = false;            // or searches the whole menu, which finds the same people
   std::vector<ev::SamplePerson> known;  // whom the samples were told of last
   std::uint64_t names_due = 0;          // when their names are looked at again
   std::vector<ev::Person> people;
@@ -90,6 +91,7 @@ std::vector<ev::SamplePerson> known_of(const en::core::Core& core) {
     if (row != nullptr) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
+      p.also = core.other_names(i, p.name);
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
       p.rows.insert(p.rows.end(), row->voice_rows.begin(), row->voice_rows.end());
     }
@@ -101,7 +103,7 @@ std::vector<ev::SamplePerson> known_of(const en::core::Core& core) {
 void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core, std::uint64_t now) {
   if (v.content == s.content_view.revision) {
     // The game tells some names later, and some people tell another of theirs: looked at while the list is on screen.
-    if (!v.samples_page || now < v.names_due) return;
+    if ((!v.samples_page && !v.search_open) || now < v.names_due) return;
     v.names_due = now + kNamesMs;
     std::vector<ev::SamplePerson> known = known_of(core);
     if (known == v.known) return;
@@ -207,13 +209,16 @@ void give(Shell& s, VoiceRun& v) {
 
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
+    const bool ran = ev::ran_past(n).value_or(false);  // the model spoke on past the sentence's end
     if (n.fault == ev::Fault::None) {
       log(Line("voice_line")
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("length_ms", n.length_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)
+              .flag("ran", ran)
               .flag("again", n.again));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
@@ -227,9 +232,11 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)
+              .flag("ran", ran)
               .flag("again", n.again),
           LogLevel::Warn);
       // One no longer wanted (its words went by, or the player went on) says nothing about the server.
@@ -373,11 +380,16 @@ bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept {
   });
 }
 
-void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept {
+void voice_orders(Shell& s, const en::core::Core& core, const std::vector<en::proto::SpeechOrder>& orders) noexcept {
   if (orders.empty()) return;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
-    if (v.voices) v.voices->take(orders);
+    if (!v.voices) return;
+    for (const en::proto::SpeechOrder& o : orders) {
+      if (o.what != en::proto::SpeechOrder::What::Make) continue;
+      if (const auto i = core.directory().find(o.persona)) v.voices->called(o.persona, core.shown_name(*i));
+    }
+    v.voices->take(orders);
   });
 }
 
@@ -432,6 +444,9 @@ void voice_try(Shell& s, const ov::VoiceTry& what) noexcept {
       (void)voices_of(s, v);
       give(s, v);
     }
+    for (const ev::SamplePerson& p : v.known) {
+      if (p.id == what.as) v.voices->called(p.id, p.name);
+    }
     v.voices->try_it(what.say.empty() ? ov::kVoiceSays : std::string_view(what.say), what.as);
     notes(v);
   });
@@ -461,6 +476,7 @@ std::string voice_own_host(Shell& s) noexcept {
 void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     run_of(s).samples_page = space.samples_shown();
+    run_of(s).search_open = space.search_open();
     samples_asked(space);
     own_asked(s, space);
     put_in_asked(s, space);

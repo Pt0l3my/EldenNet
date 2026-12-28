@@ -729,12 +729,14 @@ class ErBackend final : public proto::GameBackend {
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
   // Where a character's head is and how far over that it ends, or nothing: a body whose joints the layout doesn't tell
-  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`.
+  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`. `turn` is the
+  // body's own, all noughts where it isn't known: only a table in the body's axes asks for it.
   struct HeadAt {
     std::array<float, 3> at{};
     float crown_m = 0;
   };
-  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet);
+  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet,
+                                   const std::array<float, 4>& turn);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).

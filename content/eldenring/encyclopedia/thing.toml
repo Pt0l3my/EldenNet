@@ -8,14 +8,9 @@ id = "thing.stones_from_the_sky"
 kind = "thing"
 title = "Stones from the sky"
 themes = ["dragons", "travel"]
-entries = ["lore.things.wayside.sky_stones"]
-see = ["place.crumbling_farum_azula", "thing.storied_arms"]
+entries = ["lore.things.wayside.sky_stones", "lore.things.gathered.light_stones"]
+see = ["place.crumbling_farum_azula", "thing.storied_arms", "people.beastmen"]
 opens = "start"
-
-  # B129
-  [[record.note]]
-  id = "warm"
-  text = "A rarer kind of piece lies among them now and then. It is worked into stones that give off warmth and heal whoever stands close by."
 
 [[record]]
 id = "thing.smithing_and_the_mines"
@@ -139,7 +134,7 @@ id = "thing.spirit_springs"
 kind = "thing"
 title = "Spirit springs"
 themes = ["travel"]
-entries = ["lore.things.wayside.updraughts"]
+entries = ["lore.things.wayside.updraughts", "lore.customs.roads.heights"]
 see = ["beast.spirit_beasts"]
 opens = "start"
 

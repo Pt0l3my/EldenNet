@@ -57,7 +57,13 @@ struct SpeechNote {
   Of of = Of::Any;
   std::uint32_t sample_ms = 0;  // how long the recording handed over is
   bool again = false;           // the second time this sentence was asked for
+  std::uint32_t alone_ms = 0;   // of its time, what no sentence of ours before it took
+  bool behind = false;          // the one before it was let go: a server that makes that one to its end comes to it late
 };
+// Whether the model ran past this sentence's end: the server failed at it, or took far longer than its sound is long.
+// Nothing where the note doesn't tell: no answer to judge by, one dropped before it was due, one that may have waited
+// for the server to end another, or the second try of a sentence, which counts once.
+[[nodiscard]] std::optional<bool> ran_past(const SpeechNote& note) noexcept;
 
 // The player's own try of the server, from the settings' page.
 struct Trial {
@@ -86,6 +92,9 @@ class Voices {
   void use(Cast cast);
   // Whose sample is whose from here on, and nothing else of the cast: what sounds or is being made goes on as it was.
   void learn(std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples);
+  // The name a persona is shown by now, which a server that keeps voices by name is told; without one, the persona's
+  // id. The player is the Tarnished.
+  void called(const std::string& persona, std::string name) { called_[persona] = std::move(name); }
   void volume(double volume) { mixer_->volume(volume); }
 
   void take(std::span<const proto::SpeechOrder> orders);
@@ -133,6 +142,7 @@ class Voices {
   [[nodiscard]] Line line_of(const std::string& persona, std::string text) const;
   [[nodiscard]] SpeechNote note_of(const Line& l) const;
   void silence(Speaker& s);
+  void let_go(Piece& p);  // what the server still has of it is no longer wanted
   void took(Made& made);
   void judge(Fault fault);
   void tell_voiced();
@@ -141,6 +151,7 @@ class Voices {
   std::shared_ptr<Mixer> mixer_;
   Output output_;
   Cast cast_;
+  std::map<std::string, std::string, std::less<>> called_;  // by persona
   std::vector<Piece> pieces_;
   std::vector<Speaker> speakers_;
   std::uint64_t channels_ = 0;
@@ -151,6 +162,8 @@ class Voices {
   std::uint64_t trial_job_ = 0;
   SpeechNote trial_asked_;
   int failures_ = 0;
+  std::uint64_t last_made_ms_ = 0;  // when the last one the server had came or was let go
+  bool let_go_ = false;             // it was let go
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;
 };

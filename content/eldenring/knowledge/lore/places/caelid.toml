@@ -11,7 +11,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
-near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "out of this land", "out of here", "leave this land"]
+near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "do I leave", "out of here", "leave this land"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -40,7 +40,7 @@ id      = "lore.places.caelid.swamp"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
+topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid", "heart of aeonia", "inner aeonia"]
 near    = ["swamp", "mire", "lake"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
@@ -86,19 +86,19 @@ id      = "lore.places.caelid.highway"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "south road", "road east", "great bridge"]
-near    = ["this road", "bridge", "road lead", "which road"]
+near    = ["this road", "bridge", "road go", "road lead", "which road", "further on", "beyond here"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
 src     = ["lore-note:places.caelid.highway"]
 lexicon = ["Impassable", "Greatbridge"]
 content = "base"
 drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
-text    = "A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable Greatbridge."
+text    = "Two highways cross Caelid. The southern one runs east along the edge of the great swamp to the Impassable Greatbridge, and the other goes through the north."
 
   # B28: a landmark.
   [[entry.part]]
   id      = "church"
-  topics  = ["smoldering church", "church on the border"]
+  topics  = ["smoldering church", "church on the border", "smoldering wall", "rotview balcony"]
   near    = ["church"]
   lexicon = ["Smoldering", "Church", "Limgrave"]
   text    = "The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave."
@@ -124,7 +124,7 @@ id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
+topics  = ["redmane castle", "castle on the coast", "soldiers' castle", "chamber outside the plaza"]
 near    = ["castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
@@ -232,7 +232,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "caelem"
   topics  = ["caelem ruins", "caelem"]
   lexicon = ["Caelem", "Ruins", "Caelid", "Highway"]
-  text    = "The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.cellar_keepers_caelid')"]
+    spoiler = 1
+    text    = "The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep watch."
 
   [[entry.part]]
   id      = "forsaken"
@@ -307,4 +315,41 @@ src     = ["lore-note:places.caelid.traders"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north."
+text    = "One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off the road."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.caelid.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.caelid.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "waypoint_ruins"
+  topics  = ["caelid waypoint ruins", "ruins by the caelid highway"]
+  lexicon = ["Caelid", "Waypoint", "Ruins"]
+  text    = "In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of stone coffins underneath."
+
+  [[entry.part]]
+  id      = "rotting_shack"
+  topics  = ["shack of the rotting", "rotting shack"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Limgrave", "Shack", "Rotting", "Sellia"]
+  text    = "The Shack of the Rotting is a hut where nobody lives, far to the west of Sellia, just past the border with Limgrave and south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside."
+
+  [[entry.part]]
+  id      = "swamp_tower"
+  topics  = ["swamp lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Swamp", "Lookout", "Tower", "Sellia"]
+  text    = "The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond its sealed door."
+
+  [[entry.part]]
+  id      = "gateway"
+  topics  = ["sellia gateway", "gateway to sellia"]
+  lexicon = ["Sellia", "Gateway"]
+  text    = "The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge dogs roam there."

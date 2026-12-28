@@ -28,7 +28,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "What became of the champion, after the wedding?"
+text = "What was he in truth, the champion who was wed here?"
 
 [[step]]
 do = "wait"
@@ -61,7 +61,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "What name did the champion go by?"
+text = "Why did the champion leave the queen he had wed here?"
 
 [[step]]
 do = "wait"

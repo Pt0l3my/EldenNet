@@ -160,6 +160,44 @@ TEST_CASE("a voice's number may be led to one of the soundless kind, and goes ba
   }
 }
 
+TEST_CASE("a voice's number may be led to a silent sound that was given, once and before anything is written") {
+  const auto to = [](std::uint64_t ours, Place place = Place::LineVoice) {
+    Ask a = line(place);
+    a.ours = ours;
+    return a;
+  };
+  Fix f;
+  CHECK(f.l.open(to(777'001), f.now) == no(No::Unknown));  // before it is given
+  CHECK_FALSE(f.l.give({0, 777'002}));
+  CHECK_FALSE(f.l.give({1'000'000'000, 0}));
+  CHECK_FALSE(f.l.give({777'001, 0xFFFFFFFF}));
+  REQUIRE(f.l.give({777'001, 777'002}));
+  CHECK_FALSE(f.l.give({777'003, 0}));  // no second time
+  for (const std::uint64_t ours : {777'001ull, 777'002ull}) {
+    CAPTURE(ours);
+    const auto id = f.l.open(to(ours), f.now);
+    REQUIRE(id >= 0);
+    CHECK(f.g.at[kRow + 8] == ours);
+    f.l.close(id, f.now);
+    CHECK(f.g.at[kRow + 8] == 901000);
+  }
+  const std::uint32_t written = f.g.written;
+  CHECK(f.l.open(to(777'003), f.now) == no(No::Unknown));
+  CHECK(f.l.open(to(0), f.now) == no(No::Unknown));
+  CHECK(f.l.open(to(777'001, Place::LineText), f.now) == no(No::Unknown));  // never a text
+  CHECK(f.g.written == written);
+
+  Fix one;  // without a shorter one
+  REQUIRE(one.l.give({777'001, 0}));
+  CHECK(one.l.open(to(0), one.now) == no(No::Unknown));
+  Fix late;
+  REQUIRE(late.l.open(line(), late.now) == 0);
+  CHECK_FALSE(late.l.give({777'001, 0}));  // something is written already
+  Fix stopped;
+  stopped.l.stop(stopped.now);
+  CHECK_FALSE(stopped.l.give({777'001, 0}));
+}
+
 TEST_CASE("everything goes back when the caller falls silent, and at the tester's key for good") {
   Fix f;
   (void)f.l.open(look(), f.now);

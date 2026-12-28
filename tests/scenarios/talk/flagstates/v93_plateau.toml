@@ -1,0 +1,35 @@
+# The plateau after the one in its south-western evergaol has fallen (V93; docs/lore/reviews on
+# docs/lore). Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v93_plateau"
+journey = 1
+region = "altus"
+reached = [
+  "limgrave",
+  "weeping_peninsula",
+  "stormhill",
+  "stormveil",
+  "roundtable",
+  "liurnia",
+  "raya_lucaria",
+  "underground",
+  "caelid",
+  "dragonbarrow",
+  "altus",
+]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"boss.rennala" = true
+"runes.ge2" = true
+"story.festival_on" = true
+"boss.radahn" = true
+"story.star_fell" = true
+"runes.ge3" = true
+"corhyn.left_hold" = true
+"boss.godefroy" = true

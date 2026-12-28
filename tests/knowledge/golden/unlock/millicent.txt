@@ -23,10 +23,16 @@ known topic fact s0 text lore.beasts.grazers.herds#wary
 known topic fact s0 text lore.beasts.grazers.herds#horses
     The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
     mount to sell.
+known topic fact s0 text lore.beasts.grazers.herds#hares
+    Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take
+    them for their meat and their thin bones.
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -68,8 +74,11 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
+known topic fact s0 text lore.customs.roads.heights
+    A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes
+    overladen comes off worse.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -136,7 +145,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -237,6 +246,9 @@ known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -279,6 +291,9 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.customs.war.arenas#wardens
+    Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
+    wardens. They swing great hammers on chains.
 known topic rumour s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -296,11 +311,29 @@ known topic rumour s0 text lore.customs.war.fighting#saddle
 known topic rumour s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
+known topic rumour s0 text lore.customs.war.arms
+    Every weapon asks something of its bearer: strength, a quick hand, a sharp mind or faith. One that suits the arm
+    serves better than a famous one that does not.
+known topic rumour s0 text lore.customs.war.arms#reach
+    A spear keeps a foe at a distance, and can be thrust without lowering one's guard. A short blade has no reach, but
+    it is quick, and deadly to a foe who is off balance.
+known topic rumour s0 text lore.customs.war.arms#bow
+    A bow takes both hands and stops no blow, so an archer keeps well away. Great bows can knock even a man in armour
+    off balance, and take arrows of their own.
+known topic rumour s0 text lore.customs.war.arms#pair
+    Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither
+    hand is left to guard with.
 known topic rumour s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+    Beside the highway in the south of Caelid lies a dragon that is rotting alive. It still rises at whoever comes near.
+    Its name is Ekzykes.
+known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+    On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
+    Its name is Greyll.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
@@ -320,6 +353,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
 known topic rumour s0 text lore.figures.redmane.oneil
     O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
     was last seen with his standard, in the swamp of Aeonia.
+known topic rumour s0 text lore.history.shattering.malenias_march#cleanrot
+    The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them,
+    though they knew that her rot would have them all in time.
 known topic rumour s0 text lore.peoples.commoners.miners
     There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
     for glintstone, crystal has grown over them.
@@ -387,8 +423,8 @@ known topic rumour s0 text lore.places.caelid.swamp#sages
 known topic rumour s0 text lore.places.caelid.sellia#church
     The Church of the Plague stands on the heights behind Sellia.
 known topic rumour s0 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
+    Two highways cross Caelid. The southern one runs east along the edge of the great swamp to the Impassable
+    Greatbridge, and the other goes through the north.
 known topic rumour s0 text lore.places.caelid.highway#church
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 known topic rumour s0 text lore.places.caelid.highway#fort
@@ -419,7 +455,7 @@ known topic rumour s0 text lore.places.caelid.caves#gaol_cave
 known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
-known topic rumour s0 text lore.places.caelid.caves#caelem
+known topic rumour s0 v0 lore.places.caelid.caves#caelem
     The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that
     spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
 known topic rumour s0 text lore.places.caelid.caves#forsaken
@@ -436,12 +472,25 @@ known topic rumour s0 text lore.places.caelid.tombs#war_dead
 known topic rumour s0 v0 lore.places.caelid.rule#lord
     Caelid is the general Radahn's land, and his soldiers hold it in his name.
 known topic rumour s0 text lore.places.caelid.traders
-    In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+    One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off
+    the road.
+known topic rumour s0 text lore.places.caelid.wayside#waypoint_ruins
+    In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of
+    stone coffins underneath.
+known topic rumour s0 text lore.places.caelid.wayside#rotting_shack
+    The Shack of the Rotting is a hut where nobody lives, far to the west of Sellia, just past the border with Limgrave
+    and south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside.
+known topic rumour s0 text lore.places.caelid.wayside#swamp_tower
+    The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond
+    its sealed door.
+known topic rumour s0 text lore.places.caelid.wayside#gateway
+    The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
+    dogs roam there.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
-    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
-    fort there.
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, Greyoll, who lay down long ago
+    by the fort there.
 known topic rumour s0 text lore.places.dragonbarrow.heights#fort
     Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
 known topic rumour s0 text lore.places.dragonbarrow.heights#tower
@@ -449,11 +498,13 @@ known topic rumour s0 text lore.places.dragonbarrow.heights#tower
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
-known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
-    A trader lives alone in a shack at the western end of the Dragonbarrow.
+    A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
+known topic rumour s0 text lore.places.dragonbarrow.wayside#siofra_well
+    In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -462,10 +513,13 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.fort_haight
@@ -528,6 +582,9 @@ known topic rumour s0 text lore.things.from_the_land.herbs
     remedies.
 known topic rumour s0 text lore.things.from_the_land.mushrooms
     Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh.
+known topic rumour s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
 known topic rumour s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -569,6 +626,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == millicent @ after_morgott
 = as @ after_godrick
@@ -609,6 +669,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -660,6 +723,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == millicent @ ashen
 = as @ after_godrick
@@ -689,6 +755,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == millicent @ capital_reached
 = as @ after_godrick
@@ -702,6 +771,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == millicent @ erdtree_burned
 = as @ after_godrick
@@ -742,6 +814,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -801,6 +876,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == millicent @ fresh
 = as @ after_godrick
@@ -814,8 +892,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -833,8 +911,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -845,10 +923,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+- known topic rumour s0 v0 lore.figures.dragons.greyll#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.caves#caelem
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.leyndell.peril#streets
 + self - - s2 text on_plateau
     You are going north to follow the path Malenia took after her battle with General Radahn. She has not been seen
     since; you have never met her, and you would like to. You have come as far as the Altus Plateau.
@@ -866,10 +949,13 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s2 v1 lore.figures.as_found.jerren#seen
-    An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He
-    has gone from there since.
+    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.ekzykes#seen
+    The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.greyll#seen
+    The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -877,15 +963,28 @@ known topic rumour s0 text lore.things.wayside.skulls
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.caves#caelem
+    The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
+    stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
+    watch.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s3 v1 lore.places.leyndell.peril#streets
+    Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
+    monsters.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -938,13 +1037,16 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -977,3 +1079,6 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.

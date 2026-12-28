@@ -1,0 +1,84 @@
+# What to test in 0.1.0-prealpha.20, drawn in the game's own picture (O265): each memory by itself, to read, to edit and
+# to delete (O282), Forget that is no longer refused (WHY 2084), a guide's voice asked for sentence by sentence
+# (WHY 2082) and sent under her name (WHY 2083), the words over two bodies of their own (WHY 2080), and people found by
+# the search at the top (D508). In a copy of the game without other mods alone (O272). Every step says where, who and
+# the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-20"
+what = "Memories one by one, voices by name, the search"
+
+[[step]]
+title = "Melina's voice"
+where = "A site of grace in the open where she talked to you last time, with nobody else near."
+do = "Press B and ask her three things, one after the other, each once she has finished. For example: How do you like it here? What do you see from here? Are you tired?"
+should = "You hear each answer as its words come up, or within a second or two. Press F10 if a voice comes late, stops or stays out."
+button = "Voice with the words"
+minutes = 2
+
+[[step]]
+title = "Her name at the speech server"
+where = "Your proxy's page with the lines that were spoken, on whatever screen you have it."
+do = "Look at the lines she has just said."
+should = "The voice is called Melina there, and no longer EldenNet with a row of letters."
+button = "It says Melina"
+minutes = 1
+
+[[step]]
+title = "Tell Kale your trade"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by the fire in the ruined church there."
+do = "Press B and tell him: I was a baker before I came here. When he has answered, press Escape and walk ten steps away. Wait there for half a minute."
+should = "His words stand just over his head, and stay there as you walk."
+button = "Told him"
+minutes = 2
+
+[[step]]
+title = "Read one memory"
+where = "The menu, F5: History, Memories."
+do = "Choose Kale. Under What they remember, press one of the rows. Press it again to close it."
+should = "Each thing he remembers has a row of its own. The row opens and shows all of that one memory."
+button = "I can read each"
+minutes = 1
+
+[[step]]
+title = "Change a memory"
+where = "The same page, History, Memories, with Kale chosen."
+do = "Press Edit on every row that says you were a baker, write fisher in place of baker, and press Enter. Then close the menu, press B beside him and ask: What was my trade? Press Escape when he has answered."
+should = "The row shows your new words, and he says that you were a fisher."
+button = "A fisher"
+minutes = 2
+
+[[step]]
+title = "Delete a memory"
+where = "The same page, History, Memories, with Kale chosen."
+do = "Press Delete on one row, and once more when it asks. If it says that someone is talking or memory is busy, wait ten seconds and press again."
+should = "That row is gone, and the others are still there."
+button = "Only that one is gone"
+minutes = 1
+
+[[step]]
+title = "Make him forget everything"
+where = "The same page, with Kale chosen."
+do = "Under Forget, press Forget this character, and press it once more after a second. Then close the menu, press B beside him and ask: What was my trade?"
+should = "The page says that it is done, and he doesn't know your trade."
+button = "He has forgotten"
+minutes = 2
+
+[[step]]
+title = "Search at the top of the menu"
+where = "The menu, F5: the search at the very top."
+do = "Type kale and press the row that finds him. Then do the same with varre."
+should = "Each is found by name, and pressing the row opens a page with him chosen."
+button = "Both found"
+minutes = 1
+
+[[step]]
+title = "Words over Iji's head"
+where = "Liurnia, the grace Road to the Manor. War Counselor Iji, the big smith, sits by his anvil a little up the road."
+do = "Press B, ask him: How is the work? Then walk around him while his words are up."
+should = "The words stand just over his head, not high over his back, and stay there."
+button = "Over his head"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F7 now, then close the game. Everything of this round is packed into one file in your Downloads folder: send me that one. No voice file of yours is in it, nor its name."

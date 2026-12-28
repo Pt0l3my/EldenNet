@@ -47,8 +47,8 @@ inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a
 inline constexpr std::size_t kVersionsMax = 5;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 // Proposal 0009: what the deriver gives one character. A guard against a slip in an audience, not a budget: by O201 the
-// count is not the question, since the pick alone decides what a turn shows. 512 until B85.
-inline constexpr std::size_t kDerivedUnitsMax = 768;
+// count is not the question, since the pick alone decides what a turn shows. 512 until B85, 768 until B180.
+inline constexpr std::size_t kDerivedUnitsMax = 1024;
 // The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
 // gains at most this many, beside the kSegmentsMax of its own that the reader allows.
 inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);
@@ -110,6 +110,9 @@ struct KnVersion {
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
+  // Of a part with a `named`: this version tells that whom it is about has gone from where they were (V95). The name is
+  // then added as "Yura is there no longer." and not as "That is Yura."
+  bool left = false;
 };
 
 // A part of an entry or of a segment. `versions` is never empty once read: a part with one `text` holds it as its one
@@ -129,6 +132,10 @@ struct KnPart {
   // An entry's part only: the name its text gives the one the entry is about. Whoever holds the text knows it
   // (Knowledge::names_known); empty where the text describes and doesn't name.
   std::string called;
+  // An entry's part only, where its text describes the one it is about and gives no name: the name as the Tarnished
+  // would say it. Once they have, the line ends with it (Knowledge::pick_turn; WHY 2073), and never before. A version
+  // with `left` ends otherwise.
+  std::string named;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
   // An entry's part only, in `places`: its `near` (windows.h defines `near` as nothing), the words that find it only

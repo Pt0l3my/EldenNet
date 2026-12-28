@@ -1,0 +1,8 @@
+# The replies of v96-world-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I never heard of such a land."
+first_token_ms = 600
+chunk_ms = 40

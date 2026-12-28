@@ -69,6 +69,7 @@ struct ProfileMessage {
 struct ProfileRow {
   std::string key;      // "persona.kale"
   std::string name;     // the first-meeting name (the record's fallback; the runtime name once text is read, SP3)
+  std::vector<std::string> also = {};  // what else they may be looked for by: the list's search alone (O278)
   // What a first meeting shows (SP1), reviewed when written (PL11):
   std::string title;    // the persona's title, apart from its name (O196); empty with none
   std::string what_they_are;  // public.what_they_are, as a stranger sees it (O193); empty with none
@@ -192,6 +193,9 @@ class Characters {
   std::vector<ProfileRequest> requests_;
   std::vector<std::pair<std::uint64_t, std::string>> answers_;
 };
+
+// An answer's error word as GraceUI passes it on: `error` itself, or "not_now" for a word of ours alone.
+[[nodiscard]] std::string_view error_word(std::string_view error) noexcept;
 
 // A result frame of EldenNet's space: ok with a body, or an error with its words and body.
 [[nodiscard]] std::string result_frame(std::uint64_t id, std::string_view error, std::string_view detail,

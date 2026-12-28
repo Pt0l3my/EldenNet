@@ -228,7 +228,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
+text    ink.faint     353,  15  278x25   glyphs 29 "Search pages, settings and people"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -238,7 +238,7 @@ line    rule          300,  55 1620x1
 text    ink.hi        340,  86  159x45   clip1 glyphs 8 "Memories"
 fill    rot.fill     1662,  89  218x40   r3 a128 clip1
 text    ink.hi       1682,  95  178x28   a128 clip1 glyphs 17 "Forget this journey"
-text    ink.mute      340, 136  717x25   clip1 glyphs 71 "What each character remembers of this journey. You can also make them forget it here."
+text    ink.mute      340, 136  878x25   clip1 glyphs 87 "What each character remembers of this journey, memory by memory. You can change or delete each one here."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.3      340, 201 1540x55   r3 clip1
@@ -290,4 +290,4 @@ stroke  gold.hi      1659,  86  224x46   r5 w3 clip1
 fill    ground.4     1608, 137  272x40   r3
 stroke  edge         1608, 137  272x40   r3 w1
 text    ink.hi       1621, 145  245x25   glyphs 24 "Load a character to see this."
-# 291 items, 9376 vertices, 30984 indices, 5 commands; check_draw_list: passes
+# 291 items, 9468 vertices, 31122 indices, 5 commands; check_draw_list: passes

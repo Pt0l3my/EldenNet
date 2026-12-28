@@ -15,6 +15,7 @@
 #include "en/proto/base_url.hpp"
 #include "en/proto/blake3.hpp"
 #include "en/proto/json.hpp"
+#include "en/voice/recordings.hpp"
 
 namespace en::voice {
 namespace {
@@ -27,6 +28,7 @@ constexpr std::size_t kSoundMost = std::size_t{24} << 20;  // a minute of two ch
 constexpr std::size_t kEventMost = std::size_t{1} << 20;
 constexpr milliseconds kLook{20};        // between two looks at `stop`
 constexpr milliseconds kAskShort{6000};  // for what a server says of itself
+constexpr milliseconds kSaidAtOnce{2000};  // a refusal within it has nothing to do with the sentence
 constexpr std::string_view kFunction = "/generate_audio";
 constexpr std::string_view kBarePrefix = "/gradio_api";  // where SkyrimNet looks for it
 // Where the page's function takes the words, their language, the sample and the sample's second form (WHY§1874).
@@ -205,7 +207,7 @@ struct Client::Impl {
   bool model_asked = false;
   std::string prefix;                          // the page's
   json fields;                                 // the page's function: each field's default
-  std::map<std::string, std::string> uploads;  // a sample's sound, and where the page keeps it
+  std::map<std::string, std::string> uploads;  // whose sample and its sound, and where the page keeps it
 
   [[nodiscard]] llm::TimePoint in(milliseconds t) const { return clock->now() + t; }
 
@@ -409,29 +411,48 @@ struct Client::Impl {
 
   // -- the page of the Higgs servers made for SkyrimNet ----------------------------------------------------------------
 
-  Fault upload(const Sample& sample, llm::TimePoint until, std::string& where) {
-    if (const auto it = uploads.find(sample.sound); it != uploads.end()) {
+  // Two who speak from one recording hand in two that differ, though no ear can tell: a server that keeps voices by
+  // name may refuse a voice it knows under another (WHY§2083). The name's own bits go into the lowest bit of one sample
+  // in 61, all through it. `wav` is make_sample's: a header of 44 bytes, then 16 bits a sample.
+  static std::string own_copy(std::string_view wav, std::string_view called) {
+    proto::Blake3 hash;
+    hash.update(called);
+    const proto::Blake3::Digest d = hash.finish();
+    std::string out(wav);
+    std::size_t n = 0;
+    for (std::size_t at = 44; at + 1 < out.size(); at += 2 * 61, ++n) {
+      const unsigned bit = (d[(n / 8) % d.size()] >> (n % 8)) & 1u;
+      out[at] = static_cast<char>((static_cast<unsigned char>(out[at]) & 0xFEu) | bit);
+    }
+    return out;
+  }
+
+  Fault upload(const Sample& sample, const std::string& called, llm::TimePoint until, std::string& where) {
+    const std::string key = called + '\n' + sample.sound;
+    if (const auto it = uploads.find(key); it != uploads.end()) {
       where = it->second;
       return Fault::None;
     }
     // A mark that no sample holds: its own hash, and no sound is made of dashes.
     const std::string mark = "----eldennet" + sample.id;
-    std::string body = "--" + mark + "\r\nContent-Disposition: form-data; name=\"files\"; filename=\"eldennet-" + sample.sound +
-                       ".wav\"\r\nContent-Type: audio/wav\r\n\r\n" + sample.wav + "\r\n--" + mark + "--\r\n";
+    std::string body = "--" + mark + "\r\nContent-Disposition: form-data; name=\"files\"; filename=\"" + called +
+                       ".wav\"\r\nContent-Type: audio/wav\r\n\r\n" + own_copy(sample.wav, called) + "\r\n--" + mark +
+                       "--\r\n";
     const Got got = exchange("POST", prefix + "/upload", std::move(body), "multipart/form-data; boundary=" + mark, until,
                              kTextMost);
     if (got.fault != Fault::None) return got.fault;
     const json paths = got.object();
     if (!paths.is_array() || paths.empty() || words_of(paths[0]).empty()) return Fault::Server;
     where = words_of(paths[0]);
-    uploads[sample.sound] = where;
+    uploads[key] = where;
     return Fault::None;
   }
 
   Reply page(const Line& line, llm::TimePoint until) {
     if (!line.sample) return failed(Fault::NeedsSample);
     std::string kept;
-    if (const Fault f = upload(*line.sample, until, kept); f != Fault::None) return failed(f);
+    const std::string called = voice_name(line.called.empty() ? std::string_view("EldenNet") : line.called);
+    if (const Fault f = upload(*line.sample, called, until, kept); f != Fault::None) return failed(f);
     json data = fields;
     data[kPageText] = line.text;
     data[kPageLanguage] = "en-us";
@@ -502,7 +523,9 @@ Reply Client::speak(const Line& line, const std::atomic<bool>* stop) noexcept {
     out = me.once(line, until);
     if (out.fault == Fault::Server) {
       me.uploads.clear();  // a server that was started anew has none of them
-      out = me.once(line, until);
+      // That is said at once. One that worked at the sentence for seconds and then broke down has mostly run past its
+      // end, and may again: the player and the sentences after it are waiting (WHY§2082), unless nobody asked.
+      if (line.unasked || me.clock->now() - start < kSaidAtOnce) out = me.once(line, until);
     }
     if (out.fault == Fault::NoConnection || out.fault == Fault::NotFound) {
       me.door = Door::Find;  // another program may answer there next time

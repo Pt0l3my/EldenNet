@@ -1,7 +1,8 @@
 # C11's arm "known" (tests/c11/c11.toml; WHY§802): Kalé's persona as it ships but for his voice's cadence, which
 # gives his candour positively, a trader who says plainly what he recalls and what he does not, in place of an
-# answer as a condition or a price; his rhythm, his aside and his rumours kept, and no forbid list (O86). The
-# arm's test holds the rest of this file to the shipped one, line for line. The run decides.
+# answer as a condition or a price (the shipped line until 2026-12-27); his rhythm, his aside and his rumours kept,
+# and no forbid list (O86). The arm's test holds the rest of this file to the shipped one, line for line. The run
+# decides.
 # Kalé, the pilot persona (NPC §3.4): original text, written from our own spec and research notes, never from the
 # game's text. A travelling merchant met early, in the grassland. Its flag aliases are placeholders: each maps through
 # the catalogue (flags/catalog.toml) to a lead that is unverified until S6 reads it in game, and an unverified alias

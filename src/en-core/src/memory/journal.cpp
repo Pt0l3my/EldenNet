@@ -114,6 +114,8 @@ std::uint32_t estimate_tokens(std::size_t bytes) noexcept {
   return static_cast<std::uint32_t>(std::ceil(static_cast<double>(bytes) / 3.6 * 1.15));
 }
 
+std::string memory_words(std::string_view typed) { return reply::clean(typed); }
+
 std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   using reply::number_of;
   using reply::text_of;
@@ -127,6 +129,7 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   j.feeling = v.feeling.value_or(std::string());
   j.as_of_pt = v.as_of_pt;
   j.upto_event = v.upto_event_id;
+  j.next_keepsake = v.next_keepsake;
   const json a = json::parse(v.keepsakes, nullptr, false);
   if (!a.is_array()) return std::nullopt;
   for (const json& k : a) {

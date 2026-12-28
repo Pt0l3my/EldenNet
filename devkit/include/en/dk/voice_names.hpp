@@ -41,4 +41,9 @@ struct NameEnding {
 [[nodiscard]] std::vector<std::uint64_t> named_numbers(std::span<const std::uint32_t> events, std::string_view beginning,
                                                        std::uint32_t first, std::uint32_t digits);
 
+// The numbers of so many digits, 10 at most, whose name behind a beginning of the hash `beginning` has the hash `name`:
+// rising, and none that begins with a 0 unless there are nine digits or fewer. A hash of 32 bits is met by chance as
+// well: by one of nine digits for about every fourth name. It goes from both ends to the middle, a few milliseconds.
+[[nodiscard]] std::vector<std::uint64_t> numbers_of_name(std::uint32_t name, std::uint32_t beginning, std::uint32_t digits);
+
 }  // namespace en::dk

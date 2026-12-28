@@ -389,7 +389,7 @@ the Tarnished at the given place, its play time rising.
 ## lint --knowledge, golden --unlock and golden --book: the knowledge files (proposals 0006 §9.3, §9.4 and 0015)
 
 ```
-eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
+eldennet-engine lint --knowledge <content folder> --states DIR [--release] [--light-open FILE] [layers]
 eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
                                          [--per-npc] [layers]
 eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE [layers]
@@ -414,8 +414,12 @@ and `home`) until the content has its index of characters.
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
   for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
   a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
-  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. Exit codes:
-  0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. With
+  `--light-open FILE` KN22 warns of a key of the light check that its own character may say from the start of a journey
+  (the state `fresh`), by the key's short id and the line it stands in: the thing it guards has become common knowledge,
+  or the word means something else there. FILE names those that stand there on purpose (the shipped content's is
+  `tests/knowledge/light_open.toml`), and one of them that no longer does is told too. Exit codes: 0 no error (warnings
+  and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with

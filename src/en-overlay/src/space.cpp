@@ -12,6 +12,7 @@
 #include "call_tones.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/encyclopedia.hpp"
+#include "en/overlay/names.hpp"
 #include "en/proto/base_url.hpp"
 #include "graceui.h"
 
@@ -1894,7 +1895,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
-  if (topic == kVoicePeople) return 1000;       // it grows while the game's files are read
+  if (topic == kVoicePeople || topic == kNamesTopic) return 1000;  // they grow while the game's files are read
   if (topic == kVoiceCustom || topic == kVoiceLibrary) return 250;  // a press or a file that came shows at once
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
@@ -1904,7 +1905,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 42> kStates = {
+constexpr std::array<std::string_view, 43> kStates = {
     "settings",
     "status",
     "errors",
@@ -1918,6 +1919,7 @@ constexpr std::array<std::string_view, 42> kStates = {
     kVoicePeople,
     kVoiceCustom,
     kVoiceLibrary,
+    kNamesTopic,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -2163,7 +2165,7 @@ std::string Space::answer(const json& id, std::string_view error, std::string_vi
   if (error.empty()) {
     r["ok"] = true;
   } else {
-    r["error"] = error;
+    r["error"] = error_word(error);
     if (!detail.empty()) r["detail"] = detail;  // protocol 1.1's words under the row (§28 item 1)
   }
   return text_of(r);
@@ -2601,6 +2603,7 @@ std::string Space::reset(const json& id, const json& args, const SpaceFacts& fac
 
 namespace {
 constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
+constexpr std::string_view kMemoryGone = "They do not remember this any more.";
 }
 
 std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply,
@@ -2776,17 +2779,23 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
-    if (name == kForgetNpc || name == kForgetJourney) {  // the memory pages' (memory.hpp): the DLL makes them
+    if (name == kForgetNpc || name == kForgetJourney || name == kEditMemory || name == kDeleteMemory) {
+      const bool one = name == kEditMemory || name == kDeleteMemory;  // the memory pages' (memory.hpp): the DLL makes them
       const std::string error = memory_.command(name, args, facts.memory, forget_seq_ + 1);
       if (error.empty()) {  // answered once the store has done it (forgotten)
-        forgetting_.emplace(++forget_seq_, std::pair(reply, id.is_number_unsigned() ? id : json(0)));
+        forgetting_.emplace(++forget_seq_, Forgetting{reply, id.is_number_unsigned() ? id : json(0), one});
         notes_.back().result = "ok";
         return {};
       }
-      return answer(id, error, error == "busy"             ? kForgetBusy
-                               : error == "read_only"      ? "An earlier journey is read only."
-                               : error == "not_now"        ? "Load a character first."
+      notes_.back().result = error;
+      if (error == "empty") return answer(id, "invalid_value", "Write something, or use Delete.");
+      if (error == "too_long") return answer(id, "invalid_value", "That is too long for this kind of memory.");
+      return answer(id, error, error == "busy"               ? kForgetBusy
+                               : error == "read_only"        ? "An earlier journey is read only."
+                               : error == "not_now"          ? "Load a character first."
                                : error == "confirm_required" ? "Confirm to forget."
+                               : error == "not_found" && one ? kMemoryGone
+                               : error == "not_found"        ? "They are not on this page any more."
                                                              : std::string_view());
     }
     if (name == kSetupStep) {  // First light's Back, Skip, Next and Done (setup.hpp)
@@ -3055,6 +3064,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return voice_body(*facts.voice, samples_words(s), s.on && s.reader != SampleFacts::Reader::None);
   }
   if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
+  if (topic == kNamesTopic) return names_body(facts.characters, facts.memory, facts.samples);
   if (topic == kVoiceCustom) return facts.samples == nullptr ? json::object() : voice_custom_body(*facts.samples);
   if (topic == kVoiceLibrary) return facts.samples == nullptr ? json::object() : voice_library_body(*facts.samples);
   if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
@@ -3154,6 +3164,8 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
 std::string voice_try_of(const SpaceFacts& facts, std::string_view person) {
   return facts.voice == nullptr ? std::string() : voice_tried(*facts.voice, person);
 }
+
+bool Space::search_open() const { return watching(kNamesTopic); }
 
 std::string_view Space::sample_person() const {
   const std::string member = std::string(kVoicePerson) + "/";
@@ -3409,22 +3421,18 @@ std::vector<std::pair<std::uint64_t, std::string>> Space::take_answers() {
 void Space::forgotten(std::uint64_t ask, Forgot end) {
   const auto it = forgetting_.find(ask);
   if (it == forgetting_.end()) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", it->second.second}};
-  switch (end) {
-    case Forgot::Done:
-      r["ok"] = true;
-      break;
-    case Forgot::Refused:
-      r["error"] = "busy";
-      r["detail"] = kForgetBusy;
-      break;
-    case Forgot::Failed:
-      r["error"] = "internal";
-      r["detail"] = "Nothing was forgotten: EldenNet could not write to its folder. Check that the drive has room, then "
-                    "try again.";
-      break;
-  }
-  answers_.emplace_back(it->second.first, text_of(r));
+  const auto result = [&] {
+    switch (end) {
+      case Forgot::Done: return answer(it->second.id, "", "");
+      case Forgot::Refused: return answer(it->second.id, "busy", kForgetBusy);
+      case Forgot::Gone: return answer(it->second.id, "not_found", kMemoryGone);
+      case Forgot::Failed: break;
+    }
+    return answer(it->second.id, "internal",
+                  std::string(it->second.one ? "Nothing was changed" : "Nothing was forgotten") +
+                      ": EldenNet could not write to its folder. Check that the drive has room, then try again.");
+  }();
+  answers_.emplace_back(it->second.reply, result);
   forgetting_.erase(it);
 }
 

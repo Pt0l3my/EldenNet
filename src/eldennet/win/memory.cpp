@@ -20,6 +20,7 @@
 #include "dll.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/lived.hpp"
 #include "en/core/memory.hpp"
 #include "en/proto/ffi_guard.hpp"
 
@@ -38,6 +39,7 @@ struct MemoryLink {
   std::uint64_t forgets = 0;                       // the core's forgets seen
   std::uint64_t refreshed = 0;                     // when the pages' data were last asked for (mono ms)
   bool talking = false;
+  std::optional<std::int64_t> pt;                      // the play time at the last tick
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::set<std::uint16_t> past;                        // and those whose events (History › Events)
@@ -152,7 +154,34 @@ std::optional<std::uint64_t> number(const std::vector<en::proto::FactRow>& facts
   return std::nullopt;
 }
 
-ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
+// The lived layer's entries as the pages list them, one memory each (O282).
+void lived_facts(const en::core::Core& core, const db::MemoryCard& c, ov::MemberFacts& m) {
+  const std::optional<en::core::Lived> l = c.lived ? en::core::lived_of(*c.lived) : std::nullopt;
+  if (!l) return;
+  using Kind = ov::LivedFacts::Kind;
+  const auto time = [](std::int64_t pt) { return static_cast<std::uint64_t>(std::max<std::int64_t>(0, pt)); };
+  const auto add = [&](const en::core::LivedEntry& e, Kind kind, std::int64_t pt) {
+    if (e.text.empty()) return;
+    ov::LivedFacts out;
+    out.item = e.id;
+    out.kind = kind;
+    out.text = e.text;
+    out.pt = time(pt);
+    if (kind == Kind::Sees && e.who.starts_with("npc:")) {
+      out.about_persona = e.who.substr(4);
+      out.about = name_of(core, out.about_persona);
+    }
+    m.lived.push_back(std::move(out));
+  };
+  for (const en::core::LivedEntry& e : l->towards) add(e, Kind::Sees, l->as_of_pt);
+  for (const en::core::LivedEntry& e : l->aims) add(e, Kind::Wants, l->as_of_pt);
+  for (const en::core::LivedEntry& e : l->learned) add(e, Kind::Learned, l->as_of_pt);
+  if (l->self) add(*l->self, Kind::Self, l->self_pt.value_or(l->as_of_pt));
+  if (l->manner) add(*l->manner, Kind::Manner, l->manner_pt.value_or(l->as_of_pt));
+}
+
+// `now`: the play time, by which a talk the journal has taken in is told word for word no more (fresh_tail).
+ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c, std::optional<std::int64_t> now) {
   namespace fact = en::core::fact;
   ov::MemberFacts m;
   m.persona = c.persona;
@@ -198,8 +227,19 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
         out.convs = cited_conversations(k.refs, c.cites);
+        out.item = k.id;
+        out.emotion = k.emotion;
+        out.tags = k.tags;
         m.keepsakes.push_back(std::move(out));
       }
+    }
+  }
+  lived_facts(core, c, m);
+  if (c.talk) {
+    const bool taken_in = c.journal && !c.journal->summary.empty() && c.journal->upto_event_id >= c.talk->last;
+    if (!taken_in || !now || *now < c.talk->pt + en::core::kTailFreshMs) {
+      m.talk = ov::TalkFacts{static_cast<std::uint64_t>(c.talk->conv),
+                             static_cast<std::uint64_t>(std::max<std::int64_t>(0, c.talk->pt))};
     }
   }
   m.queued = c.queued;
@@ -230,7 +270,8 @@ std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_
   return std::nullopt;
 }
 
-void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now,
+                 std::optional<std::int64_t> play_time) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_memory == nullptr) g_memory = new MemoryLink();  // lives for the process (R14)
     MemoryLink& m = *g_memory;
@@ -245,12 +286,14 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
     }
     const bool ended = m.talking && !talking;
     const bool again = now - m.refreshed >= kRefreshMs && !store.reading();  // a file only looked at never changes
-    if (!m.open || core.forgets() != m.forgets || ended || again) {
-      m.forgets = core.forgets();
+    const std::uint64_t changes = core.forgets() + core.memory_changes();
+    if (!m.open || changes != m.forgets || ended || again) {
+      m.forgets = changes;
       refresh(s, m, now);
     }
     m.open = true;
     m.talking = talking;
+    m.pt = play_time;
     // From the core, each wake: the open journey, whether a forget may go, who is perceived and who is speaking. Fell
     // and Away are the store's (member_of), never the session's own view.
     ov::MemoryFacts& f = m.facts;
@@ -446,6 +489,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           out.id = static_cast<std::uint64_t>(c.id);
           out.persona = c.persona;
           out.name = name_of(core, c.persona);
+          if (const auto i = core.directory().find(c.persona)) out.also = core.other_names(*i, out.name);
           out.started_pt = static_cast<std::uint64_t>(c.started_pt);
           if (c.ended_pt) out.ended_pt = static_cast<std::uint64_t>(*c.ended_pt);
           out.end_reason = c.end_reason;
@@ -458,7 +502,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         ov::JourneyFacts& j = m->journeys[q.journey];
         j.journey = q.journey;
         j.members.clear();
-        for (const db::MemoryCard& c : rows->cards) j.members.push_back(member_of(core, c));
+        for (const db::MemoryCard& c : rows->cards) j.members.push_back(member_of(core, c, m->pt));
         std::sort(j.members.begin(), j.members.end(),
                   [](const ov::MemberFacts& a, const ov::MemberFacts& b) { return a.name < b.name; });
         break;
@@ -579,11 +623,16 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
     }
     using End = en::core::Outputs::Forgot::End;
     for (const en::core::Outputs::Forgot& f : std::exchange(s.forgets_ended, {})) {
-      log(Line("memory_forget").word("what", f.persona.empty() ? "journey" : "npc")
-              .word("end", f.end == End::Done ? "done" : f.end == End::Refused ? "refused" : "failed"),
+      const std::string_view end = f.end == End::Done      ? "done"
+                                   : f.end == End::Refused ? "refused"
+                                   : f.end == End::Gone    ? "gone"
+                                                           : "failed";
+      log(Line("memory_forget").word("what", !f.item.empty() ? "one" : f.persona.empty() ? "journey" : "npc")
+              .word("end", end),
           f.end == End::Failed ? LogLevel::Warn : LogLevel::Info);
       space.forgotten(f.ask, f.end == End::Done      ? ov::Space::Forgot::Done
                              : f.end == End::Refused ? ov::Space::Forgot::Refused
+                             : f.end == End::Gone    ? ov::Space::Forgot::Gone
                                                      : ov::Space::Forgot::Failed);
     }
     if (g_memory != nullptr) g_memory->whole = space.book_whole();
@@ -594,6 +643,12 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
           log(Line("memory_forget").word("what", r.kind == ov::MemoryRequest::Kind::ForgetNpc ? "npc" : "journey")
                   .num("journey", r.journey));
           s.forgets_asked.push_back(en::core::CoreInput::Forget{r.journey, r.persona, r.ask});
+          break;
+        case ov::MemoryRequest::Kind::Change:  // which kind of memory, and what is done with it: never its words
+          log(Line("memory_forget").word("what", "one").word("kind", r.item.substr(0, 1))
+                  .word("how", r.text ? "edit" : "delete").num("journey", r.journey));
+          s.memory_changes_asked.push_back(
+              en::core::CoreInput::ChangeMemory{r.journey, r.persona, r.item, r.text, r.ask});
           break;
         case ov::MemoryRequest::Kind::Transcript:
           if (g_memory != nullptr && g_memory->open) {

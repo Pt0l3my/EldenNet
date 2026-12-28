@@ -89,6 +89,13 @@ struct Rig {
     ok(send(db::ConvOpen{c}));
     return c.id;
   }
+  void end(proto::RowId conv, proto::Pt t) {
+    proto::ConversationRow c;
+    c.id = conv;
+    c.ended_pt = t;
+    c.end_reason = "closed";
+    ok(send(db::ConvClose{c}));
+  }
   proto::EventId line(proto::RowId conv, std::string kind, proto::Pt t, std::string text, std::string persona) {
     db::Append a;
     a.event = event(next, kind, t, {{persona, How::Direct}});
@@ -608,6 +615,215 @@ TEST_CASE("store: forgetting one NPC keeps what another perceived; forgetting a 
   CHECK(rig.count("events") == 0);
   CHECK(rig.count("epochs") == 1);
   CHECK(rig.value("SELECT count(*) FROM forgotten WHERE persona IS NULL") == "1");
+}
+
+// The owner, 2026-12-27: "all the separate memories for the NPC should be listed and each should be able to view, edit,
+// delete" (O282).
+TEST_CASE("store: one memory is taken away or worded anew by itself, in every version that holds it") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto line = [&](proto::RowId c, const char* kind, proto::Pt pt, const char* text, const std::string& to) {
+    db::Append a;
+    a.event = event(rig.next++, kind, pt, {{to, How::Direct}});
+    a.event.conv_id = c;
+    a.event.text = text;
+    rig.ok(rig.send(a));
+    return a.event.id;
+  };
+  const proto::RowId c = rig.conversation("kale", kHour + kMin);
+  line(c, "PlayerSaid", kHour + kMin, "I was a baker.", "kale");
+  const proto::EventId taken_in = line(c, "NpcSaid", kHour + kMin + 1000, "Were you?", "kale");
+  rig.end(c, kHour + kMin + 2000);
+  const auto journal = [&](std::uint32_t version, const char* summary, const char* keepsakes) {
+    db::CommitJournal j;
+    j.version.persona = "kale";
+    j.version.version = version;
+    j.version.as_of_pt = kHour + version * kMin;
+    j.version.upto_event_id = taken_in;
+    j.version.summary = summary;
+    j.version.keepsakes = keepsakes;
+    j.version.feeling = "Glad.";
+    j.version.told_name = "Wren";
+    j.version.told_name_heard = true;
+    j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+    rig.ok(rig.send(j));
+  };
+  journal(1, "They came by.", R"([{"id":"k1","text":"They were a baker.","weight":0.6}])");
+  journal(2, "They came twice.",
+          R"([{"id":"k1","text":"They were a baker once.","weight":0.9,"check_key":"slew:x"},)"
+          R"({"id":"k2","text":"They paid well — in runes.","weight":0.3}])");
+  db::CommitLived l;
+  l.version.persona = "kale";
+  l.version.version = 1;
+  l.version.journal_version = 2;
+  l.version.towards = R"([{"id":"t1","who":"tarnished","text":"I like them."}])";
+  l.version.aims = R"([{"id":"a2","text":"To sell more."}])";
+  l.version.manner = R"({"id":"m","text":"Warmly."})";
+  l.version.model_fp = l.version.prompt_hash = l.version.persona_hash = "-";
+  rig.ok(rig.send(l));
+  const auto card = [&] {
+    const auto r = rig.send(db::PageQuery{db::PageQuery::What::Memories, 1});
+    REQUIRE(std::holds_alternative<db::PageRows>(r.result));
+    const auto& cards = std::get<db::PageRows>(r.result).cards;
+    REQUIRE(cards.size() == 1);
+    return cards.front();
+  };
+  REQUIRE(card().talk);
+  CHECK(card().talk->conv == c);
+  CHECK(card().talk->last == taken_in);
+  REQUIRE(card().lived);
+  const SaveFolder f = save_folder(rig.dir.path() / "saves", the_key().steamid64);
+  CHECK_FALSE(fs::exists(f.backups() / "pt-s3-0a1b2c3d.2.sqlite"));
+
+  // New words for a keepsake: in both versions, its other fields and its neighbour as they were; no check any more.
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", "They were a \"smith\"."}));
+  CHECK(rig.value("SELECT keepsakes FROM npc_journal WHERE version = 1") ==
+        R"([{"id":"k1","text":"They were a \"smith\".","weight":0.6}])");
+  CHECK(rig.value("SELECT keepsakes FROM npc_journal WHERE version = 2") ==
+        R"([{"id":"k1","text":"They were a \"smith\".","weight":0.9},)"
+        R"({"id":"k2","text":"They paid well — in runes.","weight":0.3}])");
+  // What the journal had taken in of the talk is told word for word no longer, or "a baker" would come back with it;
+  // the player's record of the talk stays whole.
+  CHECK_FALSE(card().talk);
+  CHECK(rig.count("events") >= 2);
+  const auto bundle = [&] {
+    const auto r = rig.send(db::Bundle{1, "kale"});
+    REQUIRE(std::holds_alternative<db::BundleResult>(r.result));
+    return std::get<db::BundleResult>(r.result);
+  };
+  CHECK(bundle().prev_tail.empty());
+  // One copy before the first change by hand, none before the next.
+  CHECK(fs::exists(f.backups() / "pt-s3-0a1b2c3d.1.sqlite"));
+  CHECK_FALSE(fs::exists(f.backups() / "pt-s3-0a1b2c3d.2.sqlite"));
+
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", {}}));
+  CHECK(rig.value("SELECT keepsakes FROM npc_journal WHERE version = 1") == "[]");
+  CHECK(rig.value("SELECT json_array_length(keepsakes) FROM npc_journal WHERE version = 2") == "1");
+  // A summary worded anew is the newest one's; taken away, it goes from all.
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "summary", "They come and go."}));
+  CHECK(rig.value("SELECT group_concat(summary, '|') FROM npc_journal") == "They came by.|They come and go.");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "summary", {}}));
+  CHECK(rig.value("SELECT group_concat(summary, '|') FROM npc_journal") == "|");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "name", "Robin"}));
+  CHECK(rig.value("SELECT group_concat(told_name || told_name_heard, '|') FROM npc_journal") == "Robin0|Robin0");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "name", {}}));
+  CHECK(rig.value("SELECT count(told_name) FROM npc_journal") == "0");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "feeling", {}}));
+  CHECK(rig.value("SELECT count(feeling) FROM npc_journal") == "0");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "t1", "I mistrust them."}));
+  CHECK(rig.value("SELECT json_extract(towards, '$[0].text') FROM npc_lived") == "I mistrust them.");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "a2", {}}));
+  CHECK(rig.value("SELECT aims FROM npc_lived") == "[]");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "m", "Coldly."}));
+  CHECK(rig.value("SELECT json_extract(manner, '$.text') FROM npc_lived") == "Coldly.");
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "m", {}}));
+  CHECK(rig.value("SELECT count(manner) FROM npc_lived") == "0");
+
+  // Not there, never there, nobody's, or nothing said: refused, and nothing is changed; it never counts as a fault.
+  const std::string before = rig.value("SELECT group_concat(keepsakes || summary) FROM npc_journal");
+  for (const db::ChangeMemory& none : {
+           db::ChangeMemory{1, "kale", "k1", {}}, db::ChangeMemory{1, "kale", "k9", "Words."},
+           db::ChangeMemory{1, "kale", "summary", {}}, db::ChangeMemory{1, "kale", "feeling", "Words."},
+           db::ChangeMemory{1, "kale", "name", "Robin"}, db::ChangeMemory{1, "kale", "self", "Words."},
+           db::ChangeMemory{1, "kale", "k2", ""}, db::ChangeMemory{1, "kale", "", {}},
+           db::ChangeMemory{1, "", "k2", {}}, db::ChangeMemory{2, "kale", "k2", {}},
+           db::ChangeMemory{1, "blaidd", "k2", {}}, db::ChangeMemory{1, "kale", "talk", "Words."},
+           db::ChangeMemory{1, "kale", "talk", {}}, db::ChangeMemory{1, "kale", "x", {}}}) {
+    INFO(none.journey << " " << none.persona << " " << none.item);
+    const auto r = rig.send(none);
+    REQUIRE(std::holds_alternative<db::Failed>(r.result));
+    CHECK(std::get<db::Failed>(r.result).fault == db::Fault::Invalid);
+  }
+  CHECK(rig.value("SELECT group_concat(keepsakes || summary) FROM npc_journal") == before);
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "k2", {}}));  // the store goes on as if nothing had been asked
+}
+
+TEST_CASE("store: the last talk goes by itself, and the memory waiting to be written of it") {
+  Rig rig;
+  rig.open_at(kHour);
+  const proto::RowId c = rig.conversation("kale", kHour + kMin);
+  for (const char* kind : {"PlayerSaid", "NpcSaid"}) {
+    db::Append a;
+    a.event = event(rig.next++, kind, kHour + kMin, {{"kale", How::Direct}, {"lantern_keeper", How::Overheard}});
+    a.event.conv_id = c;
+    a.event.text = "Words.";
+    rig.ok(rig.send(a));
+  }
+  rig.end(c, kHour + 2 * kMin);
+  proto::MemoryJob job;
+  job.persona = "kale";
+  job.kind = proto::JobKind::Journal;
+  job.cause = proto::JobCause::Conversation;
+  job.state = proto::JobState::Queued;
+  job.conv_id = c;
+  job.upto_event_id = rig.next - 1;
+  REQUIRE(std::holds_alternative<db::JobSaved>(rig.send(db::UpsertJob{job}).result));
+  const auto talk = [&] {
+    const auto r = rig.send(db::Bundle{1, "kale"});
+    return std::get<db::BundleResult>(r.result).prev_tail.size();
+  };
+  CHECK(talk() == 2);
+  rig.ok(rig.send(db::ChangeMemory{1, "kale", "talk", {}}));
+  CHECK(talk() == 0);
+  CHECK(rig.value("SELECT group_concat(state) FROM memory_jobs") == "done");
+  // Who overheard it still did, and the transcript is the player's.
+  CHECK(rig.value("SELECT count(*) FROM event_audience WHERE persona = 'lantern_keeper'") == "2");
+  const auto page = rig.send(db::PageQuery{db::PageQuery::What::Transcript, 1, c});
+  CHECK(std::get<db::PageRows>(page.result).lines.size() == 2);
+}
+
+// What a player takes away is gone from the file too, not only from what a query finds: neither in a page the change let
+// go of nor in the log beside the file. The copies in backups are the undo, and keep it.
+TEST_CASE("store: the words of a memory that was taken away or worded anew are not left in the file") {
+  const std::string word = "marzipan";
+  enum class Way { Gone, Anew, WithAll };
+  struct Journal {
+    std::size_t others, length;  // the other memories in it, and how long each is
+  };
+  for (const Journal& of : {Journal{1, 30}, Journal{4, 120}, Journal{7, 190}}) {
+    for (const Way way : {Way::Gone, Way::Anew, Way::WithAll}) {
+      CAPTURE(of.others);
+      CAPTURE(static_cast<int>(way));
+      Rig rig;
+      rig.open_at(kHour);
+      const fs::path live =
+          save_folder(rig.dir.path() / "saves", the_key().steamid64).live(the_key().slot, the_key().fp8);
+      const auto left = [&] {
+        std::size_t n = 0;
+        for (const char* end : {"", "-wal"}) {
+          std::ifstream in(live.string() + end, std::ios::binary);
+          const std::string all((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+          for (std::size_t at = all.find(word); at != std::string::npos; at = all.find(word, at + 1)) ++n;
+        }
+        return n;
+      };
+      for (std::uint32_t version = 1; version <= 3; ++version) {
+        db::CommitJournal j;
+        j.version.persona = "kale";
+        j.version.version = version;
+        j.version.as_of_pt = kHour + version * kMin;
+        j.version.summary = std::string(of.length * 4, 's');
+        j.version.keepsakes = R"([{"id":"k1","text":"They gave me )" + word + R"(."})";
+        for (std::size_t i = 0; i < of.others; ++i) {
+          j.version.keepsakes +=
+              R"(,{"id":"k)" + std::to_string(i + 2) + R"(","text":")" + std::string(of.length, 'x') + "\"}";
+        }
+        j.version.keepsakes += "]";
+        j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+        rig.ok(rig.send(j));
+      }
+      REQUIRE(left() > 0);
+      switch (way) {
+        case Way::Gone: rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", {}})); break;
+        case Way::Anew: rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", "They gave me something sweet."})); break;
+        case Way::WithAll: rig.ok(rig.send(db::Forget{1, "kale", 2 * kHour})); break;
+      }
+      CHECK(rig.value("SELECT count(*) FROM npc_journal WHERE keepsakes LIKE '%" + word + "%'") == "0");
+      CHECK(left() == 0);
+      rig.ok(rig.send(db::Close{}));
+      CHECK(left() == 0);
+    }
+  }
 }
 
 // A table made later is looked at here before it ships: whether a Forget empties it, or why it may stay.

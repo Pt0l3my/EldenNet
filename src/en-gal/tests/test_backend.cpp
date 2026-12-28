@@ -1695,6 +1695,104 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   }
 }
 
+// Lodestar's round 60: two bodies whose rows are known in a table of the body's own axes alone. What is drawn over the
+// head needs the world's: the place in the table, turned as the body is turned and put where it stands.
+TEST_CASE("backend: a head whose place is told in the body's own axes is brought into the world by the body's turn") {
+  WorldOptions wo;
+  wo.joints = true;
+  BackendOptions leads;
+  leads.joint_leads = true;
+  DiscoveryOptions dev;
+  dev.mode = LayoutMode::Dev;
+  Running r(wo, {}, leads, dev);
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  FakeMemory& mem = r.w.mem;
+  const std::uint64_t who = r.w.npcs[1], figure = mem.alloc(0x20), rig = mem.alloc(0x20), table = mem.alloc(0x90);
+  const std::uint64_t motion = mem.get<std::uint64_t>(mem.get<std::uint64_t>(who + 0x30) + 0x8);
+  mem.put<std::uint32_t>(who + 0x14, 4712);
+  mem.put<std::uint64_t>(who + 0x70, figure);
+  mem.put<std::uint64_t>(figure + 0x10, rig);
+  mem.put<std::uint64_t>(rig + 0x18, table);
+  const auto row = [&](std::uint32_t k, std::array<float, 3> at, float size = 1.0f, float w = 1.0f) {
+    const std::array<float, 12> v = {at[0], at[1], at[2], 1, 0, 0, 0, w, size, size, size, 1};
+    for (std::size_t i = 0; i < v.size(); ++i) mem.put<float>(table + 0x30 * k + 4 * i, v[i]);
+  };
+  const auto turn = [&](std::array<float, 4> q) {
+    for (std::size_t i = 0; i < 4; ++i) mem.put<float>(motion + 4 * i, q[i]);
+  };
+  const auto gt = en::proto::GameThread::issue();
+  const en::proto::ChrHandle want[] = {en::proto::ChrHandle{r.w.npc_handles[1]}};
+  en::proto::RenderFeed feed;
+  std::string_view ended;
+  const auto told = [&]() -> std::optional<std::array<float, 3>> {
+    const JointCounts before = r.task.backend().joint_looks();
+    REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+    REQUIRE(feed.heads[0].present);
+    for (std::size_t i = 0; i < kJointLooks; ++i) {
+      if (r.task.backend().joint_looks()[i] != before[i]) ended = to_string(static_cast<JointLook>(i));
+    }
+    return feed.heads[0].joint_known ? std::optional(feed.heads[0].joint) : std::nullopt;
+  };
+  // The head 1.4 m in front of the feet and 5.5 over them, the neck three quarters of a metre behind and under it.
+  row(1, {0.2f, 4.97f, 0.87f});
+  row(2, {0.2f, 5.5f, 1.4f});
+  turn({0, 0, 0, 1});
+  REQUIRE(told().has_value());
+  const std::array<float, 3> feet = feed.heads[0].pos;
+  const auto stands_at = [&](float x, float up, float z) {
+    const auto at = told();
+    REQUIRE(at.has_value());
+    CHECK((*at)[0] - feet[0] == doctest::Approx(x).epsilon(0.001));
+    CHECK((*at)[1] - feet[1] == doctest::Approx(up).epsilon(0.001));
+    CHECK((*at)[2] - feet[2] == doctest::Approx(z).epsilon(0.001));
+    CHECK(ended == "good");
+  };
+  stands_at(0.2f, 5.5f, 1.4f);
+  CHECK(feed.heads[0].crown_m == doctest::Approx(1.125f));
+  // A quarter about the upright: what was in front lies along x now, and what was at the right behind.
+  const float half = std::sqrt(0.5f);
+  turn({0, half, 0, half});
+  stands_at(1.4f, 5.5f, -0.2f);
+  turn({0, 1, 0, 0});  // half round
+  stands_at(-0.2f, 5.5f, -1.4f);
+  turn({0, -half, 0, half});  // a quarter the other way
+  stands_at(-1.4f, 5.5f, 0.2f);
+  turn({half, 0, 0, half});  // on his face: the head is no head there, for it lies under the ground
+  CHECK_FALSE(told().has_value());
+  CHECK(ended == "height");
+  turn({0, 0, 0, 1});
+  SUBCASE("a body whose turn is none") {
+    turn({0, 0, 0, 0});
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "no_turn");
+  }
+  SUBCASE("a row that holds nothing") {
+    row(2, {0.2f, 5.5f, 1.4f}, 1.0f, 0.0f);
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "no_turn");
+    row(2, {0.2f, 5.5f, 1.4f}, 0.0f);
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "no_turn");
+  }
+  SUBCASE("somebody else's neck") {
+    row(1, {0.2f, 5.4f, 1.4f});
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "neck");
+  }
+  SUBCASE("a number that is none") {
+    row(2, {0.2f, std::numeric_limits<float>::quiet_NaN(), 1.4f});
+    CHECK_FALSE(told().has_value());
+  }
+  SUBCASE("no such table: the other one isn't asked in its place") {
+    mem.put<std::uint64_t>(figure + 0x10, 0);
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "no_table");
+  }
+  CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+}
+
 TEST_CASE("backend: a replaced watch list goes back to the core, never freed on the game thread (C5)") {
   Running r;
   r.start();

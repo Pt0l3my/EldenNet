@@ -23,7 +23,7 @@ kind = "custom"
 title = "Churches"
 themes = ["faith", "travel"]
 entries = ["lore.customs.faith.churches"]
-see = ["custom.saint_trina", "place.church_of_elleh", "power.erdtree", "material.golden_centipedes"]
+see = ["custom.saint_trina", "place.church_of_elleh", "power.erdtree"]
 opens = "start"
 
 [[record]]
@@ -78,9 +78,15 @@ id = "custom.what_folk_fear"
 kind = "custom"
 title = "What folk fear"
 themes = ["travel", "danger"]
-entries = ["lore.customs.roads.perils"]
+entries = [
+  "lore.customs.roads.perils",
+  "lore.places.altus.peril",
+  "lore.places.leyndell.peril",
+  "lore.places.raya_lucaria.peril",
+  "lore.places.stormveil.peril",
+]
 see = ["people.common_folk", "thing.light_in_dark_places"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "custom.runes_as_coin"
@@ -165,6 +171,6 @@ id = "custom.how_folk_fight"
 kind = "custom"
 title = "How folk fight"
 themes = ["war"]
-entries = ["lore.customs.war.fighting"]
+entries = ["lore.customs.war.fighting", "lore.customs.war.arms"]
 see = ["custom.great_arenas"]
 opens = "start"

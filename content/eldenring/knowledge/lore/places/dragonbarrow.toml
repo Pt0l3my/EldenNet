@@ -10,7 +10,7 @@ audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour", "ki
 when    = ["true"]
 spoiler = 0
 topics  = ["dragonbarrow", "dragon country"]
-near    = ["dragon"]
+near    = ["dragon", "out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
 see     = ["lore.places.caelid.rot_country", "lore.beasts.dragons.dragons"]
 src     = ["lore-note:places.dragonbarrow.heights"]
 lexicon = ["Dragonbarrow"]
@@ -23,8 +23,9 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
   [[entry.part]]
   id      = "mother"
   audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour"]
-  topics  = ["grey dragon", "mother of dragons", "brood"]
-  text    = "The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the fort there."
+  topics  = ["grey dragon", "mother of dragons", "brood", "greyoll"]
+  lexicon = ["Greyoll"]
+  text    = "The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, Greyoll, who lay down long ago by the fort there."
 
   # B28: a landmark.
   [[entry.part]]
@@ -49,7 +50,7 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
 id      = "lore.places.dragonbarrow.sanctum"
 when    = ["true"]
 spoiler = 0
-topics  = ["bestial sanctum", "sanctum"]
+topics  = ["bestial sanctum", "sanctum", "farum greatbridge"]
 near    = ["temple", "church"]
 see     = ["lore.places.dragonbarrow.heights"]
 src     = ["lore-note:places.dragonbarrow.sanctum"]
@@ -92,7 +93,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "sellia_gaol"
   topics  = ["sellia evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
-  text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.hugues')"]
+    spoiler = 1
+    text    = "The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high ground of the Dragonbarrow, above Sellia."
 
 # B165: where the land's traders are to be found.
 [[entry]]
@@ -100,11 +109,30 @@ id      = "lore.places.dragonbarrow.traders"
 audience = ["home:dragonbarrow", "home:caelid~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow"]
+topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow", "isolated merchant's shack"]
 near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.dragonbarrow.traders"]
-lexicon = ["Dragonbarrow"]
+lexicon = ["Dragonbarrow", "Isolated", "Merchant", "Shack"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "A trader lives alone in a shack at the western end of the Dragonbarrow."
+text    = "A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.dragonbarrow.wayside"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.dragonbarrow.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "siofra_well"
+  topics  = ["deep siofra well", "siofra well", "lift to the siofra"]
+  near    = ["this well", "that well", "old well", "a lift down"]
+  lexicon = ["Dragonbarrow", "Deep", "Siofra", "Well"]
+  text    = "In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down."

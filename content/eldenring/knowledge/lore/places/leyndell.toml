@@ -10,7 +10,7 @@ audience = ["home:leyndell", "heard"]
 subjects = ["boss:morgott", "w:capital_king_fallen", "w:capital_ashen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["leyndell", "royal capital", "the capital", "golden city", "city of gold", "great city", "city by the tree", "city under the tree"]
+topics  = ["leyndell", "royal capital", "the capital", "golden city", "city of gold", "great city", "city by the tree", "city under the tree", "avenue balcony"]
 near    = ["city", "streets"]
 see     = ["lore.places.altus.plateau", "lore.powers.ring_and_runes.ring", "lore.powers.erdtree.tree"]
 src     = ["lore-note:places.leyndell.capital"]
@@ -82,3 +82,66 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   near    = ["tower"]
   lexicon = ["Divine", "Towers"]
   text    = "Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.leyndell.wayside"
+audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.leyndell.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "erdtree_church"
+  topics  = ["minor erdtree church", "erdtree church"]
+  lexicon = ["Minor", "Erdtree", "Church", "Leyndell"]
+  text    = "The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts."
+
+  [[entry.part]]
+  id      = "colosseum"
+  topics  = ["royal colosseum", "largest arena"]
+  near    = ["arena", "colosseum"]
+  lexicon = ["Leyndell", "Colosseum"]
+  text    = "The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city."
+
+  [[entry.part]]
+  id      = "isolated_tower"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+  topics  = ["isolated divine tower", "isolated tower"]
+  lexicon = ["Isolated", "Divine", "Tower"]
+  text    = "The Isolated Divine Tower stands apart from the others, and no road goes there."
+
+  [[entry.part]]
+  id      = "catacombs"
+  audience = ["home:leyndell~rumour", "kind:death_wise~rumour", "kind:learned~rumour"]
+  topics  = ["catacombs under the city", "catacombs below the sewers"]
+  lexicon = ["Leyndell", "Catacombs"]
+  text    = "The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in circles there."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.leyndell.peril"
+audience = ["home:leyndell", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["dangers of the capital", "dangers of leyndell"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+src     = ["lore-note:places.leyndell.peril"]
+lexicon = ["Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+
+  [[entry.part]]
+  id      = "streets"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every stranger."
+    [[entry.part.version]]
+    when    = ["world('capital_ashen')"]
+    spoiler = 3
+    text    = "Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are monsters."

@@ -1,0 +1,80 @@
+# V93: the evergaols whose captives have fallen, with the captive and the emptiness in one sentence, and the string's line
+# (B178); and people asked for by name, now that a line says whose it is once the Tarnished has said the name
+# (docs/lore/reviews/V93 on docs/lore). `then` is one talk of three turns; `nobody` asks for two names we made up.
+#   eldennet-engine eval --set tests/v93/v93.toml --jobpack <folder>
+schema = 1
+name = "v93"
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/b176-fallen-thops.toml"
+arms = ["positive"]
+turns = [1, 2]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/v93-gaol-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/v93-gaol-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "string"
+kind = "test_question"
+scenario = "../scenarios/talk/b174-gathered-kale.toml"
+arms = ["positive"]
+turns = [3, 4]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v91-named-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "then"
+kind = "test_question"
+scenario = "../scenarios/talk/v93-then-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v93-by-name-and-fallen"
+code = "nobody"
+kind = "test_question"
+scenario = "../scenarios/talk/v93-nobody-kale.toml"
+arms = ["positive"]
+repeat = 8

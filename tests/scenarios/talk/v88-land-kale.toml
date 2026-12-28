@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["The lord of Stormveil is of the old golden line"]
+prompt_has = ["The lord of Stormveil rules Limgrave"]
 
 [[step]]
 do = "esc"

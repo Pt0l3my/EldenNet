@@ -1,0 +1,8 @@
+# The replies of v96-made-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That saint is new to me."
+first_token_ms = 600
+chunk_ms = 40

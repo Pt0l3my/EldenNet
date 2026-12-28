@@ -160,8 +160,20 @@ kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
 entries = ["lore.powers.grace.guidance", "lore.powers.grace.road", "lore.places.liurnia.rays"]
-see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
+see = [
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina",
+  "power.from_grace_to_grace",
+]
 opens = "part"
+
+[[record]]
+id = "power.from_grace_to_grace"
+kind = "power"
+title = "From grace to grace"
+themes = ["grace", "travel"]
+entries = ["lore.powers.grace.passing"]
+see = ["power.grace"]
+opens = "start"
 
 [[record]]
 id = "power.stars_and_fate"
@@ -169,7 +181,7 @@ kind = "power"
 title = "Stars and fate"
 themes = ["stars", "sorcery"]
 entries = ["lore.powers.moon_and_stars.stars"]
-see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery"]
+see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery", "people.starcallers"]
 opens = "part"
 
 [[record]]
@@ -194,7 +206,7 @@ regions = ["caelid"]
 entries = ["lore.powers.rot.scarlet_rot"]
 see = [
   "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.caelid", "place.swamp_of_aeonia",
-  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies", "person.gowry", "person.millicent",
+  "thing.cures_for_the_rot", "material.blood_red_leaves", "person.gowry", "person.millicent",
   "beast.ekzykes", "material.unalloyed_gold",
 ]
 opens = "start"

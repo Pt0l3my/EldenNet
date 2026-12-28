@@ -1,8 +1,9 @@
-EldenNet, three small trials: package @PACKAGE@
+EldenNet, a silent voice: package @PACKAGE@
 @UNDERLINE@
 
-THREE SHORT JOBS beside Varre, about 16 minutes in all, no fight. The first two change something in the game for a
-moment, and the third only reads. You said yes to all three on 26 December, and the package does nothing beside them.
+ONE SHORT JOB beside White Mask Varre, about 6 minutes, no fight. It changes something in the game for a moment: his
+voice, in his own lines, leads to a silent sound of the game's own, and goes back afterwards. You said yes to that on
+27 December, and the package does nothing beside it.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -13,23 +14,20 @@ steam_appid.txt, stands beside it for a moment; the launcher takes it away again
 Which character
 ---------------
 
-  THE TEST CHARACTER OF PACKAGE 66, for all three jobs, and never one you care for. Varre stands beside the grace The
-  First Step and already repeats himself, which saves you time. If that character is gone, make a new one: leave the
-  first cave, and you stand at that grace with Varre beside it.
+  THE TEST CHARACTER OF PACKAGES 66 AND 67, and never one you care for. Varre stands beside the grace The First Step and
+  already repeats himself, which saves you time. If that character is gone, make a new one: leave the first cave, and
+  you stand at that grace with Varre beside it.
   Play offline, as always with our packages.
 
 
-The jobs
---------
+The job
+-------
 
-  1-save.cmd      four rests at the grace, one line changed        about 5 minutes, no fight, no talk
-  2-hush.cmd      Varre's repeated words, his voice without sound  about 6 minutes, no fight
-  3-volume.cmd    voice volume and subtitles, moved by you         about 5 minutes, no fight
+  1-mute.cmd      Varre's repeated words, his voice led to silence   about 6 minutes, no fight
 
-  IN THIS ORDER. Look at the last lines on the console when 1-save.cmd has ended. ONLY IF the third save says "not the
-  same" while the second says "the same", stop there and send me the files: a save would then keep the change, and the
-  talk has to wait. With "the same", and with "not told" too, go on with 2-hush.cmd.
-  Each job starts the game, asks a few things of you, and ends when you quit the game.
+  YOU NEED NOTHING ELSE FIRST. You played 1-save.cmd of package 67 again on 27 December, and it showed that a save does
+  not keep such a change.
+  The job starts the game, asks a few things of you, and ends when you quit the game.
 
 
 If something goes wrong
@@ -40,11 +38,10 @@ If something goes wrong
   loading screen or when you go to another window. The step then counts as not gathered, and nothing is wrong.
   THE KEY THAT STOPS IT: End, above the arrow keys. It puts everything back at once, and nothing is changed again until
   the game has been started anew.
-  YOUR SAVES ARE COPIED FIRST: before each of the jobs the launcher copies them to
-  %APPDATA%\EldenNet\save-backups, and it does not start the game without that copy. How to put one back is under "If
-  the game crashes or freezes".
-  THE WORST we expect is that the game crashes. Nothing of the changes is meant to be in a save. The first job tests
-  just that, for the list of lines, before the second job uses it on a talk.
+  YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
+  game without that copy. How to put one back is under "If the game crashes or freezes".
+  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and your run of
+  27 December showed that a save does not keep one. Send me the files all the same.
 
 
 Before you start
@@ -58,7 +55,7 @@ Before you start
   - The launcher backs up your saves before each start (%APPDATA%\EldenNet\save-backups) and does not run without
     that backup.
   - The game runs offline, without Easy Anti-Cheat. Never take a save played with mods into online play.
-  - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
+  - Windows or your security software may ask about an unknown publisher. Allow it only if the SHA-256 values match
     ("Check the files", below); otherwise stop and tell us.
   - If a character of yours has a name of ONE SINGLE LETTER, do not run with it, and tell me: the guard that takes
     your name out of the files cannot catch a single letter.
@@ -67,9 +64,9 @@ Before you start
 The steps
 ---------
 
-1. Double-click the job's start file. The game starts. The start file runs one command, the launcher with the job's own
-   file from the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read
-   it, but do not change it: the launcher refuses a job file that is not the one this package was made with.
+1. Double-click 1-mute.cmd. The game starts. The start file runs one command, the launcher with the job's own file from
+   the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it, but
+   do not change it: the launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Load no save, and begin no new game, until its
    first row turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says
@@ -80,37 +77,22 @@ The steps
    confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
    of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
 
-   1-save.cmd (four rests):
-
-     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave.
-     Rest, close the grace's menu, stand, and LOOK AT THE PANEL'S LAST LINE. It says "Waiting for the game to save."
-     and then "The game has saved. You can press Pause now." Press when it does. If it still waits after half a minute,
-     rest once more; if that does not help, press all the same and go on.
-     FOUR TIMES, with fifteen seconds of standing still in between: the saves have to lie a little apart.
-     The first two rests change nothing: they show whether the save stays the same by itself. For the THIRD one line's
-     number is taken out, and your press puts it back, so do not take longer than a minute and a half there. The fourth
-     is after it. The last lines on the console say what came out for each rest.
-
-   2-hush.cmd (one talk):
-
-     WHERE: the same grace. WHO: White Mask Varre, in white robes and a smooth white mask, beside it.
-     Game sound on, voice volume up, subtitles on. OPEN NO MENU in this job until its last row says quit: the System
-     menu puts the change back at once, as it did in your first run of package 66.
-     Hear his repeated words once, and then five times more, and skip nothing: as they are; CHANGE 1, his voice leads
-     to a sound that does not exist; CHANGE 2, the same in another way; CHANGE 3, no sound and no subtitle; and as they
-     are again. After each, press when it is over. Tell me for each: did you hear him, did you see text, did each line
-     stay as long as before or rush past, and did his hands move?
-     STUCK? With a sound that does not exist the game may wait for an end that never comes. Does he stand there and the
-     talk will not go on for ten seconds? Pass the line on with the talk key, press Pause, and write STUCK in the note
-     (Scroll Lock). If that does not help, press End, which puts everything back, and quit the game. That is an answer
-     too, and no fault of yours.
-
-   3-volume.cmd (your own hand on the game's menu):
-
-     WHERE: the same grace. NOTE YOUR VOICE VOLUME FIRST, so that you can set it back at the end.
-     The rows ask you to set the voice volume to 0, to 10 and to 5, and the subtitles off, on and off, in the game's
-     System menu, with Varre's words heard twice in between. Close every menu before each press. The last row asks you
-     to set both back as you like them. The game keeps these two as it always does: they are your settings, not ours.
+     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. WHO: White Mask Varre,
+     in white robes and a smooth white mask, beside it.
+     Game sound on, voice volume up, subtitles on. OPEN NO MENU until the last row: the System menu puts the change
+     back at once. If you open one by habit, nothing is wrong: go on with the next row.
+     Hear his repeated words, and skip nothing: twice as they are; CHANGE 1, his voice leads to a silent sound; CHANGE
+     2, to a shorter one; CHANGE 3, to the first one again, and no subtitle; and as they are once more. After each,
+     press when it is over. Tell me for each CHANGE: did you hear him, or any other sound? Did you see text? Did each
+     line stay as long as before, longer, or did it rush past? Did his hands move?
+     A LINE MAY STAND LONGER THAN IT DID, up to about 15 seconds, for the silent sound may be longer than his words.
+     That is no fault. If a line lasts longer than 30 seconds, pass it on with the talk key, press Pause, and write
+     STUCK in the note (Scroll Lock). If that does not help, press End, which puts everything back, and quit the game.
+     That is an answer too.
+     IF HIS VOICE COMES BACK before he has finished, that is no fault either: everything goes back after 110 seconds at
+     most. The three lines he repeated in your last runs fit into that with room to spare; a longer talk may not.
+     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, or you spoke to him before it had looked:
+     it tells me by itself. Go on with the next row.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -134,7 +116,7 @@ The steps
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
-4. Quit the game when the last row says so. The console says whether the job's files passed their check, and the start
+4. Quit the game when the last row is done. The console says whether the job's files passed their check, and the start
    file then writes a page of the job's pictures for you to look at (foes-sheet.html in the job's folder). It stays
    on your PC.
 
@@ -142,23 +124,22 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar), with the folders job-p67-save, job-p67-hush and job-p67-voice
-   (the third job's) in it. The older jobs' folders can stay out.
+   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p69-mute in it. The older jobs' folders
+   can stay out.
 
-   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
-   answers.jsonl (how each row ended, and the word on each save), notes.txt (your notes: open it, and change or remove
-   any line you like), and lodestar-tape.bin (the tape, in the third job alone).
+   answers.jsonl (how each row ended), and notes.txt (your notes: open it, and change or remove any line you like).
    LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
    foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
    with 7-Zip. NO SAVE FILE is among them, and none is to be sent.
    If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
 
-   Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
+   Doing the job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-6. TELL ME IN THE CHAT, in a line or two for each job: what you saw and heard at each CHANGE, whether you pressed End,
-   and whether the game stuttered.
+6. TELL ME IN THE CHAT, in a line for each CHANGE, what you saw and heard, whether you pressed End, and whether the game
+   stuttered.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it
@@ -168,20 +149,12 @@ says is in the logs.
 What it does
 ------------
 
-  1. ONE LINE'S NUMBER, ONCE MORE (1-save.cmd). In the game's list of spoken lines, the last line, one that nobody near
-     you speaks, loses the number of its text for up to a minute and a half. Then the number is put back. The program
-     compares your save files before, during and after, and says "the same", "not the same" or "not told".
-     In package 66 it said "not told" each time and not why. Now the panel tells you when the game has saved, and the
-     log says why a word is what it is.
-     "The same" means: the game's own lists, which it keeps sealed in each save, are byte for byte what they were at the
-     first rest. Your play time, your place and all else that changes by itself lie elsewhere and are not compared.
-  2. VARRE'S VOICE, AND HIS ALONE (2-hush.cmd). Your last run showed that his subtitle can go while his lines keep their
-     length, and that without a voice's number the game skips the line. So now each of his repeated lines keeps a number
-     for its voice, but one that no sound has: once near its own, once far from any, and once with the subtitle gone
-     too. Nobody else's lines are touched. The new number is made by a rule and is none of the game's.
-  3. NOTHING, IT ONLY READS (3-volume.cmd). You turn the voice volume and the subtitles up and down by hand, in the
-     game's own menu, and the program looks where in the game's memory these two are kept. That is the way we fall back
-     on if job 2 does not work. EldenNet moves no setting of yours.
+  VARRE'S VOICE, AND HIS ALONE. Each of the game's spoken lines names its text and its voice by a number. Your runs of
+  packages 66 and 67 showed that his subtitle can go while his lines keep their length, but that a line without a voice,
+  or with a voice that does not exist, is skipped or plays something else. The game has sounds of its own that are
+  silent. So this time his repeated lines name one of those: the longest there is for him, then a shorter one, and then
+  the longest with the subtitle gone too. Nobody else's lines are touched, and your volume is not.
+  Which sound that is, a small program of ours looks up in your own game files while he speaks the first time.
 
   What for: so that somebody can answer you in their own words while the game's own talk goes on unseen and unheard, as
   you asked, for one person at a time and without touching your settings.
@@ -190,22 +163,22 @@ What it does
 What it reads and writes
 ------------------------
 
-  WRITES into the game's memory, in the first two jobs: in a row of the list of lines the number of the text and of the
-  voice, for either body (4 bytes each), and nothing else. Into a text's number only "none"; into a voice's only "none"
-  or a number of the kind that no sound has. The third job's start file gives no word to write at all. Before each
-  write the program looks for itself: the memory is the game's own data and not its code, the number that says whose
-  place it is stands beside it, and the place holds what it held at rest or what we wrote. Otherwise it writes nothing
-  and gives the place up. It calls nothing in the game and hooks nothing.
+  WRITES into the game's memory: in a row of the list of lines the number of the text and of the voice, for either body
+  (4 bytes each), and nothing else. Into a text's number only "none"; into a voice's only one of the two silent sounds
+  that were looked up, once, before the first write (the file could also write "none", or a number that no sound has,
+  as in the packages before; this job asks for neither). Before each write the program looks for itself: the memory is
+  the game's own data and not its code, the number that says whose place it is stands beside it, and the place holds
+  what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up. It calls nothing in the
+  game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
-  which of its main objects; your character and those near you, five times a second; 209 of the game's event flags; and
+  which of its main objects; your character and those near you, five times a second; 210 of the game's event flags; and
   the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
   of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
-  THE SAVE FILES are read by the launcher, on your PC, in the first job alone, and never written. No byte of them and no
-  sum goes into a file: kept are the word and, in the log, how long the sealed part is, how many blocks look sealed and
-  how many differ.
-  A TAPE (lodestar-tape.bin, third job): how the numbers of the game's main objects, its sound and its menus among them,
-  and of the four characters nearest to you change from look to look.
-  Text, your character's name and your account's number are blanked before anything reaches it. 512 MB at the very most.
+  YOUR GAME'S FILES, by eldennet-devkit.exe: a program of its own that EldenNet starts beside the game for this one
+  question, and that ends when it has the answer. It reads the game's lists of sounds as they lie on your disk, writes
+  nothing, and tells EldenNet the numbers of a few silent sounds, at most eight, how long each lasts and where it lies.
+  EldenNet keeps two of them, in memory alone: no such number is in any file or log. How long those two last is in the
+  report.
   THE PICTURES: at each press while a save is loaded, when a menu changes, one each half minute otherwise, and one for
   each note. Only the game's own window, only while it is in front, and none while the main menu's system page or its
   status page is up, since both show your character's name. Other pages with the name may be in one: please look
@@ -217,11 +190,15 @@ What it never does
 
   - It never changes your save files or the game's files (steam_appid.txt aside, which the launcher writes beside the
     game while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
-  - It never changes the game's code, never calls anything in the game, and never adds anything to it.
+  - It never changes the game's code, and never calls anything in the game. If GraceUI is in your game's folder, the
+    list of steps is drawn in the game's own picture: EldenNet then loads GraceUI into the game, which puts itself
+    between the game and Windows' functions for drawing and for the controls, as it does when you play with EldenNet.
+    Without it the list stands in a window of its own, and nothing is hooked. The console says which, and why.
   - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
-  - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and F10, and gives them back when the
-    game ends. End is only looked at: the game gets it as always. The note box takes the keyboard only while it is open.
+  - It never uses the network, keeps keys or sends anything anywhere, and runs nothing beside the programs listed
+    below. You send the files yourself. The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and
+    F10, and gives them back when the game ends. End is only looked at: the game gets it as always. The note box takes
+    the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
     or a log. Your notes are in notes.txt alone: I read them, write down what they teach me and not the words, and
     delete the file.
@@ -235,13 +212,14 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  the .cmd files          The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
-  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
+  1-mute.cmd              The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the build of this package alone, which knows the next file.
   eldennet-trial.dll      The one file that can change something in the game's memory. No other package of ours has it,
                           and none of the programs you play with knows it.
+  eldennet-devkit.exe     The reader of your own game files: looks up the silent sounds, beside the game.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.
@@ -269,7 +247,7 @@ Check the files
 
 In PowerShell, in this folder:
 
-  Get-FileHash -Algorithm SHA256 eldennet-launcher.exe, eldennet.dll, eldennet-trial.dll, eldennet-engine.exe
+  Get-FileHash -Algorithm SHA256 *.exe, *.dll
 
 Each value must equal its line in SHA256SUMS (letter case aside).
 

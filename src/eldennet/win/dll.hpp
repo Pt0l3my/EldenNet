@@ -374,6 +374,7 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  std::vector<en::core::CoreInput::ChangeMemory> memory_changes_asked;  // one memory worded anew or taken away (O282)
   std::vector<en::core::Outputs::Forgot> forgets_ended;  // for the pages' answers (memory_requests)
   // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
   // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
@@ -416,7 +417,7 @@ void work_put(Shell& s) noexcept;       // T10: what the player puts into a char
 // T6: one of the `voice.*` settings changed; false when it is refused.
 bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
 // T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
-void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
+void voice_orders(Shell& s, const en::core::Core& core, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
 void voice_core_gone(Shell& s) noexcept;
 // T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
 [[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core,
@@ -499,6 +500,9 @@ void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& 
 // The game's own executable as UTF-8, which every reader is asked to open first: this process's, or the one that the
 // dashboard was started for. Empty when it isn't known, or no UTF-8 can write it.
 [[nodiscard]] std::string game_path(const Shell& s);
+// The same, for the reader that is asked beside the game; in a probe build the invented game of a test, if there is one
+// (ELDENNET_TEST_RECORDINGS; recordings.cpp).
+[[nodiscard]] std::string reader_game(const Shell& s);
 
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
@@ -614,7 +618,7 @@ void read_overrides(const Shell& s, ContentRead& out);
 bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
-void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
+void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& out) noexcept;
 
 // ---- The game's own lines for the talk at hand (game_lines.cpp; O267) ----
 // T6, after each step of the core: what it wants to know of the talk; asked for once, whenever it changes.
@@ -657,7 +661,8 @@ void store_status() noexcept;
 // The game's file version as the banner and the log say it, or "unknown".
 [[nodiscard]] std::string build_word(const Shell& s);
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
-void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now,
+                 std::optional<std::int64_t> play_time) noexcept;
 // T6, off game, each wake: the account's saved characters asked of the store once, and the one played last asked of the
 // core (Shell::browse_asked) when the list is here, or the next when it does not open (proposal 0014 §6).
 void saved_tick(Shell& s, const en::core::Core& core) noexcept;

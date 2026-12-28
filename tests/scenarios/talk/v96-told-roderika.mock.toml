@@ -1,0 +1,13 @@
+# The replies of v96-told-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I hope he comes back."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your friend, who went to the castle."
+first_token_ms = 600
+chunk_ms = 40

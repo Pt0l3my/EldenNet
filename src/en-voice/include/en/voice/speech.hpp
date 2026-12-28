@@ -35,12 +35,13 @@ class Speech {
   void set_notify(std::function<void()> notify);
   // Another server, or the same with other settings; all that was asked for is dropped.
   void use(Server server);
-  // Asks for a sentence: its number, or 0 while the queue is full or no thread could be had.
-  [[nodiscard]] std::uint64_t ask(Line line);
+  // Asks for a sentence: its number, or 0 while the queue is full or no thread could be had. `first`: before those that
+  // wait, for a sentence asked for again, which the ones after it wait for.
+  [[nodiscard]] std::uint64_t ask(Line line, bool first = false);
   // No longer wanted, whether it waits or is being made. It doesn't come back.
-  void drop(std::uint64_t job);
+  bool drop(std::uint64_t job);  // true: the server had this one
   void drop_all();
-  // What was made since the last call, in the order it was asked for.
+  // What was made since the last call, in the order it was made.
   [[nodiscard]] std::vector<Made> take();
   [[nodiscard]] bool idle() const;
 

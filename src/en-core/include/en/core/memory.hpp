@@ -83,6 +83,7 @@ struct Journal {
   std::string feeling;
   proto::Pt as_of_pt = 0;
   proto::EventId upto_event = 0;
+  std::uint32_t next_keepsake = 1;  // a new one's number: never one that was given before, though its memory has gone
   friend bool operator==(const Journal&, const Journal&) = default;
 };
 
@@ -92,6 +93,10 @@ struct Journal {
 // MEM §2.3: the heaviest keepsake about the Tarnished with a weight of at least 0.7, the older `since_pt` on a tie;
 // never one that is another's word of them.
 [[nodiscard]] std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept;
+
+// One memory's words typed by the player's own hand (O282; proto::db::ChangeMemory), as they are kept: one line, no
+// control characters, no markup, spaces collapsed; empty when none are left.
+[[nodiscard]] std::string memory_words(std::string_view typed);
 
 // The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
 // "never forgotten" is a weight the protected keepsake can have.

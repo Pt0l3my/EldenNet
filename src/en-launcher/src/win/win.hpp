@@ -61,6 +61,9 @@ void say(const char* fmt, ...);
 // A plain sentence for the owner, on the console only (the read-only round's steps, --read), after who says it
 // ("EldenNet read: "): never in the log, which keeps to say()'s numbers and words.
 void console_line(std::string_view text, std::string_view who);
+// The next key pressed in the launcher's console, by its virtual-key code; one pressed before the call does not count,
+// nor Shift, Ctrl and the like alone. 0: there is no console to press one in.
+[[nodiscard]] unsigned wait_key();
 
 #if defined(EN_LAUNCHER_SHOTS)
 // ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
@@ -123,6 +126,7 @@ struct Paths {
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing
   fs::path gal;      // home\gal, or --gal
+  fs::path downloads;  // the player's Downloads folder; one of that name in --appdata's; empty: Windows didn't say
 };
 
 // ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
@@ -165,6 +169,9 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 // ---- The system (sys.cpp) ----
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
+// Where Windows keeps this player's downloads, wherever they moved it. Its path holds the account's name: it goes into
+// no log and on no console line.
+[[nodiscard]] std::optional<fs::path> downloads_folder();
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
@@ -382,8 +389,15 @@ class NoteBox {
   NoteBox& operator=(const NoteBox&) = delete;
 
   // Makes the box under the panel's place (at the top right of `game`'s monitor for null). It does not take the keyboard
-  // yet.
-  bool open(const RECT* panel, HWND game, std::string_view heading);
+  // yet. `unseen`: the list in the game's own picture shows what is typed (typing()), and the window, which still has
+  // the keyboard and does the editing, is there without being seen and lets every click through.
+  bool open(const RECT* panel, HWND game, std::string_view heading, bool unseen = false);
+  // Shows an unseen box after all: the picture has the list no longer.
+  void show();
+  [[nodiscard]] bool unseen() const noexcept { return hwnd_ != nullptr && unseen_; }
+  [[nodiscard]] bool has_keys() const noexcept;
+  // The field as it stands, for the list in the picture.
+  [[nodiscard]] proto::steps::Typing typing() const;
   // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
   bool to_front();
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
@@ -393,7 +407,8 @@ class NoteBox {
   // Closes it, and gives the front to `game` if the box had it.
   void close(HWND game);
   // The tests' hand (NoteHook): the words, then Enter or Escape through the thread's own queue.
-  void put(std::string_view words, bool keep);
+  void put(std::string_view words);
+  void end(bool keep);
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -406,6 +421,9 @@ class NoteBox {
   HFONT text_font_ = nullptr;
   std::wstring heading_;
   RECT heading_at_{0, 0, 0, 0};
+  std::string asked_;    // the heading, as it was given
+  bool unseen_ = false;
+  int inner_ = 0;        // the field's whole width, for a box that is shown after all
 };
 #endif
 
@@ -423,6 +441,7 @@ struct WatchPlan {
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
   proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
+  bool packs = false;  // the run's files can be packed into one when the game has closed: F7 at the list's end asks
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
@@ -460,6 +479,7 @@ struct WatchResult {
   std::optional<S0Facts> s0;  // an S0 run: eldennet.dll's report of it, as last written
   bool panel_shown = false;   // the tester's panel was shown beside the game
   bool window_seen = false;   // the game's window showed
+  bool pack_asked = false;    // the tester wants the run's files packed (plan.packs)
 };
 
 // Watches the game until it ends (O71): the crash event, EldenNet's status, the Marks, the module lists.

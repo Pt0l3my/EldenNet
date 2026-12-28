@@ -109,14 +109,16 @@ read one before you give it to anyone. Each time you play they begin anew, and t
 there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
 puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
 clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
-to delete, and so is a copy you put elsewhere.
+to delete, and so is a copy you put elsewhere. The same goes for the file in your Downloads folder that a test build
+makes of its tester's logs, notes and pictures, when they press F7 after its list's last step.
 
 ## Voices
 
 The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
-with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
-name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
-its file. Your server may have a copy of its own.
+with what a character says, once you gave its address. It is sent under the character's name, and yours as
+`Tarnished.wav`, never under your file's own name. No log, report or packed file holds a recording, a file's name, a
+spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete its file.
+Your server may have a copy of its own, under the character's name.
 
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
@@ -124,7 +126,7 @@ They go to your speech server and nowhere else. Turn it off, and the recordings 
 
 **Custom voices** you add on Voice › Custom voice samples are read by a program beside the game. What is kept of them,
 up to a minute of sound each, lies in `voices\custom` under the file's own name, which the pages show you. It is used as
-the recordings above are, and goes nowhere else: your speech server isn't told the name, and no log or report holds it.
+the recordings above are, and goes nowhere else: your speech server isn't told that name, and no log or report holds it.
 **Remove** on that page deletes it. A file you put into the folder by hand lies in the folder **taken** once it is used,
 and stays until you delete it yourself, also after Remove. Add a voice only if it is yours, or if whoever speaks there
 agreed.
@@ -136,9 +138,14 @@ and are kept nowhere.
 ## Your characters' memories
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
-shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
-backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
-Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
+lists it one memory at a time: press one to read it, **Edit** to give it other words, **Delete** to take it away. If
+several rows tell of the same thing, delete each: from one that stays they may write it down again. The two Forget
+buttons make one person, or everyone, forget the whole journey. A backup is taken before a Forget, and before the
+first memory you change or delete each time you play: that backup keeps what is gone until three newer backups replace
+it. After such a change they no longer have your last talk word for word, since it may tell the same thing. Your own
+record of a talk, on History › Conversations, stays when a single memory goes, and so do AI › Payloads and its two
+files. With **They remember you** off, under Behaviour › Awareness, nothing more is written to the file or read from
+it, and it stays on this PC.
 
 ## Pictures of your journey
 

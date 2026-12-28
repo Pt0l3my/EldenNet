@@ -936,6 +936,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -1452,6 +1456,26 @@
     "share": {
       "blocked": "Say what happened first: write it above, then press Add to the report."
     }
+  },
+  "search.people": {
+    "rows": [
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
+      }
+    ]
   },
   "selftest": {},
   "shortlived": {

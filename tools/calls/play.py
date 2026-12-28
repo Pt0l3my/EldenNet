@@ -317,6 +317,7 @@ def aloud(run):
             back += f.get("again") == "1"
     if not made and not failed:
         return []
+    unheard = failed.pop("stopped", 0)  # no fault of the server's: nobody waited for it any more
     s = f"Voices: {len(made)} sentence{'s' if len(made) != 1 else ''} made"
     if made:
         took, length = (sum(m[i] for m in made) for i in (0, 1))
@@ -329,6 +330,8 @@ def aloud(run):
             f"{n} {VOICE_FAULTS.get(k, k)}" for k, n in sorted(failed.items(), key=lambda at: (-at[1], at[0]))) + ")"
     if again:
         s += f"; {again} asked for once more, {back} of them made then"
+    if unheard:
+        s += f"; {unheard} given up before {'its' if unheard == 1 else 'their'} voice came, as the talk had ended"
     return [s + "."]
 
 

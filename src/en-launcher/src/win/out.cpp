@@ -214,4 +214,28 @@ void console_line(std::string_view text, std::string_view who) {
   ReleaseSRWLockExclusive(&g_lock);
 }
 
+unsigned wait_key() {
+  if (g_conin == nullptr || g_conin == INVALID_HANDLE_VALUE) return 0;
+  FlushConsoleInputBuffer(g_conin);
+  for (;;) {
+    INPUT_RECORD in{};
+    DWORD n = 0;
+    if (ReadConsoleInputW(g_conin, &in, 1, &n) == FALSE || n == 0) return 0;
+    if (in.EventType != KEY_EVENT || in.Event.KeyEvent.bKeyDown == FALSE) continue;
+    switch (const WORD key = in.Event.KeyEvent.wVirtualKeyCode) {
+      case VK_SHIFT:
+      case VK_CONTROL:
+      case VK_MENU:
+      case VK_LWIN:
+      case VK_RWIN:
+      case VK_CAPITAL:
+      case VK_NUMLOCK:
+      case VK_SCROLL:
+        continue;
+      default:
+        return key;
+    }
+  }
+}
+
 }  // namespace en::launcher::win

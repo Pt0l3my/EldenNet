@@ -666,12 +666,22 @@ fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "confirm
 [class.figure]
 copy_size = 0x1E0
 status = "lead"
-fields = { pose = { off = 0x1D8, ty = "ptr", group = "world", status = "lead" } }
+[class.figure.fields]
+pose = { off = 0x1D8, ty = "ptr", group = "world", status = "lead" }
+# The way to a second table, in the body's own axes. LEADS of round 60, both steps: found for the player and for the two
+# bodies below that are not the common one, whose rows in the first table are not known.
+rig = { off = 0x70, ty = "ptr", group = "world", status = "lead" }
 
 [class.figure_pose]
 copy_size = 0x30
 status = "lead"
 fields = { joints = { off = 0x28, ty = "ptr", group = "world", status = "lead" } }
+
+# A row of 0x30 bytes a joint: its place, its turn (x, y, z and w) and its size, four floats each.
+[class.figure_rig]
+copy_size = 0x50
+status = "lead"
+fields = { joints = { off = 0x48, ty = "ptr", group = "world", status = "lead" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -693,6 +703,9 @@ copy_size = 0x80
 status = "lead"
 [class.motion.fields]
 pos = { off = 0x70, ty = "vec3f", group = "world", status = "confirmed" }
+# The body's turn, as x, y, z and w. In round 52 it gave the bearing of three people who were spoken to from behind, one
+# of whom turned round. Read only to bring a table in a body's own axes into the world's ([joints]).
+turn = { off = 0x50, ty = "vec4f", group = "world", status = "lead" }
 
 [class.characters]
 copy_size = 0
@@ -780,6 +793,12 @@ copy_size = 0x80
 status = "lead"
 [class.hud_leads.fields]
 hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
+# LEADS (round 38's tape, read again on 2026-12-27; the owner's O280): the view's heading in degrees, 0 to 360, 0 along
+# the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and a byte
+# beside it that read nothing while the HUD was put away and through a great foe's fight, one otherwise. LIKELY it says
+# whether the compass is shown. A job reads them; nothing in play does.
+compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "lead" }
+compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "lead" }
 
 # From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
 # foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The banner's
@@ -1039,6 +1058,8 @@ values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
 # character's own place. Every build of body counts its joints its own way, so `model` says whose rows these are. In
 # millimetres: the neck's length from joint to joint, how high over the feet the head can be and how far aside, and how
 # far over its joint the head ends. What a look finds outside of them is no head.
+# `axes` says which of the body's two tables the rows are of: "world", the one above, or "body", the one that `rig` of
+# `figure` leads to, whose places are in the body's own axes. The two count the same joints differently.
 [joints]
 row_size = 0x30
 # The common human body: the player, and most people one can talk to. In 2,192 looks of round 55 at the player and one
@@ -1052,6 +1073,31 @@ neck_mm = [80, 140]  # measured on two people alone; somebody of other build may
 up_mm = [250, 2200]
 aside_mm = 1000
 crown_mm = 200
+status = "lead"
+# A broad sitting body. Round 60: the two joints 103 to 106 mm apart, the head's 766 to 780 mm over the feet and at most
+# 83 aside, turning after the player by some 45 degrees each way while the body stays; the tip of the hat 285 mm over
+# it, by one picture.
+[[joints.body]]
+model = 3200
+axes = "body"
+neck = 82
+head = 83
+neck_mm = [80, 140]
+up_mm = [500, 1100]
+aside_mm = 600
+crown_mm = 285
+status = "lead"
+# A giant who sits at his work. Round 60: the two joints 740 to 746 mm apart, the head's 5,480 to 5,499 mm over the feet
+# and up to 1,404 in front of them; the top of the helmet 1,125 mm over it, by one picture.
+[[joints.body]]
+model = 4604
+axes = "body"
+neck = 107
+head = 108
+neck_mm = [650, 850]
+up_mm = [4500, 6500]
+aside_mm = 2000
+crown_mm = 1125
 status = "lead"
 
 [param_list]

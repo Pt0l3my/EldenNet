@@ -28,7 +28,7 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   # B22: the horned folk by the first river, as they are met.
   [[entry.part]]
   id      = "ancestors"
-  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds", "men with antlers", "people with antlers", "glowing arrows"]
+  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds", "men with antlers", "people with antlers", "glowing arrows", "ancestor spirit"]
   near    = ["antlers", "horns"]
   looks   = ["big", "hairy", "men", "giants", "antlers", "antlered", "stag", "headdress", "bow", "arrows", "glowing", "spirit", "underground", "shaman", "floating", "blue"]
   text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
@@ -78,7 +78,7 @@ id      = "lore.places.underground.blood_palace"
 audience = ["kind:hunter~rumour"]
 when    = ["flag('boss.mohg_lord')"]
 spoiler = 3
-topics  = ["palace of blood", "lake of blood", "court of the lord of blood", "mohgwyn", "blood is in that lake", "lake full of blood", "lake red with blood"]
+topics  = ["palace of blood", "lake of blood", "court of the lord of blood", "mohgwyn", "blood is in that lake", "lake full of blood", "lake red with blood", "ledge-road"]
 near    = ["palace"]
 see     = ["lore.peoples.invaders.bloody_fingers", "lore.powers.blood.mother"]
 src     = ["lore-note:places.underground.blood_palace"]

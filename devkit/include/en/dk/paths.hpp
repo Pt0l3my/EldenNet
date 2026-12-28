@@ -55,7 +55,8 @@ inline constexpr std::uint16_t kVoiceBanks = 1001;  // 0 to 999, and
 inline constexpr std::uint16_t kMainVoiceBank = 1000;
 [[nodiscard]] std::string voice_bank_path(std::uint16_t number, std::uint8_t folder);
 [[nodiscard]] std::string recording_path(std::uint32_t number, std::uint8_t place);  // below twice kVoiceFolders
-// The name of the event that plays the voice of a row of the talk sheet.
+// The name of the event that plays the voice of a row of the talk sheet: this, and the number with nine digits at least.
+inline constexpr std::string_view kVoiceEvent = "Play_v";
 [[nodiscard]] std::string voice_event_name(std::uint32_t voice);
 
 enum class TextBinder : std::uint8_t { Items, Menus };  // names and descriptions; talk, menus and events

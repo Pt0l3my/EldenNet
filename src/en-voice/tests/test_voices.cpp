@@ -55,6 +55,14 @@ struct Stage {
     }
     return false;
   }
+  // The server has had so many sentences: until then one that was asked for may still wait on our side.
+  bool asked(std::size_t n) {
+    for (int i = 0; i < 800; ++i) {
+      if (const std::lock_guard lock(server.mutex); server.asked.size() >= n) return true;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return false;
+  }
 };
 
 }  // namespace
@@ -203,6 +211,124 @@ TEST_CASE("voices: a sound that ran on is asked for once more; a server that bro
   CHECK_FALSE(s.comes(2, At::Making, 700));
   CHECK(s.voices.notes().empty());
   CHECK_FALSE(s.voices.resting());
+}
+
+TEST_CASE("voices: a talk that ends before its voice has come says so, and how long the server had it") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.asked(1));
+  s.skipped += 9'000;
+  s.voices.poll(s.ms());
+  s.order(What::Forget, 0, 100);
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].fault == Fault::Stopped);
+  CHECK(notes[0].took_ms >= 9'000);
+  CHECK(notes[0].alone_ms >= 9'000);
+  CHECK(ran_past(notes[0]) == true);
+  CHECK(notes[1].took_ms >= 9'000);
+  CHECK(notes[1].alone_ms == 0);  // it waited behind the first
+  CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: how long the server had a sentence leaves out the time of one given up before it") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 400;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.asked(1));
+  s.skipped += 9'000;
+  s.voices.poll(s.ms());
+  s.order(What::Drop, 1, 100);  // its words went by
+  REQUIRE(s.asked(2));          // the server has the second one now
+  s.skipped += 300;
+  s.voices.poll(s.ms());
+  s.order(What::Forget, 0, 100);  // and the talk ends
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].alone_ms >= 9'000);
+  CHECK(ran_past(notes[0]) == true);
+  CHECK(notes[1].took_ms >= 9'000);
+  CHECK(notes[1].alone_ms < 5'000);
+  CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: a late sentence behind one that was let go tells nothing about its sample") {
+  // Many a server makes the one that was let go to its end, and the next waits there.
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  REQUIRE(s.asked(1));
+  s.order(What::Drop, 1, 100);
+  (void)s.voices.notes();
+  s.server.wait_ms = 0;
+  s.server.sound_ms = 100;
+  const auto made = [&](proto::SpeechId id) {
+    s.order(What::Make, id, 100, "The mill is shut.");
+    REQUIRE(s.comes(id, At::Ready));
+    const std::vector<SpeechNote> notes = s.voices.notes();
+    REQUIRE(notes.size() == 1);
+    return notes[0];
+  };
+  SpeechNote note = made(2);
+  CHECK(ran_past(note) == false);  // in time, it counts
+  note.alone_ms = 9'000;
+  CHECK_FALSE(ran_past(note).has_value());
+  note = made(3);
+  note.alone_ms = 9'000;
+  CHECK(ran_past(note) == true);
+}
+
+TEST_CASE("voices: a sentence that fails at both tries counts once against its sample") {
+  SpeechNote n;
+  n.fault = Fault::NoSound;
+  CHECK(ran_past(n) == true);
+  n.again = true;
+  CHECK_FALSE(ran_past(n).has_value());
+}
+
+TEST_CASE("voices: whether the model ran past a sentence's end shows in how long the server took over it") {
+  const auto note = [](Fault f, std::uint32_t alone_ms, std::uint32_t length_ms, std::size_t letters = 76) {
+    SpeechNote n;
+    n.fault = f, n.alone_ms = alone_ms, n.length_ms = length_ms, n.letters = letters;
+    return ran_past(n);
+  };
+  CHECK(note(Fault::None, 722, 1'290) == false);     // four of the owner's, prealpha.18
+  CHECK(note(Fault::None, 1'201, 5'550) == false);
+  CHECK(note(Fault::None, 6'159, 5'100) == true);
+  CHECK(note(Fault::Stopped, 9'000, 0, 96) == true);
+  CHECK_FALSE(note(Fault::Stopped, 900, 0).has_value());
+  CHECK(note(Fault::Server, 13'000, 0) == true);
+  CHECK(note(Fault::NoSound, 300, 0) == true);
+  for (const Fault f : {Fault::Address, Fault::NoConnection, Fault::Busy, Fault::Refused, Fault::BadRequest}) {
+    CHECK_FALSE(note(f, 9'000, 0).has_value());
+  }
+}
+
+TEST_CASE("voices: the second try goes before the sentences after it, which wait for it to be said") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  s.server.wait_ms = 200;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  s.order(What::Make, 3, 100, "The road is long.");
+  std::vector<SpeechNote> notes;
+  for (int i = 0; i < 800 && notes.empty(); ++i) {
+    s.voices.poll(s.ms());
+    notes = s.voices.notes();
+    if (notes.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  REQUIRE_FALSE(notes.empty());
+  s.server.sound_ms = 2'000;
+  REQUIRE(s.comes(1, At::Ready));
+  CHECK(s.line(3)->at == At::Making);
+  CHECK(s.comes(3, At::Ready));
 }
 
 TEST_CASE("voices: a server that fails three times on end rests, and nobody has a voice until it has") {
@@ -357,4 +483,32 @@ TEST_CASE("voices: the player has the voice they chose for themself, never the o
   c.samples.emplace(std::string(proto::kPlayerVoice), c.samples.at("wren"));  // another's
   s.voices.use(c);
   CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller", "you"});
+}
+
+TEST_CASE("voices: a server that keeps voices by name is told the speaker's, and the player's is the Tarnished's") {
+  PageStandIn page;
+  Voices voices{llm::make_default_transport_factory()};
+  Cast c;
+  c.server.base = page.base();
+  c.server.door = Door::Page;
+  c.people = {"wren"};
+  c.samples["wren"] = make_sample(write_wav(tone(4)), "");
+  c.samples[std::string(proto::kPlayerVoice)] = make_sample(write_wav(tone(5)), "");
+  voices.use(std::move(c));
+  voices.called("wren", "Wren of the Ford");
+  std::uint64_t ms = 0;
+  const auto sent = [&](proto::SpeechId id, std::string who) {
+    const proto::SpeechOrder o{What::Make, id, 100, std::move(who), proto::ChrHandle{9}, "Well met."};
+    voices.take({&o, 1});
+    for (int i = 0; i < 800; ++i) {
+      voices.poll(ms += 5);
+      if (!voices.notes().empty()) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    const std::lock_guard lock(page.mutex);
+    const std::size_t from = page.last_upload.find("filename=\"") + 10;
+    return page.last_upload.substr(from, page.last_upload.find('"', from) - from);
+  };
+  CHECK(sent(1, "wren") == "Wren of the Ford.wav");
+  CHECK(sent(2, std::string(proto::kPlayerVoice)) == "Tarnished.wav");
 }

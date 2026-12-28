@@ -99,6 +99,13 @@ std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std
   return line_of({{"end", crashed ? "crash" : "closed"}, {"done", done}, {"of", of}, {"t", ms}});
 }
 
+bool at_end(const std::vector<TaskRow>& rows) {
+  for (const TaskRow& r : rows) {
+    if (r.state == TaskState::Now) return r.kind == TaskKind::End;
+  }
+  return !rows.empty() && rows.back().state == TaskState::Done;
+}
+
 std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<TaskRow>& rows) {
   std::vector<MoreButton> out;
   const bool asks = std::ranges::any_of(
@@ -108,6 +115,9 @@ std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<Tas
     out.push_back({More::Skip, keys.skip_key ? "Skip (F8)" : "Skip"});
   }
   if (keys.picture) out.push_back({More::Picture, keys.picture_key ? "Picture (F9)" : "Picture"});
+  if (keys.packs && !keys.pack_asked && at_end(rows)) {
+    out.push_back({More::Pack, keys.pack_key ? "Pack for sending (F7)" : "Pack for sending"});
+  }
   return out;
 }
 
@@ -148,11 +158,12 @@ proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view
   v.note = std::move(note);
   bool theirs = false;
   for (const TaskRow& r : rows) {
-    st::Row row{r.title, timer_text(r), st::Sign::Later};
+    st::Row row{r.title, timer_text(r), st::Sign::Later, {}};
     if (r.state == TaskState::Done) {
       row.sign = r.answer == Answer::Wrong     ? st::Sign::Wrong
                  : r.answer == Answer::Skipped ? st::Sign::Skipped
                                                : st::Sign::Done;
+      if (r.answer != Answer::Skipped) row.said = gathered_text(r);
     } else if (r.state == TaskState::Now) {
       row.sign = st::Sign::Now;
       theirs = r.kind == TaskKind::Do;
@@ -174,6 +185,11 @@ proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view
   if (theirs && more.wrong_key) v.keys.emplace_back("Went wrong: F10");
   if (theirs && more.skip_key) v.keys.emplace_back("Skip: F8");
   if (more.picture && more.picture_key) v.keys.emplace_back("Picture: F9");
+  if (more.packs && more.pack_key && at_end(rows)) {
+    if (!more.pack_asked) v.keys.emplace_back("Pack your files for sending: F7");
+  } else if (more.move_key) {
+    v.keys.emplace_back("Move this list: F7");
+  }
   return v;
 }
 
@@ -197,6 +213,8 @@ std::vector<AnswerHook> parse_answer_hook(std::string_view text) {
       h.what = More::Skip;
     } else if (what == "picture") {
       h.what = More::Picture;
+    } else if (what == "pack") {
+      h.what = More::Pack;
     } else {
       return {};
     }
@@ -238,8 +256,9 @@ std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file) {
   Task end;
   end.kind = TaskKind::End;
   end.title = file.end_title.empty() ? std::string("That was all") : file.end_title;
-  end.detail = file.end_detail.empty() ? std::string("Thank you. Play on as you like, or quit the game. This panel "
-                                                     "closes by itself in a minute.")
+  end.detail = file.end_detail.empty() ? std::string("Thank you. F7: your logs, notes and pictures will be packed into "
+                                                     "one file for sending, once the game has closed. Play on as you like, or quit "
+                                                     "the game. This panel closes by itself in a minute.")
                                        : file.end_detail;
   out.push_back(std::move(end));
   return out;

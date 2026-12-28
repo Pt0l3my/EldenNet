@@ -1,0 +1,118 @@
+# The library: figures / by_name (B186). Tarnished and others of name whom the player meets as foes. Our own words,
+# written from the research note docs/authoring/lore/figures/by_name.md and never from the game's text. Each is told as
+# far as people knew them before that meeting, and in the past, so that the line stays true once its person has been
+# fought. None finds a line unless the person is asked for by name or byname.
+schema = 1
+
+[[entry]]
+id      = "lore.figures.by_name.vargram"
+about   = "vargram"
+audience = ["faction:roundtable~rumour", "faction:volcano_manor~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["vargram", "raging wolf"]
+src     = ["lore-note:figures.by_name.vargram"]
+lexicon = ["Vargram", "Raging", "Wolf", "Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the white wolf's pelt that he wore on his helmet."
+
+[[entry]]
+id      = "lore.figures.by_name.wilhelm"
+about   = "wilhelm"
+audience = ["faction:roundtable~rumour", "faction:volcano_manor~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wilhelm", "errant sorcerer"]
+see     = ["lore.figures.by_name.vargram"]
+src     = ["lore-note:figures.by_name.wilhelm"]
+lexicon = ["Wilhelm", "Vargram"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Wilhelm was a quiet sorcerer and a friend of Vargram's, until the guidance of grace set the two against each other."
+
+[[entry]]
+id      = "lore.figures.by_name.alberich"
+about   = "alberich"
+audience = ["faction:roundtable~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["alberich", "mad tongue"]
+src     = ["lore-note:figures.by_name.alberich"]
+lexicon = ["Alberich", "Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Alberich was a sorcerer in the Roundtable Hold's early days, and kept apart from the rest. They say the others mocked him until he lost his mind."
+
+[[entry]]
+id      = "lore.figures.by_name.istvan"
+about   = "istvan"
+audience = ["kind:tarnished~rumour", "faction:volcano_manor~rumour", "faction:roundtable~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["istvan", "old knight istvan"]
+src     = ["lore-note:figures.by_name.istvan"]
+lexicon = ["Istvan"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Istvan was known for his age: a knight of the Tarnished who grew old in armour, as very few of them do."
+
+[[entry]]
+id      = "lore.figures.by_name.anastasia"
+about   = "anastasia"
+audience = ["kind:tarnished~rumour", "faction:roundtable~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["anastasia", "false maiden"]
+src     = ["lore-note:figures.by_name.anastasia"]
+lexicon = ["Anastasia"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Anastasia is the name of a huge woman with a knife who goes about dressed as a finger maiden. They say that Tarnished who trusted the dress were eaten."
+
+[[entry]]
+id      = "lore.figures.by_name.godefroy"
+about   = "godefroy"
+audience = ["kind:learned~rumour", "home:leyndell~rumour", "home:altus~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["godefroy", "godefroy the grafted"]
+src     = ["lore-note:figures.by_name.godefroy"]
+lexicon = ["Godefroy", "Godrick", "Leyndell", "Altus"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Godefroy was of Godrick's family, and sewed the limbs of others to himself as Godrick did. A knight of Leyndell took him captive when the city was first besieged, and he was shut in a stone gaol in Altus."
+
+[[entry]]
+id      = "lore.figures.by_name.moongrum"
+about   = "moongrum"
+audience = ["faction:carian", "faction:academy~rumour", "kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["moongrum", "carian knight"]
+src     = ["lore-note:figures.by_name.moongrum"]
+lexicon = ["Moongrum", "Carian", "Golden", "Order"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Moongrum was one of the knights of the Carian royal house. There were never twenty of them, and yet they held their own against the best that the Golden Order sent."
+
+[[entry]]
+id      = "lore.figures.by_name.miriam"
+about   = "miriam"
+audience = ["faction:carian", "kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["miriam", "preceptor miriam"]
+src     = ["lore-note:figures.by_name.miriam"]
+lexicon = ["Miriam", "Carian", "Study", "Hall"]
+content = "base"
+drafted = "assisted"
+review  = "B186-fighters-by-name"
+text    = "Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east of the lake."

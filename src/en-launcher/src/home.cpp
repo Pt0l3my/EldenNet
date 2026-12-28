@@ -143,7 +143,11 @@ std::string logs_said(const LogsPacked& p) {
   if (p.unread != 0) out += " " + files_text(p.unread) + " couldn't be read.";
   if (p.left == 1) out += " The oldest picture had no room.";
   if (p.left > 1) out += " The " + std::to_string(p.left) + " oldest pictures had no room.";
+  if (p.downloads) out += " It is in your Downloads folder.";
   return out;
+}
+std::string steps_pack_name(std::string_view version, std::string_view day) {
+  return "EldenNet-" + std::string(version) + "-steps-" + std::string(day);
 }
 
 float Home::wants_middle() const {

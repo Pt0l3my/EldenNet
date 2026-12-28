@@ -124,6 +124,40 @@ TEST_CASE("sound bank: an event with more actions than one byte tells, and a gro
   CHECK(b.events()[0].sounds == std::vector<std::uint32_t>{0});
 }
 
+TEST_CASE("sound bank: an event may play more than was read when an entry on its way is too short") {
+  BankSpec s;
+  s.sounds = {{.number = 10, .recording = 900, .parent = 20}, {.number = 11, .recording = 901}};
+  s.groups = {{.number = 20}};
+  // 201 plays the group, 202 a sound by itself, 203 a sound and what action 1 does.
+  s.actions = {{101, 20}, {102, 11}};
+  s.events = {{201, {101}}, {202, {102}}, {203, {102, 1}}};
+  const auto more = [&s](std::vector<std::pair<std::uint8_t, Bytes>> others) {
+    s.others = std::move(others);
+    const SoundBank b = bank(s);
+    REQUIRE(b.events().size() == 3);
+    CHECK(b.odd() == s.others.size());
+    CHECK(b.events()[0].sounds == std::vector<std::uint32_t>{0});
+    CHECK(b.events()[2].sounds == std::vector<std::uint32_t>{1});
+    return std::vector<bool>{b.events()[0].more, b.events()[1].more, b.events()[2].more};
+  };
+  CHECK(more({}) == std::vector<bool>{false, false, false});  // an action that isn't there does nothing known
+  CHECK(more({{2, Bytes(10)}}) == std::vector<bool>{true, false, false});
+  CHECK(more({{5, Bytes(1)}}) == std::vector<bool>{true, false, false});
+  CHECK(more({{3, Bytes(1)}}) == std::vector<bool>{false, false, true});
+  CHECK(more({{4, Bytes(1, std::byte{9})}}) == std::vector<bool>{false, false, false});
+
+  // A sound that lies deeper than groups are followed.
+  BankSpec deep;
+  deep.sounds = {{.number = 10, .recording = 900, .parent = 1'000}};
+  for (std::uint32_t i = 0; i < 40; ++i) deep.groups.push_back({.number = 1'000 + i, .parent = i == 39 ? 0 : 1'001 + i});
+  deep.actions = {{101, 1'039}, {102, 1'010}};
+  deep.events = {{201, {101}}, {202, {102}}};
+  const SoundBank d = bank(deep);
+  CHECK(d.events()[0].sounds.empty());
+  CHECK(d.events()[0].more);
+  CHECK(d.events()[1].sounds.size() == 1);
+}
+
 TEST_CASE("sound bank: what is none is refused, and an entry too short is told") {
   const Bytes whole = [] {
     BankSpec s;

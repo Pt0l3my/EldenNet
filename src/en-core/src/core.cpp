@@ -1003,6 +1003,22 @@ Outputs Core::step(CoreInput input, Mono now) {
                      game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
                    }
                  },
+                 [&](CoreInput::ChangeMemory& c) {
+                   const std::string words = c.text ? memory_words(*c.text) : std::string();
+                   if (!can_forget(c.journey) || c.persona.empty() || !proto::db::is_item(c.item) ||
+                       (c.text && (words.empty() || words.size() > proto::db::item_words_max(c.item)))) {
+                     out.forgot.push_back(
+                         Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
+                     return;
+                   }
+                   begin_memory_again(c.persona, out);
+                   // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet
+                   // shown, and this session's own copy of their talk, which a prompt takes where the file's isn't there.
+                   log_.forget(c.persona);
+                   if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+                   (void)store_.change(c.journey, c.persona, c.item, c.text ? std::optional(words) : std::nullopt,
+                                       c.ask);
+                 },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::PortraitTaken& p) {
                    if (p.persona.empty() || p.persona.size() > kPortraitIdMax || store_.journey() != p.journey) return;
@@ -1430,6 +1446,35 @@ std::string Core::shown_name(std::size_t persona) const {
   // A name in letters EldenNet cannot draw, from an install in another script: the record's own, in English (O26).
   // One the game never names where they speak, a companion with no body, by the name their stage gives them.
   return name.empty() || !NpcNames::drawable(name) ? record_name(persona) : std::string(name);
+}
+
+std::vector<std::string> Core::other_names(std::size_t persona, std::string_view shown) const {
+  std::vector<std::string> out;
+  if (persona >= directory_.size()) return out;
+  const auto lower = [](std::string_view of) {
+    std::string s(of);
+    for (char& c : s) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    return s;
+  };
+  const std::string on_screen = lower(shown);
+  // What the shown name or another of these holds already finds nothing more.
+  const auto add = [&](std::string name) {
+    const std::string l = lower(name);
+    if (l.empty() || on_screen.find(l) != std::string::npos) return;
+    for (const std::string& o : out) {
+      if (lower(o).find(l) != std::string::npos) return;
+    }
+    out.push_back(std::move(name));
+  };
+  const Persona& p = directory_.persona(persona);
+  add(shown_name(persona));
+  // The player's own have the game's name alone: their profile's is a stock phrase, and their id a number.
+  if (const PersonaRow* const row = directory_.pack().row(p.id); row != nullptr && row->own) return out;
+  for (std::string& n : p.names()) add(std::move(n));
+  std::string words = p.id;
+  std::replace(words.begin(), words.end(), '_', ' ');
+  add(std::move(words));
+  return out;
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
@@ -2032,6 +2077,18 @@ void Core::drop_memory_run(std::string_view persona, Outputs& out) {
   store_.drop_inputs();
 }
 
+void Core::begin_memory_again(const std::string& persona, Outputs& out) {
+  if (!memory_run_ || memory_run_->job.persona != persona) return;
+  if (memory_run_->request) out.cancels.push_back(*memory_run_->request);
+  const bool lived = memory_run_->lived;
+  proto::MemoryJob job = std::move(memory_run_->job);
+  memory_run_.reset();
+  store_.drop_inputs();
+  if (lived) return;  // it is due still (lived_due_)
+  job.state = proto::JobState::Queued;
+  store_.save_job(job);
+}
+
 void Core::let_go(const std::string& persona, Outputs& out) {
   drop_memory_run(persona, out);
   conversation_.forget(persona);
@@ -2233,7 +2290,14 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
-  if (e.forgot) {
+  if (e.forgot && !e.forgot->item.empty()) {
+    ++memory_changes_;
+    out.forgot.push_back(Outputs::Forgot{e.forgot->ask, e.forgot->journey, std::move(e.forgot->persona),
+                                         e.forgot->done   ? Outputs::Forgot::End::Done
+                                         : e.forgot->gone ? Outputs::Forgot::End::Gone
+                                                          : Outputs::Forgot::End::Failed,
+                                         std::move(e.forgot->item)});
+  } else if (e.forgot) {
     if (!e.forgot->done) {
       forgot_.erase(e.forgot->persona);
       ++forgets_;  // the pages read it all again: it is still there

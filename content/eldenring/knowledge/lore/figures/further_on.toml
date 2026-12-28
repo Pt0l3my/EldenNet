@@ -14,6 +14,7 @@ audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour",
 when    = ["passed('rya.on_plateau') && !passed('rya.at_home')"]
 spoiler = 2
 topics  = ["rya", "shy girl"]
+named   = "Rya"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 subjects = ["region:altus"]
 src     = ["lore-note:figures.further_on.rya"]
@@ -40,14 +41,15 @@ review  = "B169-those-who-went-on"
 
   [[entry.part]]
   id = "seen"
+  named   = "Corhyn"
 
     [[entry.part.version]]
     when = ["true"]
-    text = "A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden mask."
+    text = "Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus Plateau."
 
     [[entry.part.version]]
     when = ["passed('corhyn.found_master') && !passed('corhyn.in_capital')"]
-    text = "A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask."
+    text = "On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen."
 
 [[entry]]
 id      = "lore.figures.further_on.corhyn_in_the_capital"
@@ -55,7 +57,8 @@ about   = "corhyn"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:leyndell"]
 when    = ["passed('corhyn.in_capital') && !flag('corhyn.on_bridge') && !passed('corhyn.in_snow')"]
 spoiler = 2
-topics  = ["corhyn", "man of prayer", "golden mask"]
+topics  = ["corhyn", "man of prayer", "golden mask", "goldmask"]
+named   = "Corhyn"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 subjects = ["region:leyndell"]
 src     = ["lore-note:figures.further_on.corhyn_in_the_capital"]
@@ -63,7 +66,7 @@ lexicon = ["Leyndell"]
 content = "base"
 drafted = "assisted"
 review  = "B169-those-who-went-on"
-text    = "A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask."
+text    = "On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen."
 
 [[entry]]
 id      = "lore.figures.further_on.corhyn_in_the_snow"
@@ -71,7 +74,8 @@ about   = "corhyn"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:mountaintops"]
 when    = ["passed('corhyn.in_snow') && !flag('corhyn.not_gone') && !passed('corhyn.in_ash') && !passed('corhyn.lost')"]
 spoiler = 3
-topics  = ["corhyn", "man of prayer", "golden mask"]
+topics  = ["corhyn", "man of prayer", "golden mask", "goldmask"]
+named   = "Corhyn"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 subjects = ["region:mountaintops"]
 src     = ["lore-note:figures.further_on.corhyn_in_the_snow"]
@@ -79,7 +83,7 @@ lexicon = ["Mountaintops"]
 content = "base"
 drafted = "assisted"
 review  = "B169-those-who-went-on"
-text    = "A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden mask."
+text    = "On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been seen."
 
 [[entry]]
 id      = "lore.figures.further_on.millicent_on_the_plateau"
@@ -98,6 +102,7 @@ review  = "B169-those-who-went-on"
 
   [[entry.part]]
   id = "seen"
+  named   = "Millicent"
 
     [[entry.part.version]]
     when = ["true"]
@@ -118,6 +123,7 @@ audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour",
 when    = ["passed('millicent.in_snows') && !passed('millicent.at_tree')"]
 spoiler = 3
 topics  = ["millicent", "golden arm"]
+named   = "Millicent"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 subjects = ["region:mountaintops"]
 src     = ["lore-note:figures.further_on.millicent_in_the_snow"]
@@ -134,6 +140,7 @@ audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour",
 when    = ["passed('boggart.at_moat') && !passed('boggart.dying')"]
 spoiler = 2
 topics  = ["boggart", "iron mask", "boiled crab"]
+named   = "Boggart"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 subjects = ["region:leyndell"]
 src     = ["lore-note:figures.further_on.boggart"]

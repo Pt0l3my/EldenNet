@@ -29,6 +29,7 @@ struct Voice {
   std::vector<std::string> made, played, who;
   Mono free_at = 0;  // the end of what sounds
   int stops = 0, forgotten = 0;
+  int unasked = 0;         // sentences of somebody's own accord
   bool cut_short = false;  // a voice was forgotten while it sounded
 
   void take(const std::vector<proto::SpeechOrder>& orders, Mono now) {
@@ -37,6 +38,7 @@ struct Voice {
         case proto::SpeechOrder::What::Make:
           who.push_back(o.persona);
           made.push_back(o.text);
+          unasked += o.unasked ? 1 : 0;
           lines[o.id] = Line{o.text, o.voice, now, {}, static_cast<std::uint32_t>(solid(o.text)) * ms_a_letter};
           break;
         case proto::SpeechOrder::What::Play: {

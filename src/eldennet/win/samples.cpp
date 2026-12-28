@@ -135,6 +135,7 @@ void say_made(const ev::SampleBook& b, ev::GameRecording recording) {
     log(Line("samples_use")
             .word("who", !e.ours ? std::string_view("other") : e.own ? std::string_view("own") : e.id)
             .num("length_ms", e.use->millis)
+            .num("pace", ev::pace_of(e.sample->words, e.sample->length_ms))  // letters a second; 0: not known
             .word("by", e.use->player ? "player" : "eldennet"));
   }
 }
@@ -377,15 +378,16 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     ov::SampleFacts::Person p;
     p.id = e.id;
     p.name = e.name;
+    p.also = e.also;
     p.ours = e.ours;
     p.unsure = e.unsure;
     p.number = e.keys.empty() ? 0 : e.keys.front();
     p.recordings = e.recordings;
-    if (e.use) {
-      p.use_ms = e.use->millis;
-      p.picked = e.use->player;
+    if (const std::optional<ev::SampleBook::Use> use = e.in_use()) {
+      p.use_ms = use->millis;
+      p.picked = use->player;
       p.choice = p.picked ? ov::SampleFacts::Choice::Player : ov::SampleFacts::Choice::EldenNet;
-      p.ready = e.sample != nullptr && e.made == e.use->recording;
+      p.ready = e.ready();
     }
     p.own_file = std::find(own_files.begin(), own_files.end(), e.id) != own_files.end();
     given(p);

@@ -198,6 +198,9 @@
     ],
     "rows": [
       {
+        "also": [
+          "lantern keeper"
+        ],
         "ended": "You travelled",
         "id": "7",
         "lines": "6 lines",
@@ -227,6 +230,13 @@
         "id": "12",
         "lines": "2 lines",
         "when": "11 min",
+        "with": "Oswin the Lamplighter"
+      },
+      {
+        "ended": "You ended it",
+        "id": "11",
+        "lines": "2 lines",
+        "when": "10 min",
         "with": "Oswin the Lamplighter"
       }
     ]
@@ -2036,36 +2046,23 @@
       ],
       "rows": []
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
         {
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "kind",
+          "label": "What it is"
+        },
+        {
           "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
-        {
-          "id": "about",
-          "label": "About"
-        },
-        {
-          "id": "kept",
-          "label": "Protected"
+          "label": "Play time"
         }
       ],
       "rows": []
-    },
-    "sentence": "Nothing written yet."
+    }
   },
   "journal/1.lantern_keeper": {
     "card": {
@@ -2075,11 +2072,7 @@
           "value": "Warm"
         },
         {
-          "label": "What your last talk left",
-          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
-        },
-        {
-          "label": "Journal written",
+          "label": "Last written",
           "value": "After 2 h 31 of play"
         },
         {
@@ -2101,53 +2094,71 @@
       ],
       "rows": []
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
         {
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "kind",
+          "label": "What it is"
+        },
+        {
           "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
-        {
-          "id": "about",
-          "label": "About"
-        },
-        {
-          "id": "kept",
-          "label": "Protected"
+          "label": "Play time"
         }
       ],
       "rows": [
         {
-          "about": "You",
-          "basis": "Seen",
-          "id": "1",
-          "keepsake": "They asked whose lamp it was.",
-          "kept": "Kept",
-          "stays": "Never forgotten",
+          "id": "1.lantern_keeper.summary",
+          "kind": "The story so far",
+          "text": "A traveller who asks after the lamp, and listens to the answer.",
+          "when": "2 h 31"
+        },
+        {
+          "id": "1.lantern_keeper.k1",
+          "kind": "A memory",
+          "text": "They asked whose lamp it was.",
           "when": "15 min"
+        },
+        {
+          "id": "1.lantern_keeper.feeling",
+          "kind": "What your last talk left",
+          "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.",
+          "when": "2 h 31"
+        },
+        {
+          "id": "1.lantern_keeper.t1",
+          "kind": "How they see you",
+          "text": "They listen, and that is rare on this road.",
+          "when": "2 h 31"
+        },
+        {
+          "id": "1.lantern_keeper.t2",
+          "kind": "How they see Merrit of the Ferry",
+          "text": "He never asked me for a light.",
+          "when": "2 h 31"
+        },
+        {
+          "id": "1.lantern_keeper.a1",
+          "kind": "What they want now",
+          "text": "To have the oil last the winter.",
+          "when": "2 h 31"
         }
       ]
-    },
-    "sentence": "A traveller who asks after the lamp, and listens to the answer."
+    }
   },
   "journal/2.lantern_keeper": {
     "card": {
       "items": [
         {
-          "label": "What your last talk left",
-          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+          "label": "How they feel",
+          "value": "Warm"
+        },
+        {
+          "label": "Last written",
+          "value": "After 11 min of play"
         },
         {
           "label": "Met",
@@ -2169,40 +2180,53 @@
       "rows": [
         {
           "id": "2.lantern_keeper",
-          "what": "Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations."
+          "what": "Everything Oswin the Lamplighter remembers of this journey: all of the above, that you met, and your conversations."
         }
       ]
     },
-    "keepsakes": {
+    "memories": {
       "columns": [
         {
+          "id": "text",
+          "label": "Memory"
+        },
+        {
+          "id": "kind",
+          "label": "What it is"
+        },
+        {
           "id": "when",
-          "label": "When"
-        },
-        {
-          "id": "keepsake",
-          "label": "Keepsake"
-        },
-        {
-          "id": "stays",
-          "label": "How long it stays"
-        },
-        {
-          "id": "basis",
-          "label": "Basis"
-        },
-        {
-          "id": "about",
-          "label": "About"
-        },
-        {
-          "id": "kept",
-          "label": "Protected"
+          "label": "Play time"
         }
       ],
-      "rows": []
-    },
-    "sentence": "Nothing written yet."
+      "rows": [
+        {
+          "delete": "2.lantern_keeper.summary",
+          "edit": "2.lantern_keeper.summary",
+          "id": "2.lantern_keeper.summary",
+          "kind": "The story so far",
+          "text": "The traveller is back, and speaks of the oil.",
+          "when": "11 min",
+          "whole": "The traveller is back, and speaks of the oil."
+        },
+        {
+          "delete": "2.lantern_keeper.k1",
+          "edit": "2.lantern_keeper.k1",
+          "id": "2.lantern_keeper.k1",
+          "kind": "A memory",
+          "text": "They said they would bring oil for the lamp.",
+          "when": "10 min",
+          "whole": "They said they would bring oil for the lamp."
+        },
+        {
+          "delete": "2.lantern_keeper.talk",
+          "id": "2.lantern_keeper.talk",
+          "kind": "Your last talk",
+          "text": "All that was said, word for word.",
+          "when": "11 min"
+        }
+      ]
+    }
   },
   "journey.graph/1": {
     "chains": [
@@ -2456,24 +2480,24 @@
         "label": "Character"
       },
       {
-        "id": "keepsakes",
-        "label": "Keepsakes"
+        "id": "memories",
+        "label": "Memories"
       },
       {
         "id": "written",
-        "label": "Journal written"
+        "label": "Last written"
       }
     ],
     "rows": [
       {
         "id": "1.ferry_warden",
-        "keepsakes": "No keepsakes",
+        "memories": "Nothing yet",
         "name": "Merrit of the Ferry",
         "written": "Not yet"
       },
       {
         "id": "1.lantern_keeper",
-        "keepsakes": "1 keepsake",
+        "memories": "6 memories",
         "name": "Oswin the Lamplighter",
         "written": "2 h 31"
       }
@@ -2486,22 +2510,308 @@
         "label": "Character"
       },
       {
-        "id": "keepsakes",
-        "label": "Keepsakes"
+        "id": "memories",
+        "label": "Memories"
       },
       {
         "id": "written",
-        "label": "Journal written"
+        "label": "Last written"
       }
     ],
     "rows": [
       {
         "id": "2.lantern_keeper",
-        "keepsakes": "No keepsakes",
+        "memories": "3 memories",
         "name": "Oswin the Lamplighter",
-        "written": "Not yet"
+        "written": "11 min"
       }
     ]
+  },
+  "memory.one/1.lantern_keeper.a1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "To have the oil last the winter."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "What they want now"
+  },
+  "memory.one/1.lantern_keeper.feeling": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "What your last talk left"
+  },
+  "memory.one/1.lantern_keeper.k1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They asked whose lamp it was."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 15 min of play."
+            }
+          ],
+          [
+            {
+              "text": "How long it stays: always, the one they hold on to before any other."
+            }
+          ],
+          [
+            {
+              "text": "How they know it: seen."
+            }
+          ],
+          [
+            {
+              "text": "About: You."
+            }
+          ],
+          [
+            {
+              "text": "How it left them: curious."
+            }
+          ],
+          [
+            {
+              "text": "What it is of: kindness."
+            }
+          ],
+          [
+            {
+              "text": "From your talk after 2 h 26 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "A memory"
+  },
+  "memory.one/1.lantern_keeper.summary": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A traveller who asks after the lamp, and listens to the answer."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "note": [
+          {
+            "text": "They tell it to themselves from all of the others, and write it anew after each talk. It may still speak of a memory you deleted: edit it, or delete it too."
+          }
+        ]
+      }
+    ],
+    "title": "The story so far"
+  },
+  "memory.one/1.lantern_keeper.t1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They listen, and that is rare on this road."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "How they see you"
+  },
+  "memory.one/1.lantern_keeper.t2": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "He never asked me for a light."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 2 h 31 of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "How they see Merrit of the Ferry"
+  },
+  "memory.one/2.lantern_keeper.k1": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They said they would bring oil for the lamp."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 10 min of play."
+            }
+          ],
+          [
+            {
+              "text": "How long it stays: a long while."
+            }
+          ],
+          [
+            {
+              "text": "How they know it: you told them."
+            }
+          ],
+          [
+            {
+              "text": "About: You."
+            }
+          ],
+          [
+            {
+              "text": "How it left them: hopeful."
+            }
+          ],
+          [
+            {
+              "text": "What it is of: plan."
+            }
+          ],
+          [
+            {
+              "text": "From your talk after 10 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "A memory"
+  },
+  "memory.one/2.lantern_keeper.summary": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "The traveller is back, and speaks of the oil."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 11 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "note": [
+          {
+            "text": "They tell it to themselves from all of the others, and write it anew after each talk. It may still speak of a memory you deleted: edit it, or delete it too."
+          }
+        ]
+      }
+    ],
+    "title": "The story so far"
+  },
+  "memory.one/2.lantern_keeper.talk": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "You: I will bring you oil."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Oswin the Lamplighter: Then the lamp has another winter."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "They have this word for word for a while, and what is worth keeping of it becomes a memory of its own. Deleted, it leaves none. History, Conversations keeps your own record of it."
+          }
+        ]
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "After 11 min of play."
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "Your last talk"
   },
   "memory.state": {
     "can_forget": false,
@@ -2548,6 +2858,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2579,6 +2893,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2610,6 +2928,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -3316,6 +3638,32 @@
         "now": "Cannot be read",
         "played": "14 September 2026, 18:00",
         "slot": "Slot 3"
+      }
+    ]
+  },
+  "search.people": {
+    "rows": [
+      {
+        "id": "named.met.lantern_keeper",
+        "label": "Oswin the Lamplighter",
+        "page": "characters.named",
+        "row": "met.lantern_keeper"
+      },
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
       }
     ]
   },

@@ -1,0 +1,23 @@
+# The replies of b175-newcomer-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "By the gold light, if you can see it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A queen, so they tell me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Best to stand well out of its road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not one that I ever found."
+first_token_ms = 600
+chunk_ms = 40

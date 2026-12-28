@@ -281,11 +281,22 @@ subjects = ["region:mountaintops"]
 when    = ["true"]
 spoiler = 0
 topics  = ["borealis", "freezing fog", "dragon in the snow", "dragon on the ice", "dragon of ice"]
-looks   = ["huge", "ice", "icy", "frost", "white", "blizzard", "snow", "freezing", "frozen", "breath", "teeth"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:figures.road.borealis"]
 lexicon = ["Borealis", "Mountaintops"]
 content = "base"
 drafted = "assisted"
 review  = "B104-what-else-one-asks"
-text    = "A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its breath is ice."
+
+  [[entry.part]]
+  id      = "seen"
+  looks   = ["huge", "ice", "icy", "frost", "white", "blizzard", "snow", "freezing", "frozen", "breath", "teeth"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its breath is ice."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.borealis')"]
+    spoiler = 2
+    text    = "The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and its breath was ice."

@@ -6,9 +6,11 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <set>
 #include <sstream>
@@ -596,15 +598,17 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "providers.use",
                                           "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "report.save", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "chat.reset",
+                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete",
+                                          "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
                                           "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add"}));
-  // The floor's minor, GraceUI 0.2.185's (D264: register_pages refuses a newer one): 1.41's window to choose from (D502),
-  // on 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
+  // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
+  // (D511), on 1.43's own things in the search at
+  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -615,7 +619,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 41);
+  CHECK(pages["minor"] == 44);
+  CHECK(pages["finds"] == json{{"topic", "search.people"}, {"hint", "Search pages, settings and people"}});
+  // GraceUI turns the whole space away when a page names that topic, and takes any word of a page's data for its name, a
+  // field's too: the page lint looks at topics alone and passes such a space.
+  const std::function<bool(const json&)> names_it = [&](const json& node) {
+    if (node.is_structured()) return std::any_of(node.begin(), node.end(), names_it);
+    return node == pages["finds"]["topic"];
+  };
+  CHECK_FALSE(names_it(pages["pages"]));
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -662,9 +674,10 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           ++row_actions;
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
-                 command == "memory.forget_npc" || command.starts_with("voice.")));
-          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" || command == "voice.remove"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || (command.starts_with("voice.") && command != "voice.remove")));
+                 command.starts_with("memory.") || command.starts_with("voice.")));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" ||
+                                                 command == "memory.delete" || command == "voice.remove"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command == "memory.edit" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -684,9 +697,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Forget this character, eight on Voice samples and
-  // four on Custom voice samples.
-  CHECK(row_actions == 19);
+  // Three on each of the two tables of Models and servers, Memories' Edit, Delete and Forget this character, eight on Voice
+  // samples and four on Custom voice samples.
+  CHECK(row_actions == 21);
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -3541,7 +3554,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  for (const char* topic : {"voice.people", "voice.custom", "voice.library"}) topics[topic] = s.body(topic, f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);
@@ -3563,7 +3576,11 @@ json fixture_topics(const char* state) {
                             "events/1", "events/2", "conversations/1", "conversations/2", "conversation/12",
                             "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
-                            "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
+                            "memory.one/1.lantern_keeper.summary", "memory.one/1.lantern_keeper.k1",
+                            "memory.one/1.lantern_keeper.feeling", "memory.one/1.lantern_keeper.t1",
+                            "memory.one/1.lantern_keeper.t2", "memory.one/1.lantern_keeper.a1",
+                            "memory.one/2.lantern_keeper.summary", "memory.one/2.lantern_keeper.k1",
+                            "memory.one/2.lantern_keeper.talk", "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
@@ -3693,6 +3710,162 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 #endif
 }
 
+// Every button and form of the pages, pressed as GraceUI presses it: a row's action sends the row's own member under
+// its `key`, a section's and a form's the chosen row's id, a destructive one `confirm`, a choice its `value`. In the
+// owner's prealpha.19 Forget this character sent its row as `id` while the command read `key`, so it was refused each
+// time; the tests sent the command's word, and passed. What a page sends is read from the page here.
+TEST_CASE("space: every button and form of the pages is taken by its command, sent as the page sends it") {
+  const json pages = json::parse(en::overlay::space_pages());
+  // In the world first, then at the title, where a server of the player's own stands on the list.
+  const std::array<std::pair<const char*, json>, 2> at_states = {
+      {{"world", fixture_topics("world")}, {"title", fixture_topics("title")}}};
+  struct Row {
+    const char* state;
+    json row;
+  };
+  struct Try {
+    const char* state;
+    json args;
+  };
+  struct Body {
+    const char* state;
+    json body;
+  };
+  // A topic's bodies: its own, or its family's members.
+  const auto bodies = [&](const std::string& topic) {
+    std::vector<Body> out;
+    for (const auto& [state, topics] : at_states) {
+      for (const auto& [name, body] : topics.items()) {
+        if (name == topic || name.starts_with(topic + "/")) out.push_back(Body{state, body});
+      }
+    }
+    return out;
+  };
+  const auto rows_of = [&](const std::string& topic, const std::string& field) {
+    std::vector<Row> out;
+    for (const Body& b : bodies(topic)) {
+      if (!field.empty() && (!b.body.is_object() || !b.body.contains(field))) continue;
+      const json& table = field.empty() ? b.body : b.body[field];
+      const json none = json::array();
+      const json rows = table.is_object() ? table.value("rows", none) : table.is_array() ? table : none;
+      for (const json& row : rows) out.push_back(Row{b.state, row});
+    }
+    return out;
+  };
+  int pressed = 0;
+  // One press after another, each on a space of its own, until one is taken: a row of an earlier journey, or one that
+  // has nothing to give, may be refused, though never for how it was asked.
+  const auto press = [&](const std::string& where, const std::string& command, const std::vector<Try>& tries) {
+    INFO(where << " · " << command);
+    CHECK_FALSE(tries.empty());
+    bool taken = false;
+    std::string refusals;
+    for (const auto& [state, args] : tries) {
+      Space s;
+      feed(s, state);
+      s.set_value("debug.panel", true);
+      SpaceFacts f = facts_of(state);
+      f.ai_paused = false;
+      s.sync(f);
+      (void)s.take_notes();
+      const std::string said = s.command(cmd(args, command), f);
+      const std::vector<SpaceNote> notes = s.take_notes();
+      const std::string result = notes.empty() ? std::string() : notes.back().result;
+      INFO(state << ": sent " << args.dump() << ", answered " << said);
+      CHECK_FALSE(result.empty());  // the log tells how each ended
+      CHECK(result != "unknown_command");
+      CHECK(result != "invalid_value");
+      CHECK(result != "not_found");
+      CHECK(result != "confirm_required");
+      if (result == "ok") taken = true;
+      else refusals.append(" ").append(result);
+      if (taken) break;
+    }
+    INFO("refused:" << refusals);
+    CHECK(taken);
+    ++pressed;
+  };
+  const auto given = [&](const json& action, const char* state, json args) {
+    if (action.value("tone", std::string()) == "destructive") args["confirm"] = true;
+    if (action.contains("words")) args["value"] = "They asked after the lamp.";  // typed into its window
+    if (!action.contains("choices_from")) return std::vector<Try>{Try{state, args}};
+    std::vector<Try> out;
+    for (const Body& b : bodies(action["choices_from"].get<std::string>())) {
+      if (b.state != state) continue;
+      for (const json& c : b.body["choices"]) {
+        out.push_back(Try{state, args});
+        out.back().args["value"] = c["value"];
+      }
+    }
+    return out;
+  };
+  const auto chosen = [&](const json& page) {  // the ids a master list's rows have
+    std::vector<std::pair<const char*, std::string>> out;
+    if (!page.contains("master")) return out;
+    for (const char* topic : {"topic", "unscoped"}) {
+      const auto at = page["master"].find(topic);
+      if (at == page["master"].end() || !at->is_string()) continue;
+      for (const auto& [state, row] : rows_of(at->get<std::string>(), {})) {
+        out.emplace_back(state, row["id"].get<std::string>());
+      }
+    }
+    return out;
+  };
+  const auto one = [&](const json& page, const std::string& where, const json& action) {
+    if (action.contains("place") || action.contains("state")) return;  // settings of the player's own
+    std::vector<Try> tries;
+    if (action.contains("key")) {
+      const std::string key = action["key"].get<std::string>();
+      for (const auto& [state, row] : chosen(page)) {
+        for (Try& a : given(action, state, json{{key, row}})) tries.push_back(std::move(a));
+      }
+    } else {
+      tries = given(action, "world", json::object());
+    }
+    press(where, action["command"].get<std::string>(), tries);
+  };
+  std::function<void(const json&, const std::string&, const json&)> sections =
+      [&](const json& page, const std::string& at, const json& of) {
+        for (const json& a : of.value("actions", json::array())) one(page, at, a);
+        for (const json& tab : of.value("tabs", json::array())) sections(page, at + " / " + tab.value("id", ""), tab);
+        for (const json& sec : of.value("sections", json::array())) {
+          const std::string where = at + " / " + sec.value("id", "");
+          for (const json& a : sec.value("actions", json::array())) one(page, where, a);
+          for (const char* list : {"blocks", "advanced"}) {
+            for (const json& b : sec.value(list, json::array())) {
+              for (const json& a : b.value("row_actions", json::array())) {
+                const std::string key = a["key"].get<std::string>();
+                std::vector<Try> tries;
+                for (const auto& [state, row] :
+                     rows_of(b["topic"].get<std::string>(), b.value("props", json::object()).value("field", ""))) {
+                  if (!row.contains(key) || row[key] == "") continue;  // no button on such a row (GraceUI D209)
+                  for (Try& t : given(a, state, json{{key, row[key]}})) tries.push_back(std::move(t));
+                }
+                press(where, a["command"].get<std::string>(), tries);
+              }
+              if (b["kind"] != "form") continue;
+              json args = json::object();
+              for (const json& field : b["fields"]) {
+                args[field["id"].get<std::string>()] = field.value("example", std::string("A lamp by the ferry."));
+              }
+              std::vector<Try> tries;
+              if (b.contains("key")) {
+                for (const auto& [state, row] : chosen(page)) {
+                  tries.push_back(Try{state, args});
+                  tries.back().args[b["key"].get<std::string>()] = row;
+                }
+              } else {
+                tries.push_back(Try{"world", args});
+              }
+              press(where, b["command"].get<std::string>(), tries);
+            }
+          }
+        }
+      };
+  for (const json& page : pages["pages"]) sections(page, page["id"].get<std::string>(), page);
+  CHECK(pressed >= 40);
+}
+
 // Invariant 1 (PAGES §3) and its one exception (O183): a prompt as sent, a reasoning and a Recall line, which no view
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
@@ -3784,7 +3957,7 @@ TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text 
     };
     for (auto it = topics.begin(); it != topics.end(); ++it) {
       for (const std::string_view family :
-           {"payload/", "conversation", "workshop.", "memories/", "journal/", "named", "profiles/", "met/", "journey",
+           {"payload/", "conversation", "workshop.", "memories/", "memory.one/", "journal/", "named", "profiles/", "met/", "journey",
             "world", "nearby", "events", "monitor", "encyclopedia"}) {
         if (it.key().rfind(family, 0) == 0) look(it.value());
       }

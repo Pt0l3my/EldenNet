@@ -44,13 +44,22 @@ struct MoreKeys {
   bool answers = false;                  // "wrong" and "skip": a job's run and a package's list of steps
   bool wrong_key = false, skip_key = false;
   bool picture = false, picture_key = false;
+  bool move_key = false;  // the list to the screen's other side, in the game's own picture alone
+  // The run's files into one for sending (the owner, 2026-12-27): F7 again, once nothing is left to do but to close the
+  // game. `packs`: this run's files can be packed; `pack_asked`: they will be, when the game has closed.
+  bool packs = false, pack_key = false, pack_asked = false;
 };
-enum class More : std::uint8_t { Wrong, Skip, Picture };
+enum class More : std::uint8_t { Wrong, Skip, Picture, Pack };
 struct MoreButton {
   More what = More::Wrong;
   std::string text;
 };
-// The buttons as the panel shows them now: "wrong" and "skip" only while a step of the tester's is under way.
+// Whether nothing is left to do but to close the game: from here on F7 packs, and moves the list no longer.
+[[nodiscard]] bool at_end(const std::vector<TaskRow>& rows);
+// What the list says once the files are to be packed.
+inline constexpr std::string_view kPackAsked = "Your files will be packed into one as soon as the game has closed.";
+// The buttons as the panel shows them now: "wrong" and "skip" only while a step of the tester's is under way, and
+// "pack" only once every one of them is done.
 [[nodiscard]] std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<TaskRow>& rows);
 
 // The panel's first line: "EldenNet: step 3 of 9", or that all of them are done.
