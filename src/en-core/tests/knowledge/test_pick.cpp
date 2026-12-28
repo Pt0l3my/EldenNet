@@ -1195,6 +1195,20 @@ TEST_CASE("B200: a question typed in a hurry finds what it finds when it is type
     CAPTURE(asked);
     CHECK(folk_asked(w, {asked}) == "wright");
   }
+  // What the pages show of it: what was typed, and what it was read as. A short form is no slip.
+  const FlagState fs = units_state(w, "fresh");
+  const auto read = [&](const char* line, const std::vector<std::string>& leave = {}) {
+    std::string out;
+    for (const NameReading& r : w.knowledge.turn_asked(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), line,
+                                                       {}, {}, leave).slips) {
+      out += r.typed + ">" + r.name + " ";
+    }
+    return out;
+  };
+  CHECK(read("Who is the wheelwrihgt, and any tidigns?") == "wheelwrihgt>wheelwright tidigns>tidings ");
+  CHECK(read("who is the tidigns", {"Tidigns"}).empty());  // the name of one of those near
+  CHECK(read("whos the wheelwright").empty());
+  CHECK(w.knowledge.line_read("whos the wheelwrihgt").words == topic_words("who is the wheelwright"));
   for (const char* asked : {"any tdgns", "any timings", "any tidigns of him", "whose wheelwright",
                             "who is the whelwrihgt", "Zwei Mal any tidigns"}) {
     CAPTURE(asked);

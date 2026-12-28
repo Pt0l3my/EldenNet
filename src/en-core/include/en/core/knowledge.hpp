@@ -452,6 +452,15 @@ struct KnowledgeLine {
   friend bool operator==(const KnowledgeLine&, const KnowledgeLine&) = default;
 };
 
+// A line of the Tarnished's as the pick reads it, for one typed in a hurry: its short forms written out, a name nearly
+// right as the name (spelling.hpp), and a word with a slip in it as the search word it is one of (word_slips.hpp). The
+// pick asks the words as they were typed as well.
+struct LineRead {
+  std::vector<std::string> words;
+  std::vector<NameReading> names;
+  std::vector<NameReading> slips;
+};
+
 // What the newest line asks for by a name of the encyclopedia's (proposal 0015 §6, §6.1), for the turn's prompt: the
 // titles of the records it names, a leading "The" in lower case, at most kAskedMax of each. Facts about what the speaker
 // holds, and nothing of what it doesn't: a title is the Tarnished's own word.
@@ -459,6 +468,7 @@ struct TurnAsked {
   std::vector<std::string> unknown;  // the speaker holds no line on it; last a name that nothing holds (name_asked.hpp)
   std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
   std::vector<std::string> told{};   // the records' ids, when it is a question and the speaker holds a line on them
+  std::vector<NameReading> slips{};  // the other words read for what was typed (word_slips.hpp): for the pages alone
 
   friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
 };
@@ -839,6 +849,8 @@ class Knowledge {
   // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
   [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
   [[nodiscard]] const WordsHeld& words_held() const noexcept { return held_; }
+  // `leave`: the words that are never read as another, those of the names of everybody near and of the player.
+  [[nodiscard]] LineRead line_read(std::string_view line, std::span<const std::string> leave = {}) const;
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
