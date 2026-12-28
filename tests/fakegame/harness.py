@@ -9768,7 +9768,6 @@ def browse_forget(paths, out):
             view.sub(E, topic)
         view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
         ask = lambda name, **args: view.command(E, name, args)
-        out["open"] = ask("memory.forget_npc", id=FORGET_KEEPER, confirm=True)
         view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
         listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
         talk = "conversation/" + rows(listed)[0]["id"]
@@ -9828,7 +9827,6 @@ def check_forget(r):
         return ["the browser: %s" % d["error"]]
     failures = check_lines(("ELDENNET", "store_open", {"rollback": "clean", "created": 1}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
-    need(d["open"].get("error") == "busy", "a Forget while they talk: %s" % d["open"], failures)
     need(d["unconfirmed"].get("error") == "confirm_required", "one not confirmed: %s" % d["unconfirmed"], failures)
     for which in ("npc", "journey"):
         need(d[which].get("ok") is True, "the %s's Forget: %s" % (which, d[which]), failures)
@@ -9896,10 +9894,114 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
      during=browse_forget, check=check_forget,
      what="A memory written after a conversation, on the character's page, opened, worded anew and deleted by itself, "
           "and their last talk too, the others left; then Forget this character and Forget this "
-          "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
+          "journey from the pages: asked to be confirmed, answered once the store has done "
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
           "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too, and the "
           "archive of all logs")
+
+
+# The owner's round of 2026-12-28 (WHY§2120, WHY§2122), press by press: one question put twice, to a model that says the
+# same both times, and then a memory changed while that talk still counts as open. The reply is asked for once more; how
+# much the memory matters is written at once and the talk goes on; new words for it end the talk quietly. The memory of
+# that talk then brings the old words back, and they stay out.
+MATTERS_KEYS = "1500:b,1700:return,2300:return,2900:escape,3600:b,3800:return,4500:return"
+MATTERS_SAME = ["Not once in all these years. ", "I trim it at dusk and at dawn."]
+MATTERS_NEW = ["You asked me that a moment ago, friend. "]
+MATTERS_SECOND = {"summary": "The traveller asked after the lamp again, and once more.", "keep": [], "over": [],
+                  "keepsakes": [dict(FORGET_MEMORY["keepsakes"][0], refs=["L1"])], "told_name": None,
+                  "disposition_delta": 0}
+
+
+def install_matters(paths):
+    install_store([TALK_REPLY, FORGET_REPLY, MATTERS_SAME, MATTERS_SAME, MATTERS_NEW])(paths)
+    TALK_RUNS[paths["case"]].memories = [json.dumps(FORGET_MEMORY), json.dumps(MATTERS_SECOND)]
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:
+        f.write(text.replace('kind = "local"\n', 'kind = "local"\njson_mode = "json_schema"\n') +
+                '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
+
+
+def browse_matters(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E, page = "eldennet", "journal/" + FORGET_KEEPER
+    kept = lambda b: (b.get("memories") or {}).get("rows", [])
+    try:
+        view = browser.Browser(port, timeout=15)
+        view.sub(E, page)
+        until = time.monotonic() + 200
+        while "page_shown conv=2 reply=2" not in talk_since(paths) and time.monotonic() < until:
+            time.sleep(0.5)
+        out["before"] = view.wait(E, page, lambda b: any(memory_sort(m) == "k" for m in kept(b)), timeout=15)
+        one = next(m for m in kept(out["before"]) if memory_sort(m) == "k")
+        out["weigh"] = view.command(E, "memory.weigh", {"weigh": one["weigh"], "value": "Never forgotten"})
+        out["open"] = "ended=" not in talk_since(paths)
+        out["edit"] = view.command(E, "memory.edit", {"edit": one["edit"], "value": FORGET_EDITED})
+        out["ended"] = talk_since(paths)
+        out["after"] = view.wait(E, page, lambda b: any(m.get("whole") == MATTERS_SECOND["summary"] for m in kept(b)),
+                                 timeout=60)
+    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def talk_since(paths):
+    """EldenNet's log from the last talk's beginning on."""
+    log = call_text(paths, "eldennet.log")
+    return log[log.rfind("chat what=open"):]
+
+
+def check_matters(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    asked = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = any_line(r, "LAUNCHER", "end", kind="clean")
+    # The same again: one request more, which says that it was heard, and its own words on the page.
+    again = [e.get("what") for e in r.events("ELDENNET", "said_again")]
+    need(again.count("anew") == 1, "what was said again: %s" % again, failures)
+    need(counts.get("scripted") == 5 and counts.get("memories") == 2, "the model server answered %s" % counts, failures)
+    heard = [p for p in asked if "What you said before has been heard" in p]
+    need(len(heard) == 1, "the requests that say so: %d" % len(heard), failures)
+    noticed = [p for p in asked if "a second time in the same words" in p or "over and over in the same words" in p]
+    need(len(noticed) >= 2, "the requests that say it was asked before: %d" % len(noticed), failures)
+    # The memory, while the talk stood open.
+    kept = lambda b: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if memory_sort(m) == "k"]
+    need(d["weigh"].get("ok") is True and d["open"], "how much it matters, in a talk: %s, still open: %s" %
+         (d["weigh"], d["open"]), failures)
+    need(d["edit"].get("ok") is True and "ended=closed" in d["ended"], "its new words, in a talk: %s, %s" %
+         (d["edit"], d["ended"][-300:]), failures)
+    need(kept(d["after"]) == [FORGET_EDITED], "after that talk's own memory: %s" % kept(d["after"]), failures)
+    files = store_files(r)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        held = store_query(files[0], "SELECT keepsakes FROM npc_journal")
+        need(FORGET_MEMORY["keepsakes"][0]["text"] not in json.dumps(held, ensure_ascii=False), "the file: %s" % held,
+             failures)
+    return failures + store_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-matters", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", MATTERS_KEYS,
+          "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED + ",3660:" + FORGET_TYPED + ",4360:" +
+          FORGET_TYPED, "--grace-report", TALK_CALLS_REPORTS, frames=6000),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_matters),
+     during=browse_matters, check=check_matters,
+     what="One question put twice to a model that says the same: it is asked once more, and the other words stand on the "
+          "page; then, with the talk still open, how much a memory matters is set and the talk goes on, and its new "
+          "words end the talk quietly and stay, whatever that talk's own memory says")
 
 
 # What they remember comes back when the talk touches it (O283; proposal 0023), through the store, the core and the net

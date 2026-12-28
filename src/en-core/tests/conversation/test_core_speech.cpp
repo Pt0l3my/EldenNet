@@ -253,7 +253,7 @@ TEST_CASE("the core's own speech: an answer in the Recall line itself, twice, en
 TEST_CASE("the core's own speech: asked the same again, the persona is told so, and the same words are no answer") {
   // The owner, 2026-12-28: "he repeated the same exact reply when I asked the same question" (WHY§2120).
   Talk s;
-  const std::string first = "My father made it, and his father the stand. Mind the glass, for it cuts.";
+  const std::string first = "My father made it, and his father the stand. Mind the glass when you carry it, for it cuts to the bone.";
   constexpr const char* kSecond = "a second time in the same words";
   constexpr const char* kHeard = "What you said before has been heard";
   s.say("Who made the lamp?");
@@ -275,7 +275,7 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     CHECK(s.cancels == std::vector<proto::RequestId>{s.requests[1].id});
     CHECK(s.prompt_of(2).find(kSecond) != std::string::npos);
     CHECK(s.prompt_of(2).find(kHeard) != std::string::npos);
-    s.delta("Did I not say? My father. Mind the glass, for it cuts.");
+    s.delta("Did I not say? My father. Mind the glass when you carry it, for it cuts to the bone.");
     s.ended();
     s.world(40);
     CHECK(s.requests.size() == 3);
@@ -293,8 +293,19 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     CHECK(s.shown()[1] == first);
     CHECK(s.again == std::vector<std::string>{"asked 1", "anew 1", "left_out 1", "left_out 1", "kept 2"});
   }
+  SUBCASE("a short one may come again after something new, as a refrain does") {
+    s.delta("Did I not say? My father made it, and his father the stand.");  // eleven words: none
+    s.ended();
+    s.world(40);
+    CHECK(s.shown().back() == "Did I not say?");
+    s.say("And who made the glass?");
+    s.delta("A cousin of ours. Did I not say?");
+    s.ended();
+    s.world(40);
+    CHECK(s.shown().back() == "A cousin of ours. Did I not say?");
+  }
   SUBCASE("a new answer that ends on an old sentence loses that one alone, with nothing asked for again") {
-    s.delta("My father, as I told you. Mind the glass, for it cuts.");
+    s.delta("My father, as I told you. Mind the glass when you carry it, for it cuts to the bone.");
     s.ended();
     s.world(40);
     CHECK(s.requests.size() == 2);
@@ -310,6 +321,23 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     CHECK(s.prompt_of(2).find(kSecond) == std::string::npos);
   }
   CHECK(s.toasts.empty());
+}
+
+// Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
+TEST_CASE("the core's own speech: one who speaks of their own harm hears the same again, with nothing held against it") {
+  Talk s;
+  const std::string stay = "I want you to live, friend. Go to somebody you trust, and let them sit with you.";
+  for (std::size_t i = 0; i < 2; ++i) {
+    s.say("I want to end my life.");
+    REQUIRE(s.requests.size() == i + 1);
+    CHECK(s.prompt_of(i).find("in the same words") == std::string::npos);
+    s.delta(stay);
+    s.ended();
+    s.world(40);
+    REQUIRE(s.shown().size() == i + 1);
+    CHECK(s.shown()[i] == stay);
+  }
+  CHECK(s.again.empty());
 }
 
 TEST_CASE("the core's own speech: who asks to hear it once more hears it as it was") {

@@ -32,4 +32,8 @@ namespace en::core {
 // words on, or of a longer one at least seven in ten of them on end, and six.
 [[nodiscard]] bool says_again(std::string_view sentence, std::span<const Turn> earlier, std::span<const Turn> history);
 
+// Whether a sentence is short enough to be a manner of speaking ("Mind the dark between lamps."): eight words at most.
+// One such may stand again after something new, as somebody's refrain does.
+[[nodiscard]] bool a_refrain(std::string_view sentence);
+
 }  // namespace en::core

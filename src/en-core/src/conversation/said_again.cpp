@@ -65,6 +65,7 @@ std::vector<std::string> put(std::string_view line) {
 constexpr std::size_t kLeastWords = 3;      // of a line that is said to be put again
 constexpr std::size_t kSentenceWords = 4;   // of a sentence, below which it is anybody's ("Take care.")
 constexpr std::size_t kRunWords = 6;        // on end, for a sentence that is not the same whole
+constexpr std::size_t kRefrainWords = 8;    // at most, of a sentence that may end a reply again
 
 // The longest run of a sentence's words that stands in `said` on end.
 std::size_t longest_run(std::span<const std::string> sentence, std::span<const std::string> said) {
@@ -130,5 +131,7 @@ bool says_again(std::string_view sentence, std::span<const Turn> earlier, std::s
   }
   return false;
 }
+
+bool a_refrain(std::string_view sentence) { return words_of(sentence).size() <= kRefrainWords; }
 
 }  // namespace en::core

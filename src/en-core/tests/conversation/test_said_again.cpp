@@ -75,6 +75,12 @@ TEST_CASE("said again: a sentence is the same by its words on end, whatever stan
   CHECK_FALSE(says_again("", {}, talk));
 }
 
+TEST_CASE("said again: a short sentence may be somebody's refrain, a long one is none") {
+  CHECK(a_refrain("Mind the dark between lamps."));
+  CHECK(a_refrain("So it was, and so it shall be."));  // eight
+  CHECK_FALSE(a_refrain("Only her knots hold like that, though the damp's been hard on it."));
+}
+
 TEST_CASE("said again: who asks to hear it once more may hear it as it was") {
   for (const char* line : {"What did you say?", "Say that again.", "Could you repeat that?", "Pardon?", "What?",
                            "I didn't hear you.", "Sorry?", "Once more, please", "Remind me: who wove your rug?"}) {

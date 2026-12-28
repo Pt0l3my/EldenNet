@@ -17,7 +17,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You ask much, for one so newly come."
+text = "The road has taken stranger folk."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -27,12 +27,12 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I shall think on that a while."
+text = "Who can say, in such times?"
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You ask much, for one so newly come."
+text = "There is little more to tell."
 first_token_ms = 600
 chunk_ms = 40
 
