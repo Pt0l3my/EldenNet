@@ -7127,3 +7127,33 @@ floating screen too, a setting that hides the screen, the choices always in the 
 the answer, "and not through traditional game UI and menus". The rows' and answers' titles are what all of it rests on,
 so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
 sight, are questions of their own.
+
+## O286
+
+**May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Open*
+
+**Question.** The owner wishes to deal with people by speaking alone, and not through the game's own menus (O285's
+note; proposal 0024 §9). EldenNet can read the lines of the game's list and which one is lit. What is missing is that
+the game takes the answer the player has spoken. The way found best goes through the filter that keeps the chat box's
+keys from the game: for a tenth of a second it would tell the game that one of three keys is held, one line up, one
+line down, or choose. Nothing is written into the game's memory, no code of the game is called, and no other program
+sees the key. **Options:** (a) the line alone: EldenNet moves the light to the line the player asked for, and the
+player presses the key that chooses; (b) the choice too, for lists and questions that EldenNet can read whole; (c) no,
+the game's own window is answered by hand, as today.
+**Recommended:** (a) first, and (b) after a round of (a) has gone well, with a yes from the player, spoken if they
+like, before an answer that changes a quest. (a) isn't yet what the owner wishes for, talk alone; it is the step in
+which nothing can be chosen wrongly.
+
+**What could go wrong.** With (b) a wrong line is chosen, and in a quest that can't be undone in that save. Against it:
+nothing is pressed unless the lines EldenNet reads and the lines on the screen are as many, the window is a list or a
+question by its kind, and none of the lines is unsure; the lit line is looked at once more before the key that chooses;
+the player's own keys are held back for that moment, 150 ms at the most; and any key or movement of the mouse before
+it ends the whole thing. What stays: a mouse resting on a line, and a pad that the filter doesn't see.
+
+**Not asked yet.** It goes to the owner once their round with prealpha.22 has shown that the lines we read are the
+lines the game shows. Two things are looked at before: whether the game's list takes its keys by the road the filter
+stands on (LIKELY: three notes typed over an open list chose nothing), and, for (b), the kind of the window
+(package 76). It is asked as one question for both projects; GraceUI holds its side as G56. The first package that
+presses a key for the player is a further question of its own.
+
+**Follows from.** O285, O267, O41, O65; proposal 0024 §7 and §9; docs/ops/spikes/2026-12-28-a-key-for-the-player.md.

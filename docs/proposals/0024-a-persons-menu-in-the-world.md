@@ -220,6 +220,24 @@ nobody asked for: the player's own words or their click on a row come first, and
 It needs the owner's yes, a test package of its own on a character made for tests, and first the takeover's part
 inside talks.
 
+*2026-12-28, on paper (the plan: [a key for the player](../ops/spikes/2026-12-28-a-key-for-the-player.md); the
+question: O286, Open):*
+
+- **How the key gets there.** Through GraceUI's filter, which already stands between the keyboard and the game while
+  the chat box is open. It would answer one read or a few with "this key is held". No other program sees it, and
+  nothing stays pressed if EldenNet falls silent, for GraceUI times the tap itself: 50 ms, two reads of the game's at
+  least. Windows' own way to press a key goes to whatever window is in front and mixes with the player's keys, so it
+  isn't used.
+- **Three things only:** one line up, one line down, choose. GraceUI knows them as answers to the game's list, not as
+  keys to press, and they are off for every mod until the player allows them for that mod.
+- **Which line is which.** A line is pressed for only when as many lines stand in the window as rows are read from the
+  script, the window is a list or a question by its kind, and no row is unsure. Afterwards the game's own number of the
+  chosen entry must be the one that the script gave it.
+- **In two steps.** First EldenNet lights the line for what was said, and the player presses the key that chooses.
+  Choosing for them comes after that has gone well for a round.
+- **Before either is built:** the round with prealpha.22, which holds our rows against the game's; and a look at which
+  road the game's list takes its keys by.
+
 ## 8. In which order, and what is asked
 
 1. The rows, in the prompt (§3), and the lines behind them told when they are asked for. Asked of the owner first:

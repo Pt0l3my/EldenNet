@@ -2146,6 +2146,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2128 | 2026-12-27 | A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed | METHOD | `#lore` `#prompt` `#pick` |
 | 2129 | 2026-12-28 | Who has offered once offers again, whatever is said: the talk above carries it, not the want | FACT | `#lore` `#prompt` `#measure` |
 | 2130 | 2026-12-28 | A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it | FACT | `#lore` `#prompt` `#measure` |
+| 2131 | 2026-12-28 | Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any | METHOD | `#graceui` `#probe` `#input` |
 
 ## Entries
 
@@ -30552,3 +30553,18 @@ still names the person or the place.
   they know"), or the program lends it only where it holds.
 - And a test of what a sentence takes away needs as many replies as the test of what it mends: here all of the loss
   hung on one person's four.
+
+### 2131. Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any
+
+`2026-12-28` · METHOD · `#graceui` `#probe` `#input` · refs: O286, WHY§2095, docs/ops/spikes/2026-12-28-a-key-for-the-player.md
+
+- The plan to answer the game's list for the player rests on GraceUI's filter: it can tell the game that a key is
+  held, by the road on which the game reads the keyboard. Whether the list reads the keyboard there isn't known, and
+  nothing may be pressed to find out.
+- What is there already says something: three times a tester typed a note over an open list or question and ended it
+  with Enter, and nothing was chosen. The filter hides two roads then, DirectInput's answer and the window's messages.
+  So LIKELY the list listens on one of the two, and which one stays open.
+- To tell them apart, the player's own press is hidden from one road alone, three times, then from the other alone.
+  The road on which the light stands still is the one the list listens on; if it moves both times, there is a third,
+  and the plan falls. Hiding is what the filter does every time the chat box is open, so the test does nothing new to
+  the game.
