@@ -30587,7 +30587,7 @@ still names the person or the place.
   it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed beforehand, for
   a fourth and a fifth would find something by chance.
 
-### 2134. The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question
+### 2133. The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question
 
 `2026-12-28` · FACT · `#takeover` `#layout` · refs: O267, O285, WHY§2095, 0018§9
 
