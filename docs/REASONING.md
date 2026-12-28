@@ -2133,6 +2133,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
 | 2116 | 2026-12-28 | A stand-in that writes a place twice in a frame shows an enemy where none is | METHOD | `#tests` `#fakegame` |
 | 2117 | 2026-12-28 | The part that hides the game's lines is written: what talks made by chance and a second reading found | FACT | `#takeover` `#engine` `#tests` |
+| 2118 | 2026-12-28 | Two hours of play from 500 memories on, with either search model: nothing that grows, and no search on the game's thread | FACT | `#memory` `#engine` `#tests` |
 
 ## Entries
 
@@ -30266,3 +30267,24 @@ still names the person or the place.
 - What is not known: how well the lines are named in the real game. The list of prealpha.21 asks the owner for the
   switch for the first time, with nothing hidden, and its log holds the first figures. They come before the question
   about the first package that hides.
+
+### 2118. Two hours of play from 500 memories on, with either search model: nothing that grows, and no search on the game's thread
+
+`2026-12-28` · FACT · `#memory` `#engine` `#tests` · refs: O283, O284, WHY§1911, WHY§1824, roadmap S16.1.a
+
+- Two long plays in the stand-in game at engine d0b89517, which prealpha.21 holds, side by side:
+  60 rounds of two minutes each, a journey that begins with 500 memories, a browser that comes and goes, 116 lines
+  answered. One searched with the model that comes with EldenNet, one with the bigger one a player can choose. Both
+  passed.
+- What EldenNet and those beside it in the game hold on the heap: 32 MB at the start, 41 MB after half an hour, 42.3 and
+  42.8 MB after two hours, so 0.8 MB an hour once it has settled, as in WHY§1911 and the entries before it: the journey's
+  own. Handles 82 and 83, threads 14, both flat. From outside, the stand-in game with all in it: 218 MB with the shipped
+  model and 250 MB with the bigger one; the launcher 12 MB, flat.
+- A search over some 600 memories, the query's own reading included: 47 ms in the middle and 73 ms at most with the
+  shipped model, 36 and 58 ms with the bigger one, which is no slower here though its file is four times as large. All of
+  it on EldenNet's own thread. The game's thread gives a reading 65 to 67 microseconds in the mean and 0.2 ms in 99 of a
+  hundred, the same with either.
+- The first page of a reply stood there 0.26 s after the line was sent (nine of ten within 0.28 s), with a scripted
+  model server that takes no time to think: what EldenNet itself adds.
+- The journey's file grows by some 9 KB a round, 764 to 1,280 KB, and its journal stays at 4 MB from the first round on.
+- A machine with other work on it: builds ran beside both plays, so the times are upper bounds.
