@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2109 (2026-12-27). Two wait.
+The last numbered one is WHY 2126 (2026-12-28). Three wait.
 
 **2026-12-27 · METHOD · A search word typed with one slip of the fingers can be read, if the words that lie beside it
 are listed.** `#lore #prompt #pick`
@@ -20,9 +20,26 @@ list for both "the Ashen Choir" was no longer noticed. The guard for another lan
 is read) came from trying 36 foreign questions, not from thinking. Refs: B200
 (`docs/lore/reviews/B200-questions-typed-in-a-hurry.md`), B87, WHY§2107.
 
-**2026-12-28 · FACT · Told that a question was put before, a character shows it; not told, never.** `#lore #prompt #measure`
-The question and its answer stand in the talk above, and yet not one of 96 replies without the sentence shows that it
-was asked before; with it 166 of 192 do. An offer in such a sentence ("or ask what is behind it") is taken in 34 of 48
-replies, so it stands for what is always done, not for what may be done. A sentence that says what still holds and
-asks for the same, shorter, brings the answer every time and nothing made up. Refs: V115
-(`docs/lore/reviews/V115-put-again-planned.md`), WHY§2120.
+**2026-12-28 · FACT · Who has offered once offers again, whatever is said: the talk above carries it, not the want.**
+`#lore #prompt #measure`
+Four people who want something were told of a loss, a fear or the cold, with two to four replies above that each ended
+on their offer or request. As shipped 53 of 72 replies press it once more, and the merchant's 24 of 24. Leaving out
+the line "What you want" changes little (46 of 72): the replies above carry it. One sentence in the task ("They know
+what you offer and what you ask of them. Speak to what they just said, and end there.") ends it with the larger model
+(3 of 36 after 32) and only lowers it with the smaller (14 after 21), where the merchant is left. A request to "let
+your last words be about that" helps less: the offer goes before the last words. Two more things feed it: the way a
+person turns a question aside, where their notes name the want itself, and the pick, which counts their own last reply
+and so brings the goods they named back into the prompt. Refs: V116 (`docs/lore/reviews/V116-the-flow-of-a-talk.md`),
+WHY§2120, WHY§2126.
+
+**2026-12-28 · FACT · A sentence that stands at every turn must be true at every turn: told that somebody knows a thing,
+the model no longer tells it.** `#lore #prompt #measure`
+A sentence in the task said "They know what you offer and what you ask of them". It lowered the pressing from 25 to 13
+of 48 replies with the smaller model and from 39 to 9 with a larger one. But it also stood in talks where nothing had
+been offered yet, and there the larger model believed it: somebody whose whole aim is to lure strangers to a side way,
+asked what he does there, named that way in 4 of 4 replies as shipped and in none with the sentence. The count of
+"nothing said yet" had been set as a bar for this; without it the loss would have gone in unseen. So a sentence that
+stands at every turn is written to be true at every turn ("what you have already offered them, they know"), or the
+program lends it only where it holds. And a test of what a sentence takes away needs as many replies as the test of
+what it mends: here all of the loss hung on one person's four. Refs: V117
+(`docs/lore/reviews/V117-the-flow-second-round.md`), V116, WHY§2126.
