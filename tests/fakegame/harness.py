@@ -21725,7 +21725,8 @@ def check_switch_end(result):
 
 
 def check_switch_early(result):
-    """The End key, struck before the first change (round 69): the compass never goes, both logs and the console say why,
+    """The End key, struck once the file that writes is there and before the first change (round 69; the changes begin some
+    sixteen seconds after the start): the compass never goes, both logs and the console say why,
     and no step that was to change something says that it was gathered."""
     failures = any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
     failures += any_line(result, "ELDENNET", "read", stage="trial_stopped", by="key")
@@ -21747,7 +21748,7 @@ for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SW
                             ("early", SWITCH_ONCE, check_switch_early)):
     case("launcher-eldennet-trial-compass-" + _name,
          trial_args(TRIAL_COMPASS, "--view-turns", "0,100", "--compass-switch", _how,
-                    *(["--end-on-change", "30"] if _name == "end" else ["--press-keys", "360:end"] if _name == "early" else [])),
+                    *(["--end-on-change", "30"] if _name == "end" else ["--press-keys", "840:end"] if _name == "early" else [])),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_COMPASS, gal=switch_gal), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
 
