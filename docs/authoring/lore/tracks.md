@@ -341,6 +341,8 @@ Notes on these.
 Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
 `rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
 `fia.at_roots`.
+*Later (2026-12-28):* `rogier.mark_sought` is 11109527, LIKELY (en-0123, y1.218): an event of the Hold waits for it, and
+only then looks for the mark. Fia's map doesn't come before it, LIKELY. All of his steps have a number now.
 
 ## 11. The Hold's people: Roderika, Nepheli, Gideon and Corhyn (drafted 2026-12-06)
 
