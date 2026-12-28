@@ -1,0 +1,18 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0130-dp67",
+ "title": "Which animations turn a body on the spot (DP67)",
+ "about": "Goes through the animations of 30 kinds of body in your own game, the ordinary human one first, and picks out those that turn the body on the spot: how far, how far away they end, and how long they last. So we know whether Varre and the like have real steps for turning at all. Numbers only: nothing of how an animation looks, no text. Smithbox isn't needed. The game has to be closed. It takes a few minutes.",
+ "needs": "0.2.84",
+ "ops": [
+  {"op": "list_turnings", "as": "t_dp67a",
+   "bodies": [0, 100, 1000, 2030, 2031, 2050, 2110, 2160, 2170, 3170, 3451, 3665, 3666, 3710, 3720, 3730, 4491, 4604, 5330, 5910, 6091, 2180, 2500, 3171, 3202, 5710, 6210, 6291, 2010, 3200],
+   "movements": [5000, 5001, 5002, 5003, 5010, 5011, 5012, 5013, 90000, 90011, 60010, 60560]},
+  {"op": "list_movements", "as": "t_dp67b", "bodies": [2180, 2500, 3171, 3202, 5710, 6210, 6291],
+   "movements": [5000, 5001, 5002, 5003, 5010, 5011, 5012, 5013, 5020, 5021, 5022, 5023, 90000, 90011, 60010, 60560]},
+  {"op": "write_share", "name": "en-0130-dp67", "tables": ["t_dp67a", "t_dp67b"], "columns": {
+    "t_dp67a": ["body", "read", "files", "turning", "left_out", "movement", "named", "says", "turns", "moves", "lasts", "alike"],
+    "t_dp67b": ["body", "read", "movement", "file", "entry", "lasts", "by_other"]},
+   "notes": ["turnings", "movements"]}
+ ]
+}
