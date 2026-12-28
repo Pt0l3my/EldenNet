@@ -1,4 +1,5 @@
-# A table's header, an entry's two kinds, a movement's fixed numbers (thirty pictures a second, 256 a block), and names.
+# A table's header, an entry's two kinds, a movement's fixed numbers (thirty pictures a second, 256 a block), names, and the
+# boxes of a movement's file with the two axes that its way begins with.
 "TAE \x00\x00\x00\xff"
 "\x0d\x00\x01\x00"
 "\x01\x00\x00\x00\x00\x00\x00\x00"
@@ -12,3 +13,10 @@
 "c0000.tae"
 ".hkx"
 ".tae"
+"TAG0"
+"DATA"
+"INDX"
+"ITEM"
+"\x40\x00\x00\x10"
+"\x00\x00\x00\x00\x00\x00\x80\x3f\x00\x00\x00\x00\x00\x00\x00\x00"
+"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80\x3f\x00\x00\x00\x00"

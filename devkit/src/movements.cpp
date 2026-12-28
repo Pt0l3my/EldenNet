@@ -7,6 +7,7 @@
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/paths.hpp"
+#include "movement_binders.hpp"
 
 namespace en::dk {
 namespace {
@@ -16,7 +17,7 @@ constexpr std::int32_t kFirstMovement = 1'000'000'000;  // what a file's number 
 class Search {
  public:
   Search(const GameFiles& files, std::uint16_t character, std::span<const std::uint32_t> wanted, Movements& out)
-      : files_(files), character_(character), wanted_(wanted), out_(out) {
+      : binders_(files, character), wanted_(wanted), out_(out) {
     for (const std::uint32_t n : wanted) {
       Movement& m = out_.found.emplace_back();
       m.number = n;
@@ -24,18 +25,14 @@ class Search {
   }
 
   std::optional<Fault> places() {
-    for (std::uint8_t place = 0; place < kMovementPlaces; ++place) {
-      const auto there = files_.find(character_movements_path(character_, place));
-      if (!there && there.error().kind != FaultKind::NotFound) return there.error();
-      if (there) there_.push_back(place);
-    }
-    out_.binders = static_cast<std::uint32_t>(there_.size());
-    for (const std::uint8_t p : there_) {
+    const auto none = binders_.look();
+    if (none && none->kind != FaultKind::NotFound) return none;
+    out_.binders = static_cast<std::uint32_t>(binders_.there().size());
+    for (const std::uint8_t p : binders_.there()) {
       out_.by_set += p >= kSplitMovements ? 1 : 0;
       out_.split += p > 0 && p < kSplitMovements ? 1 : 0;
     }
-    if (there_.empty()) return Fault{FaultKind::NotFound};
-    return std::nullopt;
+    return none;
   }
 
   void first() {
@@ -70,16 +67,10 @@ class Search {
  private:
   template <class Take>
   void each(const Take& take, bool count) {
-    for (const std::uint8_t place : there_) {
-      const auto bytes = files_.read(character_movements_path(character_, place));
-      const auto binder = bytes ? open_binder(*bytes) : proto::Expected<Binder, Fault>(proto::Unexpected(bytes.error()));
-      if (!binder) {
-        if (count) ++out_.unread;
-        if (count && !out_.why) out_.why = binder.error();
-        continue;
-      }
-      for (const Binder::File& f : binder->files()) take(f, binder->name(f));
-    }
+    binders_.each(take, [&](const Fault& why) {
+      if (count) ++out_.unread;
+      if (count && !out_.why) out_.why = why;
+    });
   }
 
   std::optional<std::uint32_t> length(const Binder::File& f) {
@@ -115,11 +106,9 @@ class Search {
     }
   }
 
-  const GameFiles& files_;
-  std::uint16_t character_;
+  MovementBinders binders_;
   std::span<const std::uint32_t> wanted_;
   Movements& out_;
-  std::vector<std::uint8_t> there_;
   std::map<std::uint32_t, std::uint32_t> takes_;
 };
 

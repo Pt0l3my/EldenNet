@@ -7,6 +7,7 @@ import argparse
 import collections
 import ctypes
 import importlib.util
+import math
 import os
 import random
 import shutil
@@ -188,6 +189,20 @@ class MovementCount(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_)
 
 
+class Turning(ctypes.Structure):
+    _fields_ = [("number", ctypes.c_uint32), ("named", ctypes.c_uint32), ("says", ctypes.c_uint32),
+                ("turns", ctypes.c_int32), ("moves", ctypes.c_uint32), ("lasts", ctypes.c_uint32)]
+
+
+class TurningCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("binders", "unread", "why", "files", "other", "still", "unclear", "read",
+                                               "again", "agree", "turned")] + [
+        ("to_one", ctypes.c_uint32 * 4), ("to_other", ctypes.c_uint32 * 4)]
+
+    def numbers(self):
+        return (*(int(getattr(self, n)) for n, _ in self._fields_[:-2]), *self.to_one, *self.to_other)
+
+
 class Play(ctypes.Structure):
     _fields_ = [("body", ctypes.c_uint32), ("event", ctypes.c_uint32), ("bank", ctypes.c_uint32), ("kind", ctypes.c_uint32),
                 ("movement", ctypes.c_int32), ("target", ctypes.c_uint32)]
@@ -203,6 +218,7 @@ class PlayCount(ctypes.Structure):
 
 
 TAKE_MOVEMENT = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Movement))
+TAKE_TURNING = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Turning))
 TAKE_PLAY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Play))
 SOMETHING = 2                                                # what an event waited for
 TAKE_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Flag))
@@ -280,6 +296,17 @@ def movement(pictures):
     return bytes(32) + struct.pack("<4I3f", pictures, 1, 256, 0, block, 1 / block, 1 / 30) + bytes(16)
 
 
+def way(degrees, metres, seconds):
+    """A movement's file with the way of the whole body alone: so far round and so far ahead in two even steps."""
+    def box(name, inner):
+        return struct.pack(">I", 8 + len(inner)) + name + inner
+
+    data = struct.pack("<8f", 0, 1, 0, 0, 0, 0, 1, 0) + struct.pack("<f4xQ", seconds, 1)
+    moments = b"".join(struct.pack("<4f", 0, 0, metres * i / 2, math.radians(degrees) * i / 2) for i in range(3))
+    data += bytes(64 - len(data)) + moments + movement(round(seconds * 30) + 1)
+    return box(b"TAG0", box(b"DATA", data) + box(b"INDX", box(b"ITEM", bytes(12) + struct.pack("<3I", 1, 64, 3))))
+
+
 def movement_table(entries):
     """Entries of (number, kind, whether it takes another's, the other)."""
     at = 0x80 + 16 * len(entries)
@@ -296,9 +323,15 @@ def movement_table(entries):
 MOVEMENT_FILES = {
     "/chr/c0010.anibnd.dcx": [("x\\a00.tae", movement_table([(5_010, 0, 0, 0), (5_011, 0, 1, 5_020), (5_012, 1, 0, 5_010)])),
                               ("x\\a000_005010.hkx", movement(31)), ("x\\b.tae", b"TAE "), ("x\\a000_005013.hkx", bytes(99))],
-    "/chr/c0010_div00.anibnd.dcx": [("x\\a000_005020.hkx", movement(61))]}
+    "/chr/c0010_div00.anibnd.dcx": [("x\\a000_005020.hkx", movement(61))],
+    "/chr/c0011.anibnd.dcx": [("x\\a000_005010.hkx", way(90, 0.25, 1)), ("x\\a000_005011.hkx", way(-180, 0, 2)),
+                              ("x\\a000_005012.hkx", way(180, 2, 1)), ("x\\a000_005013.hkx", movement(31)),
+                              ("x\\a012_005010.hkx", way(45, 0, 1))]}
 MOVED = [(5_010, 1, 1, 1_000, 0), (5_011, 0, 2, 2_000, 1), (5_012, 0, 3, 1_000, 1), (5_013, 1, 0, 0, 0), (5_014, 0, 0, 0, 0)]
 MOVED_COUNTS = (2, 1, 0, 0, OK, 3, 0, 2, 1, 3, 4, 1)
+TURNED = [(5_012, 1, 2, 1_800, 2_000, 1_000), (5_013, 1, 4, 0, 0, 0), (5_014, 1, 0, 0, 0, 0), (5_010, 0, 2, 900, 250, 1_000),
+          (5_011, 0, 2, -1_800, 0, 2_000), (12_005_010, 0, 2, 450, 0, 1_000)]
+TURNED_COUNTS = (1, 0, OK, 5, 1, 0, 0, 4, 0, 4, 4, 1, 1, 0, 0, 0, 0, 0, 1)
 
 NONE8 = (0,) * 8
 SWITCHED = [(12_080_700, 60, 0, 0, 0, 1, NONE8, NONE8, NONE8),
@@ -594,6 +627,8 @@ def load(path):
                                    ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
     lib.en_dk_movements.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_MOVEMENT,
                                     ctypes.c_void_p, ctypes.POINTER(MovementCount)]
+    lib.en_dk_turnings.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_TURNING,
+                                   ctypes.c_void_p, ctypes.POINTER(TurningCount)]
     lib.en_dk_plays.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
                                 ctypes.c_uint32, TAKE_PLAY, ctypes.c_void_p, ctypes.POINTER(PlayCount)]
     lib.en_dk_talks.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
@@ -764,7 +799,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 27 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 28 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -969,10 +1004,24 @@ def from_python(library, exe, wants, placed, masked, check):
     check("counts of movements: %s" % (count.numbers(),), count.numbers() == MOVED_COUNTS)
     got, rows, count = movements(10, [5_010, 5_011], stop_after=1)
     check("stops at a movement", got == STOPPED and rows == MOVED[:1])
-    for character, wanted, want in ((11, [1], NOT_FOUND), (10_000, [1], WRONG_CALL), (10, [], WRONG_CALL),
+    for character, wanted, want in ((12, [1], NOT_FOUND), (10_000, [1], WRONG_CALL), (10, [], WRONG_CALL),
                                     (10, [1] * 65, WRONG_CALL)):
         got, rows, count = movements(character, wanted)
         check("no movements %d %d: %d" % (character, len(wanted), got), got == want and not rows and count.binders == 0)
+
+    def turnings(character, wanted, stop_after=0):
+        return records(lib.en_dk_turnings, Turning, TurningCount(), TAKE_TURNING, character, wanted, stop_after)
+
+    got, rows, count = turnings(11, [5_012, 5_013, 5_014])
+    check("turnings: %d %s" % (got, rows), got == OK and rows == TURNED)
+    check("counts of turnings: %s" % (count.numbers(),), count.numbers() == TURNED_COUNTS)
+    got, rows, count = turnings(11, [])
+    check("turnings of no name: %d %s" % (got, rows), got == OK and [r[0] for r in rows] == [5_010, 5_011, 12_005_010])
+    got, rows, count = turnings(11, [5_012], stop_after=1)
+    check("stops at a turning", got == STOPPED and rows == TURNED[:1])
+    for character, wanted, want in ((12, [1], NOT_FOUND), (10_000, [1], WRONG_CALL), (11, [1] * 65, WRONG_CALL)):
+        got, rows, count = turnings(character, wanted)
+        check("no turnings %d %d: %d" % (character, len(wanted), got), got == want and not rows and count.files == 0)
 
     def plays(map_, wanted, named=(5_010,), stop_after=0):
         rows, count = [], PlayCount()
@@ -1638,7 +1687,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 27 label 0."))
+            check("loads", lines[0].startswith("abi 28 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -1667,6 +1716,8 @@ def main():
              digest_bytes(b"".join(struct.pack("<30I", *s[:6], *s[6], *s[7], *s[8]) for s in SWITCHED[:2]))),
             (("movements", 10, 5_011), "movements 0 binders 2 unread 0 why 0 files 3 tables 2 amiss 1 entries 3 looked 1 "
              "silent 0 calls 1 sum " + digest_bytes(struct.pack("<5I", *MOVED[1]))),
+            (("turnings", 11, 5_012), "turnings 0 binders 1 unread 0 files 5 other 1 still 0 unclear 0 read 4 agree 4 turned 4 "
+             "calls 4 sum " + digest_bytes(b"".join(struct.pack("<3Ii2I", *r) for r in (TURNED[0], *TURNED[3:])))),
             (("plays", PLAY_MAP, 12_110_700), "plays 0 version 205 given 4 runs 1 odd 1 played 2 turned 2 named 2 calls 4 sum " +
              digest_bytes(b"".join(struct.pack("<4IiI", *r) for r in PLAYED))),
             (("talks", SWITCH_MAP, 3_483), "talks 0 files 5 talks 3 unread 1 amiss 0 given 4 states 15 sets 4 calls 4 sum " +
