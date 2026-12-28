@@ -1,4 +1,4 @@
-# Package 77, first job: what draws the game's compass, by reading alone (O280; the owner's "Allow compass changes" covers its
+# Package 77, second job: what draws the game's compass, by reading alone (O280; the owner's "Allow compass changes" covers its
 # place and its visibility). Rounds 69 and 70: the compass's own switch can't be held from outside, for the game sets it anew
 # in every frame. So the object that is drawn is looked for: something in it is one thing while the compass shows and another
 # while it is away. First the view turned, as in package 70, which finds the objects that follow the compass's heading; then,

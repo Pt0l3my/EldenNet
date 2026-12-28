@@ -318,7 +318,7 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
   if (drew_) {
     told_ms_ = now_ms;
     HeardPicture h{asked.ref, std::nullopt};
-    if (!pictures_) pictures_.emplace();
+    if (!pictures_) pictures_.emplace(Pictures{});  // given whole, as in backend.cpp's wares: clang 18
     pictures_->ms += said.ms;
     pictures_->most_ms = std::max(pictures_->most_ms, said.ms);
     if (drawn != nullptr && drawn->seen != 0) h.picture = WarePicture{drawn->width, drawn->height, std::move(drawn->pixels)};

@@ -125,7 +125,7 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p76-visit";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p77-visit";
     const bool heads = name == "p68-heads" || three || two;
     CHECK(job->points == (points || again || heads));
     CHECK(job->points_from == (heads ? 0x3B0 : 0));

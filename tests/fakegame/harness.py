@@ -19121,7 +19121,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20466,8 +20466,8 @@ def job_visit(result, d, foes, pictured, folder):
     """The visit (package 76): EldenNet's own reader tells a talk's window by its class, whether one is up, a list's lines and
     a question's answers with the lit one, and the number of the chosen: the shop's, leaving's, both answers'. And
     where the heads are of the two whom the file names by their npc rows: nobody else is walked, nor is the player."""
-    failures = job_heads("p76-visit", 15, (44909310, 20109010))(result, d, foes, pictured, folder)
-    _, stands = job_fields(d, PACKAGE.read_job("p76-visit")[0].decode())
+    failures = job_heads("p77-visit", 15, (44909310, 20109010))(result, d, foes, pictured, folder)
+    _, stands = job_fields(d, PACKAGE.read_job("p77-visit")[0].decode())
 
     def told(name):
         """A field's values in turn, each once however long it stood."""
@@ -20499,7 +20499,7 @@ JOB_CASES = {
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
     # asked again by its first.)
-    "p76-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
+    "p77-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
@@ -20615,7 +20615,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20635,8 +20635,9 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
+                                  read_window_gal if job == "p77-visit" else
                                   read_steps_gal if job == "p77-steps" else read_drawn_gal if job.startswith("p77-") else
-                                  read_window_gal if job.startswith("p76-") else read_foes_gal,
+                                  read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (

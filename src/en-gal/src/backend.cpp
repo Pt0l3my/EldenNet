@@ -146,7 +146,8 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const auto& wares = discovery.layout().wares(); wares && discovery.layout().param_list()) {
     const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
-    WareTables& t = wares_.emplace();
+    // (Given whole: clang 18 takes the two for types that can't be made from nothing, asked while the class was open.)
+    WareTables& t = wares_.emplace(WareTables{});
     t.shop = proof(wares->shop);
     for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
                                       std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},
@@ -156,7 +157,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     for (std::size_t k = 0; k < proto::kItemKinds; ++k) {
       const auto& of = wares->things[k];
       if (!of) continue;
-      WareTables::Thing& thing = t.things[k].emplace();
+      WareTables::Thing& thing = t.things[k].emplace(WareTables::Thing{});
       thing.sheet = proof(of->sheet);
       thing.icon = of->sheet.field("icon");
       thing.group = of->sheet.field("group");
