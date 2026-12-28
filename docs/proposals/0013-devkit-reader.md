@@ -1693,6 +1693,17 @@ doesn't know.
   had the same fault, and would have found no entries, or too few, for whoever has the list in such a part.
 - **What the next count shows** (`en-0127`; DataPiler's S144): how many scripts say a line behind the key now. Of the numbers that a step is given it also tells how many are those of a part of the same script: LIKELY all of step 120's, and some of step 119's.
 
+*Counted an eighth time (2026-12-28, `en-0127`): it was the parts, and the lines come.* With the key pressed and every flag clear 126 scripts say a line, where 8 did. 95 come back to the key silent, where 263 did.
+
+- **The parts are borne out (FACT for the counts):** of the 984 numbers that step 120 says are over, 983 are those of a machine of the same script that no call leads to, and step 119 is handed the numbers of 980 such machines.
+- **The 95 that stay silent** LIKELY just want other flags: 73 say a line with other flags alone, 72 of them with a single one changed, and no answer had to be changed for any. So the leads for the questions hold. In play the flags are the true ones.
+- **At a list or a question** 45 scripts stop, 35 of them after a line. Behind 29 of the 96 answers a line is said.
+- **What is still wrong:** 50 scripts stop as "too long" with the key pressed, and 167 where somebody only stands near. LIKELY the parts pile up: one that is begun again while it is still out was put on top of itself, until the limit of 24 machines. An invented script does just that, and
+  the work that the count took fits it.
+- **The mend:** a machine has one part out at a time. The same one goes on where it is, another comes in the place of the first, and one that has said that it is over begins anew. A part goes on when a machine called beside it comes back, and is dropped with the one that began it. Every machine that is out takes its step before the
+  first takes another, and time goes on for a part while the script goes round beside it. That a part is never put on top of itself is a lead, as how a script runs is: no count told how the game does it.
+- **What the next count does** (`en-0128`; DataPiler's S145): it tells of a run that is too long what there was too much of: steps, lines, machines out at once, work or answers offered.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
