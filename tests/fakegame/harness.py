@@ -6753,6 +6753,14 @@ def browse_voice_samples(paths, out):
         rows = {r["length"]: r["id"] for r in out["person"]["samples"]["rows"]}
         out["heard"] = view.command(E, "voice.hear", {"id": rows["2.0 s"]})
         out["short"] = view.command(E, "voice.use", {"use": rows["2.0 s"]})
+        # Files of the player's own through the same reader, while one recording of the game's after another is asked
+        # for: each asker gets its own answer (WHY 2125).
+        def hear_on():
+            for _ in range(12):  # a file takes a tenth of a second, a recording a hundredth
+                view.tell(E, "voice.hear", {"id": rows["9.5 s"]})
+                time.sleep(0.012)
+        out["beside"] = [view.upload(E, "voice.add", {"name": "Beside %d.wav" % n}, own_voice_file(), timeout=15,
+                                     meanwhile=hear_on) for n in range(3)]
         for _ in range(40):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {})
             if out["tried"].get("ok"):
@@ -6794,6 +6802,8 @@ def check_voice_samples(r):
     print("whom the page lists: %d; with a recording: %s" % (len(people), voiced))
     print("the sample: %s; the files: %s, then %s" % (d.get("sample"), d.get("files"), d.get("gone")))
     print("their page: %s" % json.dumps(d.get("person"), ensure_ascii=False)[:900])
+    need([x.get("ok") for x in d.get("beside", [])] == [True] * 3, "the player's files beside: %s" % d.get("beside"),
+         failures)
     need(list(voiced.values()) == [("3 recordings \u00b7 7.0 s in use", "Chosen by EldenNet")],
          "those with a recording: %s" % voiced, failures)
     need(len(people) > 40 and all(v[1] == "No recording in your game" for v in people.values() if v[0] == "None"),
