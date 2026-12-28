@@ -20,6 +20,7 @@
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/goods_asked.hpp"
 #include "en/core/here.hpp"
 #include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
@@ -1969,15 +1970,15 @@ void Core::want_rows(Outputs& out) {
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
-// The Tarnished asked for goods by the words of an entry that opens them, as the box's button says them (O285): they
-// show once the line is the talk's. One that asks for something else leaves what is open as it is: the player puts it
-// away.
+// The Tarnished asked for goods, by the words of an entry that opens them, as the box's button says them, or in words of
+// their own (O285): they show once the line is the talk's. One that asks for something else leaves what is open as it
+// is: the player puts it away.
 void Core::ask_goods(const proto::UiEvent* ui) {
   const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  for (const TalkRow& row : rows_->rows) {
-    if (row.leads == TalkRow::Leads::Shop && row.words == said->text) goods_ = row.entry;
-  }
+  const auto chosen = std::ranges::find(rows_->rows, said->text, &TalkRow::words);
+  const TalkRow* row = chosen != rows_->rows.end() ? &*chosen : goods_row(said->text, rows_->rows);
+  if (row != nullptr && row->leads == TalkRow::Leads::Shop) goods_ = row->entry;
 }
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own

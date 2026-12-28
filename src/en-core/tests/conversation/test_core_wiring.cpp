@@ -520,6 +520,28 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   CHECK(o.ui.chat.offers.empty());
 }
 
+TEST_CASE("goods are asked for in the player's own words as well (0024 §5)") {
+  const auto open_after = [](std::string_view line) {
+    Session s;
+    REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+    (void)s.feed(in(data_ready()));
+    (void)s.feed(CoreInput{proto::NetHealth{true}});
+    (void)s.feed(in(playthrough_ready()));
+    s.world(30);
+    (void)s.feed(rows_of(0x500, kLampwright));
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{std::string(line)}}});
+    REQUIRE(o.ui.person);
+    REQUIRE(o.commits.size() == 1);
+    CHECK(o.commits[0].text == line);  // their own words are kept as any others
+    return o.ui.person->open;
+  };
+  CHECK(open_after("What do you sell?") == 1);
+  CHECK_FALSE(open_after("I don't want to buy anything."));
+  CHECK_FALSE(open_after("Is the lamp yours?"));
+  CHECK_FALSE(open_after("Will you teach me your craft?"));  // no entry of theirs teaches anything
+}
+
 TEST_CASE("with the switch off nobody's list is asked for or told") {
   Session s;
   REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());

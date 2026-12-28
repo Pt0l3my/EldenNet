@@ -6398,13 +6398,14 @@ def install_wares_beside(paths):
         f.write(SHOP_SHEET)
 
 
-def check_wares_beside(r):
+def check_wares_beside(r, said=False):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
         server.close()
     failures = []
-    step = pointer_steps(r).get("1600", {})
-    need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
+    if not said:
+        step = pointer_steps(r).get("1600", {})
+        need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
     told = r.events("ELDENNET", "wares")
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
     goods = [e for e in told if e.get("what") == "goods"]
@@ -6437,6 +6438,19 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside), check=check_wares_beside,
      what="A merchant's goods as a player comes to them (O285): their entry pressed in the chat box, then the goods with "
           "their pictures on the screen beside the merchant, with the input, until Escape")
+# And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
+case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
+          "--press-keys", "1500:b,1640:return,1840:e,2040:escape", "--type-at", "1560:So what do you sell",
+          "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
+          "--shot-dir", "{shotdir}", frames=2160),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside),
+     check=lambda r: check_wares_beside(r, said=True),
+     what="A merchant's goods asked for in the player's own words (O285): typed and sent, and the goods stand on the "
+          "screen beside the merchant as when their entry is pressed")
 
 
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
