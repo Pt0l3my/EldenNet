@@ -50,4 +50,11 @@ struct TalkMachine {
 };
 Bytes talk(const std::vector<TalkMachine>& machines);
 
+// Somebody in the frame that the game's own talks have LIKELY: one part looks after their being there at all, one after
+// harm, one after meeting them; and in it one waits for the key and the next talks. A part that calls another looks first
+// for the number it came back with, then whether it is done, and then for what breaks it off.
+// With flag 6001 on and 6000 off they talk. At the key they say 100, then 110 as flag 10 is set; with it on 200, then 210 as
+// 11 is set. Struck, they say 700. `kind` is the call of bank 1 that speaks.
+std::vector<TalkMachine> framed(std::int32_t kind);
+
 }  // namespace invented

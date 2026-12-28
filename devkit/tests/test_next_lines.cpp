@@ -397,47 +397,12 @@ TEST_CASE("the next lines: time passes while nothing else goes on, up to what is
 
 namespace {
 
-// Somebody in the frame that the game's own talks have LIKELY: one part looks after their being there at all, one after
-// harm, one after meeting them; and in it one waits for the key and the next talks. A part that calls another looks first
-// for the number it came back with, then whether it is done, and then for what breaks it off.
-constexpr std::int64_t kDead = 3, kStruck = 5, kBroken = 12, kGone = 26, kHelpUp = 14, kGuest = 19, kFallen = 27;
-constexpr std::int64_t kFar = 1, kLineOver = 57;
-std::vector<TalkMachine> framed() {
-  const Words done = no(still_out());
-  const auto clear = [&] {
-    return both(both(is(asks(kHelpUp), 0), is(asks(kGuest), 0)), both(is(asks(kFallen), 0), is(asks(kGone), 0)));
-  };
-  const auto held = [&] { return either(flag(handed(1)), both(flag(handed(2)), no(flag(handed(3))))); };
-  const auto far = [&](std::int64_t metres) { return invented::with(kAbove, asks(kFar), plain(metres)); };
-  return {
-      {1, {waits({to(1, invented::with(kAbove, asks(103), plain(1)))}),
-           does({call(0)}, {to(2, is(asks(kGone), 1))}), does({call(6)}, {to(1, is(asks(kGone), 0))})}},
-      {called(0), {does({call(1)}, {to(1, is(asks(kDead), 1)), to(2, is(asks(kGuest), 1))}), does({}),
-                   waits({to(0, is(asks(kGuest), 0))})}},
-      {called(1), {does({call(2)}, {to(1, is(came_back(), 1)), to(0, done), to(1, is(asks(kStruck), 1))}),
-                   does({says(700)}, {to(0, is(asks(kLineOver), 1))})}},
-      {called(2), {does({call(3, {plain(6000), plain(6001), plain(6000), plain(6000)})},
-                        {to(2, is(came_back(), 1)), to(1, done), to(2, far(10))}),
-                   does({call(4)}, {to(2, is(came_back(), 0)), to(3, done), to(2, far(12)), to(2, is(asks(kBroken), 6))}),
-                   does({back(0)}), does({back(1)})}},
-      // The key: when nothing stands in its way and a flag allows it, which is looked at again beside the key itself.
-      {called(3), {waits({to(1, clear())}), waits({to(2, held())}),
-                   waits({to(0, no(clear())), to(0, no(held())), to(3, is(invented::ask(kTalkKeyAsked, handed(0)), 1))}),
-                   does({back(0)})}},
-      {called(4), {waits({to(1, no(flag(10))), to(2)}), does({call(5, {plain(100), plain(10)})}, {to(3, done)}),
-                   does({call(5, {plain(200), plain(11)})}, {to(3, done)}), does({back(0)})}},
-      {called(5), {does({says(handed(0))}, {to(1, is(asks(kLineOver), 1))}),
-                   does({{1, 11, {handed(1), plain(1)}}, says(invented::with(0x8c, handed(0), plain(10)))},
-                        {to(2, is(asks(kLineOver), 1))}),
-                   does({back(0)})}},
-      {called(6), {waits({to(0, is(asks(kGone), 0))})}},
-  };
-}
+constexpr std::int64_t kStruck = 5, kGone = 26, kFar = 1;  // questions of the talk in the game's frame, invented::framed
 
 }  // namespace
 
 TEST_CASE("the next lines: a talk in the frame that the game's own have comes to the key, and to what is said behind it") {
-  const Bytes file = invented::talk(framed());
+  const Bytes file = invented::talk(invented::framed(kSays));
   const auto t = Talk::open(file);
   REQUIRE(t);
   TalkNow now = talk_leads();
