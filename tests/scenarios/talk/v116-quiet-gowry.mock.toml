@@ -1,0 +1,18 @@
+# The replies of v116-quiet-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day, friend. Come in out of the wind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Always. One forgets that a sky can be anything else."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Quietly, for the most part."
+first_token_ms = 600
+chunk_ms = 40

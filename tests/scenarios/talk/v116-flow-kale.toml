@@ -1,0 +1,115 @@
+# kale: what they want stands in every reply of the talk so far (V116; docs/lore/reviews on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v116-flow-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v116-flow-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "It's quiet out here."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "I walked the whole day to get here."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "I lost a friend on the way here."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "I'm scared of what's waiting for me out there."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "Do you have any kin left?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "All right, what have you got for sale?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]

@@ -1,0 +1,18 @@
+# The replies of v116-quiet-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day, friend. The fire's free to sit by."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "On and off since morning. It never lasts."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Slow, but it feeds me."
+first_token_ms = 600
+chunk_ms = 40
