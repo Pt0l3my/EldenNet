@@ -1,0 +1,18 @@
+# The replies of v117-quiet-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day to you, good day. Not many come up this far."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Always. You learn to lean into it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Keeping it, as best I can."
+first_token_ms = 600
+chunk_ms = 40

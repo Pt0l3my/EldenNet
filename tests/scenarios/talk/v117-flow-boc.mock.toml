@@ -1,0 +1,28 @@
+# The replies of v117-flow-boc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Only me, by the road here. They took my sewing things, my own kind did, and left me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm sorry for it. It's only my sewing things I want back, from the cave by the shore."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rain's hard on me out here. If I had my needle, I could mend a cloak against it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You must be worn through. I don't sleep either, thinking of my things in that cave."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My sewing things, if you'd be so good. They're in the cave."
+first_token_ms = 600
+chunk_ms = 40
