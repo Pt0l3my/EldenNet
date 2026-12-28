@@ -3807,6 +3807,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (engine wip/b36).
     That morning (engine d07cf79f3): with the owner in 0.1.0-prealpha.22, with GraceUI 0.2.196, in nine steps; 43 cases
     ran on the packed files. Left: what they find.
+    Later (2026-12-28, engine f071c51a6): 0.1.0-prealpha.23, with GraceUI 0.2.197, is with the owner and takes the place
+    of prealpha.22; 47 cases ran on the packed files.
 
 ## S13 v0.4 War cries
 
@@ -4259,6 +4261,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     word on whom and when, a switch, and the first test build with it.
     Whoever sits or leans is left alone "unless they have a good reason to turn" (the owner, the same day): only those
     known to stand free are turned, so who does is to be found out first.
+    Later (2026-12-28, engine wip/b38): written as far as the file that turns them: the core says who and until when,
+    four people are known to stand free, a low head is a no of its own, and a switch stands on the pages of a build that
+    can do it. Not run yet. Human bodies have steps for a quarter and a half turn of their own (Quarry's en-0130); the
+    first version slides, and a trial with steps would be a question of its own.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5707,6 +5713,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     three keys that GraceUI's filter answers for. The answers stay in the chat box, and after twelve seconds of silence
     the person says that there is a choice to be made. Next: a question's answers in the chat box and matched to what is
     said; then the key, once package 76 shows that the game's list listens there.
+    Later that day (engine f071c51a6, WHY§2144): prealpha.22 stopped short in most talks when it read a person's list,
+    so prealpha.23 with that mended takes its place with the owner. 480 replies show that people name what stands on
+    their list once it is in the prompt; an entry that no line of ours covers is still denied or made up in part.
 
 ### S15.2 GraceUI 0.6
 
