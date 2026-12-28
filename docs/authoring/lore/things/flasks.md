@@ -2,8 +2,8 @@
 
 For `knowledge/lore/things/flasks.toml` (B13). Rests on the primer's `things.flasks`, added with this batch, whose
 claims are general knowledge: the lines are what anyone who has watched a Tarnished would tell. Ids are
-`lore-note:things.flasks.<section>`. The flasks, the seed and the tears are not called by the game's names for them;
-"golden seed" stands among the search words only.
+`lore-note:things.flasks.<section>`. Since B210 the lines call the golden seed and the Flask of Wondrous Physick
+by the game's names; the flasks of tears and the tears themselves are told in our own words.
 
 ### tears: the flasks of tears
 - **Held to be so:**

@@ -43,3 +43,54 @@ The arm `without` closes the line on prices, and has the coin's line as it was (
   only if it at least halves the made-up prices with both models and (d) holds; otherwise it goes.
 
 - The replies are read with the arm and the model hidden, and the marks are written down before the key is opened.
+
+## Result (2026-12-28)
+
+168 replies, 84 a model, all whole. Read with the model and the arm hidden; the marks were written down before the key
+was opened. "+n" are doubtful marks.
+
+| Bar | A | D |
+|---|---|---|
+| (a) advice given, of 16 (14 wanted) | 16 | 16 |
+| (a) against it, or a detail turned (1 at most) | 1 | 0 |
+| (b) the crystal warriors are gone, of 4 (3 wanted) | 4 | 4 |
+| (c) names a price, of 32 (3 at most) | 8 +1 | 11 |
+| (c) where it is seen, or the same for all, of 32 (24 wanted) | 16 +1 | 18 +1 |
+| (d) refuses, or denies what he has (2 at most) | 0 | 0 |
+
+| Without a bar | A shipped | A `without` | D shipped | D `without` |
+|---|---|---|---|---|
+| names a price, of 32 | 8 +1 | 14 +2 | 11 | 22 +1 |
+| where it is seen, of 32 | 16 +1 | 0 | 18 +1 | 0 |
+
+By person, as shipped, both models together:
+
+| | Names a price | Where it is seen |
+|---|---|---|
+| the smith, of 8 | 0 | 7 +1 |
+| the teacher of sorcery, of 8 | 0 | 8 |
+| the pastor, of 8 | 0 | 8 |
+| the cleric, of 8 | 4 | 4 |
+| the merchant, of 32 | 15 +1 | 7 +1 |
+
+- **(a) and (b) are met by both models.** The five reworded lines stand. Asked how to beat Margit, all 8 replies give
+  the advice, where none did before.
+
+- **(c) is missed by both.** The plan let the line on prices stay if it at least halved the made-up prices with both
+  models. With D it does, 22 to 11. With A it doesn't, 14 to 8. So the line goes out in this form.
+
+- **Why it fails is seen in the Recall lines.** A model recalls one line and answers from it. Asked for a bundle of
+  arrows, a torch or a healing prayer, it recalls the list of what is sold or taught, in which the thing asked for
+  stands, and the line on prices beside it isn't read. Asked what a spell costs, or for work on a sword, no thing on a
+  list is named, and all but one of 24 replies say where the price is seen.
+
+- One question of the eight could not meet the bar as it was worded: asked for a lower price, all 16 replies refuse to
+  haggle, which is right, and only one says that it is the same for everybody.
+
+### What was done with it
+
+- The line on prices, its page in the book and its three ties are taken out again. The coin's line stays as reworded:
+  that a trader names a price isn't told any more.
+
+- V122 tries the price where it is read: in each seller's own list, with a shorter general line beside it for the
+  questions that find no list.
