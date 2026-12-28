@@ -1,8 +1,9 @@
 # B201: more ways of asking about the place (2026-12-27)
 
 24 everyday questions were put to 68 pairs of a speaker and a land. "Does anybody still live here?", "What is there to
-see here?" and "Is there anything worth finding here?" brought no line at all for 54 of them, though each holds lines
-on the place and gives them at "What is this place?".
+see here?" and "Is there anything worth finding here?" brought no line at all for 54 of them, while "What is this
+place?" brings lines for 49 of the 68. (Most of the rest are test states in which the person doesn't stand in that
+land; Rennala and Shabriri do, and hold next to nothing on places by design.)
 
 Forty wordings of such questions were then tried with eight speakers in seven lands, each at the place where they
 stand. 29 of the forty brought no line of the library to any of the eight.
