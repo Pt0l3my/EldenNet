@@ -427,6 +427,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b190 = e.id == "lore.places.stormveil.beyond";
     const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
     const bool b206 = e.id.starts_with("lore.customs.counsel.");
+    const bool b207 =
+        e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
     const bool b197 = (e.id.starts_with("lore.places.") && e.id.ends_with(".animals")) ||
                       e.id == "lore.places.gelmir.heat";
@@ -444,6 +446,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b206 ? "B206-how-the-great-foes-fight"
+                        : b207 ? "B207-what-a-newcomer-asks"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -613,6 +616,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.ensha", "lore.figures.the_hold.dung_eater",
                    "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
+                   "lore.history.age_of_the_tree.before_the_war", "lore.history.age_of_the_tree.plenty",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",

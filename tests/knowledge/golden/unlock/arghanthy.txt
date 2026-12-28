@@ -134,6 +134,9 @@ known topic fact s0 text lore.figures.road.niall
 known topic fact s0 v0 lore.figures.road.borealis#seen
     A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its
     breath is ice.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
