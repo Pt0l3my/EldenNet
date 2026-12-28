@@ -19,6 +19,7 @@
 #include <cstdint>
 
 #include "en/ledger/ledger.hpp"
+#include "en/ledger/turn.hpp"
 
 namespace en::hand {
 
@@ -43,9 +44,15 @@ struct Lines {
   std::uint32_t (*told)(Told* out) noexcept = nullptr;
 };
 
-struct Turn {  // its calls come with the kind (O261): nothing is turned yet
+// One person at a time: en-ledger's Turner, by kPlayTurn.
+struct Turn {
   std::uint32_t size = sizeof(Turn);
   const char* mark = nullptr;
+  std::int32_t (*open)(const ledger::TurnAsk* ask) noexcept = nullptr;  // its number, or a No
+  void (*aim)(float to) noexcept = nullptr;                             // another way wanted
+  void (*back)(std::uint32_t now) noexcept = nullptr;                   // softly, or in one write
+  std::uint32_t (*open_now)() noexcept = nullptr;                       // one is held, on its way back too
+  std::uint32_t (*told)(std::int32_t id, ledger::TurnTold* out) noexcept = nullptr;  // for a log: counts and times
 };
 
 // By the file's one export, EldenNetHand_Open(kAbi): nothing for another number, or where the trials' own writer is in

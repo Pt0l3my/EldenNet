@@ -347,7 +347,13 @@ en::overlay::GameTalk talk_shown(const Shell& s) noexcept {
 }
 
 // The parts that not every build has (O261, O286): a switch is on the pages only where something answers to it.
-en::overlay::Does does_shown(const Shell& s) noexcept { return {.talk = talk_shown(s)}; }
+en::overlay::Does does_shown(const Shell& s) noexcept {
+  return {.talk = talk_shown(s),
+#if EN_HAND_TURN
+          .turns = true,
+#endif
+  };
+}
 
 struct SpaceState {
   explicit SpaceState(const en::overlay::Does& does) : space(en::overlay::described(false, does).settings) {}
