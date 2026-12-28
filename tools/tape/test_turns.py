@@ -134,6 +134,10 @@ class Marker(unittest.TestCase):
         self.assertEqual([s[1:] for s in f.stands[9]], [(5, [(0x54, 0, 5), (0x88, 1, 0x140)])])
         self.assertEqual([turns.stir(*s[3:]) for s in f.stirs[4]], ["0 1 0 0", "0 0 0 0", "1.000", "0 0 0 0", "the object is gone"])
 
+    def test_a_number_that_goes_to_minus_0(self):
+        f = turns.File(MARKER + look(0, 1.0) + WAYS + number(9, 0x40, read=(0.0, 0.0, -0.0, 0.0)))  # as one of round 66 did
+        self.assertEqual([math.copysign(1, v) for v in f.numbers[0].read], [1, 1, -1, 1])
+
     def test_the_command(self):
         with tempfile.TemporaryDirectory() as d:
             path = pathlib.Path(d) / "t.bin"

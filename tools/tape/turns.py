@@ -124,8 +124,10 @@ class File:
             read = self.take("<4f")
             self.need(form < (4 if self.schema == 1 else len(FORMS)) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
                       offset + SIZES[form] <= SPAN and len(self.numbers) < FOLLOWED, "a number's place")
+            # (Told by its bytes: round 66 had one that went from 0 to minus 0, which are the same in Python.)
+            others = len(set(struct.pack("<f", v) for v in read))
             self.need(all(self.could_be(v, form) for v in read) and len(set(read[:3])) >= (3 if self.schema == 1 else 1) and
-                      len(set(read)) > 1, "a number that turned")
+                      others > 1, "a number that turned")
             self.numbers.append(Number(node, offset, form, bool(way), read))
         elif kind == HEADING:
             self.a_heading()
