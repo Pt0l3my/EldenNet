@@ -44,6 +44,15 @@ inline constexpr std::uint8_t kPackPlaces = 3;
 [[nodiscard]] std::string character_images_path(std::uint16_t number, std::uint8_t place);
 // The binder with a character's model, likewise a lead (0013 §19.4).
 [[nodiscard]] std::string character_model_path(std::uint16_t number);
+// The binders with a character's movements (0013 §26): one that every character may have, a hundred for one that is split,
+// and those that the human body's are split into by their sets. All of them leads: which are there bears them out.
+inline constexpr std::uint8_t kSplitMovements = 101;  // the places from here on are by sets
+inline constexpr std::uint8_t kMovementPlaces = kSplitMovements + 6 + 20;
+[[nodiscard]] std::string character_movements_path(std::uint16_t number, std::uint8_t place);
+// "a012_003456.hkx", with any folders before it and either case: set and number in one, 12003456. And a table's set, by
+// "a012.tae", or 0 by a name of the character's own, "c0123.tae". Leads likewise.
+[[nodiscard]] std::optional<std::uint32_t> movement_number(std::string_view file) noexcept;
+[[nodiscard]] std::optional<std::uint32_t> movement_table_set(std::string_view file) noexcept;
 // "MENU_Knowledge_00010.tpf.dcx", with any folders before it and either case: an icon's number, a lead likewise.
 [[nodiscard]] std::optional<std::uint32_t> icon_number(std::string_view file) noexcept;
 

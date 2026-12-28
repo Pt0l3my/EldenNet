@@ -51,9 +51,16 @@ struct Asked {
   std::vector<std::int32_t> texts;  // whose words were asked for
 };
 // Waits for the talk's key (0), has an end (1), and goes on with `states` from the third.
-Asked answer(std::vector<TalkState> states, messages::Choices q = {}, std::size_t length = 5) {
+Asked answer(std::vector<TalkState> states, messages::Choices q = {}, std::size_t length = 5, bool in_a_part = false) {
   states.insert(states.begin(), {TalkState{{to(2, is(ask(kTalkKeyAsked), 1))}}, TalkState{}});
-  const Bytes file = invented::talk({TalkMachine{1, std::move(states)}});
+  std::vector<TalkMachine> machines{{1, std::move(states)}};
+  if (in_a_part) {
+    // They are the part 1000, and the machine that the game runs begins it at every turn while it is out.
+    const TalkCall begins{1, 119, {plain(1000)}};
+    machines[0].number = 1000;
+    machines.insert(machines.begin(), {1, {{{to(1)}, {begins}}, {{to(0)}, {begins}}}});
+  }
+  const Bytes file = invented::talk(machines);
   const auto talk = Talk::open(file);
   REQUIRE(talk);
   q.id = 9;
@@ -125,6 +132,24 @@ TEST_CASE("choices: a person's list with the words of what is sure, and the flag
   a = answer(merchant(), q);
   REQUIRE(a.found.lists.size() == 1);
   CHECK(a.found.lists[0].rows.size() == 3);
+}
+
+TEST_CASE("choices: a list in a part that is begun again and again is the list that stands alone") {
+  for (const Numbers& on : {Numbers{}, Numbers{700}}) {
+    messages::Choices q;
+    q.on = on;
+    const Asked alone = answer(merchant(), q), part = answer(merchant(), q, 5, true);
+    REQUIRE(part.found.lists.size() == 2);
+    CHECK(part.found.needs == alone.found.needs);
+    CHECK(part.found.more == alone.found.more);
+    CHECK(part.texts == alone.texts);
+    for (std::size_t l = 0; l < 2; ++l) {
+      CHECK(part.found.lists[l].rows == alone.found.lists[l].rows);
+      CHECK(part.found.lists[l].under == alone.found.lists[l].under);
+      CHECK(part.found.lists[l].words == alone.found.lists[l].words);
+      CHECK(part.found.lists[l].first == alone.found.lists[l].first);
+    }
+  }
 }
 
 TEST_CASE("choices: what is no flag, told by its question, and what the asker knows of it") {

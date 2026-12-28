@@ -174,6 +174,36 @@ TAKE_TALK_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTE
 SETS, CLEARS_IT, ASKS = 1, 2, 3
 TAKE_BODY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Body))
 TAKE_SWITCH = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Switch))
+
+
+class Movement(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("number", "file", "entry", "lasts", "by")]
+
+
+class MovementCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("binders", "split", "by_set", "unread", "why", "files", "agree", "tables",
+                                               "tables_amiss", "entries", "looked", "silent")]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_)
+
+
+class Play(ctypes.Structure):
+    _fields_ = [("body", ctypes.c_uint32), ("event", ctypes.c_uint32), ("bank", ctypes.c_uint32), ("kind", ctypes.c_uint32),
+                ("movement", ctypes.c_int32), ("target", ctypes.c_uint32)]
+
+
+class PlayCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "events", "steps", "amiss", "shared", "shared_amiss", "given", "runs", "lost", "short_of", "odd",
+        "cut_short", "played", "turned", "named")] + [("header", ctypes.c_uint32 * 16)]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
+
+
+TAKE_MOVEMENT = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Movement))
+TAKE_PLAY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Play))
 SOMETHING = 2                                                # what an event waited for
 TAKE_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Flag))
 ALONE, RANGE, ONE_OF_RANGE = 1, 2, 3
@@ -233,6 +263,43 @@ SWITCHING = [(0, [(2000, 0, struct.pack("<2I", 0, 60)), (2000, 0, struct.pack("<
                    (2003, 66, struct.pack("<III", 0, 3_500, 1))], []),
              (61, [*[(1003, 2, struct.pack("<BBBxI", 1, 0, 0, 5_000 + i)) for i in range(9)], body_step(70_002, 0),
                    (2003, 22, struct.pack("<III", 3_490, 3_510, 0))], [])]
+
+# A map's script that has a body play a movement and turn to another with one, and has somebody else play it.
+PLAY_MAP = 12_110_000
+PLAYING = [(0, [(2003, 18, struct.pack("<Ii3Bx", 12_110_700, 90_100, 1, 0, 0)), (2003, 18, struct.pack("<Ii3Bx", 5, 5_010, 1, 0, 0)),
+                (2004, 14, struct.pack("<IIi4x", 12_110_700, 10_000, 5_010)), (2004, 14, struct.pack("<IIi4x", 12_110_700, 9, -1)),
+                (2009, 1, struct.pack("<II", 5_010, 12_110_700)), (2003, 18, struct.pack("<I", 12_110_700))], [])]
+PLAYED = [(12_110_700, 0, 2003, 18, 90_100, 0), (12_110_700, 0, 2004, 14, 5_010, 10_000), (12_110_700, 0, 2004, 14, -1, 9),
+          (12_110_700, 0, 2009, 1, 5_010, 0)]
+PLAY_COUNTS = (0xCD, 1, 6, 0, OK, 0, 4, 1, 0, 0, 1, 0, 2, 2, 2)
+
+
+def movement(pictures):
+    """A movement's file: its length alone, thirty pictures a second."""
+    block = 255 / 30
+    return bytes(32) + struct.pack("<4I3f", pictures, 1, 256, 0, block, 1 / block, 1 / 30) + bytes(16)
+
+
+def movement_table(entries):
+    """Entries of (number, kind, whether it takes another's, the other)."""
+    at = 0x80 + 16 * len(entries)
+    out = b"TAE \0\0\0\xff" + struct.pack("<II", 0x1000D, at + 80 * len(entries)) + bytes(16) + struct.pack("<Q", 0x50)
+    out += bytes(0x50 - len(out)) + struct.pack("<IIQ", 1, len(entries), 0x80)
+    out += bytes(0x80 - len(out)) + b"".join(struct.pack("<QQ", e[0], at + 80 * i) for i, e in enumerate(entries))
+    for i, (_, kind, takes, other) in enumerate(entries):
+        says = at + 80 * i + 48
+        out += struct.pack("<4Q4I", 0, 0, 0, says, 0, 0, 0, 0) + struct.pack("<QQQ", kind, says + 16, 4)
+        out += struct.pack("<BBBBI", 0, takes, 0, 0, other) if kind == 0 else struct.pack("<II", other, 0)
+    return out
+
+
+MOVEMENT_FILES = {
+    "/chr/c0010.anibnd.dcx": [("x\\a00.tae", movement_table([(5_010, 0, 0, 0), (5_011, 0, 1, 5_020), (5_012, 1, 0, 5_010)])),
+                              ("x\\a000_005010.hkx", movement(31)), ("x\\b.tae", b"TAE "), ("x\\a000_005013.hkx", bytes(99))],
+    "/chr/c0010_div00.anibnd.dcx": [("x\\a000_005020.hkx", movement(61))]}
+MOVED = [(5_010, 1, 1, 1_000, 0), (5_011, 0, 2, 2_000, 1), (5_012, 0, 3, 1_000, 1), (5_013, 1, 0, 0, 0), (5_014, 0, 0, 0, 0)]
+MOVED_COUNTS = (2, 1, 0, 0, OK, 3, 0, 2, 1, 3, 4, 1)
+
 NONE8 = (0,) * 8
 SWITCHED = [(12_080_700, 60, 0, 0, 0, 1, NONE8, NONE8, NONE8),
             (12_080_700, 60, 1, SOMETHING, 2, 1, (3_443, 3_463, *NONE8[2:]), (1, *NONE8[1:]), (0, 1, *NONE8[2:])),
@@ -525,6 +592,10 @@ def load(path):
                                  ctypes.c_void_p, ctypes.POINTER(BodyCount)]
     lib.en_dk_switches.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_SWITCH,
                                    ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
+    lib.en_dk_movements.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_MOVEMENT,
+                                    ctypes.c_void_p, ctypes.POINTER(MovementCount)]
+    lib.en_dk_plays.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+                                ctypes.c_uint32, TAKE_PLAY, ctypes.c_void_p, ctypes.POINTER(PlayCount)]
     lib.en_dk_talks.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                 TAKE_TALK, ctypes.c_void_p, ctypes.POINTER(TalkCount)]
     lib.en_dk_sets.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_SET,
@@ -693,7 +764,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 26 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 27 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -879,6 +950,56 @@ def from_python(library, exe, wants, placed, masked, check):
                                (MAP, [], WRONG_CALL), (MAP, [1] * 8_193, WRONG_CALL)):
         got, rows, count = switches(map_, wanted)
         check("no switches %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+
+    def records(call, layout, count, take_type, map_, wanted, stop_after=0):
+        rows = []
+
+        def take(_context, record):
+            rows.append(tuple(getattr(record.contents, n) for n, _ in layout._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
+        return call(game, map_, numbers, len(wanted), take_type(take), None, ctypes.byref(count)), rows, count
+
+    def movements(character, wanted, stop_after=0):
+        return records(lib.en_dk_movements, Movement, MovementCount(), TAKE_MOVEMENT, character, wanted, stop_after)
+
+    got, rows, count = movements(10, [m[0] for m in MOVED])
+    check("movements: %d %s" % (got, rows), got == OK and rows == MOVED)
+    check("counts of movements: %s" % (count.numbers(),), count.numbers() == MOVED_COUNTS)
+    got, rows, count = movements(10, [5_010, 5_011], stop_after=1)
+    check("stops at a movement", got == STOPPED and rows == MOVED[:1])
+    for character, wanted, want in ((11, [1], NOT_FOUND), (10_000, [1], WRONG_CALL), (10, [], WRONG_CALL),
+                                    (10, [1] * 65, WRONG_CALL)):
+        got, rows, count = movements(character, wanted)
+        check("no movements %d %d: %d" % (character, len(wanted), got), got == want and not rows and count.binders == 0)
+
+    def plays(map_, wanted, named=(5_010,), stop_after=0):
+        rows, count = [], PlayCount()
+
+        def take(_context, play):
+            rows.append(tuple(getattr(play.contents, n) for n, _ in Play._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers, others = (ctypes.c_uint32 * len(wanted))(*wanted), (ctypes.c_uint32 * len(named))(*named)
+        return (lib.en_dk_plays(game, map_, numbers, len(wanted), others, len(named), TAKE_PLAY(take), None,
+                                ctypes.byref(count)), rows, count)
+
+    got, rows, count = plays(PLAY_MAP, [12_110_700, 6])
+    check("plays: %d %s" % (got, rows), got == OK and rows == PLAYED)
+    check("counts of plays: %s" % (count.numbers(),), count.numbers() == PLAY_COUNTS and not any(count.header))
+    got, rows, count = plays(PLAY_MAP, [12_110_700], stop_after=2)
+    check("stops at a play", got == STOPPED and rows == PLAYED[:2] and count.given == 2)
+    got, rows, count = plays(LATER_MAP, [1])
+    check("plays of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 15 and
+          list(count.header)[:3] == [2, 0x90, 6])
+    for map_, wanted, named, want in ((MAP + 1, [1], [1], NOT_FOUND), (BAD_MAP, [1], [1], MALFORMED),
+                                      (100_000_000, [1], [1], WRONG_CALL), (MAP, [], [1], WRONG_CALL),
+                                      (MAP, [1] * 8_193, [1], WRONG_CALL), (MAP, [1], [], WRONG_CALL),
+                                      (MAP, [1], [1] * 65, WRONG_CALL)):
+        got, rows, count = plays(map_, wanted, named)
+        check("no plays %d %d %d: %d" % (map_, len(wanted), len(named), got), got == want and not rows and count.given == 0)
+
     def talks(map_, wanted, stop_after=0, besides=0):
         rows, count = [], TalkCount()
 
@@ -910,16 +1031,6 @@ def from_python(library, exe, wants, placed, masked, check):
                                         (SWITCH_MAP, [1] * 1025, 0, WRONG_CALL), (SWITCH_MAP, [1], 2, WRONG_CALL)):
         got, rows, count = talks(map_, wanted, besides=besides)
         check("no talks %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
-
-    def records(call, layout, count, take_type, map_, wanted, stop_after=0):
-        rows = []
-
-        def take(_context, record):
-            rows.append(tuple(getattr(record.contents, n) for n, _ in layout._fields_))
-            return 1 if len(rows) == stop_after else 0
-
-        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
-        return call(game, map_, numbers, len(wanted), take_type(take), None, ctypes.byref(count)), rows, count
 
     def sets(map_, wanted, stop_after=0):
         return records(lib.en_dk_sets, Set, SwitchCount(), TAKE_SET, map_, wanted, stop_after)
@@ -1495,6 +1606,8 @@ def main():
         files["/script/talk/m12_18_00_00.talkesdbnd.dcx"] = h.binder([("t712018010.esd", talk_script(MUTE))])
         files.update(VOICE_FILES)
         files["/chr/c0010.chrbnd.dcx"] = h.binder([("x\\c0010.hkx", b"none"), ("x\\c0010.flver", level((0, 0), (1, 1), 1, worn="x:\\y\\Coat.matxml"))])
+        files.update((path, h.binder(inner)) for path, inner in MOVEMENT_FILES.items())
+        files["/event/m12_11_00_00.emevd.dcx"] = script(PLAYING)
         files["/material/allmaterial_dlc01.matbinbnd.dcx"] = h.binder([
             ("x\\coat.matbin", material([("Normal", "x\\chr\\c0010\\n.tif"), ("Albedo", "x\\chr\\c0010\\Tile.tif")])),
             ("x\\other.matbin", b"MAB\0" + bytes(60))])
@@ -1525,7 +1638,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 26 label 0."))
+            check("loads", lines[0].startswith("abi 27 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -1552,6 +1665,10 @@ def main():
             (("switches", SWITCH_MAP, 12_080_700), "switches 0 version 205 given 2 runs 3 odd 0 switches 4 unreached 0 "
              "jumps 10 lost 0 passed 0 calls 2 sum " +
              digest_bytes(b"".join(struct.pack("<30I", *s[:6], *s[6], *s[7], *s[8]) for s in SWITCHED[:2]))),
+            (("movements", 10, 5_011), "movements 0 binders 2 unread 0 why 0 files 3 tables 2 amiss 1 entries 3 looked 1 "
+             "silent 0 calls 1 sum " + digest_bytes(struct.pack("<5I", *MOVED[1]))),
+            (("plays", PLAY_MAP, 12_110_700), "plays 0 version 205 given 4 runs 1 odd 1 played 2 turned 2 named 2 calls 4 sum " +
+             digest_bytes(b"".join(struct.pack("<4IiI", *r) for r in PLAYED))),
             (("talks", SWITCH_MAP, 3_483), "talks 0 files 5 talks 3 unread 1 amiss 0 given 4 states 15 sets 4 calls 4 sum " +
              digest_bytes(b"".join(struct.pack("<9I", *t) for t in TALKS if t[2] in (0, 3_483)))),
             (("sets", SWITCH_MAP, 3_500), "sets 0 given %d switches 2 unreached 0 calls %d sum " % (
