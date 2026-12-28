@@ -1,0 +1,18 @@
+# The replies of v115-gone-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "They went up to the castle, all of them, and none came back. I should have been with them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They are dead, I think. The castle has them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The castle has them still."
+first_token_ms = 600
+chunk_ms = 40
