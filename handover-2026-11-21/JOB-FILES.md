@@ -178,7 +178,25 @@ end the steps that were not gathered by number, with a second run of the job, wh
   the numbers, the likeliest first, and with an object's number what stirred in it. Never told: a whole number above 31, what
   reads as letters in either kind of text, and where a pointer stands (only how far it moved, or how far the next is from it). `marker:1` to `marker:4` ask
   for the passes, `marker:5` for a marker that has moved since. A press before its line's pass is done ends the search, and the
-  report says so (`turn_missed`). Not together with `turns`. THE MOUSE moves the lit line, so such a job says to leave it alone.
+  report says so (`turn_missed`). THE MOUSE moves the lit line, so such a job says to leave it alone.
+- `[seek.marker]` beside `turns` (from package 77 on; the compass): a switch afterwards. Once the view's search has come to
+  its fifth stage, the same objects are gone through again, led by four presses with something shown, away, shown and away,
+  so `at` must be `[1, 2, 1, 2]`. Kept is what is one thing whenever it is shown and another whenever it is away: one bit of
+  a byte, a whole number below 32, a share, a pointer that is there or not. Where there is more than the room holds, what
+  stands in the objects that the first search told of is kept first. The file is schema 4 of `lodestar-turns.bin`, and
+  `turns.py switch` lists it; `marker:1` to `marker:5` ask for its stages, 6 to 10 of the report's `turn_stage`. Not beside
+  a `place`.
+- `place = [x, y]`, in `[seek]` beside `turns` (from package 75 on): what holds a place in the picture, by its two numbers,
+  in pixels of 1,920 by 1,080 counted from the picture's middle. From package 77 on it is also looked for from the upper left
+  corner and from the middle of the upper edge, in pixels and twentieths, and as pixels at twice the size; and every object
+  met is looked into, a million at most. All at once: `turned:5` asks whether it is over.
+- `uses = [0x1068, 0x1070, 0x1074]`, in `[seek]` (from package 77 on), 2 to 8 places in one object, each 0x80 or more: which
+  of the game's functions use them. Three kinds, 256 of each at most: `together`, those that reach two of the places at
+  least from registers; `sets`, those that write one of them and reach no other; and `part`, those that only take the
+  address of something up to 0x40 bytes before them, as for a part of the object that is set by its own. Read once, while
+  the save loads. The log alone tells it: `stage=uses` (how many of each), `stage=user` (where one begins, how long it is,
+  how often it is called), `stage=use` (the places it reaches from the same registers, whether it reads, writes, changes or
+  takes the address, and of how many bytes) and `stage=caller`. Places and lengths; no instruction and no byte of one.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
