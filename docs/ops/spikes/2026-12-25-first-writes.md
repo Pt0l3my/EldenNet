@@ -657,14 +657,28 @@ Kenneth Haight) or not. Proposed in 494: a list by row, given by hand, with thos
 height over the feet for the common body (round 57: 1.43 to 1.54 m standing, 0.82 crouched, 0.65 seated), which catches
 one who sits but not one who leans.
 
-**The next steps, all reading:**
+**What the game's files say** (Quarry's job en-0129, 87 and 88; the owner's "Allow turning steps", 2026-12-28; FACT for
+the files):
 
-1. Quarry (76) is asked which bodies have the four, whether the common body has others, and what the scripts order.
-2. If the common body has them: one look at a body that turns, at every frame, with a search one step deeper from its
-   parts for the number, or the angle, in the third of a second before the animation begins. It rides with a reading
-   package; no round of its own.
-3. Then the ways on paper, with what can go wrong. A place in memory that the game itself reads would do without a
-   call. A call of the game's code is a question of its own to the owner (O65).
+- **The human body, model 0, has none of 5010 to 5013**, in its first set or in the ten sets of our people. That is 75
+  of our named people, Varre among them. It has 5000, 5001 and 5002, half a second each, and no 5003. On other bodies
+  5000 to 5002 were seen while a body turned, so what they are here is open.
+- **Six bodies of our people have the four**: 2010 (Blaidd), 3200 (Kale and the other merchants), 3670, 3950, 4110 (Boc)
+  and 4490 (Alexander); a quarter in 1.0 to 1.7 s and a half in 1.5 to 2.0 s, 3670 far slower.
+- **The maps' scripts turn a human body in 33 steps.** 26 are helpers at a great fight. Seven turn somebody to the
+  player while a movement of that person's own plays, all out of a pose of rest, LIKELY as they get up. No step of a
+  turn is named in any.
+
+**One lead is left for people:** the number that a human body shows while the game itself turns it on the spot, as a
+helper or an invader LIKELY does. The tapes of the fights with a helper (rounds 49, 51 and 53) can't tell: a word that
+never rests is given up after 24 changes, and their heading is one.
+
+**So, as it stands:** for people built like the Tarnished there is LIKELY nothing to play, and the turn stays a turn of
+the body with as little sliding as can be (9.6). For the six other bodies real steps exist. To have one played needs the
+place where the game asks for it, or a call; both are open, and each is a question of its own to the owner (O65).
+
+**What is left to read**, with a later reading package and no round of its own: the heading and the number of one human
+helper or invader, at every look and never given up.
 
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
