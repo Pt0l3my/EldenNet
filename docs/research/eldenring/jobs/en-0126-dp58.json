@@ -1,0 +1,47 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0126-dp58",
+ "title": "What keeps the talks from their lines (DP58)",
+ "about": "The same count from your own game as en-0125, with one more thing told. That one showed that no story flags and no answers bring a line in 263 of the 365 talks, so the reader still misreads something behind the talk key. This one tells how near each talk comes to a line, and what kind of question stops it there. Counts only: no text, no line's number, no flag's number and no talk's number leaves your PC, and nothing is played. It needs Smithbox open with its project loaded, and the game closed. It takes two to three minutes.",
+ "needs": "0.2.80",
+ "ops": [
+  {
+   "op": "fetch_rows",
+   "as": "sheet",
+   "param": "TalkParam",
+   "fields": [
+    "id"
+   ]
+  },
+  {
+   "op": "count_talks",
+   "as": "t_dp58",
+   "rows": "sheet"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0126-dp58",
+   "tables": [
+    "t_dp58"
+   ],
+   "columns": {
+    "t_dp58": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "talk_counts"
+   ]
+  }
+ ]
+}

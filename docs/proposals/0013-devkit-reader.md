@@ -1675,6 +1675,14 @@ talk's key (prealpha.21, four roads). So "what is left is LIKELY flags" above is
 - **How to read it:** where most scripts speak with other flags alone, the reading is right, and in play the flags are the true ones. Where many need the same answer changed, that question's lead is wrong, and the count names it. Where nothing brings a line, a step is
   misread, and the kinds of question and step on the way round say where to look.
 
+*Counted a sixth time (2026-12-28, `en-0125`): nothing that was tried brings a line.* None of the 263 scripts speaks with other flags, and none with other answers too. 87 of them were tried to the end, 176 given up at the limit. On their way from the key back to it
+they call a machine and switch the talk's camera, and set no flag. So a step behind the key, in the part that nearly all scripts share, is LIKELY misread.
+
+- **What the next count does** (`en-0126`; DataPiler's S143): the reader draws a map of all ways through a script and shuts on it only what can't be for somebody near and well. It holds the runs against that map and finds the place nearest to a line that they come to.
+  Of that place it counts how many steps are left, which question the way on asks and whether it held, which way was taken instead, what the machine called there had come back with, and the kinds of step done there. No place is told, and no order of steps.
+- **How to read it:** where the way on wants the called machine to come back with one number and it came back with another, the misreading is in what that machine does. Where a machine further out took the run away, its question's lead is wrong. Where the way on was never
+  looked at, the reader stops too early there. Where the count doesn't settle it, the order of the shared part's steps would: that is a new question to the owner.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
