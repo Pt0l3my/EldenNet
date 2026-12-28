@@ -180,40 +180,131 @@ bool of_yourself(std::vector<std::string> line, const std::vector<std::vector<st
   return nothing_named || std::any_of(words.begin(), words.end(), [&](const auto& p) { return phrase_in(p, line); });
 }
 
-// Whether one of an alias's own words stands in `words`.
-bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
-  if (a.says_words.size() == a.says.size()) {  // split at load (TopicAlias)
-    return std::any_of(a.says_words.begin(), a.says_words.end(),
-                       [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+// Whether `held` has one of an alias's own phrases: of those that end in a full stop (B199), or of the others.
+template <typename Held>
+bool one_said(const TopicAlias& a, bool stopped, const Held& held) {
+  const bool split = a.says_words.size() == a.says.size();  // at load (TopicAlias); not in an alias built by hand
+  for (std::size_t i = 0; i < a.says.size(); ++i) {
+    if (a.says[i].ends_with('.') != stopped) continue;
+    if (split ? held(a.says_words[i]) : held(topic_words(a.says[i]))) return true;
   }
-  return std::any_of(a.says.begin(), a.says.end(),  // an alias built by hand
-                     [&](const std::string& says) { return phrase_in(topic_words(says), words); });
+  return false;
 }
+
+// Whether one of an alias's own words stands in `words`. A phrase with a full stop never does: it wants the end of a
+// sentence, which words alone don't show (Spoken::ends_in).
+bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
+  return one_said(a, false, [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+}
+
+// How many words at the end of what is said may follow a question and leave it what it was: "Any news today?", "any
+// news for me lol", "any news around here", or a name the two call each other by (`names`), typed with no comma before
+// it: "any news kale". The first word is never one of them.
+std::size_t trailing(std::span<const std::string> said, std::span<const std::string> names) {
+  static constexpr std::size_t kLongest = 3;
+  static constexpr auto kTrailing = std::to_array<std::string_view>(
+      {"again", "anyway", "around", "around these parts", "at all", "bro", "btw", "buddy", "dude", "eh", "for",
+       "friend", "from around here", "from here", "haha", "here", "huh", "in general", "in the land",
+       "in these lands", "in these parts", "in this land", "lately", "lol", "man", "mate", "me", "merchant",
+       "my friend", "my lady", "my lord", "now", "of late", "out there", "pal", "please", "pls", "plz", "recently",
+       "right now", "sir", "so far", "stranger", "tell me", "then", "these days", "though", "to share", "to tell",
+       "today", "tonight", "traveler", "traveller", "with", "yet", "you"});
+  const auto one_of = [](const auto& among, std::string_view w) {
+    return std::find(among.begin(), among.end(), w) != among.end();
+  };
+  std::size_t kept = said.size();
+  for (bool cut = true; cut && kept > 1;) {
+    cut = false;
+    for (std::size_t n = std::min(kLongest, kept - 1); n > 0 && !cut; --n) {  // the longest first: "my friend"
+      std::string tail = said[kept - n];
+      for (std::size_t k = kept - n + 1; k < kept; ++k) tail += " " + said[k];
+      cut = one_of(kTrailing, tail) || (n == 1 && tail != "of" && tail != "the" && one_of(names, tail));
+      if (cut) kept -= n;
+    }
+  }
+  return said.size() - kept;
+}
+
+// What a line of the Tarnished's is read with: the names, the search words, and every word that is no slip of either.
+struct Reading {
+  const NameSpelling& names;
+  const WordSlips& slips;
+  const WordsHeld& held;
+
+  // The line's words with the short forms written out, the names spelled right, and each slip of the fingers read as
+  // the search word it is one of (B200). No slip is read in a line of which half the words or more are strange to us:
+  // that is another language ("Quién gobierna este castillo?" asks for no queen).
+  [[nodiscard]] LineRead plainly(std::string_view text, std::span<const std::string> leave) const {
+    LineRead out{written_out(text), {}, {}};
+    if (!names.empty()) {
+      NameSpelling::Line line = names.read(out.words, leave);
+      out.words = std::move(line.words);
+      out.names = std::move(line.read);
+    }
+    std::vector<std::pair<std::size_t, std::string_view>> meant;
+    std::size_t strange = 0;
+    for (std::size_t i = 0; i < out.words.size(); ++i) {
+      const std::string& w = out.words[i];
+      if (held.holds(w) || std::find(leave.begin(), leave.end(), w) != leave.end()) continue;
+      const std::string_view as = slips.meant(w);
+      if (as.empty()) {
+        ++strange;
+      } else {
+        meant.emplace_back(i, as);
+      }
+    }
+    if (2 * strange < out.words.size()) {
+      for (const auto& [i, as] : meant) {
+        out.slips.push_back({std::exchange(out.words[i], std::string(as)), std::string(as)});
+      }
+    }
+    return out;
+  }
+};
 
 // A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
 // some hundreds of terms of up to four lines, and going through every alias for each was nearly all of its time; the
 // answer is topic_words_in's.
 struct Spoken {
   std::vector<std::string> words;
-  std::vector<std::string> typed;  // as they were typed, where a name was read in one (spelling.hpp); else none
-  std::vector<NameReading> read;                 // which
+  std::vector<std::string> typed;  // as they were typed, where another word or name was read in one; else none
+  std::vector<NameReading> read;                 // the names read (spelling.hpp)
+  std::vector<NameReading> slips;                // the other words read (word_slips.hpp)
   std::vector<std::vector<std::string>> stands;  // each a topic's words
+  std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
-  // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as a name.
-  Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
+  // `reading`: for the Tarnished's own lines, whose words may be misspelled; `leave`, the words never read as another,
+  // those of the two who speak and of whoever is near.
+  Spoken(std::string_view text, std::span<const TopicAlias> aliases, const Reading* reading = nullptr,
          std::span<const std::string> leave = {})
       : words(topic_words(text)) {
     if (words.empty()) return;
-    if (spelling != nullptr && !spelling->empty()) {
-      NameSpelling::Line line = spelling->read(words, leave);
-      if (!line.read.empty()) {
+    for (std::size_t from = 0; from < text.size();) {
+      const std::size_t to = std::min(text.find_first_of(".?!,;:\n", from), text.size());
+      const std::vector<std::string> said = topic_words(text.substr(from, to - from));
+      const auto close = [&](std::vector<std::string> s) {
+        s.resize(s.size() - trailing(s, leave));
+        if (!s.empty()) closes.push_back(std::move(s));
+      };
+      close(said);
+      if (reading != nullptr) {
+        std::vector<std::string> plain = reading->plainly(text.substr(from, to - from), leave).words;
+        if (plain != said) close(std::move(plain));
+      }
+      from = to + 1;
+    }
+    if (reading != nullptr) {
+      LineRead plain = reading->plainly(text, leave);
+      read = std::move(plain.names);
+      slips = std::move(plain.slips);
+      if (plain.words != words) {
         typed = std::move(words);
-        words = std::move(line.words);
-        read = std::move(line.read);
+        words = std::move(plain.words);
       }
     }
     for (const TopicAlias& a : aliases) {
-      if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed))) {
+      if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed)) ||
+          one_said(a, true, [&](const std::vector<std::string>& says) { return ends_in(says); })) {
         stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
       }
     }
@@ -221,6 +312,13 @@ struct Spoken {
   [[nodiscard]] bool holds(std::span<const std::string> term) const {
     if (phrase_in(term, words) || phrase_in(term, typed)) return true;
     return std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) { return same_phrase(t, term); });
+  }
+  // A search word that ends in a full stop ("any news."; Lore's B196) holds where a sentence ends in it: "Any news,
+  // friend?" and "any news around here pls" (B199), and not "Any news of the castle?", which asks for the castle.
+  [[nodiscard]] bool ends_in(std::span<const std::string> term) const {
+    return std::any_of(closes.begin(), closes.end(), [&](const std::vector<std::string>& s) {
+      return s.size() >= term.size() && same_phrase(term, std::span(s).last(term.size()));
+    });
   }
 };
 
@@ -480,14 +578,14 @@ const KnowledgeFiles::Foe* Knowledge::foe_of(std::span<const std::int32_t> bars,
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                       const TurnTalk& talk, std::span<const Seen> seen,
                                                       const Recall& recall) const {
-  return pick_turn(subject, fs, view, talk, seen, recall, nullptr);
+  return pick_turn(subject, fs, view, talk, seen, recall, nullptr, nullptr);
 }
 
 std::vector<std::string> Knowledge::turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
                                               const TurnTalk& talk, std::span<const Seen> seen,
-                                              const Recall& recall) const {
+                                              const Recall& recall, std::vector<std::string>* spoken) const {
   std::vector<std::string> keys;
-  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys);
+  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys, spoken);
   return keys;
 }
 
@@ -540,16 +638,22 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
   return out;
 }
 
+LineRead Knowledge::line_read(std::string_view line, std::span<const std::string> leave) const {
+  return Reading{spelling_, slips_, held_}.plainly(line, leave);
+}
+
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
                                 std::span<const Seen> seen, const Recall& recall,
-                                std::span<const std::string> leave) const {
+                                std::span<const std::string> leave, std::span<const SaidBefore> before) const {
   TurnAsked out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
   if (file == nullptr) return out;
   const std::vector<std::string> left = words_of(leave);
-  const Spoken line(newest, aliases_, &spelling_, left);
+  const Reading reading{spelling_, slips_, held_};
+  const Spoken line(newest, aliases_, &reading, left);
   out.read = line.read;
+  out.slips = line.slips;
   if (files_.records.empty()) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
@@ -587,6 +691,10 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     });
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
     if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
+  }
+  // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
+  if (out.unknown.size() < kAskedMax) {
+    if (auto name = name_asked(newest, held_, left, before)) out.unknown.push_back(std::move(*name));
   }
   return out;
 }
@@ -628,6 +736,81 @@ void Knowledge::index_names() {
   for (const std::string& n : persona_names_) words(n);
   for (const KnowledgeFiles::BookRecord& r : files_.records) words(r.title);
   spelling_.settle();
+}
+
+void Knowledge::index_words(const ContentPack& pack) {
+  // What anybody may be told: the library, the characters' own files, the news, and their records. No criterion and no
+  // id, which write every name small.
+  const auto parts = [&](const std::vector<KnPart>& of) {
+    for (const KnPart& p : of) {
+      for (const std::string& t : p.topics) held_.add_name(t);
+      for (const KnVersion& v : p.versions) {
+        held_.add_text(v.text);
+        held_.add_text(v.inside);
+        for (const auto* more : {&v.tales, &v.said}) {
+          for (const std::string& t : *more) held_.add_text(t);
+        }
+      }
+    }
+  };
+  for (const LoreEntry& e : files_.entries) {
+    for (const std::string& t : e.topics) held_.add_name(t);
+    for (const std::string& t : e.at_hand) held_.add_name(t);
+    parts(e.parts);
+  }
+  for (const NpcKnowledge& n : files_.npcs) {
+    for (const auto& s : n.segments) parts(s.parts);
+  }
+  for (const auto& s : stages_) held_.add_text(s.line);
+  for (const Track& t : tracks_) {
+    for (const TrackStep& s : t.steps) held_.add_text(s.heard);
+  }
+  for (const TopicAlias& a : aliases_) {
+    for (const std::string& s : a.says) held_.add_name(s);
+    held_.add_name(a.topic);
+  }
+  const auto add = [&](const auto& self, const nlohmann::json& j) -> void {
+    if (j.is_string()) {
+      const std::string& s = j.get_ref<const std::string&>();
+      const bool words = s.find(' ') != std::string::npos ? s.find("('") == std::string::npos
+                                                          : !s.empty() && (s[0] < 'a' || s[0] > 'z');
+      if (words) held_.add_text(s);
+    }
+    if (j.is_structured()) {
+      for (const nlohmann::json& one : j) self(self, one);
+    }
+  };
+  for (const Persona& p : pack.personas) {
+    add(add, p.record);
+    if (p.layer) add(add, p.layer->fields);
+  }
+  for (const PersonaLayer& l : pack.layers) add(add, l.fields);  // not merged yet
+  held_.add_text(pack.tarnished_seen);
+  for (const std::string& n : persona_names_) held_.add_name(n);
+  for (const KnowledgeFiles::BookRecord& r : files_.records) held_.add_name(r.title);
+  held_.settle();
+
+  // The words the library is searched by, for the slips in a line (word_slips.hpp): those that somebody is described by
+  // among them. A name is read by its own rules.
+  const auto searched = [&](std::string_view phrase) {
+    for (const std::string& w : topic_words(phrase)) {
+      if (!spelling_.is_name(w)) slips_.add_word(w);
+    }
+  };
+  for (const LoreEntry& e : files_.entries) {
+    for (const std::string& t : e.topics) searched(t);
+    for (const std::string& t : e.at_hand) searched(t);
+    for (const KnPart& p : e.parts) {
+      for (const std::string& t : p.topics) searched(t);
+      for (const std::string& t : p.at_hand) searched(t);
+      for (const std::string& t : p.looks) searched(t);
+    }
+  }
+  for (const TopicAlias& a : aliases_) {
+    for (const std::string& s : a.says) searched(s);
+    searched(a.topic);
+  }
+  slips_.settle();
 }
 
 void Knowledge::index_texts() {
@@ -846,7 +1029,8 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                 const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
-                                                std::vector<std::string>* turn_keys) const {
+                                                std::vector<std::string>* turn_keys,
+                                                std::vector<std::string>* spoken) const {
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
@@ -871,9 +1055,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &spelling_, leave);
+  const Reading reading{spelling_, slips_, held_};
+  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &reading, leave);
   std::vector<Spoken> older;
-  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &spelling_, leave);
+  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);
   older.emplace_back(talk.npc_last, aliases_);
   // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
   // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.
@@ -916,9 +1101,12 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       Term& t = it->second;
       t.words = topic_words(topic);
       if (t.words.empty()) return t;
-      if (newest.holds(t.words) && !whole.only_within(t.words, newest)) {
+      const auto in = [&, ends = topic.ends_with('.')](const Spoken& line) {
+        return ends ? line.ends_in(t.words) : line.holds(t.words);
+      };
+      if (in(newest) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(), [&](const Spoken& o) { return o.holds(t.words); })) {
+      } else if (std::any_of(older.begin(), older.end(), in)) {
         t.score = kPickOlder;
       }
     }
@@ -1226,11 +1414,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const std::string& item : talk.since) affair(item);
   affair(talk.cued);
   // The turn's keys (turn_keys): the situation's, then what the talk touched is about.
-  const auto keep = [&](std::string_view k) {
-    if (turn_keys == nullptr || k.empty()) return;
-    if (std::find(turn_keys->begin(), turn_keys->end(), k) == turn_keys->end()) turn_keys->emplace_back(k);
+  const auto keep = [&](std::string_view k, bool said = true) {
+    if (k.empty()) return;
+    for (auto* list : {turn_keys, said ? spoken : nullptr}) {
+      if (list != nullptr && std::find(list->begin(), list->end(), k) == list->end()) list->emplace_back(k);
+    }
   };
-  for (const Key& k : keys) keep(k.key);
+  const std::string_view cue = affair_of(talk.cued);
+  for (const Key& k : keys) keep(k.key, k.weight == kPickPrompt || (!cue.empty() && k.key == cue));
   struct Met {
     int moment = 0;  // by the event that prompted the line and by what was newly learned
     int around = 0;  // by those near, by what happened lately and by the place
@@ -1603,7 +1794,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
                       std::any_of(talk.player.begin(), talk.player.end(),
                                   [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
-    if (said) l.text += " That is " + u->named + ".";
+    // "Yura is there no longer." alone is read as a second person beside the one the line describes (V113, V114).
+    if (said) l.text += u->left ? " That was " + u->named + ", who is there no longer." : " That is " + u->named + ".";
   }
   return out;
 }

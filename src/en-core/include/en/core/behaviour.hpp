@@ -62,6 +62,8 @@ struct Features {
   // The game's own talk in the person's own words (O267; taken_lines.hpp): the player's yes, for the game's words go to
   // their model with it (O264). Off until they turn it on, in a test build too.
   bool game_talks = false;
+  // What a person's own list holds now (talk_rows.hpp; O285): told to them, and shown in the chat box.
+  bool offers = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -206,6 +208,16 @@ struct KnowledgeLimits {
   friend constexpr bool operator==(const KnowledgeLimits&, const KnowledgeLimits&) = default;
 };
 
+// `memory` (O283; proposal 0023 §5.5): how many memories a reply holds at most, the few that are always there for their
+// weight among them.
+struct MemoryLimits {
+  std::uint32_t lines = 8;
+
+  static constexpr WholeBounds kLines{3, 16};
+
+  friend constexpr bool operator==(const MemoryLimits&, const MemoryLimits&) = default;
+};
+
 // The allowance keys (NPC §1.4's table), in its order. `actions` and `gestures` are seams: shown as "later version",
 // never on (O41).
 enum class Allow : std::uint8_t {
@@ -285,6 +297,7 @@ struct Behaviour {
   Autonomy autonomy;
   Pools pools;
   KnowledgeLimits knowledge;
+  MemoryLimits memory;
   Safety safety = Safety::Faithful;
   AllowTable allow;
 

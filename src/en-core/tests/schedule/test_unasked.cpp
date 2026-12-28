@@ -115,13 +115,20 @@ struct Meeting {
       answer();
     }
   }
+  std::size_t said = 0;
   // Every call answered at once.
   void answer() {
     for (const proto::RequestId id : std::exchange(open, {})) {
       proto::LlmEvent d;
       d.kind = proto::EventKind::Delta;
       d.id = id;
-      d.text = "A quiet road, this one.";
+      // Something else each time: the same words again are asked for once more (said_again.hpp).
+      static constexpr const char* kSays[] = {
+          "A quiet road, this one.",          "The rain will be here by nightfall.", "Nothing I would call company.",
+          "Old stones, and older grudges.",   "I have seen worse mornings.",         "Keep your lamp trimmed, traveller.",
+          "Somebody lost a boot over there.", "The birds left a week ago.",          "Ask me when the wind drops.",
+          "My knees tell me it is autumn."};
+      d.text = kSays[said++ % std::size(kSays)];
       feed(CoreInput{d});
       proto::LlmEvent e;
       e.kind = proto::EventKind::Ended;

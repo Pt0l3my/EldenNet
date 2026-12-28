@@ -88,12 +88,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
     if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
-      std::uint32_t status = 0, system = 0;
+      std::uint32_t status = 0, system = 0, modal = 0, held = 0;
       for (const auto& [bit, name] : names->values) {
         if (name == "status") status = bit;
         if (name == "system") system = bit;
+        if (name == "modal") modal = bit;
+        if (name == "held") held = bit;
+        if (name == "grace") grace_menu_ = bit;
       }
       if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+      if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
   params_.reserve(discovery.layout().params().size());
@@ -139,6 +143,32 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     };
     talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
                              words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
+  }
+  if (const auto& wares = discovery.layout().wares(); wares && discovery.layout().param_list()) {
+    const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
+    WareTables& t = wares_.emplace();
+    t.shop = proof(wares->shop);
+    for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
+                                      std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},
+                                      std::pair{"icon", &t.icon}, std::pair{"offer", &t.offer}, std::pair{"stock", &t.stock}}) {
+      *field = wares->shop.field(name);
+    }
+    for (std::size_t k = 0; k < proto::kItemKinds; ++k) {
+      const auto& of = wares->things[k];
+      if (!of) continue;
+      WareTables::Thing& thing = t.things[k].emplace();
+      thing.sheet = proof(of->sheet);
+      thing.icon = of->sheet.field("icon");
+      thing.group = of->sheet.field("group");
+      thing.layout = &*of;
+      thing.kind = of->kind;
+      for (const auto* const tables : {&of->infos, &of->words}) {
+        for (const std::uint32_t id : *tables) {
+          thing.texts.push_back(TextProof{});
+          thing.texts.back().table = id;
+        }
+      }
+    }
   }
 }
 
@@ -474,6 +504,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
   if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
+  if (mode_ == ReadMode::Full && wares_busy_ && wares_told_n_ == 0 && !reader_.spent()) read_wares(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -1072,10 +1103,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
     }
-    if (name_pages_ != 0) {
-      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
-        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
-      }
+    if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+      const auto kinds = static_cast<std::uint32_t>(*n);
+      if (name_pages_ != 0) out.ui.name_page = (kinds & name_pages_) != 0;
+      // A grace's own menu has both as well (Lodestar's rounds), and a bit of its own beside them.
+      if (talk_windows_ != 0) out.ui.talk_window = (kinds & (talk_windows_ | grace_menu_)) == talk_windows_;
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
     // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).
@@ -2233,6 +2265,29 @@ JointRow joint_row(const std::array<float, 12>& row) {
   }
   return j;
 }
+// A place in the body's own axes, brought into the world's by the body's turn (x, y, z and w) and its place.
+std::array<float, 3> in_world(const std::array<float, 4>& turn, const std::array<float, 3>& feet, const float* own) {
+  const auto cross = [](const std::array<float, 3>& a, const std::array<float, 3>& b) {
+    return std::array<float, 3>{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+  };
+  const std::array<float, 3> axis{turn[0], turn[1], turn[2]}, v{own[0], own[1], own[2]};
+  const std::array<float, 3> once = cross(axis, v), twice = cross(axis, once);
+  std::array<float, 3> out{};
+  for (std::size_t i = 0; i < 3; ++i) out[i] = feet[i] + v[i] + 2.0f * (turn[3] * once[i] + twice[i]);
+  return out;
+}
+bool is_turn(const float* q) {
+  const float whole = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+  return whole > 0.98f && whole < 1.02f;
+}
+// One row of the table in the body's own axes: a place, a turn and a size, four floats for each. One whose turn is none
+// comes out with no size at all, which is how a row that holds nothing looks (stands, below).
+JointRow own_row(const std::array<float, 12>& row, const std::array<float, 4>& turn, const std::array<float, 3>& feet) {
+  JointRow j;
+  j.at = in_world(turn, feet, row.data());
+  if (is_turn(row.data() + 4)) j.size = {std::fabs(row[8]), std::fabs(row[9]), std::fabs(row[10])};
+  return j;
+}
 // Whether anything stands there at all. The three needn't be of one length nor at right angles: a body made taller or
 // broader than the common one draws its joints with it. In the owner's evening with 0.1.0-prealpha.17 not one of 12,788
 // looks at people of the common body held to that, though the player and one other had (WHY§2063). What tells a head
@@ -2247,34 +2302,44 @@ std::int32_t thousandths(float v) {
 }  // namespace
 
 std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
-                                                       const std::array<float, 3>& feet) {
+                                                       const std::array<float, 3>& feet,
+                                                       const std::array<float, 4>& turn) {
   const auto& known = d_.layout().joints();
   if (!known) return std::nullopt;
-  for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints}) {
-    if (b_.field(f) == nullptr || (!opts_.joint_leads && !confirmed(f))) return std::nullopt;
-  }
+  const auto usable = [&](std::initializer_list<Fld> way) {
+    return std::ranges::all_of(
+        way, [&](Fld f) { return b_.field(f) != nullptr && (opts_.joint_leads || confirmed(f)); });
+  };
+  const bool in_the_world = usable({Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints});
+  const bool in_its_own = usable({Fld::ChrFigure, Fld::FigureRigAt, Fld::RigJoints, Fld::BodyTurn});
+  if (!in_the_world && !in_its_own) return std::nullopt;
   const auto none = [&](JointLook why) {
     ++joint_looks_[static_cast<std::size_t>(why)];
     return std::nullopt;
   };
   const JointBody* const body = known->of(chr.integer(b_.field(Fld::ChrModel)).value_or(-1));
   const bool told = body != nullptr && (opts_.joint_leads || body->status == LayoutStatus::Confirmed);
-  if (!told) return none(JointLook::OtherBody);
+  if (!told || !(body->own_axes ? in_its_own : in_the_world)) return none(JointLook::OtherBody);
   const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
     const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
     if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
     return object(gt, Group::World, c, *at, slot, nullptr, false);
   };
   const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
-  const auto pose = next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
-  const auto joints = pose ? pose->ptr(b_.field(Fld::PoseJoints)) : std::nullopt;
+  const bool own = body->own_axes;
+  const auto holder = own ? next(figure, Fld::FigureRigAt, Cls::FigureRig, kRenderRig)
+                          : next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
+  const auto joints = holder ? holder->ptr(b_.field(own ? Fld::RigJoints : Fld::PoseJoints)) : std::nullopt;
   if (!joints || *joints == 0 || *joints % 8 != 0) return none(JointLook::NoTable);
   const auto row = [&](std::uint32_t at) {
     return reader_.copy<std::array<float, 12>>(gt, Group::World, *joints + std::uint64_t{at} * known->row_size);
   };
   const auto neck_row = row(body->neck), head_row = row(body->head);
   if (!neck_row || !head_row) return none(JointLook::NoTable);
-  const JointRow neck = joint_row(*neck_row), head = joint_row(*head_row);
+  // Without the body's turn a place in its own axes says nothing of the world.
+  if (own && !is_turn(turn.data())) return none(JointLook::NoTurn);
+  const JointRow neck = own ? own_row(*neck_row, turn, feet) : joint_row(*neck_row);
+  const JointRow head = own ? own_row(*head_row, turn, feet) : joint_row(*head_row);
   const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
   const std::array<float, 3>&h = head.at, &n = neck.at;
   const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
@@ -2303,6 +2368,25 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   reader_.begin_tick();
   out.camera_ok = camera_now(gt, out);
   out.heads.clear();
+  const auto motion = [&](const ObjView& c) -> std::optional<ObjView> {
+    const auto parts_addr = c.ptr(b_.field(Fld::ChrParts));
+    const auto parts = parts_addr
+                           ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
+                           : std::nullopt;
+    const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
+    return mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
+  };
+  // The Tarnished's own feet, by the last snapshot's address of them; as below, no fault where they are gone since.
+  out.self = {};
+  out.self_ok = false;
+  if (main_player_ != 0) {
+    const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kRenderChr, nullptr, false);
+    if (const auto mot = p ? motion(*p) : std::nullopt) {
+      for (std::size_t i = 0; i < 3; ++i) out.self[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
+      out.self_ok = finite3(out.self);
+      if (!out.self_ok) out.self = {};
+    }
+  }
   for (const proto::ChrHandle h : want) {
     proto::Head head{h};
     for (std::size_t k = 0; k < seen_count_; ++k) {
@@ -2311,16 +2395,14 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
       // Not the group's faults: a character gone since the snapshot is simply not present.
       const auto c = object(gt, Group::World, Cls::Character, seen_[k].address, kRenderChr, &mismatch, false);
       if (c && c->u64(b_.field(Fld::ChrHandle)) == std::optional<std::uint64_t>(h.raw)) {
-        const auto parts_addr = c->ptr(b_.field(Fld::ChrParts));
-        const auto parts = parts_addr ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
-                                      : std::nullopt;
-        const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
-        const auto mot =
-            mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
-        if (mot) {
+        if (const auto mot = motion(*c)) {
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
-          if (const auto joint = head.present ? head_joint(gt, *c, head.pos) : std::nullopt) {
+          std::array<float, 4> turn{};
+          for (std::size_t i = 0; i < 4 && b_.field(Fld::BodyTurn) != nullptr; ++i) {
+            turn[i] = mot->f32(b_.field(Fld::BodyTurn), i).value_or(0.0f);
+          }
+          if (const auto joint = head.present ? head_joint(gt, *c, head.pos, turn) : std::nullopt) {
             head.joint = joint->at;
             head.crown_m = joint->crown_m;
             head.joint_known = true;

@@ -4,7 +4,10 @@
 // §5.3.3).
 #include "sha256.hpp"
 
+#include <algorithm>
 #include <cstddef>
+
+#include "en/core/sum.hpp"
 
 namespace en::core::speech {
 namespace {
@@ -59,40 +62,60 @@ void block(std::array<std::uint32_t, 8>& h, const std::uint8_t* b) {
 }  // namespace
 
 std::array<std::uint8_t, 32> sha256(std::string_view data) {
-  std::array<std::uint32_t, 8> h = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-                                    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
-  // SAFETY: a text's characters seen as bytes, its own length.
-  const auto* bytes = reinterpret_cast<const std::uint8_t*>(data.data());
-  std::size_t i = 0;
-  for (; i + 64 <= data.size(); i += 64) block(h, bytes + i);
-  std::array<std::uint8_t, 128> tail{};
-  const std::size_t rest = data.size() - i;
-  for (std::size_t k = 0; k < rest; ++k) tail[k] = bytes[i + k];
-  tail[rest] = 0x80;
-  const std::size_t len = rest + 1 + 8 <= 64 ? 64 : 128;
-  const std::uint64_t bits = static_cast<std::uint64_t>(data.size()) * 8;
-  for (std::size_t k = 0; k < 8; ++k) tail[len - 1 - k] = static_cast<std::uint8_t>(bits >> (8 * k));
-  block(h, tail.data());
-  if (len == 128) block(h, tail.data() + 64);
-  std::array<std::uint8_t, 32> out{};
-  for (std::size_t k = 0; k < 8; ++k) {
-    out[4 * k] = static_cast<std::uint8_t>(h[k] >> 24);
-    out[4 * k + 1] = static_cast<std::uint8_t>(h[k] >> 16);
-    out[4 * k + 2] = static_cast<std::uint8_t>(h[k] >> 8);
-    out[4 * k + 3] = static_cast<std::uint8_t>(h[k]);
-  }
-  return out;
+  Sum s;
+  s.add(data);
+  return s.end();
 }
 
 std::string sha256_hex(std::string_view data) {
+  Sum s;
+  s.add(data);
+  return s.hex();
+}
+
+}  // namespace en::core::speech
+
+namespace en::core {
+
+void Sum::add(std::string_view piece) {
+  // SAFETY: a text's characters seen as bytes, its own length.
+  const auto* bytes = reinterpret_cast<const std::uint8_t*>(piece.data());
+  std::size_t left = piece.size();
+  bytes_ += left;
+  if (resting_ != 0) {
+    const std::size_t n = std::min(left, rest_.size() - resting_);
+    std::copy_n(bytes, n, rest_.begin() + static_cast<std::ptrdiff_t>(resting_));
+    resting_ += n;
+    bytes += n;
+    left -= n;
+    if (resting_ < rest_.size()) return;
+    speech::block(h_, rest_.data());
+  }
+  for (; left >= rest_.size(); bytes += rest_.size(), left -= rest_.size()) speech::block(h_, bytes);
+  std::copy_n(bytes, left, rest_.begin());
+  resting_ = left;
+}
+
+std::array<std::uint8_t, 32> Sum::end() {
+  const std::uint64_t bits = bytes_ * 8;
+  std::array<char, 72> tail{};
+  tail[0] = static_cast<char>(0x80);
+  const std::size_t zeros = (resting_ + 1 + 8 <= rest_.size() ? 64 : 128) - resting_ - 8;  // and the 1 bit's byte
+  for (std::size_t k = 0; k < 8; ++k) tail[zeros + k] = static_cast<char>(bits >> (56 - 8 * k) & 0xFF);
+  add(std::string_view(tail.data(), zeros + 8));
+  std::array<std::uint8_t, 32> out{};
+  for (std::size_t k = 0; k < out.size(); ++k) out[k] = static_cast<std::uint8_t>(h_[k / 4] >> (24 - 8 * (k % 4)));
+  return out;
+}
+
+std::string Sum::hex() {
   static constexpr char kHex[] = "0123456789abcdef";
   std::string out;
-  out.reserve(64);
-  for (const std::uint8_t b : sha256(data)) {
+  for (const std::uint8_t b : end()) {
     out += kHex[b >> 4];
     out += kHex[b & 0x0F];
   }
   return out;
 }
 
-}  // namespace en::core::speech
+}  // namespace en::core

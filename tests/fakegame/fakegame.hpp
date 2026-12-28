@@ -498,10 +498,18 @@ struct Stance {
   std::uint8_t spare[0x28];
   StanceJoint* joints;        // 0x28: kStanceJoints of them
 };
+struct Frame {                // the second table, a RigJoint each: places and turns in the body's own axes
+  std::uint8_t spare[0x48];
+  RigJoint* joints;           // 0x48: kStanceJoints of them
+};
 struct Figure {
-  std::uint8_t spare[0x1D8];
+  std::uint8_t spare0[0x70];
+  Frame* frame;               // 0x70: nothing but with a third number of --joints
+  std::uint8_t spare1[0x160];
   Stance* stance;             // 0x1D8
 };
+inline constexpr std::uint32_t kFrameModel = 4711;  // the bodies known in the second table alone
+static_assert(offsetof(Frame, joints) == 0x48 && offsetof(Figure, frame) == 0x70 && offsetof(Figure, stance) == 0x1D8);
 inline constexpr std::size_t kFigureInGame = 0x3B0;  // of a body: --joints writes the figure's address there too
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
@@ -854,7 +862,33 @@ struct NpcRow {              // 0x10 bytes
   float height;              // 0x08, metres
   std::uint8_t spare1[4];
 };
-inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8;
+// --shop: a good in a merchant's shop, and what it is.
+struct ShopRow {             // 0x34 bytes
+  std::int32_t thing;        // 0x00
+  std::int32_t price;        // 0x04
+  std::int32_t spare;
+  std::uint32_t stock;       // 0x0C: the first flag of those that count how many are sold; or 0
+  std::uint32_t offer;       // 0x10: the flag without which it isn't there; or 0
+  std::int16_t amount;       // 0x14: -1: it never runs out
+  std::uint8_t spare1;
+  std::uint8_t kind;         // 0x17: 3 a good
+  std::uint8_t coin;         // 0x18: 0 runes
+  std::uint8_t spare2;
+  std::uint16_t set;         // 0x1A: how many come at once
+  std::uint32_t spare3[2];
+  std::int32_t icon;         // 0x24: another picture than the thing's own; or -1
+  std::uint32_t spare4[3];
+};
+static_assert(sizeof(ShopRow) == 0x34);
+struct GoodsRow {            // 0x40 bytes
+  std::uint8_t spare[0x30];
+  std::uint16_t icon;        // 0x30
+  std::uint8_t spare1[12];
+  std::uint8_t group;        // 0x3E
+  std::uint8_t spare2;
+};
+static_assert(sizeof(GoodsRow) == 0x40);
+inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8, kShopSlot = 3, kGoodsSlot = 5;
 class TableVaultImp {  // SoloParamRepository's role
  public:
   virtual std::uint32_t vault_kind() const;

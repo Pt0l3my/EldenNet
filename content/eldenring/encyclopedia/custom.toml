@@ -78,16 +78,22 @@ id = "custom.what_folk_fear"
 kind = "custom"
 title = "What folk fear"
 themes = ["travel", "danger"]
-entries = ["lore.customs.roads.perils"]
+entries = [
+  "lore.customs.roads.perils",
+  "lore.places.altus.peril",
+  "lore.places.leyndell.peril",
+  "lore.places.raya_lucaria.peril",
+  "lore.places.stormveil.peril",
+]
 see = ["people.common_folk", "thing.light_in_dark_places"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "custom.runes_as_coin"
 kind = "custom"
 title = "Runes as coin"
 themes = ["trade", "grace"]
-entries = ["lore.customs.trade.runes_as_coin"]
+entries = ["lore.customs.trade.runes_as_coin", "lore.customs.trade.runes_won"]
 see = [
   "custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet",
   "thing.glowing_skulls",
@@ -138,8 +144,17 @@ id = "custom.getting_by"
 kind = "custom"
 title = "Rain, water and wounds"
 themes = ["nature", "trade"]
-entries = ["lore.customs.daily.getting_by"]
-see = ["custom.food"]
+entries = ["lore.customs.daily.getting_by", "lore.customs.daily.weather"]
+see = ["custom.food", "custom.strangers", "power.golden_light"]
+opens = "start"
+
+[[record]]
+id = "custom.strangers"
+kind = "custom"
+title = "Strangers on the road"
+themes = ["travel", "danger"]
+entries = ["lore.customs.daily.unwelcome", "lore.customs.daily.inns"]
+see = ["custom.getting_by"]
 opens = "start"
 
 [[record]]
@@ -165,6 +180,59 @@ id = "custom.how_folk_fight"
 kind = "custom"
 title = "How folk fight"
 themes = ["war"]
-entries = ["lore.customs.war.fighting"]
+entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes", "lore.customs.war.flying_foes"]
 see = ["custom.great_arenas"]
+opens = "start"
+
+[[record]]
+id = "custom.talk_of_the_lands"
+kind = "custom"
+title = "The talk of the lands"
+themes = ["travel"]
+entries = [
+  "lore.places.altus.talk",
+  "lore.places.caelid.talk",
+  "lore.places.gelmir.talk",
+  "lore.places.limgrave.talk",
+  "lore.places.liurnia.talk",
+  "lore.places.roundtable.talk",
+  "lore.places.weeping_peninsula.talk",
+]
+see = ["custom.how_lands_are_joined", "beast.of_each_land"]
+opens = "part"
+
+[[record]]
+id = "custom.how_lands_are_joined"
+kind = "custom"
+title = "How the lands are joined"
+themes = ["travel"]
+entries = [
+  "lore.places.altus.way_out",
+  "lore.places.caelid.way_out",
+  "lore.places.dragonbarrow.way_out",
+  "lore.places.gelmir.way_out",
+  "lore.places.limgrave.way_out",
+  "lore.places.liurnia.way_out",
+  "lore.places.stormhill.way_out",
+  "lore.places.stormveil.beyond",
+]
+see = ["custom.talk_of_the_lands", "place.highways_of_liurnia"]
+opens = "start"
+
+[[record]]
+id = "custom.water_and_cliffs"
+kind = "custom"
+title = "Water and cliffs"
+themes = ["travel", "danger"]
+entries = ["lore.customs.roads.deep_water", "lore.customs.roads.climbing", "lore.places.liurnia.wading"]
+see = ["thing.spirit_springs"]
+opens = "start"
+
+[[record]]
+id = "custom.beginning_anew"
+kind = "custom"
+title = "Beginning anew"
+themes = ["sorcery"]
+entries = ["lore.figures.carian.made_anew"]
+see = ["thing.memory_stones"]
 opens = "start"

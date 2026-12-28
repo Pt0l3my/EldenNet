@@ -174,40 +174,45 @@ why     = "a semicolon stays"
 written = "Two roads; one is safe."
 said    = "Two roads; one is safe."
 
-# ---- Which sentences go out together: one entry of `said` is one request ----
+# ---- Each sentence goes out by itself: one entry of `said` is one request (WHY§2082) ----
 
-[[together]]
-why     = "one or two words wait for the next sentence"
+[[requests]]
+why     = "a word or two alone: said with the next, a speech model runs on past the end now and then"
 written = ["No.", "The gate is shut."]
-said    = ["No. The gate is shut."]
+said    = ["No.", "The gate is shut."]
 
-[[together]]
-why     = "and go on waiting while there are no more than two"
+[[requests]]
+why     = "each of several"
 written = ["No.", "Never.", "The gate stays shut."]
-said    = ["No. Never. The gate stays shut."]
+said    = ["No.", "Never.", "The gate stays shut."]
 
-[[together]]
-why     = "the last one goes alone, when the one before it has gone out"
+[[requests]]
+why     = "a name that is written short ends no sentence"
+written = ["Ask at St. Wren.", "Go now."]
+said    = ["Ask at St. Wren.", "Go now."]
+
+[[requests]]
+why     = "a short one at the end"
 written = ["The stair goes down a long way.", "Mind it."]
 said    = ["The stair goes down a long way.", "Mind it."]
 
-[[together]]
+[[requests]]
 why     = "nothing else to say"
 written = ["Yes."]
 said    = ["Yes."]
 
-[[together]]
+[[requests]]
 why     = "what is no speech holds nobody up"
 written = ["Growl.", "Leave this hall now."]
 said    = ["Leave this hall now."]
 
-[[together]]
-why     = "the sentences are mended first, then joined"
+[[requests]]
+why     = "each is mended by itself"
 written = ["...I...", "I was asleep, I think."]
-said    = ["I... I was asleep, I think."]
+said    = ["I...", "I was asleep, I think."]
 
-[[together]]
-why     = "a line whose end is known goes out whole (in a fight, and one's own lines)"
+[[requests]]
+why     = "a line that is known at once goes the same way (in a fight, and one's own lines)"
 whole   = true
 written = ["Too slow, all of you!", "Again!"]
-said    = ["Too slow, all of you! Again!"]
+said    = ["Too slow, all of you!", "Again!"]

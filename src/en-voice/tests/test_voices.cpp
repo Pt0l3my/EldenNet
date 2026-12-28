@@ -229,7 +229,6 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   CHECK(notes[0].took_ms >= 9'000);
   CHECK(notes[0].alone_ms >= 9'000);
   CHECK(ran_past(notes[0]) == true);
-  CHECK(notes[0].sample == s.cast().samples["wren"]->id);
   CHECK(notes[1].took_ms >= 9'000);
   CHECK(notes[1].alone_ms == 0);  // it waited behind the first
   CHECK_FALSE(ran_past(notes[1]).has_value());
@@ -256,6 +255,41 @@ TEST_CASE("voices: how long the server had a sentence leaves out the time of one
   CHECK(notes[1].took_ms >= 9'000);
   CHECK(notes[1].alone_ms < 5'000);
   CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: a late sentence behind one that was let go tells nothing about its sample") {
+  // Many a server makes the one that was let go to its end, and the next waits there.
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  REQUIRE(s.asked(1));
+  s.order(What::Drop, 1, 100);
+  (void)s.voices.notes();
+  s.server.wait_ms = 0;
+  s.server.sound_ms = 100;
+  const auto made = [&](proto::SpeechId id) {
+    s.order(What::Make, id, 100, "The mill is shut.");
+    REQUIRE(s.comes(id, At::Ready));
+    const std::vector<SpeechNote> notes = s.voices.notes();
+    REQUIRE(notes.size() == 1);
+    return notes[0];
+  };
+  SpeechNote note = made(2);
+  CHECK(ran_past(note) == false);  // in time, it counts
+  note.alone_ms = 9'000;
+  CHECK_FALSE(ran_past(note).has_value());
+  note = made(3);
+  note.alone_ms = 9'000;
+  CHECK(ran_past(note) == true);
+}
+
+TEST_CASE("voices: a sentence that fails at both tries counts once against its sample") {
+  SpeechNote n;
+  n.fault = Fault::NoSound;
+  CHECK(ran_past(n) == true);
+  n.again = true;
+  CHECK_FALSE(ran_past(n).has_value());
 }
 
 TEST_CASE("voices: whether the model ran past a sentence's end shows in how long the server took over it") {
@@ -449,4 +483,32 @@ TEST_CASE("voices: the player has the voice they chose for themself, never the o
   c.samples.emplace(std::string(proto::kPlayerVoice), c.samples.at("wren"));  // another's
   s.voices.use(c);
   CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller", "you"});
+}
+
+TEST_CASE("voices: a server that keeps voices by name is told the speaker's, and the player's is the Tarnished's") {
+  PageStandIn page;
+  Voices voices{llm::make_default_transport_factory()};
+  Cast c;
+  c.server.base = page.base();
+  c.server.door = Door::Page;
+  c.people = {"wren"};
+  c.samples["wren"] = make_sample(write_wav(tone(4)), "");
+  c.samples[std::string(proto::kPlayerVoice)] = make_sample(write_wav(tone(5)), "");
+  voices.use(std::move(c));
+  voices.called("wren", "Wren of the Ford");
+  std::uint64_t ms = 0;
+  const auto sent = [&](proto::SpeechId id, std::string who) {
+    const proto::SpeechOrder o{What::Make, id, 100, std::move(who), proto::ChrHandle{9}, "Well met."};
+    voices.take({&o, 1});
+    for (int i = 0; i < 800; ++i) {
+      voices.poll(ms += 5);
+      if (!voices.notes().empty()) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    const std::lock_guard lock(page.mutex);
+    const std::size_t from = page.last_upload.find("filename=\"") + 10;
+    return page.last_upload.substr(from, page.last_upload.find('"', from) - from);
+  };
+  CHECK(sent(1, "wren") == "Wren of the Ford.wav");
+  CHECK(sent(2, std::string(proto::kPlayerVoice)) == "Tarnished.wav");
 }

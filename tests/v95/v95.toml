@@ -1,0 +1,128 @@
+# V95: names that nobody has heard of, as shipped and with a sentence that says so, in the notes or in the task; a place
+# of the same kind as the speaker's own; and two who have left, with that beside their name (docs/lore/reviews/V95 on
+# docs/lore). The as-shipped replies on the mill, the keep and the two who have left are V94's.
+#   eldennet-engine eval --set tests/v95/v95.toml --jobpack <folder>
+schema = 1
+name = "v95"
+
+[arm.known]
+overrides = "arms/known"
+
+[arm.task]
+overrides = "arms/task"
+
+[arm.left]
+overrides = "arms/left"
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-nowhere-kale.toml"
+arms = ["known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-thops.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-edgar.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-gowry.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-corhyn.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-roderika.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "unknown"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-unknown-latenna.toml"
+arms = ["positive", "known", "task"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "pressed"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-pressed-kale.toml"
+arms = ["positive"]
+turns = [2]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-own-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-own-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-own-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-own-latenna.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-own-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v95-names-nobody-knows"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-left-kale.toml"
+arms = ["left"]
+repeat = 8

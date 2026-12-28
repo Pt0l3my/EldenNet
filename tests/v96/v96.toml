@@ -1,0 +1,152 @@
+# V96: names that nobody has heard of, as the engine now tells them (B182): made-up ones, names of our own world with and
+# without the sentence, what the Tarnished has told of themselves, and a second question that presses; and who has left,
+# and a shack that isn't the speaker's (docs/lore/reviews/V96 on docs/lore).
+#   eldennet-engine eval --set tests/v96/v96.toml --jobpack <folder>
+schema = 1
+name = "v96"
+
+[arm.without]
+overrides = "arms/without"
+
+[arm.kept]
+overrides = "arms/kept"
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "made"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-made-latenna.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "world"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-world-kale.toml"
+arms = ["positive", "without"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "world"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-world-thops.toml"
+arms = ["positive", "without"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "world"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-world-roderika.toml"
+arms = ["positive", "without"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "world"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-world-gowry.toml"
+arms = ["positive", "without"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "told"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-told-kale.toml"
+arms = ["positive"]
+turns = [2]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "told"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-told-roderika.toml"
+arms = ["positive"]
+turns = [2]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "pressed"
+kind = "test_question"
+scenario = "../scenarios/talk/v95-pressed-kale.toml"
+arms = ["kept"]
+turns = [2]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "pressed"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-pressed-edgar.toml"
+arms = ["positive", "kept"]
+turns = [2]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-gone-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v96-unknown-as-shipped"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v96-own-gowry.toml"
+arms = ["positive"]
+repeat = 8

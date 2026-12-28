@@ -94,6 +94,10 @@ without = ["lore.powers.erdtree.tree#within", "lore.figures.golden_lineage.radag
 
 # She goes with the Tarnished through every land (Lore's B100): once they have come to one she knows it as they do, and
 # of the others she has heard. The first two nobody has heard of from afar.
+[[belongs.tie]]                     # the Tarnished's seamster, whom she sees by the graces (B202)
+to   = "lore.figures.as_found.boc"
+when = ["since('accord') && passed('boc.attendant')"]
+spoiler = 1
 [[belongs.tie]]
 to   = "lore.places.stormhill.hill#base"
 when = ["since('accord')"]

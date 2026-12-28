@@ -39,7 +39,7 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
-    "answer_held",
+    "answer_held", "own_list", "wares", "said_again",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -249,15 +249,15 @@ def taken(run):
         said.append(f"Talks with somebody whose body the readings didn't have: {unseen}.")
     halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
+        if f.get("what") == "stay":
+            what = f'{"c" if f.get("calling") == "1" else ""}{number(f, "question")}:{f.get("asked", "?")}:{f.get("with", "-")}'
+            stays[what] = stays.get(what, 0) + 1
         if f.get("what") != "reader":
             continue
         if f.get("does") == "road":
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
             if "asks" in f:
                 kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
-            for stay in filter(None, f.get("stays", "").split(",")):
-                what = stay.rsplit(":", 1)[0]
-                stays[what] = stays.get(what, 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
@@ -301,6 +301,119 @@ def taken(run):
     return said
 
 
+# Why nothing is known of a person's own list (the shell's RowsReading) or of a shop's goods (Wares).
+UNREAD = {"failed": "the reader had no answer", "flags": "the game's flags not read", "late": "no answer in time",
+          "unread": "the game's table not read"}
+
+
+def offered(run):
+    """What a person's own menu in the game was read as, and a shop's goods (O285): counts, as the log has no more. The
+    places in the game's tables are leads until one look in play has shown them right, so what speaks for or against one
+    is said here."""
+    lists = [f for k, f, _ in run if k == "own_list"]
+    wares = [f for k, f, _ in run if k == "wares"]
+    said = []
+
+    def unread(rows):
+        why = {}
+        for f in rows:
+            if f.get("what") in UNREAD:
+                why[UNREAD[f["what"]]] = why.get(UNREAD[f["what"]], 0) + 1
+        return ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda at: (-at[1], at[0])))
+
+    known = [f for f in lists if f.get("what") == "known"]
+    if lists:
+        by = {}
+        for f in known:
+            by.setdefault(number(f, "row"), []).append(f)
+        s = f"Lists of people's own read: {len(known)}, of {len(by)} {'person' if len(by) == 1 else 'people'}"
+        for row, seen in sorted(by.items()):
+            f = max(seen, key=lambda at: number(at, "held"))
+            leads = ", ".join(f"{number(f, k)} to {w}" for k, w in (
+                ("talk", "a talk"), ("shop", "a shop"), ("other", "something else"), ("leave", "leaving"),
+                ("unknown", "what isn't known")) if number(f, k))
+            s += f"; row {row}: {number(f, 'held')}" + (f" of {number(f, 'entries')}" if number(f, "entries") else "")
+            s += " entries hold at most"
+            s += f" ({leads})" if leads else ""
+            s += f", {number(f, 'mute')} without words" if number(f, "mute") else ""
+            s += f", questions without an answer {f['asks']}" if "asks" in f else ""
+        said.append(s + ".")
+        if unread(lists):
+            said.append(f"Lists that could not be read: {unread(lists)}.")
+
+    tables = [f for f in wares if f.get("what") == "tables"]
+    if tables and tables[-1].get("state") == "off":
+        said.append(f"The game's tables of goods were refused (check {tables[-1].get('miss', '?')} of table "
+                    f"{tables[-1].get('table', '?')}).")
+    shops = [f for f in wares if f.get("what") == "goods"]
+    if shops:
+        f = max(shops, key=lambda at: number(at, "held"))
+        kinds = ", ".join(f"{number(f, k)} {k}" for k in
+                          ("goods", "weapons", "armour", "talismans", "ashes", "unknown") if number(f, k))
+        s = (f"A shop's goods read {times(len(shops))}, first after {number(shops[0], 'ms') / 1000:.1f} s; the fullest has "
+             f"{number(f, 'rows')} rows ({kinds}), {number(f, 'held')} for sale, {number(f, 'finite')} that run out")
+        for key, word in (("unsure", "not sure"), ("nameless", "without a name"), ("strange", "paid otherwise")):
+            s += f", {number(f, key)} {word}" if number(f, key) else ""
+        said.append(s + ".")
+        if number(f, "odd") or number(f, "unknown"):
+            said.append(f"Against the places in the shops' table: {number(f, 'odd')} rows where the number of pieces and "
+                        f"the flag that counts them don't fit together, {number(f, 'unknown')} of no known kind.")
+    if unread(wares):
+        said.append(f"Shops whose goods could not be read: {unread(wares)}.")
+    shown = [f for f in wares if f.get("what") == "shown"]
+    if shown:
+        said.append(f"Goods were looked at {times(len(shown))}, for {sum(number(f, 'ms') for f in shown) / 1000:.0f} s in "
+                    f"all, with {sum(number(f, 'turns') for f in shown)} turns of the tabs; at most "
+                    f"{max(number(f, 'pictures') for f in shown)} pictures and {max(number(f, 'words') for f in shown)} "
+                    f"descriptions had come, {max(number(f, 'blank') for f in shown)} had no picture.")
+    drawn_ = [f for f in wares if f.get("what") == "pictures"]
+    if drawn_:
+        n, ms = sum(number(f, "drawn") for f in drawn_), sum(number(f, "ms") for f in drawn_)
+        said.append(f"Pictures of goods: {n} drawn" + (f", {ms / n:.0f} ms each" if n else "") +
+                    f", the slowest {max(number(f, 'most_ms') for f in drawn_)} ms; "
+                    f"{sum(number(f, 'missing') for f in drawn_)} not in the game's files.")
+    places = {}
+    for f in wares:
+        if f.get("what") == "place" and number(f, "numbers"):
+            places.setdefault(f.get("of", "?"), []).append(f)
+    for kind, rows in places.items():
+        share = lambda at: number(at, "pictured") / number(at, "numbers")
+        best, own = max(rows, key=share), next((f for f in rows if f.get("own") == "1"), None)
+        s = f"Where the pictures of {kind} stand: "
+        if own is not None:
+            s += (f"the layout's place {number(own, 'place')} has a picture for {number(own, 'pictured')} of "
+                  f"{number(own, 'numbers')} numbers, " + ("so it is right" if share(own) >= 0.9 else "so it is wrong"))
+        if own is None or (share(own) < 0.9 and best is not own):
+            s += ("" if own is None else "; ") + (f"the best is place {number(best, 'place')} with {number(best, 'pictured')} "
+                                                  f"of {number(best, 'numbers')}")
+        said.append(s + ".")
+    return said
+
+
+def blacked_out(run):
+    """Values that our own log took for no word (logline.hpp's Line::word), and so told nobody: a fault of the line's."""
+    n = {}
+    for kind, f, _ in run:
+        for key, value in f.items():
+            if value == "redacted":
+                n[f"{kind} {key}"] = n.get(f"{kind} {key}", 0) + 1
+    return ["Blacked out by the log itself, a fault of ours: " +
+            ", ".join(f"{k} ({c})" for k, c in sorted(n.items(), key=lambda at: (-at[1], at[0]))) + "."] if n else []
+
+
+def repeated(run):
+    """What was asked again and what was said again in a talk (WHY 2120), in counts."""
+    n = {}
+    for kind, f, _ in run:
+        if kind == "said_again":
+            n[f.get("what", "?")] = n.get(f.get("what", "?"), 0) + (number(f, "n") if f.get("what") == "kept" else 1)
+    if not n:
+        return []
+    return [f"Lines of the player's that had been answered before: {n.get('asked', 0)}; replies that began with what was said "
+            f"before and were asked for once more: {n.get('anew', 0)}; sentences left out for it: {n.get('left_out', 0)}, "
+            f"shown all the same as nothing else came: {n.get('kept', 0)}."]
+
+
 # What a speech server came to (en-voice's Fault), in words.
 VOICE_FAULTS = {"stopped": "no longer wanted", "address": "no address that is allowed", "no_connection": "nobody there",
                 "timed_out": "no answer in time", "busy": "the server busy", "refused": "refused",
@@ -323,6 +436,7 @@ def aloud(run):
             back += f.get("again") == "1"
     if not made and not failed:
         return []
+    unheard = failed.pop("stopped", 0)  # no fault of the server's: nobody waited for it any more
     s = f"Voices: {len(made)} sentence{'s' if len(made) != 1 else ''} made"
     if made:
         took, length = (sum(m[i] for m in made) for i in (0, 1))
@@ -335,6 +449,8 @@ def aloud(run):
             f"{n} {VOICE_FAULTS.get(k, k)}" for k, n in sorted(failed.items(), key=lambda at: (-at[1], at[0]))) + ")"
     if again:
         s += f"; {again} asked for once more, {back} of them made then"
+    if unheard:
+        s += f"; {unheard} given up before {'its' if unheard == 1 else 'their'} voice came, as the talk had ended"
     return [s + "."]
 
 
@@ -449,7 +565,10 @@ def answer(run):
                       ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda at: -at[1])))
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
     said += aloud(run)
+    said += repeated(run)
     said += taken(run)
+    said += offered(run)
+    said += blacked_out(run)
     said += faults
     if failed:
         said.append("Calls that failed: " + ", ".join(f"{n} {k}" for k, n in sorted(failed.items())) + ".")

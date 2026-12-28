@@ -7,7 +7,10 @@
 #include <cstdio>
 #include <cstring>
 #include <nlohmann/json.hpp>
+#include <sstream>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include <windows.h>
 
@@ -219,6 +222,17 @@ GraceUiStatus connect(const GraceUiConnectRequest* request, GraceUiConnectAnswer
   GraceUiConnectAnswer out{};
   out.status = g.connect_status;
   out.reason = g.connect_reason;
+  // Its caps: within GraceUI's bound, and (the tests' own rule) none twice.
+  std::vector<std::string> named;
+  std::istringstream words(g.mod_caps);
+  for (std::string word; words >> word;) named.push_back(word);
+  std::sort(named.begin(), named.end());
+  if (g.mod_caps.size() > GRACEUI_CAPS_MAX || std::adjacent_find(named.begin(), named.end()) != named.end()) {
+    out.status = GRACEUI_REFUSED;
+    out.reason = GRACEUI_REFUSED_CAPS;
+    write_out(answer, answer_size, out);
+    return out.status;
+  }
   out.graceui_version = g.version;
   out.abi_minor = GRACEUI_ABI1_MINOR;
   out.floor = g.connect_status == GRACEUI_TOO_OLD ? in.floor : 0;
@@ -301,6 +315,12 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
       ++g.mail_discarded;
       continue;
     }
+    if (m.event.kind == GRACEUI_EVENT_LIST) {
+      GraceUiEvent mods{};
+      (void)read_in(event, kEvent10, mods);
+      if (mods.frame == nullptr || mods.frame_capacity < m.words.size()) return give(event, size, m.event, GRACEUI_FULL);
+      std::memcpy(mods.frame, m.words.data(), m.words.size());
+    }
     return give(event, size, m.event);
   }
   const auto take = [&](auto&& which) {
@@ -327,7 +347,7 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
           out = *it;
           if (g.captures_waiting > 0) --g.captures_waiting;
         }
-        if (it->kind == GRACEUI_EVENT_PICTURE) out = *it;
+        if (it->kind == GRACEUI_EVENT_PICTURE || it->kind == GRACEUI_EVENT_HOTKEY_RELEASED) out = *it;
         g.events.erase(it);
         return give(event, size, out);
       }
@@ -1099,6 +1119,52 @@ GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t panel, const GraceUiPr
   return GRACEUI_OK;
 }
 
+// ABI 1.27's (D519): where one of the mod's panels stands in the world; a null lays it on the display again.
+GraceUiStatus set_panel_place(GraceUiConsumer me, uint64_t panel, const GraceUiPlace* place) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end()) return GRACEUI_REFUSED;
+  if (place == nullptr) {
+    it->second.place.reset();
+    return GRACEUI_OK;
+  }
+  if (place->size < sizeof(GraceUiPlace) || !(place->fov_y > 0.0f)) return GRACEUI_REFUSED;
+  if (it->second.place && place->frame != 0 && place->frame < it->second.place->frame) return GRACEUI_OK;  // let go
+  it->second.place = *place;
+  return GRACEUI_OK;
+}
+
+// ABI 1.27's (D520): a list GraceUI draws; only that it is there is looked at.
+GraceUiStatus set_panel_list(GraceUiConsumer me, uint64_t panel, const char* json, uint64_t length) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end() || length > GRACEUI_LIST_BYTES_MAX) return GRACEUI_REFUSED;
+  it->second.list = json == nullptr ? std::string() : std::string(json, static_cast<std::size_t>(length));
+  ++it->second.lists_given;
+  return GRACEUI_OK;
+}
+
+// ABI 1.28's (D524): the pictures of the mod's lists; only that the sheet could be one is looked at.
+GraceUiStatus set_list_pictures(GraceUiConsumer me, const GraceUiPictureSheet* sheet) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  if (sheet == nullptr) {
+    g.sheet_there = false;
+    return GRACEUI_OK;
+  }
+  if (sheet->size < sizeof(GraceUiPictureSheet) || sheet->pixels == nullptr || sheet->width == 0 || sheet->height == 0 ||
+      sheet->width > GRACEUI_SHEET_SIDE_MAX || sheet->height > GRACEUI_SHEET_SIDE_MAX || sheet->cell_width < 16 ||
+      sheet->cell_height < 16 || sheet->cell_width > 512 || sheet->cell_height > 512 ||
+      sheet->row_bytes < sheet->width * 4) {
+    return GRACEUI_REFUSED;
+  }
+  ++g.sheets;
+  g.sheet_there = true;
+  return GRACEUI_OK;
+}
+
 }  // namespace
 
 void Grace::frame(std::uint64_t time_us) {
@@ -1166,6 +1232,9 @@ Grace::Grace() {
   table.set_hotkey_enabled = &set_hotkey_enabled;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
+  table.set_panel_place = &set_panel_place;
+  table.set_panel_list = &set_panel_list;
+  table.set_list_pictures = &set_list_pictures;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
@@ -1202,6 +1271,16 @@ void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t 
   }
 }
 
+void Grace::let_go(const std::string& action) {
+  if (std::find(caps.begin(), caps.end(), "hotkey-release") == caps.end()) return;
+  for (std::size_t i = 0; i < hotkeys.size(); ++i) {
+    if (hotkeys[i].action != action || !hotkeys[i].enabled) continue;
+    GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY_RELEASED);
+    e.hotkey_id = static_cast<std::uint32_t>(i + 1);
+    queue(*this, e);
+  }
+}
+
 void Grace::warm_up() {
   warmed = true;
   if (display_width == 0) {
@@ -1217,6 +1296,19 @@ void Grace::key(std::uint32_t vk, bool down, bool repeat) {
   e.pressed = down ? 1 : 0;
   e.repeat = repeat ? 1 : 0;
   post(*this, e);
+}
+
+void Grace::choose(std::uint32_t what, const std::string& id) {
+  if (!holding || !holder_events) return;
+  Mail m;
+  m.event = event_of(GRACEUI_EVENT_LIST);
+  m.event.panel_id = holder_panel;
+  m.event.list_event = what;
+  m.event.frame_length = id.size();
+  m.generation = generation;
+  m.words = id;
+  mail.push_back(std::move(m));
+  wake_mod(*this);
 }
 
 void Grace::pointer(float x, float y) {

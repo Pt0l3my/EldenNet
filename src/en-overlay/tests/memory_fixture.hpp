@@ -123,7 +123,12 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper.feeling = "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they "
                      "asked about the lamp as if the answer mattered to them.";
     keeper.written_pt = 9100000;
-    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", Stays::Always, Learned::Seen, "You", true, 900000, {7}}};
+    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", Stays::Always, Learned::Seen, "You", true, 900000, {7}, {}, "k1",
+                                      "curious", {"kindness"}}};
+    keeper.lived = {LivedFacts{"t1", LivedFacts::Kind::Sees, "They listen, and that is rare on this road.", 9100000},
+                    LivedFacts{"t2", LivedFacts::Kind::Sees, "He never asked me for a light.", 9100000,
+                               "Merrit of the Ferry", "ferry_warden"},
+                    LivedFacts{"a1", LivedFacts::Kind::Wants, "To have the oil last the winter.", 9100000}};
     MemberFacts ferry;
     ferry.persona = "ferry_warden";
     ferry.name = "Merrit of the Ferry";
@@ -202,13 +207,20 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper2.last_met_pt = 720000;
     keeper2.here = true;
     keeper2.speaking = false;
-    keeper2.written_pt.reset();
-    keeper2.journal = false;
-    keeper2.summary.clear();
-    keeper2.keepsakes.clear();
+    // They have talked, and what was said is told word for word still.
+    keeper2.written_pt = 665000;
+    keeper2.summary = "The traveller is back, and speaks of the oil.";
+    keeper2.feeling.clear();
+    keeper2.keepsakes = {KeepsakeFacts{"They said they would bring oil for the lamp.", Stays::Ordinary, Learned::Told, "You",
+                                       false, 655000, {11}, {}, "k1", "hopeful", {"plan"},
+                                       {"the Tarnished", "oil", "a promise"}}};
+    keeper2.lived.clear();
+    keeper2.talk = TalkFacts{11, 660000, "I will bring you oil.", 2};
     keeper2.queued = 1;
     second.members = {keeper2};
     second.conversations = {ConversationFacts{12, "lantern_keeper", "Oswin the Lamplighter", 700000, std::nullopt, "",
+                                              2},
+                            ConversationFacts{11, "lantern_keeper", "Oswin the Lamplighter", 650000, 660000, "closed",
                                               2}};
     // A fight beside the lamplighter on this journey, before the talk still open (S14.3.b), and the great foe faced
     // once, still standing (S14.3.f).
@@ -234,6 +246,8 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     second.book = book_fixture();
     first.book->records.resize(3);  // the first journey had not come as far
     m.journeys = {first, second};
+    m.transcripts[11] = {LineFacts{true, "", "I will bring you oil.", 652000},
+                         LineFacts{false, "Oswin the Lamplighter", "Then the lamp has another winter.", 656000}};
     m.transcripts[12] = {LineFacts{true, "", "Is the lamp yours?", 701000},
                          LineFacts{false, "Oswin the Lamplighter", "It keeps me as I keep it.", 704000}};
     return m;

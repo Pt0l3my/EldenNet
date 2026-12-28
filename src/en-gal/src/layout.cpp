@@ -29,6 +29,7 @@ const char* to_string(FieldType type) noexcept {
     case FieldType::Ptr: return "ptr";
     case FieldType::Handle: return "handle";
     case FieldType::Vec3f: return "vec3f";
+    case FieldType::Vec4f: return "vec4f";
     case FieldType::Mat4f: return "mat4f";
     case FieldType::Utf16: return "utf16[n]";
     case FieldType::DlVector: return "dlvector";
@@ -195,6 +196,11 @@ bool Layout::has_leads() const noexcept {
   if (talk_words_ && (lead(talk_words_->status) || lead(talk_words_->sheet.status) || lead_field(talk_words_->sheet.fields))) {
     return true;
   }
+  if (wares_) {
+    const auto lead_sheet = [&](const ParamLayout& p) { return lead(p.status) || lead_field(p.fields); };
+    if (lead(wares_->status) || lead_sheet(wares_->shop)) return true;
+    if (std::ranges::any_of(wares_->things, [&](const auto& t) { return t && lead_sheet(t->sheet); })) return true;
+  }
   return std::any_of(classes_.begin(), classes_.end(),
                      [&](const ClassLayout& c) { return lead(c.status) || lead_field(c.fields); }) ||
          std::any_of(params_.begin(), params_.end(),
@@ -209,6 +215,10 @@ std::uint32_t Layout::max_copy_size() const noexcept {
   }
   for (const ParamLayout& p : params_) most = std::max(most, p.row_size);
   if (talk_words_) most = std::max(most, talk_words_->sheet.row_size);
+  if (wares_) {
+    most = std::max(most, wares_->shop.row_size);
+    for (const auto& t : wares_->things) most = std::max(most, t ? t->sheet.row_size : 0);
+  }
   return most;
 }
 
@@ -227,7 +237,7 @@ struct TypeName {
   FieldType type;
   std::uint32_t size;
 };
-constexpr std::array<TypeName, 16> kTypes = {{{"u8", FieldType::U8, 1},
+constexpr std::array<TypeName, 17> kTypes = {{{"u8", FieldType::U8, 1},
                                               {"u16", FieldType::U16, 2},
                                               {"u32", FieldType::U32, 4},
                                               {"u64", FieldType::U64, 8},
@@ -239,6 +249,7 @@ constexpr std::array<TypeName, 16> kTypes = {{{"u8", FieldType::U8, 1},
                                               {"ptr", FieldType::Ptr, 8},
                                               {"handle", FieldType::Handle, 8},
                                               {"vec3f", FieldType::Vec3f, 12},
+                                              {"vec4f", FieldType::Vec4f, 16},
                                               {"mat4f", FieldType::Mat4f, 64},
                                               {"dlvector", FieldType::DlVector, 16},
                                               {"dlmap", FieldType::DlMap, 16},
@@ -438,8 +449,8 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
                           field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes));
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, mat4f, dlvector and "
-                   "an array of at most 1024 bytes");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, vec4f, mat4f, "
+                   "dlvector and an array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {
@@ -619,6 +630,85 @@ std::vector<std::uint32_t> read_ids(Table& t, std::string_view key, Errors& erro
 constexpr std::array<std::string_view, proto::kItemKinds> kItemNames{"goods_names", "weapon_names", "armour_names",
                                                                      "talisman_names", "ash_names"};
 
+// The table in [wares] of a kind of thing, by proto::ItemKind.
+constexpr std::array<std::string_view, proto::kItemKinds> kWareThings{"goods", "weapons", "armour", "talismans", "ashes"};
+
+// [wares]: the shops' rows and the kinds of things in them (layout.hpp, WaresLayout).
+WaresLayout read_wares(const toml::table& table, Errors& errors) {
+  Table w(table, "wares", errors);
+  WaresLayout out;
+  out.status = read_status(w, errors).value_or(LayoutStatus::Lead);
+  const auto whole = [](const FieldLayout& x) {
+    return !x.is_far && (x.type == FieldType::U8 || x.type == FieldType::U16 || x.type == FieldType::U32 ||
+                         x.type == FieldType::I32);
+  };
+  if (const toml::table* shop = w.table("shop", true)) {
+    read_param(*shop, "shop", "wares.shop", errors, out.shop);
+    constexpr std::array<std::string_view, 9> kFields{"thing", "kind", "price", "coin", "amount", "set", "icon", "offer", "stock"};
+    const auto known = [&](const FieldLayout& x) {
+      return whole(x) && std::ranges::find(kFields, x.name) != kFields.end() &&
+             (x.name != "amount" || x.type == FieldType::U16);
+    };
+    if (!out.shop.field("thing") || !out.shop.field("kind") || !std::ranges::all_of(out.shop.fields, known)) {
+      errors.add("wares.shop.fields", "must be thing and kind and, where known, price, coin, amount (u16), set, icon, offer "
+                                      "and stock (whole numbers)");
+    }
+  }
+  std::vector<std::uint32_t> kinds;
+  for (std::size_t k = 0; k < kWareThings.size(); ++k) {
+    const toml::table* const t = w.table(kWareThings[k], false);
+    if (t == nullptr) continue;
+    const std::string path = "wares." + std::string(kWareThings[k]);
+    Table one(*t, path, errors);
+    WaresLayout::Thing thing;
+    if (const auto kind = one.integer("kind", true, 0, 255)) thing.kind = static_cast<std::uint32_t>(*kind);
+    if (std::ranges::find(kinds, thing.kind) != kinds.end()) errors.add(one.where("kind"), "is another kind's as well");
+    kinds.push_back(thing.kind);
+    const auto tab_of = [&](std::string_view name, const std::string& where) {
+      const auto at = std::ranges::find(proto::kWareTabs, name);
+      if (at == proto::kWareTabs.end()) errors.add(where, "is no tab of the wares");
+      return static_cast<proto::WareTab>(at == proto::kWareTabs.end() ? 0 : at - proto::kWareTabs.begin());
+    };
+    if (const auto tab = one.text("tab", true)) thing.tab = tab_of(*tab, one.where("tab"));
+    if (const toml::table* const tabs = one.table("tabs", false)) {
+      Table groups(*tabs, one.where("tabs"), errors);
+      for (const auto& [name, list] : *tabs) {
+        const proto::WareTab tab = tab_of(name.str(), groups.where(name.str()));
+        for (const std::uint32_t group : read_ids(groups, name.str(), errors)) thing.groups.emplace_back(group, tab);
+      }
+      groups.done();
+    }
+    if (const auto by = read_ids(one, "by_number", errors); !by.empty()) {
+      if (by.size() != 2 || by[0] == 0 || by[1] == 0) {
+        errors.add(one.where("by_number"), "must be two numbers above 0");
+      } else {
+        thing.div = by[0];
+        thing.mod = by[1];
+      }
+    }
+    thing.infos = read_ids(one, "infos", errors);
+    thing.words = read_ids(one, "words", errors);
+    if (thing.infos.size() > 4) errors.add(one.where("infos"), "has more than 4 tables");
+    if (thing.words.size() > 4) errors.add(one.where("words"), "has more than 4 tables");
+    if (const toml::table* sheet = one.table("sheet", true)) {
+      read_param(*sheet, std::string(kWareThings[k]), path + ".sheet", errors, thing.sheet);
+      const auto known = [&](const FieldLayout& x) { return whole(x) && (x.name == "icon" || x.name == "group"); };
+      if (!thing.sheet.field("icon") || !std::ranges::all_of(thing.sheet.fields, known)) {
+        errors.add(path + ".sheet.fields", "must be icon and, where known, group (whole numbers)");
+      }
+      if (thing.sheet.row_size > proto::kWareRow) errors.add(path + ".sheet.row_size", "is larger than a thing's row may be");
+      if (!thing.groups.empty() && !thing.sheet.field("group") == (thing.div == 0)) {
+        errors.add(one.where("tabs"), "needs either the sheet's group or by_number");
+      }
+    }
+    one.done();
+    out.things[k] = std::move(thing);
+  }
+  if (kinds.empty()) errors.add("wares", "names no kind of thing");
+  w.done();
+  return out;
+}
+
 // Places of the gear, each below the array's length and none named twice.
 std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool required, std::size_t most,
                                        std::vector<std::uint32_t>& taken, Errors& errors) {
@@ -677,6 +767,10 @@ JointsLayout read_joints(const toml::table& table, Errors& errors) {
     if (const auto model = r.integer("model", true, 0, 9999)) b.model = *model;
     if (const auto neck = r.integer("neck", true, 0, 1023)) b.neck = static_cast<std::uint32_t>(*neck);
     if (const auto head = r.integer("head", true, 0, 1023)) b.head = static_cast<std::uint32_t>(*head);
+    if (const auto axes = r.text("axes", false)) {
+      b.own_axes = *axes == "body";
+      if (!b.own_axes && *axes != "world") errors.add(r.where("axes"), "must be \"world\" or \"body\"");
+    }
     between("neck_mm", 5000, b.neck_from_m, b.neck_to_m);
     between("up_mm", 50000, b.low_m, b.high_m);
     if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);
@@ -1233,6 +1327,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     w.done();
     layout.talk_words_ = std::move(out);
   }
+  if (const toml::table* wares = root.table("wares", false)) layout.wares_ = read_wares(*wares, errors);
   if (const toml::table* fmg = root.table("fmg", false)) {
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
@@ -1345,6 +1440,14 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     }
     if (layout.talk_words_ && layout.talk_words_->sheet.slot >= layout.param_list_->len) {
       errors.add("talk_words.sheet.slot", "is past the end of param_list");
+    }
+    if (layout.wares_) {
+      if (layout.wares_->shop.slot >= layout.param_list_->len) errors.add("wares.shop.slot", "is past the end of param_list");
+      for (const auto& t : layout.wares_->things) {
+        if (t && t->sheet.slot >= layout.param_list_->len) {
+          errors.add("wares." + t->sheet.name + ".sheet.slot", "is past the end of param_list");
+        }
+      }
     }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
@@ -1499,6 +1602,20 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         refuse("talk_words.sheet");
       } else {
         refuse_fields("talk_words.sheet", words->sheet.fields);
+      }
+    }
+    if (const auto& wares = layout.wares_) {
+      const auto sheet = [&](const std::string& path, const ParamLayout& p) {
+        if (p.status == LayoutStatus::Lead) {
+          refuse(path);
+        } else {
+          refuse_fields(path, p.fields);
+        }
+      };
+      if (wares->status == LayoutStatus::Lead) refuse("wares");
+      sheet("wares.shop", wares->shop);
+      for (const auto& t : wares->things) {
+        if (t) sheet("wares." + t->sheet.name + ".sheet", t->sheet);
       }
     }
     for (const ItemEntry& i : layout.items_) {

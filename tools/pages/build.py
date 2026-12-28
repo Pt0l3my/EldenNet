@@ -39,7 +39,9 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 41  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.41's window to choose from, chosen row
+PROTOCOL_MINOR = 44  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.44's window for a row's words
+#                     (`words`, D511; GraceUI 0.2.190); 1.43's own things in the search
+#                     at the top (D508; GraceUI 0.2.188); 1.41's window to choose from, chosen row
 #                     with an action and file's name (D502 to D504; GraceUI 0.2.185); 1.40's chosen row in a form and in a
 #                     drop zone, and several files there (D499, D500; GraceUI 0.2.184); 1.39's file for the browser and
 #                     24 sensitive commands a space (D464, D467; GraceUI 0.2.171); 1.38's example in a text
@@ -65,7 +67,7 @@ PROTOCOL_MINOR = 41  # the floor's (GraceUI refuses page data of a newer minor, 
 # Of a space (GraceUI's protocol.toml).
 MOST_COMMANDS = {"commands": 64, "sensitive_commands": 32, "download_commands": 4, "file_commands": 4}
 SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "sensitive_commands", "download_commands",
-                "file_commands", "quick", "scope")
+                "file_commands", "quick", "scope", "finds")
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
@@ -103,7 +105,7 @@ def documents(text):
         "topics": source.get("topic", []),
         "commands": space.get("commands", []),
     }
-    for optional in ("slow_commands", "sensitive_commands", "download_commands", "file_commands", "quick", "scope"):
+    for optional in ("slow_commands", "sensitive_commands", "download_commands", "file_commands", "quick", "scope", "finds"):
         if optional in space:
             space_pages[optional] = space[optional]
     within(space_pages, "space.toml")
@@ -197,7 +199,7 @@ def off_game(space_pages, settings, text):
     source = tomllib.loads(text)
     only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "commands", "map", "page", "say"))
     leave = source.get("leave", {})
-    only("off_game.toml's [leave]", leave, ("pages", "quick", "actions", "tabs", "sections", "blocks"))
+    only("off_game.toml's [leave]", leave, ("pages", "quick", "actions", "row_actions", "tabs", "sections", "blocks"))
     full = space_pages
     out = copy.deepcopy(full)
 
@@ -210,7 +212,8 @@ def off_game(space_pages, settings, text):
     by_id = {p["id"]: p for p in out["pages"]}
     actions, tabs = split(leave.get("actions", []), 2, "action"), split(leave.get("tabs", []), 2, "tab")
     sections, blocks = split(leave.get("sections", []), 2, "section"), split(leave.get("blocks", []), 3, "block")
-    for page_id in [*actions, *tabs, *sections, *blocks]:
+    row_actions = split(leave.get("row_actions", []), 3, "row action")
+    for page_id in [*actions, *row_actions, *tabs, *sections, *blocks]:
         if page_id not in by_id:
             raise SourceError(f"off_game: there is no page {page_id}")
     for page in out["pages"]:
@@ -226,6 +229,15 @@ def off_game(space_pages, settings, text):
                     del holder["actions"]
         if found != set(want):
             raise SourceError(f"off_game: {page['id']} has no action {', '.join(sorted(set(want) - found))}")
+        for section, action in row_actions.get(page["id"], []):
+            held = [b for group in sections_of(page) for s in group if s["id"] == section
+                    for b in s.get("blocks", []) if any(a["id"] == action for a in b.get("row_actions", []))]
+            if not held:
+                raise SourceError(f"off_game: {page['id']}/{section} has no row action {action}")
+            for block in held:
+                block["row_actions"] = [a for a in block["row_actions"] if a["id"] != action]
+                if not block["row_actions"]:
+                    del block["row_actions"]
         if page["id"] in tabs:
             lost_tabs = [t for (t,) in tabs[page["id"]]]
             page["tabs"] = without(page["tabs"], lost_tabs, page["id"])

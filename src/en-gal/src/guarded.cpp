@@ -208,7 +208,11 @@ std::optional<bool> ObjView::bit(const FieldLayout* f) const noexcept {
 
 std::optional<float> ObjView::f32(const FieldLayout* f, std::size_t i) const noexcept {
   if (f == nullptr) return std::nullopt;
-  const std::size_t n = f->type == FieldType::F32 ? 1 : f->type == FieldType::Vec3f ? 3 : f->type == FieldType::Mat4f ? 16 : 0;
+  const std::size_t n = f->type == FieldType::F32     ? 1
+                        : f->type == FieldType::Vec3f ? 3
+                        : f->type == FieldType::Vec4f ? 4
+                        : f->type == FieldType::Mat4f ? 16
+                                                      : 0;
   if (i >= n) return std::nullopt;
   const auto v = raw(f->at() + static_cast<std::uint32_t>(4 * i), 4);
   if (!v) return std::nullopt;

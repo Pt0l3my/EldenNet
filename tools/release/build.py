@@ -2,7 +2,8 @@
 """Builds EldenNet's own package, the one a player unpacks anywhere on the PC (O269 and O271, proposals 0019 and 0020;
 DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing). The zip holds one folder, EldenNet, and in it lies what the
 launcher puts into a game's folder: EldenNet.exe, which is eldennet-launcher.exe under its installed name; a folder
-EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and SHA256SUMS;
+EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, search.model, gal/, the licences, README.txt
+and SHA256SUMS;
 and the folder GraceUI this EldenNet is pinned to. Nothing else lies there. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
@@ -53,6 +54,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
 PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
 STEPS = os.path.join(HERE, "steps")
+PINS = REPO  # whose cmake/search_model.cmake names the search model's sum
 DOWNLOAD = "EldenNet"  # the zip's one folder, so that unpacking it anywhere leaves nothing loose (the owner, 2026-12-26)
 HOME = "EldenNet/"  # in it: the folder everything of ours but the one program goes into
 PROGRAM = "EldenNet.exe"
@@ -119,8 +121,12 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
-    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
-        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
+    # What writes to the running game: the trials' file is a test package's of its own, and no play's (O268); the one that
+    # hides the game's lines waits for the owner's yes to a package (O267). A loader has the name in Windows' wide letters.
+    for writer, what in (("eldennet-trial", "the trial that writes to the game (O268)"),
+                         ("eldennet-hand", "the file that hides the game's lines (O267), which no package has yet")):
+        if writer.encode() in data or writer.encode("utf-16-le") in data:
+            raise Refused("eldennet.dll knows " + what)
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
     check_says_who(name, data)
@@ -237,6 +243,20 @@ def graceui_files(tree, repo=REPO):
     return files, version
 
 
+def search_model(build):
+    """The net that finds a character's memories (O284), as this checkout pins it."""
+    with open(os.path.join(PINS, "cmake", "search_model.cmake"), encoding="utf-8") as f:
+        pinned = re.search(r"^set\(EN_SEARCH_SHA256 ([0-9a-f]{64})\)$", f.read(), re.M).group(1)
+    try:
+        with open(os.path.join(build, "search", "search.model"), "rb") as f:
+            data = f.read()
+    except OSError:
+        raise Refused("the build has no search model: configure it once with the network there") from None
+    if hashlib.sha256(data).hexdigest() != pinned:
+        raise Refused("the build's search model isn't the one this checkout pins")
+    return data
+
+
 def notices(build):
     """THIRD-PARTY-NOTICES.txt: the licence of each library the two programs hold, unchanged, and where GraceUI's own
     files keep theirs."""
@@ -251,7 +271,9 @@ def notices(build):
              os.path.join(REPO, "third_party", "graceui-sys", "LICENSE")),
             ("libogg 1.3.5 (https://xiph.org/ogg/)", os.path.join(build, "_deps", "libogg-1.3.5", "COPYING")),
             ("libvorbis 1.3.7 (https://xiph.org/vorbis/)", os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING")),
-            ("dr_mp3 0.7.4 (https://github.com/mackron/dr_libs)", os.path.join(build, "_deps", "dr_mp3-0.7.4", "LICENSE"))]
+            ("dr_mp3 0.7.4 (https://github.com/mackron/dr_libs)", os.path.join(build, "_deps", "dr_mp3-0.7.4", "LICENSE")),
+            ("bge-small-en-v1.5 (https://huggingface.co/BAAI/bge-small-en-v1.5)",
+             os.path.join(REPO, "third_party", "bge-small", "LICENSE"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
            "EldenNet.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
@@ -259,7 +281,9 @@ def notices(build):
            "(https://www.sqlite.org/copyright.html). eldennet-devkit.exe holds nlohmann/json, and libogg and libvorbis",
            "by the Xiph.Org Foundation, under the BSD 3-clause licence: they decode the voices in your own game. It also",
            "holds dr_mp3, by David Reid, with minimp3, by lieff, in it, which their authors gave to the public domain: it",
-           "reads the MP3 files that you hand in for a voice. The licence texts follow, unchanged. Dear ImGui's",
+           "reads the MP3 files that you hand in for a voice. search.model is bge-small-en-v1.5, a small neural net by the",
+           "Beijing Academy of Artificial Intelligence, under the MIT licence, its numbers made shorter: it finds which of",
+           "a character's memories your line is about, on your PC. The licence texts follow, unchanged. Dear ImGui's",
            "core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean Barrett (taken under the MIT licence, of",
            "their choice of it or the public domain), and the ProggyClean and ProggyForever fonts (MIT licence);",
            "GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime (/MT) is linked into each program as",
@@ -350,6 +374,7 @@ def package(kind, build, graceui, engine, out):
             data = f.read()
         check_program(name, data, label, kind)
         files.append((name, data))
+    files.append(("search.model", search_model(build)))
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace

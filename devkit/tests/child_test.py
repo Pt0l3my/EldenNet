@@ -79,13 +79,15 @@ def textures(images):
     return b"TPF\0" + struct.pack("<IIBBBB", len(rest), len(images), 0, 3, 1, 0) + heads + rest
 
 
+def plain(c):
+    """A colour of a block as four bytes of a pixel."""
+    return bytes([((c >> 11) * 255 * 2 + 31) // 62, ((c >> 5 & 63) * 255 * 2 + 63) // 126,
+                  ((c & 31) * 255 * 2 + 31) // 62, 255])
+
+
 def picture(wide, high, colour):
     """The blocks of a picture of `wide` by `high` blocks, each of the colour that colour(column, row) gives, and what
     its tiles are: tile(level, column, row) of the levels at which a block is a whole number of pixels."""
-    def plain(c):
-        return bytes([((c >> 11) * 255 * 2 + 31) // 62, ((c >> 5 & 63) * 255 * 2 + 63) // 126,
-                      ((c & 31) * 255 * 2 + 31) // 62, 255])
-
     def tile(level, column, row):
         side, out, seen = 4 >> level, bytearray(), 0
         for y in range(row * 256, row * 256 + 256):
@@ -101,6 +103,22 @@ def icon_pictures():
     """The two pictures in the invented icons: one of 1200 by 300 pixels, and one of 12 by 8."""
     return (picture(300, 75, lambda x, y: (x * 219 + y * 877) & 0xFFFF),
             picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
+
+
+def low_colour(x, y):
+    return (x * 1021 + y * 4093) & 0xFFFF
+
+
+def low_picture():
+    """The low quality of the wide icon, of 512 by 200 pixels: squares of 8 pixels, each of one colour."""
+    return picture(128, 50, lambda x, y: low_colour(x // 2, y // 2))[0]
+
+
+def low_small(side):
+    """The same made small: how wide, how high and its pixels."""
+    by = 512 // side
+    return side, 200 // by, b"".join(plain(low_colour(x * by // 8, y * by // 8))
+                                     for y in range(200 // by) for x in range(side))
 
 
 def upright(half, low, high):
@@ -261,8 +279,8 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
         [("x\\MENU_MapTile_M%02d.mtmsk" % sheet, lib.masks_of(rows)) for sheet, rows in masks])
     whole["/menu/71_maptile.tpfbhd"], whole["/menu/71_maptile.tpfbdt"] = lib.split_binder(
         [("x\\MENU_MapTile_%s.tpf.dcx" % name, content) for name, content in tiles])
-    # An icon of 1200 by 300 pixels and what else its pack holds; one in the low quality alone; one that is no pack; one
-    # that says it is larger than the reader takes; and one without a number.
+    # An icon of 1200 by 300 pixels and what else its pack holds, and another picture in its low quality; one in the low
+    # quality alone; one that is no pack; one that says it is larger than the reader takes; and one without a number.
     wide, small = icon_pictures()
     icon = textures([("Quillonberry", 1200, 300, b"DXT1", wide[0]), ("Marrow", 8, 8, b"DXT5", bytes(64)),
                      ("Westfennel\n\u2014", 12, 8, b"DXT1", small[0])])
@@ -271,7 +289,8 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
     huge[0x1C:0x20] = struct.pack(">I", (256 << 20) + 1)
     for place, icons in (("hi", [("Knowledge_00030", icon), ("Knowledge_00012", b"no pack at all, of any kind"),
                                  ("Other", icon), ("Knowledge_00040", bytes(huge))]),
-                         ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
+                         ("low", [("Knowledge_00030", textures([("Brack", 512, 200, b"DXT1", low_picture())])),
+                                  ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
     # Four characters: one with a shape and colours for the first of its pieces, one whose binder has no model, one that is
@@ -321,8 +340,6 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
     talks below a million lie in the file that is no map's, as in the game. `common` is of voices likewise, in the bank that goes
     by no number, each with its recording or with the seconds that it is silent for; `plays` may have such pairs too."""
     h, lib = helpers("cli_test"), helpers("library_test")
-    rng = random.Random(17)
-    key = h.pair(rng)
     files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])), ("B.fmg", h.text_table(words[1], words[0]))]),
              "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
                  ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in bodies]),
@@ -334,6 +351,13 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
              "/enus/wem/12/123456.wem": silence(4)}
     if common:
         files["/enus/vcmain.bnk"] = lib.sound_bank(common)
+    return small_game(work, name, files)
+
+
+def small_game(work, name, files):
+    h = helpers("cli_test")
+    rng = random.Random(17)
+    key = h.pair(rng)
     folder = os.path.join(work, name)
     os.makedirs(folder)
     bhd, bdt = h.archive(rng, files, key)
@@ -341,6 +365,26 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
         with open(os.path.join(folder, "agame" + end), "wb") as f:
             f.write(data)
     return os.path.join(folder, "agame.exe")
+
+
+def with_a_list(work, name, menus):
+    """A game with one person alone, whose list has five rows: one with a line behind it, one behind a flag, one that opens
+    something with two numbers, one that hangs on something that is no flag, and one that only leaves. Behind the second is
+    a question. `menus` are the tables of the menus' texts, by number: a first number, and the texts from there on."""
+    h, lib = helpers("cli_test"), helpers("library_test")
+    p, asks = lib.plain, lib.asks
+    texts = {} if menus is None else {"/msg/engus/menu.msgbnd.dcx": h.binder(
+        [("T%d.fmg" % n, h.text_table(some, first), n) for n, (first, some) in menus.items()])}
+    states = [([(asks(56, 1), 1)], []),
+              ([(asks(23, 1), 2), (asks(23, 2), 4), (asks(23, 3), 3), (asks(203, 1), 5)],
+               [(1, 20, ()), (1, 19, (p(1), p(900), p(-1))), (5, 19, (lib.is_set(3_443), p(2), p(901), p(-1))),
+                (1, 19, (p(3), p(902), p(-1))), (5, 19, (asks(16, 1), p(4), p(903), p(-1))), (1, 19, (p(99), p(904), p(-1)))]),
+              ([(p(1), 0)], [lib.says(5_000)]), ([(p(1), 0)], [(1, 22, (p(100_500), p(100_549)))]),
+              ([(asks(22, 1), 2), (asks(22, 2), 0)], [(1, 17, (p(8), p(31), p(3), p(4), p(2)))]), ([], [])]
+    return small_game(work, name, {
+        **texts, "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
+            ["c0000"], [(2, 0, 77, (12, 712_000_010), (0, 0, 0), (0, 0, 0))]),
+        "/script/talk/m12_01_00_00.talkesdbnd.dcx": h.binder([("x\\t712000010.esd", lib.talk_script(states))])})
 
 
 def cut(pixels, columns):
@@ -390,6 +434,11 @@ def main():
     hushed = voices_alone(os.path.abspath(a.work), "silent voices", (712_000_000, ["fen"]), [(77, 41, 712_000_010)],
                           [(712_000_010, [71_200_000])], [712_000_000, (8_000, 3.5), (8_001, 0.25)],
                           [(9_000, 12.0), (9_001, 3.5), (9_002, 123_456), (9_003, 61.0)])
+    # The game's own table first, then the expansion's; and one of the same numbers that is no list's.
+    listed = with_a_list(os.path.abspath(a.work), "a list", {
+        1: (900, ["never"] * 5), 33: (900, ["Quillonberry", "", None, "Marrow \u2014 fen"]),
+        366: (900, ["never", "Westfennel", "Härrow", "never"]), 466: (31, ["Fen?"])})
+    unread = with_a_list(os.path.abspath(a.work), "a list without texts", None)
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -399,7 +448,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 13}, path_of(exe))
+        return message({"t": "open", "v": 16}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -437,7 +486,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 13, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 16, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -509,6 +558,19 @@ def main():
         return {"t": "image", "id": id_, "kind": "icons", "number": number, "image": turn, "level": level,
                 "column": column, "row": row}, answer
 
+    def little(id_, number, side, want):
+        """`want` is a fault's word, or how wide and how high the picture is and its pixels, each of them seen."""
+        answer = ({"t": "fault", "id": id_, "why": want} if isinstance(want, str) else
+                  ({"t": "small", "id": id_, "width": want[0], "height": want[1], "seen": want[0] * want[1]}, want[2]))
+        return {"t": "small", "id": id_, "kind": "icons", "number": number, "side": side}, answer
+
+    def pictured(id_, numbers, want):
+        return ({"t": "pictured", "id": id_, "kind": "icons", "numbers": numbers},
+                {"t": "pictured", "id": id_, "numbers": want})
+
+    whole_small = small(0, 0, 0)[1]
+    whole_small = 12, 8, b"".join(whole_small[y * 1024:y * 1024 + 48] for y in range(8))
+
     pictures = [
         ({"t": "packs", "id": 50, "kind": "icons"}, {"t": "packs", "id": 50, "packs": 4, "first": 7}),
         pack(51, 30, "high", 12, 40, [("Quillonberry", "bc1", 1200, 300, 4, 1), ("Marrow", "bc3", 8, 8, 0, 1),
@@ -527,6 +589,14 @@ def main():
         image(68, 30, 2, 0, 0, 0, small(0, 0, 0)), image(69, 30, 3, 0, 0, 0, "not_found"),
         image(70, 7, 0, 0, 0, 0, small(0, 0, 0)), image(71, 31, 0, 0, 0, 0, "not_found"),
         image(72, 12, 0, 0, 0, 0, "malformed"),
+        # Small ones, whole: from the low quality where there is one, and the pack that is looked at stays the high one.
+        little(73, 30, 256, low_small(256)), little(74, 30, 128, low_small(128)),
+        image(75, 30, 0, 0, 0, 0, wide(0, 0, 0)), little(76, 30, 64, low_small(64)),
+        little(77, 7, 64, whole_small), little(78, 7, 256, whole_small), little(79, 31, 128, "not_found"),
+        little(80, 12, 128, "malformed"), little(81, 40, 128, "too_large" if a.oodle else "no_oodle"),
+        # Which have one at all, in either quality and whether or not it can be read.
+        pictured(82, [0, 6, 7, 8, 12, 30, 31, 40, 4294967295], [7, 12, 30, 40]), pictured(83, [31], []),
+        pictured(84, [], []),
     ]
 
     def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
@@ -590,6 +660,37 @@ def main():
             lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
             lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
     talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
+    # A person's lists (0013 section 25): with the words of what is sure.
+    def lists(id_, of, talk_=0, on=(), off=(), known=(), found=(), under=(), rows=(), asks=(), opens=(), needs=(), words="", **who):
+        body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
+        return (message({"t": "choices", "id": id_, **body, "on": list(on), "off": list(off), "known": [list(k) for k in known]}),
+                ({"t": "choices", "id": id_, "of": of, "talk": talk_, "lists": list(found), "under": list(under),
+                  "rows": list(rows), "asks": list(asks), "opens": list(opens), "needs": list(needs), "more": False},
+                 words.encode()))
+
+    def answer_rows(second, fourth):
+        """The five rows: of the second and the fourth how many bytes of words, none when they aren't sure."""
+        return [[0, 1, 900, True, 12, "lines"], [0, 2, 901, second is not None, second or 0, "list"], [0, 3, 902, True, 7, "calls"],
+                [0, 4, 903, fourth is not None, fourth or 0, "leaves"], [0, 99, 904, True, 0, "leaves"]]
+
+    mine, shop, box = "talk", [[2, 22, 100_500, 100_549, True]], ["list", True, None, 0]
+    choices = [lists(20, mine, 712_000_010, found=[box, ["box", False, 31, 0]], under=[[1, 0, 2]], opens=shop, needs=[3_443],
+                     rows=[*answer_rows(None, None), [1, 1, None, False, 0, "lines"], [1, 2, None, False, 0, "nothing"]],
+                     asks=[[3, 16]], words="QuillonberryHärrow", entity=77, row=12, **here_),
+               lists(21, mine, 712_000_010, on=[3_443], known=[(16, 1)], opens=shop, under=[[1, 0, 2]],
+                     found=[box, ["box", False, 31, 4]],
+                     rows=[*answer_rows(10, 14), [1, 1, None, True, 0, "lines"], [1, 2, None, True, 0, "nothing"]],
+                     words="Fen?QuillonberryWestfennelHärrowMarrow \u2014 fen", talk=712_000_010),
+               lists(22, "unknown", entity=78, row=12, **here_)]
+    talk("a person's lists", opening(listed) + b"".join(q for q, _ in choices),
+         [lambda fields, body: fields["t"] == "ready", *(w for _, w in choices)], 0)
+    # Of the other game: a talk whose texts no table has, and somebody without a talk. And one without the menus' texts.
+    choices = [lists(20, mine, 712_000_010, found=[box], rows=[[0, 1, 900, True, 0, "lines"], [0, 2, 777, True, 0, "nothing"]],
+                     talk=712_000_010),
+               lists(21, "silent", row=14, **here_)]
+    talk("lists without words", start + b"".join(q for q, _ in choices), [ready, *(w for _, w in choices)], 0)
+    talk("lists without texts", opening(unread) + lists(23, mine, talk=712_000_010)[0],
+         [lambda fields, body: fields["t"] == "ready", {"t": "fault", "id": 23, "why": "not_found"}], 0)
     # Everybody with a voice, by the texts and the banks alone: one speaker, whose bodies stand on one map.
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
@@ -687,12 +788,12 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 13})
+    alone = message({"t": "no_game", "v": 16})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 13, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 16, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
@@ -743,9 +844,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 13})),
-            ("not a full path", message({"t": "open", "v": 13}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 13}, b"/a")),
+            ("no path", message({"t": "open", "v": 16})),
+            ("not a full path", message({"t": "open", "v": 16}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 16}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),

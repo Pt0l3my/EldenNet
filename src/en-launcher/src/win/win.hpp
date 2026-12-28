@@ -126,6 +126,7 @@ struct Paths {
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing
   fs::path gal;      // home\gal, or --gal
+  fs::path downloads;  // the player's Downloads folder; one of that name in --appdata's; empty: Windows didn't say
 };
 
 // ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----

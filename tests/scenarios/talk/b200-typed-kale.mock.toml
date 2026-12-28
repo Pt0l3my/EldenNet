@@ -1,0 +1,18 @@
+# The replies of b200-typed-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The road is quiet enough today."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Folk are slow to trust a stranger."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He rides still, they say."
+first_token_ms = 600
+chunk_ms = 40

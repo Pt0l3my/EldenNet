@@ -21,12 +21,21 @@ void run_task(TaskBody& body, const FrameCtx& frame) noexcept {
   });
 }
 
+void look_task(TaskBody& body, const FrameCtx& frame) noexcept {
+  if (proto::tripped(proto::Component::Task)) return;
+  proto::ffi_guard(proto::Component::Task, [&] {
+    const GameThread gt = GameThread::issue();
+    body.look(gt, frame);
+  });
+}
+
 TaskOptions own_thread_options() noexcept {
   TaskOptions o;
   o.provider = FrameProvider::OwnThread;
   o.period_us = 100'000;            // about ten snapshots a second
   o.throttled_period_us = 200'000;  // five while throttled
   o.torn_steps = 2;                 // some 33 and 67 ms after the first, still within the period
+  o.look_us = 2'000;                // a few looks in each of the game's frames, at 120 of them a second too
   return o;
 }
 
@@ -49,11 +58,21 @@ BackendOptions own_thread_backend(const BackendOptions& base) noexcept {
 std::uint64_t ReaderLoop::step() noexcept {
   const std::uint64_t now = sys_.now_us();
   const std::uint64_t dt = last_us_ == 0 || now < last_us_ ? 0 : now - last_us_;
-  last_us_ = now;
-  ++steps_;
-  run_task(body_, FrameCtx{now, static_cast<std::uint32_t>(dt > 0xFFFF'FFFFu ? 0xFFFF'FFFFu : dt)});
-  const std::uint64_t took = sys_.now_us() - now;
-  return took + 1'000 >= tick_us_ ? 1'000 : tick_us_ - took;
+  const FrameCtx frame{now, static_cast<std::uint32_t>(dt > 0xFFFF'FFFFu ? 0xFFFF'FFFFu : dt)};
+  // A clock that went back is no reason to wait.
+  if (last_us_ == 0 || now >= due_us_ || now < last_us_) {
+    last_us_ = now;
+    due_us_ = now + tick_us_;
+    ++steps_;
+    run_task(body_, frame);
+  } else {
+    look_task(body_, frame);
+  }
+  const std::uint64_t done = sys_.now_us();
+  const std::uint64_t look = body_.look_us();
+  std::uint64_t wait = done + 1'000 >= due_us_ ? 1'000 : due_us_ - done;
+  if (look != 0) wait = std::min(wait, std::max<std::uint64_t>(look, 1'000));
+  return wait;
 }
 
 const char* to_string(TaskState s) noexcept {
@@ -149,11 +168,11 @@ void GalTask::tick_running(const GameThread& gt, const FrameCtx& frame) {
       }
     }
   }
-  // The render feed, every invocation while the core tracks anyone (ARCH §7.4).
-  if (!backend_.tracked().empty()) {
-    feed_.seq = status_.render_feeds.fetch_add(1, std::memory_order_relaxed) + 1;
-    feed_.qpc_us = frame.qpc_now_us;
-    if (backend_.render_feed(gt, backend_.tracked(), feed_)) io_.push_render(feed_);
+  // The render feed while the core tracks anyone (ARCH §7.4): every invocation, or on the looks' own beat.
+  if (opts_.look_us != 0) {
+    look(gt, frame);
+  } else if (!backend_.tracked().empty() && backend_.render_feed(gt, backend_.tracked(), feed_)) {
+    give(frame);
   }
   // R10: time-based cadence. A hitch counts for at most 1 s, and at most one snapshot is built an invocation.
   const std::uint64_t now = frame.qpc_now_us;
@@ -164,11 +183,60 @@ void GalTask::tick_running(const GameThread& gt, const FrameCtx& frame) {
   if (acc_us_ >= period) {
     acc_us_ = std::min(acc_us_ - period, period);
     talk();
+    wares();
     build(gt, frame);
     talk();
+    wares();
   }
   flush(gt);
-  if (backend_.inert()) go_inert(InertWhy::Structural);
+  if (backend_.inert()) {
+    go_inert(InertWhy::Structural);
+  } else {
+    io_.after_step(gt, backend_, now);
+  }
+}
+
+void GalTask::give(const FrameCtx& frame) {
+  feed_.seq = status_.render_feeds.fetch_add(1, std::memory_order_relaxed) + 1;
+  feed_.qpc_us = frame.qpc_now_us;
+  given_us_ = frame.qpc_now_us;
+  others_since_us_ = 0;
+  io_.push_render(feed_);
+}
+
+std::uint64_t GalTask::look_us() const noexcept {
+  return status_.state.load(std::memory_order_relaxed) == TaskState::Running && !backend_.tracked().empty()
+             ? opts_.look_us
+             : 0;
+}
+
+// A feed for each frame of the game's: it moves the camera once in one, so the camera is the clock. Whatever else has
+// moved goes with it, or by itself after a while where the camera stands still.
+void GalTask::look(const GameThread& gt, const FrameCtx& frame) {
+  if (look_us() == 0) return;
+  const std::uint64_t t0 = sys_.now_us();
+  const auto camera = [](const proto::RenderFeed& a, const proto::RenderFeed& b) {
+    return a.camera_ok == b.camera_ok && a.view == b.view && a.fov_rad == b.fov_rad && a.aspect == b.aspect;
+  };
+  const std::uint64_t now = frame.qpc_now_us;
+  if (backend_.render_feed(gt, backend_.tracked(), seen_)) {
+    bool due = given_us_ == 0 || now < given_us_ || now - given_us_ >= opts_.rest_us;
+    if (!due && !camera(seen_, feed_)) {
+      // The game writes it while we read: one that isn't the same twice is half of each, and is looked at again.
+      due = backend_.render_feed(gt, backend_.tracked(), again_).has_value() && camera(seen_, again_);
+      if (!due) status_.looks_torn.fetch_add(1, std::memory_order_relaxed);
+      if (due) turned_us_ = now;
+    } else if (!due && !(seen_.heads == feed_.heads && seen_.self == feed_.self && seen_.self_ok == feed_.self_ok)) {
+      if (others_since_us_ == 0) others_since_us_ = now;
+      due = now - others_since_us_ >= opts_.others_us && now - turned_us_ >= opts_.still_us;
+    }
+    if (due) {
+      feed_ = seen_;
+      give(frame);
+    }
+  }
+  status_.looks.fetch_add(1, std::memory_order_relaxed);
+  status_.look_us.record(sys_.now_us() - t0);
 }
 
 // The talk's channel: what a reading told goes out, and the next ask goes in once the one before is answered.
@@ -180,6 +248,18 @@ void GalTask::talk() noexcept {
   talk_told_ = 0;
   if (!backend_.talk_busy() && io_.pop_talk(talk_ask_) && backend_.ask_talk(talk_ask_)) {
     status_.talk_asks.fetch_add(1, std::memory_order_relaxed);
+  }
+}
+
+// The wares' channel, in the same way.
+void GalTask::wares() noexcept {
+  const auto told = backend_.wares_told();
+  while (wares_told_ < told.size() && io_.push_wares(told[wares_told_])) ++wares_told_;
+  if (wares_told_ < told.size()) return;
+  if (!told.empty()) backend_.wares_taken();
+  wares_told_ = 0;
+  if (!backend_.wares_busy() && io_.pop_wares(wares_ask_) && backend_.ask_wares(wares_ask_)) {
+    status_.wares_asks.fetch_add(1, std::memory_order_relaxed);
   }
 }
 

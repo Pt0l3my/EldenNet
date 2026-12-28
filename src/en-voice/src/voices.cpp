@@ -69,6 +69,13 @@ Voices::Piece* Voices::piece(proto::SpeechId id) {
 Line Voices::line_of(const std::string& persona, std::string text) const {
   Line l;
   l.text = std::move(text);
+  if (persona == proto::kPlayerVoice) {
+    l.called = "Tarnished";
+  } else if (const auto who = called_.find(persona); who != called_.end()) {
+    l.called = who->second;
+  } else {
+    l.called = persona;
+  }
   if (const auto it = cast_.samples.find(persona); it != cast_.samples.end()) {
     l.sample = it->second;
   } else {
@@ -84,7 +91,6 @@ SpeechNote Voices::note_of(const Line& l) const {
   if (l.sample) {
     n.of = l.sample == cast_.everyone ? Of::Everyone : l.sample->from_game ? Of::Game : Of::File;
     n.sample_ms = l.sample->length_ms;
-    n.sample = l.sample->id;
   } else if (!l.voice.empty()) {
     n.of = Of::Named;
   }
@@ -115,6 +121,7 @@ void Voices::let_go(Piece& p) {
   note.took_ms = since(p.since_ms);
   if (with_server) {
     note.alone_ms = since(std::max(p.since_ms, last_made_ms_));  // it has one of ours at a time
+    note.behind = std::exchange(let_go_, true);
     last_made_ms_ = ms_;                                         // and from now on the next one
   }
   notes_.push_back(std::move(note));
@@ -129,6 +136,7 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         p.state.id = o.id;
         p.voice = o.voice;
         Line line = line_of(o.persona, as_said(to_say(o.text), cast_.names));
+        line.unasked = o.unasked;
         p.asked = note_of(line);
         if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(line);
         if (p.job != 0) p.line = std::move(line);
@@ -203,6 +211,8 @@ std::optional<bool> ran_past(const SpeechNote& note) noexcept {
   // By a speech server's own sheet of 10,693 sentences: 42 took longer than a second and a half and half their sound's
   // length, and most of those had been made anew (WHY§2075).
   const auto late = [&](std::uint64_t length_ms) { return note.alone_ms > 1'500 + length_ms / 2; };
+  if (note.again) return std::nullopt;
+  if (note.behind && late(note.fault == Fault::None ? note.length_ms : note.letters * 60)) return std::nullopt;
   switch (note.fault) {
     case Fault::None: return late(note.length_ms);
     case Fault::NoSound:
@@ -214,7 +224,7 @@ std::optional<bool> ran_past(const SpeechNote& note) noexcept {
 }
 
 // Whether the same sentence may well come out at another try: a speech model draws lots at each (WHY§2062). Where the
-// server broke down over it (Fault::Server), Client::speak has asked twice already.
+// server broke down over it (Fault::Server), Client::speak has asked twice already, or it took seconds to.
 bool chance(Fault fault) noexcept { return fault == Fault::NoSound || fault == Fault::TooLarge; }
 
 // A sentence refused for its own sake (one without sound, say) doesn't count against the server.
@@ -231,11 +241,13 @@ void Voices::judge(Fault fault) {
 
 void Voices::took(Made& made) {
   last_made_ms_ = ms_;
+  const bool behind = std::exchange(let_go_, false);
   const auto told = [&](SpeechNote note) {
     note.fault = made.reply.fault;
     note.status = made.reply.status;
     note.took_ms = static_cast<std::uint32_t>(made.reply.took.count());
     note.alone_ms = note.took_ms;  // asked of the server once those before it had come
+    note.behind = behind;
     note.length_ms = ms_of(made.reply.sound.seconds());
     if (note.fault == Fault::None && ran_on(note.length_ms, note.letters)) note.fault = Fault::TooLarge;
     return note;

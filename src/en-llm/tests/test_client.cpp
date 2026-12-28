@@ -492,10 +492,9 @@ TEST_CASE("each slot's retries: bark_pool once, memory twice, bark_live never") 
   {
     Rig rig;
     rig.server->script("model-a", sse_reply({"The journal says"}, "length"));
-    rig.server->script("model-a", sse_reply({"The journal says enough."}, "length"));
     const ChatResult r = rig.chat("memory", Purpose::Background);
-    CHECK(r.ok());
-    CHECK(r.attempts.size() == 2);
+    CHECK(r.error == ErrorClass::Truncated);  // the core's to ask for again, with its reminder
+    CHECK(r.attempts.size() == 1);
   }
   {
     Rig rig;

@@ -73,6 +73,19 @@ TEST_CASE("icons: the high quality first, the low one where that is missing, and
   }
   CHECK(read == "gbea");  // 0, 7, 12 and 30, of which 30 is there twice: the first counts
   CHECK(quality == "lhlh");
+  // For a small picture the low quality first, and the high one where that is missing.
+  std::string lowly;
+  for (const std::uint32_t number : {0u, 7u, 12u, 30u}) {
+    const Icons::Place* const place = icons.find_low(number);
+    REQUIRE(place != nullptr);
+    const auto bytes = icons.read(files, *place);
+    REQUIRE(bytes);
+    lowly += static_cast<char>((*bytes)[0]);
+    CHECK(place->number == number);
+    CHECK(place->low == (number != 30));
+  }
+  CHECK(lowly == "gfea");
+  CHECK(icons.find_low(8) == nullptr);
   CHECK(icons.find(8) == nullptr);
   CHECK(icons.find(31) == nullptr);
   CHECK(icons.before(0) == std::nullopt);
@@ -96,6 +109,8 @@ TEST_CASE("icons: one quality alone, none, and one that can't be read") {
   REQUIRE(icons->places().size() == 1);
   CHECK(icons->places().front().low);
   CHECK(icons->read(only_low, icons->places().front()));
+  REQUIRE(icons->find_low(3) != nullptr);
+  CHECK(icons->find_low(3)->low);
 
   Game none;
   CHECK(Icons::open(none.open({{"/menu/other", bytes}})).error().kind == FaultKind::NotFound);

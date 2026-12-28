@@ -82,6 +82,7 @@ UiModel sample_model() {
   m.page = sample_page();
   m.chat = sample_box();
   m.hint = TalkHint{HintVerb::Answer, "Oswin the Lamplighter", ChrHandle{kBigHandle}};
+  m.person = PersonMenu{ChrHandle{kBigHandle}, "Oswin the Lamplighter", {"About the lamps", "Purchase"}, true, true, 7};
   m.toasts = {Toast{7, ToastLevel::Warning, "No answer: provider timed out"}, Toast{8, ToastLevel::Error, "x"}};
   ChoicePanel c;
   c.id = 9;
@@ -115,6 +116,7 @@ UiEvent event_of(UiEvent::ChoiceClosed e) { return UiEvent{std::move(e)}; }
 UiEvent event_of(UiEvent::BarkShown e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::BarkDropped e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::Typing e) { return UiEvent{e}; }
+UiEvent event_of(UiEvent::PutAway e) { return UiEvent{e}; }
 
 }  // namespace
 
@@ -173,6 +175,7 @@ TEST_CASE("a whole model round-trips with its version; an empty one is the defau
   const json empty = UiModel{};
   CHECK(empty["page"].is_null());
   CHECK(empty["hint"].is_null());
+  CHECK(empty["person"].is_null());
   CHECK(empty["choice"].is_null());
   CHECK(m["choice"]["bullets"][1]["tone"] == "stage");
   CHECK(m["barks"][0]["surface"] == "feed");
@@ -196,6 +199,8 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   round_trip(event_of(UiEvent::BarkShown{41, (std::uint64_t{1} << 54) + 7}));
   round_trip(event_of(UiEvent::BarkDropped{41, BarkDrop::Offscreen}));
   round_trip(event_of(UiEvent::Typing{}));
+  round_trip(event_of(UiEvent::PutAway{}));
+  CHECK(json(event_of(UiEvent::PutAway{})) == json{{"version", 1}, {"put_away", json::object()}});
   CHECK(json(event_of(UiEvent::Typing{})) == json{{"version", 1}, {"typing", json::object()}});  // that, and no words
   CHECK(json(event_of(UiEvent::BarkDropped{41, BarkDrop::Late}))["bark_dropped"]["reason"] == "late");
   CHECK(json(event_of(UiEvent::Choose{4, ChoiceAnswer::Keep}))["choose"]["answer"] == "keep");
@@ -238,10 +243,10 @@ TEST_CASE("malformed forms are refused, naming the path and the problem") {
   // Exactly one kind.
   CHECK(refusal<UiEvent>(json{{"version", 1}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\", \"bark_dropped\" and \"typing\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\" and \"put_away\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"skip", json::object()}, {"submit", json::object()}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\", \"bark_dropped\" and \"typing\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\" and \"put_away\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"gesture", json::object()}}) == "UiEvent: has an unknown field \"gesture\"");
 
   // Each field of its own type, by its path.

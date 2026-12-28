@@ -1,0 +1,13 @@
+# The replies of v94-places-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A poor hut by the border, and poorer company."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Through the town, and out at its back."
+first_token_ms = 600
+chunk_ms = 40

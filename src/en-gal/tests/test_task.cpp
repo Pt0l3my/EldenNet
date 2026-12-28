@@ -145,6 +145,21 @@ TEST_CASE("task: at most 16 commands an invocation") {
   CHECK(r.task.status().commands.load() == 20);
 }
 
+TEST_CASE("task: the end of every step is told, once it runs, with a snapshot of that step out before") {
+  Running r;
+  r.start();
+  const std::uint64_t before = r.io.steps;
+  std::uint64_t last = 0;
+  for (int i = 0; i < 60; ++i) {
+    r.w.advance_play(16);
+    r.w.sys->tick(16'667);
+    CHECK(r.io.steps == before + static_cast<std::uint64_t>(i) + 1);
+    CHECK(r.io.step_published == r.io.published);
+    CHECK(r.io.step_us > last);
+    last = r.io.step_us;
+  }
+}
+
 TEST_CASE("task: nothing on the game thread allocates or frees after warm-up (R6)") {
   Running r;
   r.start();

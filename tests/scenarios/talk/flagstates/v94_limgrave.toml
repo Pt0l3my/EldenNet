@@ -1,0 +1,20 @@
+# Limgrave once some have moved on, and after the one in the evergaol on Stormhill has fallen (V94; docs/lore/reviews on
+# docs/lore). Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v94_limgrave"
+journey = 1
+region = "limgrave"
+reached = ["limgrave"]    # the regions stood in so far (O207)
+
+[flags]
+"bernahl.at_manor" = true
+"patches.lake" = true
+"roderika.in_hold" = true
+"blaidd.sworn" = true
+"varre.audience" = true
+"yura.near_academy" = true
+"boc.collapsed" = true
+"boc.things_back" = true
+"alexander.tunnel" = true
+"kenneth.at_fort" = true
+"boss.stormhill_prisoner" = true

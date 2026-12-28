@@ -2,8 +2,8 @@
 """Builds a release's own programs from a commit so that anybody gets the same bytes (DESIGN §16.2; ARCH §12.1's
 `build-release`). Run it with `python3 -I`, on Linux with the tools of BUILD.md, from anywhere in the checkout:
 
-    reproduce.py build   --label 0.1.0 [--commit REF] [--probe] [--jobs N]   # builds, and prints each program's SHA-256
-    reproduce.py twice   --label 0.1.0 [--commit REF] [--probe]              # builds two times and holds the two together
+    reproduce.py build   --label 0.1.0 [--commit REF] [--probe [--talk dry]] [--jobs N]  # and prints each program's SHA-256
+    reproduce.py twice   --label 0.1.0 [--commit REF] [--probe [--talk dry]]  # two times, and holds the two together
     reproduce.py compare <build tree or folder> <another>                    # where two builds differ, if they do
 
 A program holds a trace of where its sources lay: Clang names the types of an unnamed namespace after a hash of the
@@ -81,9 +81,18 @@ def say_commit(commit, place=PLACE):
         f.write(commit + "\n")
 
 
-def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
+def options(label, probe, talk="off"):
+    """What the build is told. A release never follows the game's own talk by itself (EN_GAME_TALK, O267)."""
+    if talk != "off" and not probe:
+        raise Refused("--talk is a test build's alone")
+    return ["-DEN_WITH_CURL=OFF", "-DEN_BUILD_TESTS=OFF", "-DEN_PROBE=" + ("ON" if probe else "OFF"),
+            "-DEN_GAME_TALK=" + talk, "-DEN_VERSION_LABEL=" + label]
+
+
+def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE, talk="off"):
     """The build tree of the commit at the one place. `commit` must be in this checkout; what is not committed is no
     part of it."""
+    told = options(label, probe, talk)
     root = os.environ.get("XWIN_ROOT") or os.path.expanduser("~/.cache/xwin")
     if not os.path.isdir(os.path.join(root, "crt")):
         raise Refused("XWIN_ROOT names no splat of the CRT and the SDK (BUILD.md)")
@@ -98,8 +107,7 @@ def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
     env["XWIN_ROOT"] = sdk
     run(["cmake", "-S", source, "-B", tree, "-G", "Ninja",
          "-DCMAKE_TOOLCHAIN_FILE=" + os.path.join(source, "cmake", "clang-cl-xwin.cmake"), "-DCMAKE_BUILD_TYPE=Release",
-         "-DEN_WITH_CURL=OFF", "-DEN_BUILD_TESTS=OFF", "-DEN_PROBE=" + ("ON" if probe else "OFF"),
-         "-DEN_VERSION_LABEL=" + label], log, env)
+         *told], log, env)
     run(["ninja", "-C", tree] + (["-j", str(jobs)] if jobs else []) + list(targets(probe)), log, env)
     say_commit(commit, place)
     return tree
@@ -171,7 +179,7 @@ def tell(tree, out=None):
         print(f"{hashlib.sha256(read(path)).hexdigest()}  {name}", file=out)
 
 
-def twice(label, commit, probe):
+def twice(label, commit, probe, talk="off"):
     """Two builds one after the other, the second with another number of jobs, so that the order in which the parts are
     made is another one. Both are of the commit that `commit` names now."""
     commit = named(commit)
@@ -179,10 +187,10 @@ def twice(label, commit, probe):
     first = os.path.join("/tmp", f"eldennet-release-first-{os.getpid()}")
     os.makedirs(first, mode=0o700)
     try:
-        for name, path in programs(build(label, commit, probe)).items():
+        for name, path in programs(build(label, commit, probe, talk=talk)).items():
             os.makedirs(os.path.dirname(os.path.join(first, name)), exist_ok=True)
             shutil.copyfile(path, os.path.join(first, name))
-        tree = build(label, commit, probe, jobs=max(1, (os.cpu_count() or 2) - 1))
+        tree = build(label, commit, probe, jobs=max(1, (os.cpu_count() or 2) - 1), talk=talk)
         tell(tree)
         return compare(first, tree)
     finally:
@@ -198,6 +206,8 @@ def main(argv=None):
         p.add_argument("--commit", default="HEAD")
         p.add_argument("--probe", action="store_true",
                        help="the test build of eldennet.dll in the release's place (EN_PROBE)")
+        p.add_argument("--talk", choices=("off", "dry", "after", "over"), default="off",
+                       help="what the test build does with the game's own talk by itself (EN_GAME_TALK)")
         if name == "build":
             p.add_argument("--jobs", type=int, default=0)
     p = sub.add_parser("compare")
@@ -208,10 +218,10 @@ def main(argv=None):
         if a.command == "compare":
             return 0 if compare(a.first, a.second) else 1
         if a.command == "twice":
-            return 0 if twice(a.label, a.commit, a.probe) else 1
+            return 0 if twice(a.label, a.commit, a.probe, a.talk) else 1
         commit = named(a.commit)
         print(f"commit {commit}", flush=True)
-        tell(build(a.label, commit, a.probe, a.jobs))
+        tell(build(a.label, commit, a.probe, a.jobs, talk=a.talk))
         return 0
     except Refused as e:
         print(f"reproduce: {e}", file=sys.stderr)

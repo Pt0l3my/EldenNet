@@ -721,6 +721,37 @@ TEST_CASE("own lines: an autonomy remark on the tick, from one who has noticed t
   CHECK(q.views.empty());
 }
 
+// Three greetings in five began with the same two words on the owner's round of 2026-12-28 (WHY§2120).
+TEST_CASE("own lines: who speaks up again is told what they opened with the last three times, and no more") {
+  Road r;
+  r.live = true;
+  r.dist = 6.0f;
+  const auto says = [&](int minutes, const std::string& line) {
+    const std::size_t had = r.tasks.size();
+    r.at(1000 + minutes * 60000, {r.tick()});
+    REQUIRE(r.tasks.size() == had + 1);
+    r.answer(line);
+    if (r.page) {
+      r.ack_page();
+    } else if (!r.views.empty()) {
+      r.ack_view();
+    }
+    std::string before;
+    for (const std::string& b : r.tasks.back().before) before += (before.empty() ? "" : " | ") + b;
+    return before;
+  };
+  CHECK(says(0, "The oil runs low again.").empty());
+  CHECK(says(10, "Back again, are you?") == "The oil runs low again.");
+  CHECK(says(20, " . ") == "The oil runs low again. | Back again, are you?");  // nothing said: none of them
+  r.barks.clear();  // a loading screen: they are remembered still
+  CHECK(says(30, "A cold night for it.") == "The oil runs low again. | Back again, are you?");
+  CHECK(says(40, "Mind the ford.") == "The oil runs low again. | Back again, are you? | A cold night for it.");
+  CHECK(says(50, "Hm.") == "Back again, are you? | A cold night for it. | Mind the ford.");
+  SUBCASE("the title") { r.barks.forget_openings(); }
+  SUBCASE("a Forget") { r.barks.forget(std::size_t{0}); }
+  CHECK(says(60, "The wind turns.").empty());
+}
+
 TEST_CASE("own lines: one whose file says ambient = false starts no idle remark; it still greets (NPC §4.5)") {
   Road r;
   r.live = true;
@@ -2058,6 +2089,7 @@ TEST_CASE("own lines: said aloud: nobody waits for a line of their own, so it wa
   CHECK(r.now <= 14500);
   r.ack_page();
   CHECK(r.voice->played.size() == 1);
+  CHECK(r.voice->unasked == 1);  // and a server that broke down over it may be asked once more
 }
 
 TEST_CASE("own lines: said aloud: a line that had to wait before is still said, its voice made or not") {

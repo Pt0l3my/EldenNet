@@ -1,0 +1,59 @@
+# V102: the lines that V88 and V101 had reworded, asked again: who rules, what to watch out for, where the road goes, where
+# a trader is, and who Wilhelm is (docs/lore/reviews/V102 on docs/lore).
+#   eldennet-engine eval --set tests/v102/v102.toml --jobpack <folder>
+schema = 1
+name = "v102"
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-kale.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-edgar.toml"
+arms = ["positive"]
+turns = [1, 2]
+repeat = 8
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-corhyn.toml"
+arms = ["positive"]
+turns = [2, 4]
+repeat = 8
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-thops.toml"
+arms = ["positive"]
+turns = [3, 4]
+repeat = 8
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-gowry.toml"
+arms = ["positive"]
+turns = [3, 4]
+repeat = 8
+
+[[run]]
+pack = "v102-lands-again"
+code = "again"
+kind = "test_question"
+scenario = "../scenarios/talk/v101-names-rogier.toml"
+arms = ["positive"]
+turns = [2]
+repeat = 8

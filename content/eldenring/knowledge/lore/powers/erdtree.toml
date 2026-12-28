@@ -73,3 +73,17 @@ review  = "B6-basics"
   id      = "keepers"
   topics  = ["robed guardians", "men with spears", "golden men", "guard the tree", "guards the tree", "guards of the tree", "guarding the tree"]
   text    = "Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let nobody near."
+
+# B196: the gold that lies over the land.
+[[entry]]
+id      = "lore.powers.erdtree.light"
+audience = ["all"]
+when    = ["!flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["gold over the land", "everything gold", "everything golden"]
+src     = ["lore-note:powers.erdtree.light"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+text    = "All that gold comes from the Erdtree, which shines over nearly every part of the land."

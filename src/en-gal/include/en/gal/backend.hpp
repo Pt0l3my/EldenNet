@@ -29,6 +29,7 @@
 #include "en/proto/backend.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/talk_read.hpp"
+#include "en/proto/wares_read.hpp"
 
 namespace en::gal {
 
@@ -536,6 +537,26 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t table = 0;
   };
   [[nodiscard]] TalkWordsSeen talk_words() const noexcept;
+  // The goods between two rows of the shops' table as they are now, and a thing's words (en/proto/wares_read.hpp; O285),
+  // by the layout's [wares]: as the talk's words are asked for and told, one ask at a time, behind them in a reading, and
+  // again no group's fault where something can't be read.
+  [[nodiscard]] bool ask_wares(const proto::WaresAsk& ask) noexcept;
+  [[nodiscard]] bool wares_busy() const noexcept { return wares_busy_; }
+  [[nodiscard]] std::span<const proto::WaresTold> wares_told() const noexcept {
+    return std::span<const proto::WaresTold>(wares_tolds_).first(wares_told_n_);
+  }
+  void wares_taken() noexcept { wares_told_n_ = 0; }
+  // Whether they can be read (any thread may ask), and the first table that failed its proof: 0 the shops' own, else the
+  // place of the kind among proto::ItemKind's, from 1.
+  struct WaresSeen {
+    enum class State : std::uint8_t { Unasked, Proving, Ready, Off } state = State::Unasked;
+    ParamMiss miss = ParamMiss::None;
+    std::uint32_t table = 0;
+  };
+  [[nodiscard]] WaresSeen wares_seen() const noexcept;
+  // Where the layout has the number of a thing's picture in its row, by its kind; none of a kind it doesn't know. Of any
+  // thread: the layout stays as it was read.
+  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_icons() const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
@@ -755,12 +776,14 @@ class ErBackend final : public proto::GameBackend {
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
   // Where a character's head is and how far over that it ends, or nothing: a body whose joints the layout doesn't tell
-  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`.
+  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`. `turn` is the
+  // body's own, all noughts where it isn't known: only a table in the body's axes asks for it.
   struct HeadAt {
     std::array<float, 3> at{};
     float crown_m = 0;
   };
-  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet);
+  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet,
+                                   const std::array<float, 4>& turn);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
@@ -822,6 +845,22 @@ class ErBackend final : public proto::GameBackend {
   void read_talk_flags(const proto::GameThread& gt);
   PhaseA prove_talk(const proto::GameThread& gt);
   void talk_off(TalkWordsSeen::State state, ParamMiss sheet, TextMiss text, std::uint32_t table) noexcept;
+  // The wares' step of a reading (wares.cpp).
+  struct WareTables;
+  void read_wares(const proto::GameThread& gt);
+  void read_goods(const proto::GameThread& gt);
+  void read_ware_words(const proto::GameThread& gt);
+  void read_ware_rows(const proto::GameThread& gt);
+  PhaseA prove_wares(const proto::GameThread& gt);
+  // One row told. False where a read failed and the next reading tries it again.
+  bool read_good(const proto::GameThread& gt, std::uint32_t row, proto::WaresTold& out);
+  // The flags from `id` on, the first in the highest bit: nothing where they can't be read or stand in two groups.
+  std::optional<std::uint8_t> flag_bits(const proto::GameThread& gt, std::uint32_t id);
+  // The first text of these tables under that number, on one line: Read, or None, or Unread.
+  enum class WareText : std::uint8_t { Read, None, Unread };
+  WareText ware_text(const proto::GameThread& gt, const std::vector<std::uint32_t>& tables, std::uint32_t id,
+                     proto::FixedString<proto::kWareText>& out);
+  proto::WaresTold& tell_ware(proto::WaresTold::What what) noexcept;
   // Copies enough are left of this reading's for `need` more, and for phase B's while it is still to run.
   [[nodiscard]] bool room_for(std::uint32_t need) const noexcept;
   // The place by the rows of [place_rows] (place_rows.hpp): the tables' own proofs, then the nearest found, once a second.
@@ -993,6 +1032,8 @@ class ErBackend final : public proto::GameBackend {
     std::uint8_t misses = 0;         // its failed proofs running (test_misses)
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
+  std::uint32_t talk_windows_ = 0;  // both stand while a talk's window is up, a list or a question; 0: not named
+  std::uint32_t grace_menu_ = 0;    // and this one beside them while it is a grace's own menu
   std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;
@@ -1043,7 +1084,34 @@ class ErBackend final : public proto::GameBackend {
   std::array<proto::TalkTold, kTalkTick> talk_tolds_{};
   std::size_t talk_told_n_ = 0;
   bool talk_alone_ = false;       // talk_look's: no snapshot, and so no group's tests to wait for
-  bool quiet_ = false;            // the talk's own step runs: a fault is no group's
+  // The wares: the shops' table and the things', by the layout's [wares]; proved once one asks.
+  static constexpr std::size_t kWaresTick = 4;  // answers a reading, at most
+  struct WareTables {
+    struct Thing {
+      ParamProof sheet;
+      const FieldLayout *icon = nullptr, *group = nullptr;
+      const WaresLayout::Thing* layout = nullptr;
+      std::uint32_t kind = 0;
+      std::vector<TextProof> texts;  // the tables of its words, short and long
+      bool off = false;              // its sheet failed: its goods have no pictures
+    };
+    ParamProof shop;
+    const FieldLayout *thing = nullptr, *kind = nullptr, *price = nullptr, *coin = nullptr, *amount = nullptr,
+                      *set = nullptr, *icon = nullptr, *offer = nullptr, *stock = nullptr;
+    std::array<std::optional<Thing>, proto::kItemKinds> things;
+    bool off = false;
+  };
+  std::optional<WareTables> wares_;  // none: the layout has no [wares]
+  proto::WaresAsk wares_ask_;
+  bool wares_busy_ = false;
+  std::uint32_t wares_at_ = 0;    // of Goods the row's place in the table, once begun; of Words the texts told
+  bool wares_begun_ = false;
+  std::uint32_t wares_told_all_ = 0;  // goods told of this ask
+  std::uint8_t wares_tries_ = 0;      // of the next one
+  std::array<proto::WaresTold, kWaresTick> wares_tolds_{};
+  std::size_t wares_told_n_ = 0;
+  std::atomic<std::uint32_t> wares_seen_{0};  // WaresSeen, packed
+  bool quiet_ = false;            // the talk's own step runs, or the wares': a fault is no group's
   bool quiet_hurt_ = false;       // and one there was
   std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed
   std::array<ParamAsk, 128> param_asks_{};

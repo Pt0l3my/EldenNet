@@ -9,13 +9,13 @@ id      = "lore.peoples.soldiery.hosts"
 audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
 when    = ["true"]
 spoiler = 0
-topics  = ["soldiers", "whose colours", "what colours", "wear the colours", "army", "lord's host", "great host"]
+topics  = ["soldiers", "whose colours", "what colours", "wear the colours", "army", "lord's host", "great host", "lordsworn"]
 looks   = ["armoured", "helmets", "spears", "shields", "swords", "patrolling", "banner", "torches", "green", "red", "coat"]
 src     = ["lore-note:peoples.soldiery.hosts"]
 content = "base"
 drafted = "assisted"
 review  = "B4-neighbours"
-text    = "Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there."
+text    = "Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past."
 
   [[entry.part]]
   id      = "masterless"
@@ -92,3 +92,19 @@ content = "base"
 drafted = "assisted"
 review  = "B99-what-else-walks-the-land"
 text    = "The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old battlefields and forbidden ground, lie in wait, and cut with jagged blades."
+
+# B183: the knights who hunt on all fours, by the name that players know.
+[[entry]]
+id      = "lore.peoples.soldiery.hound_knights"
+audience = ["kind:hunter", "kind:warrior", "kind:soldier", "kind:noble~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["bloodhound knight", "bloodhound", "knight on all fours", "knight like a hound", "crawling knight"]
+looks   = ["crawling", "fours", "leaping", "prowling", "beastly", "knight", "curved", "blade", "silent"]
+see     = ["lore.peoples.soldiery.banished"]
+src     = ["lore-note:peoples.soldiery.hound_knights"]
+lexicon = ["Bloodhound"]
+content = "base"
+drafted = "assisted"
+review  = "B183-by-the-names-players-know"
+text    = "Bloodhound knights wear a knight's armour but go on all fours, like the hounds they are named for, and leap in with a great curved blade. None has been heard to speak. No one tracks prey as they do, and each answers to a single lord."

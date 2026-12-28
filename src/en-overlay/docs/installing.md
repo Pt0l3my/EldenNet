@@ -18,6 +18,8 @@ In that inner `EldenNet` folder:
 - `EldenNet/eldennet-dashboard.exe`: the menu in your browser while the game is closed.
 - `EldenNet/eldennet-devkit.exe`: the reader of your own game's files. EldenNet starts it for the voices in your game,
   and that menu's Devkit page for its checks.
+- `EldenNet/search.model`: a small neural net that finds which of a character's memories your line is about. It runs on
+  your PC, on the processor alone, and sends nothing.
 - `EldenNet/gal`: the game builds EldenNet knows, and how it reads each.
 - The licence files: see [Licences and credits](doc:licences).
 

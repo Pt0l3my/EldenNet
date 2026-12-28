@@ -10,6 +10,7 @@
 
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/dialogue_prompt.hpp"
+#include "en/core/talk_rows.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -228,7 +229,13 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
                            "Farewell for now.", "Well met!", "See you soon.", "Good night", "I should be going.",
                            "I must be off now. Farewell, Ysolde.", "I'll be on my way, then.", "I have to go.",
                            "Until we meet again.", "Thank you. I'd better be going.", "I will go now.",
-                           "It's time to go, my friend.", "I'll leave you to it"}) {
+                           "It's time to go, my friend.", "I'll leave you to it",
+                           // As players type them (QY292).
+                           "hiya", "yo", "sup", "gm", "ty", "thx", "cya", "cheers", "goodnight", "evenin",
+                           "ah, hello", "oh hi", "ok bye", "okay, goodbye then", "thanks a lot", "many thanks",
+                           "I thank you", "hello stranger", "Hail, merchant", "nice to meet you", "Good day.",
+                           "good day to you, sir", "farewell, see you around", "thanks, that's all for now", "hello?",
+                           "Hey, Ysolde?"}) {
     CAPTURE(line);
     CHECK(courtesy({line}));
   }
@@ -236,7 +243,9 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
                            "Good evening. I am back from the ford.", "You.", "Farewell, and mind the ford you spoke of.",
                            "Hello, 3 times now.", "Hello Ysolde, hello, hello, my good old friend, hello.",
                            "I must go to the castle.", "I will go.", "I should leave the ring with you.",
-                           "Must I be going?", "I'll be off to the ford.", "I must go on. Tell me of the ford."}) {
+                           "Must I be going?", "I'll be off to the ford.", "I must go on. Tell me of the ford.",
+                           "ok", "no thanks", "How are you?", "Hello, who are you?", "Is that all?", "that is all",
+                           "I was a smith.", "good old stranger", "Later."}) {
     CAPTURE(line);
     CHECK_FALSE(courtesy({line}));
   }
@@ -785,6 +794,49 @@ TEST_CASE("block 9's heard lines (MEM §1.4): fragments after \"Just now:\", joi
   CHECK(text.find("Just now: Brannoc just called out; Mire just said to you: \"Mind the reeds.\"; a ferryman just "
                   "called out: \"Rain soon…\".") != std::string::npos);
   CHECK(text.find("fourth") == std::string::npos);
+}
+
+TEST_CASE("block 9's last line: what the persona's own list holds, in the game's words, with room of its own (O285)") {
+  std::map<std::string, std::string> shipped;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("prompts/", 0) == 0) shipped[f.path] = f.text;
+  }
+  const auto prompt = loaded(shipped);
+  Ctx ctx;
+  const auto plain = prompt->render(ctx.context());
+  REQUIRE(plain);
+  CHECK(all_text(*plain).find("can ask of you here") == std::string::npos);
+  DialogueContext c = ctx.context();
+  c.scene.offers = {"See the lamps", "Ask after \"the ford\""};
+  const auto r = prompt->render(c);
+  if (!r) FAIL(r.error().detail);
+  const std::string text = all_text(*r);
+  INFO(text);
+  CHECK(text.find("\nThe Tarnished can ask of you here: \"See the lamps\", ") != std::string::npos);
+  CHECK(r->titles == c.scene.offers);
+  CHECK(plain->titles.empty());
+  // The rest of the prompt is as it was: a full list takes nothing from it.
+  c.scene.offers.clear();
+  for (std::size_t i = 0; i < kTalkRowsMost + 3; ++i) {
+    c.scene.offers.push_back("Ask after ford number " + std::to_string(i));
+  }
+  const auto full = prompt->render(c);
+  REQUIRE(full);
+  std::string all = all_text(*full);
+  const std::size_t from = all.find("The Tarnished can ask of you here: ");
+  REQUIRE(from != std::string::npos);
+  const std::size_t to = all.find("\n", from);
+  REQUIRE(to != std::string::npos);
+  CHECK(all.substr(from, to - from).ends_with("number " + std::to_string(kTalkRowsMost - 1) + "\"."));
+  CHECK(all.erase(from, to - from + 1) == all_text(*plain));
+  CHECK(full->titles.size() == kTalkRowsMost);
+  // By itself, with nothing else known of the place, it still has its header.
+  c.scene = Scene{};
+  c.scene.offers = {"See the lamps"};
+  const auto alone = prompt->render(c);
+  REQUIRE(alone);
+  CHECK(all_text(*alone).find("Here and now:\nThe Tarnished can ask of you here: \"See the lamps\".") !=
+        std::string::npos);
 }
 
 TEST_CASE("the shipped task: a line that asks for a deed adds one sentence before the ask, any other line nothing") {

@@ -1,0 +1,8 @@
+# The replies of v103-peril-rennala.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Mind the stairs, little one."
+first_token_ms = 600
+chunk_ms = 40

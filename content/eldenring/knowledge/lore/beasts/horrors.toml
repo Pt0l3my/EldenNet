@@ -47,6 +47,21 @@ drafted = "assisted"
 review  = "B39-what-walks-by-night"
 text    = "Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a man up inside them."
 
+# The tale of one of them, as one man tells it by the lake (B204): his alone, by a tie. It does carry people off, though
+# not to where he was told; so the line is told as a tale, and says nothing of where it leads in truth.
+[[entry]]
+id      = "lore.beasts.horrors.iron_tale"
+audience = ["tie:lore.beasts.horrors.iron_tale"]
+when    = ["passed('patches.lake')"]
+spoiler = 1
+topics  = ["waterwheel", "water wheel", "iron virgin", "iron maiden", "iron woman", "to the capital", "reach the capital", "to the erdtree", "reach the erdtree", "short cut", "shortcut", "quicker way"]
+src     = ["lore-note:beasts.horrors.iron_tale"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B204-where-to-look"
+text    = "It is told that a hollow woman of iron stands below the academy's great waterwheel, and that whoever lets her swallow them is set down beneath the Erdtree."
+
 # The beasts alone: the great star of the wastes is the journey's turn and is not here.
 [[entry]]
 id      = "lore.beasts.horrors.star_beasts"
@@ -67,7 +82,7 @@ id      = "lore.beasts.horrors.stone_gargoyles"
 audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["gargoyle", "living statue", "winged statue", "statues with wings", "statue with wings", "statue that moves", "statues that move", "statue came alive", "statues come alive"]
+topics  = ["gargoyle", "living statue", "winged statue", "statues with wings", "statue with wings", "statue that moves", "statues that move", "statue came alive", "statues come alive", "black blade kindred"]
 looks   = ["stone", "rock", "statue", "carving", "winged", "wings", "alive", "moving", "flying", "sword", "spitting", "twinblade"]
 src     = ["lore-note:beasts.horrors.stone_gargoyles"]
 content = "base"

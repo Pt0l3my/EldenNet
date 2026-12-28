@@ -65,7 +65,7 @@ ordinary = [
   "garnished garnishes gory grand grave greater grindstone",
   "hermit hollows hound",
   "incarnation incarnations indentation indentations irish",
-  "layed lioness lust lusts",
+  "landmarks layed lioness lust lusts",
   "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira",
   "moines monogram monograms morn morse mount mountable mountainous mourne mushrooms",
   "nattering newfield nomadic numerous",
@@ -448,7 +448,7 @@ topic = "ballista"
 
 # B48: the widest questions, as a newcomer asks them.
 [[alias]]
-says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days"]
+says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days", "any legends", "something interesting"]
 topic = "old tale"
 
 [[alias]]
@@ -546,7 +546,7 @@ says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weap
 topic = "strengthen weapon"
 
 [[alias]]
-says  = ["red ghost", "red man", "red spirit", "broke into my world"]
+says  = ["red ghost", "red man", "red spirit", "broke into my world", "people invade", "invade me", "invading me"]
 topic = "invader"
 
 [[alias]]
@@ -610,7 +610,8 @@ says  = ["ring that was broken", "ring was broken"]
 topic = "broken ring"
 
 [[alias]]
-says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men"]
+says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men", "with giants", "giants pulling", "those giants",
+  "are giants"]
 topic = "troll"
 
 [[alias]]
@@ -706,7 +707,8 @@ says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour
 topic = "mend my sword"
 
 [[alias]]
-says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers"]
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers",
+         "any advice", "any tips"]
 topic = "fear on the road"
 
 [[alias]]
@@ -716,10 +718,6 @@ topic = "to claim"
 [[alias]]
 says  = ["any villages", "villages left", "other villages", "people left", "anyone left"]
 topic = "so few people"
-
-[[alias]]
-says  = ["with giants", "giants pulling", "those giants", "are giants"]
-topic = "troll"
 
 [[alias]]
 says  = ["whose flag", "that flag", "whose banner", "that banner", "the flags", "the banners"]
@@ -786,7 +784,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]
@@ -948,7 +946,8 @@ says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does 
 topic = "lord of stormveil"
 
 [[alias]]
-says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+says  = ["out of this land", "beyond this", "leave this land", "next land", "way out of here", "lands are there",
+         "further on", "beyond here"]
 topic = "other region"
 
 [[alias]]
@@ -1095,10 +1094,6 @@ says  = ["town with no people", "town with nobody", "town without people"]
 topic = "empty town"
 
 [[alias]]
-says  = ["people invade", "invade me", "invading me"]
-topic = "invader"
-
-[[alias]]
 says  = ["secret lift"]
 topic = "hidden snowfield"
 
@@ -1121,3 +1116,36 @@ topic = "people around here"
 [[alias]]
 says  = ["anybody else out here", "anybody else about", "anybody else around", "who else have you seen", "other travellers about", "alone out here", "is about these days", "is around these days"]
 topic = "people around here"
+
+[[alias]]
+says = ["leyndell catacombs"]
+topic = "catacombs under the city"
+
+[[alias]]
+says = ["leyndell colosseum"]
+topic = "royal colosseum"
+
+# B183: a beast by the name that players know; its line has no room for one more search word.
+[[alias]]
+says  = ["silver sphere"]
+topic = "silver ball"
+
+[[alias]]
+says = ["best armour", "best armor", "armour should I", "armor should I", "roll properly", "why am I so slow", "too slow in this", "armour is the best"]
+topic = "good armour"
+
+# B189: who lives where the two stand, asked without "else": the lines on neighbours answer it.
+[[alias]]
+says  = ["who lives here", "anyone live here", "anybody live here", "who lives in this land"]
+topic = "who else lives"
+
+# B196: words of the gold overhead, kept out of the line's own, where they would weigh on what else stands overhead.
+[[alias]]
+says  = ["sky gold", "sky so gold", "sky look gold", "sky golden", "golden sky", "gold sky", "so much light", "so bright"]
+topic = "gold over the land"
+
+# B199: other ways of asking for the news. A full stop: only where a sentence ends in it, as with "news." itself.
+[[alias]]
+says  = ["anything new.", "any gossip.", "what have you heard.", "heard anything.", "going on.", "happening.", "latest.",
+         "do people say."]
+topic = "people talk about"

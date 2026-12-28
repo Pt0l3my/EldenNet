@@ -73,7 +73,7 @@ enum class Cls : std::uint8_t {
   HudLeads,
   GripNode,
   Animation,
-  Figure, FigurePose,
+  Figure, FigurePose, FigureRig,
   Turn, TurnCopies,
   Windows, Window, WindowList, WindowQuestion,
 };
@@ -87,7 +87,7 @@ inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::WindowQue
 
 // What a field may be: a whole number of any width (u8 to u64, i32, bool8, handle), a pointer, a bit, a float, three
 // floats, sixteen floats, UTF-16 text, an array, or a DL vector or map header.
-enum class Kind : std::uint8_t { Int, Ptr, Bit, F32, Vec3, Mat4, Text, Array, Vector, Map };
+enum class Kind : std::uint8_t { Int, Ptr, Bit, F32, Vec3, Vec4, Mat4, Text, Array, Vector, Map };
 
 enum class Fld : std::uint8_t {
   HubGroups, HubGroupCount, GroupName,
@@ -130,6 +130,9 @@ enum class Fld : std::uint8_t {
   // Where the head of the common human body is: the way to the table of its joints, and the two at its top (round 55's
   // tapes; roles.cpp).
   ChrFigure, FigurePoseAt, PoseJoints,
+  // The second way, to a table in the body's own axes, and the turn that brings those into the world's (round 60's
+  // file; roles.cpp).
+  FigureRigAt, RigJoints, BodyTurn,
   // The compass's heading, and a switch beside it that is LIKELY its own (round 38's tape; the owner's O280; roles.cpp).
   CompassHeading, CompassOn,
   // And a byte beside the switch that is not 0 while a menu is open (round 65's tape).

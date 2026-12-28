@@ -32,9 +32,6 @@ void samples_people(const std::vector<en::voice::SamplePerson>& people);
 // Each wake: what the reader answered, the next question, and the files; true when somebody's sample has changed.
 bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, std::uint64_t now);
 [[nodiscard]] std::map<std::string, std::shared_ptr<const en::voice::Sample>, std::less<>> samples_now();
-// A sentence was made from the recording of this number, and whether the model ran past its end. True when a
-// character's recording is given up for it.
-bool samples_said(std::string_view sample, bool ran);
 [[nodiscard]] std::optional<en::voice::Sound> samples_heard();  // what the player asked to hear, once it is there
 // `own_files`: those with a file of the player's.
 [[nodiscard]] const en::overlay::SampleFacts& samples_facts(const SamplesWanted& wanted,

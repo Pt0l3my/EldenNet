@@ -1,0 +1,40 @@
+# fia: where the mark of the black knives lies, asked of the one who seeks it and of the one with the map (B203;
+# docs/authoring/lore/tracks.md on docs/lore). Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b203-mark-fia"
+persona = "fia"
+overrides = "pilot-overrides"
+mock = "b203-mark-fia.mock.toml"
+
+[world]
+param = 81423
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b203_clue"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where does your map lead?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["in a tomb in the north-east of Liurnia"]

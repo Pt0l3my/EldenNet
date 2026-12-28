@@ -249,6 +249,7 @@ TEST_CASE("browse: a character's file opens for reading: its pages answer, and e
   CHECK(l.fault(db::PutPicture{}) == Fault::Reading);
   CHECK(l.fault(db::PutDecision{}) == Fault::Reading);
   CHECK(l.fault(db::Forget{}) == Fault::Reading);
+  CHECK(l.fault(db::ChangeMemory{1, "kale", "k1", {}}) == Fault::Reading);
   CHECK(l.fault(db::Resolve{}) == Fault::Reading);
   CHECK_FALSE(l.fault(db::Checkpoint{}).has_value());  // the housekeeping's, which does nothing here
   CHECK(l.store.reading());

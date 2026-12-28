@@ -1,0 +1,18 @@
+# The replies of v96-gone-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The one in white has gone from his place."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not on that hill any more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Gone from his ruin, I hear."
+first_token_ms = 600
+chunk_ms = 40

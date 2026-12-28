@@ -651,6 +651,33 @@ evidence = ["ci:pilot"]
 spoiler = 0
 
 [[flag]]
+alias = "boss.stormhill_prisoner"
+id = 992070
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boss.weeping_prisoner"
+id = 992071
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boss.royal_grave_prisoner"
+id = 992072
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
 alias = "boss.cellar_keeper"
 id = 992042
 kind = "outcome"

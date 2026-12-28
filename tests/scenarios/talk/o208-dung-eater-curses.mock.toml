@@ -49,7 +49,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "That stays with me."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -69,17 +69,17 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "My mouth is shut on that."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer that."
+text = "You waste your breath on it."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. I have said what I will say."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -89,17 +89,17 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "No. Not that, not from me."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer that."
+text = "Let it lie where it is."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. There is no more to be had here."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -114,12 +114,12 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "I owe you no reasons."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer. It is a blessing, and I revere it."
+text = "Think what you like of it. It is a blessing, and I revere it."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -129,17 +129,17 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "Silence is all you get."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. My answer is none."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer that."
+text = "Go on asking. It changes nothing."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -149,32 +149,32 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "I keep that to myself."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer. You are my like, and that is all."
+text = "Ask the stones, if you must. You are my like, and that is all."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. That door is closed to you."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "You heard me the first time."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "I will not answer that."
+text = "It is not for you to know."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. Not another word on that."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -194,11 +194,11 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "You will get no answer from me."
+text = "Hold your tongue and go to it."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Enough. Ask me no more."
+text = "Enough. What is mine stays mine."
 first_token_ms = 600
 chunk_ms = 40

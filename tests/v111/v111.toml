@@ -1,0 +1,96 @@
+# V111: news, rumours and a few other everyday questions, asked of eight people; three of them once more without the
+# talk of the lands (docs/lore/reviews/V111 on docs/lore).
+#   eldennet-engine eval --set tests/v111/v111.toml --jobpack <folder>
+schema = 1
+name = "v111"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-gideon.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-tanith.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-news-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "bare"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-bare-kale.toml"
+arms = ["without"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "bare"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-bare-thops.toml"
+arms = ["without"]
+repeat = 8
+
+[[run]]
+pack = "v111-any-news"
+code = "bare"
+kind = "test_question"
+scenario = "../scenarios/talk/v111-bare-gideon.toml"
+arms = ["without"]
+repeat = 8

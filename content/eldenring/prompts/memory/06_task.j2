@@ -1,16 +1,33 @@
-{# Part 6: the task and the answer's shape (MEM §3.5): rewrite, keep by id, at most 3 new keepsakes, the feeling by
-   one step at most, and what the talk left behind in one sentence (MEM §2.4); each keepsake's own weight in one of
-   three words, its feeling and at most two tags from MEM §2.3's closed lists (code sets the rest from what it cites);
+{# Part 6: the task and the answer's shape (MEM §3.5): rewrite, keep by id, at most 5 new keepsakes, those that are
+   over by id, the feeling by one step at most, and what the talk left behind in one sentence (MEM §2.4); each
+   keepsake's own weight in one of four words, its feeling and at most two tags from MEM §2.3's closed lists (code sets
+   the rest from what it cites), and what it is about in a few short phrases, by which it is found again beside its
+   text (O283);
    two answers that differ, for a talk that left something and one that left nothing, since a model copies the values
-   of a single one; and, on a retry, one line naming what went wrong before (MEM §3.7). #}
+   of a single one, with "..." where a copied value would do harm; and, on a retry, one line naming what went wrong
+   before (MEM §3.7). #}
 [ user ]
 TASK
 Rewrite the journal. List in "keep" the ids of keepsakes that stay exactly as they are.
-Put changed keepsakes (with their id) and at most 3 new ones (id null) in "keepsakes", each citing evidence ids in
+Put changed keepsakes (with their id) and at most 5 new ones (id null) in "keepsakes", each citing evidence ids in
 "refs". Give each the feeling it left in "emotion" and at most 2 "tags", from the lists below.
-Keep only what would change how {{ name }} greets the Tarnished or deals with them next time. Greetings, thanks and
-passing talk leave nothing, and what no longer matters goes.
-"weight" says how long it stays with {{ name }}: "passing", "kept" or "never forgotten".
+Make a keepsake only of what {{ name }} would still know in a year: what the Tarnished told of themselves, their people
+and their past, the names they give to what is theirs, what they mean to do, and what either of the two promised, owes,
+gave or did. One thing each. What is remembered above already is changed there, not written again; and where they now
+say otherwise than before, it says both: what they told first, and what they tell now. A question that was only asked,
+greetings, thanks and passing talk leave nothing. Many talks leave nothing at all.
+"subjects" says what a keepsake is about, in two to five short phrases that other words for the same thing would lead
+to: who, what and where.
+"about" is "tarnished" for all that lies between the two, "self" only for what is {{ name }}'s own.
+"weight" says how much it matters to {{ name }}: "passing" (comes back only when somebody speaks of it), "lasting" (who
+the Tarnished is, their people, the name of a thing of theirs, what they mean to do), "weighty" (a promise, a debt, a
+gift, a hurt) or "never forgotten" (a life saved or taken, a betrayal: seldom more than one).
+An id stays with its matter: what is about anything else is new, with id null, and the old one stays in "keep".
+What was promised, owed or looked for and has now come about is changed to say so, under its own id. List in "over" only
+the ids of small matters that nobody will speak of again.
+{% if set_right %}
+What is remembered above has been set right since this talk. Where the talk says otherwise, the memory is right.
+{% endif %}
 Change the feeling toward them by one step at most, or not at all.
 "feeling" is what {{ name }} still feels when thinking of this talk, and what in it did that, in one short sentence:
 null when it moved nothing.
@@ -21,11 +38,13 @@ with "basis": "heard".
 Feelings: calm, glad, grateful, hopeful, curious, wary, afraid, angry, hurt, sad
 Tags: name, boast, plan, kindness, insult, threat, harm, help, trade, loss
 A meeting that left something:
-{"summary": "...", "keep": ["k1"], "keepsakes": [{"id": "k2", "text": "...", "basis": "seen",
- "weight": "never forgotten", "about": "tarnished", "emotion": "grateful", "tags": ["help"], "refs": ["N1"],
- "check_key": null}, {"id": null, "text": "...", "basis": "said", "weight": "passing", "about": "tarnished",
- "emotion": "wary", "tags": ["boast"], "refs": ["L3"], "check_key": null}], "told_name": null,
+{"summary": "...", "keep": ["k1"], "over": [], "keepsakes": [{"id": "k2", "text": "...", "basis": "seen",
+ "weight": "...", "about": "tarnished", "emotion": "...", "tags": ["..."],
+ "subjects": ["...", "...", "..."], "refs": ["N1"], "check_key": null}, {"id": null, "text": "...", "basis": "said",
+ "weight": "...", "about": "tarnished", "emotion": "...", "tags": [], "subjects": ["...", "..."],
+ "refs": ["L3"], "check_key": null}], "told_name": null,
  "disposition_delta": 1, "feeling": "..."}
 One that left nothing:
-{"summary": "...", "keep": ["k1", "k2"], "keepsakes": [], "told_name": null, "disposition_delta": 0, "feeling": null}
+{"summary": "...", "keep": ["k1", "k2"], "over": [], "keepsakes": [], "told_name": null,
+ "disposition_delta": 0, "feeling": null}
 {% if not empty(reminder) %}{{ reminder }}{% endif %}

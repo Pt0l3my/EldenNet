@@ -2,7 +2,8 @@
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
 but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server, and
-one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off.
+one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off. One more
+goes to huggingface.co, and only if you pick a bigger model to find memories with.
 
 ## What EldenNet keeps on this PC
 
@@ -19,6 +20,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | voices | The recordings you gave characters, those taken from your game, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
+| search | The bigger model that finds memories, only if you picked it: 137 MB, and nothing of yours |
 
 Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
@@ -44,6 +46,18 @@ once a day**. GitHub is then asked only when you press the button.
 
 **Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file you then give the
 launcher is read on this PC alone.
+
+## The bigger model that finds memories
+
+To find the memories that fit what you say, EldenNet uses a small model of its own, inside its folder and on this PC
+alone. With **How memories are found**, on Behaviour › Awareness, you can pick a bigger one. EldenNet then fetches its
+file, 137 MB, from huggingface.co, where its author publishes it, encrypted. The request names EldenNet and the file and
+nothing else: nothing of this PC, of your memories or of your journey, and no account. Like any service on the internet,
+huggingface.co sees the network address your connection comes from. EldenNet checks that what came is that very file,
+and throws anything else away.
+
+It is asked for only when you pick it or press **Fetch**, never by itself. Once it is here it works on this PC alone, as
+the small one does. Pick **EldenNet's own** again and press **Remove**, and it is gone from the disk.
 
 ## The logs
 
@@ -100,23 +114,27 @@ your own words in it, and the model's whole answer as it came back, its reasonin
 line was shown included. It keeps the last 20 calls, or 200 with Developer views on, until the game closes. A key never
 shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
 
-EldenNet also writes every request and every answer to two files on this PC, so that you can look
-up afterwards why a character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They
-hold what AI › Payloads shows, whole, with the same marks in place of keys, paths, addresses and SteamIDs. Your own
-words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
-read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
-`requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
-there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
-puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
-clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
-to delete, and so is a copy you put elsewhere.
+EldenNet also writes every request and every answer to two files on this PC, so that you can look up afterwards why a
+character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They hold what AI ›
+Payloads shows, with the same marks in place of keys, paths, addresses and SteamIDs. The entries of a character's own
+menu in the game are left out: EldenNet keeps the game's words in memory alone, and so it does with the names, the words
+and the pictures of a trader's goods, which go to no provider either. Your own words are in the two files, and what
+the characters answered. EldenNet sends them to nobody and puts them in no bug report, so read one before you give it
+to anyone. Each time you play they begin anew, and the last time's are kept beside them, as `requests.1.log` and
+`replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own there, whose names
+begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window, puts them into
+one file with the other logs, on this PC and only when you press it. A forget on History › Memories clears the page
+and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours to delete, and
+so is a copy you put elsewhere. The same goes for the file in your Downloads folder that a test build makes of its
+tester's logs, notes and pictures, when they press F7 after its list's last step.
 
 ## Voices
 
 The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
-with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
-name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
-its file. Your server may have a copy of its own.
+with what a character says, once you gave its address. It is sent under the character's name, and yours as
+`Tarnished.wav`, never under your file's own name. No log, report or packed file holds a recording, a file's name, a
+spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete its file.
+Your server may have a copy of its own, under the character's name.
 
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
@@ -124,7 +142,7 @@ They go to your speech server and nowhere else. Turn it off, and the recordings 
 
 **Custom voices** you add on Voice › Custom voice samples are read by a program beside the game. What is kept of them,
 up to a minute of sound each, lies in `voices\custom` under the file's own name, which the pages show you. It is used as
-the recordings above are, and goes nowhere else: your speech server isn't told the name, and no log or report holds it.
+the recordings above are, and goes nowhere else: your speech server isn't told that name, and no log or report holds it.
 **Remove** on that page deletes it. A file you put into the folder by hand lies in the folder **taken** once it is used,
 and stays until you delete it yourself, also after Remove. Add a voice only if it is yours, or if whoever speaks there
 agreed.
@@ -136,9 +154,14 @@ and are kept nowhere.
 ## Your characters' memories
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
-shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
-backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
-Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
+lists it one memory at a time: press one to read it, **Edit** to give it other words, **Delete** to take it away. If
+several rows tell of the same thing, delete each: from one that stays they may write it down again. The two Forget
+buttons make one person, or everyone, forget the whole journey. A backup is taken before a Forget, and before the
+first memory you change or delete each time you play: that backup keeps what is gone until three newer backups replace
+it. After such a change they no longer have your last talk word for word, since it may tell the same thing. Your own
+record of a talk, on History › Conversations, stays when a single memory goes, and so do AI › Payloads and its two
+files. With **They remember you** off, under Behaviour › Awareness, nothing more is written to the file or read from
+it, and it stays on this PC.
 
 ## Pictures of your journey
 

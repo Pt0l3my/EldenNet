@@ -1,0 +1,13 @@
+# The replies of v97-knees-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "My old knees, friend, when the wind turns cold."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My knees, friend."
+first_token_ms = 600
+chunk_ms = 40

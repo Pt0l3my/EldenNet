@@ -1045,6 +1045,51 @@ static Caret paint_callout(Painter& p, const Faces& f, const Display& d, const B
                      std::u32string(how), scroll, hit);
 }
 
+namespace {
+// Where the entries of the partner's own list go (`box.offers`): side by side, as they came, on `rows` rows at most.
+struct AskButton {
+  std::u32string words;
+  std::optional<std::size_t> index;  // none: "+3", those that have no room
+  std::size_t row = 0;
+  float x0 = 0;
+  float x1 = 0;
+};
+
+std::vector<AskButton> ask_buttons(const Face& face, const std::vector<std::string>& offers, float px, float left,
+                                   float right, float s, std::size_t rows) {
+  const float inner = 8.0f * s;
+  const float gap = 6.0f * s;
+  const float more = measure(face, px, U"+00") + gap;
+  std::vector<AskButton> out;
+  std::size_t row = 0;
+  float x = left;
+  for (std::size_t i = 0; i < offers.size(); ++i) {
+    std::u32string words;
+    append(words, offers[i]);
+    const bool last = i + 1 == offers.size();
+    const float most = right - left - (last ? 0.0f : more);  // a whole row's room
+    if (measure(face, px, words) + 2.0f * inner > most) {
+      while (!words.empty() && measure(face, px, words + kEllipsis) + 2.0f * inner > most) words.pop_back();
+      words += kEllipsis;
+    }
+    const float width = std::round(measure(face, px, words) + 2.0f * inner);
+    if (x > left && x + width > right - (row + 1 == rows && !last ? more : 0.0f)) {
+      if (row + 1 == rows) {
+        std::u32string left_out = U"+";
+        append(left_out, std::to_string(offers.size() - i));
+        out.push_back({std::move(left_out), std::nullopt, row, x, right});
+        return out;
+      }
+      ++row;
+      x = left;
+    }
+    out.push_back({std::move(words), i, row, x, x + width});
+    x += width + gap;
+  }
+  return out;
+}
+}  // namespace
+
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
                 HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover,
@@ -1070,8 +1115,14 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   const float row_h = kRowPx * u;
   // The rows' room: in the open box its rows above the hints, the input and the names; in the strip, all.
   const float rows_top = pad;
-  const float rows_bottom = input ? rows_top + static_cast<float>(st.rows) * row_h : h - pad;
-  const float hints_top = rows_bottom + 6.0f * u;
+  const float rows_end = input ? rows_top + static_cast<float>(st.rows) * row_h : h - pad;
+  const std::vector<AskButton> asks =
+      input ? ask_buttons(f.ui, box.offers, kAskPx * u, pad, w - pad - 6.0f * s, s,
+                          std::max<std::size_t>(1, st.rows / kAskRowsShare))
+            : std::vector<AskButton>{};
+  const std::size_t ask_rows = asks.empty() ? 0 : asks.back().row + 1;
+  const float rows_bottom = rows_end - static_cast<float>(ask_rows) * row_h;
+  const float hints_top = rows_end + 6.0f * u;
   const float input_top = hints_top + (kHintsRowPx + 6.0f) * u;
   const float names_top = input_top + (kInputRowPx + 6.0f) * u;
   // The ground (ground_alphas): #0B0A08 at its opacity at the top, 0.06 deeper at the input and below it; the gold edge.
@@ -1279,6 +1330,25 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   }
   if (!input) return Caret{};
 
+  // ---- What can be asked of the partner (O285): a button an entry, a hairline between them and the history.
+  if (!asks.empty()) {
+    p.rect(x0, rows_bottom, right, rows_bottom + hair, faded(kBoxRule, 0.6f));
+    const float px = kAskPx * u;
+    const float bh = std::round(row_h - 6.0f * s);
+    for (std::size_t i = 0; i < asks.size(); ++i) {
+      const AskButton& b = asks[i];
+      const float y0 = std::round(rows_bottom + static_cast<float>(b.row) * row_h + (row_h - bh) * 0.5f + hair);
+      const float ty = y0 + (bh - lh(px)) * 0.5f;
+      if (!b.index) {  // how many more there are
+        p.text(f.ui, px, b.x0, ty, b.words, kMuted);
+        continue;
+      }
+      p.round_edge(b.x0, y0, b.x1, y0 + bh, radius, hair, kBoxRule);
+      p.text(f.ui, px, b.x0 + 8.0f * s, ty, b.words, hot(HitKind::Ask, *b.index) ? kHoverGold : kNameGold);
+      hit.add(HitKind::Ask, *b.index, b.x0, y0, b.x1, y0 + bh);
+    }
+  }
+
   // ---- The hints row, on its right: the box's keys, or the pad's buttons, each in a ring, as GraceUI draws them (its
   // D57). Y's sheet has no other sign on the pad: the gear is the pointer's.
   {
@@ -1472,7 +1542,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   p.clip_all();
   if (input && hover.over &&
       (hover.kind == HitKind::Hint || hover.kind == HitKind::Latest || hover.kind == HitKind::Reset ||
-       hover.kind == HitKind::Offer || hover.kind == HitKind::Gear)) {
+       hover.kind == HitKind::Offer || hover.kind == HitKind::Gear || hover.kind == HitKind::Ask)) {
     if (const std::optional<Hit> b = hit.find(hover.kind, hover.index)) {
       p.rect(b->x0, b->y0, b->x1, b->y1, faded(kNameGold, kHoverTint));
     }
@@ -1542,6 +1612,7 @@ std::string_view to_string(HitKind k) noexcept {
     case HitKind::SheetUp: return "sheet_up";
     case HitKind::SheetRow: return "sheet_row";
     case HitKind::SheetLink: return "sheet_link";
+    case HitKind::Ask: return "ask";
   }
   return "none";
 }

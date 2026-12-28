@@ -47,7 +47,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   # B91.
   [[entry.part]]
   id      = "since_the_war"
-  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year"]
+  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year", "everybody fighting", "everyone fighting"]
   text    = "The war of the Shattering is long past, and yet many of its soldiers still stand where it left them."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
@@ -89,6 +89,14 @@ text    = "Late in the Shattering Malenia led her knights all the way south to C
   topics  = ["godrick's defeat", "godrick was beaten", "who beat godrick", "godrick and malenia", "godrick begged"]
   lexicon = ["Godrick", "Malenia"]
   text    = "Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him."
+
+  # B183: her knights, by their name.
+  [[entry.part]]
+  id      = "cleanrot"
+  audience = ["kind:learned", "kind:warrior~rumour", "kind:soldier~rumour", "home:caelid~rumour"]
+  topics  = ["cleanrot knight", "cleanrot", "malenia's knights", "knights of malenia", "wings on the helmet"]
+  lexicon = ["Cleanrot", "Knights", "Malenia"]
+  text    = "The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them, though they knew that her rot would have them all in time."
 
 # B85: the two assaults on the capital.
 [[entry]]

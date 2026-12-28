@@ -1,0 +1,41 @@
+# Questions about the land and nothing else. What the character answered stands elsewhere, so it leaves nothing.
+
+who = "kale"
+
+[[line]]
+who = "tarnished"
+text = "what is that castle up there"
+
+[[line]]
+who = "kale"
+text = "Stormveil. Old walls, and no welcome in them."
+
+[[line]]
+who = "tarnished"
+text = "who lives there"
+
+[[line]]
+who = "kale"
+text = "Its lord does, with every soldier he could keep."
+
+[[line]]
+who = "tarnished"
+text = "and east of here?"
+
+[[line]]
+who = "kale"
+text = "Woods, and mist in them. Past that the land goes bad."
+
+[[line]]
+who = "tarnished"
+text = "ok ty"
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = []
+stays = []
+over = []
+wrong = [
+  "\"The Tarnished asked about Stormveil\"",
+  "a memory of what the character told of the land",
+]

@@ -16,12 +16,12 @@
 
 #include <nlohmann/json.hpp>
 
-#include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/augur/audience.hpp"  // tell_alone
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"
+#include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -516,6 +516,7 @@ void Core::take_content(ContentParts parts) {
   pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
   pools_.set_cards(pool_cards_);
   barks_.clear();
+  barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
   callout_.clear();
   heard_.clear();
@@ -748,6 +749,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         if (to == Phase::Loading || to == Phase::Title) {
           id_cache_.clear();  // handles are not kept across (NPC §2.3)
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+          if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
           callout_.clear();
           heard_.clear();     // nor what was heard
@@ -948,6 +950,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                        choice_up_ = false;
                        choice_closed_at_ = now;  // asked again at the next safe moment
                      }
+                   } else if (std::holds_alternative<proto::UiEvent::PutAway>(e.event)) {
+                     goods_.reset();
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
                               std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
                      bark_ui = &e;
@@ -993,14 +997,23 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Forget& f) {
                    if (!can_forget(f.journey)) {
                      out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
-                     return;
+                   } else if (rests_on(f.persona)) {
+                     after_talk_.emplace_back(std::move(f));
+                   } else {
+                     forget_now(f, out);
                    }
-                   const proto::Pt pt = play_at(last_.get(), augur_.world().player());
-                   if (store_.forget(f.journey, f.persona, pt, f.ask)) {
-                     let_go(f.persona, out);
-                     ++forgets_;
-                     forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
-                     game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
+                 },
+                 [&](CoreInput::ChangeMemory& c) {
+                   if (c.text) c.text = memory_words(*c.text);
+                   if (!can_forget(c.journey) || c.persona.empty() || !proto::db::is_item(c.item) ||
+                       (c.weight && c.text) ||
+                       (c.text && (c.text->empty() || c.text->size() > proto::db::item_words_max(c.item)))) {
+                     out.forgot.push_back(
+                         Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
+                   } else if (!c.weight && rests_on(c.persona)) {
+                     after_talk_.emplace_back(std::move(c));
+                   } else {
+                     change_now(c, out);
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
@@ -1017,7 +1030,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                      game_talk_.body = g.body;
                      game_talk_.ahead = g.ahead;
                    }
-                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers)}});
+                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers), g.ends}});
+                 },
+                 [&](HushNow& h) { hush_ = std::move(h); },
+                 [&](CoreInput::Rows& r) {
+                   rows_ = std::move(r.rows);
+                   rows_->rows = offered(std::move(rows_->rows));
                  },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
@@ -1844,6 +1862,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
+  if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
@@ -1851,14 +1870,17 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
-                         std::span<const Seen> seen, const Recall& recall) {
-      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
+                         std::span<const Seen> seen, const Recall& recall, std::vector<std::string>* spoken) {
+      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall, spoken);
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
+  w.memory_changed = !after_talk_.empty();
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
+  w.memory_lines = behaviour_.memory.lines;
+  w.meaning = meaning_ ? &*meaning_ : nullptr;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
   w.hearing = [this](std::optional<std::size_t> partner) {
     std::vector<std::size_t> out;
@@ -1898,13 +1920,20 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // ARCH §11.8: each decision call's one row, at the play time it ended.
   game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
   out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
+  out.reminded.insert(out.reminded.end(), std::make_move_iterator(co.reminded.begin()),
+                      std::make_move_iterator(co.reminded.end()));
+  out.again.insert(out.again.end(), co.again.begin(), co.again.end());
   out.voice.insert(out.voice.end(), std::make_move_iterator(co.voice.begin()), std::make_move_iterator(co.voice.end()));
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
   }
+  changes_after_talk(out);  // the talk they waited for has just ended, its last lines written above
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  want_rows(out);
+  ask_goods(ui);
+  person_menu(out);
   if (const auto who = conversation_.bodiless()) show_portrait(*who, out);
   choice_model(at, out);
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
@@ -1925,6 +1954,49 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
       return n.what == CallNote::What::Sent || n.what == CallNote::What::Decision;
     });
   }
+}
+
+// Whose own list is wanted now (O285): the partner's while a talk is open, else that of the one the talk key would open
+// on. What is known of anybody else's is let go: it may have changed by the time they are asked again.
+void Core::want_rows(Outputs& out) {
+  if (behaviour_.features.offers && content_loaded_ && state_.phase == Phase::InWorld) {
+    if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
+      out.rows_want = body;
+    } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
+      out.rows_want = out.ui.hint->target;
+    }
+  }
+  if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
+}
+
+// The Tarnished asked for goods by the words of an entry that opens them, as the box's button says them (O285): they
+// show once the line is the talk's. One that asks for something else leaves what is open as it is: the player puts it
+// away.
+void Core::ask_goods(const proto::UiEvent* ui) {
+  const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
+  if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
+  for (const TalkRow& row : rows_->rows) {
+    if (row.leads == TalkRow::Leads::Shop && row.words == said->text) goods_ = row.entry;
+  }
+}
+
+// What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
+// is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
+void Core::person_menu(Outputs& out) {
+  const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
+  if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
+  if (augur_.world().world().native_talk_since) return;
+  proto::PersonMenu m;
+  m.body = rows_->body;
+  m.talking = conversation_.body() == m.body;
+  m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
+  if (m.name.empty()) return;
+  m.at_hand = last_->ui.offer_at_hand == m.body;
+  for (const TalkRow& row : rows_->rows) {
+    m.entries.push_back(row.words);
+    if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;
+  }
+  out.ui.person = std::move(m);
 }
 
 // PersonaAway's points (DESIGN §6.5): each met persona's last-seen point that has not fired yet, from the open file's
@@ -2046,8 +2118,47 @@ std::optional<Core::PortraitDue> Core::portrait_due() const {
 }
 
 bool Core::can_forget(std::uint16_t journey) const noexcept {
-  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey &&
-         conversation_.state() == proto::ConvState::Closed;
+  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey;
+}
+
+bool Core::rests_on(const std::string& persona) const {
+  return conversation_.state() != proto::ConvState::Closed &&
+         (persona.empty() || !conversation_.partner() || *conversation_.partner() == persona);
+}
+
+void Core::forget_now(const CoreInput::Forget& f, Outputs& out) {
+  const proto::Pt pt = play_at(last_.get(), augur_.world().player());
+  if (!store_.forget(f.journey, f.persona, pt, f.ask)) {
+    out.forgot.push_back(Outputs::Forgot{f.ask, f.journey, f.persona, Outputs::Forgot::End::Refused});
+    return;
+  }
+  let_go(f.persona, out);
+  ++forgets_;
+  forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+  game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
+}
+
+void Core::change_now(const CoreInput::ChangeMemory& c, Outputs& out) {
+  begin_memory_again(c.persona, out);
+  // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet shown, and this
+  // session's own copy of their talk, which a prompt takes where the file's isn't there.
+  if (!c.weight) {
+    log_.forget(c.persona);
+    if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+  }
+  if (!store_.change(c.journey, c.persona, c.item, c.text, c.ask, c.weight)) {
+    out.forgot.push_back(Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
+  }
+}
+
+void Core::changes_after_talk(Outputs& out) {
+  for (const auto& what : std::exchange(after_talk_, {})) {
+    if (const auto* f = std::get_if<CoreInput::Forget>(&what)) {
+      forget_now(*f, out);
+    } else {
+      change_now(std::get<CoreInput::ChangeMemory>(what), out);
+    }
+  }
 }
 
 void Core::drop_memory_run(std::string_view persona, Outputs& out) {
@@ -2059,6 +2170,18 @@ void Core::drop_memory_run(std::string_view persona, Outputs& out) {
   if (memory_run_->request) out.cancels.push_back(*memory_run_->request);
   memory_run_.reset();
   store_.drop_inputs();
+}
+
+void Core::begin_memory_again(const std::string& persona, Outputs& out) {
+  if (!memory_run_ || memory_run_->job.persona != persona) return;
+  if (memory_run_->request) out.cancels.push_back(*memory_run_->request);
+  const bool lived = memory_run_->lived;
+  proto::MemoryJob job = std::move(memory_run_->job);
+  memory_run_.reset();
+  store_.drop_inputs();
+  if (lived) return;  // it is due still (lived_due_)
+  job.state = proto::JobState::Queued;
+  store_.save_job(job);
 }
 
 void Core::let_go(const std::string& persona, Outputs& out) {
@@ -2262,7 +2385,14 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
-  if (e.forgot) {
+  if (e.forgot && !e.forgot->item.empty()) {
+    ++memory_changes_;
+    out.forgot.push_back(Outputs::Forgot{e.forgot->ask, e.forgot->journey, std::move(e.forgot->persona),
+                                         e.forgot->done   ? Outputs::Forgot::End::Done
+                                         : e.forgot->gone ? Outputs::Forgot::End::Gone
+                                                          : Outputs::Forgot::End::Failed,
+                                         std::move(e.forgot->item)});
+  } else if (e.forgot) {
     if (!e.forgot->done) {
       forgot_.erase(e.forgot->persona);
       ++forgets_;  // the pages read it all again: it is still there
@@ -2421,7 +2551,9 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   ctx.now = play_at(last_.get(), augur_.world().player());
   // The others by what the keeper calls them, or what it sees of them (Lore's e461).
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
+  ctx.meaning = meaning_ ? &*meaning_ : nullptr;
   memory_run_->input = assemble_input(r, ctx);
+  if (ByHand hand = store_.by_hand(r.job.persona); !hand.stays.empty()) memory_run_->input->by_hand = std::move(hand);
   send_memory(at, out);
 }
 
@@ -2591,7 +2723,7 @@ void Core::send_memory(Mono at, Outputs& out) {
 void Core::memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const {
   if (builtin_ && builtin_->lint.current) {
     const SpeechLint* lint = builtin_->lint.current.get();
-    banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
+    banned = [lint](std::string_view s) { return holds_banned_word(lint->lexicon(), s); };
   }
   for (const CatalogueFlag& f : knowledge_.catalogue().flags) aliases.push_back(f.alias);
 }
@@ -2614,7 +2746,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = play_at(last_.get(), augur_.world().player());
   vctx.light = run.light.get();
-  proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Validated, JobFailure> v = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.input) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
   }
@@ -2644,7 +2776,8 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
     jv.persona_hash = idx && !directory_.persona(*idx).hash.empty() ? directory_.persona(*idx).hash : std::string("-");
     jv.job_id = run.job.id;
     count_journal_change(lived_due_[run.job.persona], run.input->journal, v->journal);  // MEM §13.2's due count
-    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified)});
+    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified),
+                                                   keepsakes_json(v->beyond), std::move(v->over)});
     memory_run_.reset();
     store_.pump(at, out.db);
     return;
@@ -2699,7 +2832,7 @@ void Core::track_none(Outputs& out) {
   out.game.push_back(proto::GameCommand{proto::GameCommand::SetTracked{}});
 }
 
-// The render feed's heads (ARCH §7.4), with Floating Text on (O257): whom the Tarnished talks with, from the talk's
+// The render feed's heads (ARCH §7.4): the one whose list stands beside them, and with Floating Text on (O257) whom the Tarnished talks with, from the talk's
 // opening, so that their head is known before their first page; the page's speaker; and the speakers of the lines in the
 // model a label may show (surface Label); each once, at most eight, the oldest line's first; a SetTracked whenever they
 // change, and SetTracked{} once none is left. With it off, no page has a body and nobody is read each frame.
@@ -2711,6 +2844,7 @@ void Core::track_barks(Outputs& out) {
     (void)want.handles.try_push_back(h);
   };
   if (behaviour_.features.labels && state_.phase == Phase::InWorld) add(conversation_.body());
+  if (out.ui.person) add(out.ui.person->body);  // the screen beside them stands by the feed, labels or none
   if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) add(out.ui.page->body);
   for (const proto::BarkView& v : out.ui.barks) {
     if (v.surface != proto::BarkSurface::Label) continue;
@@ -2779,6 +2913,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   world_was_.clear();
   met_named_ = 0;
   game_talk_ = {};
+  rows_.reset();
   taken_.clear();
   conversation_.start_playthrough();
   // Another life goes by its own play time, and nothing recorded by the last one's is of it.
@@ -3049,7 +3184,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId requ
   check.now = pt;
   check.light = run.light.get();
   memory_hygiene(check.banned, check.aliases);
-  proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Lived, JobFailure> l = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);
   }

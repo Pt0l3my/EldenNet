@@ -138,12 +138,31 @@ see = [
 opens = "start"
 
 [[record]]
+id = "power.golden_light"
+kind = "power"
+title = "The gold in the sky"
+themes = ["nature", "faith"]
+entries = ["lore.powers.erdtree.light"]
+see = ["custom.getting_by", "place.heat_of_gelmir"]
+opens = "start"
+
+[[record]]
+id = "power.called_back"
+kind = "power"
+title = "What brought them back"
+themes = ["grace"]
+entries = ["lore.powers.grace.called_back"]
+see = ["power.tarnished"]
+opens = "start"
+
+[[record]]
 id = "power.tarnished"
 kind = "power"
 title = "The Tarnished"
 themes = ["grace", "outcasts"]
 entries = ["lore.powers.grace.tarnished"]
 see = [
+  "power.called_back",
   "custom.summoning_signs", "custom.runes_as_coin", "person.godfrey", "person.nepheli_loux", "person.hewg",
   "person.enia", "person.fia", "person.rogier", "people.bloody_fingers", "people.recusants",
   "place.tree_sentinel_s_road", "place.roundtable_hold", "place.volcano_manor", "power.erdtree",
@@ -160,8 +179,20 @@ kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
 entries = ["lore.powers.grace.guidance", "lore.powers.grace.road", "lore.places.liurnia.rays"]
-see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
+see = [
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina",
+  "power.from_grace_to_grace",
+]
 opens = "part"
+
+[[record]]
+id = "power.from_grace_to_grace"
+kind = "power"
+title = "From grace to grace"
+themes = ["grace", "travel"]
+entries = ["lore.powers.grace.passing"]
+see = ["power.grace"]
+opens = "start"
 
 [[record]]
 id = "power.stars_and_fate"
@@ -169,7 +200,7 @@ kind = "power"
 title = "Stars and fate"
 themes = ["stars", "sorcery"]
 entries = ["lore.powers.moon_and_stars.stars"]
-see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery"]
+see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery", "people.starcallers"]
 opens = "part"
 
 [[record]]

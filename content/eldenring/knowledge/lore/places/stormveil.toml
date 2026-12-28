@@ -10,7 +10,7 @@ id      = "lore.places.stormveil.within"
 subjects = ["boss:godrick", "w:castle_fallen", "npc:gostoc"]
 when    = ["true"]
 spoiler = 0
-topics  = ["inside the castle", "within stormveil", "into the castle", "stormveil castle"]
+topics  = ["inside the castle", "within stormveil", "into the castle", "stormveil castle", "gateside chamber", "liftside chamber", "secluded cell"]
 near    = ["tower", "wall", "the soldiers", "these soldiers", "those soldiers", "whose soldiers", "the guards", "garrison"]
 see     = ["lore.places.limgrave.castle", "lore.figures.golden_lineage.godrick"]
 src     = ["lore-note:places.stormveil.within"]
@@ -32,3 +32,32 @@ text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers a
   topics  = ["many arms", "stitched", "grafted", "many limbs", "all those arms", "all the arms", "too many arms", "sewn together"]
   looks   = ["monster", "spider", "arms", "legs", "limbs", "many", "stitched", "sewn", "swords", "crown", "golden", "shield", "leaping", "flipping"]
   text    = "Things stitched together out of many arms and legs walk Stormveil's halls."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.stormveil.peril"
+when    = ["!passed('nepheli.lord')"]
+spoiler = 0
+topics  = ["dangers of the castle", "dangers of stormveil"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+src     = ["lore-note:places.stormveil.peril"]
+lexicon = ["Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+text    = "In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and war hawks attack along the cliff."
+
+# B190: what lies behind the castle, for one who stands in it. An entry of its own, so that it answers that question
+# alone.
+[[entry]]
+id      = "lore.places.stormveil.beyond"
+when    = ["true"]
+spoiler = 0
+topics  = ["behind stormveil", "path down the cliffs"]
+near    = ["out of here", "do I leave", "leave this castle", "beyond this", "behind this castle", "behind the castle", "further on", "beyond here"]
+src     = ["lore-note:places.stormveil.beyond"]
+lexicon = ["Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B190-the-way-on"
+text    = "Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore."

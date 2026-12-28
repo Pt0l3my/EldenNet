@@ -1,0 +1,17 @@
+# The last trial set by the one in the white mask (B204; docs/lore/reviews/B204 on docs/lore). Invented test data, our
+# own; an alias not listed reads false.
+schema = 1
+state = "b204_cloth"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"varre.audience" = true
+"varre.invasions" = true
+"varre.last_trial" = true

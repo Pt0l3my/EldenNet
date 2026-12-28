@@ -1,0 +1,13 @@
+# The replies of v115-come-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Not I, my friend. My place is here by the fire, with my wares."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I stay where I am."
+first_token_ms = 600
+chunk_ms = 40

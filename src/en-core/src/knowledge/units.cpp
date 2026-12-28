@@ -34,10 +34,10 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 7> kVersion = {
+constexpr std::array<Field, 8> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
     list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160),
-    list("said", 1, 3, 0, kKnownTextChars)};
+    list("said", 1, 3, 0, kKnownTextChars), boolean("left")};
 constexpr Spec kVersionSpec{kVersion};
 
 constexpr std::array<Field, 17> kLorePart = {
@@ -360,9 +360,11 @@ struct Reader {
         v.tales = tales_at(vt, vat, cap, lore, true);
         v.said = said_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
+        v.left = vt["left"].value_or(false);
         v.line = line_of(vt);
         v.at = vat;
         if (v.spoiler < p.spoiler) error(v.line, vat + ".spoiler", "at least its part's");
+        if (v.left && p.named.empty()) error(v.line, vat + ".left", "only of a part with a `named`");
         check_text(vt, vat, cap);
         p.versions.push_back(std::move(v));
       }

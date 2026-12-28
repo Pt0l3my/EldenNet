@@ -6,16 +6,21 @@
 #include <charconv>
 #include <cmath>
 #include <deque>
+#include <iterator>
 #include <map>
 #include <tuple>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 
 #include "en/core/companions.hpp"
+#include "en/core/courtesy.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
+#include "en/core/own_harm.hpp"
+#include "en/core/said_again.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
 #include "en/core/voiced.hpp"
@@ -120,6 +125,16 @@ std::string clean_line(std::string_view typed, std::size_t max_chars, std::size_
   return out;
 }
 
+std::string_view to_string(AgainNote::What w) noexcept {
+  switch (w) {
+    case AgainNote::What::Asked: return "asked";
+    case AgainNote::What::Anew: return "anew";
+    case AgainNote::What::LeftOut: return "left_out";
+    case AgainNote::What::Kept: return "kept";
+  }
+  return "";
+}
+
 namespace {
 
 bool group_ok(const proto::WorldSnapshot& s, proto::Group g) {
@@ -150,6 +165,12 @@ struct ReplyRun {
   Mono waited_to = 0;  // its first page was there and waited for the player's own line to end, last so then
   bool regenerated = false;
   std::optional<HardList> reminder;
+  bool plainly = false;  // the second try after a Recall line with no answer: it isn't asked for again
+  // What the persona has said to them before, as this reply's prompt shows it (said_again.hpp); empty where the newest
+  // line asks to hear something once more. And of the second try, the sentences that say it again all the same.
+  std::vector<Turn> own_said;
+  std::vector<Sentence> held;
+  bool repeated = false;  // the first try said again what was said before: block 11 tells the second so
   std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
   std::unique_ptr<SentenceStream> stream;
   std::unique_ptr<ReplyLint> lint;
@@ -234,7 +255,7 @@ struct Active {
   std::string since;
   std::vector<std::string> since_items;  // the affairs the since-line tells: newly learned, for the pick (0010 §2.2)
   std::map<proto::ReplyId, std::string> reply_cue;
-  std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // each reply's turn keys (O202), for its NpcSaid
+  std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // what each reply's talk is about (O202)
   std::map<proto::ReplyId, std::vector<std::string>> reply_told;  // what its line asks of (TurnAsked::told)
   std::vector<std::string> settled;                               // those of the replies shown (MemoryBundle::settled)
   // The game's own lines in this talk (proposal 0017): what was given and told, and the last reply given some, with
@@ -250,6 +271,10 @@ struct Active {
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
+  // The entries of the partner's own list that this talk has shown (O285), and those that the Tarnished has chosen: the
+  // game's words, which no file of ours takes (kFromTheList stands in the store, the requests' notes name them).
+  std::vector<std::string> titles;
+  std::vector<std::string> titles_said;
   GearSeen gear;  // what the Tarnished had on them, as the partner last saw it
   // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
   // certainty word; and the ids of the last reply's lines, which the next turn's selection reads (MEM §5.4).
@@ -260,6 +285,10 @@ struct Active {
   };
   std::vector<ShownUnit> shown_units;
   std::vector<std::string> knowledge_last;
+  // The memories the last replies brought back, by reply (O283), so that a talk keeps its thread; and the numbers of
+  // what is being asked about now, for a reply that is asked for again.
+  std::map<proto::ReplyId, std::vector<std::string>> reminded;
+  TalkNumbers moment_numbers;
   // What the persona remembers of the Tarnished, for its file's memory criteria (proposal 0008 §3 rule 4): the four
   // counts as the store held them when the conversation opened, the same to its last line.
   Recall recall;
@@ -769,12 +798,39 @@ struct Conversation::Impl {
     std::vector<KnowledgeLine> lines;
     std::vector<KnowledgeText> texts;
     std::vector<std::string> self;
-    std::vector<std::string> keys;  // the turn's resolved subject keys (O202), when the world gives them
+    std::vector<std::string> keys;    // the turn's resolved subject keys (O202), when the world gives them
+    std::vector<std::string> spoken;  // of these, what the talk itself is about
     // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
     // remembers of them is block 8's last part (add_others).
     std::vector<std::string> people;
     TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
+  // What stands beside the Tarnished's newest line: the memories this prompt shows, what was just heard, the matter to
+  // be told now, and, oldest first, the earlier talk it shows and this one. A name told in any of them is no name the
+  // speaker has never heard (name_asked.hpp).
+  [[nodiscard]] std::vector<SaidBefore> said_before(const DialogueContext& ctx) const {
+    std::vector<SaidBefore> out;
+    if (const TarnishedBlock* b = ctx.tarnished; b != nullptr) {
+      out.push_back({b->looks});
+      for (const auto* lines : {&b->facts, &b->lived}) {
+        for (const std::string& l : *lines) out.push_back({l});
+      }
+      out.push_back({b->summary});
+      for (const auto* lines : {&b->seen, &b->proved, &b->said, &b->heard, &b->others, &b->reminded}) {
+        for (const TarnishedBlock::Line& l : *lines) out.push_back({l.text});
+      }
+    }
+    for (const std::string& l : ctx.scene.just_now) out.push_back({l});  // what somebody by has just said
+    for (const std::string& l : ctx.scene.offers) out.push_back({l});  // the game's own words for what they can be asked
+    if (ctx.passage != nullptr) {
+      for (const GameLine& l : ctx.passage->lines) out.push_back({l.text});  // the game's own, to be told now
+    }
+    for (const Turn& turn : ctx.earlier) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
+    for (const Turn& turn : conv->turns) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
+    while (!out.empty() && !out.back().tarnished) out.pop_back();
+    if (!out.empty()) out.pop_back();  // the newest line itself
+    return out;
+  }
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
     const KnowledgeView* k = in->world.knowledge;
@@ -818,8 +874,13 @@ struct Conversation::Impl {
       talk.topic_slots = kTopicLinesMax - 1;
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave);
+    if (in->world.turn_keys) {
+      t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall, &t.spoken);
+    }
+    if (!player.empty()) {
+      const std::vector<SaidBefore> before = said_before(ctx);
+      t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave, before);
+    }
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
@@ -1577,6 +1638,15 @@ struct Conversation::Impl {
     return v;
   }
 
+  // What the partner's own list holds now (talk_rows.hpp), in the game's words.
+  [[nodiscard]] std::vector<std::string> offers() const {
+    std::vector<std::string> out;
+    const TalkRows* rows = in->world.rows;
+    if (!conv || rows == nullptr || conv->handle.raw == 0 || rows->body != conv->handle) return out;
+    for (const TalkRow& row : rows->rows) out.push_back(row.words);
+    return out;
+  }
+
   [[nodiscard]] Scene scene() const {
     // The place, the hour, the others near and the Tarnished, as the partner sees them (here.hpp).
     Scene s = conv && in->world.here ? in->world.here(conv->persona) : Scene{};
@@ -1589,6 +1659,7 @@ struct Conversation::Impl {
     }
     // What the partner heard said lately (MEM §1.4): at most three lines.
     if (conv && in->world.just_now) s.just_now = in->world.just_now(conv->persona);
+    s.offers = offers();
     return s;
   }
 
@@ -1613,6 +1684,7 @@ struct Conversation::Impl {
     r.voiced = voice_of_partner();
     r.sentences_done = false;
     r.kept_any = false;
+    r.held.clear();
     r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
@@ -1649,6 +1721,20 @@ struct Conversation::Impl {
     r.lint = parts.lint.open(lc);
   }
 
+  // What this reply is held against (said_again.hpp; WHY§2120), and whether its line was answered before, for the log.
+  void heed_said(ReplyRun& r, const DialogueContext& ctx) {
+    r.own_said.clear();
+    if (ctx.recap.empty() || wants_it_again(ctx.recap.back())) return;
+    // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
+    if (std::ranges::any_of(ctx.recap, speaks_of_own_harm)) return;
+    for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
+      std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
+    }
+    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history); n != 0 && !r.regenerated) {
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
+    }
+  }
+
   // Renders and sends a request for the current reply; false when nothing went (a failed render sends nothing).
   bool send(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
@@ -1665,6 +1751,7 @@ struct Conversation::Impl {
     // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
     // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
+    std::function<bool(std::string_view)> proved;  // whether a claim's check key holds now (MEM §2.5)
     // One who cannot see is never told how the Tarnished looks.
     const std::string looks =
         in->world.cast != nullptr && p.sees() && !p.shut_in(stage_of(conv->persona))
@@ -1698,6 +1785,7 @@ struct Conversation::Impl {
           return false;
         };
       }
+      proved = at.proved;
       std::vector<std::string> lived;  // the lived layer (MEM §13.6)
       if (bundle != nullptr && bundle->lived) {
         if (const auto l = lived_of(*bundle->lived)) lived = lived_lines(*l);
@@ -1753,8 +1841,11 @@ struct Conversation::Impl {
       conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
     }
     ctx.recap = recap;
+    heed_said(r, ctx);
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
+    ctx.plainly = r.plainly;
+    ctx.repeated = r.repeated;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply
     ctx.talk = conv->id;      // on which turns block 11 lends an opener or a saying
     // Block 5b's lines: what the persona knows at its stage, set out positively (MEM §12.6; O36, O86).
@@ -1776,6 +1867,33 @@ struct Conversation::Impl {
     ctx.knowledge = known.texts;
     ctx.asked_unknown = known.asked.unknown;
     ctx.self_lines = known.self;
+    // What is said now brings back, out of every memory there is (O283; proposal 0023 §5.4).
+    if (tarnished && bundle != nullptr && !bundle->memories.empty()) {
+      TalkMoment moment;
+      for (const std::string& said : recap) moment.line += (moment.line.empty() ? "" : " ") + said;
+      std::size_t from = split;  // the exchange before it
+      while (from > 0 && conv->turns[from - 1].who != Turn::Who::Tarnished) --from;
+      while (from > 0 && conv->turns[from - 1].who == Turn::Who::Tarnished) --from;
+      for (std::size_t i = from; i < split; ++i) {
+        moment.before += (moment.before.empty() ? "" : " / ") + conv->turns[i].text;
+      }
+      // A greeting, a thank-you or a farewell is about nothing: by meaning "Good morning." lies near all that ever
+      // happened of a morning (WHY§2102).
+      const bool courtesy = !recap.empty() && std::ranges::all_of(recap, [&](const std::string& said) {
+        return only_courtesy(said, ctx.name);
+      });
+      if (courtesy) moment.line.clear(), moment.before.clear();
+      moment.people = known.people;
+      if (!courtesy) moment.keys = known.spoken;
+      if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->place) moment.place = s->place->place_id;
+      for (const auto& [reply, ids] : conv->reminded) {
+        if (reply != r.id && reply + 2 >= r.id) moment.lately.insert(moment.lately.end(), ids.begin(), ids.end());
+      }
+      RemindNote note = remind(*tarnished, bundle->memories, moment, in->world.meaning, in->world.memory_lines, proved,
+                               &conv->moment_numbers);
+      conv->reminded[r.id] = note.ids;
+      out->reminded.push_back(std::move(note));
+    }
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;
       if (const auto l = bundle->lived ? lived_of(*bundle->lived) : std::nullopt) {
@@ -1786,7 +1904,7 @@ struct Conversation::Impl {
         towards = in->world.names_for ? lived_towards(*l, known.people, in->world.names_for(conv->persona))
                                       : lived_towards(*l, known.people, by_record);
       }
-      add_others(*tarnished, *bundle->journal, known.people, towards);
+      add_others(*tarnished, *bundle->journal, known.people, towards, bundle->memories);
     }
     // What they talked through before this talk, save what this one has come back to: that is open again.
     if (tarnished && bundle != nullptr && in->world.world_model != nullptr) {
@@ -1806,13 +1924,17 @@ struct Conversation::Impl {
     r.light = in->world.light != nullptr ? light_for(*in->world.light, conv->persona_id, rendered->messages) : nullptr;
     open_lint(r);
     note_knowledge(known, rendered->topics_trimmed);
-    if (!known.keys.empty()) conv->reply_keys[r.id] = known.keys;
+    if (!known.spoken.empty()) conv->reply_keys[r.id] = known.spoken;
     if (!known.asked.told.empty()) conv->reply_told[r.id] = known.asked.told;
     r.request = next_request++;
     r.live = true;
+    std::vector<std::string> titles = std::move(rendered->titles);  // and those chosen before, in the talk's turns
+    for (const std::string& t : conv->titles_said) {
+      if (std::find(titles.begin(), titles.end(), t) == titles.end()) titles.push_back(t);
+    }
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
     out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name,
-                                  r.passage ? r.passage->text() : std::string()});
+                                  r.passage ? r.passage->text() : std::string(), {}, std::move(titles)});
     for (const NameReading& n : known.asked.read) {
       out->calls.push_back(CallNote{CallNote::What::NameRead, r.request, conv->id, r.id, {}, {}, n.typed, n.name});
     }
@@ -2002,6 +2124,12 @@ struct Conversation::Impl {
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
     c.text = line;
+    if (std::find(conv->titles.begin(), conv->titles.end(), line) != conv->titles.end()) {
+      c.text = kFromTheList;
+      if (std::find(conv->titles_said.begin(), conv->titles_said.end(), line) == conv->titles_said.end()) {
+        conv->titles_said.push_back(line);
+      }
+    }
     c.chosen = chosen.how;
     c.of = static_cast<std::uint8_t>(chosen.of);  // never above kAddresseeMaxOptions
     chosen = {};
@@ -2138,11 +2266,24 @@ struct Conversation::Impl {
   // model's for a reason of its own text is a hard hit of its first sentence (§8.4: regenerate once, then deflect),
   // not the provider's error path: one the opener rule left with interjections alone (WHY§809), or one with a Recall
   // line and nothing after it (O181), the line never closed among them: the model stopped there, or went on with the
-  // answer in the same line (WHY 1885). Any other ends its sentences; one with none goes the provider's path.
+  // answer in the same line (WHY 1885). The second try after such a line asks for no Recall line: a model that lost the
+  // answer to it once does so again, and the player got a deflection (WHY§2103). Any other ends its sentences; one with
+  // none goes the provider's path.
   void stream_ended(ReplyRun& r) {
+    if (!r.kept_any && !r.sentences_done && !r.held.empty()) {  // twice the same: better said again than not at all
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(r.held.size())});
+      r.own_said.clear();
+      std::vector<Sentence> held = std::exchange(r.held, {});
+      const proto::RequestId request = r.request;
+      take(r, held);
+      if (!conv || !conv->reply || conv->reply->request != request) return;  // the lint failed the reply, or asked anew
+    }
     if (!r.kept_any && !r.sentences_done) {
       LintAction action = r.lint->end().action;
-      if (action == LintAction::Pass && r.stream->recall_line()) action = LintAction::Regenerate;
+      if (action == LintAction::Pass && r.stream->recall_line()) {
+        action = LintAction::Regenerate;
+        r.plainly = true;
+      }
       if (action == LintAction::Regenerate && !r.regenerated) return regenerate(r, std::nullopt);
       if (action == LintAction::Regenerate || action == LintAction::Deflect) return deflect(r);
     }
@@ -2163,6 +2304,19 @@ struct Conversation::Impl {
   void take(ReplyRun& r, std::vector<Sentence>& sentences) {
     for (Sentence& s : sentences) {
       if (r.sentences_done) return;
+      if (!r.own_said.empty() && says_again(s.text, {}, r.own_said) && !(r.kept_any && a_refrain(s.text))) {
+        // Word for word what they said before (the owner, 2026-12-28): the reply once more, told so; later in a reply,
+        // or on that second try, the sentence is left out, and held in case nothing else comes.
+        const bool anew = !r.kept_any && !r.regenerated;
+        out->again.push_back(AgainNote{conv->id, r.id, anew ? AgainNote::What::Anew : AgainNote::What::LeftOut, 1});
+        if (anew) {
+          r.repeated = true;
+          regenerate(r, std::nullopt);
+          return;
+        }
+        if (!r.kept_any) r.held.push_back(std::move(s));
+        continue;
+      }
       const LintVerdict v = r.lint->check(s);
       if (v.hit == HardList::Light && r.light) {  // O224: the catch on the call's row, by its keys' short ids alone
         const proto::LightEnd end = v.action == LintAction::Stop                           ? proto::LightEnd::Cut
@@ -2524,10 +2678,16 @@ struct Conversation::Impl {
     c.reason = why;
     c.player_lines = conv->player_lines;
     c.committed = conv->committed;
+    // Where the persona spoke first, "Thanks." may be the answer to something.
+    const auto matter = [&](const Turn& t) {
+      return t.who == Turn::Who::Tarnished && !only_courtesy(t.text, conv->name);
+    };
+    c.told = (!conv->turns.empty() && conv->turns.front().who != Turn::Who::Tarnished) ||
+             std::ranges::any_of(conv->turns, matter);
     c.shown_context = shown_context_json();
     c.known = known_json();
     commit(std::move(c));
-    // The memory job (≥ 2 player lines and ≥ 4 committed, DESIGN §8.6) is v0.3's, with the store.
+    // The memory job (a line of the player's answered, DESIGN §8.6) is v0.3's, with the store.
     ++epoch;
     quiet_until = now + T::kQuietBarksMs;
     out->ended = why;
@@ -2587,6 +2747,7 @@ struct Conversation::Impl {
     std::erase_if(drafts, [&](const KeptDraft& d) { return now >= d.until; });
     if (free) return stand_by();
     if (!conv) return;
+    if (in->world.memory_changed) return end(EndReason::Closed, true);
     if (in->world.gap_hold && in->world.in_world && !in->world.loading) return gap_hold();
     if (conv->picking && now >= conv->picking->deadline) {  // §9.2: late, so the header's target answers
       out->cancels.push_back(conv->picking->request);
@@ -2998,6 +3159,7 @@ struct Conversation::Impl {
       box.heard_keys.push_back(conv->persona_id);
     }
     heard(box, conv->hearing);
+    box.offers = offers();
     // With the box gone and nothing on its way, the key brings it back: the hint says so, as before a talk. Not for one
     // who travels with the Tarnished, over whom it would stand for good (key_target).
     if (const Candidate* c = candidate_of(conv->handle); c != nullptr && !conv->box_open && st == proto::ConvState::Open &&
@@ -3147,6 +3309,11 @@ struct Conversation::Impl {
     listen();
     o.nobody = !conv && !free && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
+    if (conv) {
+      for (const std::string& t : o.ui.chat.offers) {
+        if (std::find(conv->titles.begin(), conv->titles.end(), t) == conv->titles.end()) conv->titles.push_back(t);
+      }
+    }
     order_voices();
     in = nullptr;
     out = nullptr;

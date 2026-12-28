@@ -68,4 +68,26 @@ inline std::span<const char16_t> text_of(std::span<const std::byte> bytes, std::
   return room.first(n);
 }
 
+// A line as it is said: a break is a space, what stands in the game's own marks (<?…?>) is left out, and no space is
+// doubled or stands at an end. In place; the units that are left.
+inline std::size_t said(std::span<char16_t> units) {
+  std::size_t n = 0;
+  for (std::size_t i = 0; i < units.size(); ++i) {
+    char16_t c = units[i];
+    if (c == u'<' && i + 1 < units.size() && units[i + 1] == u'?') {
+      std::size_t end = i + 2;
+      while (end + 1 < units.size() && !(units[end] == u'?' && units[end + 1] == u'>')) ++end;
+      if (end + 1 < units.size()) {
+        i = end + 1;
+        continue;
+      }
+    }
+    if (c < 0x20 || c == 0x3000) c = u' ';
+    if (c == u' ' && (n == 0 || units[n - 1] == u' ')) continue;
+    units[n++] = c;
+  }
+  while (n != 0 && units[n - 1] == u' ') --n;
+  return n;
+}
+
 }  // namespace en::gal

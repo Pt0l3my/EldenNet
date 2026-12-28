@@ -1,0 +1,8 @@
+# The replies of v96-world-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "No scholar of that name, I think."
+first_token_ms = 600
+chunk_ms = 40

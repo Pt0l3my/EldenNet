@@ -1,9 +1,7 @@
 #include "next.hpp"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -11,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "asked.hpp"
 #include "en/dk/next_lines.hpp"
 #include "en/dk/talk_flags.hpp"
 #include "en/dk/talk_leads.hpp"
@@ -35,19 +34,6 @@ Why word(TalkHalt why) noexcept {
     case TalkHalt::Choice: return Why::Choice;
   }
   return Why::Unclear;
-}
-
-template <class To>
-std::optional<To> fits(std::int64_t n) noexcept {
-  if (n < static_cast<std::int64_t>(std::numeric_limits<To>::min()) ||
-      n > static_cast<std::int64_t>(std::numeric_limits<To>::max())) {
-    return std::nullopt;
-  }
-  return static_cast<To>(n);
-}
-
-bool has(const std::vector<std::uint32_t>& rising, std::uint32_t n) {
-  return std::binary_search(rising.begin(), rising.end(), n);
 }
 
 struct Told {
@@ -112,12 +98,7 @@ std::vector<LinesFound::Stay> stays(const Talk& talk, const NextLines& run, bool
 
 TalkNow now_of(const messages::Lines& q) {
   TalkNow now = talk_leads();
-  now.flag = [&q](std::uint32_t flag) -> std::optional<bool> {
-    if (has(q.on, flag)) return true;
-    if (has(q.off, flag)) return false;
-    if (flag == kFlagAlwaysOff || flag == kFlagAlwaysOn) return flag == kFlagAlwaysOn;
-    return std::nullopt;
-  };
+  now.flag = flags_of(q);
   const auto answer = [&now](std::int64_t question, std::int64_t with, bool once) {
     std::erase_if(now.clocks, [&](const TalkClock& c) { return c.question == question; });
     std::erase_if(now.answers, [&](const TalkAnswer& a) { return a.question == question; });

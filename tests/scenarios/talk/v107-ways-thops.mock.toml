@@ -1,0 +1,8 @@
+# The replies of v107-ways-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Along the shore, I suppose."
+first_token_ms = 600
+chunk_ms = 40

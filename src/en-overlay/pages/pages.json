@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 41,
+  "minor": 44,
   "categories": [
     {
       "id": "home",
@@ -716,6 +716,19 @@
                 "floating.height",
                 "floating.name",
                 "floating.bold"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "their_menu",
+          "title": "A person's own menu",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.offers",
+                "offers.screen"
               ]
             }
           ]
@@ -2028,15 +2041,15 @@
       "id": "history.memories",
       "category": "history",
       "name": "Memories",
-      "description": "What each character remembers of this journey. You can also make them forget it here.",
+      "description": "What each character remembers of this journey, memory by memory. You can change or delete each one here.",
       "help": {
-        "purpose": "See what each character remembers of this journey, and make one forget, or everyone, if you wish.",
+        "purpose": "See each thing a character remembers of this journey, and change it or make them forget it if you wish.",
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-          "Choose a character: their journal, in their own words, and what they keep show beside the list.",
-          "To make one character forget this journey, use Forget this character, and press again to confirm.",
-          "To make everyone forget this journey, use Forget this journey at the top, and press again to confirm.",
-          "Each forget takes a backup first; Backups says how many are kept."
+          "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
+          "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
+          "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
+          "A backup is taken before you change or forget anything; Backups says how many are kept."
         ]
       },
       "related": [
@@ -2051,7 +2064,7 @@
           "label": "Forget this journey",
           "command": "memory.forget_journey",
           "tone": "destructive",
-          "confirm": "Everyone forgets everything of this journey: facts, journals, keepsakes and conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it.",
+          "confirm": "Everyone forgets everything of this journey: every memory, that you met, and your conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it.",
           "confirm_after_ms": 1000
         }
       ],
@@ -2065,13 +2078,70 @@
       },
       "sections": [
         {
-          "id": "journal",
-          "title": "Their journal",
+          "id": "memories",
+          "title": "What they remember",
+          "description": "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.",
           "blocks": [
             {
               "kind": "component",
-              "component": "computed_sentence",
-              "topic": "journal"
+              "component": "table",
+              "topic": "journal",
+              "props": {
+                "field": "memories",
+                "empty": "Nothing written yet."
+              },
+              "row_detail": {
+                "family": "memory.one",
+                "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "edit",
+                  "label": "Edit",
+                  "command": "memory.edit",
+                  "key": "edit",
+                  "tone": "secondary",
+                  "words": {
+                    "member": "whole",
+                    "label": "What they remember",
+                    "max": 900,
+                    "prose": true
+                  }
+                },
+                {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                },
+                {
+                  "id": "delete",
+                  "label": "Delete",
+                  "command": "memory.delete",
+                  "key": "delete",
+                  "tone": "destructive",
+                  "confirm": "They forget this one memory, and keep the others. A backup is taken before your first change of a session."
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "about",
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -2085,22 +2155,6 @@
               "topic": "journal",
               "props": {
                 "field": "card"
-              }
-            }
-          ]
-        },
-        {
-          "id": "keepsakes",
-          "title": "Keepsakes",
-          "description": "What they keep of this journey, at most eight; the protected one is never pushed out.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "journal",
-              "props": {
-                "field": "keepsakes",
-                "empty": "No keepsake yet."
               }
             }
           ]
@@ -2125,7 +2179,7 @@
                   "command": "memory.forget_npc",
                   "key": "id",
                   "tone": "destructive",
-                  "confirm": "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.",
+                  "confirm": "They forget everything of this journey: every memory above, that you met, and your conversations. A backup is taken first.",
                   "confirm_after_ms": 1000
                 }
               ]
@@ -2550,6 +2604,7 @@
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
           "They remember you keeps what named characters learn of you; History › Memories shows it.",
+          "How memories are found chooses the model that looks for them. The rows beneath it say which one does now.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2581,7 +2636,41 @@
             {
               "kind": "settings",
               "keys": [
-                "features.memory"
+                "features.memory",
+                "memory.lines",
+                "memory.search_model"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "search.model",
+              "props": {
+                "empty": "EldenNet is still starting."
+              },
+              "row_actions": [
+                {
+                  "id": "fetch",
+                  "label": "Fetch",
+                  "command": "search.fetch",
+                  "key": "fetch",
+                  "tone": "primary"
+                },
+                {
+                  "id": "stop",
+                  "label": "Stop",
+                  "command": "search.stop",
+                  "key": "stop",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "search.remove",
+                  "key": "remove",
+                  "tone": "destructive",
+                  "confirm": "Remove the bigger model from this PC? Choosing it again fetches it again."
+                }
               ]
             }
           ]
@@ -4102,6 +4191,10 @@
       "shape": "state"
     },
     {
+      "id": "search.people",
+      "shape": "state"
+    },
+    {
       "id": "voice.people",
       "shape": "state"
     },
@@ -4112,12 +4205,20 @@
       "private": true
     },
     {
+      "id": "search.model",
+      "shape": "state"
+    },
+    {
       "id": "voice.custom",
       "shape": "state",
       "private": true
     },
     {
       "id": "voice.library",
+      "shape": "state"
+    },
+    {
+      "id": "memory.weights",
       "shape": "state"
     },
     {
@@ -4241,6 +4342,12 @@
       "private": true
     },
     {
+      "id": "memory.one",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
       "id": "memory.state",
       "shape": "state"
     },
@@ -4357,6 +4464,9 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
+    "memory.edit",
+    "memory.delete",
+    "memory.weigh",
     "chat.reset",
     "pools.prebake",
     "pacing.quiet",
@@ -4381,7 +4491,10 @@
     "voice.part",
     "voice.words",
     "voice.remove",
-    "voice.add"
+    "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove"
   ],
   "slow_commands": [
     "profile.draft",
@@ -4398,6 +4511,9 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
+    "memory.edit",
+    "memory.delete",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",
@@ -4405,7 +4521,10 @@
     "voice.folder",
     "voice.hear",
     "voice.remove",
-    "voice.add"
+    "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove"
   ],
   "download_commands": [
     "logs.pack"
@@ -4458,6 +4577,10 @@
   "scope": {
     "label": "Journey",
     "topic": "journeys"
+  },
+  "finds": {
+    "topic": "search.people",
+    "hint": "Search pages, settings and people"
   },
   "graphs": [
     {

@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Folk are afraid of the roads after dark", "in country that swarms with demi-humans"]
+prompt_has = ["Folk are afraid of the roads after dark", "attack every stranger"]
 
 [[step]]
 do = "esc"
@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_has = ["a road trader sits by a fire beside the broken Forest-Spanning Greatbridge"]
+prompt_has = ["a road trader sits by a fire beside the broken Forest-Spanning Greatbridge", "on a cliff behind the first"]

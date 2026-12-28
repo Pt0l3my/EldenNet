@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["the highway to Leyndell"]
+prompt_has = ["The way down from the Altus Plateau is south"]
 
 [[step]]
 do = "esc"

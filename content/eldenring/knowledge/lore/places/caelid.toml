@@ -11,7 +11,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
-near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "out of this land", "out of here", "leave this land"]
+near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "ground red", "ground so red", "smells so bad"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -22,14 +22,14 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "beasts"
-  topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds", "animals here"]
-  near    = ["dogs", "birds", "beasts", "creatures", "watch out for", "look out for", "beware of", "any dangers"]
+  topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds"]
+  near    = ["dogs", "birds", "creatures", "watch out for", "look out for", "beware of", "any dangers"]
   text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
 
   [[entry.part]]
   id      = "fire"
   topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
-  near    = ["the soldiers", "these soldiers", "those soldiers"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "what is burning", "what burns", "these fires"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
@@ -40,7 +40,7 @@ id      = "lore.places.caelid.swamp"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
+topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid", "heart of aeonia", "inner aeonia"]
 near    = ["swamp", "mire", "lake"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
@@ -86,19 +86,19 @@ id      = "lore.places.caelid.highway"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "south road", "road east", "great bridge"]
-near    = ["this road", "bridge", "road lead", "which road"]
+near    = ["this road", "bridge", "road go", "road lead", "which road", "further on", "beyond here"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
 src     = ["lore-note:places.caelid.highway"]
 lexicon = ["Impassable", "Greatbridge"]
 content = "base"
 drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
-text    = "A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable Greatbridge."
+text    = "Two highways cross Caelid. The southern one runs east along the edge of the great swamp to the Impassable Greatbridge, and the other goes through the north."
 
   # B28: a landmark.
   [[entry.part]]
   id      = "church"
-  topics  = ["smoldering church", "church on the border"]
+  topics  = ["smoldering church", "church on the border", "smoldering wall", "rotview balcony"]
   near    = ["church"]
   lexicon = ["Smoldering", "Church", "Limgrave"]
   text    = "The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave."
@@ -124,7 +124,7 @@ id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
+topics  = ["redmane castle", "castle on the coast", "soldiers' castle", "chamber outside the plaza"]
 near    = ["castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
@@ -315,4 +315,101 @@ src     = ["lore-note:places.caelid.traders"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north."
+text    = "One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off the road."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.caelid.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.caelid.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "waypoint_ruins"
+  topics  = ["caelid waypoint ruins", "ruins by the caelid highway"]
+  lexicon = ["Caelid", "Waypoint", "Ruins"]
+  text    = "In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of stone coffins underneath."
+
+  [[entry.part]]
+  id      = "rotting_shack"
+  topics  = ["shack of the rotting", "rotting shack"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Limgrave", "Shack", "Rotting", "Sellia"]
+  text    = "The Shack of the Rotting is a hut where nobody lives, far to the west of Sellia, just past the border with Limgrave and south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside."
+
+  [[entry.part]]
+  id      = "swamp_tower"
+  topics  = ["swamp lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Swamp", "Lookout", "Tower", "Sellia"]
+  text    = "The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond its sealed door."
+
+  [[entry.part]]
+  id      = "gateway"
+  topics  = ["sellia gateway", "gateway to sellia"]
+  lexicon = ["Sellia", "Gateway"]
+  text    = "The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge dogs roam there."
+
+# B191: the way out, told from inside. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.caelid.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of caelid", "leave caelid"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.caelid.way_out"]
+lexicon = ["Limgrave"]
+content = "base"
+drafted = "assisted"
+review  = "B191-the-way-out-from-inside"
+text    = "The way out of Caelid is west: the highway runs over the border there into Limgrave."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.caelid.talk"
+subjects = ["region:dragonbarrow"]
+audience = ["home:caelid", "home:dragonbarrow", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of caelid", "talk in caelid"]
+near    = ["news.", "what's new.", "what is new.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.caelid.talk"]
+lexicon = ["Caelid", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of caelid"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    spoiler = 1
+    text    = "The talk in Caelid is of the great general's death, and of the rot that is there still."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk in Caelid, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.caelid.animals"
+subjects = ["region:dragonbarrow"]
+audience = ["home:caelid", "home:dragonbarrow", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of caelid", "animals in caelid"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.caelid.animals"]
+lexicon = ["Caelid"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Hardly a tame animal is left in Caelid: the dogs and the crows there are swollen and savage."

@@ -927,7 +927,37 @@ ng = "unknown"
 src = ["en-0067", "y1.114"]
 verified = false
 spoiler = 0
-note = "The prisoner of the gaol by the lake in Limgrave defeated."
+note = "The prisoner of the gaol in the far south of Limgrave defeated."
+
+[[flag]]
+alias = "boss.stormhill_prisoner"
+id = 1042370800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.197"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol on Stormhill defeated."
+
+[[flag]]
+alias = "boss.weeping_prisoner"
+id = 1042330800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.197"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol on the Weeping Peninsula defeated."
+
+[[flag]]
+alias = "boss.royal_grave_prisoner"
+id = 1036500800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.198"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol behind the royal house's manor defeated."
 
 [[flag]]
 alias = "boss.cellar_keeper"
@@ -1556,10 +1586,10 @@ note = "The castle's sorcerer on his balcony at the Hold."
 
 [[flag]]
 alias = "rogier.mark_sought"
-id = 0
+id = 11109527  # LIKELY: an event of the Hold waits for it, and only then looks for the mark
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §10"]
+src = ["tracks.md §10", "en-0123", "y1.218"]
 verified = false
 spoiler = 2
 note = "The sorcerer asking for the assassins' mark."

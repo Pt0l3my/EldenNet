@@ -18,6 +18,7 @@ see = [
   "person.rileigh", "person.tricia", "beast.lansseax",
   "place.caves_of_altus",
   "people.traders_of_altus",
+  "place.landmarks_of_altus",
 ]
 opens = "start"
 
@@ -43,9 +44,7 @@ see = [
   "place.sellia_town_of_sorcery", "place.caelid_highway", "place.redmane_castle",
   "place.cathedral_of_dragon_communion", "place.arena_of_caelid", "place.dragonbarrow", "place.haligtree",
   "place.mistwood", "power.scarlet_rot", "material.mushrooms", "material.dull_yellow_flowers", "person.millicent",
-  "person.polyanna", "person.anastasia",
-  "place.caves_of_caelid",
-  "people.traders_of_caelid",
+  "person.polyanna", "place.caves_of_caelid", "people.traders_of_caelid", "place.landmarks_of_caelid",
 ]
 opens = "start"
 
@@ -132,6 +131,7 @@ entries = ["lore.places.dragonbarrow.heights"]
 see = [
   "beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll",
   "place.caves_of_the_dragonbarrow", "people.trader_of_the_dragonbarrow",
+  "place.landmarks_of_the_dragonbarrow",
 ]
 opens = "start"
 
@@ -167,6 +167,7 @@ see = [
   "place.volcano_manor", "material.stones_of_gas_and_acid", "person.azur", "person.ghiza",
   "place.caves_of_gelmir",
   "people.trader_of_mount_gelmir",
+  "place.landmarks_of_gelmir",
 ]
 opens = "start"
 
@@ -211,8 +212,8 @@ see = [
   "beast.dragons", "beast.gargoyles", "custom.oracle_envoys", "person.shardbearers", "event.shattering",
   "people.perfumers", "people.omens", "place.altus_plateau", "place.mountaintops_of_the_giants",
   "power.ancient_dragons", "power.erdtree", "power.three_fingers", "power.elden_ring", "person.esgar",
-  "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "person.vargram", "person.wilhelm",
-  "event.war_with_the_ancient_dragons",
+  "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "event.war_with_the_ancient_dragons",
+  "place.landmarks_of_leyndell",
 ]
 opens = "part"
 
@@ -255,6 +256,7 @@ see = [
   "place.divine_tower_of_limgrave", "place.weeping_peninsula", "thing.map_stones", "material.roadside_berries",
   "person.varre", "person.boc", "person.henricus", "beast.agheel", "place.limgrave",
   "place.caves_of_limgrave",
+  "place.landmarks_of_limgrave",
 ]
 opens = "part"
 
@@ -416,7 +418,7 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.manor"]
 see = [
   "person.rennala", "person.iji", "person.blaidd", "person.seluvis", "place.liurnia_of_the_lakes",
-  "place.highways_of_liurnia", "place.three_sisters", "person.loretta", "person.moongrum", "person.pidia",
+  "place.highways_of_liurnia", "place.three_sisters", "person.loretta", "person.pidia",
 ]
 opens = "start"
 
@@ -453,7 +455,7 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.highways"]
 see = [
   "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.caria_manor", "place.grand_lift_of_dectus",
-  "place.church_of_vows", "place.ruins_of_liurnia",
+  "place.church_of_vows", "place.ruins_of_liurnia", "custom.how_lands_are_joined",
 ]
 opens = "start"
 
@@ -534,6 +536,7 @@ see = [
   "beast.borealis", "event.war_with_the_giants",
   "place.caves_of_the_mountaintops",
   "people.trader_of_the_mountaintops",
+  "place.landmarks_of_the_mountaintops",
 ]
 opens = "start"
 
@@ -543,7 +546,7 @@ kind = "place"
 title = "The Consecrated Snowfield"
 themes = ["travel", "danger"]
 regions = ["snowfield"]
-entries = ["lore.places.mountaintops.hidden_field"]
+entries = ["lore.places.mountaintops.hidden_field", "lore.places.mountaintops.wayside_snowfield"]
 see = ["place.mountaintops_of_the_giants", "person.phillia", "beast.astel", "beast.theodorix"]
 opens = "shut"
 
@@ -569,9 +572,9 @@ regions = ["roundtable"]
 entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
 see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
-  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha", "power.erdtree",
-  "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances", "person.dung_eater",
-  "person.alberich", "person.vyke",
+  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
+  "person.dung_eater", "person.vyke",
 ]
 opens = "part"
 
@@ -683,7 +686,7 @@ kind = "place"
 title = "The ruins about the lake"
 themes = ["travel"]
 regions = ["liurnia"]
-entries = ["lore.places.liurnia.ruins"]
+entries = ["lore.places.liurnia.ruins", "lore.places.liurnia.wayside"]
 see = ["place.lake_of_liurnia", "place.highways_of_liurnia"]
 opens = "start"
 
@@ -693,7 +696,7 @@ kind = "place"
 title = "Ruins of the peninsula"
 themes = ["travel"]
 regions = ["weeping_peninsula"]
-entries = ["lore.places.weeping_peninsula.landmarks"]
+entries = ["lore.places.weeping_peninsula.landmarks", "lore.places.weeping_peninsula.wayside"]
 see = ["place.weeping_peninsula"]
 opens = "start"
 
@@ -735,7 +738,7 @@ themes = ["travel", "danger"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.caves", "lore.places.limgrave.tombs"]
 see = ["place.roads_of_limgrave"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_liurnia"
@@ -775,4 +778,83 @@ themes = ["travel", "danger"]
 regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.caves", "lore.places.weeping_peninsula.tombs"]
 see = ["place.weeping_peninsula"]
+opens = "part"
+
+[[record]]
+id = "place.landmarks_of_altus"
+kind = "place"
+title = "Landmarks of Altus"
+themes = ["travel"]
+regions = ["altus"]
+entries = ["lore.places.altus.wayside"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_caelid"
+kind = "place"
+title = "Landmarks of Caelid"
+themes = ["travel"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.wayside"]
+see = ["place.caelid"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_the_dragonbarrow"
+kind = "place"
+title = "Landmarks of the Dragonbarrow"
+themes = ["travel"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.wayside"]
+see = ["place.dragonbarrow"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_gelmir"
+kind = "place"
+title = "Landmarks of Gelmir"
+themes = ["travel"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.wayside"]
+see = ["place.mount_gelmir"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_leyndell"
+kind = "place"
+title = "Landmarks of the capital"
+themes = ["travel"]
+regions = ["leyndell"]
+entries = ["lore.places.leyndell.wayside"]
+see = ["place.leyndell_the_royal_capital"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_limgrave"
+kind = "place"
+title = "Landmarks of Limgrave"
+themes = ["travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.wayside"]
+see = ["place.roads_of_limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.landmarks_of_the_mountaintops"
+kind = "place"
+title = "Landmarks of the Mountaintops"
+themes = ["travel"]
+regions = ["mountaintops"]
+entries = ["lore.places.mountaintops.wayside"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "start"
+
+[[record]]
+id = "place.heat_of_gelmir"
+kind = "place"
+title = "The heat on Mount Gelmir"
+themes = ["nature", "danger"]
+entries = ["lore.places.gelmir.heat"]
+see = ["power.golden_light"]
 opens = "start"

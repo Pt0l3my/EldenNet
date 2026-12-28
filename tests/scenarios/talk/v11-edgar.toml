@@ -34,4 +34,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["The red general who held the eastern wastes has fallen"]
+prompt_has = ["The red general who held the eastern wastes is dead at last"]

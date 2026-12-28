@@ -299,6 +299,21 @@ In every other start `ELDENNET_SPIKE_DIR` is not set: one the launcher's own env
 game's. The game's environment is always made by the launcher (`spikes.hpp`'s `game_environment`: the launcher's own,
 with the appid for the env method and the spike folder as above).
 
+## A list of steps, and F7 past its end (O265, O281; `answers.hpp`, `tasks.hpp`)
+
+A test build's `steps.toml` beside `eldennet.dll`, or `--steps FILE`, is shown step by step in the game's own picture, or
+in the panel where that can't be; each start's answers, notes and pictures lie in `steps\<id>-<n>`. While a step is under
+way F7 moves the list to the other side. Once nothing is left but to close the game, it asks for the tester's files:
+
+- A list's start (`WatchPlan::steps`): when the game has closed, the launcher that watched it packs what its Logs page
+  does, with every picture of the last starts, as `EldenNet-<version>-steps-<day>.7z` (`pack_steps`). Its window comes
+  back on the Logs page for it; a start without the window says it on the console.
+- A focused job's (`WatchPlan::job`): the launcher only keeps the word (`pack-asked.txt`), for the pictures' page is yet
+  to be made. The start file's last line, `--pack-job ID`, packs that job's own folder (`is_job_file` says what is ours).
+
+Both go into the player's Downloads folder (`Paths::downloads`), with Explorer open on the file, or into EldenNet's own
+folder where there is none. No line of the log or the console holds that folder's path, which has the account's name.
+
 ## Files
 
 `%APPDATA%\EldenNet\` (`--appdata` in place of `%APPDATA%`): `config\launcher.toml` (the game's path, `appid_method`,
@@ -311,8 +326,8 @@ hold numbers and fixed words, never a path, a user name or an id.
 
 Replacing a GraceUI of an older ABI major once the player confirms (ARCH §4.3; there is one major so far), plugins
 (§4.12, from 1.1), the dashboard off game (§4.13), Proton (§4.9: E11's text is here, raised once S0-C settles the recipe), `--selftest` with the fake game
-for the owner's smoke run (the spike package's, docs/design/spikes/README.md), EldenNet's last log lines in a record
-(with the DLL, part 6), and signing.
+for the owner's smoke run (the spike package's, docs/design/spikes/README.md), and EldenNet's last log lines in a
+record (with the DLL, part 6).
 
 ## Tests
 

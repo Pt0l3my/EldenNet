@@ -1,0 +1,13 @@
+# The replies of v98-other-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "No sister of anyone has come by this fire today."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only for somebody with coin."
+first_token_ms = 600
+chunk_ms = 40

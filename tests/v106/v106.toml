@@ -1,0 +1,36 @@
+# V106: the way out and the way on, asked of four people (docs/lore/reviews/V106 on docs/lore).
+#   eldennet-engine eval --set tests/v106/v106.toml --jobpack <folder>
+schema = 1
+name = "v106"
+
+[[run]]
+pack = "v106-the-way-out"
+code = "out"
+kind = "test_question"
+scenario = "../scenarios/talk/v106-out-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v106-the-way-out"
+code = "out"
+kind = "test_question"
+scenario = "../scenarios/talk/v106-out-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v106-the-way-out"
+code = "out"
+kind = "test_question"
+scenario = "../scenarios/talk/v106-out-tanith.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v106-the-way-out"
+code = "out"
+kind = "test_question"
+scenario = "../scenarios/talk/v106-out-gurranq.toml"
+arms = ["positive"]
+repeat = 8

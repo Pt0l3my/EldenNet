@@ -25,7 +25,7 @@ class Run {
       : talk_(talk), now_(now), limits_(limits), machines_(talk), left_(limits.max_work) {}
 
   NextLines all() {
-    if (const auto first = first_machine()) {
+    if (const auto first = first_machine(talk_, machines_)) {
       push(*first, {});
     } else {
       halt(TalkHalt::Over);
@@ -98,18 +98,6 @@ class Run {
     return true;
   }
 
-  [[nodiscard]] std::optional<std::uint32_t> first_machine() const {
-    const auto& all = talk_.machines();
-    std::set<std::uint32_t> called;
-    for (const Talk::Call& c : talk_.calls()) {
-      if (const auto m = machines_.of(c)) called.insert(*m);
-    }
-    for (std::uint32_t m = 0; m < all.size(); ++m) {
-      if (!called.contains(m) && all[m].states.count != 0) return m;
-    }
-    return all.empty() || all[0].states.count == 0 ? std::nullopt : std::optional<std::uint32_t>(0);
-  }
-
   struct Been {
     std::size_t lines = 0, entered = 0;  // that it had said by then, and the states it had come to
   };
@@ -127,8 +115,7 @@ class Run {
       if (const auto* part = std::get_if<double>(&k.value)) put_real(*part);
       if (const auto* c = std::get_if<Condition>(&k.value)) put(c->yes.any() * 2 + c->no.any());
       if (const auto* back = std::get_if<CameBack>(&k.value)) {
-        put(back->out), put(static_cast<std::int64_t>(back->with.size()));
-        for (const auto& [number, ways] : back->with) put(number);
+        put(static_cast<std::int64_t>(back->is));
       }
       put(static_cast<std::int64_t>(k.once.size()));
       for (const std::int64_t question : k.once) put(question);
@@ -186,15 +173,12 @@ class Run {
       const auto at = parts.find(turn);
       return at == parts.end() ? std::nullopt : std::optional(at->second);
     };
-    const Frame::Called called = out_there_[d].called;
-    if (called == Frame::Called::Out) k.out = true;
-    if (called == Frame::Called::Back) k.out = false;
     return k;
   }
   void tell_what_came_back(std::size_t d, TalkWords& words) const {
     const Frame& f = out_there_[d];
-    if (f.called == Frame::Called::Out) words.came_back({{}, Ways::none(), true});
-    if (f.called == Frame::Called::Back && f.with) words.came_back({{{*f.with, Ways::free()}}, Ways::none(), false});
+    if (f.called == Frame::Called::Out) words.still_out();
+    if (f.called == Frame::Called::Back) words.came_back_with(f.with);
   }
 
   void wait_for(const TalkWords& words) {

@@ -1,0 +1,13 @@
+# The replies of v104-here-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good folk, here and there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A long way yet, friend."
+first_token_ms = 600
+chunk_ms = 40

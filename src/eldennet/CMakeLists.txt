@@ -8,7 +8,8 @@
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
-#   read for the engine (talk_read.hpp, talk_scripts.hpp), and its people's recordings (recordings.hpp). en-tools links
+#   read for the engine (talk_read.hpp, rows_read.hpp, talk_scripts.hpp), its people's recordings (recordings.hpp), and the bigger
+#   search model as the player's choice (search_model.hpp). en-tools links
 #   it for the lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
@@ -36,16 +37,22 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/hushed.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/rows_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/wares.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_census.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # en_overlay for the pages' facts this library makes (types_facts.hpp, devkit.hpp); en_dk_messages, of the devkit alone,
 # for what its reader's process is asked and says (proposal 0013 §13.5).
-target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_overlay en_proto PRIVATE en_third_party)
+# en_llm and en_recall for the bigger search model, fetched and opened (search_model.hpp).
+target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_llm en_overlay en_proto en_recall PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
   en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp INCLUDE en/core/core.hpp NAMESPACE en::shell::test
@@ -71,11 +78,16 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_hushed.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rows_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_grid.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_census.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_search_model.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_silent_ask.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
@@ -83,6 +95,7 @@ if(EN_BUILD_TESTS)
   # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
   # the speech server.
   target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
+  target_compile_definitions(en_shell_tests PRIVATE EN_RECALL_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/recall")
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 
@@ -128,12 +141,15 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/game_lines.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/wares.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/samples.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/own_voices.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/search.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/profiles.cpp
@@ -172,8 +188,8 @@ function(en_dll target gal special)
   endif()
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
-  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_logs en_overlay en_voice en_llm en_proto
-    en_third_party advapi32)
+  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_recall en_gal en_logs en_overlay en_voice en_llm
+    en_proto en_third_party advapi32)
 endfunction()
 en_dll(eldennet en_gal_game OFF)
 if(EN_BUILD_TESTS OR EN_PROBE)
@@ -190,6 +206,16 @@ if(EN_TRIAL)
   target_link_libraries(eldennet_trial PRIVATE en_trial_loader en_trial_plan)
   set_target_properties(eldennet_trial PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
+endif()
+# Likewise the build that takes a talk over whole (EN_HAND, src/en-hand; O267): the probe build with the one place that
+# loads eldennet-hand.dll, until the owner's yes puts it into the two above.
+if(EN_HAND)
+  en_dll(eldennet_hand en_gal_game_probe ON)
+  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp)
+  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1)
+  target_link_libraries(eldennet_hand PRIVATE en_hand_loader)
+  set_target_properties(eldennet_hand PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand)
 endif()
 
 # The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
@@ -218,6 +244,10 @@ if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
     if(EN_TRIAL)
       set(_en_trial_dlls --trial-dll $<TARGET_FILE:eldennet_trial> --writer $<TARGET_FILE:eldennet-trial>
         --writer-source ${PROJECT_SOURCE_DIR}/src/en-trial)
+    endif()
+    if(EN_HAND)
+      list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_hand> --writer $<TARGET_FILE:eldennet-hand>
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand)
     endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py

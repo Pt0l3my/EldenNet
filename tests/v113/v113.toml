@@ -1,0 +1,105 @@
+# V113: the line break after the Recall line, which the smaller model leaves out where that line quotes two sentences.
+# As shipped (one sentence on the animals), with the two sentences of V112 (two), with those and the task's "on a new
+# line" (twoline), and that task sentence alone, on two older questions (docs/lore/reviews/V113 on docs/lore).
+#   eldennet-engine eval --set tests/v113/v113.toml --jobpack <folder>
+schema = 1
+name = "v113"
+
+[arm.two]
+overrides = "arms/two"
+
+[arm.twoline]
+overrides = "arms/twoline"
+
+[arm.task]
+overrides = "arms/task"
+
+[[run]]
+pack = "v113-the-line-break"
+code = "risk"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-kale.toml"
+turns = [1]
+arms = ["positive", "two", "twoline"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "which"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-kale.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "risk"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-edgar.toml"
+turns = [1]
+arms = ["positive", "two", "twoline"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "which"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-edgar.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "risk"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-thops.toml"
+turns = [1]
+arms = ["positive", "two", "twoline"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "which"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-thops.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "risk"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-corhyn.toml"
+turns = [1]
+arms = ["positive", "two", "twoline"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "which"
+kind = "test_question"
+scenario = "../scenarios/talk/v113-danger-corhyn.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "camp"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-kale.toml"
+turns = [4]
+arms = ["positive", "task"]
+repeat = 8
+
+[[run]]
+pack = "v113-the-line-break"
+code = "cave"
+kind = "test_question"
+scenario = "../scenarios/talk/v90-left-kale.toml"
+turns = [2]
+arms = ["positive", "task"]
+repeat = 8

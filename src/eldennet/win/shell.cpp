@@ -6,6 +6,7 @@
 #include <deque>
 
 #include "dll.hpp"
+#include "search.hpp"
 
 #include <psapi.h>
 
@@ -45,6 +46,7 @@ class Io final : public en::gal::TaskIo {
   void push_render(const en::proto::RenderFeed& feed) noexcept override {
     render.publish(feed);
     s_.heads.publish(feed);
+    s_.stand.frame(feed);  // the screen beside somebody, at the place this feed gives it
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 
@@ -56,6 +58,20 @@ class Io final : public en::gal::TaskIo {
     SetEvent(s_.wake);
     return true;
   }
+
+  bool pop_wares(en::proto::WaresAsk& out) noexcept override { return s_.wares_asks.try_pop(out); }
+  bool push_wares(const en::proto::WaresTold& told) noexcept override {
+    en::proto::WaresTold copy = told;
+    if (!s_.wares_tolds.try_push(copy)) return false;  // told again at the next reading
+    SetEvent(s_.wake);
+    return true;
+  }
+
+#if EN_HAND
+  void after_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept override {
+    hand_step(gt, backend, now_us);
+  }
+#endif
 
   en::shell::SnapSlot snaps;
   en::shell::SpscRing<en::proto::Lifecycle, 64> life;
@@ -399,6 +415,7 @@ DWORD core_loop(void* param) noexcept {
     std::deque<en::proto::GameCommand> outbox;
     std::uint64_t last_tick = mono_ms();
     std::uint64_t last_status = 0;
+    std::uint64_t cam_looks_told = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
 #if EN_PROBE
@@ -467,6 +484,14 @@ DWORD core_loop(void* param) noexcept {
       s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
       s.dormant = out.state.dormant;
       for (const en::core::BarkNote& n : out.barks) log_note(n);
+      for (const en::core::RemindNote& n : out.reminded) {  // counts alone: no memory's word, nor its number
+        log(Line("memory_recall").num("all", n.all).num("weighty", n.weighty).num("brought", n.ids.size())
+                .num("meaning", n.by[0]).num("words", n.by[1]).num("kin", n.by[2]).num("us", search_took_us()));
+      }
+      for (const en::core::AgainNote& n : out.again) {  // the same said twice: counts alone
+        log(Line("said_again").word("what", en::core::to_string(n.what)).num("conv", n.conv).num("reply", n.reply)
+                .num("n", n.n));
+      }
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));
@@ -487,7 +512,7 @@ DWORD core_loop(void* param) noexcept {
       // the same step: opened before what this step asks, shut once its cancels are in.
       const bool allowed = may_call(s, *core);
       if (allowed) ai_gate(s, true);
-      conversation_out(s, out);
+      conversation_out(s, *core, out);
       if (!allowed) ai_gate(s, false);
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
       overlay_pictures(s, *core, out.db, out.forgot,
@@ -515,6 +540,15 @@ DWORD core_loop(void* param) noexcept {
 #else
     store_start(s, store_in);
 #endif
+    // The search by meaning: the model that is open now, and the other one once it is chosen and has been read.
+    std::uint32_t search_seen = 0;
+    const auto take_search = [&] {
+      const std::uint32_t turn = search_turn();
+      if (turn == search_seen) return;
+      search_seen = turn;
+      core->set_meaning(search_for_core());
+    };
+    take_search();
     for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
     // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
     // back to what the rest of the state gives.
@@ -565,6 +599,7 @@ DWORD core_loop(void* param) noexcept {
         guards_told |= 1u << c;
         log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
       }
+      take_search();
       take_pause(now);
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
@@ -631,6 +666,18 @@ DWORD core_loop(void* param) noexcept {
       if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*lines)}, now);
       }
+#if EN_HAND
+      if (auto hidden = hand_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*hidden)}, now);
+      }
+#endif
+      // And what the person at hand can be asked (O285).
+      if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*rows)}, now);
+      }
+      // And a merchant's goods (O285), for the screen beside them.
+      overlay_goods(s, wares_tick(s, core->state().snapshots > 0 ? latest.get() : nullptr,
+                                  ui_model.person ? &*ui_model.person : nullptr, now));
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);
@@ -725,12 +772,17 @@ DWORD core_loop(void* param) noexcept {
           step(en::core::CoreInput{b}, now);
         }
       }
-      memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
+      const bool timed = cs.snapshots > 0 && latest && latest->player;
+      // The memory pages' facts, and the store read again when due (memory.cpp).
+      memory_tick(s, *core, now,
+                  timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
       s.forgets_asked.clear();
+      for (en::core::CoreInput::ChangeMemory& c : s.memory_changes_asked) step(en::core::CoreInput{std::move(c)}, now);
+      s.memory_changes_asked.clear();
       // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
       for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
       s.pictures_taken.clear();
@@ -749,6 +801,7 @@ DWORD core_loop(void* param) noexcept {
         if (en::shell::edit_behaviour(b, e)) behaviour(b, "pages");
       }
       s.behaviour_edits.clear();
+      take_search();
       take_pause(now);    // asked by a command of this wake's
       take_prebake(now);  // likewise AI › Models and servers' Write lines now
       take_record();      // and Workshop's Record this session
@@ -810,6 +863,12 @@ DWORD core_loop(void* param) noexcept {
             f.word("text_off", en::gal::to_string(miss)).num("text_table", task->backend().text_missed());
           }
           log(f);
+          // The camera's looks between the runs, once there were any: how many, half written ones, and what one costs.
+          if (const en::gal::TaskStatus& ts = task->status(); ts.looks.load() != cam_looks_told) {
+            cam_looks_told = ts.looks.load();
+            log(Line("looks").num("all", cam_looks_told).num("torn", ts.looks_torn.load()).num("feeds", ts.render_feeds.load())
+                    .num("p50_us", ts.look_us.percentile_us(500)).num("p99_us", ts.look_us.percentile_us(990)));
+          }
         }
         store_status();          // the store's counts
         spike_tick(s, tripped);  // an S0 run's report, with the reader's counts (spike.cpp)

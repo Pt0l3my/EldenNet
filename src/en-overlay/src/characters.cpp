@@ -181,12 +181,22 @@ json value_of(const ProfileRow& r, std::string_view id) {
 
 }  // namespace
 
+// GraceUI's own words for a refusal (its protocol's table of codes), the only ones it takes: an answer with another is
+// refused, and ten seconds later the player reads "Something went wrong" in place of the reason. So a word of ours alone,
+// as "not_found", goes out as "not_now", and its reason says the rest.
+std::string_view error_word(std::string_view error) noexcept {
+  static constexpr auto k = std::to_array<std::string_view>(
+      {"bad_message", "unknown_topic", "unknown_command", "unknown_key", "invalid_value", "locked", "not_now", "busy",
+       "confirm_required", "unauthorised", "rate_limited", "version", "internal", "conflict"});
+  return std::ranges::find(k, error) != k.end() ? error : std::string_view("not_now");
+}
+
 std::string result_frame(std::uint64_t id, std::string_view error, std::string_view detail, const json& body) {
   json r{{"v", 1}, {"t", "result"}, {"space", "eldennet"}, {"id", id}};
   if (error.empty()) {
     r["ok"] = true;
   } else {
-    r["error"] = error;
+    r["error"] = error_word(error);
     if (!detail.empty()) r["detail"] = detail;
   }
   if (body.is_object() && !body.empty()) r["body"] = body;

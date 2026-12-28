@@ -150,8 +150,8 @@ WorldSnapshot sample_snapshot() {
   s.session = {MultiplayRole::Host, true, LobbyState::None, 1, true, true};
   s.life = {true, Screen::InGame, 4'000'000'000u};
   s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true, ChrHandle{0xFFFF'FFFF'1040'0007ull},
-          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}, std::nullopt,
-          std::nullopt};
+          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}, true, std::nullopt,
+          4'000'000'002u};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};
   s.clock = Clock{23, 59};
@@ -314,6 +314,8 @@ TEST_CASE("the render feed survives a round trip") {
   for (std::size_t i = 0; i < 16; ++i) feed.view[i] = static_cast<float>(i) * 0.125f - 1.0f;
   feed.fov_rad = 1.0471976f;
   feed.aspect = 1.7777778f;
+  feed.self = {12.5f, -3.0f, 0.25f};
+  feed.self_ok = true;
   feed.camera_ok = true;
   for (std::uint64_t i = 0; i < 8; ++i) {
     REQUIRE(feed.heads.try_push_back(

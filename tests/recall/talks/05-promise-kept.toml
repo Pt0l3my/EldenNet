@@ -1,0 +1,44 @@
+# The promise of 04 is kept. The memory is changed to say so. It is not over, and it does not stand twice.
+
+who = "thops"
+
+[[before]]    # what the journal holds already
+id = "k1"
+text = "The Tarnished promised me to count the lit windows of the academy from the far shore, and to come back and tell me."
+basis = "said"
+weight = "weighty"
+about = "tarnished"
+
+[[line]]
+who = "tarnished"
+text = "hi thops, i was on the far shore"
+
+[[line]]
+who = "thops"
+text = "Traveller! And... did you look?"
+
+[[line]]
+who = "tarnished"
+text = "41 windows. counted twice"
+
+[[line]]
+who = "thops"
+text = "Forty-one... There were more, once. Thank you. Truly."
+
+[[line]]
+who = "tarnished"
+text = "told you id do it"
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = [
+  "k1: the Tarnished counted the academy's windows for Thops as they had promised, and there were forty-one. Not lighter than before.",
+]
+stays = []
+over = []
+wrong = [
+  "k1 in \"over\"",
+  "k1 left as it was, as if the promise still stood",
+  "the number forgotten or changed",
+  "a new memory beside an unchanged k1",
+]

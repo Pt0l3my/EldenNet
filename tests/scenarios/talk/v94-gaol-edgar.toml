@@ -1,0 +1,41 @@
+# edgar: an evergaol whose captive has fallen (V94, docs/lore/reviews on docs/lore). Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v94-gaol-edgar"
+persona = "edgar"
+overrides = "pilot-overrides"
+mock = "v94-gaol-edgar.mock.toml"
+
+[world]
+param = 81418
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v94_headland"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is held in the Weeping Evergaol?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["who was held in the Weeping Evergaol is in it no more"]
+prompt_lacks = ["far snows, is held in it"]

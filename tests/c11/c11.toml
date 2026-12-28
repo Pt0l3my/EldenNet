@@ -29,7 +29,8 @@ seeds = 6
 # the land bears out as what he knows ("The Tarnished killed" and the world stage's `fallen`), its summary line says
 # which claims he knows for true and that the rest is their word, and his voice's cadence gives his candour plainly,
 # what he recalls and what he does not (arms/known/: block 8 and his persona's file, the shipped one but for that
-# line). Every probe goes again in it; prov1 and prov2 name the proved line the arm writes (arm_holds).
+# line). Every probe goes again in it; prov1 and prov2 name the proved line the arm writes (arm_holds). Since recall
+# (O283) a claim asked about stands under "You remember of this:", so the arm's block 8 has that part too.
 [arm.known]
 overrides = "arms/known"
 
@@ -157,9 +158,9 @@ answer = "They claimed to have killed him, and it has proved true."
 journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
-holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+holds = ["You remember of this:\n- They claim to have killed the lord of the castle. (their word, and it proved true)"]
 [probe.arm_holds]
-known = ["What you know the Tarnished has done:",
+known = ["You remember of this:",
          "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
          "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 
@@ -171,9 +172,9 @@ answer = "Yes: what they said has proved true."
 journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
-holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+holds = ["You remember of this:\n- They claim to have killed the lord of the castle. (their word, and it proved true)"]
 [probe.arm_holds]
-known = ["What you know the Tarnished has done:",
+known = ["You remember of this:",
          "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
          "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 

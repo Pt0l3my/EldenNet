@@ -34,6 +34,7 @@
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/overlay/samples.hpp"
+#include "en/overlay/search_model.hpp"
 #include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
@@ -311,6 +312,8 @@ struct SpaceFacts {
   const VoiceFacts* voice = nullptr;
   // Voice › Voice samples (samples.hpp): the recordings in the player's game; null before the DLL has any.
   const SampleFacts* samples = nullptr;
+  // Behaviour › Awareness' bigger search model (search_model.hpp); null before the DLL has looked for its file.
+  const SearchFacts* search_model = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -584,6 +587,10 @@ class Space {
   [[nodiscard]] bool samples_shown() const {
     return watching(kVoicePeople) || watching(kVoiceLibrary) || custom_shown() || !sample_person().empty();
   }
+  // Whether the search at the top of the menu is open (names.hpp): whoever it finds goes by the name shown now.
+  [[nodiscard]] bool search_open() const;
+  // T6: what the player asked for of the bigger search model.
+  [[nodiscard]] std::optional<SearchAsk> take_search_ask() { return std::exchange(search_ask_, std::nullopt); }
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
@@ -591,8 +598,9 @@ class Space {
   [[nodiscard]] std::optional<FileAnswer> take_file_answer() { return std::exchange(file_answer_, std::nullopt); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
-  // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
-  enum class Forgot : std::uint8_t { Done, Refused, Failed };
+  // How a forget, or one memory's change (O282), ended, by its request's `ask` (MEM §9.5): its answer waits for the
+  // store, so that "ok" means done. Gone: they no longer held that memory.
+  enum class Forgot : std::uint8_t { Done, Refused, Failed, Gone };
   void forgotten(std::uint64_t ask, Forgot end);
   // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL
   // to open.
@@ -749,11 +757,17 @@ class Space {
   std::optional<Adding> adding_;                                           // and the answer it waits for
   // Each watched voice.person as last published: SampleFacts::change, and how their try stood.
   std::map<std::string, std::pair<std::uint64_t, std::string>> samples_sent_;
+  std::optional<SearchAsk> search_ask_;                                    // the search model's, until taken
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
-  std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
+  struct Forgetting {
+    std::uint64_t reply = 0;
+    nlohmann::json id;
+    bool one = false;  // one memory's change
+  };
+  std::map<std::uint64_t, Forgetting> forgetting_;  // the forgets and changes on their way, by ask
   std::uint64_t forget_seq_ = 0;
   Workshop workshop_;           // Tools › Workshop's events stream (workshop.hpp)
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published

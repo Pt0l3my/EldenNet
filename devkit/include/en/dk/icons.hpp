@@ -30,6 +30,8 @@ class Icons {
 
   [[nodiscard]] std::span<const Place> places() const noexcept { return places_; }  // by number, each once
   [[nodiscard]] const Place* find(std::uint32_t number) const noexcept;             // none when there is no such icon
+  // The same icon in the low quality, for a small picture of it; the high one where the low is missing.
+  [[nodiscard]] const Place* find_low(std::uint32_t number) const noexcept;
   // The nearest numbers there are, whether or not there is one of this number.
   [[nodiscard]] std::optional<std::uint32_t> before(std::uint32_t number) const noexcept;
   [[nodiscard]] std::optional<std::uint32_t> after(std::uint32_t number) const noexcept;
@@ -51,7 +53,7 @@ class Icons {
   Icons() = default;
 
   std::vector<Half> halves_;
-  std::vector<Place> places_;
+  std::vector<Place> places_, low_;  // each by number, each number once
 };
 
 }  // namespace en::dk

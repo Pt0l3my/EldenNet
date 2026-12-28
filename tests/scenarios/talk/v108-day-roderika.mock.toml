@@ -1,0 +1,13 @@
+# The replies of v108-day-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I would not try it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am sorry. So am I."
+first_token_ms = 600
+chunk_ms = 40

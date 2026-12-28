@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["A highway follows the east shore of Liurnia's lake"]
+prompt_has = ["to the Bellum Highway and the Grand Lift of Dectus"]
 
 [[step]]
 do = "esc"

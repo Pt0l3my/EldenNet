@@ -47,8 +47,8 @@ Action action_for(std::string_view slot, ErrorClass e) {
     switch (e) {
       case E::FirstTokenTimeout:
       case E::Empty:
-      case E::Truncated:
         return Action::Retry;
+      // Cut short, the same request is cut short again: the core asks anew, with the words that make it shorter.
       case E::BadRequest:
         return Action::RetryStripped;
       default:

@@ -1,0 +1,10 @@
+# A flag state of B205's talks alone: the fort won back, its owner still on his ruin. Invented test data of our own:
+# catalogue aliases and their values; an alias not listed reads false.
+schema = 1
+state = "b205_fort"
+journey = 1
+region = "limgrave"
+reached = ["limgrave"]    # the regions stood in so far (O207)
+
+[flags]
+"kenneth.fort_retaken" = true

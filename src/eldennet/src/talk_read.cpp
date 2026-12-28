@@ -161,6 +161,7 @@ void TalkReading::words_read(std::uint64_t now_ms) {
   out.talk = want_->talk;
   out.choices = static_cast<std::uint32_t>(want_->chosen.size());
   out.ahead = of(road_.lines);
+  out.ends = whole && road_.known && road_.ends && road_.answers.empty();
   if (whole) {
     for (const TalkRoad::Answer& a : road_.answers) {
       out.answers.push_back({a.answer, a.text ? word(*a.text, true).text : std::string(), of(a.lines)});

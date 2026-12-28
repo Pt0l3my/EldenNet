@@ -10,6 +10,15 @@ review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
+# He tells it once the Tarnished has stood on the plateau; then he goes (B205).
+[[segment]]
+id      = "leaving"
+block   = "self"
+when    = ["during('at_the_hold') && reached('altus')"]
+spoiler = 1
+lexicon = ["Roundtable", "Hold", "Goldmask"]
+text    = "You mean to leave the Roundtable Hold soon. The scholar Goldmask is said to have come to these lands alone, to think on the Golden Order. You want nothing more than to learn from him."
+
 # Seeking his master (level 2).
 [[segment]]
 id      = "seeking"
@@ -17,7 +26,7 @@ block   = "self"
 when    = ["during('seeking')"]
 spoiler = 2
 lexicon = ["Roundtable", "Hold", "Altus", "Plateau", "Goldmask"]
-text    = "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask."
+text    = "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask. You suppose that he is somewhere nearer the Erdtree."
 
 # His master found (level 2).
 [[segment]]

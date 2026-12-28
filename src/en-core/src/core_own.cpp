@@ -229,6 +229,7 @@ void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* l
   in.safety = behaviour_.safety;
   in.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;
   in.voice = &voice_;
+  in.hush = &hush_;
   in.told = game_talk_.told;
   in.person = [this](proto::ChrHandle h) { return taken_person(h); };
   in.prompt = [this](std::size_t persona, proto::ChrHandle as, const TakenTask& t) {
@@ -277,6 +278,10 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
+  // What the Tarnished could ask of them now (O285): one who speaks first may begin with it.
+  if (behaviour_.features.offers && rows_ && rows_->body == as) {
+    for (const TalkRow& row : rows_->rows) ctx.scene.offers.push_back(row.words);
+  }
   std::optional<TarnishedBlock> tarnished;
   const bool sees = p.sees() && !p.shut_in(persona_stage(persona));
   const std::string looks = sees ? directory_.pack().tarnished_seen : std::string();
@@ -352,12 +357,24 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   const TurnSituation situation = situation_of(last_.get(), directory_, persona, &recent_, clock_);
   if (const MemoryBundle* b = store_.mode() == StorePath::Mode::Open ? store_.bundle(p.id) : nullptr;
       b != nullptr && b->journal && tarnished) {
+    // What the line is about brings back (O283), as a reply's own line does.
+    TalkMoment moment;
+    if (taken != nullptr) {
+      moment.line = taken->words;
+      moment.before = taken->answered;
+    } else {
+      moment.line = task.moment && !ctx.scene.just_now.empty() ? ctx.scene.just_now.front() : task.about;
+    }
+    moment.people = situation.nearby;
+    if (last_ && last_->place) moment.place = last_->place->place_id;
+    (void)remind(*tarnished, b->memories, moment, meaning_ ? &*meaning_ : nullptr, behaviour_.memory.lines,
+                 [this, persona](std::string_view key) { return claim_holds(persona, key); });
     // What it remembers of those near (MEM §4.3).
     std::vector<std::string> towards;
     if (const auto l = b->lived ? lived_of(*b->lived) : std::nullopt) {
       towards = lived_towards(*l, situation.nearby, names_for(persona));
     }
-    add_others(*tarnished, *b->journal, situation.nearby, towards);
+    add_others(*tarnished, *b->journal, situation.nearby, towards, b->memories);
   }
   if (const MemoryBundle* b = store_.mode() == StorePath::Mode::Open ? store_.bundle(p.id) : nullptr; b && tarnished) {
     std::vector<std::string> titles;  // what they have talked through: nothing to begin a talk with again

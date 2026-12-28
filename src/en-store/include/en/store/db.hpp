@@ -44,7 +44,7 @@ class Db {
   Db& operator=(const Db&) = delete;
 
   // Opens (or, with `create`, creates) the file and sets its kind's pragmas: WAL, NORMAL sync, foreign keys, the busy
-  // timeout, temp store and cache, the checkpoint and journal limits, secure delete (FAST for a playthrough, OFF for
+  // timeout, temp store and cache, the checkpoint and journal limits, secure delete (ON for a playthrough, OFF for
   // the pools), an untrusted schema, no mmap, and the kind's application id on a new file. A file another application
   // or another kind wrote (its application id) is NotADb.
   [[nodiscard]] static Result<Db> open(const std::filesystem::path& path, FileKind kind, bool create,
@@ -82,6 +82,7 @@ class Stmt {
   Stmt& bind(int i, std::int64_t v);
   Stmt& bind(int i, std::string_view v);
   Stmt& bind(int i, double v);
+  Stmt& bind_blob(int i, std::string_view v);  // bytes, not text
   Stmt& bind_null(int i);
   Stmt& bind(int i, const std::optional<std::int64_t>& v) { return v ? bind(i, *v) : bind_null(i); }
   Stmt& bind(int i, const std::optional<std::string>& v) { return v ? bind(i, std::string_view(*v)) : bind_null(i); }
@@ -100,6 +101,7 @@ class Stmt {
   [[nodiscard]] std::int64_t i64(int i) const noexcept;
   [[nodiscard]] double f64(int i) const noexcept;
   [[nodiscard]] std::string text(int i) const;
+  [[nodiscard]] std::string blob(int i) const;
   [[nodiscard]] std::optional<std::int64_t> opt_i64(int i) const noexcept;
   [[nodiscard]] std::optional<std::string> opt_text(int i) const;
 

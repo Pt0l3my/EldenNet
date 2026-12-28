@@ -27,7 +27,7 @@ block   = "self"
 when    = ["during('ambush_excused')"]
 spoiler = 2
 lexicon = ["Laskyar", "Ruins", "Ensha"]
-text    = "Ensha, your man in the hall, set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and to make amends you tell where an albinauric woman hides: in a cave west of the Laskyar Ruins, which stand in Liurnia's lake. You are sure she knows where the other half is."
+text    = "Ensha, your man in the hall, set on this Tarnished for the half of a secret medallion they carry. You put it down to his zeal, and to make amends you tell where an albinauric woman hides: in a cave west of the Laskyar Ruins, which stand in Liurnia's lake. You are sure she knows where the other half is."
 
 # His daughter's loss of faith, once she has told it (level 2; rule 6).
 [[segment]]

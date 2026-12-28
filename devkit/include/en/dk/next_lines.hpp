@@ -57,6 +57,12 @@ struct TalkNow {
   // numbers behind it; 0: none is known.
   std::int32_t if_bank = 0;
   std::vector<TalkChoice> choices;
+  // For en/dk/talk_choices.hpp alone. Questions that the player settles by what they do, or that time does: near or far, the
+  // key pressed or not, a line still said or over. And the calls of the common bank that open something with a first and a
+  // last number, a shop's goods.
+  std::vector<std::int64_t> passing;
+  std::vector<std::int32_t> opens;
+  std::vector<std::int32_t> common;  // calls of it that nearly every script has: they tell nothing about a choice
   // What the player answers, one choice after another; the first without one halts it. The run begins with the talk all
   // the same, so `flag` has to say what stood then: the talk may have changed some of them since.
   std::vector<std::int64_t> chosen;

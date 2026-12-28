@@ -228,15 +228,21 @@ class Browser:
         return self.next(lambda f: f.get("t") in ("state", "rows") and f.get("space") == space and
                          f.get("topic") == topic, timeout)
 
-    def command(self, space, name, args, timeout=None):
+    def tell(self, space, name, args):
+        """A command whose answer nobody waits for here; its number."""
         cid = self.next_id
         self.next_id += 1
         self.send({"v": 1, "t": "cmd", "space": space, "id": cid, "name": name, "args": args})
+        return cid
+
+    def command(self, space, name, args, timeout=None):
+        cid = self.tell(space, name, args)
         return self.next(lambda f: f.get("t") == "result" and f.get("id") == cid, timeout)
 
-    def upload(self, space, name, args, data, timeout=None):
+    def upload(self, space, name, args, data, timeout=None, meanwhile=None):
         """A command that comes with a file (GraceUI G28), as a page's drop zone sends it: a one-use ticket for this
-        command and these very bytes, then the bytes; the answer is the command's."""
+        command and these very bytes, then the bytes; the answer is the command's. `meanwhile` is called once they are
+        sent, before the answer is waited for."""
         cid = self.next_id
         self.next_id += 1
         self.send({"v": 1, "t": "upload", "space": space, "id": cid, "name": name, "args": args, "size": len(data),
@@ -254,6 +260,8 @@ class Browser:
         post.close()
         if reply.status != 202:
             raise BrowserError("the file was refused (status %d)" % reply.status)
+        if meanwhile is not None:
+            meanwhile()
         return self.next(lambda f: f.get("t") == "result" and f.get("id") == cid, timeout)
 
     def download(self, result):

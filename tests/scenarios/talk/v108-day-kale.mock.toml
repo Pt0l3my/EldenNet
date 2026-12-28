@@ -1,0 +1,13 @@
+# The replies of v108-day-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Old things. They point at graves."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not by swimming, friend."
+first_token_ms = 600
+chunk_ms = 40
