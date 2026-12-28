@@ -3457,3 +3457,34 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The mend:** both readings begin the parts (`TalkNow::parts`). The invented frame of the tests has its talk in such a part now. 1,000 random talks and more offer the same alone and begun as a part, 3,000 say the same, and in scripts that begin parts at random no
   choice that a run comes to is missing from the lists.
 - **METHOD:** a question that is asked with a number of its own needs that number looked at before its answer is taken for a constant. And a step that is held to tell nothing, as 119 and 120 were, isn't done with while nobody knows what it is for.
+
+### y1.224 The falls of 19 guardians of caves, tunnels, catacombs and ruins (from en-0067)
+
+`2026-12-28` · FACT for which flag a map's fight sets (game 2.7.2.0), LIKELY for which place a map is · `#devkit` `#flags` `#lore` · refs: en-0067, y1.56, y1.114; ER05§7; DP43; asked by Lore (77)
+
+| Place | Map | Flag |
+|---|---|---|
+| Groveside Cave | m31_03 | 9233 |
+| Limgrave Tunnels | m32_01 | 9261 |
+| Highroad Cave | m31_17 | 9235 |
+| Murkwater Catacombs | m30_04 | 9204 |
+| Stillwater Cave | m31_04 | 9236 |
+| Academy Crystal Cave | m31_06 | 9238 |
+| Raya Lucaria Crystal Tunnel | m32_02 | 9262 |
+| Road's End Catacombs | m30_03 | 9206 |
+| Cliffbottom Catacombs | m30_06 | 9207 |
+| Gaol Cave | m31_21 | 9243 |
+| Sellia Crystal Tunnel | m32_08 | 9267 |
+| Minor Erdtree Catacombs | m30_14 | 9214 |
+| Altus Tunnel | m32_05 | 9265 |
+| Old Altus Tunnel | m32_04 | 9263 |
+| Writheblood Ruins | m60_40_53 | 1040530800 |
+| Wyndham Catacombs | m30_07 | 9212 |
+| Yelough Anix Tunnel | m32_11 | 9268 |
+| Giants' Mountaintop Catacombs | m30_18 | 9218 |
+| Giant-Conquering Hero's Grave | m30_17 | 9217 |
+
+- **Which map is which place (LIKELY):** the model in the bar's number is the foe that the place's page on the wiki tells of; the number of foes with a bar is right (one crystal being in the Raya Lucaria tunnel, two each in the Academy's cave and the Altus Tunnel); and the 9200s stand in the order of the lands. The bar's name was asked for 9261, 9263 and 9268 alone, and held.
+- **The Writheblood Ruins rest on less:** the model and the square of the map. That foe sets its own number and no flag of the 9200s, as most of the open land do (y1.56).
+- **The Perfumer's Ruins have none:** no script shows a bar there or sets a flag for a fall. Its guard is LIKELY an ordinary foe, who comes back after a rest.
+- **Under DP43** these stand here because Lore's lines on what is left in each place are to use them. The other fights of en-0067 stay out.
