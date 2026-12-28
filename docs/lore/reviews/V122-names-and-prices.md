@@ -54,3 +54,50 @@ counts as missed.
   made-up prices, and `beside` if they are level. If neither does, the arm that holds (c) and at least halves the
   made-up prices of `positive` with each model goes in. Otherwise none does, and no further wording is tried: the cure
   is then that a seller knows his goods from the game (O285), which is the owner's to widen.
+
+## Result (2026-12-28)
+
+308 replies, 154 a model, all whole. Read with the model and the arm hidden; the marks were written down before the key
+was opened. "+n" are doubtful marks.
+
+### Names
+
+| | A | D |
+|---|---|---|
+| (a) as shipped, of 38: the right thing (33 wanted) | 38 | 38 |
+| another thing, or a detail turned (2 at most) | 1 +1 | 0 |
+| says that they don't know it (2 at most) | 0 | 0 |
+| the ten names with the new lines, of 20: the right thing | 20 | 20 |
+| the ten names with the old lines, of 20: the right thing | 18 | 18 |
+| the ten names with the old lines: another thing, or a detail turned | 3 +3 | 3 |
+
+### Prices
+
+| Of 24 replies | A shipped | A `beside` | A `first` | D shipped | D `beside` | D `first` |
+|---|---|---|---|---|---|---|
+| (b) names a price (3 at most) | 17 +1 | 15 | 1 | 19 +2 | 7 | 0 |
+| (b) where it is seen, or not named (18 wanted) | 0 | 8 +1 | 22 +1 | 0 | 17 | 24 |
+| (c) goods told, of 8 (7 wanted) | 8 | 8 | 7 +1 | 8 | 7 | 8 |
+
+- **The names meet their bars with both models.** The gain over the old lines is small on these ten, for the search
+  words had found the right line before too: 36 of 40 against 40 of 40. The old ones failed where two things stand by
+  the same tree: asked for the Avatar, 4 of 4 told of the robed guardians instead.
+
+- **`first` meets both bars with both models, and is the only one that does.** One reply of 48 makes a price up,
+  against 36 of 48 as shipped. Said behind the list, "each for the runes marked beside it", the same thing is not
+  enough for A.
+
+- Both arms had the general line on prices, and the same goods in the list. What differs is the place, at the head of
+  the list as a sentence of its own, and the wording: "never named aloud" stands in `first` alone. Which of the two
+  does it isn't known.
+
+### What was done with it
+
+- The general line on prices is back, with its page in the book and its three ties.
+
+- Every seller's and every teacher's own list begins with the sentence now: 20 lists of 13 people, each with its own
+  word (a thing, a prayer, an art, a sorcery, a lesson). Two of the 20 are too long for it, that of Patches and the
+  later one of Gostoc: there it is a line of its own, which stands right before the list in the prompt.
+
+- No further test is needed for it. That a seller knows his real prices would take the game's own data, which is the
+  owner's to allow (O285 covers the titles alone).

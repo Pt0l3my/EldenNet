@@ -54,6 +54,8 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Leaves out:** what the two beastmen guard.
 - **Second wordings (B176, 2026-12-27):** `sellia_gaol`, of level 1, once `flag('boss.hugues')` holds. Whoever was
   there is told of as gone. Neither who did it nor that anyone did is said.
+- **Second wordings (B208, later on 2026-12-28):** once both beastmen of Dragonbarrow Cave are beaten
+  (`boss.barrow_cave_beastmen`; Quarry, message 97), the line says that they are gone.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

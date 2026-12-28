@@ -54,6 +54,8 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   Tunnel and on the Writheblood Ruins says so (`boss.altus_mine_crystals`, `boss.old_mine_troll`,
   `boss.writheblood_killer`). The imp's seal of the Old Altus Tunnel is left out then. The Perfumer's Ruins have no
   fall of their own: no script shows a bar there (Quarry, message 96).
+- **Second wordings (B208, later on 2026-12-28):** the Perfumer's Grotto too, once the hunter of Omen and the great
+  flower beside him are beaten (`boss.grotto_hunter`; Quarry, message 97).
 - **Leaves out:** which walls are false in the Sage's Cave, and who hides there.
 - **Later (B159, 2026-12-26):** [WIKI s0] both mines hold plain and somber smithing stones, and their miners still dig:
   the Old Altus Tunnel and the Altus Tunnel, by the lists on their pages. The Altus Tunnel's line had left the stones

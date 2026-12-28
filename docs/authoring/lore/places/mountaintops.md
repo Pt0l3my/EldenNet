@@ -52,6 +52,8 @@ The giants' war is `peoples/giants`'.
   seal's state.
 - **Second wordings (B208, 2026-12-28):** Once what is at the bottom of the Yelough Anix Tunnel is beaten
   (`boss.astel_dark`), the line says so.
+- **Second wordings (B208, later on 2026-12-28):** the Consecrated Snowfield Catacombs too, once the warden of the
+  graves is beaten (`boss.snowfield_tomb_warden`; Quarry, message 97).
 - **Leaves out:** where the token's halves are and who keeps them; how the seal is broken and what hunts there;
   where the way beyond leads (the tree's own lines); the gate of light to the palace of blood.
 - **Test questions:** how to reach it; what lies past the town.

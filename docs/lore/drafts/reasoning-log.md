@@ -62,11 +62,13 @@ model doesn't is lost: a name that finds a line must stand in it, unless leaving
 The smaller model also takes the first sentence that fits the name asked for. Advice behind a sentence of praise lost
 to a tale about the same person, in 4 of 4.
 
-**2026-12-28 · LIKELY · A rule beside a list isn't read by who reads the list.** `#lore #prompt` refs: V121
-(`docs/lore/reviews/V121-reworded-and-what-it-costs.md`)
+**2026-12-28 · LIKELY · A rule beside a list isn't read by who reads the list; before it, it is.** `#lore #prompt`
+refs: V121, V122 (`docs/lore/reviews/V122-names-and-prices.md`)
 
 A model recalls one line and answers from it, so a rule in a line beside it goes unread. Five sellers were given one
 line that said that a price stands beside the thing and nobody names it. Where the question named no thing of a list,
 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the model
-recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the things of a
-list belongs in the list. V122 tries that.
+recalled the seller's list, and 16 of 24 replies named a made-up price all the same. V122 put the rule into the list.
+Behind the list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a
+sentence of its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a
+rule about the things of a list goes before the list, as a sentence of its own.

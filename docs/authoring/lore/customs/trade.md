@@ -37,11 +37,10 @@ segment of his own file.
 - **Who would know it, and from when:** everybody, from the start.
 - **Lexicon:** none.
 
-### prices: what a thing costs (B209; taken out after V121, 2026-12-28)
+### prices: what a thing costs (B209)
 
-The line isn't in the library now: with it, the merchant and the cleric still made prices up, for the model reads the
-list in which the thing stands. V122 tries the price in the lists themselves; what follows holds for the line if it
-comes back.
+Taken out after V121 and back after V122 (2026-12-28), for it holds only together with the sentence on prices at the
+head of each seller's own list.
 
 - **Held to be so:** [ours] In the game each thing for sale, each lesson and each work at an anvil shows its price in
   runes before it is taken, the same for every buyer. Nobody says a price aloud beforehand.
