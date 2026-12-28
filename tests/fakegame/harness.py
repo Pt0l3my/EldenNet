@@ -10312,7 +10312,7 @@ def check_matters(r):
     need(counts.get("scripted") == 5 and counts.get("memories") == 2, "the model server answered %s" % counts, failures)
     heard = [p for p in asked if "What you said before has been heard" in p]
     need(len(heard) == 1, "the requests that say so: %d" % len(heard), failures)
-    noticed = [p for p in asked if "a second time in the same words" in p or "over and over in the same words" in p]
+    noticed = [p for p in asked if "puts this to you again" in p or "over and over in the same words" in p]
     need(len(noticed) >= 2, "the requests that say it was asked before: %d" % len(noticed), failures)
     # The memory, while the talk stood open.
     kept = lambda b: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if memory_sort(m) == "k"]

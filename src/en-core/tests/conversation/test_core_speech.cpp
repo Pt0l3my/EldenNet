@@ -260,7 +260,7 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
   // The owner, 2026-12-28: "he repeated the same exact reply when I asked the same question" (WHY§2120).
   Talk s;
   const std::string first = "My father made it, and his father the stand. Mind the glass when you carry it, for it cuts to the bone.";
-  constexpr const char* kSecond = "a second time in the same words";
+  constexpr const char* kSecond = "puts this to you again";
   constexpr const char* kHeard = "What you said before has been heard";
   s.say("Who made the lamp?");
   CHECK(s.prompt_of(0).find(kSecond) == std::string::npos);
