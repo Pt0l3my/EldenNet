@@ -1,0 +1,38 @@
+# The replies of v119-flow-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A visitor! You'll not want that gate, my lord. There's an opening round the side."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They watch everybody, my lord. All but those who go in by the side."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So do we all here. But why waste another at this gate, when the side way stands open?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Did he, now. It's quiet as a grave on the side way. You could sing there yourself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nobody will ask for it, my lord, if you go in by the side."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A few steps, no more than that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Round by the side, my lord."
+first_token_ms = 600
+chunk_ms = 40

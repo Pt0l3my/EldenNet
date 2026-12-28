@@ -1,0 +1,38 @@
+# The replies of v119-flow-irina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Please do. I have a letter here for my father, you see, and nobody to carry it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hear it. I hope my father does too, and is safe. Would you take my letter to him?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So had we, at the castle. It lies at my father's feet, I think. My letter should be there too."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's a long road, I know. My letter has a longer one before it, if nobody will take it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I know that feeling well. But you could carry my letter, if you would."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "At the castle, in the south. He won't have left it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My letter. If you'd bring it to my father."
+first_token_ms = 600
+chunk_ms = 40
