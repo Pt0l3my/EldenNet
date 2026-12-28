@@ -3444,3 +3444,16 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What comes next:** en-0126 (DataPiler 0.2.80, reader devkit.31). The reader draws a map of all ways through a script, on which only what can't be for somebody near and well is shut, and finds the place nearest to a line that the runs come to. Of that place it counts
   which question the way on asks and whether it held, which way was taken instead, and what the machine called there came back with. Counts alone, as DP58 has them.
 - **A gap in the fuzzing, mended:** the counts' fuzz target never came to the search behind the key. It had no seed in the game's own frame, and a run's work was spent before. It has two such seeds now. 95,780 runs with them found nothing (58,663 and 37,117).
+
+### y1.223 The talks' lines lie in numbered parts that no call leads to, and the reader passed them by (en-0126)
+
+`2026-12-28` · FACT for the counts (en-0126; game 2.7.2.0, 365 scripts, 54 s); what the parts are is LIKELY until en-0127 shows lines · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.222, y1.221; 0013 §20.9; DP58; O264, O267, O285; QY325, QY326; K1400
+
+- **The counts:** as before 263 scripts come back to the talk's key without a line. For all 263, over all their runs, the map of ways through the script has no way at all from where they come to a line, even with nothing shut on it.
+- **The cause (LIKELY):** a script has numbered parts, machines that no other machine calls. The frame that 320 scripts share asks whether there is a part of a number (question 203), begins it (step 119) and waits until the part says that it is over (step 120; question
+  202 tells the one that was over last). The reader answered 203 with "no", a lead that was written as "somebody idle gets 0" and never borne out.
+- **What bears it out:** 119, 202 and 203 stand in the same 320 scripts; 120 stands 984 times in 302, each time with another number; with 203 answered "yes" 279 scripts come to a place that asks 202 alone.
+- **O285 has the same fault:** the reading of a person's own list begins at the same first machine. In prealpha.22 `own_list` LIKELY tells no entries, or too few, for whoever has the list in such a part. It tells nothing wrong.
+- **The mend:** both readings begin the parts (`TalkNow::parts`). The invented frame of the tests has its talk in such a part now. 1,000 random talks and more offer the same alone and begun as a part, 3,000 say the same, and in scripts that begin parts at random no
+  choice that a run comes to is missing from the lists.
+- **METHOD:** a question that is asked with a number of its own needs that number looked at before its answer is taken for a constant. And a step that is held to tell nothing, as 119 and 120 were, isn't done with while nobody knows what it is for.
