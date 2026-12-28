@@ -30,6 +30,8 @@ not been there. What is found inside it waits for its own batch. Places are name
   - [the map, O191] Caria Manor stands on the heights in the north-west of Liurnia.
 - **Who would know it, and from when:** the lake country, once the journey is under way (one Great Rune held).
 - **Versions:** none.
+- **[snare] (B202):** a deadly place for a stranger, for a snare of sorcery was left there. The smith by the road
+  gives it as his advice to every stranger [wiki, his page]. Told by the royal house's own (`faction:carian`).
 - **Leaves out:** whose seat it is (general knowledge only, so not written); who guards it; the three towers beyond it
   (questlines).
 - **Test questions:** where the manor is; whose it is.
@@ -224,6 +226,11 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
   behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back. Who is
   held in it is left out until the number of their fall is known: a line on a captive needs a second wording (B178).
   The manor isn't named, or the line would come with every question about it.
+- **Later (2026-12-28, B203):** the captive is told now, with a second wording of level 1 once
+  `flag('boss.royal_grave_prisoner')` holds (1036500800, y1.198). An onyx lord [WIKI s0, its page; the owner's game
+  says so of the name on the bar, en-0121], one of the people of `peoples.ancients.stone_lords`.
+  The three gaols of the lake country, and the six told in the other lands, have `near` phrases since then ("any
+  evergaols", "nearest evergaol"): asked for the ones around, a speaker had only what an Evergaol is.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**

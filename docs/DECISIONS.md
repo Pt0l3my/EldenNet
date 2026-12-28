@@ -6964,6 +6964,13 @@ packages alone.
 
 **Follows from.** O101; GraceUI's G16; GR178 and GR179.
 
+*Note (2026-12-28).* The first package that writes to it has the owner's word: "Allow compass test", to Lodestar. As it
+was put to them: a test that turns the compass's switch off for ten seconds in their game and puts it back, offline, on
+the test character, with the saves copied first, and the End key to stop it. What could go wrong was said first: the
+game may switch it straight back on and nothing is seen; the compass may stay hidden; at worst a crash. It comes after
+the packages on turning people and on a merchant's list. It does not cover moving the compass, any other part of the
+HUD, a call or a hook, nor the change in EldenNet itself: each is a question of its own.
+
 ## O281
 
 **Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
@@ -7027,6 +7034,12 @@ not know my trade anymore. / also a suggestion: more subject oriented memory sho
 think there should be better memory title, there should be a subject for each memory e.g. "I learned that the tarnished
 used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
 row begins with what the memory is about.
+
+*Later (2026-12-28, WHY§2122):* the owner's round with prealpha.21: every step as expected, and "I had an issue with the
+"Matter" UI of memories, clicking on the Ok button didn't work for the first few tries." A change was refused as busy
+while a talk was open, and one stays open for two minutes after its last line. Nothing waits for that now: how much a
+memory matters is written at once, and an edit, a delete or a Forget ends the finished talk with that person and goes
+through. What was set by hand stays also when the talk it was set after is written down later.
 
 ## O283
 
@@ -7114,3 +7127,49 @@ floating screen too, a setting that hides the screen, the choices always in the 
 the answer, "and not through traditional game UI and menus". The rows' and answers' titles are what all of it rests on,
 so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
 sight, are questions of their own.
+
+## O286
+
+**May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Decided by the owner: the choice too, at once*
+
+**Question.** The owner wishes to deal with people by speaking alone, and not through the game's own menus (O285's
+note; proposal 0024 §9). EldenNet can read the lines of the game's list and which one is lit. What is missing is that
+the game takes the answer the player has spoken. The way found best goes through the filter that keeps the chat box's
+keys from the game: for a tenth of a second it would tell the game that one of three keys is held, one line up, one
+line down, or choose. Nothing is written into the game's memory, no code of the game is called, and no other program
+sees the key. **Options:** (a) the line alone: EldenNet moves the light to the line the player asked for, and the
+player presses the key that chooses; (b) the choice too, for lists and questions that EldenNet can read whole; (c) no,
+the game's own window is answered by hand, as today.
+**Recommended:** (a) first, and (b) after a round of (a) has gone well, with a yes from the player, spoken if they
+like, before an answer that changes a quest. (a) isn't yet what the owner wishes for, talk alone; it is the step in
+which nothing can be chosen wrongly.
+
+**What could go wrong.** With (b) a wrong line is chosen, and in a quest that can't be undone in that save. Against it:
+nothing is pressed unless the lines EldenNet reads and the lines on the screen are as many, the window is a list or a
+question by its kind, and none of the lines is unsure; the lit line is looked at once more before the key that chooses;
+the player's own keys are held back for that moment, 150 ms at the most; and any key or movement of the mouse before
+it ends the whole thing. What stays: a mouse resting on a line, and a pad that the filter doesn't see.
+
+**Decision.** (b), at once: EldenNet lights the line that matches what the player said and chooses it. No key for the
+player to press, and no second yes from them.
+
+**Owner's words.** Typed to Grace, who had told them of the question and the two steps (relayed the same hour). To the
+first step, the light alone: "those are mostly yes or no answers, not much there to them. player just needs to say
+yes/no." To the second, the choice for them later: "this is not a pony riding game, if they mess up they can start
+over." (2026-12-28)
+
+**What it changes.** The lines of a list and the answers of a question may be chosen for the player by the player's own
+words. What was recommended against a wrong choice is kept as checks that nobody has to answer. Not covered, each a
+question of its own: buying and selling, anything on a page of goods, opening the game's own shop as an act of its own,
+the game's own window put out of sight, a write into the game's memory or a call of its code. The first package that
+presses a key for the player is told of beforehand, with what can go wrong, and is played with a character made for
+tests. Nothing that chooses goes out before it is seen in play that the game's list takes its keys by the filter's
+road (package 76).
+
+**Follows from.** O285, O267, O41, O65; proposal 0024 §7 and §9; docs/ops/spikes/2026-12-28-a-key-for-the-player.md.
+*Note (2026-12-28, the owner to Grace, right after).* "we will still show the answers in the chatbox, so they will be
+visible. one thing we need to do though is to signal for the player that there is a choice to be made, so if the player
+does not answer within 10-15 seconds, then prompt the NPC to explain there is a choice to be made." So the answers stand
+in the chat box as ever, and after 12 seconds of silence before an open question the person says in their own words that
+there is something to choose, and what. Settled by us: they say it once a question, and the time stands still while the
+player types.

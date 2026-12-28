@@ -112,15 +112,18 @@ person themself.
 - **What it is.** One panel of GraceUI's, with a list that GraceUI draws: the person's name over the entries that hold
   now, the same that stand in their prompt (§3). It shows and takes nothing yet: what is asked is typed, or clicked in
   the chat box.
-- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character.
-  Its place goes to GraceUI with every reading of the camera, some thirty a second, out of the same numbers that the
-  words over a head go by, and GraceUI draws it between two of them as those words are drawn (its D522), so it glides
-  with the picture. The first place comes before the panel is shown, so it never lies flat on the display first.
+- **Where it stands.** Beside the person's feet, on the side GraceUI chooses, and turned to the player's character. Its
+  place goes to GraceUI with every reading of the camera, some thirty a second (some 58 since 2026-12-28, WHY§2119), out
+  of the same numbers that the words over a head go by, and GraceUI draws it between two of them as those words are
+  drawn (its D522), so it glides with the picture. The first place comes before the panel is shown, so it never lies
+  flat on the display first.
 - **When.** Beside them in the world (`offers.screen`), on Settings › Interface: whenever the game would let you talk
   to them; while you talk, or hold its key (at first); only while its key is held; never. The key is N, and may be
   changed on GraceUI's page of keys.
 - **When it goes.** With the person, with the list, with the key let go, and while the game's own talk with them runs.
   While only a list or a question of the game's own is up it goes once the reader tells that window apart (Support).
+  *2026-12-28:* it does, after 0.1.0-prealpha.22: the screen goes away while any of the game's three windows of a talk
+  (a list, a shop, a question) is up.
 - **With an older GraceUI** there is no screen and no key; the prompt's line and the chat box's buttons are there.
 - **Left for later:** a hold on the entries by mouse or keys, a question's answers (§9), the goods (§6).
 
@@ -129,6 +132,12 @@ person themself.
 After a reply, the decisions model gets one small question: whether the person has just agreed to show their menu, and
 which row. It adds nothing to the reply, and it is SkyrimNet's way as well: there a character's reply is followed by a
 choice among a few acts (SN07). It asks only where the person has rows, and only when the talk was about one.
+
+*2026-12-28, as built for goods (WHY§2127; after 0.1.0-prealpha.22):* a rule on the player's own words, without a
+model. "What do you sell?", "Show me your wares" or "Will you teach me?", said to somebody whose list has goods now,
+opens these on the screen as their entry does, and on that turn the prompt says that they lie open. The decisions
+model stays for what a rule can't tell. The other rows need nothing more: they stand in the prompt, so the person
+answers to them.
 
 ## 6. A merchant's goods, to look at
 
@@ -157,6 +166,43 @@ And to the first drawing of the grid, which had invented goods with plain marks 
 want the actual UI to be rendered with original item images though." So the layout stands, and the pictures are the
 game's own, from the player's files, as said above.
 
+*2026-12-28, as built in the engine (the seam; the goods themselves are Engine Support's):*
+
+- **What opens them.** The player's click in the chat box on an entry that LIKELY leads to a shop, while the talk goes
+  on. The person answers it as any line, and the goods stand where the list stood.
+- **Their keys.** The grid takes the keyboard, the mouse and the pad while it stands, by GraceUI's grant alone, and
+  never over the chat box or a choice. Back, the box opened again, or the grant's end puts it away and the list returns.
+- **Pictures.** One sheet for a list, let go before another sheet whose numbers mean other goods.
+
+*2026-12-28, the goods as built (WHY§2123).* The two numbers are taken from the talk's own script by Quarry's reader,
+for a call that opens a shop to buy from, and only when they stand in it plainly. The first shop on the list of whoever
+is at hand is read ahead, so that the goods stand at once when the player presses the entry that opens it. EldenNet's
+reader then reads the rows between the two numbers, a few at each reading, and every three seconds again while the wares
+are shown, so that what is sold or comes into the shop meanwhile is seen. A good is shown when all that is asked of it
+is known and holds now: its flag is set or it has none, it is not sold out, and it has a name. One whose state can't be
+read is left out and counted. The kinds and their order are the game's nineteen tabs, those the merchant has nothing of
+too. The name, price, stock and kind stand at once; the words come one good after another, the open tab's first; the
+pictures one at a time as squares of 128 from the devkit's reader, which draws them from the player's own files, and all
+of them on one sheet for GraceUI's grid.
+
+Q and E turn the tabs. The list says that its rows are to look at alone, so that no foot promises a choice. When the
+goods close, they, their words and their pictures are let go. In the log there are counts alone, neither a name nor one
+of the shop's two numbers.
+
+What is not known: every place of a field in the game's tables is a lead from public notes, and the kinds' numbers are
+too. A round of Lodestar's looks at the shops' table; and for the pictures a test build counts for itself, once a
+session, at which place of a thing's row nearly every number has a picture (the log has the place and four counts).
+Until both have agreed, nobody should believe the grid. Left is the first look in play: a shop's goods held against the
+game's own window, and one good of which there are several, before and after one is bought.
+
+*Later (2026-12-28, Lodestar's round 66: one pass over the shops' table in play, nothing bought).* Four of the leads fit
+what was counted. The first number of a row is a text's id in 1,283 of the 1,296 rows, as the number of a thing sold
+would be. Where we read that a good is sold out, 833 rows have a number, and each is a flag that the game keeps. Where
+we read that it may be offered, 480 rows have one, and 437 of them are such flags; what the other 43 ask for isn't
+known, so those goods are left out, as built. The price is LIKELY where we read it. No purchase was made, so none of the
+flags was seen at work. The first merchant's shop had 18 things in its window with nothing bought: our own count, which
+the log has, is held against that.
+
 ## 7. A row played for real
 
 A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a
@@ -181,6 +227,24 @@ nobody asked for: the player's own words or their click on a row come first, and
 
 It needs the owner's yes, a test package of its own on a character made for tests, and first the takeover's part
 inside talks.
+
+*2026-12-28, on paper (the plan: [a key for the player](../ops/spikes/2026-12-28-a-key-for-the-player.md); the
+question: O286, decided the same day):*
+
+- **How the key gets there.** Through GraceUI's filter, which already stands between the keyboard and the game while
+  the chat box is open. It would answer one read or a few with "this key is held". No other program sees it, and
+  nothing stays pressed if EldenNet falls silent, for GraceUI times the tap itself: 50 ms, two reads of the game's at
+  least. Windows' own way to press a key goes to whatever window is in front and mixes with the player's keys, so it
+  isn't used.
+- **Three things only:** one line up, one line down, choose. GraceUI knows them as answers to the game's list, not as
+  keys to press, and they are off for every mod until the player allows them for that mod.
+- **Which line is which.** A line is pressed for only when as many lines stand in the window as rows are read from the
+  script, the window is a list or a question by its kind, and no row is unsure. Afterwards the game's own number of the
+  chosen entry must be the one that the script gave it.
+- **In one step, by the owner's word:** EldenNet lights the line for what was said and chooses it. The recommendation
+  had been the light alone at first.
+- **Before either is built:** the round with prealpha.22, which holds our rows against the game's; and a look at which
+  road the game's list takes its keys by.
 
 ## 8. In which order, and what is asked
 
@@ -229,3 +293,18 @@ What it rests on, and what is known of it:
 Two things in it need a yes of their own before anything is tried, each with a package and what could go wrong: the
 game's keys pressed for the player (§7), and the game's own window put out of sight. Neither is taken as given by the
 words above. The first step stays the reading of the rows (O285), without which nobody can answer by speaking.
+
+*2026-12-28, the owner's next words (O286):* the choice is made for the player, with no key and no second yes; the
+answers stay in the chat box; and whoever is asked and says nothing is told so by the person:
+
+> "we will still show the answers in the chatbox, so they will be visible. one thing we need to do though is to signal
+> for the player that there is a choice to be made, so if the player does not answer within 10-15 seconds, then prompt
+> the NPC to explain there is a choice to be made."
+
+- **What a question brings.** Its answers stand in the chat box, over them the question itself, and on the screen
+  beside the person when that is on.
+- **After 12 seconds** without a word from the player the person says, unasked and in their own words, that there is a
+  choice to be made, and what it is. Once a question. The time stands still while the player types.
+- **What is said is matched to the answers** by rule first ("yes", "no", an answer's own words), and by the decisions
+  model where the rules don't tell. Words that fit neither bring the question back from the person, never a guess.
+- **Built before the key:** all of it but the last step, in which the game's own window is still answered by hand.

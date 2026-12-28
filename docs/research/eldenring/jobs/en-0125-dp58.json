@@ -1,0 +1,47 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0125-dp58",
+ "title": "Why most talks say nothing after the talk key (DP58)",
+ "about": "One count from your own game, as in en-0124, with one more question. After the mend 276 of the 365 talks come to the point where they wait for your key, but only 8 then say a line in my test. Either the story flags that I guess at suit nobody, or the reader still misreads something behind the key. This tries many settings for each talk and counts in how many a line comes. Counts only: no text, no line's number and no flag's number leaves your PC, and nothing is played. It needs Smithbox open with its project loaded, and the game closed. It takes two to three minutes.",
+ "needs": "0.2.79",
+ "ops": [
+  {
+   "op": "fetch_rows",
+   "as": "sheet",
+   "param": "TalkParam",
+   "fields": [
+    "id"
+   ]
+  },
+  {
+   "op": "count_talks",
+   "as": "t_dp58",
+   "rows": "sheet"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0125-dp58",
+   "tables": [
+    "t_dp58"
+   ],
+   "columns": {
+    "t_dp58": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "talk_counts"
+   ]
+  }
+ ]
+}

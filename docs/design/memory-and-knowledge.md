@@ -670,6 +670,10 @@ no schema may write "null" or "None." as text.
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
 
+*2026-12-28, as built (WHY§2121; engine wip/b36):* an id stays with its matter. Words given under an id are held against
+the memory it names, without the words that every memory shares: about something else, they are a memory of their own
+and the old one stays; all of the old and more, they change it; less than the old, they leave nothing.
+
 *2026-12-27, as built for recall (O283):* two more keys: `over`, a list of ids (an answer without it is read as an
 empty one), and in each keepsake `subjects`, two to five phrases of at most 40 bytes. The job is also shown up to eight
 older memories that its talk touches, so that what is remembered already is changed and not written a second time.
@@ -1109,9 +1113,14 @@ text or its topics, without those any question has. They choose nothing and give
   people of one in 5 of 56 replies). Without a `named` it is refused.
 - **A name nobody knows (since 2026-12-27; Lore's sheets B182 and B183; WHY§2086 to §2088):** where the newest line
   asks after a name that nothing in the content holds, up to two such names stand last among the subjects the speaker
-  knows nothing of. `everyday` in `aliases.toml` lists the words that make no name of a line: common English words, and
+  knows nothing of. `everyday` in `words.toml` lists the words that make no name of a line: common English words, and
   the words that the game's own names are made of, so that a real name which our texts don't hold is not denied. A name
   made of such words alone, or within two letters of one we hold, is left out.
+- **Words typed with a slip (since 2026-12-28; Lore's sheet B200; WHY§2128):** a word of the newest line that nothing
+  holds is also read as the one of ours that a slip of the fingers makes of it: neighbours swapped, a letter lost,
+  doubled or hit beside the right one, a vowel for another; the first letter stands. `words.toml` lists the words that
+  are read as they stand. The line as typed is searched beside the line as read, so a wrong reading only adds. In a
+  line half of whose words are strange nothing is read, for it is another language.
 - **Whom a line points at (since 2026-12-26; Lore's sheet B138):** "Who is his mother?" holds no search word that
   pairs a name with a matter. The newest line is read once more with the one name it points at in the place of the
   word that points, and a phrase that reaches over that name counts as if the line had named it.
@@ -2010,6 +2019,14 @@ item, text}` words one memory of P's anew, or without a text takes it away. The 
   after a Forget, a line of P's own asked for before it is dropped, and this session's own copy of the talk goes, which
   a prompt takes while the file's isn't there.
 
+*Since 2026-12-28 (WHY§2122; engine wip/b36):* none of these waits for a talk to end. A Forget, and a change to the open
+talk's partner, end that talk quietly and go to the store in the same step; a weight and a change to anybody else leave
+it open. What was changed by hand is held (`ByHand`: the items that stay, the old words of what went, the newest event
+then) until a journal has taken in the events up to it: what rests on those lines alone may not change such an item,
+bring a deleted one back or give a name that was taken away. And the lines up to a change are told no more word for
+word: the meta key `untold.<journey>.<persona>` holds the newest of them, and they stay in the file only until the job
+has read them.
+
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 
 **Oracle method:** `trim(full_db, cut)` must equal `replay(recording up to cut, then drain queued jobs with recorded replies)` on every table, ignoring wall times. The fixture is §2.8's recording.
@@ -2111,7 +2128,7 @@ DESIGN §2.2 and §15 ([process/review.md](process/review.md)).
 7. **SteamID with several folders.** "The newest `ER0000.sl2`" is read as the newest full-size save file of any name, so ERSC's `.co2` and a me3 `savefile` name count, and a save written since the game started wins (§8.2).
 8. **Fingerprint soft-match** for the starting gift's readability, and restoring archived files (§8.3).
 9. **Epochs** (§9.3), so that Keep and later trims compose.
-10. **New files and tools:** `lexicon/public.toml`, `knowledge/aliases.toml`, `tests/s6/*.toml`,
+10. **New files and tools:** `lexicon/public.toml`, `knowledge/aliases.toml`, `knowledge/words.toml`, `tests/s6/*.toml`,
     `eldennet-engine kb-draft` and `eldennet-engine flag-verify`; the scenario verbs `chat`, `native_talk`, `ng_plus`
     and the assertions `fact`, `journal`, `prompt`.
 11. **Fact semantics:** meetings merge within 10 min; `stage_seen` drives the tail header; `told_name` is stored in the journal version, so rollback restores it.
@@ -3057,6 +3074,9 @@ memories behind it.
   moment after that.
 - **Failure:** the slot's 2 retries (DESIGN §11.2), then deferred to the next quiet moment; after 4 attempts in all, it
   is parked until the journal changes again. The current version stays, so a failure never wipes it.
+- *2026-12-28, as built:* between two of those tries, 5 s and 30 s apart, the record gives way: when a talk's own
+  memory is due meanwhile, that one goes first, and the record is asked for anew as soon as nothing else waits. Before,
+  the talk's memory waited up to 35 s behind a record that had failed.
 
 ### 13.3 Grounded input (O86; proposal 0004 §8)
 

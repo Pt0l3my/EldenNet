@@ -148,6 +148,12 @@ end the steps that were not gathered by number, with a second run of the job, wh
   walk enters this one alone, and goes four steps deep. A walk of everything meets more points three steps deep than it
   keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
   and any job that takes the player to somebody of another model can carry it to find the head of that model.
+- `points_of = [44909310, ...]`, in `[seek]` (from package 76 on, 54e27e31d and 63abfc773; it needs `points`): the npc
+  rows of those the job is for, 32 at most, each once. Only they are walked: nobody else takes one of the 24 places a run
+  has for bodies, and of the player there is the pose alone (so `points:player` is refused beside it). Without it whoever
+  comes within 8 m takes a place, beasts too, and a job with a ride in it spends them on the way (round 66: the 24th was
+  gone half a minute before the tester came to the person). Name every row of the person that the maps hold
+  (`docs/research/eldenring/leads/named-census.json`): where they stand by now depends on the tester's character.
 - `turns = true`, in `[seek]` (from package 70 on; Engine's K1214 and K1215): the numbers that turn with the view, for
   the game's own compass (O280). From the first press on the walk goes through the HUD's own object and the menus' whole,
   then behind their pointers, copies each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
@@ -158,6 +164,21 @@ end the steps that were not gathered by number, with a second run of the job, wh
   direction. `turned:1` to `turned:5` ask for the stages: the walk and its second copy done, the second direction, the
   third, back at the first, and 300 degrees turned since. Without the lead `hud_leads.compass_heading`, or the way to the
   sheet (which it must not enter), the search isn't made, and the log says so.
+- `[seek.marker]` with `from` and `at` (from package 73 on; the owner's floating choices, Engine's K1321): which line of a
+  person's list or question is lit. `from` is the press at which the lit line first stands still, `at` the lines (1 to 16) it
+  stands on at that press and the three after it, as `[1, 2, 3, 1]`: another line each time, and back to one of them. The
+  walk goes behind the menus' object alone; each of the four presses is followed by a wait with the hands off (30 seconds
+  for the first walk, 10 for a copy: round 65's walk and its second copy were done 4.7 s after the press, each later
+  copy within 1.5 s). Kept is what goes by one a line, or by one step a line, or is one thing on one line and
+  another on the rest, and a pointer that goes by one step a line. It is followed by its way from the menus at every look,
+  so past both ends, into a shop and through a list opened anew; and the objects on the way tell their small numbers that
+  change (whether the window is seen); as each is first seen, and as it comes back, it tells its small numbers that stand
+  still too, and how many bytes lie between where two pointers side by side lead: a list's number of entries is one or the
+  other (Engine's K1348). It writes `lodestar-turns.bin` as `turns` does, its schema 2; `turns.py marker` lists
+  the numbers, the likeliest first, and with an object's number what stirred in it. Never told: a whole number above 31, what
+  reads as letters in either kind of text, and where a pointer stands (only how far it moved, or how far the next is from it). `marker:1` to `marker:4` ask
+  for the passes, `marker:5` for a marker that has moved since. A press before its line's pass is done ends the search, and the
+  report says so (`turn_missed`). Not together with `turns`. THE MOUSE moves the lit line, so such a job says to leave it alone.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
@@ -174,6 +195,11 @@ end the steps that were not gathered by number, with a second run of the job, wh
   player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
   spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
   text.
+  A field is told as one of texts when at least half of its numbers above nothing are ids of some text table, the 24 with
+  the most different ones; and as one of flags when it holds eight different flags or more and is not mostly other
+  numbers. A plain number (a price) and anything of one or two bytes are not told. It needs no step of its own: the walk
+  runs at the title and again after the first press, there a second or two in round 41, so it can ride in any job
+  (package 73's list job does).
 - `[seek.items]`, with `tables = true` (since package 56): the names of the game's items by their numbers. `goods`,
   `weapons`, `armour`, `talismans` and `ashes` each name up to three entries of the text's store, in the order they are
   searched; `list = { at, off, step, len }` says where a list of goods is: in the sheet itself (`at` left out or 0), or
@@ -433,6 +459,7 @@ program knows its five places, and a file can't name another.
 | `trial = "text"`, `"voice"`, `"both"` | those lines are spoken without their text, their voice, or either | a step of the tester's, after one that learns |
 | `trial = "hush"`, `"hush_far"`, `"hush_both"` | the voice's number of those lines leads to one that no sound has, near their own, far from any, or the near one and no text (package 67) | a step of the tester's, after one that learns |
 | `save = "first"`, `"again"`, `"changed"`, `"back"` | the game's save written in this step is kept (`first`) or compared with that one | a step of the tester's |
+| `trial = "turn"`, `"turn_all"` | the body of the one the game offers a talk with is turned to the player and followed as they walk, by the first place of its heading or by all four; softly back at the end (package 74; first-writes section 9) | a wait of at most 30 s |
 
 A trial comes only after the first press. What the launcher says of a save is "the same", "not the same" or "not told",
 in the step's answer and in its log. Where `again` was not "the same", `changed` and `back` are "not told" (K952). In every

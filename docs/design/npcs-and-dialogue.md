@@ -2337,6 +2337,13 @@ at that moment, "The Tarnished can ask of you here: "…", "…"." It says what 
 Each entry adds 12 tokens to the block's cap, to the target and to the hard cap, at most twelve of them, so a long list
 trims nothing else. `features.offers` turns it off.
 
+*Since 2026-12-28 (WHY§2120):* where the Tarnished puts a question again in the same words, in this talk, block 11 says
+that it was answered before, once or often, and to let it show: shorter and in new words, or by asking what is behind
+it. It stands before the sentence on a deed that no talk can do, and "Begin with the matter itself." stays away. A line
+that asks for more or for another thing, and one that hangs on the line before it, are no question put again. The part
+has 60 tokens of its own (`kAgainRoom`). A line of the persona's own (§7.8) is asked for with the last three they spoke
+up with, to say another thing and begin it otherwise (`kOpenedRoom`, 120).
+
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
@@ -2653,6 +2660,12 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 *Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
 
 *2026-12-27, as built (WHY§2103):* where the reply held a Recall line and no answer, the second try asks for no Recall line, as a greeting's prompt does. After interjections alone it is the same prompt again.
+
+*2026-12-28, as built (WHY§2120):* a reply whose first sentence this persona has said before, word for word or nearly,
+in this talk or the one before, is a second reason for that one more try, with a word on what was heard
+(`said_again.hpp`). Later sentences said before are left out, and shown after all when nothing else comes; one of eight
+words at most stays after something new, as a refrain. Asked to repeat themselves, or where the Tarnished speaks of
+their own harm, nothing is checked. The log counts it as `said_again`, without a word of it.
 
 ### 8.5 Caps and byte caps
 

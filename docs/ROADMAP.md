@@ -3687,6 +3687,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     eval's set and the four recall cases on the stand-in game pass. Left: the package and the owner's round.
     That night (WHY§2111, engine ea295c59): it is with the owner in 0.1.0-prealpha.21, with GraceUI 0.2.193, in seven
     steps of its list; 36 cases passed on the packed files. The third pack for their models went beside it.
+    Later (2026-12-28, WHY§2121): the owner's round passed in all nine steps, with the bigger model fetched and in use.
+    A memory was written over by another matter under its number, twice: an id stays with its matter now (engine
+    wip/b36).
 
 ### S12.2 GraceUI 0.3
 
@@ -3799,6 +3802,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     deleted memory leaves nothing in the file. Left: the package and the owner's own hand.
     Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192, and a step for each
     of reading, changing and deleting. Left: what they find.
+    Later (2026-12-28, WHY§2122): the owner's round with prealpha.21 passed, but OK on Matters did nothing at first: a
+    change was refused for two minutes after a talk. No change waits for a talk now, and what was set by hand stays
+    (engine wip/b36).
+    That morning (engine d07cf79f3): with the owner in 0.1.0-prealpha.22, with GraceUI 0.2.196, in nine steps; 43 cases
+    ran on the packed files. Left: what they find.
 
 ## S13 v0.4 War cries
 
@@ -4195,6 +4203,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later that evening: package 72 is played, and a choice inside a talk opens after hidden lines too. What had to be
     learnt from tests is learnt; when a talk is over stands in WHY§2095. Next is EldenNet's own part, and a package of
     its own kind that hides lines goes to the owner as a question first.
+    Later the same night (WHY§2117, engine feat/support 2e5b8abc4): that part is written, off and in no package. On the
+    stand-in game it hides a talk's lines, text and voice, and puts everything back, also when EldenNet stops in the
+    middle. Left: the first figures of the real game's talks, from prealpha.21's list with nothing hidden, and then the
+    question to the owner about the first package that hides.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5673,6 +5685,23 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, WHY§2115): Quarry's reading is in, still to be held against a real person's list, and so is the
     screen beside the person (0024 §4): in a talk, by the key N held, whenever near, or never. Next are the goods as
     pictures (Support) and a question's answers.
+    Later (2026-12-28, WHY§2119): the screen moves with the picture now, some 58 places a second, and the seam for the
+    goods is there: an entry that leads to a shop opens the grid over the list, by the click on it, and Back puts it
+    away.
+    Later (2026-12-28, WHY§2123): the goods themselves are built and shown in the stand-in game: what is for sale now,
+    its price and stock, its words and its picture from the player's own files, under the game's nineteen tabs. Every
+    place in the game's tables is still a lead, so next is the first look in play beside the game's own window.
+    That morning (engine d07cf79f3): that first look is with the owner in 0.1.0-prealpha.22: the list in the chat box
+    and on the screen, held against the game's own, and the goods against the game's own shop, with one piece bought
+    there. Left: what they find, a question's answers on the screen, and a row found by the player's own words.
+    Later (2026-12-28, WHY§2127): goods asked for in the player's own words open as their entry does, and the screen
+    gives way to any window of the game's own talk (wip/b37). A round of reading found a question's lit answer and what
+    was chosen last (package 73), so a question's answers can be read whole. To answer one by speaking still needs the
+    game's keys pressed for the player (0024 §7), which is the owner's question, after their round with prealpha.22.
+    That day (O286; 0024 §7 and §9): the owner's yes: the line that matches the player's words is lit and chosen, by
+    three keys that GraceUI's filter answers for. The answers stay in the chat box, and after twelve seconds of silence
+    the person says that there is a choice to be made. Next: a question's answers in the chat box and matched to what is
+    said; then the key, once package 76 shows that the game's list listens there.
 
 ### S15.2 GraceUI 0.6
 
@@ -5826,6 +5855,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     watches them all from now on, and a long run with them all follows. Later the same day: that run, 150 rounds in 5 h
     14 min, passes; the heap ends at 34.8 MB and still rises by less than one MB an hour, and what rises has not been
     named.
+    Later (2026-12-28, engine d0b89517, WHY§2118): two hours from a journey of 500 memories on, once with each of
+    the search models: both pass, and the heap rises by 0.8 MB an hour once it has settled.
     Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
     store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
     that EldenNet stays off.

@@ -2131,6 +2131,25 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
 | 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
 | 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
+| 2116 | 2026-12-28 | A stand-in that writes a place twice in a frame shows an enemy where none is | METHOD | `#tests` `#fakegame` |
+| 2117 | 2026-12-28 | The part that hides the game's lines is written: what talks made by chance and a second reading found | FACT | `#takeover` `#engine` `#tests` |
+| 2118 | 2026-12-28 | Two hours of play from 500 memories on, with either search model: nothing that grows, and no search on the game's thread | FACT | `#memory` `#engine` `#tests` |
+| 2119 | 2026-12-28 | Words and a screen in the world are read as often as the picture is drawn, and two ways that was lost | FACT | `#engine` `#graceui` `#seam` |
+| 2120 | 2026-12-28 | The same question got the same answer, word for word, three times: the talk's own history was what the model copied | FACT | `#prompts` `#engine` `#tests` |
+| 2121 | 2026-12-28 | A memory was written over by another matter under its number | FACT | `#memory` `#engine` `#prompts` |
+| 2122 | 2026-12-28 | A memory can be changed right after a talk, and what the player set by hand stays | FACT | `#memory` `#ui` `#engine` `#tests` |
+| 2123 | 2026-12-28 | A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed | FACT | `#engine` `#wares` `#tests` |
+| 2124 | 2026-12-28 | A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read | FACT | `#engine` `#logs` `#tests` |
+| 2125 | 2026-12-28 | A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer | FACT | `#engine` `#voices` `#test` |
+| 2126 | 2026-12-28 | Told that a question was put before, a character shows it; not told, never. What a sentence offers becomes what is always done | FACT | `#lore` `#prompt` `#measure` |
+| 2127 | 2026-12-28 | "What do you sell?" typed to a merchant opens their goods: a rule on words, held against 3,590 texts | DECIDED | `#conversation` `#ui` `#measure` |
+| 2128 | 2026-12-27 | A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed | METHOD | `#lore` `#prompt` `#pick` |
+| 2129 | 2026-12-28 | Who has offered once offers again, whatever is said: the talk above carries it, not the want | FACT | `#lore` `#prompt` `#measure` |
+| 2130 | 2026-12-28 | A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it | FACT | `#lore` `#prompt` `#measure` |
+| 2131 | 2026-12-28 | Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any | METHOD | `#graceui` `#probe` `#input` |
+| 2132 | 2026-12-28 | A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence | METHOD | `#lore` `#prompt` `#measure` |
+| 2133 | 2026-12-28 | The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question | FACT | `#takeover` `#layout` |
+| 2134 | 2026-12-28 | Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first | METHOD | `#test` `#fuzz` |
 
 ## Entries
 
@@ -30218,3 +30237,384 @@ still names the person or the place.
 - The stand-in's camera stands two hundred metres from the player unless it is told to follow, which no words over a
   head had ever shown, since they keep their size. A panel in the world was smaller than GraceUI draws at all. A case
   for anything in the world has the camera follow the player, and a picture of it is looked at once.
+
+### 2116. A stand-in that writes a place twice in a frame shows an enemy where none is
+
+`2026-12-28` · METHOD · `#tests` `#fakegame` · refs: WHY§1857, WHY§2092
+
+- In the full check of prealpha.20's head one case of 296 was red: the box of a call-out closed by itself a second
+  after it had opened. Run alone it passed.
+- (FACT) The stand-in game wrote the foe's place on its ring first, exactly ten metres off, and the asked place at
+  fourteen metres after it, in every frame. Our reader has a beat of its own. A reading that falls between the two
+  sees an enemy at ten metres, which is a danger, and the box closes, as it should. With two milliseconds put between
+  the two writings the case is red each time; with the place written once it is green with those two milliseconds
+  still there.
+- The same fault had been mended for somebody who comes near (WHY§2092), and only there. Whoever finds a stand-in's
+  fault of a kind looks for the other places of that kind at once.
+- A case that is red once and green alone is held up against the reader's beat: what does the stand-in write twice,
+  and what would a reading in between say?
+- (FACT) The head is on main since (engine 6059aba0; pull requests 293 and 294), with nothing red of its own.
+
+### 2117. The part that hides the game's lines is written: what talks made by chance and a second reading found
+
+`2026-12-28` · FACT · `#takeover` `#engine` `#tests` · refs: O267, O279, O264, WHY§2095, docs/proposals/0018-the-games-talk-taken-over.md §9
+
+- Three parts, so that the one that writes decides least: the core names lines and lengths, a keeper in EldenNet's DLL
+  gives the orders, and a file of its own (`eldennet-hand.dll`) writes. It is off, in no package, and no build of ours
+  loads it, until the owner has said yes to that very package.
+- Two people in one mouth. In talks made by chance (which lines the reader got wrong, which came too late to be hidden,
+  which the player cut short) our words were said over a line of the game's that was really heard, 348 times. The plan
+  had been made on the lines as named, and the game went another way. Now ours ends at once where the game says a line
+  itself, and what the passage has behind that line is asked for anew. The same talks: none.
+- When a talk is over stood on the wrong sign. The state of the game's own display read as "menu" in the stand-in game
+  and never does in the real one (WHY§2095's rounds), so a list left open for two seconds would have ended the talk. The
+  signs are now the talk's window and the number of the entry chosen. A stand-in game says what we believed when we
+  wrote it, and no more: each sign it gives is to be held against a round in the real one.
+- A line read as over for a single look of 35 ms in its middle would have counted as the player's key, and passed our
+  page on. A line is over now once it has been gone for longer than 150 ms.
+- Found by reading, not by a test: the shell gave the core's last order again at each turn, so a core that had stopped
+  would have kept its last lines hidden as long as the game ran. An order goes on now only when the core has just given
+  it; without one all goes back within a second. And when the gate shuts, all goes back at once, whatever was ordered.
+- What the stand-in game shows, which reads a line's row once as the line begins, like the real one: three lines of a
+  talk hidden, text and voice, for both of the person's bodies, all rows held some five seconds before the talk began;
+  our first words 0.1 s after its beginning; the player's key passes our page on, and the next stands at once; all rows
+  back 0.1 s after the talk; EldenNet's own thread stopped in the middle: all back 1.0 s later and the next line the
+  game's own; no silent sound to be found: nothing hidden and nothing asked of a model.
+- What is not known: how well the lines are named in the real game. The list of prealpha.21 asks the owner for the
+  switch for the first time, with nothing hidden, and its log holds the first figures. They come before the question
+  about the first package that hides.
+
+### 2118. Two hours of play from 500 memories on, with either search model: nothing that grows, and no search on the game's thread
+
+`2026-12-28` · FACT · `#memory` `#engine` `#tests` · refs: O283, O284, WHY§1911, WHY§1824, roadmap S16.1.a
+
+- Two long plays in the stand-in game at engine d0b89517, whose sources are prealpha.21's:
+  60 rounds of two minutes each, a journey that begins with 500 memories, a browser that comes and goes, 116 lines
+  answered. One searched with the model that comes with EldenNet, one with the bigger one a player can choose. Both
+  passed.
+- What EldenNet and those beside it in the game hold on the heap: 32 MB at the start, 41 MB after half an hour, 42.3 and
+  42.8 MB after two hours, so 0.8 MB an hour once it has settled, as in WHY§1911 and the entries before it: the journey's
+  own. Handles 82 and 83, threads 14, both flat. From outside, the stand-in game with all in it: 218 MB with the shipped
+  model and 250 MB with the bigger one; the launcher 12 MB, flat.
+- A search over some 600 memories, the query's own reading included: 47 ms in the middle and 73 ms at most with the
+  shipped model, 36 and 58 ms with the bigger one, which is no slower here though its file is four times as large. All of
+  it on EldenNet's own thread. The game's thread gives a reading 65 to 67 microseconds in the mean and 0.2 ms in 99 of a
+  hundred, the same with either.
+- The first page of a reply stood there 0.26 s after the line was sent (nine of ten within 0.28 s), with a scripted
+  model server that takes no time to think: what EldenNet itself adds.
+- The journey's file grows by some 9 KB a round, 764 to 1,280 KB, and its journal stays at 4 MB from the first round on.
+- A machine with other work on it: builds ran beside both plays, so the times are upper bounds.
+
+### 2119. Words and a screen in the world are read as often as the picture is drawn, and two ways that was lost
+
+`2026-12-28` · FACT · `#engine` `#graceui` `#seam` · refs: O257, proposal 0024, GraceUI §233, WHY§2116, roadmap S13.2.s
+
+- The places of heads, of the camera and of the Tarnished were read every 16 to 33 ms, on the reader's own beat, while
+  the picture is drawn every 16.7 ms or faster. What stands in the world is guessed forward between two readings, and
+  the guess shows as a small unevenness. Now the reader looks at the camera alone every 2 ms, and takes the heads and
+  the player again as soon as the camera has moved (`TaskBody::look_us`). With the camera at rest for 40 ms it goes
+  back to a slower look, since the camera is then the only clock.
+- Measured in the stand-in game: 19.9 ms between two places of the words, before 34.2; the screen beside a person gets
+  57.7 places a second, before 29; the largest step is 1.13 of an even one, before 1.45; the words lag 12 to 15 ms
+  behind the head, before 35. A look costs 6 microseconds in the middle and 27 in 99 of a hundred.
+- Lost once by a wrapper: the DLL gives the reader a body of its own that holds the real one, and it passed on every
+  call but the two new ones, whose defaults say "no looks". Everything built and every test passed, and the game would
+  have had none. A new call with a default in an interface is looked for in every class that wraps another.
+- Lost a second time by two words too many: the names of what we ask GraceUI for had grown to 273 bytes with
+  everything on, its limit is 256, and past it the whole connection is refused (`GRACEUI_REFUSED_CAPS`), so no menu,
+  no words and no key at all. Two names that GraceUI grants unasked went, 242 bytes stand now, and the packed case
+  that connects with everything on is run before a head goes to anybody.
+
+### 2120. The same question got the same answer, word for word, three times: the talk's own history was what the model copied
+
+`2026-12-28` · FACT · `#prompts` `#engine` `#tests` · refs: O181, O283, WHY§2103, roadmap S12.1.f
+
+- The owner's note on prealpha.21: "I made him say those things from memory, but he repeated the same exact reply when
+  I asked the same question. that is a huge issue, the NPCs should be aware of the flow of the conversation." In the
+  log it is one reply of 150 characters, three times on end, to one question put three times.
+- The cause: a prompt holds the talk so far, so it held the question with its answer, and then the same question
+  again. Nothing said that this was the second time, and nothing looked at what came back. A model asked for the
+  likeliest words finds them in front of it. SkyrimNet has a sentence against this in its prompts; ours is our own,
+  and a check stands behind it.
+- What is there now (`said_again`): the prompt says that the Tarnished puts this a second time in the same words, or
+  over and over, and that it has been answered: to let it show, shorter and in new words, or to ask what is behind it.
+  If the first sentence that comes back was said before all the same, the reply is asked for once more, with the word
+  that it has been heard. A later sentence said before is left out, unless nothing else comes. Who asks to hear
+  something again ("What did you say?") gets it again: then nothing is checked.
+- "The same" is read without small words and lead-ins, in order, from three words on for a question; a sentence of a
+  reply counts as said before from four words on, whole, or for longer ones with seven words in ten and six on end.
+- The openings had the same fault: three of the merchant's five greetings began with the same two words, since each
+  was asked for with nothing of the ones before. The prompt for a line of their own now lists the last three they
+  spoke up with, and asks for another thing, begun otherwise. It outlives a loading screen, not the title and not a
+  Forget.
+- Two of our own tests had a stand-in model that says the same sentence whatever it is asked. They turned red at once,
+  as they should: it is asked once more now.
+- What is not measured yet: how the owner's models take the sentence. That he brings up his wares in nearly every
+  reply is another matter, and no check can tell it from a shopkeeper's manner.
+- Later (2026-12-28, Lore's e707 and e708, Engine Support's ES216): read by others, the rule was too wide in five
+  places. "Tell me more about the ford" is no second time of "Tell me about the ford", and what asks for more, for
+  something else or for another asks for the next thing. "What do you mean?" and its like hang on the line before, and
+  are about another thing each time. The last talk may have been days ago and elsewhere, where "Is it safe here?" was
+  another question: the prompt's sentence counts this talk alone, while a sentence of a reply is still held against the
+  last talk's end. The sentence on a deed no talk can do stands last again, where it was tried. "Begin with the matter
+  itself." stays away beside it, since it pulls the other way. And a second try begun afresh by the provider held the
+  same sentence twice, so that it would have been said twice.
+- Two kinds of a repeated sentence are none of this. A short one (eight words at most) may come again after something
+  new, as somebody's refrain does. And who speaks of their own harm hears the same as often as it takes, with nothing
+  held against it.
+- Method: a word rule is read by somebody else against questions people really put, before it goes out. One of us had
+  tried it on made-up pairs alone, and they all passed.
+- Later (2026-12-28, WHY§2126): measured on the owner's models. The sentence is needed, and its offer to ask what is
+  behind it is gone, for it was taken nearly every time.
+- Later (2026-12-28, wip/b37): the same check holds for what somebody says unasked. A sentence of an opening that is
+  one of their last three goes; the rest of the line stands, else the ready-made line, else nothing.
+
+### 2121. A memory was written over by another matter under its number
+
+`2026-12-28` · FACT · `#memory` `#engine` `#prompts` · refs: O282, O283, WHY§2110, roadmap S12.1.f
+
+- After a talk the memory job is shown what is remembered, each with an id, and may give an id back to change that
+  memory. On the owner's round it gave two ids back with words about something else, and the memories of the player's
+  sister and of their horse were gone, though nobody had taken them back.
+- Now an id stays with its matter. The new words are held against the old ones, without the words that every memory
+  shares: if they are about something else, the old memory stays as it was and the new words are a memory of their
+  own. New words that say all of the old and more change it; ones that say less change nothing. The prompt says the
+  same in a sentence.
+- Nothing the job says can therefore take a memory away but its own field for what is over, and that one doesn't reach
+  what the player has set by hand (WHY§2122).
+
+### 2122. A memory can be changed right after a talk, and what the player set by hand stays
+
+`2026-12-28` · FACT · `#memory` `#ui` `#engine` `#tests` · refs: O282, WHY§2085, WHY§2090, PAGES§4.6.5, roadmap S12.3.c
+
+- The owner's words: "I had an issue with the "Matter" UI of memories, clicking on the Ok button didn't work for the
+  first few tries." The log has the press fifteen times, each answered "busy" within a frame. A change was refused
+  while a talk was open, and a talk stays open for two minutes after its last line. The window has no place for that
+  word yet, so nothing was seen (GraceUI 0.2.196 shows it in red over the buttons).
+- Now nothing has to wait. How much a memory matters is written at once, and the talk goes on. To edit or delete one,
+  or to have somebody forget, ends the talk with that very person quietly, as if the player had left, and goes through
+  in the same step. With anybody else's talk open it goes through beside it.
+- That made a second fault possible, and it was closed before it could be seen: a memory is corrected right after a
+  talk, the job for that talk then runs with the talk's old words, and writes the old word back. What was changed by
+  hand is kept aside until the talk it was changed in has been taken in (`ByHand`): what cites only that talk may not
+  touch it, bring a deleted one back, or give a name that was taken away. What the Tarnished says afterwards counts as
+  always.
+- And a third: the last talk is told word for word for half an hour of play, so the old word would have stood in the
+  next prompt all the same. After a change the lines up to that moment are told no more, and stay in the file only
+  until the job has read them.
+- Method: a refusal that a page can't show is a fault of whoever refuses. Ask first whether the refusal is needed at
+  all: here none was.
+- Later (2026-12-28, ES216): what is kept aside lived in the running game alone. With the game closed before that
+  talk's memory was written, the job at the next load knew nothing of the change. The file has a mark of when a memory
+  was last changed by hand; it goes to the job now, and everything that stood then gives way to nothing said before it.
+  What was taken away isn't in the file, on purpose, so a memory deleted in just that moment can come back from the
+  talk's own lines. That is left as it is.
+- Later (2026-12-28): the round is a case of its own now (`launcher-eldennet-graceui-matters`): the same question twice,
+  the weight set and the words changed while the talk is open, and that talk's memory written after it.
+
+### 2123. A merchant's goods are read: each good as it is now, and where the picture's number stands is counted, not believed
+
+`2026-12-28` · FACT · `#engine` `#wares` `#tests` · refs: O285, docs/proposals/0024-a-persons-menu-in-the-world.md §6
+
+- Built and run whole in the stand-in game, with GraceUI 0.2.195 (engine 009476f30): the shop on the list of the person
+  at hand is read ahead, some 0.3 s after its two numbers are known; the entry's button in the chat box shows it beside
+  them, with the pictures from the invented game's own files (two of them in 81 ms together); E turned to the next tab;
+  Escape put it away and gave the input back, and closed no box.
+- A good is told by what holds now, never by what the table has: a row whose flag isn't set, or whose state can't be
+  read, is not shown; no log has the shop's two numbers. In the stand-in game's shop of eight rows four stand for sale.
+- The flag that counts what is sold: LIKELY one bit for each piece sold, from that flag on. The first look in play has to
+  show it, with a good of which there are three and one has been bought.
+- The places of the fields are leads from public notes. A wrong place of a picture's number would show wrong pictures, or
+  none, and say nothing. So a test build counts: of each kind's table 64 rows spread over it, at every second byte the
+  numbers there, and of those that differ enough the reader says how many have a picture at all. The right place has
+  nearly all; the three best stand in the log beside the lead's own, as places and counts.
+- For Lodestar's round the shops' table is read as columns; it tells event flags and text numbers apart, but no plain
+  number: a price and a number of pieces are shown by the first look in play alone.
+
+### 2124. A word our own log takes for no word is blacked out each time, and nobody missed it until a real talk was read
+
+`2026-12-28` · FACT · `#engine` `#logs` `#tests` · refs: O267, docs/proposals/0018-the-games-talk-taken-over.md
+
+- What a talk's script asks where it stays was to stand in the log since the first test build that reads scripts. It was
+  made as one word with colons and commas in it, and the log writes any word with such a sign, or longer than 48, as
+  "redacted". The unit test held the word itself, not the line. So the first real talks came back without it.
+- Now each question has a line of its own (`game_lines what=stay`), the same ones as before are counted, not told again,
+  and the test reads the lines as the log writes them. No other line of the 46 stand-in cases of talk, wares and floating
+  text has a blacked-out word.
+
+### 2125. A file the player adds was lost while the voice samples waited for an answer of their own: one took every answer
+
+`2026-12-28` · FACT · `#engine` `#voices` `#test` · refs: WHY§2032, WHY§2084, O270, O277
+
+- Found by the case for the player's voice files on prealpha.22's packed files, red once in two runs. The reader of
+  the player's sound files and of the game's recordings is one program with one list of answers. The voice samples
+  (`win/samples.cpp`) emptied that list whenever they had a question out, and threw away what wasn't theirs. A file
+  added on the page was read well, its answer thrown away, and the page would have said "Try once more" after 80
+  seconds.
+- In the test it takes the same step of the core for both. In play it takes less: a question of the samples may wait
+  while the chat box is open or a fight goes on, and every file added meanwhile is lost. It has been so since the
+  custom voices came (prealpha.16). The owner's own files all went in, so nobody saw it.
+- The answer is now taken by its number (`take_heard(ref)`), as the other asker always did. The form that takes
+  everything stays for the tests alone, and its comment says so.
+- For the next shared list of answers: whoever takes one names the one they want. Two askers behind one reader are two
+  readers of one queue.
+- The other red case of that round was the test's own haste: it read the log in the moment the answer came, and the
+  line is written by another thread some milliseconds later. It waits for the line now.
+
+### 2126. Told that a question was put before, a character shows it; not told, never. What a sentence offers becomes what is always done
+
+`2026-12-28` · FACT · `#lore` `#prompt` `#measure` · refs: WHY§2120
+
+- Lore's V115 (`docs/lore/reviews/V115-put-again-planned.md`), on the owner's models: 336 replies in three arms, read
+  with the arm and the model hidden. The question and its answer stood in the talk above each time.
+- Without a sentence on it, not one of 96 replies shows that the question was put before. With the shipped one 79 of
+  96 do, with Lore's shorter one 87 of 96. So the sentence is needed; the talk alone doesn't do it.
+- The shipped sentence ended "or ask what is behind it". 34 of 48 replies to a question put a second time took that
+  offer, and in 4 of 32 the answer itself was missing. An offer in a prompt stands for what is always done, not for
+  what may be done.
+- Taken from the next head on (engine wip/b36 9bcedff7b), for the second time a question comes: that what was answered
+  still holds, to let it show that they noticed, then to say the same, shorter and in other words. It brought the
+  answer in 32 of 32, asked back in 0 of 48 and made nothing up. For the third time and later the former wording
+  stays.
+- 0.1.0-prealpha.22 still has the former sentence: a question asked twice there may often be met with "Why do you
+  ask?".
+- The copying itself hardly shows in this set (5 of 48 on one model, 1 of 48 on the other): the answers above were
+  ours, not the model's own. The owner's own talks have to show that.
+
+### 2127. "What do you sell?" typed to a merchant opens their goods: a rule on words, held against 3,590 texts
+
+`2026-12-28` · DECIDED · `#conversation` `#ui` `#measure` · refs: O285, 0024§5, WHY§2120
+
+- Until now the goods stood on the screen beside somebody only when their own entry was pressed in the chat box. The
+  owner's wish (0024 §9) is to deal with people by talking. So a line of the player's own words that asks for goods,
+  or to be taught, opens them too, as the entry does.
+- 0024 §5 had meant to ask the decisions model after each reply. A rule on words does it without a provider and at
+  once, and a wrong hit costs little: a screen that Escape puts away. The model stays the plan for what a rule can't
+  tell.
+- The rule (`goods_asked.hpp`) looks for signs in each sentence of the line ("what … you … sell", "show me … wares",
+  "how much for", "teach me …"), leaves out those that refuse ("I don't want to buy"), speak of the trade ("Where do
+  you find your goods?") or of something else ("sell your soul"), and only counts for somebody whose list has goods
+  now. Lessons count only for an entry whose own words speak of teaching.
+- Held against the texts of the repository's scripted talks and sets, 3,590 of them: 50 are taken. 42 ask for goods,
+  prices or lessons, three for the price of a deed or for what nobody sells, and five are texts that no player says.
+  METHOD: a rule on words is tried on lines written for something else before its own examples count.
+- On that turn the prompt says that what they have on offer lies open before the Tarnished, each thing with its price,
+  unless the player has turned the screen off. LIKELY it keeps them from naming goods they don't have; the set
+  `tests/rows` asks the models.
+- Not taken yet: a thing by a name the rule doesn't know ("Do you have any ropes?"), which the names of the goods
+  themselves could tell once they are read.
+- Later (2026-12-28, Lore's reading): of 335 lines Lore wrote before running the rule on them it missed 101 of 151
+  that ask for goods or a lesson and took 36 of 184 that don't. Mended after them: a player's short hand is written
+  out first ("whatcha", "gimme", "u"), a price in runes is asked for as any price is, "can I have a look?", "running
+  low on arrows" and "make me your student" count, and a thing with "my" or "her" before it, a key or a map don't. Now
+  11 are missed, seven of them wishes to sell, and 6 taken, all to do with buying. 318 of the lines stand in the
+  core's tests. METHOD: who wrote a rule on words doesn't write the lines it is judged by.
+
+### 2128. A search word typed with one slip of the fingers can be read, if the words that lie beside it are listed
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#pick` · refs: B200 (`docs/lore/reviews/B200-questions-typed-in-a-hurry.md`), B87, WHY§2107
+
+- Of 831 test questions 333 lost a line of the library when one letter was dropped from their longest word, and 322
+  when two were swapped. Reading any word one letter off as ours mended most of them and misread 6 to 7 % of common
+  English. What fingers do is narrower: neighbours swapped, a letter lost, doubled or hit beside the right one, a
+  vowel for another; the first letter stands.
+- With that rule, and 1,022 words listed as read as they stand, 58 and 24 questions are left, none of 21,255 picks for
+  well-typed questions changes, and 0.6 % of the slips of other common words are misread. The line as typed is
+  searched beside the line as read, so a wrong reading only adds.
+- Two measures were needed: the slips of our own words show what is won, the slips of everybody else's show what it
+  costs.
+- The list may not be the one that tells a made-up name from a word: that check needs few known words, this one many,
+  and with one list for both "the Ashen Choir" was no longer noticed.
+- The guard for another language (half the words strange: nothing is read) came from trying 36 foreign questions, not
+  from thinking.
+
+### 2129. Who has offered once offers again, whatever is said: the talk above carries it, not the want
+
+`2026-12-28` · FACT · `#lore` `#prompt` `#measure` · refs: V116 (`docs/lore/reviews/V116-the-flow-of-a-talk.md`), WHY§2120, WHY§2126
+
+- Four people who want something were told of a loss, a fear or the cold, with two to four replies above that each
+  ended on their offer or request. As shipped 53 of 72 replies press it once more, and the merchant's 24 of 24.
+- Leaving out the line "What you want" changes little (46 of 72): the replies above carry it.
+- One sentence in the task ("They know what you offer and what you ask of them. Speak to what they just said, and end
+  there.") ends it with the larger model (3 of 36 after 32) and only lowers it with the smaller (14 after 21), where
+  the merchant is left. A request to "let your last words be about that" helps less: the offer goes before the last
+  words.
+- Two more things feed it: the way a person turns a question aside, where their notes name the want itself, and the
+  pick, which counts their own last reply and so brings the goods they named back into the prompt.
+
+### 2130. A sentence that stands at every turn must be true at every turn: told that somebody knows a thing, the model no longer tells it
+
+`2026-12-28` · FACT · `#lore` `#prompt` `#measure` · refs: V117 (`docs/lore/reviews/V117-the-flow-second-round.md`), V116, WHY§2126
+
+- A sentence in the task said "They know what you offer and what you ask of them". It lowered the pressing from 25 to
+  13 of 48 replies with the smaller model and from 39 to 9 with a larger one.
+- But it also stood in talks where nothing had been offered yet, and there the larger model believed it: somebody
+  whose whole aim is to lure strangers to a side way, asked what he does there, named that way in 4 of 4 replies as
+  shipped and in none with the sentence. The count of "nothing said yet" had been set as a bar for this; without it
+  the loss would have gone in unseen.
+- So a sentence that stands at every turn is written to be true at every turn ("what you have already offered them,
+  they know"), or the program lends it only where it holds.
+- And a test of what a sentence takes away needs as many replies as the test of what it mends: here all of the loss
+  hung on one person's four.
+
+### 2131. Which road a menu of the game's takes its keys by can be seen by withholding them, without pressing any
+
+`2026-12-28` · METHOD · `#graceui` `#probe` `#input` · refs: O286, WHY§2095, docs/ops/spikes/2026-12-28-a-key-for-the-player.md
+
+- The plan to answer the game's list for the player rests on GraceUI's filter: it can tell the game that a key is
+  held, by the road on which the game reads the keyboard. Whether the list reads the keyboard there isn't known, and
+  nothing may be pressed to find out.
+- What is there already says something: three times a tester typed a note over an open list or question and ended it
+  with Enter, and nothing was chosen. The filter hides two roads then, DirectInput's answer and the window's messages.
+  So LIKELY the list listens on one of the two, and which one stays open.
+- To tell them apart, the player's own press is hidden from one road alone, three times, then from the other alone.
+  The road on which the light stands still is the one the list listens on; if it moves both times, there is a third,
+  and the plan falls. Hiding is what the filter does every time the chat box is open, so the test does nothing new to
+  the game.
+
+### 2132. A sentence that worked in two rounds with much the same people failed with others: what was measured was the talks, not the sentence
+
+`2026-12-28` · METHOD · `#lore` `#prompt` `#measure` · refs: V118 (`docs/lore/reviews/V118-the-flow-third-round.md`), V116, V117, WHY§2126
+
+- Two rounds had shown that one sentence in the task nearly ends the pressing of a want with one larger model: 32
+  replies down to 3 of 36, then 39 down to 9 of 48. Both used much the same people and the same kind of talk. A third
+  round took other lines and three other people, and the same sentence brought 38 down to 27 of 48. So the first two
+  had measured those talks more than the sentence.
+- Two things made the difference. Somebody whose manner is to command goes on commanding whatever the sentence says (7
+  or 8 of 8). And some lines lead to the want by themselves: who mends clothes is right to speak of the lost needle
+  when told of a torn sleeve, and counting that as pressing blames a good reply.
+- What follows for a shared sentence: before it goes in, it is tried on people and lines that had no part in finding
+  it; the lines are read once for the answer that anyone would give; and the number of rounds is fixed beforehand, for
+  a fourth and a fifth would find something by chance.
+
+### 2133. The game keeps what was chosen in a talk in two places; the one we read stays the shop's after the shop, and has no answer to a question
+
+`2026-12-28` · FACT · `#takeover` `#layout` · refs: O267, O285, WHY§2095, 0018§9
+
+- Lodestar's round 66, one talk with one merchant and one question of two answers: the menus' number for a list
+  (`Ui::talk_entry`) keeps the shop's number after the shop is closed and the list is back, until the next choice. The
+  window that a talk opens has a number of its own: all ones while it waits, then the script's number of the entry
+  chosen, 0 for leaving, 2 both times for the second of two answers.
+- When a talk is over is still judged rightly, for the list's window counts by itself. What was wrong is our count of
+  the choices made: the first one after a shop was missed, since we looked for a number only behind all ones. A number
+  that has become another counts now too.
+- The snapshot reads the window's own as well (`Ui::talk_choice`, a lead), and the log's line of each stretch of a talk
+  has both in counts (`chose` and `on_offer`, `picked` and `picked_on_offer`), each held against the answers that the
+  script has on offer there. One evening's log can tell whether both are the script's own.
+- If they are, the takeover knows an answer as soon as it is given. Today it learns it from the line that follows, and
+  not at all where two answers begin with the same line.
+
+### 2134. Random input finds nothing in a merchant's goods or a person's list; two of eight faults put in by hand slipped past the test at first
+
+`2026-12-28` · METHOD · `#test` `#fuzz` · refs: O285, S15.3.a, 0024§6
+
+- Both are built from places in the game's tables that are leads until a first look in play, so what they read may be
+  nonsense. `en_fuzz_wares` and `en_fuzz_rows` feed them that, and hold what comes out to GraceUI's own limits, to what
+  is known to be for sale, and to how much may be asked. A quarter of an hour each found nothing.
+- "Nothing found" says little until the test is known to be able to find something. So counts were taken of what the
+  inputs reach (a shop of 200 goods with long names, cut at GraceUI's 65,536 bytes, was reached only with an input of
+  its own), and eight faults were put into the code, one at a time. Six were found. The pictures that would have stayed
+  with GraceUI after the shop is put away, and a count that asks for ever when nothing is found, were not: the test
+  looked for neither. It does now.
+- The build with clang and libstdc++, which the memory checks and the random input use, didn't take a nested struct with
+  default values in a `std::optional` inside its own class; the three compilers of the round do.
