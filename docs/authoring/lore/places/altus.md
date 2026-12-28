@@ -50,6 +50,10 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   left out.
 - **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
   the start.
+- **Second wordings (B208, 2026-12-28):** Once its keeper is beaten, the line on the Altus Tunnel, on the Old Altus
+  Tunnel and on the Writheblood Ruins says so (`boss.altus_mine_crystals`, `boss.old_mine_troll`,
+  `boss.writheblood_killer`). The imp's seal of the Old Altus Tunnel is left out then. The Perfumer's Ruins have no
+  fall of their own: no script shows a bar there (Quarry, message 96).
 - **Leaves out:** which walls are false in the Sage's Cave, and who hides there.
 - **Later (B159, 2026-12-26):** [WIKI s0] both mines hold plain and somber smithing stones, and their miners still dig:
   the Old Altus Tunnel and the Altus Tunnel, by the lists on their pages. The Altus Tunnel's line had left the stones
@@ -77,6 +81,8 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Second wordings (B176, 2026-12-27):** `lineage_gaol`, of level 2, once `flag('boss.godefroy')` holds; `auriza`, of
   level 2, once `flag('boss.ordovis')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone
   did is said.
+- **Second wordings (B208, 2026-12-28):** Once the stone cat is beaten (`boss.wyndham_cat`), the line on the Wyndham
+  Catacombs says so.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**

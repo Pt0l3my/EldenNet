@@ -13,7 +13,7 @@ are named as the map names them (O191).
 - **Versions:** none.
 - **Leaves out:** what the key is and where one lies (level 1; B5's note for `places/liurnia` set it aside, and it
   stays aside: the line says only that a key is asked); who sits in the library (`figures/carian`, level 1); the
-  schools within. The key is not called by the game's name for it; that name is a search word only.
+  schools within. Since B210 the key is called by the game's name, the glintstone key.
 - **Test questions:** what the academy is called; how its gates open.
 - **Lexicon:** Raya, Lucaria.
 

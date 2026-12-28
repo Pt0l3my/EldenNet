@@ -3,4 +3,4 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2132 (2026-12-28). None waits.
+The last numbered one is WHY 2141 (2026-12-28). None waits.
