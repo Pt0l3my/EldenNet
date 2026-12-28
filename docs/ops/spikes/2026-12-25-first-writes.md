@@ -625,6 +625,39 @@ animation of the game's with the turn in it, asked for by a number. Both are new
 - **For EldenNet itself:** a reading in which the person is missing must not end the turn. Its snapshot keeps somebody
   for 300 ms; whoever holds a turn needs at least two of its own readings.
 
+### 9.7 Real steps (the owner, 2026-12-28, about 08:12 UTC: "Look for real steps")
+
+Asked after round 68: little sliding, or a search for real steps. The yes is for a search by reading only. Anything
+that would try a way in the game is a new question to them. (Turning in EldenNet itself, as it slides now, was allowed
+on the same morning: "Add turning people", asked by Engine, K1404.)
+
+**What the tapes we hold say** (seven of them, by the animation's number and the heading at every look):
+
+- **The game has a general set of turns on the spot** (FACT for the bodies seen): 5010 and 5011, about a quarter
+  round, one each way (median 67 and 81 degrees, 1.5 and 1.8 s); 5012 and 5013, about a half (142 and 118 degrees, 2.0
+  and 2.1 s). 76 starts in ten kinds of body, foes and beasts: 4050, 4060, 4070, 4100, 4361, 4362, 4600, 4630, 6010,
+  6060. Bodies that go on four or two feet have the same numbers, so they are LIKELY the game's own numbering for all.
+- **Of people built like the Tarnished none was seen to turn** on these tapes. Whether they have the four is not
+  known.
+- **An attack has a wish of its own, a turn has none that we hold.** Part 16's +0xF4 is empty (all ones), takes an
+  animation's number for a moment, and that animation begins up to 0.55 s later: 27 seen, 15 of them followed by it,
+  all attacks. None of the 130 starts of a turn (5000 to 5021) came through it (LIKELY: the place holds a foe's next
+  attack).
+- **No wanted heading either**: over 62 turns no word of any part stood out as the new heading, or the angle still to
+  go, before the body went there (the best fitted in 3 turns of 6 and in 2 of 3, as chance does). The tape leaves out
+  words that never rest.
+- A script's own animations (sitting, lying, D's half turn) weren't seen in any word before they began. A wish that
+  stands for one frame falls between two looks 40 to 130 ms apart, so this rules out little.
+
+**The next steps, all reading:**
+
+1. Quarry (76) is asked which bodies have the four, whether the common body has others, and what the scripts order.
+2. If the common body has them: one look at a body that turns, at every frame, with a search one step deeper from its
+   parts for the number, or the angle, in the third of a second before the animation begins. It rides with a reading
+   package; no round of its own.
+3. Then the ways on paper, with what can go wrong. A place in memory that the game itself reads would do without a
+   call. A call of the game's code is a question of its own to the owner (O65).
+
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
 The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
