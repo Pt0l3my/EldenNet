@@ -58,14 +58,21 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 [[nodiscard]] std::string_view off_game_pages() noexcept;  // the dashboard's with the game closed (pages/off_game.toml)
 [[nodiscard]] std::string_view settings_description() noexcept;
 
-// The two as this build registers them (described.cpp). `talk` is what it does with the game's own talk (O267): nothing,
-// and the switch is on no page, as proposal 0018 §7 asks; it only tries, and the switch says so; or it speaks it.
+// The two as this build registers them (described.cpp): the switch of a thing this build doesn't do is on no page.
+// `talk` is what it does with the game's own talk (O267): nothing (proposal 0018 §7); it only tries, and the switch says
+// so; or it speaks it. `turns`: it can turn somebody to the Tarnished (O261). `answers`: it can choose a line of the
+// game's own list or question for them (O286).
 enum class GameTalk : std::uint8_t { None, Tries, Speaks };
+struct Does {
+  GameTalk talk = GameTalk::None;
+  bool turns = false;
+  bool answers = false;
+};
 struct Described {
   std::string pages;
   std::string settings;
 };
-[[nodiscard]] Described described(bool closed, GameTalk talk);
+[[nodiscard]] Described described(bool closed, const Does& does);
 
 // What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL
 // maps en-core's and en-gal's into these, a switch per enum, on T6.

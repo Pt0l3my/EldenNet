@@ -1,7 +1,9 @@
 // What a build's own pages leave out or say otherwise (space.hpp's described()).
+#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "en/overlay/space.hpp"
 
@@ -12,6 +14,8 @@ namespace {
 using nlohmann::json;
 
 constexpr const char* kTalks = "features.game_talks";
+constexpr const char* kTurns = "features.turns";
+constexpr const char* kAnswers = "features.game_answers";
 constexpr const char* kTries =
     "This build only tries it. When you talk to someone with the game's own key, EldenNet asks how they would say their "
     "lines in their own words, and notes in its log how long that took. You see and hear the game's talk as ever. The "
@@ -46,23 +50,27 @@ void leave_out(json& at, const char* key) {
 
 }  // namespace
 
-Described described(bool closed, GameTalk talk) {
+Described described(bool closed, const Does& does) {
   Described out{std::string(closed ? off_game_pages() : space_pages()), std::string(settings_description())};
-  if (talk == GameTalk::Speaks) return out;
+  std::vector<const char*> gone;
+  if (does.talk == GameTalk::None) gone.push_back(kTalks);
+  if (!does.turns) gone.push_back(kTurns);
+  if (!does.answers) gone.push_back(kAnswers);
+  if (gone.empty() && does.talk == GameTalk::Speaks) return out;
   json settings = json::parse(out.settings);
   json& rows = settings["settings"];
   for (std::size_t i = rows.size(); i-- > 0;) {
-    if (rows[i].value("key", "") != kTalks) continue;
-    if (talk == GameTalk::None) {
+    const std::string key = rows[i].value("key", "");
+    if (std::ranges::find(gone, key) != gone.end()) {
       rows.erase(i);
-    } else {
+    } else if (key == kTalks && does.talk == GameTalk::Tries) {
       rows[i]["help"] = kTries;
     }
   }
   out.settings = settings.dump();
-  if (talk == GameTalk::None) {
+  if (!gone.empty()) {
     json pages = json::parse(out.pages);
-    leave_out(pages["pages"], kTalks);
+    for (const char* key : gone) leave_out(pages["pages"], key);
     out.pages = pages.dump();
   }
   return out;

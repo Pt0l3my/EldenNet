@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-28 `tests/pages/golden/{behaviour.conversation,docs,settings.interface,tools.report,tools.report.world}-1920x1080.txt`,
+  the browser's text of the closed game and topics.json of the six states: two switches, People turn to you while you
+  talk (O261) and Answer the game's lists and questions in your own words (O286), each left out of a build that can't do
+  it; the guides say that EldenNet changes nothing in the game unless such a switch is on; drawn by GraceUI 0.2.197.
 - 2026-12-28 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt` and the browser's
   text of the closed game: The screen beside them, on Settings › Interface (`offers.screen`, 0024 §4), and the guides'
   words on it and on a merchant's goods (keys, privacy); drawn by GraceUI 0.2.196.
