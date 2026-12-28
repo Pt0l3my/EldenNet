@@ -46,3 +46,12 @@ at any hour.
 - **Versions:** none.
 - **Leaves out:** whose children they are said to be: that touches the goddess of the rot, who is held elsewhere.
 - **Test questions:** what the prawn-like thing with the spear was.
+
+### slugs: the fat slugs (B183)
+- **Held to be so:**
+  - [WIKI s0] Slugs, large and pale, hang on walls and in pipes in the Shaded Castle, the sewers of the capital
+    and Castle Sol. Their slime slows whoever it hits.
+- **Who would know it, and from when:** common folk and travellers, from the start.
+- **Versions:** none.
+- **Leaves out:** where they are thickest, which the places tell.
+- **Test questions:** what spat slime from the wall.

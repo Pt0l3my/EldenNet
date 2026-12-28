@@ -2027,7 +2027,7 @@ the keys' once a key is pressed without Steam's keyboard. The call-out's box doe
 
 On end:
 1. write `ConversationEnded{reason}` and update facts;
-2. queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6);
+2. queue a memory job if there were ≥ 1 player line, more than a greeting, and ≥ 2 committed lines (DESIGN §8.6);
 3. advance the input epoch and set `barks_quiet_until = now + 3 s`.
 
 F5 does not open the menu while a conversation is open: its first press shows GraceUI's notice that the conversation
@@ -2331,6 +2331,11 @@ may move it.
 *Since 2026-12-25 (the owner's reading of the prompts; WHY§1861):* in a talk's first exchange block 9 adds to the
 Tarnished what was otherwise at the last meeting: "At your last meeting: in other armour, carrying another weapon." It
 is said only where both names are known and differ, and never to one who cannot see (MEM §12.7).
+
+*Since 2026-12-27 (O285; proposal 0024 §3; WHY§2114):* block 9 ends with what the persona's own list in the game holds
+at that moment, "The Tarnished can ask of you here: "…", "…"." It says what is there and never that they must offer it.
+Each entry adds 12 tokens to the block's cap, to the target and to the hard cap, at most twelve of them, so a long list
+trims nothing else. `features.offers` turns it off.
 
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
@@ -2646,6 +2651,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
 
 *Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
+
+*2026-12-27, as built (WHY§2103):* where the reply held a Recall line and no answer, the second try asks for no Recall line, as a greeting's prompt does. After interjections alone it is the same prompt again.
 
 ### 8.5 Caps and byte caps
 
@@ -3457,6 +3464,11 @@ is Noto Sans SemiBold 20 px, the page's text, the history and the input are Noto
 lines keep their colour with no italic (GraceUI ships no sans italic). The header and the hint stay Noto Sans 18 px. A
 change of Plain text in the session takes effect at the next launch; F11 keeps its own face. Every face is GraceUI's,
 read from its folder.
+
+*Since 2026-12-27 (O285; proposal 0024 §3, §9):* over the keys' hints the chat box has a button for each entry of the
+partner's own list, in the game's words, Noto Sans 15 px gold, on at most half of the history's rows; those without room
+are counted ("+2"). A click says the entry to the partner and leaves the line begun as it is. The setting of block 9's
+line governs both.
 
 *2026-12-11, O218 (proposal 0012 §3.1, §3.2, §3.6):* the chat box becomes the conversation's history, and the table's
 row stands until it is built. Its place is centred on the bottom edge, flush, until the player moves it, and is kept

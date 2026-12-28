@@ -26,3 +26,11 @@ segment of his own file.
 - **Leaves out:** where any one trader got his goods; the capital's trade before the war.
 - **Test questions:** none needed (nothing later hangs on it).
 - **Lexicon:** none.
+
+### runes_won: what a felled foe gives (B194)
+
+- **Held to be so:** nothing new: whoever fells a living thing has its runes, at once and without picking anything up.
+  Great foes carry many.
+- **Leaves out:** the Great Runes, told on their own.
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.

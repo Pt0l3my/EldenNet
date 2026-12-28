@@ -91,3 +91,11 @@ map names them (O191).
 - **Leaves out:** who waits in the catacombs, and the way there through the sewers. What Melina tells at the church.
 - **Who would know it, and from when:** the capital's people; the plateau and the learned as hearsay. The catacombs are
   hearsay to everybody. From the start.
+
+### peril: what to watch out for there (B188)
+- **Held to be so:**
+  - [WIKI s0] Leyndell soldiers and knights are about the streets.
+  - [WIKI s0] In the ashen capital they are gone. A gargoyle, a tree spirit and a golem are named there.
+- **Rests on:** the wiki on Leyndell, as it was and in ash.
+- **Who would know it, and from when:** those of the city; everybody else as hearsay. From the start; the second
+  wording once `capital_ashen` stands (level 3).

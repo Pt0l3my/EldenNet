@@ -332,6 +332,10 @@ world item and `c:<conversation id>` for a "just now" line; a journal's older L,
 rewrite. A turn's keys are stored in its reply's NpcSaid payload (`keys`), since the Tarnished's line is committed
 before the pick runs, and the job gives that line the keys of the reply that answered it. The knowledge model's three
 functions (a turn's keys, an event's, a context line's) are unset until it builds them, so no `keys` are stored yet.
+*2026-12-27 (O283; WHY§2100; engine wip/b35):* a reply stores only the keys its talk is about: the subjects of the
+lines the talk touches, the event that made the character speak, the news they raise themselves. Who stands near, the
+region and what is new in the land are part of them only where such a line is about them, and recall takes no `region:`
+key for a subject at all.
 
 **The protected keepsake.** After every validation, the heaviest keepsake with `about = Tarnished` and `weight ≥ 0.7` (ties: the older `since_pt`) is **protected** (DESIGN §10.2; P1 §7.4). If the previous version's protected keepsake is missing from a job's output, code re-inserts it unchanged.
 
@@ -347,6 +351,12 @@ one answer may draw one keepsake from it for each person it is about, where any 
 (0.3), `kept` (0.6) and `never forgotten` (0.9, a weight the protected keepsake can have). A stored weight under 0.45
 is shown as the first, one of 0.7 or more as the last. A keepsake answered with the word it was shown under keeps its
 weight; another word moves it by the 0.2 above. The store, the pages and every rule here keep the number.
+
+*2026-12-27, as built for recall (O283; proposal 0023; engine wip/b35):* the list above is what a prompt always has at
+hand, not all that is kept. Every memory a version ever held stays in the store as a row of its own (§8.7), with its
+subjects (two to five short phrases that say what it is about), and what leaves the list by weight is kept there and
+can come back (§4.5). There are four words: `passing` (0.3), `lasting` (0.5), `weighty` (0.65) and `never forgotten`
+(0.9); a job writes up to 5 new ones, and names in `over` what nobody will speak of again, but never one of 0.7 or more.
 
 **Eviction**, when more than 8 remain: first, new keepsakes beyond 3 per job are dropped, lowest weight first; then unprotected keepsakes are dropped by `(weight ascending, updated_pt ascending)` until 8 remain. The protected keepsake is never evicted.
 
@@ -381,6 +391,10 @@ A **claim** is a keepsake with `basis = said`: what the Tarnished told the NPC. 
 
 Code never strengthens a claim: an existing `said` keepsake can never become `seen`. A rewrite that cites nothing new
 keeps its basis (WHY§1511).
+
+*2026-12-27 (WHY§2101; engine wip/b35):* a new keepsake about the Tarnished that cites only the character's own lines
+takes the Tarnished's answer beside them, when the very next line of the talk agrees or speaks of the same thing and
+neither asks nor denies. It is `said` then, whatever the model wrote: what the two agreed on is the Tarnished's word.
 
 *Another NPC's word (built 2026-12-22, WHY§1509).* A third basis, `heard`, is what one NPC said to another, in the
 keeper's hearing or to it. Code sets it when a talk between NPCs is all a keepsake cites, whatever the model wrote;
@@ -460,8 +474,9 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
 
 ### 3.1 Trigger and merge
 
-- **Created** on `ConversationEnded` with ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6), for the NPC the
-  Tarnished spoke with.
+- **Created** on `ConversationEnded` with ≥ 1 player line and ≥ 2 committed lines (DESIGN §8.6), for the NPC the
+  Tarnished spoke with, unless all the Tarnished said was a greeting, thanks or a farewell. *(2026-12-27, WHY§2102: it
+  was ≥ 2 and ≥ 4, and "I was a baker before I came here." never became a memory.)*
 - **Witnesses** (roadmap S8.1.f; WHY§99): every profiled NPC that perceived a scene writes its own first-person memory
   of it, in a job of its own, and no memory is copied from one NPC to another (§2.3). Besides the NPC spoken with, a
   job is created for an NPC that overheard ≥ 2 of the conversation's player lines, and for one that gained a witnessed
@@ -655,6 +670,10 @@ no schema may write "null" or "None." as text.
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
 
+*2026-12-27, as built for recall (O283):* two more keys: `over`, a list of ids (an answer without it is read as an
+empty one), and in each keepsake `subjects`, two to five phrases of at most 40 bytes. The job is also shown up to eight
+older memories that its talk touches, so that what is remembered already is changed and not written a second time.
+
 ### 3.6 Validation in code (in order; R15 caps throughout)
 
 1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. A field of the wrong kind never throws: null takes the default, and
@@ -824,6 +843,25 @@ Within the prompt's global trim order (DESIGN §8.3; NPC §7.3 trim priorities 1
 The summary is never cut mid-sentence; at ≤ 160 tokens it always fits.
 
 ### 4.5 The `Recall` seam (DESIGN §13)
+
+*2026-12-27 (O283):* proposal 0023 is the plan for recall and takes the place of the v1.x part below: every memory in
+the store, the choice made anew for each reply by meaning, references and importance, no gate at first. The seam's two
+phases stand.
+
+*2026-12-27, as built (O283, O284; WHY§2097; engine wip/b35):* the bundle carries every memory that is held, with the
+numbers the search model made of it, and `remind.hpp` chooses among them in RAM for each reply.
+- **What is asked.** The line at hand, and the line with the one before it. A memory's likeness is the better of the
+  two. It comes back when that reaches the model's own bound; else when the two share rare words; else when they share a
+  key of the encyclopedia. Without the model, by words and keys alone.
+- **What settles close ones.** A little is added for the weight, for somebody near or named, for a shared key, for one
+  brought back in the last two replies and for the same place. Nothing is added for shared words: that made it worse.
+- **What is told once.** Only the very same words. One that lies very near to another waits behind all the rest and
+  comes where there is room, since two memories that say the opposite lie as near as two tellings of one (WHY§2096).
+- **Where they stand.** Three memories stay in block 8 for their weight. The rest of its places go to what the moment
+  brings back, under "You remember of this:", the best one last. "Memories in a reply" (Behaviour, `memory.lines`, 3 to
+  16, 8 at first) says how many there are in all; the block's cap grows by 40 tokens for each one brought back.
+- **Unasked lines** and the game's own lines told anew bring memories back in the same way.
+- **A greeting** brings nothing back, nor does a thank-you or a farewell (`courtesy.hpp`; WHY§2102).
 
 The core is pure, so recall has two phases: what to read, then what to show. Its rule is WHY§99's: code gathers the
 records a call needs, by id, and a model only picks among them.
@@ -1066,6 +1104,14 @@ text or its topics, without those any question has. They choose nothing and give
   ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
   added after the choice and changes no score. The name must be one of the line's search words and stand in none of
   its versions (KN17). Whoever goes by two names gets the key for neither, or the line would tie one to the other.
+  A version of a text may hold `left = true` beside `named`: the line ends with "That was <name>, who is there no
+  longer." then (Lore's sheets B182 and V114: with the shorter "<name> is there no longer." the smaller model made two
+  people of one in 5 of 56 replies). Without a `named` it is refused.
+- **A name nobody knows (since 2026-12-27; Lore's sheets B182 and B183; WHY§2086 to §2088):** where the newest line
+  asks after a name that nothing in the content holds, up to two such names stand last among the subjects the speaker
+  knows nothing of. `everyday` in `aliases.toml` lists the words that make no name of a line: common English words, and
+  the words that the game's own names are made of, so that a real name which our texts don't hold is not denied. A name
+  made of such words alone, or within two letters of one we hold, is left out.
 - **Whom a line points at (since 2026-12-26; Lore's sheet B138):** "Who is his mother?" holds no search word that
   pairs a name with a matter. The newest line is read once more with the one name it points at in the place of the
   word that points, and a phrase that reaches over that name counts as if the line had named it.
@@ -1629,7 +1675,7 @@ SQLite's amalgamation (public domain), pinned at adoption and used through its C
 | `busy_timeout` | 2000 | 2000 | 500 |
 | `temp_store` / `cache_size` | MEMORY / −8192 | MEMORY / −2048 | MEMORY / −2048 |
 | `wal_autocheckpoint` / `journal_size_limit` | 1000 / 4 MB | 1000 / 4 MB | 1000 / 4 MB |
-| `secure_delete` | FAST (forget, §9.5) | OFF | OFF |
+| `secure_delete` | ON (forget, §9.5; FAST until 2026-12-27, WHY§2090) | OFF | OFF |
 | `trusted_schema` | OFF | OFF | OFF |
 | `mmap_size` | 0 | 0 | 0 |
 | `application_id` | `0x454E5054` | `0x454E504C` | `0x454E4447` |
@@ -1654,6 +1700,12 @@ WAL with `NORMAL` keeps every committed transaction through a hard kill of the g
   say it in place of "Load a character to see this."
 
 ### 8.7 Schema: playthrough file, migration `0001_init.sql` (original)
+
+*2026-12-27 (O283; migration 0006, engine wip/b35):* `memories` and `memory_vectors` take the place of the four recall
+tables reserved below. A row is one wording of one memory, tied to the version of the journal that wrote it (`journey`,
+`persona`, `version`, `keepsake`), with its state (held, or over), text, weight, subjects, people, references and place;
+its numbers go with it. A rollback, a Forget, an Edit, a Delete and another weight hold for the rows as for the versions
+(§9). The list in `npc_journal` may hold fourteen, where 0001 took eight and refused a version with more (QY284).
 
 *2026-11-28 (WHY§718):* `meta` holds no `steamid64`. The SteamID is never recorded, and the account's folder is named
 by it already; an open deletes the key from a file an earlier build wrote. `meta` also holds `account_pick` (§8.2's
@@ -1914,7 +1966,7 @@ A journal version written after the cut in wall time, but whose evidence all lie
 
 ### 9.5 Forgetting (History › Memories in F5's menu, PAGES §4.6.5; NPC §10.6)
 
-Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = FAST`.
+Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = ON` (FAST until 2026-12-27: it leaves a freed page's bytes in the file, WHY§2090).
 
 | Action | Deletes (current journey `j`) | Keeps |
 |---|---|---|
@@ -1939,6 +1991,24 @@ The RAM caches (bundle, facts, K-store audiences) drop P at once. Forgetting P a
   gone is published once more, with nothing in it; what another save showed goes the same way.
 - P's rows in `memories` and what `decisions` holds about P go as well, and a test over the schema names every table
   with a journey or a persona, so that a later one is not left out unseen.
+
+*Since 2026-12-27 (the owner's O282; WHY§2085; engine wip/b34), one memory alone:* `db::ChangeMemory{journey, persona,
+item, text}` words one memory of P's anew, or without a text takes it away. The items are `summary`, `feeling`, `name`,
+`talk`, a keepsake's id (`k3`) and the lived layer's (`t1`, `a2`, `l1`, `s`, `m`).
+
+- Taken away, it goes from every version of the journal or of the lived layer in `j`, so that a rollback doesn't bring it
+  back. New words stand in every version too, those of the summary and the feeling in the newest alone; a keepsake or an
+  entry worded anew loses its `check_key`, since what verified it was the old words.
+- Any change ends the word-for-word telling of the lines that the newest journal has taken in (§4.3's last talk): P's
+  audience rows of those lines go, the transcript stays. `talk` takes all of P's direct lines so, and the memory jobs
+  waiting on that conversation are done.
+- One `pre-forget` backup before the first change of a session. A memory call of P's that is under way is cancelled and
+  asked for again on what P then holds. Refused like a Forget while someone talks or memory is busy; an item P no longer
+  has is answered as gone, and nothing is written.
+- The limits are the memory job's own: 900 bytes for the summary, 200 for the rest, 32 for the name.
+- The old words leave the file and the running game too (WHY§2090): the journal file is emptied after the change as
+  after a Forget, a line of P's own asked for before it is dropped, and this session's own copy of the talk goes, which
+  a prompt takes while the file's isn't there.
 
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 
@@ -3115,8 +3185,8 @@ and a version that leaves something out of block 3 costs one cache-B miss. With 
 ### 13.8 Budget and slot
 
 - **Slot:** `memory` (DESIGN §11.2; ARCH §11.4), shared with the journal job and queued behind it, one memory request
-  at a time, with the slot's model, temperature, timeouts and retries. Of its 500 `max_tokens`, a reply uses about 60
-  to 300 (EST), since it lists only what changes.
+  at a time, with the slot's model, temperature, timeouts and retries. Of its 1,200 `max_tokens` (500
+  before O283), a reply uses about 60 to 300 (EST), since it lists only what changes.
 - **Input:** target ≤ 1,300 tokens, hard cap 1,800 (§13.3).
 - **Frequency:** at most one update per NPC per 2 hours of play, at quiet moments only; a few an hour at a hub with many
   profiled NPCs, fewer elsewhere (EST).

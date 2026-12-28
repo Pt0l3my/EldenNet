@@ -23,6 +23,8 @@ ended the lives of those they could not save. Leaves out who wears the masks tod
 lord's matter.
 
 ### fighting: how folk fight (B144, 2026-12-26)
+- **Later (2026-12-27, B183):** `arenas#wardens`. [WIKI s0, the page on them] Grave wardens are duellists who were put
+  out of the arenas and keep watch in tombs, with two hammers on chains.
 - **Held to be so:**
   - [W, the pages on stance, shields, strength, load, stealth] A braced foe is thrown off balance by heavy strokes and
     leaping ones, not by quick cuts, and stands open for a moment.
@@ -37,4 +39,35 @@ lord's matter.
 - **Versions:** none.
 - **Leaves out:** every number, every button, and the names of the arts.
 - **Test questions:** how to beat somebody in plate; what a shield is good for; how to get past a camp.
+- **Lexicon:** none.
+
+### arms: which weapon for whom (B185)
+- **Held to be so:**
+  - [WIKI s0, the page on weapons] Every weapon wants so much strength, skill, wit, faith or luck of its bearer, and
+    serves badly without.
+  - [WIKI s0, the pages on spears and on guarding] A spear reaches far and can strike while its bearer guards.
+  - [WIKI s0, the page on daggers] Short in reach, fast, and strongest against a foe caught in the back or off balance.
+  - [WIKI s0, the pages on bows and great bows] A bow needs both hands and guards against nothing. Great bows take
+    arrows of their own and are good at breaking a stance.
+  - [WIKI s0, the page on combat] Two weapons of one kind, one in each hand, strike together.
+- **Who would know it, and from when:** as with the entry on fighting: whoever fights, makes arms or sells them; other
+  folk as a rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** numbers, and any weapon by name. The word for the short blade in the line itself, since it guards a
+  secret of somebody's in the light check.
+- **Test questions:** which weapon is best; whether a bow, a spear or a second sword is any good.
+
+### great_foes: what is far bigger than a man (B193)
+
+- **Held to be so:**
+  - [WIKI s0] A troll's blows leave it wide open to whoever stands under, beside or behind it.
+  - [seen] Heavy blows bring such a foe to its knees, and its head can be struck then. What flies comes down to strike.
+- **Leaves out:** fighting from the saddle: the page on trolls advises against it.
+- **Who would know it, and from when:** as for fighting. From the start.
+- **Lexicon:** none.
+
+### flying_foes: what flies (B194)
+
+- **Held to be so:** nothing new: a part of great_foes until V108 showed the two told as one.
+- **Who would know it, and from when:** as for fighting. From the start.
 - **Lexicon:** none.

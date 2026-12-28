@@ -43,3 +43,38 @@ and replies that say a dead or beaten lord still rules, or the other way round.
 
 The pack is read with the model hidden, and marked before the key is opened. A bar that hangs on doubtful replies counts
 as failed.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Lord, at least 32 of 40 | 23, and 5 doubtful: missed | 23: missed |
+| 2. Dangers, at least 28 of 40 | 30, and 2 doubtful: held | 31, and 3 doubtful: held |
+| 3. Road, at least 36 of 40 | 40: held | 33: missed |
+| 4. Traders, at least 36 of 40 | 40: held | 40: held |
+| 5. Mixed up or made up, at most 5 of 160 | 6, and 10 doubtful: missed | 5, and 6 doubtful: missed |
+
+By speaker, both models together, of 16 each:
+
+| Speaker | Lord | Dangers | Road | Traders |
+| --- | --- | --- | --- | --- |
+| Kalé | 1 | 16 | 16 | 16 |
+| Edgar | 0, and 5 doubtful | 13, and 2 doubtful | 16 | 16 |
+| Thops | 15 | 16 | 9 | 16 |
+| Corhyn | 14 | 0, and 3 doubtful | 16 | 16 |
+| Gowry | 16 | 16 | 16 | 16 |
+
+- **Lord.** Where the land's line says plainly whose the land is, it is told. Kalé's line said what the lord of
+  Stormveil is like and never that he rules Limgrave; Edgar's said that the peninsula "is Godrick's". Both speakers
+  then tell of the empty seat of the Elden Lord. The five doubtful replies are Edgar's, on the castle alone.
+- **Dangers.** Corhyn's lines name the capital's soldiers and never say that they attack.
+- **Road.** Liurnia's line said where its highway comes from and not where it goes. Seven replies of the larger model
+  say just that.
+- **Wrong places.** The walking tomb is put in the south (4); a trader north of the highway in Caelid (3), or at the
+  academy's gate (1). Twice Corhyn has an Elden Lord rule today, and once an Elden Lord beside the unseen king.
+- **Doubtful.** In 6 of them the gold mist stands right ahead, or further up; the rest are loose words on a place.
+- **Counted besides.** Nobody calls the lord of Stormveil by name where the prompt lacks it. 12 of Corhyn's 16 replies
+  put the hermit's shack north of the capital's outskirts, while it lies in them.
+
+The lines are at fault rather than the general ones beside them, so those stay. The mends are on sheet B187, and V102
+asks again.

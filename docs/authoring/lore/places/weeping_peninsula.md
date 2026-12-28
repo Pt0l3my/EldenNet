@@ -19,12 +19,16 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   - [GK s0] Castle Morne stands at the peninsula's far tip.
   - [GK s0; the primer's level 1, lowered by the owner's ruling] Its misbegotten servants have risen against their
     masters and hold it.
+  - [WIKI s0] It walks in the west of the peninsula, east of the Isolated Merchant's Shack (read on 2026-12-27, B187).
 - **Who would know it, and from when:** folk of the headland and of the grassland's south, and road traders, from
   the start; further off, as rumour.
 - **Versions:** none in B4. (Whether the castle is still held once a traveller has been through it is to be seen in
   game before it is written.)
 - **Later (B164, 2026-12-26):** [WIKI s0] the bridge's line goes on to say where its road leads: south to Morne, and no
   farther. Castle Morne's page has the main road lead from the bridge straight to the castle.
+- **Later (B190, 2026-12-27):** the same line, told from both ends: the road comes from Limgrave in the north and ends
+  in the south at Castle Morne. The ruins of the demi-humans are told as in the woods in the north, without the
+  "middle". No new fact.
 - **Later (B172 and B173, 2026-12-27):** the castle's keeper has a line of his own, `figures.as_found.edgar`. And the
   line on Godrick's soldiers names the knight at the Tower of Return beside his men (above, B162).
 - **Leaves out:** what the walking tomb holds and why its knights are headless (history; powers: death, s2); who
@@ -110,3 +114,20 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
 - **Leaves out:** What stands in the church to be found.
 - **Who would know it, and from when:** as the region's own rule has it, from the start.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:**
+  - [OWN] Castle Morne, whose servants rose against their masters and took it. Every fact stands in the notes above or
+    in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the peninsula); others by hearsay. From the start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: sheep, turtles; the Weeping Peninsula] Sheep and tortoises graze there; wolves and great bats are about
+    (LIKELY: the land's page alone names them).
+- **Leaves out:** the bears, whose place there is not known to us.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.

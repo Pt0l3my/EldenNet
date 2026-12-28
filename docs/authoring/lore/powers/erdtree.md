@@ -48,3 +48,12 @@ are the burial customs' entry (`customs/burial`).
 
 - **Later (2026-12-23, library batch B41):** "each has a guardian" became "most have a guardian". The wiki lists no
   foe at the one in the Mistwood, which is the first a Tarnished comes to.
+
+### light: the gold over the land (B196)
+
+- **Held to be so:**
+  - [seen] By day the light over most of the land is golden, and it comes from the Erdtree.
+- **Leaves out:** the lands under the ground, and what the light does to those who live in it. Closed once the tree
+  burns.
+- **Who would know it, and from when:** everyone, from the start.
+- **Lexicon:** Erdtree.

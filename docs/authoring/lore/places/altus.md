@@ -93,6 +93,8 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+- **Later (V102/B188, 2026-12-27):** [WIKI s0] the shack stands on a cliff, just within the outermost wall. The line
+  says so and names no compass point: "north" was told as north of the capital in 12 of 16 replies.
 - **Later (B172, 2026-12-27):** `shaded_castle#holder`. [WIKI s0] The hall of the Shaded Castle is held by a knight
   wound about with red briars, Elemer of the Briar. Told by the plateau's folk, and as rumour by those of Mount Gelmir,
   of the capital and by the hunters. Once `boss.shaded_lord` stands: he is dead (level 2). Left out: that he hunts for
@@ -108,3 +110,33 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Leaves out:** the battlemage on a rock near the western pasture.
 - **Who would know it, and from when:** the plateau and the capital; Gelmir's folk and the learned as hearsay. From the
   start.
+
+### peril: what to watch out for there (B188)
+- **Held to be so:**
+  - The capital's soldiers and their knights keep the roads and attack strangers (as in `guard`).
+  - Demi-humans are about the Lux Ruins (as in `plateau#lux`).
+- **Rests on:** the two lines named.
+- **Who would know it, and from when:** as for `guard`. From the start. Corhyn for himself once he has left the Hold.
+
+### way_out: the ways down from the plateau (B192)
+
+- **Held to be so:** nothing new: the lift and the climb, told from above; the capital east, Mount Gelmir west.
+- **Who would know it, and from when:** as for the plateau. From the start.
+- **Lexicon:** Altus Plateau, Liurnia, Grand Lift of Dectus, Leyndell, Gelmir.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:**
+  - [OWN] Leyndell and the king whom no one sees; after his fall, his death (level 2). Every fact stands in the notes
+    above or in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the plateau, the capital); others by hearsay. From the
+  start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: turtles, bears; the Altus Plateau] Tortoises, springhares and bears live there.
+- **Leaves out:** the octopuses, and what the flowers do.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.

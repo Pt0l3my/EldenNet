@@ -53,6 +53,7 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 - **Held to be so:**
   - [the map, O191; GK s1] A highway runs east through the south of Caelid, along the southern edge of the great
     swamp, to the Impassable Greatbridge.
+  - [WIKI s0] Another highway goes through the north (read on 2026-12-27, B187). Where it ends isn't told.
 - **Who would know it, and from when:** Caelid's people; road traders.
 - **Versions:** none.
 - **Leaves out:** the fort on the road and the fires kept on it (B5's `rot_country#fire` says the soldiers burn the
@@ -177,6 +178,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
     shuffle about it, and one keeps to a corner inside.
     *2026-12-27, after V94:* the line says that it lies far to the west of Sellia and that nobody lives there [WIKI s0:
     no person and no merchant], since the sage who lives in a shack near Sellia took it for his own.
+    *2026-12-27, after V95:* he still did in 3 of 8 replies of the smaller model, so the line now begins with what it
+    is, "a hut where nobody lives", and says where it lies after that. Nothing in it is new.
   - [WIKI s0] The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the
     town, beyond its sealed door.
   - [WIKI s0] The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it,
@@ -185,3 +188,31 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Leaves out:** The weapon under the ruins. How Sellia's door is opened: the riddle has a line of its own
   (caelid.sellia).
 - **Who would know it, and from when:** as the region's own rule has it, from the start.
+
+### way_out: the way out of Caelid (B191)
+
+- **Held to be so:**
+  - [WIKI s0] Caelid lies east of Limgrave, and the Caelid Highway runs through the west of the land.
+  - [WIKI s0] The main road crosses the border: it runs east from Summonwater Village in Limgrave to the Smoldering
+    Church, which stands right at the border on Caelid's side. Going back is west.
+- **Leaves out:** the mine under the border (told already).
+- **Who would know it, and from when:** anyone of Caelid; road traders. From the start.
+- **Lexicon:** Limgrave.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:**
+  - [OWN] the rot and the soldiers who burn it back; after the festival, the great general's death. Every fact stands
+    in the notes above or in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (Caelid and the Dragonbarrow); others by hearsay. From the
+  start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: none: from the notes above] The dogs and the crows are swollen and savage; no tame animal is known to us
+    there (LIKELY).
+- **Leaves out:** why they are swollen: that is the rot's line.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.

@@ -4387,6 +4387,9 @@ player's model preset (off by default) is added only if testing shows misses tha
 decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
 talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
 
+*Later (2026-12-27, O283, O284):* for memories, embeddings are wanted now, no longer "later, optional". The
+encyclopedia's entries stay picked by keys and rules, as decided here.
+
 ## O203
 
 **A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
@@ -6308,6 +6311,16 @@ Tarnished with the head. So there is no turn of the game's own to ask for, and t
 doesn't allow. Recommended: leave the body's turn out of the Beta, and look at the head's alone when the package of O268 (a)
 has been played.
 
+*Later (2026-12-27, the owner).* To "Should the Beta leave out people turning their bodies to you?", told that turning
+a body would mean EldenNet moving people in the running game and that leaving it out was recommended: "Try turning
+people". So the recommendation of the note above is not taken, and a turned body is tried. What the yes covers:
+finding the way by read-only jobs, then a test package on a character made for tests, in which one standing person at
+peace is turned to the Tarnished for moments and turned back, within O268's bounds (offline, the test build alone, a
+closed list of places, the saves copied first, everything put back at every way out, one key stops it). What it
+doesn't cover, and what comes back to the owner: a call of the game's own code or a hook, should the way need one
+(O65), and the turn in EldenNet itself, which is shown to them with its risks first, as the decision says. Whether it
+is in the Beta depends on what the trial shows.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -6478,6 +6491,11 @@ belongs to its speaker, with its text at none and its voice led to a silent reco
 of all voices is what is left if they fail. What is said above of foes and of those without a profile holds for that way
 alone.
 
+*Note (2026-12-27).* This left the game's dialogue choices alone, in the owner's words of 25 December. That evening they
+wrote what they wish for in the end: the choices on a floating screen or in the chat box, answered by what the player
+says, and not through the game's own window (proposal 0024 §9). Until that has its own yes and has been tried, the
+choices stay the game's, as decided here.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
@@ -6530,6 +6548,11 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-26, the owner's yes, for package 67 alone): the voice's number led to one that no sound has, and the
   player's own voice volume and subtitle setting read. What it showed is in WHY§2053. To write how loud the voices play is
   outside this decision, and a question of its own if it is ever needed.
+- Later (2026-12-27, Lodestar's round 61): the save doesn't keep the change. The first job of package 67, played once
+  more, had the text's number of one line at none for 71 seconds while the game saved, and that part of the save was the
+  same in all four copies. FACT for a text's number in one line, LIKELY for a voice's.
+- Later (2026-12-27, the owner's "Try turning people", O261): one standing person's body turned to the Tarnished for
+  moments and turned back is tried too, by a test package, within the bounds above.
 
 ## O269
 
@@ -6819,6 +6842,11 @@ their files' names, which stay on the PC as the files do.
 
 *Note (2026-12-27, the owner, after an evening with prealpha.17).* "all the NPCs worked with custom voice sample."
 
+*Note (2026-12-27, the owner, with prealpha.19 in hand).* A recording, the player's own or the game's, goes to the speech
+server under the character's name: "can you just use the NPC's name and that's it when sent to TTS?"; "whatever named
+file I set for an NPC, it's always <NPC name>.wav that gets sent to TTS. For the player: Tarnished.wav". Built so; what
+it means for a server that keeps the first recording under a name is in WHY§2083.
+
 ## O278
 
 **May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Decided by the owner*
@@ -6882,6 +6910,23 @@ would be a question of its own.
 
 **Follows from.** O267, O268; DataPiler's DP65.
 
+*Later (2026-12-27, to Lodestar):* "Allow Kalé trial". Package 71 may do the same, the voice led to a silent sound and
+the subtitle gone, in one merchant's own lines and nobody else's, with the character made for tests, and puts everything
+back. It asks whether the list with his shop in it still comes up after hidden lines. A choice inside a talk, a yes or a
+no, is not in it and needs a yes of its own.
+
+*Note (2026-12-27).* Package 69 was played: the silent sound does what it should (WHY§2095, proposal 0018 §5).
+
+*Later (2026-12-27, to Lodestar):* "Allow Ranni trial". Package 72 may do the same with the witch alone, at the church
+where she is first met, with a character made for tests, and puts everything back. It covers her lines before her
+question and nothing beside them. She is heard once and answered no, then talked to again with those lines hidden and
+answered yes. It asks whether the question still opens and whether the answer counts. The owner was told what could go
+wrong: that character could miss her bell and the ashes, which are sold elsewhere too.
+
+*Note (2026-12-27).* The order was changed before it was played, inside the same yes: a talk after a no takes a road of
+its own, LIKELY with other lines. So she is heard up to her question and not answered, the same character is loaded
+again from the title, and the same lines are hidden then; the answer is yes, with nothing changed any more.
+
 ## O280
 
 **May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*
@@ -6918,3 +6963,154 @@ EldenNet writes nothing, and what it changed goes back when the feature is turne
 packages alone.
 
 **Follows from.** O101; GraceUI's G16; GR178 and GR179.
+
+## O281
+
+**Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
+
+**Question.** The owner asked Lodestar for one more key past the last step of a test list, for EldenNet's own lists too:
+it packs everything the round made into one 7z, named by what it is and the date, for the browser to download. A browser
+can only be reached while something serves the page, and the round's logs are whole only once the game has closed. May
+the file go straight into the player's Downloads folder, with Explorer open on it?
+
+**Decision.** Yes. **F7** is there once the list is at its end. The file is made when the game has closed and goes into
+the folder that Windows names as Downloads, wherever the player has moved it, and Explorer opens with it chosen. It
+replaces nothing: a second one of the day is `-2`. Where there is no such folder, or it can't be written to, it stays
+with the round's own files, and the console says so.
+
+**Owner's words.** "can you add another button F7 that becomes available at the end of the job and compresses all
+logs/pictures/other files into 7z compressed file and downloads it in browser. also make it automatically name itself
+what it is with date."; "tell this to engine as well, for their tests"; and, to the question, "Use Downloads folder"
+(all 2026-12-27, to Lodestar)
+
+**What stays.** What may be packed is what Pack all logs may pack (proposal 0020 §9), and of a job's folder only what
+the job itself wrote: never a save, a dump or the keys' file (WHY§2081). The folder's place stands in no log and on no
+console line, only "your Downloads folder". The file is the player's: EldenNet sends it nowhere, and no forget takes it.
+
+**Who does what.** Lodestar builds it for the packages that read or try the game; Engine Support for EldenNet's own
+lists, on the same key and the same words.
+
+**Follows from.** O258, O265, O268.
+
+## O282
+
+**Each memory by itself: to read, to edit, to delete** · *2026-12-27 · Decided by the owner*
+
+**Question.** History › Memories showed a character's journal as one text and their keepsakes in a table to look at, and
+the only thing to press was Forget this character, which takes everything. The first design had left editing out
+(GraceUI D13), so that a memory stays what the person took it for.
+
+**Decision.** Everything that a character remembers is listed one by one, and each can be opened, edited and deleted.
+
+**Owner's words.** "when I tried to delete memory from kale I got this error. also memories should be listed
+individually not kept as one unit that gets deleted, all the separate memories for the NPC should be listed and each
+should be able to view, edit, delete." (2026-12-27)
+
+**What we settle ourselves, unless the owner says otherwise.** What counts as a memory is whatever a prompt tells the
+character of themselves and the player: the story so far, each thing they kept, how they see somebody, what they want,
+what they learned, how they see themselves, how they speak with the player, the player's name, what the last talk left
+them feeling, and the last talk itself while it is told word for word. The last talk is a record: it can be deleted, not
+edited. New words have the length that the memory job itself has. A memory goes from every version of the journal; after
+any change the last talk is told word for word no more; one backup is taken before the first change of a session
+(WHY§2085). An earlier journey is read only, and with the game closed the page is for reading. What was sent to a model
+before stays under AI › Payloads, and the player's own record of a talk under History › Conversations.
+
+**What it changes.** The store's and the core's messages (`db::ChangeMemory`), the page History › Memories, two commands
+(`memory.edit`, `memory.delete`), the guide on privacy; MEM §9.5 and PAGES §4.6.5 have a note. GraceUI's side is its
+protocol 1.44, a window to edit a text from a row.
+
+**Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.
+
+*Later (2026-12-27, WHY§2102):* the owner tried it in prealpha.20: "there was only 1 issue, the edit button for the
+memory was missing so couldn't do the memory manipulation step (Baker > Fisher). but after deleting the memory, Kale did
+not know my trade anymore. / also a suggestion: more subject oriented memory short description." In their notes: "I
+think there should be better memory title, there should be a subject for each memory e.g. "I learned that the tarnished
+used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
+row begins with what the memory is about.
+
+## O283
+
+**Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*
+
+**Question.** A character keeps 8 memories of the Tarnished and 6 of others; the heaviest 7 stand in every prompt,
+whatever is talked of, and there is no search and no setting. Shall real recall be built, with a setting for how many?
+
+**Decision.** Yes, and more than was offered: many memories for each character, each with firm references, importance
+and subjects, and a search by meaning as SkyrimNet has, so that only the fitting ones come into a prompt.
+
+**Owner's words.** "Build memory recall"; then "yes we need a robust referencing system when embedding memories so we
+can allow a large sum of memories per NPC and not to worry that only the right ones get recalled every dialogue into the
+prompt. / I reckon we should also add importance scoring, subjects, and smart memory embedding system from SkyrimNet."
+(2026-12-27)
+
+**What we settle ourselves, unless the owner says otherwise.** Up to 5,000 memories a character; "Memories in a reply"
+from 3 to 16, 8 at first; the heaviest two and the protected one always in; the search on the player's own processor,
+with nothing to set up; the encyclopedia stays on keys and rules (O202).
+
+**What it changes.** Proposal 0023; MEM §2.3, §3.5, §4 and §8.7; the pages History › Memories, the setting beside "They
+remember you", and the pages on privacy; the roadmap's S12.1.f, which takes in S17.3.h.
+
+**Follows from.** O16, O84, O202 (amended), O282.
+
+## O284
+
+**May EldenNet carry the search model BGE-small-en-v1.5?** · *2026-12-27 · Decided by the owner, as recommended, and wider*
+
+**Question.** The search by meaning (O283) needs a small language model, which is a new thing to ship. It writes
+nothing: it only turns a text into numbers. MIT licence, by the Beijing Academy of Artificial Intelligence (BAAI).
+**Options:** (a) BGE-small, about 34 MB, inside the download: the package grows from about 17 MB to about 50 MB, and the
+game holds about as much more memory; it works from the first start, offline; (b) all-MiniLM-L6-v2, 23 MB, Apache-2.0,
+the one SkyrimNet began with: smaller, and weaker once a character has hundreds of memories (79 against 88 %); (c) the
+same model fetched at the first start: the download stays small, but one more thing can fail; (d) no model: words and
+references alone, which find about half.
+**Recommended:** (a).
+
+**Decision.** (a), and SkyrimNet's own model beside it as a choice: Bekko Embedding v1, the a25m size (MIT), fetched
+only when the player picks it.
+
+**Owner's words.** "yeah sure, can we also ship the bigger embedding model that SN has? / or have it downloaded when
+selected, that's okay too" (2026-12-27)
+
+**What we settle ourselves.** Fetched when selected, not shipped: it is about 230 MB, the package without it about 50.
+It comes from its author's page at a pinned revision and with a pinned sum, into EldenNet's own folder, and the page
+says so before it is picked; until it is there, and when it can't be had, BGE-small serves. Measured beside it: a right
+memory among the first five in 94 against 91 % at 310 memories and 92 against 88 % at 510, on the second hand's lines;
+as much on ours at 510 (82 %).
+
+**Follows from.** O283; proposal 0023 §4 (WHY§2094).
+
+*Later (2026-12-27):* it is 137 MB, not 230: the model's author publishes it with one byte a number too, and our own
+code gives the published net's numbers from that file (WHY§2099). It comes from huggingface.co, into
+`%APPDATA%\EldenNet\search`. Picking it begins the fetch, and no start of the game ever does.
+
+## O285
+
+**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Decided by the owner, as recommended*
+
+**Question.** The owner asked whether the titles of a person's menu can be read and fed into the prompt, and wishes for
+that menu as a floating screen beside the person (proposal 0024). The rows stand in the talk scripts, which our reader
+opens on the player's own PC. DP52 let it hand out flags alone. For this it would hand out, for one person, the rows their
+script can put on the list: each as the number of its text and the flags asked on the way there; and the two numbers a
+shop is opened with. The words themselves come from the game's own table while it runs, and none of it is kept, logged or
+shipped. **Options:** (a) yes, for EldenNet in play and for our research, where counts and row numbers alone go into the
+repository; (b) the menu as it stands on the screen, read from memory once the player has opened it: only a place to find,
+but nobody could then speak of their rows before the player pressed the key; (c) no.
+**Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
+
+**Decision.** (a).
+
+**Owner's words.** "May I allow that reading? sure" (2026-12-27)
+
+**What it changes.** As it was put to the owner, it covers a list's titles and a question's answers, each with when it is
+there, and which goods a shop sells, with their names and pictures; and that the titles which hold at that moment go to
+the player's own dialogue model. All of it is reading. The words and pictures are held in memory alone. DP52's bound,
+flags alone, is widened by this and by nothing else. Buying, opening the game's own shop, pressing the game's keys for
+the player and putting the game's own window out of sight each stay a question of their own.
+
+**Follows from.** DP52, O41; proposal 0024 §3.
+
+*Note (2026-12-27).* The owner's wish has grown the same evening (proposal 0024 §9): a question inside a talk on the
+floating screen too, a setting that hides the screen, the choices always in the chat box, and the player's own words as
+the answer, "and not through traditional game UI and menus". The rows' and answers' titles are what all of it rests on,
+so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
+sight, are questions of their own.

@@ -2097,6 +2097,40 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
 | 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
 | 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
+| 2082 | 2026-12-27 | A short opening joined to the next sentence makes the speech model run past the line's end | FACT, DECIDED | `#voice` `#speech` |
+| 2083 | 2026-12-27 | A recording goes to the speech server under its character's name | DECIDED | `#voice` `#speech` |
+| 2084 | 2026-12-27 | A page's button is tested with what the page sends, not with the command's own word | METHOD | `#pages` `#testing` |
+| 2085 | 2026-12-27 | What a memory deleted by hand must take with it | DECIDED | `#memory` `#pages` |
+| 2086 | 2026-12-27 | What the model was told not to do didn't hold it; one plain fact where it looks for facts did | FACT | `#lore` `#prompt` `#models` |
+| 2087 | 2026-12-27 | Whether a name is new is asked of the whole content, and an everyday word must be in it | METHOD | `#lore` `#recall` `#tests` |
+| 2088 | 2026-12-27 | A rule that denies must be held against everything that exists, not only against what we hold | METHOD | `#lore` `#recall` `#tests` |
+| 2089 | 2026-12-27 | A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk | FACT | `#lore` `#prompt` `#memory` `#models` |
+| 2090 | 2026-12-27 | What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game | FACT | `#memory` `#store` `#privacy` |
+| 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
+| 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
+| 2093 | 2026-12-27 | The key that opens the chat box lost its letter the first time it was typed | FACT | `#graceui` `#input` `#chat` |
+| 2094 | 2026-12-27 | What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred | FACT | `#memory` `#recall` |
+| 2095 | 2026-12-27 | A voice led to a silent sound is unheard, and the line stands as long as that sound | FACT | `#takeover` `#voices` |
+| 2096 | 2026-12-27 | To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one | FACT | `#memory` `#recall` |
+| 2097 | 2026-12-27 | Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net | FACT | `#memory` `#recall` `#eval` |
+| 2098 | 2026-12-27 | A list the core lets grow longer than the file takes loses the whole version | FACT | `#memory` `#store` `#method` |
+| 2099 | 2026-12-27 | The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones | FACT | `#memory` `#recall` |
+| 2100 | 2026-12-27 | A memory's keys held who stood near and where, so company alone brought memories back | FACT | `#memory` `#recall` `#tests` |
+| 2101 | 2026-12-27 | What two models keep of a talk: eighty-four answers, and four things to mend | FACT | `#memory` `#recall` `#jobrunner` |
+| 2102 | 2026-12-27 | One answered line is a talk to remember, a greeting is none, and a row says what its memory is about | FACT | `#memory` `#recall` `#pages` `#owner` |
+| 2103 | 2026-12-27 | An answer that ended up in the Recall line is asked for again without that line | FACT | `#prompt` `#recall` `#memory` |
+| 2104 | 2026-12-27 | A direction names the place that it is counted from, and the way out has a line of its own | METHOD | `#lore` `#prompt` `#models` |
+| 2105 | 2026-12-27 | A search phrase that is a whole question in itself may only stand at a sentence's end | METHOD | `#lore` `#knowledge` |
+| 2106 | 2026-12-27 | Search words that are common things weigh on what is found by its looks | METHOD | `#lore` `#knowledge` |
+| 2107 | 2026-12-27 | Asked for news that the prompt does not hold, a talkative speaker makes some up | FACT | `#lore` `#prompt` `#models` |
+| 2108 | 2026-12-27 | A note quoted in two sentences swallows the answer after it | METHOD | `#lore` `#prompt` `#recall` |
+| 2109 | 2026-12-27 | A name added to a description has to say whose it is | METHOD | `#lore` `#prompt` `#models` |
+| 2110 | 2026-12-27 | A line about nothing is known by lying near what people say to anybody | FACT | `#memory` `#recall` `#quarry` |
+| 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
+| 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
+| 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
+| 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
+| 2115 | 2026-12-27 | A panel in the world is given its place before it is shown, and glides between two readings | METHOD | `#graceui` `#overlay` `#talk` |
 
 ## Entries
 
@@ -27984,6 +28018,8 @@ it has seen, not from one that time has probably brought about.
 - METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
   the one place that knows both the core and the voices.
 - Left to an ear: whether a comma sounds better than dots inside a sentence.
+- Later (2026-12-27, WHY§2082): the rule that joined a word or two alone to the next sentence is withdrawn. Joined, they
+  made the speech model run past the line's end; every sentence is asked for by itself now.
 
 ### 1955. A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on
 
@@ -29476,6 +29512,11 @@ still names the person or the place.
   it, and from then on the check is silent on it. That is right for the name, but for one character it was the only word
   that guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line
   is held against the list before it goes in.
+- And (METHOD): KN22 named a key of several forms by the form it met. Three lines of the library worded anew held
+  another form, and the same key had another name than in the list of what may stand there. An id is for the thing, not
+  for the way it was found: it is the key's first form now, always.
+- Corrected the same day, after a look at both libraries: no line worded anew did it. A new line, on a place that comes
+  earlier in the library's order, holds another form of the key than the line that was met first until then.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
@@ -29494,6 +29535,9 @@ still names the person or the place.
 - Built (engine wip/b34): a slow sample counts as far from eight seconds, by its letters a second. One that EldenNet
   chose, and with which two of the last five lines ran on while the others' didn't, gives way to the next, twice at the
   most. What the player chose stays. Whether it's enough is for the next evening to show.
+- Later (2026-12-27, WHY§2082): the slow sample was at most a part of it. The lines that came late had a short opening
+  joined to the next sentence. The exchange of a sample by EldenNet itself is taken out again; brisker samples are
+  still chosen first.
 
 ### 2076. What stands on another program's screen has an end of its own
 
@@ -29574,3 +29618,603 @@ still names the person or the place.
   it, as it leaves one that they downloaded.
 - A job's folder goes in whole, so what may not leave the PC is kept back by the name there: a save or a copy of one, a
   dump, the keys' file, and other archives.
+- Later the same day (Lodestar's 26 and 27): a focused job's archive holds nothing of the logs folder, for the job has
+  copies of its own, made for sending. So its folder stands in `Ask`, with a name in the archive, the names of files that
+  stay out of it and single files beside it, and without a logs folder the archive is made in Windows' folder for such
+  files. A round may come to more than the 1 GB that one packed stream holds: what is past it lies in the archive as it
+  is, as the pictures do, so that size alone never makes the whole come to nothing.
+- And (Quarry's QS78): names to keep back are the names that we thought of, and a tester may have put anything into the
+  folder, a save packed by hand among it. So the caller may say which files are their own (`Ask::takes`); the others
+  stay out and are counted, for the tester to be told.
+- And (O281, for EldenNet's own lists): where there is no Downloads folder, such an archive stands in the logs folder,
+  beside what Pack all logs makes. A forget clears that folder of what was said, so there it takes every `EldenNet-*.7z`,
+  by whatever name; the next Pack all logs still replaces only its own. In the Downloads folder nothing is ever removed.
+  Of a list's folder only the launcher's own names go in (`shot-*.jpg`, the answers, the notes): the first try took
+  every picture there, one that a tester had put beside them too.
+
+### 2082. A short opening joined to the next sentence makes the speech model run past the line's end
+
+`2026-12-27` · FACT, DECIDED · `#voice` `#speech` · refs: WHY§1954, WHY§1878, WHY§2062, WHY§2075; O260
+
+- The owner's report on a guide's late voice, by the agent of their speech proxy: the server failed one of her lines
+  because the model ran past its end, and each of her slow lines opened with a word or two and went on with a
+  sentence.
+- FACT, counted over 971 lines of that proxy's own logs: the model ran on in 6 of 144 lines whose first sentence is a
+  word or two with more behind it, in 3 of 48 with a longer first sentence, and in 5 of 779 single sentences. All four
+  of EldenNet's own that ran on had such an opening. Alone, 47 of 47 very short lines came out right, in half a
+  second.
+- The joining was ours: WHY§1954 has a sentence of fewer than three words said with the next one, so that a word alone
+  shouldn't sound clipped. It cost seconds of silence, and once the line.
+- DECIDED: every sentence is a request of its own, however short, in replies and in lines that are known whole. The
+  page keeps its words together, and the pause between two sentences of one voice stays 120 ms.
+- So WHY§2075's slow sample was at most a part of it: a line that ran on was counted against the sample. The rule that
+  gave a sample up for that is out again: it rested on this, and a server that keeps the first recording under a name
+  (WHY§2083) would never have heard the other one. The rule that prefers a briskly said recording stays.
+- A sentence that failed is asked for a second time only where the server refused within two seconds: a line that ran
+  on runs on again, while the player waits. A line that somebody says of their own accord gets its second try all the
+  same, since nobody waits for it; a stand-in case that had been there since WHY§2062 found that the new rule had
+  taken it away.
+
+### 2083. A recording goes to the speech server under its character's name
+
+`2026-12-27` · DECIDED · `#voice` `#speech` · refs: O277, O270, O278, WHY§2030
+
+- The owner's wish: "can you just use the NPC's name and that's it when sent to TTS?" A recording had gone out under a
+  number of its own contents, so that a server which keeps files never took one for another.
+- Now it is the name as the lists show it (never one the journey hasn't told), in plain letters, since the proxy makes
+  an underscore of any other. The player's is `Tarnished.wav`. The name of the player's own file goes nowhere.
+- FACT, read in that proxy's published source: a name that arrives with contents known under another name is refused
+  as a mix-up. Two characters may speak from one recording. So the lowest bit of one sample in 61 follows the name:
+  nobody can hear it, and the contents differ.
+- FACT, there too: what it holds under a name stays, and a later upload under that name with other contents is
+  ignored. After a change of somebody's voice, such a server speaks with the former one until its copy is deleted
+  there. The guide on voices says so, and the owner is told what one would change in their proxy. EldenNet can't cure
+  it while the name is to stay the same.
+- Later (2026-12-27): that happens in two places of the proxy, not one: before a line is spoken, the clip kept under
+  the name takes the upload's place, and only then comes the step that would take a changed one in. A change of the
+  second alone would do nothing. The owner gets a note for the proxy's own agent that names both.
+- Later (2026-12-27, the proxy's own answer, tried there with EldenNet's calls on three of its versions): from
+  PandorumLLM v3.99 Beta patch16 on, the recording that a request brings always wins, and a name keeps each of its
+  recordings. A changed voice is heard from the first line on, and one recording may go out under two names. Patch15
+  and before, the public v3.99 Beta among them, do as told above. It doesn't say its version, so EldenNet can't tell
+  them apart. The names stay as the owner wants them, for every version. An older proxy costs a changed voice until its
+  copy is deleted, and no line, since our copies of one recording differ by name (above). The sheet says so.
+
+### 2084. A page's button is tested with what the page sends, not with the command's own word
+
+`2026-12-27` · METHOD · `#pages` `#testing` · refs: O282, WHY§1958
+
+- The owner pressed Forget this character and read "That value is not allowed here." The page sends the row's key
+  under the word that its button names, `id`; the command looked for `key`. The unit tests and the stand-in case had
+  each sent `key` by hand, as the code did, and had passed since the day the button was made.
+- Now one test reads the page data and presses every button and form there is, on rows of the fixtures, with the
+  arguments as the page would make them, 40 and more; and it fails for a command that is unknown, not allowed or not
+  found. With the old command put back it was red with the owner's very words.
+- The stand-in case takes its keys from the rows it was sent, too.
+- The same case found the next one of its kind: a refusal went out as "not_found" or "read_only", words that no list
+  of GraceUI's holds, so it took the answer for a fault and the player would have read "Something went wrong" in place
+  of the reason. A word of ours alone goes out as "not_now" now, and the reason beside it says the rest.
+- Later the same day: to be exact, GraceUI refuses such an answer and says so in its log; the command then runs out
+  after its ten seconds, and only then does the player read those words.
+
+### 2085. What a memory deleted by hand must take with it
+
+`2026-12-27` · DECIDED · `#memory` `#pages` · refs: O282, WHY§1515, WHY§1876
+
+- A journal is written anew after each talk from the one before it, and every version is kept. Deleted in the newest
+  alone, a memory would be back after a save is loaded that goes behind that version. So it goes from every version;
+  new words for one of the kept things stand in every version too, while the story so far and the feeling, which each
+  version words for itself, change in the newest alone.
+- The last talk is told to the model word for word for a while. What the journal has already taken from it would come
+  back by that way, so any change by hand ends it. The player's own record of the talk stays.
+- A memory being written while the player changes one would be written from what they had held before: that call is
+  dropped and asked for again, on what they hold now.
+- The story so far is one text on everything. It may still tell of a memory that is gone, and no rule can cut one
+  thing out of it: the page says so where it is opened, and it can be edited or deleted like the others.
+- One backup before the first change of a session, not one for each: three are kept, and three small edits would have
+  pushed out the one that holds yesterday.
+
+### 2086. What the model was told not to do didn't hold it; one plain fact where it looks for facts did
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#models` · refs: WHY§2067, WHY§1870
+
+- Every prompt says that what isn't known is to be left open. Asked for a place that we had made up, the smaller model
+  made up more of it in 15 of 16 replies all the same, and the larger in 4 of 16. On six other made-up names the
+  smaller told who, what or where in 20 of 48.
+- With the name among the subjects the speaker knows nothing of, in the block that holds what they do know, 64 of 64
+  replies of both models say that they don't know it. The same said in the task, right before the answer, does as well
+  (63 and 64), but it would change a prompt that all share.
+- (Lore's sheets V94 and V95; it is built as B182.)
+
+### 2087. Whether a name is new is asked of the whole content, and an everyday word must be in it
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#tests` · refs: WHY§2086
+
+- A rule that finds names nobody knows was measured from its first draft on over the lines we hold, which name hardly
+  anything that is new. Its first faults were everyday words that stood in no text of ours ("dinner", "mill"), then
+  slips in long words, then descriptions with capitals.
+- A list of some 2,000 everyday words mended the first, two letters' grace the second. The third can't be told from a
+  name by anything in it, so a name made only of everyday words is left out: 20 of 63 invented names are missed for
+  that and for lying near one of ours, and none of 2,277 held lines is taken wrongly.
+- A sentence that denies what the speaker does know costs more than one that is missing. (Lore's sheet B182.)
+
+### 2088. A rule that denies must be held against everything that exists, not only against what we hold
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#tests` · refs: WHY§2087
+
+- The rule that finds names nobody knows had been measured on our own lines and on invented names, and looked sound.
+  Held against 3,553 names from the game's own lists it would have denied 1,074 of them, all real, since "nothing of
+  ours holds it" was taken for "there is no such thing".
+- A list of 633 words the game's names are made of brings that to 163, every one outside the base game or a page's
+  heading, and changes no other measure of the rule. The same look showed which foes and resting places bring no line
+  when asked for by name.
+- (Lore's sheet B183.)
+
+### 2089. A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#memory` `#models` · refs: WHY§2086, WHY§1870
+
+- Told of a friend in one line and asked for that friend in the next, a character didn't know them in 16 of 16 replies
+  of both models, each beginning "Recall: nothing". The line stood in the prompt as the talk's own turn. "What did I
+  say I had lost?" is answered every time; "What is my sister called?" in 1 of 16. That the prompt still says "until
+  now you had never spoken" has no part in it: mended, it changed nothing.
+- Asking in the task for words "said earlier in this talk" too let both models find the line. The larger then used it
+  (39 of 48 right, from 30); the smaller wrote it down and still denied it (29, as before). So telling a model where
+  to look isn't enough for the smaller one here either, as with names nobody knows. Said again as a fact on the very
+  turn that asks, the line didn't help either: 11 and 10 of 48 right on the smaller, 22 and 24 on the larger, by the
+  place it stood in.
+- A recall line that names the thing is no sign that the reply will use it: the smaller named it in 27 of 32 replies
+  of two people and used it in 5. Nothing is built on this account. A plain fact cures what a character should not
+  know, and does little for what they should. (Lore's sheets V96, V97 and V98.)
+
+### 2090. What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game
+
+`2026-12-27` · FACT · `#memory` `#store` `#privacy` · refs: O282, WHY§2085, MEM§9.5
+
+- Quarry read a single delete with a real file on the disk and looked for the deleted word afterwards. It was still
+  there in four ways, each shown by a test that failed first (test/one-memory 97bbfb36b).
+- In the write-ahead file: a Forget ends by emptying it, a single change didn't. It does now.
+- In freed pages: `secure_delete = FAST` wipes what is overwritten and leaves a page that is let go as it was, and a
+  journal over about 1 KB lies partly in such pages. After a whole Forget the word was counted three times in the
+  closed file, so every package so far left some. It is ON now for a journey's file. What was freed before stays until
+  the page is used again: a VACUUM would clear it at once, and none is built.
+- In a line of their own already asked for with the old memory in its prompt: it was still said. It is dropped now, as
+  at a Forget.
+- In this session's own copy of the talk, which a prompt takes while the file hasn't answered yet: that copy goes too.
+- A delete is tried by looking for the word in every place it was ever written to, not by asking the table it was
+  deleted from.
+
+### 2091. A page check that passes what the menu refuses: the check and the menu must ask the same question
+
+`2026-12-27` · METHOD · `#pages` `#graceui` · refs: O278, GraceUI D508
+
+- The topic that holds the people for the menu's search was called `names`. GraceUI's page lint passed it. GraceUI
+  itself refused the whole space, and the game would have shown a menu without one page of EldenNet's.
+- The rule is that no page draws that topic. The lint looks at the topics that a page names; the menu takes any word
+  in a page's data that equals the topic's id, and one block on another page has a field called `names`.
+- It was found only because the pages were opened in GraceUI's own viewer before a build. The unit tests and both
+  lints were green.
+- The topic is `search.people` now, a word nothing else is called by, and a test asks what the menu asks. Grace has it
+  for the lint.
+- After every new use of GraceUI's page data, the pages are opened in its viewer once before anything is built on
+  them.
+
+### 2092. Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step
+
+`2026-12-27` · METHOD · `#fakegame` `#packages` `#tests` · refs: WHY 1857, WHY 2069, O265
+
+- On prealpha.20's trial package two cases went red. Neither was EldenNet's fault, and both were read to their cause
+  before anything was run again (WHY 1857).
+- FACT: the cases that look for words over a head count light pixels in a part of the picture. A package's own cases run
+  with its list of what to test on the screen, at the right edge from x = 738 on a picture 960 wide. The part looked at
+  reached to 810 and as far down as 360, so a first step with more text than the last package's brought 88 light pixels
+  into it. The picture of that frame showed it. The part now ends at 730.
+- LIKELY: the stand-in game put the one who comes near first on the ring, 60 m off, and then at their own place, in the
+  same step. In one run the speaker was read at 59 m in between, and their line was let go for the distance. The person
+  is now never put on the ring once the walk has begun. The case has passed three times since, and the other case
+  with somebody who comes near once; how a look can fall between the two was not found.
+- So: a package's trial runs its cases with the package's own list, never without it, since the list is on the player's
+  screen too; and a stand-in moves a person once in a step.
+- Later (2026-12-27): two sentences above are wrong. A finished package's cases run on a copy of it without its list,
+  as prealpha.19's did, because the cases about the list bring their own; that is why they were green, and not that its
+  first step was shorter. This time the trial folder still had the list. The narrower place to look at makes the four
+  cases pass with it too (run on the trial folder), and the finished package's cases go on without it.
+
+### 2093. The key that opens the chat box lost its letter the first time it was typed
+
+`2026-12-27` · FACT · `#graceui` `#input` `#chat` · refs: WHY 1857, WHY 2062
+
+- The owner told a merchant that they had been a baker, and "aker" reached EldenNet; the b of a later word came through.
+  It looked like a slip of the hand. The talk key is B.
+- FACT, by a test that failed first: the chat box took input while B was still down for the readers of the keyboard, so
+  B counted as the opening press, which does nothing until it is let go. Its release went the way of the hotkey's own
+  press and never ended that. So the next b was dropped, and every one after it typed.
+- LIKELY that this is what the owner met: one line shows it.
+- Mended in GraceUI by one line, for 0.2.191. Grace found the same in the menu: a page key lost its letter in the search,
+  and so did a key whose release another window took.
+- The stand-in cases that talk type "Good evening", which has no b. So nothing had asked. A case that opens something
+  with a key types that key's letter in the text.
+- Later (2026-12-27): EldenNet's stand-in game doesn't read the keyboard as the game does, through DirectInput, so its
+  cases could not have shown this with any words. GraceUI's stand-in does, and the check is there now, with a real key.
+- Later (2026-12-27): the owner: "sometimes the B key doesn't register in chat when typing, coincidentally this is the
+  chat hotkey." That fits: the letter is lost at each opening, wherever in the line it first comes, and the box opens
+  anew for every line. A second, rarer way was found by reading: a key let go just before the box takes the keyboard,
+  while the game's last look still shows it down, lost its next press too, and so did a mouse button its first click.
+  Both are mended in GraceUI 0.2.192 (its D513 and D515), each with a test that fails without the mend.
+
+### 2094. What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O283, O284, O202, MEM§4.5, docs/proposals/0023-memory-recall.md
+
+- Asked for by the owner: many memories a character, only the right ones in a prompt, a search like SkyrimNet's. What
+  was there: at most 14 kept, the 7 heaviest in every prompt, no search. What fell out of the list still stands in the
+  journal's older versions in the player's file; a new one lighter than all kept was never stored.
+- The test: 110 invented memories of one trader with subjects and importance, 400 more on other matters, 150 lines a
+  player might type with the memories each should bring back (60 ours, 90 by a second hand that saw only the
+  memories), 33 lines that should bring none. Models run by our own numpy code from their published weights.
+- A right one among the first five, at 110 / 310 / 510 memories, on the second hand's lines: shared words 67 / 59 / 51
+  %; all-MiniLM-L6-v2 93 / 87 / 79 %; Bekko a8m 93 / 88 / 86 %; BGE-small-en-v1.5 96 / 91 / 88 %, and 92 % among the
+  first eight at 510. On our own lines at 510: 53, 82, 78, 82 %.
+- What helped: the memory embedded together with its subjects; the line searched both alone and with the talk before
+  it. What did not: words added to the score, importance added to the score, ranks joined, a second model reading line
+  and memory together (one point for twenty times the work).
+- A matrix kept in one byte a number instead of four finds the same (93 % both; the worst pair of vectors 0.999
+  alike), so a model's file is a quarter of its published size, and the vectors do as bytes too.
+- METHOD: a test on a hundred memories chose a model that a test on five hundred did not. A search is measured at the
+  size it will have to serve, and with lines that whoever wrote the first ones did not write.
+
+### 2095. A voice led to a silent sound is unheard, and the line stands as long as that sound
+
+`2026-12-27` · FACT · `#takeover` `#voices` · refs: O279, O267, O268, WHY§2053, docs/proposals/0018-the-games-talk-taken-over.md
+
+- Played by the owner with Lodestar's package 69 (round 62): one person's three repeated lines, three times over. The
+  voice's number led to a silent sound of the game's own. No line was heard, no other sound came in its place, none
+  was skipped and none hung.
+- A line stood as long as the silent sound, within 0.07 seconds in all nine, whatever its own length: 5.0 seconds with
+  the longest sound found for that person, 1.0 with a shorter one, where their own lines last 2.6 to 6.5. With the
+  text's number at none too, the line was neither seen nor heard and kept that length. The talk ended by itself.
+- 24 places changed, one write each, held up to 21.8 seconds, all back as they were at the press.
+- LIKELY both sounds serve everybody: they lie in the bank that is always loaded.
+- So the takeover needs no change of the game's loudness, which would silence everybody, and EldenNet decides how long
+  the game waits on each line. Open: whether a list, and then a choice, still comes up after hidden lines.
+- Later (2026-12-27, Lodestar's rounds 63 and 64, packages 71 and 72; docs/ops/probes/2026-11-22-l5.md): both come up.
+  A list opened by itself after hidden lines, twice, and worked as ever; a choice inside a talk opened too, the answer
+  counted, and what follows on it came 8.5 s later. All was put back. Not seen: a choice right behind a hidden line, as
+  the line before it had not been heard yet and so was left as made.
+- When a talk is over (LIKELY, fits both rounds): it goes on while a list's or a choice's window is up, or while the
+  menus' number for a list is neither 0 nor all ones; then two seconds of silence count. After a choice inside a talk
+  the number goes to all ones and stays so: "until it is 0" would hide for ever. One look alone can read a line as over
+  in its middle, so an end needs more than one.
+
+### 2096. To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O283, O284, WHY§2094, docs/proposals/0023-memory-recall.md
+
+- Measured by Engine Support on 36 invented memories, each with the same thing in other words and with one close by
+  that says something else. BGE-small gives 0.995 to "I owe them forty runes" and "They owe me forty runes", 0.94 to
+  "called me a coward" and "defended me when others called me a coward". At the likeness of 0.90, which had been taken
+  for "the same", 16 of the 36 second tellings are found, and 5 of the 36 others with them. Bekko does no better at
+  any number.
+- Ours had dropped the lesser of two that near from a reply, so one half of such a pair could have been missing and
+  the character would have remembered the wrong way round. Now only the very same words are told once. What is merely
+  near waits behind the rest and comes where there is room. What is over or changed is the memory model's to say,
+  which reads both.
+- Our own code for BGE-small gives the published model's numbers: 0.9994 alike at worst over 496 texts, 15 to 19 ms a
+  text on one core at 2.1 GHz with whole numbers of sixteen bits, about 250 without that road.
+- Found by Quarry in reading it: eight sums that each fit 32 bits needn't fit together, which a wider net would have
+  met; and a file of 200 bytes could ask for 4 GB, as room was made before the file was checked. Both mended.
+- METHOD: a rule that throws something away is tried on pairs that look alike and mean the opposite before it is
+  trusted. Ours had been tried on second tellings alone.
+
+### 2097. Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net
+
+`2026-12-27` · FACT · `#memory` `#recall` `#eval` · refs: O283, O284, WHY§2094, WHY§2096
+
+- The test set now lies in the repository (`tests/recall`, engine wip/b35): 510 memories, 183 lines by two hands, 36
+  pairs. `en_recall_sets_tests` makes the numbers with the shipped model and asks `reminded()`, so what is measured is
+  what a reply gets.
+- With 510 memories the right one is among the first five for 48 of 60 own lines and 78 of 90 of the second hand's;
+  among the first eight for 49 and 83. By shared words alone 33 and 50. With 110 memories 51 and 84. The bounds in the
+  test stand at 80 and 86 in the hundred.
+- The first form added a little for shared words to the likeness. It lost two of the 60 and one of the 90, and twice
+  as much more: so nothing is added now. Words still bring back a memory that the model misses. Weight alone moved one
+  line of 150 either way.
+- A lower bound for likeness (0.45 to 0.50 in place of 0.53) finds one more of 150 and brings more to idle lines
+  ("Good morning"): left as it is.
+- Memories that begin "The Tarnished ..." in place of "They ..." are found as well (49 of 60, 79 of 90), so the job
+  may name who did what, which tells opposites apart for the reader.
+- Chinese, Japanese and Korean lines lie near to everything for this model: Quarry's trial brought 4.0, 4.5 and 5.2 of
+  20 memories they had nothing to do with, up to 9 (QY285). For such a line the model isn't asked, until one that
+  knows the letters is chosen; shared keys and words still count. Hungarian and Polish brought none, German, French,
+  Spanish and Russian 0.2 to 0.3.
+- Later (2026-12-27): "twice as much more" above means that with twice that much added three and four were lost.
+
+### 2098. A list the core lets grow longer than the file takes loses the whole version
+
+`2026-12-27` · FACT · `#memory` `#store` `#method` · refs: QY284, O45, WHY§1509
+
+- `npc_journal`'s CHECK of the first schema takes eight keepsakes. Since the memories of others got a room of their
+  own (2026-12-22) the core could write fourteen. The file refuses such a version, and with it the summary, the
+  feeling and every new memory of that talk. Nobody is told, the job is tried again at the next start and refused
+  again.
+- Found by Quarry by reading and tried on a store. The owner's five sessions show no refused write (`failed=0` in each
+  last `store_status`), so nothing of theirs is lost.
+- Mended twice: prealpha.20 keeps eight in all, the lightest going; with recall, migration 0006 makes the table anew
+  for fourteen.
+- *Method:* a bound that stands both in the schema and in code gets one test that sends the longest list the code can
+  make to a real store. The core's case had checked the fourteen, and the store's cases had never been given more than
+  eight.
+
+### 2099. The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O284, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
+
+- Bekko Embedding v1 a25m (MIT) comes from its author's page as one file with one byte a number: 137,000,384 bytes, held
+  to one revision and one SHA-256. The 230 MB of O284 were another form of it. Our code reads that file as it lies:
+  its network, its list of 256,000 word pieces and the rules that join them.
+- Held against the published net in full precision on 403 texts: 402 cut into the same pieces, the least alike pair of
+  vectors 0.9996, the middle one 0.9998. The one left has several spaces on end, which its author names as a limit of
+  that file; EldenNet cleans its texts of those.
+- What gave worse numbers first: one scale for a whole row, 0.998 at worst. The file has a scale for every 32 numbers,
+  and used as it is it gives 0.9996. And the sign for a new word stands before the first word too: without it the first
+  piece of every text differs.
+- Time on one thread: 23 pieces 16 ms, 65 pieces 53 ms, opening 0.2 s, about 35 MB kept.
+- 60,000 damaged copies of a small file of the same kind, read with memory checks: no fault, each refused or read.
+- METHOD: a published model is compared with its own reference on hundreds of ordinary texts, not on a handful: the
+  wrong first piece showed at once, the scale only in the tail.
+
+### 2100. A memory's keys held who stood near and where, so company alone brought memories back
+
+`2026-12-27` · FACT · `#memory` `#recall` `#tests` · refs: O283, O202, WHY§2097, MEM§2.3, docs/proposals/0023-memory-recall.md
+
+- Found by an old set of questions, not by recall's own tests: with a memory of the castle's lord in the journal,
+  every one of C11's twenty prompts brought it back under "You remember of this:", "Do you remember my name?" among
+  them. Quarry measured the same on its own.
+- The cause: a reply stores the keys its turn's pick worked with, and those hold the whole moment: who stands near,
+  the region, what is new in the land. A memory takes them from the lines it cites, and the moment to be answered had
+  them too. Whoever always stands beside a character made each memory "about" them.
+- Now the pick also says which keys the talk itself is about: the subjects of the lines it touches, the event that
+  made the character speak, the news they raise themselves. Those alone are stored with a reply, and those alone look
+  for memories. A region's key never brings one back, also where a line was about it.
+- Checked: each of the twenty but the two that speak of the lord holds no such heading any more; a unit test of the
+  pick, one of the recall with a shared region.
+- METHOD: recall's own sets put invented memories into an invented talk with nobody near, so they couldn't show it. A
+  search is tried in a full scene as well, with the company and the place a real one has.
+
+### 2101. What two models keep of a talk: eighty-four answers, and four things to mend
+
+`2026-12-27` · FACT · `#memory` `#recall` `#jobrunner` · refs: O283, O142, MEM§2.5, MEM§3.5, tests/recall/talks.toml
+
+- Lore's fourteen talks, three answers each from the 31B and the 26B model the owner runs. All 84 are taken at once.
+  The longest has 526 tokens and took 2.6 s; the usual one takes about 1.5 s. Three idle talks leave nothing in 18
+  of 18.
+- A right memory was lost to a rule of ours, three times of three: "The Tarnished owes me sixty runes for a lantern",
+  which the 31B model rests on the seller's own line. A character's own words prove nothing about the Tarnished, so it
+  was dropped. Now the Tarnished's next line stands beside it when it agrees or speaks of the same thing, and neither
+  asks nor denies; what the two agreed on is then the Tarnished's word. The same 84 answers read again: those three
+  more, and nothing else moved.
+- A story told otherwise the second time took the first one's place in 6 of 6. The job asks now that a changed memory
+  holds both.
+- The names the player gave a horse and a sword weighed "passing" in 6 of 6. They are named under "lasting" now.
+- Many texts began "The Tarnished said" or "told me". A memory says the thing itself now, since its basis tells whose
+  word it is; what every text begins with tells a search nothing.
+- Not measured yet: the new wording. A second pack is with the owner.
+- Later (2026-12-27, the same evening; engine wip/b35): the owner ran the second pack, 84 answers again, all taken at
+  once. A story told otherwise keeps both tellings in 6 of 6 (0 of 6 before); names are "lasting" in 6 of 6; the loan
+  and the promise to pay it back are both there in 6 of 6 (5 before); the lantern's debt in 6 of 6 (3 before), once
+  in one memory with the other debt. Idle talks still leave nothing. The wording stays.
+- What is left is the smaller model's: who promised whom. Of the message to be passed on, the 31B holds it whole in 3
+  of 3; the 26B once turned the promise round, once gave it to the wrong person and once lost the message. For
+  memories the larger model is the better choice.
+
+### 2102. One answered line is a talk to remember, a greeting is none, and a row says what its memory is about
+
+`2026-12-27` · FACT · `#memory` `#recall` `#pages` `#owner` · refs: O282, O283, MEM §3.1, WHY§2083, WHY§2094
+
+- The owner's round with prealpha.20: eight of nine steps as they should be. The ninth, wording a memory anew, could
+  not be done: "there is no Edit button for the memory, only Delete." Their file has the cause. The step asked for one
+  line told to the trader, and a talk became memories only from two of the Tarnished's lines and four in all. So
+  nothing was ever written of it, and the page showed the talk word for word, which has no Edit. The rule came from
+  another framework's least number of messages, before memories were anything a player could see. A test step of ours
+  that no build could have passed is our fault twice: the stand-in case beside it tells two lines.
+- Now one line that was answered is enough, for people tell the greatest things in passing ("I was a baker before I
+  came here."). In the test of that very line the memory is asked for three seconds after the talk. A talk of nothing
+  but greetings, thanks and farewells asks no model. The rule stands once, in the store's own header, for the core and
+  the file alike.
+- Their other note: "there should be a subject for each memory". Each has had subjects since O283, and the page kept
+  them for its search alone. The first column now says what a memory is about, by the first three of them, leaving out
+  the Tarnished and the character itself, who are in nearly every one; "A memory", which said nothing, is gone. The
+  last talk's row shows the player's first line of it. The filter by what a row is goes with that column: every row
+  would be a choice of its own.
+- A greeting brings nothing back any more. To the search model "Good morning." lies near all that ever happened of a
+  morning: with 500 memories it brought back five, a neighbour's dead child among them. The measure over all the
+  recall sets says that no bound mends the rest of it: the best memory for a line about nothing lies at 0.59 (middle
+  of 33 lines), the right one for a line about something at 0.61 (middle of 150). A higher bound takes as many right
+  ones away as wrong ones. Whether the lines too many do harm is a question to the owner's models, which the pack m3
+  asks.
+- The words over the big smith's head hung from his head's own place in every one of 6,086 looks (WHY§2080), and the
+  voices all came: 36 sentences, 1.1 s as a rule and 1.6 s at most.
+- Later (2026-12-27, WHY§2110): a bound that moves with the line does part them. No fixed one does.
+
+### 2103. An answer that ended up in the Recall line is asked for again without that line
+
+`2026-12-27` · FACT · `#prompt` `#recall` `#memory` · refs: O181, NPC §8.4, WHY§2102
+
+- Before a character answers, the prompt asks for one line that says what of its memories and knowledge bears on the
+  matter, and the reader takes that line away. In Lore's run of V112 the smaller of the owner's two models put its
+  whole answer into that same line in 8 of 96 replies, 7 of them at one question. The larger never did. Over the
+  thirty sets before, it was 18 of 3,500 and 7 of 3,588.
+- Such a reply holds nothing to show. It was asked for once more, with the very same prompt, and what a prompt has
+  just led a model into it leads it into again. The second try now asks for no such line, as a greeting's prompt has
+  long done, so there is no line for an answer to be lost in. A reply that held interjections alone still gets the
+  same prompt again, for the line had no part in that.
+- V113 shows what may keep it from happening at all: "Then, on a new line, give only the spoken words." in place of
+  "After it give only the spoken words." Where the line quoted two sentences, the smaller model left out the break in
+  7 of 8 with the former and in 0 of 8 with the new words, and in 0 of 96 over both models. Lore makes that change;
+  the second try stays beside it.
+
+### 2104. A direction names the place that it is counted from, and the way out has a line of its own
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#models` · refs: MEM §5.4
+
+- A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood
+  and false further on, and the smaller model repeats it as it stands: 9 of 64 replies had a wrong direction, all from
+  one line. With each direction counted from a named land, none of 56 had one.
+- The larger model had none either way. And the way out is asked for from inside: a line that tells the way in doesn't
+  answer it well, and a part of a busy entry brings its neighbours along. One short line of its own for each land was
+  told in 112 of 112 replies, seven speakers over both models. (Lore's sheets V106 and V107; B191 and B192.)
+
+### 2105. A search phrase that is a whole question in itself may only stand at a sentence's end
+
+`2026-12-27` · METHOD · `#lore` `#knowledge` · refs: MEM §5.4
+
+- "Any news?" is a question of its own; "Any news of the castle?" asks for the castle. A phrase found anywhere in the
+  line can't tell the two apart, and leaving out phrases loses the short question.
+- So a search word may end in a full stop, and then holds only where a sentence ends in it, a few small words aside
+  ("today", "friend", "for me"). Before, 19 questions of the harm comparison changed; with it, 11, and the four that
+  ask for news are meant to. Lore's sheet B196, `unit_select.cpp`.
+
+### 2106. Search words that are common things weigh on what is found by its looks
+
+`2026-12-27` · METHOD · `#lore` `#knowledge` · refs: MEM §5.4
+
+- What is asked for by its looks is found by rare words, counted over the topics and texts of all lines. One new line
+  with eight topics on the sky and the light made both words common, and a city in the sky and a blue light that one
+  steps into were found no more.
+- In an alias the same words weigh nothing. So a new line's everyday words belong in an alias, and the comparison
+  before and after is run on every new line. Lore's sheet B196.
+
+### 2107. Asked for news that the prompt does not hold, a talkative speaker makes some up
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#models` · refs: MEM §5.4, WHY§2086
+
+- "Any news?" was asked of three speakers with and without a line on what is talked of in their land, 16 replies each
+  over both models. Without it a trader made up news in 7 of 16, and 3 more were doubtful: roads blocked, beasts,
+  strangers. With it he made up none, and told the line in 15.
+- One who trades in secrets turned the question round and made nothing up either way, and one whose standing news held
+  a death told that. So what everybody may be asked gets a standing line, and the more readily a character talks, the
+  more it is needed. Lore's sheet V111.
+
+### 2108. A note quoted in two sentences swallows the answer after it
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#recall` · refs: O181, WHY§2103
+
+- Sentences of one's own after a "Recall:" line need its line break, or the player sees nothing. Over 7,088 replies of
+  thirty packs it was missing in 25: 18 with the smaller model, at least 11 of them after a line that quotes two
+  sentences or more, where 162 of its 3,482 sound replies do so. At one question whose whole answer was two short
+  sentences it was missing in 7 of 8, and the second asking would likely fail as often.
+- A new library line that answers one plain question is written as one sentence. A reader of replies must count such a
+  reply as none, though the text looks right (V112). V113: written as one sentence, or with "Then, on a new line, give
+  only the spoken words." in the task, the break was missing in none of 8 where the control missed it in 7 of 8; over
+  both models in none of 160 as shipped and in none of 96 with that sentence.
+
+### 2109. A name added to a description has to say whose it is
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#models` · refs: MEM §5.4, WHY§2087
+
+- A line that keeps a name back describes somebody by their looks and is closed with the name once the player has said
+  it. For one who has left, the closing words were "X is there no longer." At one question the smaller model made two
+  people of that in 4 of 8 replies: X has moved on, and so has the man with the spear.
+- With "That was X, who is there no longer." it did so in none of 56, and the larger model in none with either. The
+  closing words must say that the name belongs to the one described; that both sentences are true isn't enough. The
+  same as with two true lines side by side, which the smaller model joins into one false one: what belongs together
+  has to be said. Lore's sheets V113 and V114.
+
+### 2110. A line about nothing is known by lying near what people say to anybody
+
+`2026-12-27` · FACT · `#memory` `#recall` `#quarry` · refs: O283, O284, WHY§2094, WHY§2100, WHY§2102
+
+- No fixed bound parts a line about nothing ("Good morning.", "How much is that?") from a line about something: both
+  lie about as near to some memory. Quarry found what does. The search model now also holds the numbers of 110 lines
+  that people say to anybody: prices, the weather, the way, how are you. A line that lies near these has to lie nearer
+  to a memory before that memory counts: its own bound is its mean likeness to the three nearest of them, less a
+  margin measured for each model, and never below the model's fixed bound.
+- The line said before is held to a bound of its own. With one bound for both, "Tell me more." lost its thread: it is
+  an everyday line, and what it is about stands in the line before.
+- What small talk still brought came by shared words ("morning"). A memory that shared words alone bring must now lie
+  almost at the model's bound, or one of the shared words must be a name in it, for no search model has met an
+  invented name.
+- Measured at 110 and at 510 memories, the first eight: right ones 139 and 132 of 150 (before: 140 and 132), and the
+  33 idle lines bring 60 and 147 memories (before: 142 and 231).
+- A caution of Quarry's: the margin and the bars were chosen on the same 183 lines they are measured with, so real
+  talk may do a little worse. The log's counts of what is brought back will tell.
+- The numbers of the everyday lines are made once at each start, on a thread of the lowest priority, about two seconds
+  of one processor here. Until they are there the fixed bound holds.
+
+### 2111. Two of a list's five lines for the player would have failed the search they were to show
+
+`2026-12-27` · METHOD · `#testing` `#recall` `#packages` · refs: WHY§2094, WHY§2102
+
+- prealpha.21's list has the player tell a character four things and then bring them back "by what you say", with
+  words that aren't in them. The lines had been written by feeling. Tried on the shipped model before the package was
+  built, "I miss riding." lay at 0.48 from the lost horse and "Should I learn to swim?" at 0.48 from the fear of deep
+  water, both under the bound of 0.53. The player would have seen a feature fail that works.
+- "My mare is gone." (0.63), "The sea frightens me." (0.73) and "The cloth I wear is from home." (0.62) do it, on the
+  bigger model as well. This is WHY 2102's rule at work: a step for the player is tried with exactly the lines it
+  tells them to say, on the very model they will have.
+- What it says of the search itself: a small model knows that a mare is a horse, and doesn't reach from riding to a
+  horse that ran off. That is its limit, and no rule of ours mends it.
+
+### 2112. The bigger search model needs twice the margin for small talk
+
+`2026-12-27` · FACT for the measures below (the recall sets, 150 lines and 33 idle ones, first five) · `#memory` `#recall` · refs: O283, O284, WHY§2099, WHY§2110
+
+- The bound of WHY§2110 works for the bigger model too, but its margin is the net's own: 0.08 for BGE-small, 0.16 for
+  Bekko, each the most that keeps every right memory. At 110 memories Bekko's strays go from 72 to 54 with it, and none
+  of 139 right ones is lost; at 0.12 one goes, at 0.08 four.
+- Half of what was left came by shared words, not by meaning: "Good morning." brought five memories with a morning in
+  them, "How old are you?" five with something old. A bound on meaning can't reach those. A memory that shares words
+  alone must now come within 0.05 of the net's bound by its numbers too, or share a name: without the names, that rule
+  lost lines about people (Quarry held it to 300 of them).
+- Both together, first eight, 110 and 510 memories: Bekko right for 143 and 135 of 150, strays 44 and 155; BGE-small
+  139 and 132, strays 60 and 147. Both stand in tests/recall by the same bars.
+
+### 2113. Two passes that weren't: an empty function that fell back, and a program that ended with success halfway
+
+`2026-12-27` · METHOD · `#memory` `#tests` · refs: O283, WHY§2110, WHY§2112
+
+- The tool that makes the recalled lines' pack opened the search model by itself and left its everyday bound unset. An
+  empty function there means "use the fixed bound", so nothing failed: the pack held 25 idle memories where the game
+  would have shown 21. It was found by counting beside Engine Support's figures. Whatever builds the search anew sets
+  the bound and has the everyday lines learnt first; the sent pack was made anew.
+- A part of the core's tests under Wine ended with exit 0 after 24 of its 50 cases: another run in the same Wine
+  prefix had stopped its server. Doctest's last line can't show it, for it wasn't printed. Cases are counted by the
+  lines with a time (`-d=true`), against the number asked for, and two runs never share a prefix.
+- A read-only job with GraceUI installed, which is how players have it, had no case of its own; Lodestar's packages
+  were only tried without it. It has one now: the list stands in the picture, no window beside it, and GraceUI opens
+  no port.
+
+### 2114. The game's own words in a prompt: four places of ours would have kept them
+
+`2026-12-27` · METHOD · `#privacy` `#prompt` `#memory` `#pages` · refs: O285, O240, O258, WHY§2090
+
+- The entries of a person's own list may go to the player's dialogue model, and into no file. Following one entry
+  through the engine found four places that would have written it down: the request as sent (`requests.log`), the
+  reply where the model says it again or names it in its "Recall:" line (`replies.log`), the player's own line in the
+  store once they click it, and from there every later talk and the memory job's prompt.
+- The store keeps a stand-in for such a line, so all that is made from the store has the stand-in too. The two logs
+  leave each entry out by looking for it as the prompt quotes it; a long one is also looked for bare, a short one
+  isn't, for a word like "Talk" stands in many a plain sentence.
+- The note that a page was shown was a fifth for an hour: it had been given the entries so that the log could be
+  cleaned of them, and it goes to the store. Whoever adds words to a record asks where the record ends, not only where
+  it begins.
+- The reader of talk scripts is a process of its own. It used to run only with the takeover's switch on; for this it
+  runs from the first person met until two minutes after the last, so somebody who only fights never has it.
+
+### 2115. A panel in the world is given its place before it is shown, and glides between two readings
+
+`2026-12-27` · METHOD · `#graceui` `#overlay` `#talk` · refs: O285, docs/proposals/0024-a-persons-menu-in-the-world.md, GraceUI D519, GraceUI D522, WHY§2114
+
+- The screen beside a person is shown by the core's thread and moved by the reader's. Shown first and placed after, it
+  would lie flat on the display for a frame or more. So the first place is worked out from the last reading and given
+  before it is shown; without that person in the reading it isn't shown at all.
+- (FACT) Our reader reads the camera 29 times a second, in the stand-in game and in the owner's last session alike,
+  not in each of the game's 60 frames: it is a thread of our own with a beat of 33 ms, and nothing of ours runs in the
+  game's. My first text said otherwise. It is smooth all the same, since GraceUI draws the panel as it stood one beat
+  ago, between the two readings on either side, as our words over a head are drawn.
+- Whether the game's own list is up can't be read from the entry of the talk: that number goes to all ones as a
+  question inside a talk opens and stays there. A rule built on it would have hidden the screen for good after the
+  first question. The screen goes with the game's talk instead, until the reader tells a list's window apart.
+- The stand-in's camera stands two hundred metres from the player unless it is told to follow, which no words over a
+  head had ever shown, since they keep their size. A panel in the world was smaller than GraceUI draws at all. A case
+  for anything in the world has the camera follow the player, and a picture of it is looked at once.

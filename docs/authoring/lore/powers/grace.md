@@ -29,3 +29,21 @@ becomes a link to `tarnished`.
 - **Leaves out:** why it was given back; that it can be lost for good.
 - **Test questions:** who sends the light; what happens to those it leaves.
 - **Lexicon:** `Erdtree` (public).
+
+### passing: from one grace to another (B185)
+- **Held to be so:**
+  - [WIKI s0, the page on sites of grace] A Tarnished can go at once to any site of grace that they have found, but not
+    out of a dungeon whose master is unbeaten. At a site they can let the time pass until another part of the day.
+- **Who would know it, and from when:** kind:tarnished and kind:guided alone, for nobody else sees grace; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** how the Roundtable Hold is reached, which has a line of its own.
+- **Test questions:** how to travel fast; how to make time pass.
+
+### called_back: what brought the Tarnished back (B195)
+
+- **Held to be so:** [W, the page on the Tarnished] after the war grace called them back, the living and the dead.
+- **Leaves out:** who gives the grace, and to what end.
+- **Who would know it, and from when:** kind:faithful, kind:learned, kind:guided, kind:tarnished; folk and traders as
+  hearsay. From the start.
+- **Lexicon:** none.

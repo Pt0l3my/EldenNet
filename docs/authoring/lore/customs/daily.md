@@ -36,3 +36,26 @@ B50 (2026-12-23): the daily life of the land, as far as the reference tells of a
 - **Leaves out:** where which pool is poison; what each remedy does.
 - **Test questions:** whether the water can be drunk; whether there is a healer; whether there are winters here.
 - **Lexicon:** Weeping, Peninsula, Stormhill, Caelid.
+
+### weather: rain, wind and snow (B195)
+
+- **Held to be so:** as in getting_by, which held it until B195. New: rain comes and goes in the south (LIKELY: no page
+  that we could read lists the weather by land).
+- **Who would know it, and from when:** as getting_by.
+- **Lexicon:** Weeping, Peninsula, Stormhill.
+
+### unwelcome: why a Tarnished is attacked (B195)
+
+- **Held to be so:** [our own lines, read before] the Tarnished are outlanders; most folk lost their wits; many soldiers
+  still stand where the war left them.
+- **Leaves out:** those who hunt Tarnished for a master or for sport, who have lines of their own.
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.
+
+### inns: where one can put up (B195)
+
+- **Held to be so:** no inn or tavern is known to us anywhere in the game's lands (LIKELY). The line speaks of the roads
+  alone.
+- **Leaves out:** the Roundtable Hold, which is no inn.
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.

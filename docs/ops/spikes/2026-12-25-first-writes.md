@@ -216,8 +216,8 @@ moves the head alone; and where the game keeps the heading a person wants (none 
 | | Way | For | Against | Verdict |
 |---|---|---|---|---|
 | v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **measured first:** it is the smallest write. Kept if the line keeps its length |
-| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | second, beside v3 |
-| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | whether the game has such recordings is not known | second, beside v2; a question for Quarry |
+| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | not needed since v3 works |
+| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | the line stands as long as that recording, 5.0 s at most | **works (round 62, section 7)** |
 | v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 to v3 fail |
 | no | The game's own option for the loudness of voices | its place would be found easily | the game keeps its options on the disk. A game that closes or saves in the middle of a talk leaves the player's own setting at nothing | **out** (K869) |
 
@@ -231,6 +231,8 @@ the choice would stand before the question was heard.
   on any character that matters: the save's copy before and after a run in which a row was changed and the game has
   saved, compared on the owner's PC. The report says "the same" or "not the same", and nothing else. Reading that part
   of the save file is something of a new kind, so the owner is asked for it.
+  **Answered 2026-12-27 (round 61): the same.** One line's number stood changed while the game saved, and the save's
+  sealed part was the one of the saves without the change, byte for byte.
 - If it is not the same, a1 and v1 are dead, and a2 is looked at in the same way.
 - Whether the game checks its sheets while it runs is not known. Offline we have seen no sign of it, but we have never
   changed one.
@@ -378,3 +380,135 @@ not keep the list (the same four times), one that keeps it (not the same while t
 that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
 change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
 that the package would tell us.
+
+**Later (2026-12-27): the ledger is a module of its own, `src/en-ledger`,** for the takeover of a talk (O267) writes by the
+same rules as the trials do, and one tested ledger serves both. Who makes it gives it its rules once:
+
+- **The trials' (`kTrialRules`)** are points 2 to 4 above, unchanged, and so are their tests.
+- **A talk's taken over (`kTalkRules`):** a line's four numbers alone, a text to none, a voice to one of the silent
+  sounds that were given and to nothing else. Everything goes back a second after the caller was last heard, and after
+  half an hour in any case. Ended places are free again, for a session has many talks.
+- **`HeldRows`:** a row is held whole or not at all, up to 32 at one time. When the game takes one of its numbers back,
+  the others go back in the same step. The other silent sound can take the place of the one that stands there in one
+  write, so that the row's own voice never shows between the two.
+
+The one call that writes now stands in `src/en-ledger/win/hands.cpp`. The source rules and the DLL checks watch it there
+as before, and `eldennet.dll`, its probe build and the launcher may not reach it. Today `eldennet-trial.dll` alone links
+it. A file that hides lines in play is Engine Support's to write, and goes into a package only with the owner's yes to
+that package.
+
+## 7. The voice's next way: a silent sound of the game's own (v3; 2026-12-27)
+
+**The owner said yes to this package on 2026-12-27** ("Allow silent sound"), for White Mask Varre's own lines, put
+back afterwards, and for nothing beside it. It is the write they have allowed twice (a line's voice number, in one
+person's own rows, put back), with another number in it.
+
+**Where the voice stands.** With the voice's number at none the game skips the line (round 58). A number that no sound
+has is no better: twice the talk ended at once, and one such number played an effect in the voice's place (round 59).
+So the number has to lead to a sound that exists and is silent. The owner allowed the count of them, and Quarry has
+made it from the player's own files: 72, of which 69 last under 3 s, one 3 to 5 s and two 5 to 15 s. One of the two
+long ones lies in the bank that goes by no number, LIKELY always loaded. Nobody has tried one in the game.
+
+**The questions,** in this order:
+
+1. Does a line whose voice leads there stand unheard, or is it passed over at once?
+2. How long does it stand: as long as the silent sound, as long as its own voice would have, or a fixed time?
+3. The same with the text gone too: is the line then neither seen nor heard, and does the talk still end by itself?
+
+**The way**
+
+1. The program learns the person's rows from the talk as it is, as before.
+2. It asks the reader of the player's own files (`eldennet-devkit.exe`, a process of its own, over its pipe) with one
+   voice's number of theirs. The answer is up to eight numbers, the longest sound first, each with its length and
+   whether it lies in a bank of that person's voices or in the common one; or none (proposal 0013, §21.13). Kept are the
+   first of them and the first after it that lasts half as long at most.
+3. The number stays in memory: it is in no report, log, message or file. The report says own, common or none, the
+   length, and how long each line then stood.
+4. `eldennet-trial.dll` takes such numbers once, two at most, before the first row is open, and none after that. It
+   writes a voice's number only to one of these, to none, or to one of the soundless kind. All else stays as in
+   section 6: the guards, the look before each write, the times, the End key, everything put back at every way out.
+5. The reader's process is started as soon as the sheet of lines is proved, so that it has the game's files open before
+   anybody speaks. It is asked while the person speaks for the first time, and it goes with its answer. A row of twenty
+   quiet seconds lies between that and the first change. A step that begins before the answer is there waits for it. If
+   the person speaks before that, or if there is no such sound, the step changes nothing, and the report says so.
+
+**How a line that passes at once is to be read.** A bank holds only the sum of a sound's name, and the reader undoes it: the
+number it tells has the right sum, and nothing says that a line of the game ever had that number. If the game picks the
+bank to load by the number's first digits, such a number leads to no bank, and the line passes although the sound is
+there. So "passed over, with a sound of the common bank" says "not heard this way" and no more. The second change, with
+another sound, is the second try.
+
+**The job,** about 6 minutes beside White Mask Varre, with the test character: his repeated words as they are; led to
+the long silent sound; led to the shorter one; the long one with the text gone as well; and as they are once more. The
+panel asks after each change what was seen and heard. The save's compare (section 6) is to be played first, on the
+same character.
+
+**What can go wrong:** what could in round 59, and no more: the talk ends at once, a wrong sound plays, or a line
+hangs, which the talk key or End ends. The number goes back in any case, 110 s after it was written at the latest. The
+worst expected is a crash, as in every package that writes. A talk of many lines may see his voice come back near its
+end: three lines of 15 s fit into the 110, eight may not. The sheet says so.
+
+**In the stand-in game** (2026-12-27, before the whole check): the reader's process opens an invented game's files and
+answers from inside the round, one start, half a second each; the three changes stand as planned, for both bodies; all
+16 places go back, and the talk after them is as at first. With no such program beside the DLL nothing is changed, and
+the report says why. The trials' older cases pass as before.
+
+**Played 2026-12-27 (round 62): it works.** The three questions, in their order: the line stands unheard; it stands as
+long as the silent sound, 5.0 s and 1.0 s, whatever its own length; and with the text gone too it is neither seen nor
+heard, while the talk ends by itself and the person moves as ever. Both sounds lie in the common bank. The running
+loudness (v2) is not needed.
+
+**If it works,** the takeover has its way for the voice for everybody at once, with no write of a new kind, and nobody
+else falls silent. How long EldenNet's own line may then last hangs on question 2. **If it doesn't,** what is left is
+the running loudness (v2), which needs a yes of its own.
+
+## 8. What the game does after hidden lines: a list, then a choice (P5; 2026-12-27)
+
+**A list first (package 71).** The owner's yes of 2026-12-27 names one person more, Merchant Kalé at the Church of
+Elleh, with the change of section 7 and none beside it: the repeatable list with his wares in it. A choice inside a talk
+is not covered by it. Round 34 found that such a list opens only once the lines before it are over, so it should open
+when the silent sounds have run out (LIKELY). The job hears his repeated words twice, in one step, for each such step
+begins its list of lines anew. Then no voice and no subtitle, twice: for the words that open the list, and for those
+that the entry Talk starts in it. The menus' number for a person's list (`npc_menu`, a lead) and the HUD's state tell
+when it is up. A run opens 64 places in all, and a line with both gone takes four: so two changes, of eight lines each
+at the most.
+
+**What it showed (round 63, 2026-12-27).** The list opened by itself both times after words that were neither heard nor
+seen, and worked as ever. His last words, after the list was closed, were heard and seen: the program had let go after a
+second without a line, while the list was open. So for the takeover: hold a person's lines hidden for as long as the
+menus' number for a person's list is not 0, and count the silence only from there, two seconds of it, for his last words
+came up to 1.1 s after the list had gone. That number LIKELY also says which entry was chosen. *(Later the same day, round 64:
+"not 0" is not enough, see the end of this section.)* The second change was not
+played as planned, for the entry it named was gone after one use; the player talked to him anew, which was a second
+proof of the same.
+
+**A choice inside a talk (package 72; proposed by the owner and allowed by them, both on 2026-12-27).** They named two
+scenes for a new test character: the guide's first offer at a grace, and after it the witch's first meeting at the
+ruined church. Round 45 read both. Engine's advice (K1281), and the plan: the witch alone. The takeover leaves the guide
+at a grace alone as things are, for her one placed body has no talk number, so her lines can't be told ahead (QY224).
+Her offer is taken as ever, for the witch comes only after the steed's gift. The yes covers her alone, on a test
+character, with the change of section 7, her lines before the question, and everything put back. What is different from
+section 7:
+
+- **A first meeting is spoken once,** and the program changes only lines that it has heard. The first plan was to answer
+  no and to talk to her again. It is dropped: by Quarry's reading of the scripts (their 77) a talk after a no takes a
+  road of its own, LIKELY with other lines, as the wiki has it. The way taken: nothing that is set by the time the
+  question is up tells her talk that its first lines were heard, and what a talk remembers by itself is gone after a
+  loading. So the player opens the menu while she asks, goes back to the title in the same run of the game, loads the
+  same character and talks to her again. She LIKELY begins anew, as long as 1042369407 and 408 are both clear. In round
+  45, which had a yes, 408 was never set, so it belongs to the no or to leaving her.
+- **Lines learned stay over the title and a loading,** until the next learning step. The stand-in's case has just that:
+  four lines learned, the title, the world anew, and the same four hidden there.
+- **If she doesn't begin anew,** the lines are others, the program lets go by itself, and the report says so. Then a
+  second test character is the way: one hears her, the other has her hidden, in one run of the game.
+- **Lines after the choice.** The change ends when nobody has spoken for a second, and an open choice is just that. So
+  what follows the answer is heard as ever. That will do for the first try: the question is whether the choice opens,
+  at the right moment, and whether the answer counts (the bell, 60110, with 1042369407).
+
+**What it showed (round 64, 2026-12-27).** The question opened by itself after six silent lines and one that was heard,
+the answer counted, and her gift came. The one heard line is the player's early leaving of the first talk, not a fault
+of the change; no repeat is asked for, for a list straight after a silent line has been seen twice in round 63 and the
+question is the same kind of window. She did begin anew after the title and a loading, and the learned lines stood.
+**For the takeover, the end of a talk is told so:** the talk goes on while the window of a list or a question is up (the
+menus' kinds, 0x80004), or while `npc_menu` is neither 0 nor all ones; from there on, two seconds without a line end it.
+"Not 0" alone would hold for ever after a question inside a talk, because the number stays at all ones there.

@@ -25,6 +25,8 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Later (2026-12-23, library batch B41):** the raised arm is taken out. [the page on an axe with the same figure
   on it, and a second wiki's page on the figure] It is stooped, holds out a small dish that serves as a candle, and
   shows the dead to the catacombs.
+- **Later (B193, 2026-12-27):** the light is told now: a trail of light runs from the figure to a catacomb near by when
+  it is touched. [a second wiki's page on the figure, by way of a search]
 
 ### waygates: the gates of light
 - **Held to be so:**
@@ -50,6 +52,8 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
   - [seen] Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 - **Who would know it, and from when:** anyone who has seen or heard one, from the start; the first walks the southern
   peninsula.
+  - [WIKI] Since B196, whoever lives where one walks: the Weeping Peninsula, Liurnia (several, some without a bell),
+    the Mountaintops by Castle Sol, the snowfield.
 - **Versions:** none.
 - **Leaves out:** whose tombs they are and what they hold (level 2); how one is brought down.
 - **Test questions:** what the walking buildings are; why the bell tolls.
