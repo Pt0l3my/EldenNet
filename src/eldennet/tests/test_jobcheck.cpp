@@ -211,6 +211,29 @@ TEST_CASE("job check: what turns with the view: a stage reached counts for its s
   CHECK(of(3) == w::kNotGathered);
 }
 
+TEST_CASE("job check: a switch after the view: its stages come after the view's five") {
+  auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\n" +
+                         press("\"turned:5\"") + press("\"marker:1\"") + press("\"marker:2\"") + press("\"marker:4\"") + press("\"marker:5\""));
+  REQUIRE(r.has_value());
+  JobSigns signs;
+  JobFacts x;
+  x.marks = 5;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(*r, x), mark); };
+  signs.turned(1, 1000, 5);  // the view's search alone
+  x.stages = signs.stages();
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kNotGathered);
+  signs.turned(2, 9000, 6);
+  signs.turned(3, 19000, 7);
+  signs.turned(4, 29000, 9);
+  x.stages = signs.stages();
+  for (std::uint32_t m = 1; m <= 4; ++m) CHECK(of(m) == w::kGathered);
+  CHECK(of(5) == w::kNotGathered);
+  signs.turned(5, 39000, 10);
+  x.stages = signs.stages();
+  CHECK(of(5) == w::kGathered);
+}
+
 TEST_CASE("job check: a list's marker: its stages are told as the view's are") {
   auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\n[seek.marker]\nfrom = 2\nat = [1, 2, 3, 1]\n" + press("\"looks\"") +
                          press("\"marker:1\"") + press("\"marker:2\"") + press("\"marker:3\"") + press("\"marker:4\"") +

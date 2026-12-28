@@ -1585,8 +1585,16 @@ class PointsSeek {
 // nearest the root. The numbers are told once more kPlaceAfterUs after each later press, while the object is still what it
 // was (its first word), so that what the compass's switch changes in it shows. Of every other object counts alone.
 //
+// A SWITCH AFTERWARDS (Options::after; rounds 69 and 70: the compass's own switch can't be held, for the game sets it in
+// every frame, so what draws the compass is looked for). Once the view's search has come to its fifth stage, the same
+// objects are gone through a second time, led by four presses: the game's HUD is shown, away, shown and away again, the
+// lines 1, 2, 1 and 2. What is one thing whenever it is shown and another whenever it is away goes on (judge_switch): one
+// bit of a byte, a small number, a fraction, a pointer that is there or not. The numbers in the objects the first search
+// told of come first. Then they are followed as a marker's are, through whatever else puts the compass away. Its stages
+// are 6 to 10. A press before its line's pass was done, or another HUD's object, ends it (`missed`).
+//
 // The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
-// whose headings are lines; 3: a place's), u32 the head's size (16). Then records, each a u8 type and its payload:
+// whose headings are lines; 3: a place's; 4: the view's with a switch afterwards), u32 the head's size (16). Then records, each a u8 type and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
 //   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
 //              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
@@ -1604,7 +1612,11 @@ class PointsSeek {
 //  10 stands   u32 node, u16 n, then n of: u16 the offset, u8 kind (Stand), u32 value: an object on the way as it was first
 //              seen, or as it came back; kMostStands of them at most, the first in it.
 //  11 place    u32 node, u16 the first number's offset in it, u16 the second's, u8 form (kF32, kF64 or kI32), u8 unit
-//              (0 pixels, 1 twentieths from the picture's middle; 2 and 3 the same from its top left)
+//              (0 pixels, 1 twentieths from the picture's middle; 2 and 3 the same from its top left; 4 and 5 from the
+//              middle of its upper edge; 6, 7 and 8 those three in pixels at twice the size)
+//  12 again    nothing: the switch's search begins. What follows is as in a marker's file, and the numbers are counted
+//              from 0 anew; a number's form may be kBit (the bit's number and one, less than nought while it is clear)
+//              or kThere (1 a pointer is there, 0 none)
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1624,7 +1636,8 @@ class TurnSeek {
   static constexpr float kLeast = 1e-3f, kMost = 1e7f;  // a number that could be a place, a turn or a frame's
   static constexpr double kStillLeast = 0.05, kStillMost = 1e5;
   static constexpr std::int32_t kMostWhole = 1'000'000;
-  enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3, kU8 = 4, kPointer = 5 };  // the last two: a marker's
+  enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3, kU8 = 4, kPointer = 5,  // the last two: a marker's
+                             kBit = 6, kThere = 7 };                                        // and a switch's
   // What a word of an object on the way to a marker reads: four bytes each below kSmall; a share, 0 to 1; neither (it is
   // not told); or its object is gone.
   enum Stir : std::uint8_t { kBytes = 0, kShare = 1, kOther = 2, kNone = 3 };
@@ -1651,6 +1664,7 @@ class TurnSeek {
       std::array<std::uint8_t, 4> at{};
     };
     Marker marker;
+    Marker after;  // the switch's four presses after the view's search: from, and the lines 1 and 2 in turn (0: none)
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
@@ -1668,7 +1682,7 @@ class TurnSeek {
   void mark() noexcept;                                         // the next span begins; any thread
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
-  [[nodiscard]] std::uint32_t stage() const noexcept;           // 0 to 5, as above; the stepping thread's
+  [[nodiscard]] std::uint32_t stage() const noexcept;           // 0 to 5, as above (a switch's 6 to 10); the stepping thread's
   [[nodiscard]] TurnsFound found() const;
   [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
 

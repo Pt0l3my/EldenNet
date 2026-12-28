@@ -131,8 +131,11 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
         case job::Expect::Talker:
           return ((facts.talkers >> span) & 1u) != 0;
         case job::Expect::Turned:
-        case job::Expect::Marker:
-          return ask.watch >= 1 && ask.watch <= facts.stages.size() && ((facts.stages[ask.watch - 1] >> span) & 1u) != 0;
+        case job::Expect::Marker: {
+          // Beside the view's search a marker's stages are a switch's, which come after the view's.
+          const std::uint32_t stage = ask.watch + (ask.what == job::Expect::Marker && file.turns ? job::kTurnStages : 0);
+          return stage >= 1 && stage <= facts.stages.size() && ((facts.stages[stage - 1] >> span) & 1u) != 0;
+        }
       }
       return false;
     };

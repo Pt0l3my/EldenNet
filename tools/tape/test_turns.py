@@ -174,6 +174,52 @@ class Marker(unittest.TestCase):
                 turns.File(data)
 
 
+def switched(numbers=None, again=b"\x0c"):
+    """The view's file, then the same objects with the HUD shown and away, twice; and the map after it."""
+    out = turns.MAGIC + struct.pack("<II", 4, 16) + look(0, 100.0) + WAYS + one_pass() + number(9, 0x24) + \
+        still(4, [(0x30, 0, 19200)]) + again
+    for k in range(4):
+        out += look(5000 + k * 100, 1.0 + k % 2, k + 6, k + 3) + one_pass(k + 1, 1.0 + k % 2)
+    out += numbers or number(9, 0x31, 6, read=(2, -2, 2, -2)) + number(4, 0x40, 7, read=(1, 0, 1, 0)) + number(4, 0x48, 1, read=(2, 5, 2, 5))
+    out += still(4, [(0x30, 0, 19200)]) + look(5500, 2.0, 9, 6) + moves([(0, -2.0), (1, 0.0), (2, 5.0)])
+    return out + look(5600, 2.0, 10, 7) + moves([(0, 2.0), (1, turns.GONE)]) + stirs(4, [(0x48, 0, 5), (0x48, 0, 2)])
+
+
+class Switch(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(switched())
+        self.assertEqual((len(f.before[0]), len(f.before[1]), len(f.before[2]), len(f.passes), len(f.numbers)), (1, 1, 1, 4, 3))
+        self.assertEqual((f.numbers[0].values, f.numbers[0].marks), ([-2.0, 2.0], [6, 7]))
+        self.assertEqual(sorted(f.stages), [4, 6, 7, 8, 9, 10])
+
+    def test_the_commands(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            for data, args, code, words in (
+                    (switched(), ["switch"], 0, "3 numbers went with the switch, 1 of them in an object that holds one that turned\n"
+                     "  node 9 (1 turn in it), hud 0x1218 0x40 +0x31 bit: 2 shown, -2 away; then press 6: -2; press 7: 2\n"),
+                    (switched(), ["switch", "4"], 0, "press 7, 5.6 s: +0x48 2 0 0 0"), (switched(), ["check"], 0, "turns: ok"),
+                    (switched(), ["info"], 0, "pass 4 at 5.3 s, heading 2.0"), (switched(), ["still", "4"], 0, "+0x30 f32 960.00"),
+                    (turning(), ["switch"], 1, "no switch's search in the file"), (marked(), ["switch"], 1, "no switch's search")):
+                path.write_bytes(data)
+                with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(turns.main(["turns.py", args[0], str(path)] + args[1:]), code)
+                    self.assertIn(words, out.getvalue())
+
+    def test_what_it_does_not_allow(self):
+        for what, data in (
+                ("a number that turned", switched(number(9, 0x31, 6, read=(2, -2, 2, -3)))),
+                ("a number that turned", switched(number(9, 0x31, 6, read=(9, -9, 9, -9)))),
+                ("a number that turned", switched(number(4, 0x40, 7, read=(1, 2, 1, 2)))),
+                ("a number's place", switched(number(4, 0x44, 7, read=(1, 0, 1, 0)))),
+                ("a number's place", switched(number(4, 0x40, 2, read=(1, 0, 1, 0)))),
+                ("a record of no kind", switched(again=b"\x0c\x0c")), ("a number's place", switched(again=b"")),
+                ("a record of no kind", turning() + b"\x0c"), ("a record of no kind", marked() + b"\x0c"),
+                ("a look", HEAD + look(0, 1.0, 6)), ("a look", switched() + look(9000, 1.0, 11))):
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
+
+
 def place(k, first, second, form=0, unit=1):
     return struct.pack("<BIHHBB", turns.PLACE, k, first, second, form, unit)
 
@@ -206,7 +252,8 @@ class Place(unittest.TestCase):
     def test_what_it_does_not_allow(self):
         for name, extra in (("an unknown object", place(5, 0, 4)), ("too far apart", place(9, 0, 0x44)),
                             ("one number", place(9, 8, 8)), ("whole pixels", place(9, 0, 4, 1, 0)), ("whole pixels from the corner", place(9, 0, 4, 1, 2)),
-                            ("a unit nobody knows", place(9, 0, 4, 0, 4)),
+                            ("a unit nobody knows", place(9, 0, 4, 0, 9)),
+                            ("whole pixels at twice the size", place(9, 0, 4, 1, 7)),
                             ("another object's numbers", still(0, [(0x10, 0, 200)])), ("a number", number(9, 0x20)),
                             ("a pass", one_pass())):
             with self.subTest(name), self.assertRaises(turns.TurnsError):
@@ -217,7 +264,7 @@ class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 4, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 5, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),

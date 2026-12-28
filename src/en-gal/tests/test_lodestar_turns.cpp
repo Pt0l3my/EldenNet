@@ -57,6 +57,7 @@ struct File {
     int form = 0, unit = 0;
   };
   std::vector<Place> places;
+  std::vector<Number> turned;  // of a file with a switch: the view's, once the switch's search has begun
   std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0, stills = 0;
 
   explicit File(const std::vector<std::byte>& b) {
@@ -172,6 +173,14 @@ struct File {
           places.push_back(p);
           break;
         }
+        case 12:
+          CHECK(schema == 4);
+          CHECK(turned.empty());
+          turned = std::move(numbers);
+          numbers.clear();
+          passes.clear();
+          still.clear();
+          break;
         default:
           FAIL("a record of no kind");
       }
@@ -485,6 +494,30 @@ TEST_CASE("a place on the screen: counted from the picture's top left corner too
   }
   CHECK(std::count(told.begin(), told.end(), std::array<std::uint32_t, 4>{0x7C, 0x80, Seek::kF32, 2}) == 1);
   CHECK(std::count(told.begin(), told.end(), std::array<std::uint32_t, 4>{0x60, 0x64, Seek::kI32, 3}) == 1);
+}
+
+TEST_CASE("a place on the screen: counted from the middle of the upper edge, and at twice the size") {
+  const auto told = [](float x, float y) {
+    Game g;
+    g.o.place = {-7, -435};
+    g.w.mem.put<float>(g.clip + 0x7C, x);
+    g.w.mem.put<float>(g.clip + 0x80, y);
+    Seek seek(g.o);
+    seek.mark();
+    g.look(seek, 30);
+    const File file(seek.drain());
+    std::vector<int> units;
+    for (const File::Place& p : file.places) {
+      if (p.first == 0x7C && p.second == 0x80) units.push_back(p.unit);
+    }
+    return units;
+  };
+  CHECK(told(-7, 105) == std::vector<int>{4});
+  CHECK(told(-140, 2100) == std::vector<int>{5});
+  CHECK(told(-14, -870) == std::vector<int>{6});
+  CHECK(told(1906, 210) == std::vector<int>{7});
+  CHECK(told(-14, 210) == std::vector<int>{8});
+  CHECK(told(-7, 104.9f).empty());
 }
 
 TEST_CASE("a place on the screen: with its room full, the walk still looks into all it has met") {
@@ -819,6 +852,173 @@ TEST_CASE("the numbers that turn with the view: after a loading all of it begins
   g.look(seek, 20);
   CHECK(seek.stage() == 5);
   CHECK(seek.found().changes == changes);
+}
+
+// The same film, and what the game does with it when its HUD is put away: a bit of a byte beside the clip's strip, how much
+// of the clip shows, a small number, a window that is there or not; and the same bit in an object that nothing turns in.
+struct Hud : Game {
+  std::uint64_t lamp = 0, window = 0;
+  Hud() {
+    lamp = w.mem.alloc(0x100);
+    window = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(hud + 0x700, lamp);
+    w.mem.put<std::uint8_t>(clip + 0x71, 0x83);
+    w.mem.put<std::uint8_t>(lamp + 0x27, 0x90);  // so that the word is no address of the made-up memory
+    o.after = {3, {1, 2, 1, 2}};
+    shown(true);
+  }
+  std::uint32_t times = 0;
+  void shown(bool on) {
+    ++times;
+    w.mem.put<std::uint8_t>(clip + 0x70, on ? 0xC3 : 0xC1);
+    w.mem.put<float>(clip + 0x74, on ? 1.0f : 0.0f);
+    w.mem.put<std::uint32_t>(clip + 0x78, on ? 2 : 5);
+    w.mem.put<std::uint64_t>(film + 0x60, on ? window : 0);
+    w.mem.put<std::uint8_t>(lamp + 0x22, on ? 0x11 : 0x01);
+    // What is another each time, and what stays as it was put away the first time.
+    w.mem.put<std::uint32_t>(clip + 0x80, times);
+    if (!on) w.mem.put<std::uint32_t>(clip + 0x84, 1);
+    // A letter that goes with it, among three others: more than one bit of it is another.
+    w.mem.put(clip + 0x88, on ? std::array<char, 4>{'S', 'H', 'O', 'W'} : std::array<char, 4>{'S', 'H', 'O', 'P'});
+  }
+  void press(Seek& seek, bool on, int looks) {
+    shown(on);
+    seek.mark();
+    look(seek, looks);
+  }
+};
+
+TEST_CASE("a switch after the view: what goes with it is told over the same objects, with how each went on") {
+  Hud g;
+  Seek seek(g.o);
+  g.play(seek);
+  seek.mark();
+  g.look(seek, 20);
+  CHECK(seek.stage() == 5);
+  const std::uint64_t changes = seek.found().changes;
+  for (const auto& [on, looks, stage] : {std::tuple(true, 60, 6), std::tuple(false, 20, 7), std::tuple(true, 20, 8), std::tuple(false, 20, 9)}) {
+    g.press(seek, on, looks);
+    CHECK(seek.stage() == static_cast<std::uint32_t>(stage));
+  }
+  CHECK_FALSE(seek.found().missed);
+  CHECK(seek.found().changes > changes);
+  g.shown(true);
+  g.look(seek, 3);
+  CHECK(seek.stage() == 10);
+  g.shown(false);
+  g.look(seek, 3);
+  const File file(seek.drain());
+  CHECK(file.schema == 4);
+  CHECK(file.stage == 10);
+  CHECK(file.passes.size() == 4);
+  const std::vector<std::uint32_t> clip{0, Game::kFilm, Game::kClip}, film{0, Game::kFilm}, lamp{0, 0x700};
+  // The view's numbers are told as ever, and followed no further than their own search.
+  CHECK(std::any_of(file.turned.begin(), file.turned.end(), [&](const File::Number& n) {
+    return n.offset == 0x20 && n.form == Seek::kF32 && file.way(n.node) == std::vector<std::uint32_t>{0, Game::kFilm, Game::kClip, Game::kStrip};
+  }));
+  REQUIRE(file.numbers.size() == 5);
+  const auto went = [&](std::uint8_t form, std::uint32_t offset, const std::vector<std::uint32_t>& path, float on, float away) {
+    const File::Number* n = file.at(form, offset, path);
+    REQUIRE(n != nullptr);
+    CHECK(n->read == std::array<float, 4>{on, away, on, away});
+    REQUIRE(n->at.size() == 3);
+    CHECK(n->at[0].second == away);
+    CHECK(n->at[1].second == on);
+    CHECK(n->at[2].second == away);
+  };
+  went(Seek::kBit, 0x70, clip, 2, -2);
+  went(Seek::kF32, 0x74, clip, 1, 0);
+  went(Seek::kI32, 0x78, clip, 2, 5);
+  went(Seek::kThere, 0x60, film, 1, 0);
+  went(Seek::kBit, 0x22, lamp, 5, -5);
+  // Of what holds them, the numbers that could be a place.
+  const File::Number* bit = file.at(Seek::kBit, 0x70, clip);
+  CHECK(file.still.at(bit->node).at({0x30, Seek::kF32}) == 19200);
+}
+
+TEST_CASE("a switch after the view: where more goes with it than there is room for, what turned with the view stays") {
+  Hud g;
+  // A step nearer than the clip, seventy objects full of numbers that go with it, and none that turns.
+  std::vector<std::uint64_t> rows;
+  for (std::uint32_t i = 0; i < 70; ++i) {
+    rows.push_back(g.w.mem.alloc(0x200));
+    g.w.mem.put<std::uint64_t>(g.hud + 0x800 + i * 8, rows.back());
+  }
+  const auto fill = [&](bool on) {
+    const std::vector<float> all(0x80, on ? 3.5f : 1.25f);
+    for (const std::uint64_t row : rows) g.w.mem.write(row, std::as_bytes(std::span(all)));
+  };
+  fill(true);
+  Seek seek(g.o);
+  g.play(seek);
+  seek.mark();
+  g.look(seek, 20);
+  for (const bool on : {true, false, true, false}) {
+    fill(on);
+    g.press(seek, on, on ? 60 : 20);
+  }
+  CHECK(seek.stage() == 9);
+  CHECK(seek.found().followed == Seek::kMaxFollowed);
+  CHECK(seek.found().followed_more >= 70 * 0x80 - Seek::kMaxFollowed);
+  const File file(seek.drain());
+  CHECK(file.at(Seek::kBit, 0x70, {0, Game::kFilm, Game::kClip}) != nullptr);
+  CHECK(file.at(Seek::kF32, 0x74, {0, Game::kFilm, Game::kClip}) != nullptr);
+}
+
+TEST_CASE("a switch after the view: an object that moved while the view turned is gone through where it stands now") {
+  Hud g;
+  Seek seek(g.o);
+  std::vector<std::byte> copy(0x100);
+  g.play(seek, [&](int part) {
+    if (part != 2) return;
+    const std::uint64_t anew = g.w.mem.alloc(0x100);
+    REQUIRE(g.w.mem.read(g.clip, copy));
+    g.w.mem.write(anew, copy);
+    g.w.mem.put<std::uint64_t>(g.film + Game::kClip, anew);
+    g.w.mem.release(g.clip);
+    g.clip = anew;
+  });
+  seek.mark();
+  g.look(seek, 5);
+  for (const bool on : {true, false, true, false}) g.press(seek, on, on ? 60 : 20);
+  CHECK(seek.stage() == 9);
+  const File file(seek.drain());
+  CHECK(file.at(Seek::kBit, 0x70, {0, Game::kFilm, Game::kClip}) != nullptr);
+}
+
+TEST_CASE("a switch after the view: a press too soon, another world and a view not turned to its end tell nothing") {
+  for (const int what : {0, 1, 2}) {
+    CAPTURE(what);
+    Hud g;
+    Seek seek(g.o);
+    if (what == 2) {  // the presses go on while the view's search waits for its second direction
+      seek.mark();
+      g.look(seek, 60);
+      seek.mark();
+      for (const bool on : {true, false, true, false}) g.press(seek, on, 20);
+      CHECK(seek.stage() == 1);
+      CHECK_FALSE(seek.found().missed);
+      g.view(190);
+      g.look(seek, 20);
+      CHECK(seek.stage() == 2);  // which goes on by itself
+      continue;
+    }
+    g.play(seek);
+    seek.mark();
+    g.press(seek, true, 60);
+    CHECK(seek.stage() == 6);
+    if (what == 0) {
+      g.press(seek, false, 2);
+      g.press(seek, true, 60);
+    } else {
+      const std::uint64_t hud = g.w.mem.alloc(0x2000);
+      g.w.mem.put<std::uint64_t>(g.w.at("st_speech_a"), hud);
+      g.press(seek, false, 20);
+    }
+    CHECK(seek.stage() == 6);
+    CHECK(seek.found().missed);
+    CHECK(File(seek.drain()).numbers.empty());
+  }
 }
 
 TEST_CASE("the marker of a list: it is found by its lines, followed past both ends, and found again when the list opens anew") {

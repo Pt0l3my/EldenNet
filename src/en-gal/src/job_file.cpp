@@ -217,6 +217,19 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       if (n) out.place[i] = static_cast<std::int32_t>(*n);
     }
   }
+  if (const toml::array* const uses = seek.array("uses", false)) {
+    const std::string where = seek.where("uses");
+    if (uses->size() < 2 || uses->size() > kMaxUses) errors.add(where, "must be 2 to " + std::to_string(kMaxUses) + " places in an object");
+    for (std::size_t i = 0; i < uses->size() && i < kMaxUses; ++i) {
+      const std::string one = toml_read::indexed(where, i);
+      // (From 0x80 on a place is four bytes in the code, which is what is looked for.)
+      const auto n = toml_read::integer_of(*uses->get(i), one, errors, 0x80, 0xFFFFF);
+      if (!n) continue;
+      const auto place = static_cast<std::uint32_t>(*n);
+      if (!out.uses.empty() && place <= out.uses.back()) errors.add(one, "must be past the one before");
+      out.uses.push_back(place);
+    }
+  }
   if (const toml::table* marker = seek.table("marker", false)) {
     Table m(*marker, seek.where("marker"), errors);
     const auto from = m.integer("from", true, 1, kMaxMarks);
@@ -238,7 +251,11 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       }
     }
     m.done();
-    if (out.turns) errors.add(seek.where("marker"), "is not for a job with turns");
+    if (out.turns) {
+      // Beside the view's search it is a switch's: shown and away, twice (lodestar_trial.hpp's Options::after).
+      if (out.place[0] != 0) errors.add(seek.where("marker"), "is not for a job with a place");
+      if (out.marker.at != std::array<std::uint8_t, 4>{1, 2, 1, 2}) errors.add(m.where("at"), "must be 1, 2, 1, 2 beside turns");
+    }
     if (from) out.marker.from = static_cast<std::uint32_t>(*from);
   }
   out.talk_words = seek.boolean("talk_words", false).value_or(false);

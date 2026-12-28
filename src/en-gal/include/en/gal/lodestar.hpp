@@ -1991,6 +1991,33 @@ struct References {
                                                  std::string_view section, std::span<const std::uint32_t> rvas,
                                                  std::size_t max);
 
+// Which functions of the image use certain places of one object together (package 77: the compass's switch, which the game
+// sets in every frame; read-only, and nothing is run or hooked). `offsets`: the places in the object, as a job names them.
+// A function counts when it reaches two of them at least (or the one asked for) from registers, each a register and a
+// number. Told of it: where it begins in the image and how long it is, every place it reaches from those same registers,
+// how and of how many bytes, and the functions that call it by a relative call. Numbers alone: no instruction, no byte.
+struct Use {
+  enum How : std::uint8_t { Reads = 0, Writes = 1, Changes = 2, Address = 3 };  // Changes: reads and writes; Address: takes it
+  std::uint32_t offset = 0;
+  How how = Reads;
+  std::uint8_t size = 0;  // bytes; 0: not told
+  friend constexpr bool operator==(const Use&, const Use&) = default;
+};
+struct Function {
+  std::uint32_t at = 0, length = 0;
+  std::vector<Use> uses;               // by offset, each kind once
+  std::uint32_t more = 0;              // past the room for them
+  std::uint32_t calls = 0;             // the relative calls and jumps to it
+  std::vector<std::uint32_t> callers;  // the functions they stand in, by where they begin
+};
+struct UsesFound {
+  std::vector<Function> functions;  // by where they begin
+  std::uint32_t met = 0;            // and how many there are
+};
+inline constexpr std::size_t kMaxUsers = 32, kMaxUsesOf = 64, kMaxCallers = 8;
+[[nodiscard]] UsesFound uses(const ImageInfo& image, const ByteSource& source, std::string_view section,
+                             std::span<const std::uint32_t> offsets);
+
 // Objects of a manager's class in the image's own data: how many, and the first. Reported, never a name by itself.
 void set_in_data(InstancesFound& held, std::uint32_t id, std::uint32_t count, std::uint32_t first);
 

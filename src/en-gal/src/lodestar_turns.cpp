@@ -133,6 +133,12 @@ std::optional<double> marked(std::uint64_t word, std::uint32_t offset, std::uint
       const double by = static_cast<double>(static_cast<std::int64_t>(word - base));
       return plausible(word) && std::fabs(by) <= Seek::kMostApart ? std::optional(by) : std::nullopt;
     }
+    case Seek::kBit: {  // `base`: which
+      const double which = static_cast<double>(base) + 1;
+      return (word >> (offset * 8 + base) & 1) != 0 ? which : -which;
+    }
+    case Seek::kThere:
+      return word == 0 ? std::optional(0.0) : plausible(word) ? std::optional(1.0) : std::nullopt;
     default:
       return std::nullopt;
   }
@@ -254,7 +260,7 @@ struct TurnSeek::Impl {
   };
   static constexpr std::size_t kMaxHits = std::size_t{1} << 16;
   std::vector<Hit> hits;
-  std::array<std::uint32_t, 10> quick_from{}, quick_span{};  // by kKinds
+  std::array<std::uint32_t, 18> quick_from{}, quick_span{};  // by kKinds
   std::vector<std::optional<std::uint64_t>> firsts;
   std::uint32_t told_marks = 0;
   std::uint64_t tell_us = 0;
@@ -283,6 +289,11 @@ struct TurnSeek::Impl {
   std::vector<Held> held;  // a marker's
   std::size_t held_next = 0;
   std::uint32_t asked = 0;  // a marker's: which of its four presses came last, from 0
+  bool second = false;      // the switch's search, over what the view's met; its lines are then the marker's
+  std::size_t mend_next = 0;          // of `moved`, before it begins: whose place is looked up anew
+  bool mending = false;
+  std::uint64_t changes_from = 0;     // of TurnsFound's: those before the search that is followed now
+  std::vector<std::uint8_t> near_by;  // by node: the first search told of it
   std::atomic<std::uint32_t> reached{0};
 
   float heading = -1, still_from = -1;
@@ -299,7 +310,7 @@ struct TurnSeek::Impl {
     table_shift = 64 - std::countr_zero(table.size());
     f.by_depth.assign(kDepth + 1, 0);
     out.raw("ENTRN\0\0\1", 8);
-    out.u32(by_marks() ? 2 : by_place() ? 3 : 1);
+    out.u32(by_marks() ? 2 : by_place() ? 3 : o.after.from != 0 ? 4 : 1);
     out.u32(16);
     f.by_marks = by_marks();
     if (by_place()) make_quick();
@@ -507,14 +518,18 @@ struct TurnSeek::Impl {
     std::uint8_t form;
     std::uint32_t unit, size;
   };
-  // The units: 0 pixels and 1 twentieths, both from the picture's middle; 2 and 3 the same from its top left corner.
-  static constexpr std::array<Kind, 10> kKinds{{{kF32, 0, 4}, {kF32, 1, 4}, {kF64, 0, 8}, {kF64, 1, 8}, {kI32, 1, 4},
-                                                {kF32, 2, 4}, {kF32, 3, 4}, {kF64, 2, 8}, {kF64, 3, 8}, {kI32, 3, 4}}};
+  // The units: 0 pixels and 1 twentieths, both from the picture's middle; 2 and 3 the same from its top left corner; 4 and
+  // 5 from the middle of its upper edge; 6, 7 and 8 those three in pixels of a picture laid out at twice the size.
+  static constexpr std::array<Kind, 18> kKinds{{{kF32, 0, 4}, {kF32, 1, 4}, {kF64, 0, 8}, {kF64, 1, 8}, {kI32, 1, 4},
+                                                {kF32, 2, 4}, {kF32, 3, 4}, {kF64, 2, 8}, {kF64, 3, 8}, {kI32, 3, 4},
+                                                {kF32, 4, 4}, {kF32, 5, 4}, {kF64, 4, 8}, {kF64, 5, 8}, {kI32, 5, 4},
+                                                {kF32, 6, 4}, {kF32, 7, 4}, {kF32, 8, 4}}};
   [[nodiscard]] double wanted_number(std::uint32_t unit, std::size_t which) const {
-    static constexpr std::array<std::int32_t, 2> kMiddle{960, 540};
-    return static_cast<double>(o.place[which] + (unit >= 2 ? kMiddle[which] : 0)) * (unit % 2 == 0 ? 1.0 : 20.0);
+    static constexpr std::array<std::array<std::int32_t, 2>, 3> kFrom{{{0, 0}, {960, 540}, {0, 540}}};
+    return static_cast<double>(o.place[which] + kFrom[unit < 6 ? unit / 2 : unit - 6][which]) * scale_of(unit);
   }
-  static double slack_of(std::uint32_t unit) { return unit % 2 == 0 ? 0.025 : 0.5; }  // a fortieth of a pixel
+  static double scale_of(std::uint32_t unit) { return unit >= 6 ? 2.0 : unit % 2 == 0 ? 1.0 : 20.0; }
+  static double slack_of(std::uint32_t unit) { return 0.025 * scale_of(unit); }  // a fortieth of a pixel
   // Of each kind the first number's four bytes, from the least to the most (of a long fraction its upper four): what most
   // objects are told apart by, in one sweep.
   void make_quick() {
@@ -599,7 +614,7 @@ struct TurnSeek::Impl {
       f.places_more = static_cast<std::uint32_t>(holders.size() - kMaxPlaces);
       holders.resize(kMaxPlaces);
     }
-    tell_ways(holders);
+    (void)tell_ways(holders);
     for (const Hit& h : hits) {
       if (std::find(holders.begin(), holders.end(), h.node) == holders.end()) continue;
       out.u8(11);
@@ -916,6 +931,94 @@ struct TurnSeek::Impl {
     }
   }
 
+  // A switch's: whether some byte that went away with it came back.
+  [[nodiscard]] static bool came_back(const Entry& e, std::uint64_t was) {
+    for (std::uint32_t b = 0; b < 8; ++b) {
+      const std::uint64_t mask = std::uint64_t{0xFF} << (b * 8);
+      if ((e.quiet >> (b / 4) & 1) != 0 && ((was ^ e.read[0]) & mask) != 0 && ((was ^ e.read[1]) & mask) == 0) return true;
+    }
+    return false;
+  }
+
+  // And what a word is with the thing shown and with it away, each the same both times. Of a flag among others its own
+  // bit alone is told; what fits no form is not.
+  void judge_switch(const Entry& e, std::uint64_t was) {
+    const std::uint64_t away = e.read[0];
+    const auto goes = [&](std::uint32_t offset, std::uint32_t size) {
+      const std::uint64_t mask = size == 8 ? ~std::uint64_t{0} : ((std::uint64_t{1} << (size * 8)) - 1) << (offset * 8);
+      return ((was ^ away) & mask) != 0 && ((was ^ e.read[1]) & mask) == 0 && ((away ^ e.read[2]) & mask) == 0;
+    };
+    const auto found = [&](std::uint32_t offset, std::uint8_t form, std::uint64_t base) {
+      Number n;
+      n.node = e.node;
+      n.offset = static_cast<std::uint16_t>(e.offset + offset);
+      n.form = form;
+      n.way = e.way;
+      n.rank = near_by[e.node] != 0 ? 0 : 1;
+      n.base = base;
+      const auto shown = marked(was, offset, form, base), gone = marked(away, offset, form, base);
+      if (!shown || !gone || std::fabs(*shown - *gone) < 1e-3) return false;
+      numbers.push_back(n);
+      return true;
+    };
+    if (e.quiet == 3 && goes(0, 8)) {
+      if ((was == 0 && may_stand(away)) || (away == 0 && may_stand(was))) {
+        (void)found(0, kThere, 0);
+        return;
+      }
+      if (may_stand(was) && may_stand(away)) {
+        (void)found(0, kPointer, was);
+        return;
+      }
+    }
+    for (std::uint32_t h = 0; h < 2; ++h) {
+      if ((e.halves >> h & 1) == 0) continue;
+      if (goes(h * 4, 4) && (found(h * 4, kF32, 0) || found(h * 4, kI32, 0))) continue;
+      for (std::uint32_t b = h * 4; b < h * 4 + 4; ++b) {
+        if (!goes(b, 1)) continue;
+        const auto bits = static_cast<std::uint32_t>((was ^ away) >> (b * 8) & 0xFF);
+        if (std::has_single_bit(bits)) (void)found(b, kBit, static_cast<std::uint64_t>(std::countr_zero(bits)));
+        else (void)found(b, kU8, 0);
+      }
+    }
+  }
+
+  // The switch's search begins, over the same objects. Those that have moved are first looked up by their ways.
+  void begin_second() {
+    second = mending = true;
+    mend_next = 0;
+    pass = 0;
+    begun = false;
+    o.marker = o.after;
+    out.u8(12);
+    numbers.clear();
+    holders.clear();
+    held.clear();
+    heading = -1;
+    holders_next = held_next = 0;
+    changes_from = f.changes;
+    still = 0;
+    still_from = -1;
+  }
+  bool mend_moved(const proto::GameThread& gt, GuardedReader& reader) {
+    for (; mend_next < moved.size(); ++mend_next) {
+      if (spent(reader)) return false;
+      const std::uint32_t k = moved[mend_next].first;
+      const std::uint64_t a = now_at(gt, reader, k, true);
+      if (reader.spent()) return false;
+      if (a != 0) nodes[k].at = a;
+      else nodes[k].span = 0;
+    }
+    std::sort(by.begin(), by.end(), [&](std::uint32_t a, std::uint32_t b) { return nodes[a].at < nodes[b].at; });
+    moved.clear();
+    moved_next = 0;
+    has_moved.assign(nodes.size(), 0);
+    std::fill(noisy.begin(), noisy.end(), 0);
+    at = 0;
+    mending = false;
+    return true;
+  }
+
   void begin_pass() {
     at = 0;
     pass_heading = heading;
@@ -956,8 +1059,8 @@ struct TurnSeek::Impl {
       out.u32(pass_more);
       out.u32(elsewhere);
       headings[pass] = pass_heading;
-      reached.store(pass, std::memory_order_release);
-      f.stage = pass;
+      f.stage = pass + (second ? 5 : 0);
+      reached.store(f.stage, std::memory_order_release);
     }
     if (pass == 4) tell();
     ++pass;
@@ -977,6 +1080,7 @@ struct TurnSeek::Impl {
   }
 
   void passes(const proto::GameThread& gt, GuardedReader& reader) {
+    if (mending && !f.missed && !mend_moved(gt, reader)) return;
     // The next line's press before this line's pass was done: its copy would be of another line.
     if (by_marks() && asked > (pass <= 1 ? 0 : pass - 1)) f.missed = true;
     if (f.missed) return;
@@ -997,13 +1101,15 @@ struct TurnSeek::Impl {
       done = sweep(gt, reader);
     } else if (pass == 3) {
       done = again(gt, reader, [&](Entry& e, std::uint64_t was) {
+        if (second) return came_back(e, was);
         if (by_marks()) return true;
         e.halves &= static_cast<std::uint8_t>(differs(e.read[1], was) & differs(e.read[1], e.read[0]));
         return e.halves != 0;
       });
     } else {
       done = again(gt, reader, [&](const Entry& e, std::uint64_t was) {
-        if (by_marks()) judge_lines(e, was);
+        if (second) judge_switch(e, was);
+        else if (by_marks()) judge_lines(e, was);
         else judge_back(e, was);
         return true;
       });
@@ -1020,7 +1126,7 @@ struct TurnSeek::Impl {
   }
 
   // The way to each of these objects (kNobody: to none), and every other one to an object on it that was met.
-  void tell_ways(std::span<const std::uint32_t> of) {
+  std::vector<std::uint8_t> tell_ways(std::span<const std::uint32_t> of) {
     std::vector<std::uint8_t> wanted_nodes(nodes.size(), 0);
     std::vector<std::uint32_t> open;
     const auto want = [&](std::uint32_t k) {
@@ -1054,6 +1160,7 @@ struct TurnSeek::Impl {
     for (const Other& x : others) {
       if (wanted_nodes[x.node] != 0 && wanted_nodes[x.parent] != 0) node(x.node, x.parent, x.word);
     }
+    return wanted_nodes;
   }
 
   // The numbers that turned and came back: the ways to them, and what they read in each direction.
@@ -1112,7 +1219,8 @@ struct TurnSeek::Impl {
       of_numbers.push_back(n.node);
       of_numbers.push_back(before(n.node));
     }
-    tell_ways(of_numbers);
+    std::vector<std::uint8_t> told = tell_ways(of_numbers);
+    if (!second) near_by = std::move(told);
     for (const Number& n : numbers) {
       out.u8(4);
       out.u32(n.node);
@@ -1133,6 +1241,7 @@ struct TurnSeek::Impl {
     // Given back to the system: the copies can be a quarter of a gigabyte (and a vector set to {} keeps its room).
     std::vector<Entry>().swap(entries);
     std::vector<Entry>().swap(kept_entries);
+    if (o.after.from != 0 && !second) return;  // the switch's search has them next
     std::vector<std::byte>().swap(store);
     std::vector<std::uint64_t>().swap(noisy);
   }
@@ -1307,7 +1416,7 @@ struct TurnSeek::Impl {
     if (heading < 0 || held.empty()) return;
     if (!tell_holders(gt, reader)) return;
     std::vector<std::pair<std::uint16_t, float>> moves;
-    const bool first = f.changes == 0;
+    const bool first = f.changes == changes_from;
     for (std::size_t done = 0; done < held.size(); ++done) {
       if (spent(reader) || !follow_one(gt, reader, held_next, moves)) {
         ++f.cut;
@@ -1323,14 +1432,16 @@ struct TurnSeek::Impl {
       out.f32(v);
     }
     f.changes += moves.size();
-    if (!first && f.stage < 5) {  // it has moved since
-      reached.store(5, std::memory_order_release);
-      f.stage = 5;
+    const std::uint32_t last = second ? 10 : 5;
+    if (!first && f.stage < last) {  // it has moved since
+      reached.store(last, std::memory_order_release);
+      f.stage = last;
     }
   }
 
   void follow(const proto::GameThread& gt, GuardedReader& reader) {
     if (heading < 0) return;  // the world is gone, and what stood in it
+    if (o.after.from != 0 && f.stage == 5) return;  // enough was told of them: the room left is the switch's
     if (follow_heading >= 0) turned += apart(heading, follow_heading);
     follow_heading = heading;
     f.turned = static_cast<std::uint32_t>(turned);
@@ -1411,8 +1522,16 @@ void TurnSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
   std::array<std::uint64_t, kRoots> roots{};
   for (std::size_t i = 0; i < kRoots; ++i) roots[i] = slot_of(m.o.image, m.o.roots[i]);
   if (roots[0] != 0 && roots[0] != m.root_at[0] && m.pass <= 4) {
-    if (m.root_at[0] != 0) m.begin_anew();
-    m.root_at = roots;
+    if (m.second) {
+      m.f.missed = true;
+    } else {
+      if (m.root_at[0] != 0) m.begin_anew();
+      m.root_at = roots;
+    }
+  }
+  if (!m.second && m.o.after.from != 0) {
+    const std::uint32_t marks = m.marks.load(std::memory_order_acquire);
+    if (m.f.stage == 5 && marks == m.o.after.from) m.begin_second();  // (a press later, its first line is gone)
   }
   if (m.root_at[0] == 0 || roots[0] != m.root_at[0]) {
     m.heading = -1;

@@ -3028,6 +3028,7 @@ class Round {
                 .num("marks", marks_seen_));
       }
     }
+    if (!job_->uses.empty() && !uses_told_ && image_ != nullptr) tell_uses();
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
     if ((job_->turns || job_->marker.from != 0) && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
     if (job_->talk_words && words_ == nullptr) {
@@ -3104,13 +3105,32 @@ class Round {
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
+  // Which of the game's functions use the places a job names (lodestar.hpp's uses()): into the log alone, a line for each
+  // function and one for each place it reaches. Read once, on this thread; nothing is run and nothing is hooked.
+  void tell_uses() {
+    uses_told_ = true;
+    const std::uint64_t began = s_.sys->now_us();
+    const lodestar::UsesFound found = lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses);
+    log(Line("read").word("stage", "uses").num("places", job_->uses.size()).num("met", found.met).num("told", found.functions.size())
+            .num("ms", (s_.sys->now_us() - began) / 1000));
+    static constexpr std::array<std::string_view, 4> kHow{"reads", "writes", "changes", "address"};
+    for (const lodestar::Function& f : found.functions) {
+      log(Line("read").word("stage", "user").hex("fn", f.at).num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more)
+              .num("calls", f.calls).num("callers", f.callers.size()));
+      for (const lodestar::Use& u : f.uses) {
+        log(Line("read").word("stage", "use").hex("fn", f.at).hex("place", u.offset).word("how", kHow[u.how]).num("size", u.size));
+      }
+      for (const std::uint32_t caller : f.callers) log(Line("read").word("stage", "caller").hex("fn", f.at).hex("from", caller));
+    }
+  }
+
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
   // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so. For a
   // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading.
   void make_turns() {
     turns_tried_ = true;
     namespace roles = en::gal::roles;
-    const bool marker = job_->marker.from != 0;
+    const bool marker = job_->marker.from != 0 && !job_->turns;  // (beside the view's search: a switch's, after it)
     const std::uint64_t base = s_.sys->module_base();
     const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
                menus = discovery_->address(roles::Item::Menus);
@@ -3136,6 +3156,7 @@ class Round {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
         o.heading_at = heading->off;
         o.place = job_->place;
+        o.after = {job_->marker.from, job_->marker.at};
         if (o.place[0] != 0) {
           // Every object met is looked into: round 69 read a fifth of a million of them in 18 s.
           o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
@@ -5768,6 +5789,7 @@ class Round {
   lodestar::TurnSeek* turns_ = nullptr;  // the compass's job (O280): the numbers that turn with the view
   bool turns_tried_ = false;
   Written turns_written_{L"lodestar-turns.bin", "turns", {}};
+  bool uses_told_ = false;
   bool points_tried_ = false;                       //   and whether its making was tried (once)
   lodestar::WordsProof* words_ = nullptr;           // a job's talk_words
   std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log
