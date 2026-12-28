@@ -23,6 +23,7 @@
 #include "en/proto/render.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/talk_read.hpp"
+#include "en/proto/wares_read.hpp"
 
 namespace en::gal {
 
@@ -43,6 +44,9 @@ class TaskIo {
   // the game's, and commands and snapshots are recorded. False: there is none, or no room, and it is told later.
   virtual bool pop_talk(proto::TalkAsk&) noexcept { return false; }
   virtual bool push_talk(const proto::TalkTold&) noexcept { return true; }
+  // The same for a merchant's goods (en/proto/wares_read.hpp; O285).
+  virtual bool pop_wares(proto::WaresAsk&) noexcept { return false; }
+  virtual bool push_wares(const proto::WaresTold&) noexcept { return true; }
   // The end of each invocation of a task that runs, never of an inert one: for a consumer that must look at the game as
   // often as the task does (the lines hidden while EldenNet says them, O267). It waits for nothing and allocates nothing.
   virtual void after_step(const proto::GameThread&, ErBackend&, std::uint64_t /*now_us*/) noexcept {}
@@ -120,6 +124,7 @@ struct TaskStatus {
   std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
   std::atomic<std::uint64_t> odd_slots{0};    // ErBackend::odd_slots
   std::atomic<std::uint64_t> talk_asks{0};    // the talk's, taken up
+  std::atomic<std::uint64_t> wares_asks{0};   // and the wares'
   std::array<std::atomic<std::uint64_t>, kJointLooks> joint_looks{};  // ErBackend::joint_looks
   std::array<std::atomic<std::int32_t>, kJointSeen.size()> joint_seen{};  // ErBackend::joint_seen
   std::atomic<std::uint64_t> looks{0};        // the camera's, between the runs
@@ -150,6 +155,7 @@ class GalTask final : public TaskBody {
   void give(const FrameCtx& frame);  // feed_ out to its channel
   void build(const proto::GameThread& gt, const FrameCtx& frame);
   void talk() noexcept;
+  void wares() noexcept;
   void flush(const proto::GameThread& gt);
 
   SysLayer& sys_;
@@ -164,6 +170,8 @@ class GalTask final : public TaskBody {
   bool gap_ = false;
   proto::TalkAsk talk_ask_;    // the one taken up last
   std::size_t talk_told_ = 0;  // of the last reading's answers, those the channel has taken
+  proto::WaresAsk wares_ask_;
+  std::size_t wares_told_ = 0;
   std::uint32_t later_ = 0;  // the steps running at which a torn reading was put off to the next
   std::uint32_t slow_in_row_ = 0;
   bool throttled_ = false;

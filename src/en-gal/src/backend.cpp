@@ -144,6 +144,32 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
                              words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
   }
+  if (const auto& wares = discovery.layout().wares(); wares && discovery.layout().param_list()) {
+    const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
+    WareTables& t = wares_.emplace();
+    t.shop = proof(wares->shop);
+    for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
+                                      std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},
+                                      std::pair{"icon", &t.icon}, std::pair{"offer", &t.offer}, std::pair{"stock", &t.stock}}) {
+      *field = wares->shop.field(name);
+    }
+    for (std::size_t k = 0; k < proto::kItemKinds; ++k) {
+      const auto& of = wares->things[k];
+      if (!of) continue;
+      WareTables::Thing& thing = t.things[k].emplace();
+      thing.sheet = proof(of->sheet);
+      thing.icon = of->sheet.field("icon");
+      thing.group = of->sheet.field("group");
+      thing.layout = &*of;
+      thing.kind = of->kind;
+      for (const auto* const tables : {&of->infos, &of->words}) {
+        for (const std::uint32_t id : *tables) {
+          thing.texts.push_back(TextProof{});
+          thing.texts.back().table = id;
+        }
+      }
+    }
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -473,6 +499,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
   if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
+  if (mode_ == ReadMode::Full && wares_busy_ && wares_told_n_ == 0 && !reader_.spent()) read_wares(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {

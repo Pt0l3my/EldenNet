@@ -83,6 +83,22 @@ class FakeIo final : public TaskIo {
     talk[talk_count++] = told;
     return true;
   }
+  // The wares', the same.
+  bool pop_wares(proto::WaresAsk& out) noexcept override {
+    if (!wares_ask) return false;
+    out = *wares_ask;
+    wares_ask.reset();
+    return true;
+  }
+  bool push_wares(const proto::WaresTold& told) noexcept override {
+    if (wares_full || wares_count >= wares.size()) return false;
+    wares[wares_count++] = told;
+    return true;
+  }
+  std::optional<proto::WaresAsk> wares_ask;
+  std::vector<proto::WaresTold> wares = std::vector<proto::WaresTold>(320);
+  std::size_t wares_count = 0;
+  bool wares_full = false;
   std::optional<proto::TalkAsk> talk_ask;
   std::array<proto::TalkTold, 64> talk{};
   std::size_t talk_count = 0;

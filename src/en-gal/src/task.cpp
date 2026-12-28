@@ -183,8 +183,10 @@ void GalTask::tick_running(const GameThread& gt, const FrameCtx& frame) {
   if (acc_us_ >= period) {
     acc_us_ = std::min(acc_us_ - period, period);
     talk();
+    wares();
     build(gt, frame);
     talk();
+    wares();
   }
   flush(gt);
   if (backend_.inert()) {
@@ -246,6 +248,18 @@ void GalTask::talk() noexcept {
   talk_told_ = 0;
   if (!backend_.talk_busy() && io_.pop_talk(talk_ask_) && backend_.ask_talk(talk_ask_)) {
     status_.talk_asks.fetch_add(1, std::memory_order_relaxed);
+  }
+}
+
+// The wares' channel, in the same way.
+void GalTask::wares() noexcept {
+  const auto told = backend_.wares_told();
+  while (wares_told_ < told.size() && io_.push_wares(told[wares_told_])) ++wares_told_;
+  if (wares_told_ < told.size()) return;
+  if (!told.empty()) backend_.wares_taken();
+  wares_told_ = 0;
+  if (!backend_.wares_busy() && io_.pop_wares(wares_ask_) && backend_.ask_wares(wares_ask_)) {
+    status_.wares_asks.fetch_add(1, std::memory_order_relaxed);
   }
 }
 
