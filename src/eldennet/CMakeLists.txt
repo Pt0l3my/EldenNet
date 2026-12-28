@@ -211,15 +211,19 @@ if(EN_TRIAL)
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
 endif()
 # Likewise the build that takes a talk over whole (EN_HAND, src/en-hand; O267): the probe build with the one place that
-# loads eldennet-hand.dll for its lines, until the owner's yes puts it into the two above. With EN_HAND_PLAY the probe
-# build itself links the loader, for the kinds named there and no other.
+# loads eldennet-hand.dll, until the owner's yes to a kind puts it into the two above. EN_HAND in the sources is the
+# game's lines, EN_HAND_TURN people turned to the player (O261), which with EN_HAND_PLAY=turn is the probe build's too.
 if(EN_HAND)
   en_dll(eldennet_hand en_gal_game_probe ON)
   target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp)
-  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1)
+  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1 EN_HAND_TURN=1)
   target_link_libraries(eldennet_hand PRIVATE en_hand_loader)
   set_target_properties(eldennet_hand PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand)
+endif()
+if("turn" IN_LIST EN_HAND_PLAY)
+  target_compile_definitions(eldennet_probe PRIVATE EN_HAND_TURN=1)
+  target_link_libraries(eldennet_probe PRIVATE en_hand_loader)
 endif()
 
 # The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
