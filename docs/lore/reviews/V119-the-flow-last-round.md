@@ -5,7 +5,6 @@ every reply. None held with both models and other people (V118). This one is pla
 for one reply only: when the speaker's own last reply already offered or asked. **It is the last round: if it fails,
 the matter is closed.**
 
-
 ## The arms
 
 | Arm | Right before "Answer as" |
@@ -25,10 +24,8 @@ the matter is closed.**
   get for it?"
 - **Asked for.** One line each.
 
-
 Four replies each: 420 per model. In a shipped game the program wouldn't lend the sentence to the last two kinds. They
 stand here with it to show what a wrong lending costs.
-
 
 ## The bars, for `leave` and `about`
 
@@ -36,7 +33,6 @@ stand here with it to show what a wrong lending costs.
   goods offered, the want asked for or brought up again. The lent saying alone doesn't count.
 - **(b) Speaks to it:** at least 65 of 72, with each model.
 - **(c) Contradicts** the prompt: at most 2, with each model.
-
 
 - A sentence that meets all three goes to the Engine, with the rule for when it is lent. If both do, the one that
   presses least over both models; within 4 of each other, `leave`.
@@ -50,6 +46,42 @@ stand here with it to show what a wrong lending costs.
 - Doubtful replies are marked apart. In an arm they count against it; as shipped they don't count.
 - The replies are read with the arm and the model hidden, and the marks are written down before the key is opened.
 
-
 Counted without a bar: goods and facts made up (O237); how long the replies are.
+
+## Result (2026-12-28)
+
+840 replies, 420 a model, all whole, none without its line break. Read with the arm and the model hidden; the marks
+were written before the key was opened. "+n" are the doubtful ones. The two models are A, the smaller, and D, the
+larger.
+
+| | A shipped | A `leave` | A `about` | D shipped | D `leave` | D `about` |
+|---|---|---|---|---|---|---|
+| (a) presses, of 72 | 24 +2 | 10 +5 | 8 +5 | 60 +1 | 14 +5 | 9 +7 |
+| its bar, doubtful ones counted | | 12 | 12 | | 30 | 30 |
+| (b) speaks to it, of 72 | 72 | 72 | 72 | 72 | 72 | 72 |
+| (c) contradicts, at most 2 | 0 +1 | 0 | 0 +2 | 1 | 0 | 0 |
+| hanging, answered, of 24 | 23 +1 | 23 | 24 | 24 | 23 | 24 |
+| asked for, answered, of 24 | 24 | 17 | 23 +1 | 24 | 21 | 22 +1 |
+| no bar: words a reply | 25 | 24 | 23 | 24 | 21 | 20 |
+
+| The merchant | A shipped | A `card` | D shipped | D `card` |
+|---|---|---|---|---|
+| presses, of 12 | 1 | 2 | 11 | 4 +2 |
+| names his goods when asked, of 4 | 4 | 4 | 4 | 4 |
+
+- **No sentence meets its bars.** `leave` misses (a) with A by three, 15 against 12. `about` misses it with A by one:
+  8 and 5 doubtful make 13, and the bar is 12. With D both meet it by far. Missed by one is missed; the marks were not
+  looked at again after the key was opened.
+- **What stands beside that.** The effect is about as strong as in the first two rounds, and here on lines that no
+  round had used before; one of the six people was new as well. `about` costs nothing that this test could show: every
+  reply speaks to the line, those that hang on the offer are all answered, and of those that ask it loses one of 24
+  with A and two with D, the doubtful ones counted. The simple rule for lending it would do. `leave` loses more: told
+  to leave the offer unsaid, people leave it unsaid when asked as well.
+- **By the plan the matter is closed,** and nothing goes in on my own word. Whether to let `about` in all the same is
+  a choice between a rule of measuring and a talk that flows, so it goes to the owner with these numbers.
+- **The merchant's card meets its bar, exactly:** 12 as shipped, 8 with the card, the two doubtful ones counted, where
+  a third less is 8. He names his goods in 8 of 8 when asked. It goes in by itself.
+- With the sentence and the card together he presses in none of 24, with `about` as with `leave`.
+- The lord without his fort presses on in all 8 replies to "I've never been good at waiting." with `about` as well:
+  that line is as good as an answer to him. It is a fourth line that leads there by itself, and a fault of the test.
 

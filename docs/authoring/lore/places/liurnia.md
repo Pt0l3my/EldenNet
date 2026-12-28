@@ -191,6 +191,7 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
     water in it is poison, and a knight eaten by the scarlet rot holds the far end.
   - [WIKI s0] The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight
     who fights like a hound bars the far end.
+  - [ours] Once its knight has fallen (`boss.crystal_knight`) the line says so (B206's sheet, 2026-12-28).
   - [WIKI s0] The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal.
     Sorcerers work there, and warriors made of crystal stand guard.
   - [WIKI s0] The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig
