@@ -4233,8 +4233,27 @@ class Round {
           LogLevel::Warn);
       return;
     }
+    tell_imports();
     layout_ = new en::gal::Discovery(std::move(*found));  // lives for the process
     layout_ms_ = since_ms() - t0;
+  }
+
+  // By which of Windows' functions the game may ask for the keyboard beside DirectInput: whether each of five stands in
+  // its import tables, yes or no, in one line of the log (Engine's K1396). "no" is no proof: a program can look a
+  // function up itself.
+  void tell_imports() {
+    static constexpr std::array<std::string_view, 5> kAsked = {"GetKeyState", "GetAsyncKeyState", "GetKeyboardState",
+                                                                "RegisterRawInputDevices", "GetRawInputData"};
+    const auto in = en::gal::find_imports(gated_->image, s_.sys->image(), kAsked);
+    Line line("read");
+    line.word("stage", "imports").flag("read", in.has_value());
+    if (in) {
+      const auto has = [&](unsigned i) { return (in->found >> i & 1u) != 0; };
+      line.num("modules", in->modules).num("functions", in->functions).num("unread", in->unread)
+          .flag("key_state", has(0)).flag("async_key_state", has(1)).flag("keyboard_state", has(2))
+          .flag("raw_register", has(3)).flag("raw_data", has(4));
+    }
+    log(line, LogLevel::Info);
   }
 
   void prepare_backend() {

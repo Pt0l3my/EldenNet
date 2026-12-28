@@ -1067,6 +1067,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int) {
   using namespace fakegame;
   g_started = now_s();
   g_game_thread = GetCurrentThreadId();
+  // One of the five functions that the probe looks for in a game's import tables (its log's stage=imports).
+  static volatile SHORT asked = GetKeyState(VK_CAPITAL);
+  (void)asked;
   int argc = 0;
   wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   Options opts;

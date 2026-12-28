@@ -19167,6 +19167,10 @@ def job_points(name, presses, sits):
 def job_heads(name, presses, named=()):
     def judged(result, d, foes, pictured, folder):
         failures, _ = job_fields(d, PACKAGE.read_job(name)[0].decode())
+        # Of the five ways to the keyboard the stand-in takes the first by name, and none of the others.
+        failures += any_line(result, "ELDENNET", "read", stage="imports", read=1, unread=0, modules=(3, 20),
+                             functions=(100, 500), key_state=1, async_key_state=0, keyboard_state=0, raw_register=0,
+                             raw_data=0)
         tool, path = points_tool()
         file = os.path.join(folder, "lodestar-points.bin")
         done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
