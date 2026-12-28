@@ -614,6 +614,14 @@ animation of the game's with the turn in it, asked for by a number. Both are new
   It is no reason for a round of its own: it can ride with the next package that writes beside a person, with the
   owner's yes to that package.
 
+- **His feet slide** (seen by the owner). The place holds a heading and nothing of the legs, so no pace of ours makes him
+  step. The one turn with steps that we know, D's, is an animation of his own with the half turn built in (2.1). To have
+  one played is a call of the game's code, a question of its own (O65).
+
+- **To have less of it** (a proposal): the head follows by itself to about 60° each side while he is spoken to. So the
+  body need turn only when the player leaves that reach, and only as far as brings them back into it, not after each 30°
+  as in this trial. While nobody talks to him, not at all.
+
 - **For EldenNet itself:** a reading in which the person is missing must not end the turn. Its snapshot keeps somebody
   for 300 ms; whoever holds a turn needs at least two of its own readings.
 
