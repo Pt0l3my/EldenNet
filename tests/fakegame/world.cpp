@@ -91,6 +91,7 @@ struct WorldState {
   std::uint8_t* desk = nullptr;     // --list-marker: the block that begins with the menu desk
   std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
   std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
+  std::uint8_t* gone = nullptr;            // --list-marker: the window that went in the last frame
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -630,6 +631,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   // --near-rig: the third of a kind that can speak; with --joints too of none, and only the offered talk tells it.
   if (index == 3 && !options().near_rig.empty() && options().joints.empty()) a.a.npc_param_id = 523'990'000;
+  if (index != 0 && index <= options().near_rows.size()) a.a.npc_param_id = options().near_rows[index - 1];  // --near-rows
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
@@ -2079,24 +2081,57 @@ namespace {
 // --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
 // byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
 // place in the picture and the marked entry, how many entries there are (0x54) and where the first begins and the last ends
-// (0x88, 0x90); and the five entries (0x20), each with a switch of its own.
+// (0x88, 0x90); and the five entries (0x20), each with a switch of its own. A question's window has another control (0x38),
+// with the marked answer (0x20) and how many there are (0x24). The first word of either tells which it is. The keeper of
+// the windows, which the desk points to at 0x208: the last window (0x10), whether one is up (0x40), and the chosen
+// entry's own number (0x48): all ones until one is chosen, then nothing for the list's last entry, which leaves, and
+// else the entry's place from 1.
 void show_list(std::uint8_t* desk, float world_s, bool in_world) {
   constexpr std::uint32_t kWindowAt = 0x200, kControl = 0x400, kRows = 0x800, kRow = 0x40, kEntries = 5, kShop = 100;
+  constexpr std::uint32_t kKeeperAt = 0x208, kKeeper = 0x3000, kQuestion = 0x600, kFirstAnswer = 201, kAnswers = 2;
+  static constexpr std::uint64_t kKinds[2] = {0x1157, 0xA5C3};  // where a list's and a question's first word leads
   auto& w = fakegame::state();
   const auto& at = fakegame::options().list_marker;
   std::uint32_t line = 0;
   for (std::size_t i = 0; in_world && i < at.size() && world_s * 10 >= static_cast<float>(at[i]); i += 2) line = at[i + 1];
+  std::uint8_t* const keeper = desk + kKeeper;
+  if (w.opened == 0 && w.listed == 0) {  // nothing was up yet
+    const std::uintptr_t to = reinterpret_cast<std::uintptr_t>(keeper);
+    std::memcpy(desk + kKeeperAt, &to, sizeof to);
+  }
+  // A window that has gone holds other things from the next frame on, as its last pointer still leads there.
+  if (auto* gone = std::exchange(w.gone, nullptr); gone != nullptr) std::memset(gone, 0xCD, 0x1000);
   if (line == w.listed) return;
+  const bool asks = line >= kFirstAnswer, asked = w.listed >= kFirstAnswer;
   std::uint8_t* window = w.windows[w.opened % 2];
   const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
   // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
   const auto address = [](const std::uint8_t* p) { return reinterpret_cast<std::uintptr_t>(p); };
+  if ((line == 0 && w.listed != kShop) || line == kShop) {
+    const auto place = static_cast<std::int32_t>(asked ? w.listed - kFirstAnswer + 1 : w.listed);
+    put(keeper + 0x48, line == kShop ? 1 : !asked && w.listed == kEntries ? 0 : place);
+  }
   if (line == 0) {
     put(desk + kWindowAt, std::uintptr_t{0});
-    std::memset(window, 0xCD, 0x1000);
+    put(keeper + 0x40, 0u);
+    w.gone = window;
   } else if (w.listed == 0) {
     window = w.windows[++w.opened % 2];
     std::memset(window, 0, 0x1000);
+    put(window, address(reinterpret_cast<const std::uint8_t*>(&kKinds[asks ? 1 : 0])));
+    put(keeper + 0x10, address(window));
+    put(keeper + 0x40, 1u);
+  }
+  if (line != 0 && line != kShop && (w.listed == 0 || w.listed == kShop)) put(keeper + 0x48, -1);
+  if (asks) {
+    put(window + 0x38, address(window + kQuestion));
+    put(window + kQuestion + 0x20, line - kFirstAnswer);
+    put(window + kQuestion + 0x24, kAnswers);
+    put(desk + kWindowAt, address(window));
+    w.listed = line;
+    return;
+  }
+  if (line != 0 && w.listed == 0) {
     put(window + 0x30, address(window + kControl));
     put(window + kControl + 0x20, address(window + kRows));
     put(window + kControl + 0x54, kEntries);

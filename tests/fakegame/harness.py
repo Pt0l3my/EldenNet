@@ -18012,7 +18012,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p73-heads": [1] * 9, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
+                "p76-visit": [1] * 14, "p74-turn": [1] * 13, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19164,7 +19164,7 @@ def job_points(name, presses, sits):
     return judged
 
 
-def job_heads(name, presses):
+def job_heads(name, presses, named=()):
     def judged(result, d, foes, pictured, folder):
         failures, _ = job_fields(d, PACKAGE.read_job(name)[0].decode())
         tool, path = points_tool()
@@ -19176,9 +19176,17 @@ def job_heads(name, presses):
         with open(file, "rb") as f:
             f = tool.File(f.read())
         need(f.marks and f.marks[-1][1] == presses, "the marks in the points' file: %s" % f.marks, failures)
-        need([s.slot for s in f.subjects] == [0, 1, 2, 3] and all(s.walked and s.walked[3] == 1 for s in f.subjects),
-             "who was walked: %s" % [(s.slot, s.kind, s.walked) for s in f.subjects], failures)
-        for s in f.subjects:
+        walked = f.subjects
+        if named:
+            # The nearest is none of them: he takes no place. The player is followed by where they stand alone.
+            me, walked = f.subjects[0], f.subjects[1:]
+            need([s.kind for s in walked] == list(named) and not me.walked and not me.points and len(me.poses) > 100,
+                 "who was followed: %s" % [(s.slot, s.kind, len(s.poses), len(s.points)) for s in f.subjects], failures)
+        else:
+            need([s.slot for s in walked] == [0, 1, 2, 3], "who was followed: %s" % [s.slot for s in walked], failures)
+        need(all(s.walked and s.walked[3] == 1 for s in walked),
+             "who was walked: %s" % [(s.slot, s.kind, s.walked) for s in walked], failures)
+        for s in walked:
             # The one pointer alone is entered of the body itself, and the bones lie three steps behind it.
             need({w * 8 for ways in s.ways.values() for parent, w in ways if parent == 0} == {STANCE_ROAD[0]},
                  "slot %d was entered elsewhere" % s.slot, failures)
@@ -19198,8 +19206,51 @@ def job_heads(name, presses):
 
     judged.__doc__ = """Where the head of a body is whose bones lie behind one known pointer (package 68): of the player and of the
     three nearest a walk that enters that pointer alone finds the head's bone and the neck's below it, a hand's breadth
-    apart; the one with whom the game offers a talk counts as one who can speak, whatever their kind."""
+    apart; the one with whom the game offers a talk counts as one who can speak, whatever their kind%s.""" % (
+        ". Its file names the npc rows it is for: nobody else is walked, nor is the player" if named else "")
     return judged
+
+
+def read_window_gal(gal):
+    """The visit's gal/: the foes watch's, with the way to a talk's window where --list-marker keeps it."""
+    read_foes_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui", bits = "open_kinds" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', windows = { off = 0x208, ty = "ptr", far = true, group = "ui" }', 1) +
+                "".join('\n[class.%s]\ncopy_size = %s\nstatus = "lead"\n[class.%s.fields]\n' % (name, size, name) +
+                        "".join('%s = { off = %s, ty = "%s", group = "ui" }\n' % one for one in fields)
+                        for name, size, fields in (
+                            ("windows", "0x50", (("window", "0x10", "ptr"), ("up", "0x40", "u32"), ("choice", "0x48", "i32"))),
+                            ("window", "0x40", (("kind", "0x0", "ptr"), ("list", "0x30", "ptr"), ("question", "0x38", "ptr"))),
+                            ("window_list", "0x58", (("count", "0x54", "u32"), ("lit", "0x40", "u32"))),
+                            ("window_question", "0x28", (("count", "0x24", "u32"), ("lit", "0x20", "u32"))))))
+
+
+def job_visit(result, d, foes, pictured, folder):
+    """The visit (package 76): EldenNet's own reader tells a talk's window by its class, whether one is up, a list's lines and
+    a question's answers with the lit one, and the number of the chosen: the shop's, leaving's, both answers'. And
+    where the heads are of the two whom the file names by their npc rows: nobody else is walked, nor is the player."""
+    failures = job_heads("p76-visit", 14, (44909310, 20109010))(result, d, foes, pictured, folder)
+    _, stands = job_fields(d, PACKAGE.read_job("p76-visit")[0].decode())
+
+    def told(name):
+        """A field's values in turn, each once however long it stood."""
+        read = [s[7] & 0xFFFFFFFF for s in stands.get(name, []) if s[5] == 3]
+        return [v for i, v in enumerate(read) if i == 0 or v != read[i - 1]]
+
+    kinds, none = told("window.kind"), 0xFFFFFFFF
+    wanted = {"windows.up": [0, 1] * 3 + [0], "windows.choice": [0, none, 1, none, 0, none, 2, none, 1],
+              "window_list.count": [5], "window_list.lit": [0, 1, 4, 0, 4], "window_question.count": [2],
+              "window_question.lit": [0, 1, 0], "menus.open_kinds": [0, 0x80004] * 4 + [0]}
+    for name, values in wanted.items():
+        need(told(name) == values, "%s: %s, wanted %s" % (name, told(name), values), failures)
+    need(len(kinds) == 2 and all(0 < k < 1 << 32 for k in kinds), "the two classes of window: %s" % kinds, failures)
+    print("    windows: up %s, chosen %s, kinds %s" % (told("windows.up"), told("windows.choice"), kinds))
+    return failures
 
 
 # (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
@@ -19212,9 +19263,14 @@ JOB_CASES = {
                                                          [0, 4, 0, 1, 2, 3, 4, 0, None, 0, 1, None])),
     "p73-question": ("4", ["--list-marker", "45,1,125,2,205,1,285,2,370,1,410,0,440,1,452,2,490,0"], 4000,
                      job_marker("p73-question", 9, (1, 2, 1, 2), [1, 0, None, 0, 1, None])),
-    "p73-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
-                        "--joints", "900,901",
-                        "--prompt", "--prompt-spans", "11,900"], 5400, job_heads("p73-heads", 9)),
+    # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
+    # (Presses fall near 3, 8, 13, 18, 23, 28 and 33 s of the world, the waits' ends between. The list opens, its light goes to
+    # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
+    # asked again by its first.)
+    "p76-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
+                        "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
+                        "50,1,100,2,150,5,195,1,205,100,245,1,255,5,265,0,460,201,500,202,512,0,550,201,565,0",
+                        "--prompt", "--prompt-spans", "11,900"], 6600, job_visit),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
@@ -19321,7 +19377,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p74-turn", "p75-compass")
+JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p75-compass")
 
 
 def job_env(job):
@@ -19340,7 +19396,8 @@ for number, job in enumerate(READ_JOBS, 1):
          program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), timeout=300, cwd="{case}",
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
-                                  read_compass_gal if job.startswith("p70-") else read_foes_gal,
+                                  read_compass_gal if job.startswith("p70-") else
+                                  read_window_gal if job.startswith("p76-") else read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (

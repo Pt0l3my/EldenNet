@@ -1,0 +1,134 @@
+# Package 76: what a talk's window is, and the heads of two people more, on one ride.
+#   1. The window a talk opens (round 66's leads, now in the layout): another list than Kale's, a shop, and another question
+#      than Fia's, read by EldenNet's own reader: whether one is up, which class of window, how many lines or answers, which is
+#      lit, and the number of the chosen one. A question's first answer is to give 1 (Quarry's lead: 15 of 42 scripts), its
+#      second 2, a list's last line, which leaves, 0. And whether the mouse moves the lit line as the keys do.
+#   2. Where the heads of models 4490 (Alexander) and 2010 (Blaidd) are (Engine's K1321). Package 73's search followed 24
+#      bodies in a run and had spent them on beasts by the way before the tester came to either. So this one names the npc
+#      rows it is made for: all that the game's maps hold of the two (docs/research/eldenring/leads/named-census.json),
+#      wherever each stands by now. Nobody else takes a place. It enters the one pointer (+0x3B0) behind which the bones
+#      of every body met so far lie; the head's row is told by what turns after the player, and by what moves in a talk.
+# Whom and where: the players' wiki, read 2026-12-28, a lead until the round shows it: the merchant and Alexander are near one
+# grace, and Alexander's question comes back after a no. Reading alone.
+schema = 1
+id = "p76-visit"
+what = "a merchant's list, Alexander's question, two heads"
+
+[seek]
+points = true
+points_from = 0x3B0
+points_of = [
+  44909000, 44909040, 44909100, 44909132, 44909200, 44909310, 44909410, 44909540, 44909620, 44909640, 44909732, 44909850,
+  44909972, 20100000, 20101000, 20107500, 20109000, 20109010, 20109020, 20109040, 20109064, 20109110, 20109120, 20109140,
+  20109210, 20109240, 20109310, 20109410]
+fields = ["menus.open_kinds", "menus.npc_menu", "windows.up", "windows.choice", "window.kind", "window_list.count",
+          "window_list.lit", "window_question.count", "window_question.lit", "talk_record.speaker", "speech_a.offer_kind",
+          "menus.screen_state", "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+# Whatever the reader doesn't reach, the menus' own object holds the change at a list, a shop or a question.
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[step]]
+do = "Ride to the merchant near Saintsbridge"
+detail = "ABOUT 14 MINUTES in all, no fight. WHO: a nomadic merchant who plays music by a campfire. WHERE: north Limgrave, beside the road, just EAST of the big bridge between Stormhill and east Limgrave. Nearest grace: Saintsbridge. BEST: a character for whom Alexander is still stuck in his hole. Stand before the merchant, don't talk yet, and press Pause."
+button = "I stand before the merchant"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to him until his list is up"
+detail = "When the list of what you can do is up, ONE line is lit. It should be the first; if not, go to it with the key or the controller. Don't choose. Hands off, count to three, and press Pause."
+button = "List up, first line lit"
+expect = ["field:3", "field:6"]
+
+[[step]]
+do = "Light the SECOND line"
+detail = "One press down, with the key or the controller. Don't choose. Count to three, and press Pause."
+button = "The second line is lit"
+expect = ["field:7"]
+
+[[step]]
+do = "Now point at the LAST line with the mouse"
+detail = "Move the mouse until its pointer lies on the last line. Don't click. Does the light follow the mouse? Count to three. Scroll Lock, type FOLLOWS, STAYS or NO POINTER, Enter; then press Pause."
+button = "The mouse is on the last line"
+expect = ["looks"]
+
+[[step]]
+do = "Open what he sells"
+detail = "Go to the first line and choose it. His shop opens. Buy nothing. Count to three, and press Pause."
+button = "His shop is open"
+expect = ["field:4"]
+
+[[step]]
+do = "Close the shop, leave by the LAST line"
+detail = "Close the shop: the list is back. Count to three, go to the last line (it ends the talk) and CHOOSE it; don't use the key that goes back. When he is silent, press Pause."
+button = "I left by the last line"
+expect = ["field:4"]
+
+[[step]]
+do = "Go to Alexander, and stand in front of him"
+detail = "WHO: Iron Fist Alexander, the great living jar. WHERE: stuck in a hole in the north of Stormhill: from the merchant go WEST over the bridge and listen for his calls. If he has left that place, go where he is for your character by now. DON'T free him and don't talk yet. His whole top in view, press Pause. Not to be found? Press for each of his rows."
+button = "I stand before Alexander"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Alexander, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Alexander, and back"
+detail = "From his front walk to one side of him, back past his front, then to the other side, and back to his front. About 30 seconds for the whole walk, about one step away from him. When you stand before him again, press Pause."
+button = "I walked round Alexander"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Alexander until he asks you"
+detail = "He asks for your help, and two answers are up. Don't answer. Light the first one, hands off, count to three, and press Pause. If he asks nothing, hear him out, press F10 instead of Pause, type NO QUESTION, Enter."
+button = "Answers up, first one lit"
+expect = ["field:3", "points:talker"]
+
+[[step]]
+do = "Light the SECOND answer, and choose it"
+detail = "Go to the second answer (you don't help him). Count to three, then choose it. He asks again another time, so nothing is lost. When he is silent and you can walk, press Pause."
+button = "I chose the second answer"
+expect = ["field:4"]
+
+[[step]]
+do = "Talk to him again, choose the FIRST answer"
+detail = "When the two answers are up again, light the first one, count to three, then choose it. When he is silent, press Pause. DON'T HIT HIM yet. If he doesn't ask again: press F10 instead of Pause, type NOT AGAIN, Enter."
+button = "I chose the first answer"
+expect = ["field:4"]
+
+[[step]]
+do = "Go to Blaidd, and stand in front of him"
+detail = "If you can't reach him, close the game here: the rest is safe. WHO: Blaidd, tall, with a wolf's head. WHERE: at first on top of the Mistwood Ruins, east Limgrave: from the grace Third Church of Marika follow the road SOUTH into the wood. Use the gesture Finger Snap below him (Kale teaches it once you have heard the howl). Or where he is by now. DON'T talk yet. Press Pause."
+button = "I stand before Blaidd"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Blaidd, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Blaidd, and back"
+detail = "The same walk: one side, back past his front, the other side, and back to his front, about 30 seconds. When you stand before him again, his head in view, press Pause."
+button = "I walked round Blaidd"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Blaidd once"
+detail = "Press the talk key and let him speak. When he is silent, press Pause."
+button = "Blaidd has spoken"
+expect = ["looks", "points:talker"]

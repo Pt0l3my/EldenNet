@@ -125,11 +125,12 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", heads = name == "p68-heads" || name == "p73-heads";
-    const bool three = name == "p73-heads";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p76-visit";
+    const bool heads = name == "p68-heads" || three || two;
     CHECK(job->points == (points || again || heads));
     CHECK(job->points_from == (heads ? 0x3B0 : 0));
-    CHECK(asks(*job, Expect::Player) == (again ? 7 : heads ? 1 : 0));
+    CHECK(job->points_of.size() == (two ? 28 : 0));  // two people, wherever they stand by now
+    CHECK(asks(*job, Expect::Player) == (again ? 7 : heads && !two ? 1 : 0));
     CHECK(asks(*job, Expect::Talker) == (again ? 3 : three ? 6 : heads ? 4 : 0));
     if (!points && !again && !heads) continue;
     ++seen;
@@ -137,11 +138,12 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
     CHECK_FALSE(job->needs_word());
     std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
     if (again) watches.push_back({Object::Parts, 0, 0x400, true});
+    if (two) watches.push_back({Object::Menus, 0, 0x1000});
     CHECK(job->watches == watches);
-    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : heads ? 7 : 8));
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : three ? 9 : two ? 14 : heads ? 7 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 5);
+  CHECK(seen == 6);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");

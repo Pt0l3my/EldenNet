@@ -257,8 +257,10 @@ struct Options {
   std::uint32_t compass_menu = 0;
   // list_marker (package 73): pairs (tenth of a second of the world, line, rising in time): from then on a person's list is
   // open and its marker stands on that line, 1 to 5; 0: no list; 100: the shop, before which the list is there and not
-  // seen. The menu desk lies at the start of a block of 16 KiB, and a window that is made anew each time it opens hangs
-  // behind it (world.cpp's ListWindow).
+  // seen; 201 and 202: a question of two answers, its marker on the first or the second (package 76). The menu desk lies at
+  // the start of a block of 16 KiB, and a window that is made anew each time it opens hangs behind it (world.cpp's
+  // show_list); the windows' keeper beside it tells whether one is up, which was the last, and what was chosen there: the
+  // marked one, as the window goes. Between a list and a question there is a 0.
   std::vector<std::uint32_t> list_marker;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
@@ -288,6 +290,8 @@ struct Options {
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
   // the first character near sits all the time. The third is of a kind that can speak.
   std::vector<std::uint32_t> near_rig;
+  // near_rows (package 76): the npc rows of the first characters near, in turn, in place of the stand-in's own.
+  std::vector<std::uint32_t> near_rows;
   // joints: two seconds of the world: everybody is of the common human body (model 0) and has a table of joints, each
   // with its turn and its place in the world, the neck 0.105 m from the head. Between the two seconds the first
   // character near sits, with the head 0.65 m over its feet instead of 1.48.
