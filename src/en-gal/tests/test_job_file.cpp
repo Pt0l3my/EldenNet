@@ -204,6 +204,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     CHECK_FALSE(job->needs_word());
     CHECK_FALSE(job->writes());
     CHECK(job->marks() == (list ? 11 : 9));
+    CHECK(job->flags.size() == (list ? 100 : 0));  // whole groups around the merchant's talk
     check_limits(*job, false);
     // The first line's hold is the search's first walk; the others' a copy. The stages are asked in their order.
     std::vector<std::uint32_t> stages, holds;
