@@ -673,8 +673,10 @@ the files):
 helper or an invader LIKELY does. The tapes of the fights with a helper (rounds 49, 51 and 53) can't tell: a word that
 never rests is given up after 24 changes, and their heading is one.
 
-**So, as it stands:** for people built like the Tarnished there is LIKELY nothing to play, and the turn stays a turn of
-the body with as little sliding as can be (9.6). For the six other bodies real steps exist. To have one played needs the
+**So, as it stands:** the human body doesn't turn by the four numbers that the others turn by. Whether it has steps under
+other numbers isn't known: the job looked for the asked ones alone, and its files hold thousands (Quarry 89, who asks
+the owner for a look at which of its movements turn the body, DP67). Until then the turn stays a turn of the body with
+as little sliding as can be (9.6). For the six other bodies real steps exist. To have one played needs the
 place where the game asks for it, or a call; both are open, and each is a question of its own to the owner (O65).
 
 **What is left to read**, with a later reading package and no round of its own: the heading and the number of one human
