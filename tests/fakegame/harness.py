@@ -19154,16 +19154,18 @@ def check_job_run(result, folder, text, gathered):
     return failures
 
 
-def check_read_job(file, more):
+def check_read_job(file, more, gathered=None):
     """A focused job, run with its start file's own arguments from a folder laid out as the package's: read by the
     launcher and again by the DLL, from the copy in the run's folder; its tasks, marks and answers; its report (clean
     by lint), its tape (none for a job that watches nothing), its pictures and its logs in the job's own folder and
     nothing of it in the probe's; a moment for each press, with a picture of it where the system page was not up; and
-    the contact sheet by the start file's own second command. `more`: the job's own checks."""
+    the contact sheet by the start file's own second command. `more`: the job's own checks. `gathered`: how each mark
+    is answered, where this game makes the job end otherwise than JOB_GATHERED has it."""
+    want_gathered = gathered or JOB_GATHERED[file]
     def check(result):
         text, sha, parsed = PACKAGE.read_job(file)
         job = "job-" + file
-        marks = len(JOB_GATHERED[file])
+        marks = len(want_gathered)
         failures = any_line(result, "ELDENNET", "read", stage="plan", plan=24, known=1)
         failures += any_line(result, "LAUNCHER", "job", ok=1, id=file, marks=marks)
         failures += any_line(result, "LAUNCHER", "job", folder=1, id=file, again=0)
@@ -19201,7 +19203,7 @@ def check_read_job(file, more):
         if parsed.get("seek", {}).get("turns") or parsed.get("seek", {}).get("marker"):
             want_files.add("lodestar-turns.bin")
         # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
-        if 2 in JOB_GATHERED[file]:
+        if 2 in want_gathered:
             want_files.add("notes.txt")
         need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
         code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
@@ -19228,7 +19230,7 @@ def check_read_job(file, more):
             need(len(by) > marks - 1 and all(n > 0 for n in by[1:marks]) and tape.get("tape_held") == 0 and
                  tape.get("tape_full") is False and tape.get("tape_done") is True and tape.get("guards_broken") == 0,
                  "the tape: looks %s held %s done %s" % (by, tape.get("tape_held"), tape.get("tape_done")), failures)
-        failures += check_job_run(result, folder, text.decode(), JOB_GATHERED[file])
+        failures += check_job_run(result, folder, text.decode(), want_gathered)
         # The contact sheet, by the start file's second command: the job's folder by its id. (Here the folder of
         # the probe is named: the launcher's is the case's own, not the prefix's.)
         code, out, err = run_engine(result.args, result.env,
@@ -22027,14 +22029,16 @@ for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=job_env(_job), timeout=300, cwd="{case}",
          prepare=install_trial(None, job=_job, gal=TRIAL_GAL.get(_job)), check=check_read_job(_job, _more),
          what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
-for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none", job_trial_no_sound, no_silent_game)):
+# (Without a silent sound none of the three changes comes, and none of their steps may say that it was gathered.)
+for _name, _more, _game, _gathered in (("mute", job_trial_mute, silent_game, None),
+                                       ("mute-none", job_trial_no_sound, no_silent_game, [1, 1, 1, 1, 2, 2, 2, 1])):
     case("launcher-eldennet-trial-" + _name,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line("p69-mute", "eldennet-launcher.exe") + ["--read-pace-s", "8"] + PACE_MS +
          game(*JOB_GAME, *talk_of((8, 16, 32, 40, 48, 56)), "--close-window-at", "5000", frames=5120),
          program="{launcher}", needs=EN_TRIAL_NEEDS + ("devkit_child",), toolchains=("clang-cl",),
          env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
-         prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more),
+         prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more, _gathered),
          what="the package of the trials' job p69-mute, by its start file's own line: %s" % " ".join(_more.__doc__.split()))
 case("launcher-eldennet-trial-list",
      LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
