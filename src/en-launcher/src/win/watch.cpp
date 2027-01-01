@@ -257,6 +257,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   bool panel_placed = false;
   std::uint64_t placed_at = 0;
   std::string panel_footer;
+  bool trial_stopped = false;       // a job of the trials: the tester's key was struck, and nothing is changed any more
   std::string gathered_line;        // the round's own line for the run, once it has judged every marked task
   std::uint32_t gathered_seen = 0;  // the block's probe_gathered as last read
   bool window_said = false;         // the tour's plan: the game's window's two flags are in the log
@@ -896,6 +897,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         saves->change(w::change_stands(b.probe_change.load(std::memory_order_acquire), now), now);
         saves->poll(now);
       }
+      if (!trial_stopped && b.probe_change.load(std::memory_order_acquire) == w::kChangeStopped) {
+        trial_stopped = true;
+        say("trial stopped=1 by=key current=%zu", tasks->current() + 1);
+        console_line(kTrialStopped, "EldenNet read: ");
+      }
       if (!panel_placed && panel.is_open()) {
         // Once the game's window shows, the panel moves to its monitor.
         if (const HWND game = main_window(pid)) {
@@ -968,6 +974,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       // The foot: the list's own word, else how the compare of the saves stands.
       std::string foot = panel_footer.empty() && saves ? std::string(saves->line()) : panel_footer;
       if (foot.empty()) foot = gathered_line;
+      if (trial_stopped) foot = kTrialStopped;  // before all else: what the steps say of a change isn't so any more
       if (more.pack_asked) foot += (foot.empty() ? "" : " ") + std::string(kPackAsked);
       panel.show(rows, foot, key_works, note, asks, more_buttons(more, rows));
       if (st::Share* const sh = plan.steps_share) {

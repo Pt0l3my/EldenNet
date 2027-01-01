@@ -331,6 +331,9 @@ TEST_CASE("a trial's change stands for as long as the looks go on saying so") {
   CHECK_FALSE(w::change_stands(w::change_stamp(5000), 6100));
   constexpr std::uint64_t kTurn = std::uint64_t{1} << 32;  // the low half begins anew after 49.7 days
   CHECK(w::change_stamp(kTurn) == 1);
+  // The word for a stop is no time, and stands for no change.
+  CHECK(w::change_stamp(kTurn - 1) == w::kChangeStopped - 1);
+  CHECK_FALSE(w::change_stands(w::kChangeStopped, kTurn - 1));
   CHECK(w::change_stands(w::change_stamp(kTurn), kTurn + 20));
   CHECK(w::change_stands(w::change_stamp(kTurn - 10), kTurn + 20));
   CHECK_FALSE(w::change_stands(w::change_stamp(kTurn - 10), kTurn + 2000));

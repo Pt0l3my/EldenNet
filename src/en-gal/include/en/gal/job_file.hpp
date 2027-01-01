@@ -142,6 +142,7 @@ struct Step {
 inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxUses = 8;         // places in [seek] uses
 inline constexpr std::size_t kMaxPointsOf = 32;    // npc rows in [seek] points_of: one person has up to fifteen, by place and time
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
@@ -185,9 +186,13 @@ struct JobFile {
   // [seek] place, beside `turns`: the two numbers of a place on the screen, in whole pixels, looked for by value in every
   // object that walk meets; the view need not turn.
   std::array<std::int32_t, 2> place{};
+  // [seek] uses: places of one object, in bytes; which of the game's functions reach two of them, and what they do there
+  // (lodestar.hpp's uses()), found once when the round begins. Places and lengths go into the log, and no code.
+  std::vector<std::uint32_t> uses;
   // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
   // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
-  // after each of them. Not beside `turns`.
+  // after each of them. Beside `turns` (and no place) it is a switch's: what goes with the game's HUD being shown (1) and
+  // away (2), over the same objects, once the view's search is over; `at` is then 1, 2, 1, 2.
   struct Marker {
     std::uint32_t from = 0;  // 0: none
     std::array<std::uint8_t, 4> at{};

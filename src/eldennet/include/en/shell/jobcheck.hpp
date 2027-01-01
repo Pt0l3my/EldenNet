@@ -58,9 +58,10 @@ class JobSigns {
             bool fewer = false) noexcept;  // the reader's
   // Whether the points of the player's body are followed, and those of somebody near who can speak; the reader's.
   void points(std::uint32_t marks, std::uint64_t ms, bool player, bool talker) noexcept;
-  // The stage that the search for what turns with the view has come to (1 to 5; 0: none yet); the reader's.
+  // The stage that the search for what turns with the view has come to (1 to 5, and a switch's after it to 10; 0: none
+  // yet); the reader's.
   void turned(std::uint32_t marks, std::uint64_t ms, std::uint32_t stage) noexcept;
-  using Stages = std::array<std::uint32_t, gal::job::kTurnStages>;  // the spans in which each stage had been reached
+  using Stages = std::array<std::uint32_t, gal::job::kTurnStages * 2>;  // the spans in which each stage had been reached
   [[nodiscard]] Stages stages() const noexcept;
   [[nodiscard]] std::uint32_t lines() const noexcept { return lines_.load(std::memory_order_acquire); }  // any thread
   [[nodiscard]] std::uint32_t bars() const noexcept { return bars_.load(std::memory_order_acquire); }
@@ -75,7 +76,7 @@ class JobSigns {
   std::uint32_t span_ = 0;
   std::uint64_t since_ms_ = 0;  // the first frame of this span
   std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0}, fewer_{0}, players_{0}, talkers_{0};
-  std::array<std::atomic<std::uint32_t>, gal::job::kTurnStages> stages_{};
+  std::array<std::atomic<std::uint32_t>, gal::job::kTurnStages * 2> stages_{};
 };
 
 // What the round knows when it judges. Bits are by span.
@@ -88,6 +89,7 @@ struct JobFacts {
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
   std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken
+  std::uint32_t idle = 0;                    // a trial's steps: it was to change something in this span, and did not
 };
 // The block's word (watch.hpp's kGather*) for the job's marks passed. A step that asks nothing is asked `looks`.
 // `looks`: what the job reads was read in the step's span: the tape where the job has watches, the fields where it names

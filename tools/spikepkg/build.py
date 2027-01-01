@@ -498,7 +498,9 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-visit.cmd", "p76-visit", False),
+    ("1-visit.cmd", "p77-visit", False),
+    ("2-compass.cmd", "p77-compass", False),
+    ("3-steps.cmd", "p77-steps", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 75's (the owner's
 # "Allow compass test" of 2026-12-28): the compass put away for ten seconds by its own switch, and put back.

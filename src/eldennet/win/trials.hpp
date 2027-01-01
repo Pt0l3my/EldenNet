@@ -49,6 +49,8 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
     std::uint64_t open_ms = 0, took_ms = 0, most_kb = 0, cpu_ms = 0;
   };
   [[nodiscard]] Silence silence() const noexcept;
+  // The same thread: true once, when the tester's key has been struck. Nothing is changed any more from then on.
+  bool struck() noexcept;
 
   // T1: once the reader's thread is parked, and for the report.
   void leave() noexcept;
@@ -88,12 +90,14 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   ReaderPipe pipe_;               // T1's, as ask_ is until then
   en::shell::SilentAsk ask_;
   ReaderPipe::Use use_;
+  bool struck_ = false;           // T1's: the tester's key was told of
   std::int32_t hp_ = 0;           // the Tarnished's health at the look before
   std::uint32_t marks_ = 0;
   std::uint64_t chosen_ = 0;      // whom the game offered to talk with, for as long as the press lasts
   std::uint64_t chosen_at_ = 0;   // where they stood on the list of who is near, and when they last did
   std::uint64_t chosen_us_ = 0;
   float chosen_m_ = -1.0f;        // and how far off, by that list
+  std::optional<std::uint64_t> hand_us_;  // and when the game last offered a talk with them
   mutable std::mutex mutex_;      // the reader's thread only ever tries it
   en::gal::lodestar::TrialsFound mine_, shared_;
 };

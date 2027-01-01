@@ -3535,4 +3535,13 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
   return w.finish();
 }
 
+std::uint32_t TrialsFound::idle() const noexcept {
+  std::uint32_t out = 0;
+  for (std::size_t i = 0; i + kSpanColumns <= spans.size(); i += kSpanColumns) {
+    const std::uint32_t what = spans[i], mark = spans[i + 1], opened = spans[i + 6];
+    if (what != 0 && what != 2 && opened == 0 && mark < 32) out |= 1u << mark;
+  }
+  return out;
+}
+
 }  // namespace en::gal::lodestar

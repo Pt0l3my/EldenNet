@@ -1,0 +1,121 @@
+# Package 77, second job: what draws the game's compass, by reading alone (O280; the owner's "Allow compass changes" covers its
+# place and its visibility). Rounds 69 and 70: the compass's own switch can't be held from outside, for the game sets it anew
+# in every frame. So the object that is drawn is looked for: something in it is one thing while the compass shows and another
+# while it is away. First the view turned, as in package 70, which finds the objects that follow the compass's heading; then,
+# over the same objects, the game's HUD set to On, Off, On and Off. What goes with it four times is told, those in the
+# compass's own objects first; then the map, which puts the compass away by itself.
+# Beside it, at the loading of the save, which of the game's functions use the three places that say where the compass
+# points and whether it shows: places and lengths alone, for the log.
+# The waits: round 65's first pass over a quarter of a million objects took five seconds, and each later one less.
+# The reset key: the players' wiki (its page on the controls), read 2026-12-27.
+schema = 1
+id = "p77-compass"
+what = "what draws the compass: the view, then the HUD"
+
+[seek]
+turns = true
+uses = [0x1068, 0x1070, 0x1074]
+fields = ["hud_leads.compass_heading", "hud_leads.compass_on", "hud_leads.compass_cover", "hud_leads.hud_state",
+          "menus.open_kinds"]
+
+[seek.marker]
+from = 7
+at = [1, 2, 1, 2]
+
+[[watch]]
+object = "hud"
+from = 0x1000
+span = 0x400
+
+[[step]]
+do = "Stand in the open, away from everybody"
+detail = "ABOUT 6 MINUTES, no fight, any character. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave: walk a few steps off it, on foot. No foe near. Then press the lock-on key once (Q or the middle mouse button, unless you changed it): with nobody there it turns the view to behind your character. Hands off, and press Pause."
+button = "I stand, the view behind me"
+expect = ["looks"]
+
+[[step]]
+wait = 30
+mark = true
+title = "Hands off: no step, and don't move the view"
+detail = "Hands off the mouse and the keyboard. The program looks behind the compass for the first time. If you touched the view by mistake, let go and wait: it begins again by itself."
+expect = ["looks", "turned:1"]
+
+[[step]]
+do = "Turn the view a quarter round to the right"
+detail = "The VIEW alone, about 90 degrees: your character must not move, from here to the step with the map. Then hands off for TEN SECONDS, and press Pause."
+button = "Turned right, ten seconds still"
+expect = ["looks", "turned:2"]
+
+[[step]]
+do = "Turn the view one more quarter to the right"
+detail = "Now you look at your character's front. Hands off for TEN SECONDS again, then press Pause."
+button = "Turned again, ten seconds still"
+expect = ["looks", "turned:3"]
+
+[[step]]
+do = "Bring the view back behind your character"
+detail = "With the lock-on key (Q or the middle mouse button, unless you changed it), pressed once: the view swings back behind your character. Hands off for TEN SECONDS, then press Pause."
+button = "The view is behind me again"
+expect = ["looks", "turned:4"]
+
+[[step]]
+do = "Turn the view slowly round, two whole turns"
+detail = "To the right, about 20 seconds for each turn, without a stop if you can. Then press Pause."
+button = "I turned twice round"
+expect = ["looks", "turned:5"]
+
+[[step]]
+do = "Set the game's HUD to On"
+detail = "In the game's own menu, under System, look through the pages for the line HUD (On, Auto or Off). REMEMBER how it stands now. Set it to On and go back to the world. See the compass at the top of the screen. Then press Pause, and hands off."
+button = "HUD is On, I see the compass"
+expect = ["looks", "marker:1"]
+
+[[step]]
+wait = 20
+title = "Hands off: the compass shown"
+detail = "Stand still, open no menu. The program goes through all it knows of the HUD once more."
+
+[[step]]
+do = "Set the game's HUD to Off"
+detail = "The same line. Back in the world, the compass and your bars are gone. Press Pause, and hands off."
+button = "HUD is Off, no compass"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the compass away"
+detail = "Stand still, open no menu."
+
+[[step]]
+do = "Set the game's HUD to On again"
+detail = "The same line. Back in the world, the compass is there again. Press Pause, and hands off."
+button = "HUD is On again"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the compass shown again"
+detail = "Stand still, open no menu."
+
+[[step]]
+do = "Set the game's HUD to Off once more"
+detail = "The same line. Back in the world, press Pause, and hands off."
+button = "HUD is Off once more"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the compass away again"
+detail = "Stand still, open no menu."
+
+[[step]]
+do = "Set the HUD back as you had it"
+detail = "The same line, as it stood before this job. Back in the world, press Pause."
+button = "HUD is as I had it"
+expect = ["looks", "marker:5"]
+
+[[step]]
+do = "Open the map, and close it again"
+detail = "Open the world map, wait five seconds, close it. When you stand in the world again, press Pause."
+button = "The map is closed again"
+expect = ["looks", "field:5"]
