@@ -249,7 +249,7 @@ void read(const json& j, const At& at, ChatBox& out) {
       "heard_by", out.heard_by)("heard_keys", out.heard_keys)("offers", out.offers)("history", out.history)(
       "draft", out.draft)("max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
       "returned_text", out.returned_text)("returned_note", out.returned_note)("callout", out.callout)(
-      "portrait", out.portrait)("portrait_journey", out.portrait_journey)
+      "question", out.question)("portrait", out.portrait)("portrait_journey", out.portrait_journey)
       .done();
 }
 
@@ -447,6 +447,7 @@ json write(const ChatBox& v) {
           {"returned_text", v.returned_text},
           {"returned_note", v.returned_note},
           {"callout", v.callout},
+          {"question", v.question},
           {"portrait", v.portrait},
           {"portrait_journey", v.portrait_journey}};
 }

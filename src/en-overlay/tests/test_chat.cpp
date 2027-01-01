@@ -2520,6 +2520,35 @@ TEST_CASE("chat: opened by the talk key, the box takes the mouse, its pointer at
   CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
 }
 
+TEST_CASE("chat: the box of a question of the game's takes the mouse though no key opened it") {
+  for (const bool pointer : {true, false}) {
+    Session s(0, true, pointer);
+    proto::UiModel m = open_box();
+    m.chat.question = true;
+    m.chat.offers = {"Carry the lamp", "Do not carry it"};
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == (pointer ? kKeysMousePad : kKeysPad));
+    CHECK(s.o->surfaces()->mouse() == pointer);
+    if (!pointer) continue;
+    REQUIRE(s.g.pointer_at.has_value());
+    const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+    const auto [px, py] = *s.g.pointer_at;
+    CHECK(px > input.x0);
+    CHECK(px < input.x1);
+    CHECK(py > input.y0);
+    CHECK(py < input.y1);
+    click(s, hit(s, surfaces::HitKind::Ask, 1));
+    const auto said = find<proto::UiEvent::Submit>(s.poll());
+    REQUIRE(said);
+    CHECK(said->text == "Do not carry it");
+  }
+  // And any other box that opened by itself leaves it to the game, as before.
+  Session s(0, true, true);
+  REQUIRE(s.show(open_box()).empty());
+  CHECK(s.g.holder_wants == kKeysPad);
+}
+
 TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, the box takes no mouse, as before") {
   {
     Session s(0, true, true);

@@ -140,6 +140,9 @@ TEST_CASE("the model's parts round-trip, every field away from its default") {
   ChatBox callout = sample_box();
   callout.callout = true;
   round_trip(callout);
+  ChatBox question = sample_box();
+  question.question = true;
+  round_trip(question);
   round_trip(Toast{1u << 30, ToastLevel::Info, "They have nothing to say to you."});
 
   // The form: words in snake_case, ids and handles as integers, exact past 2^53.

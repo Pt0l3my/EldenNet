@@ -185,6 +185,7 @@ TEST_CASE("the game's question: the box opens with it and its answers, and a pla
   f.step();
   CHECK(f.opened == 1);
   CHECK(f.model.chat.view == proto::BoxView::Open);
+  CHECK(f.model.chat.question);
   CHECK(f.model.chat.partner == "Ferryman");
   CHECK(f.model.chat.heard_keys == std::vector<std::string>{"ferryman_test"});
   CHECK(f.model.chat.offers == std::vector<std::string>{"Carry the lamp", "Do not carry it"});
