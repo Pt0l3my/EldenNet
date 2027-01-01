@@ -128,6 +128,22 @@ content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the others in the same lady's service."
+inside  = "Seluvis, a preceptor in sorcery, was one of the three who served you at the Three Sisters. He had a tower of his own there, and looked down on the other two."   # B236: his lady's, once she has left the towers
+
+# B236: the servant whom few strangers find; his own house knows him by name.
+[[entry]]
+id      = "lore.figures.carian.pidia"
+about   = "pidia"
+audience = ["faction:carian"]
+when    = ["!passed('seluvis.dead')"]
+spoiler = 1                                    # so that no trader has it by hearsay: few strangers find him
+topics  = ["pidia", "servant at the manor", "servant of the manor"]
+src     = ["lore-note:figures.carian.pidia"]
+lexicon = ["Pidia"]
+content = "base"
+drafted = "assisted"
+review  = "B236-names-nobody-knows"
+text    = "Pidia is a timid servant who minds the puppets at the manor of the lake's royal house, and sells odds and ends from a storeroom high up in it."
 
 # B103: she is asked after by name; whom she meets at the end of her road is told nowhere here.
 [[entry]]

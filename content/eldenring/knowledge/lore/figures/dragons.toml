@@ -88,7 +88,7 @@ review  = "B172-asked-by-name"
 [[entry]]
 id      = "lore.figures.dragons.adula"
 about   = "adula"
-audience = ["home:liurnia", "kind:hunter~rumour", "kind:warrior~rumour"]
+audience = ["home:liurnia", "faction:carian", "kind:hunter~rumour", "kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:liurnia"]
@@ -111,6 +111,17 @@ review  = "B172-asked-by-name"
     when    = ["flag('boss.adula')"]
     spoiler = 3
     text    = "The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its breath was cold."
+
+  # B236: what her own house knows; `inside` is its lady's.
+  [[entry.part]]
+  id      = "sworn"
+  audience = ["faction:carian"]
+  when    = ["passed('ranni.in_service') && !flag('boss.adula')"]
+  spoiler = 2
+  topics  = ["adula", "sworn dragon", "why the dragon is here"]
+  lexicon = ["Adula", "Ranni"]
+  text    = "Adula preyed on sorcerers until Ranni beat it. It swore itself to her then, and has kept to that."
+  inside  = "Adula preyed on sorcerers until you beat it. It swore itself to you then, and has kept to that."
 
 [[entry]]
 id      = "lore.figures.dragons.makar"

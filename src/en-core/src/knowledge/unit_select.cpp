@@ -778,6 +778,37 @@ std::size_t words_in(std::string_view text) {
   return n;
 }
 
+// Whether a page of the encyclopedia is about the speaker, or is their own.
+bool is_about(const KnowledgeFiles::BookRecord& page, const KnowledgePersona& who, std::span<const LoreEntry> entries) {
+  return std::string_view(page.id).substr(page.id.find('.') + 1) == who.id ||
+         std::ranges::any_of(page.entries, [&](std::size_t e) { return entries[e].about == who.id; });
+}
+
+// Whether the speaker holds anything of what a page is about: one of its own lines, a line with its name among the
+// topics, or one that only names it. Their own road and those named as others in their life count too (B131): a prompt
+// that said they know nothing of it would go against itself (V18, 2026-12-24).
+bool holds_of(const KnowledgePersona& who, std::size_t stage, std::span<const OpenUnit> open,
+              const KnowledgeFiles::BookRecord& page, const std::vector<std::string>& name,
+              std::span<const LoreEntry> entries) {
+  if (is_about(page, who, entries)) return true;
+  const auto names_it = [&name](const std::string& text) { return phrase_in(name, topic_words(text)); };
+  if (stage < who.stages.size() && names_it(who.stages[stage].road)) return true;
+  if (std::ranges::any_of(who.others, names_it)) return true;
+  return std::ranges::any_of(open, [&](const OpenUnit& u) {
+    for (const std::size_t e : page.entries) {
+      const std::string& id = entries[e].id;
+      if (u.library && std::string_view(u.id).substr(0, u.id.find('#')) == id) return true;
+      if (std::ranges::find(u.subjects, id) != u.subjects.end()) return true;
+    }
+    return std::ranges::any_of(u.topics,
+                               [&](const std::string& topic) {
+                                 const std::vector<std::string> words = topic_words(topic);
+                                 return phrase_in(words, name) || phrase_in(name, words);
+                               }) ||
+           names_it(u.text);
+  });
+}
+
 }  // namespace
 
 std::vector<std::string> topic_words(std::string_view text) {
@@ -928,31 +959,10 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     const std::vector<std::string>& name = book_names_[r];
     if (name.empty() || !line.holds(name)) continue;
     const KnowledgeFiles::BookRecord& record = files_.records[r];
-    // Its own record, whether an entry is about it or not: nobody is told that they know nothing of themselves (V38).
-    if (std::string_view(record.id).substr(record.id.find('.') + 1) == who->id) continue;
-    if (std::any_of(record.entries.begin(), record.entries.end(),
-                    [&](std::size_t e) { return files_.entries[e].about == who->id; })) {
-      continue;
-    }
+    if (is_about(record, *who, files_.entries)) continue;
     if (!open) open = open_units(subject, fs, view, seen, recall);
-    // Its own road, those named as others in its life (B131), and a line on another thing that only names this one, say
-    // something of it too: a prompt that then said it knows nothing of it would go against itself (V18, 2026-12-24).
-    const auto names_it = [&name](const std::string& text) { return phrase_in(name, topic_words(text)); };
     const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
-    const bool own = (stage < who->stages.size() && names_it(who->stages[stage].road)) ||
-                     std::any_of(who->others.begin(), who->others.end(), names_it);
-    const bool held = own || std::any_of(open->begin(), open->end(), [&](const OpenUnit& u) {
-      if (names_it(u.text)) return true;
-      for (const std::size_t e : record.entries) {
-        const std::string& id = files_.entries[e].id;
-        if (u.library && std::string_view(u.id).substr(0, u.id.find('#')) == id) return true;
-        if (std::find(u.subjects.begin(), u.subjects.end(), id) != u.subjects.end()) return true;
-      }
-      return std::any_of(u.topics.begin(), u.topics.end(), [&](const std::string& topic) {
-        const std::vector<std::string> words = topic_words(topic);
-        return phrase_in(words, name) || phrase_in(name, words);
-      });
-    });
+    const bool held = holds_of(*who, stage, *open, record, name, files_.entries);
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
     if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
   }
@@ -1805,10 +1815,18 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The look-up (proposal 0015 §6): a record of the encyclopedia the newest line names by its title gives the lines of
   // its entries what a named search word gives, and those of the records it leads to what a related line has. Of the
   // speaker's own lines alone, as all the rest of the pick: nobody is given more to know.
+  // A name of which the speaker holds nothing leads nowhere: the prompt says that they know nothing of it, and what
+  // stands beside it would tell what it is. "Who is Morgott?" brought the capital and its unseen king (B236).
   std::vector<char> named(files_.records.size(), 0), led(files_.records.size(), 0);
+  const KnowledgePersona* const speaker = subject_at(subject);
+  const std::size_t at_stage = subject < view.personas.size() ? view.personas[subject] : 0;
   for (std::size_t r = 0; r < named.size(); ++r) {
     if (book_names_[r].empty() || !newest.holds(book_names_[r]) || whole.only_within(book_names_[r], newest)) continue;
     named[r] = 1;
+    if (speaker == nullptr ||
+        !holds_of(*speaker, at_stage, open, files_.records[r], book_names_[r], files_.entries)) {
+      continue;
+    }
     for (const std::size_t to : files_.records[r].see) led[to] = 1;
   }
   const auto in_book = [&](const OpenUnit& u, const std::vector<char>& which) {

@@ -104,7 +104,7 @@ title = "Godfrey's wars"
 themes = ["war", "rule"]
 regions = ["weeping_peninsula", "caelid"]
 entries = ["lore.history.age_of_the_tree.godfreys_wars"]
-see = ["person.godfrey", "people.trolls", "power.tarnished", "thing.sword_mounds"]
+see = ["person.godfrey", "people.trolls", "power.tarnished", "thing.sword_mounds", "person.old_king_of_stormveil"]
 opens = "start"
 
 [[record]]

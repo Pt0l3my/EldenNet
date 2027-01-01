@@ -36,7 +36,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["turning the runes they bring into strength"]
+prompt_has = ["turning the common runes they gather into strength"]
 
 [[step]]
 do = "say"

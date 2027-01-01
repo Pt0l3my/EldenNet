@@ -36,9 +36,15 @@ known topic fact s0 text lore.figures.by_name.moongrum
 known topic fact s0 text lore.figures.by_name.miriam
     Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
     of the lake.
+known topic fact s1 text lore.figures.carian.pidia
+    Pidia is a timid servant who minds the puppets at the manor of the lake's royal house, and sells odds and ends from
+    a storeroom high up in it.
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic fact s0 v0 lore.figures.dragons.adula#seen
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
 known topic fact s0 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
@@ -502,6 +508,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == rennala @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.figures.dragons.adula#seen
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
 - known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
 - known topic rumour s0 v0 lore.places.liurnia.caves#lakeside
@@ -519,6 +526,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
     You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
++ known topic fact s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -575,6 +585,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s2 text lore.figures.carian.seluvis
     Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
     others in the same lady's service.
++ known topic fact s2 text lore.figures.dragons.adula#sworn
+    Adula preyed on sorcerers until Ranni beat it. It swore itself to her then, and has kept to that.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
