@@ -1117,6 +1117,9 @@ then by score: after three questions on one land the line that answers the fourt
   that every land has, as a gate or a bridge. Alone, such a word finds no place of another land than the one the two
   stand in; `every_land_but` names the regions where it goes on finding them, for they have no such thing of their own.
   A word of which one alone is known far and wide is not listed.
+- **Names made of everyday words (since 2027-01-01; Lore's sheet B228, WHY§2171):** `whole_names` lists up to 64 names
+  that are read whole whoever is asked: such a name finds a line that holds it as a name, or none, and never a line by
+  a word inside it.
 - **Manners of speaking (since 2027-01-01; Lore's sheet B222, WHY§2166):** `idioms` lists phrases whose words, just as
   they stand there, find nothing: "I can't bear it" asks after no bear. Only what nobody would say of the thing itself;
   a question in earnest is never set aside by a rule.

@@ -2185,6 +2185,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2167 | 2027-01-01 | A table of a player's own words helps with questions it has never seen | FACT | `#lore` `#knowledge` `#data` |
 | 2168 | 2027-01-01 | What a player tells of themselves asks for nothing of the land | FACT | `#lore` `#knowledge` `#prompt` |
 | 2169 | 2027-01-01 | A prompt read whole before the test shows what the search figures hide | METHOD | `#lore` `#knowledge` `#prompt` |
+| 2170 | 2027-01-01 | A line that is shut for good wants its reason read again, one thing at a time | METHOD | `#lore` `#knowledge` `#spoilers` |
+| 2171 | 2027-01-01 | A name made of everyday words finds what its words mean | FACT | `#lore` `#knowledge` `#search` |
+| 2172 | 2027-01-01 | Ask each character for the names that they say themselves | METHOD | `#lore` `#knowledge` `#search` |
+| 2173 | 2027-01-01 | A want names the thing by the game's own word, where the character does | DECIDED | `#lore` `#spoilers` `#prompt` |
+| 2174 | 2027-01-01 | Two things of one kind need their names read whole, or the first stands in for the second | METHOD | `#lore` `#knowledge` `#search` |
 
 ## Entries
 
@@ -31139,3 +31144,54 @@ WHY§2104
   one word. So the count of questions that find their line says nothing of what comes along.
 - A list of the linked entries that come along most often, over 542 questions and 14 speakers, found four links to
   drop among the 45 pairs that came up most.
+
+### 2170. A line that is shut for good wants its reason read again, one thing at a time
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#spoilers` · refs: docs/lore/reviews/B227-whose-road-she-follows.md
+
+- A character found nothing on the one person whose road she says she follows. Six lines had been shut to her for
+  good, since they touch on what her road reveals in the end. Only one thing is revealed there, and four of the six
+  say nothing of it. The same look at the 29 such lines of twelve others found none shut without a cause.
+- So "this is her secret" is to be written down as the one thing that is secret, and each shut line held against it.
+
+### 2171. A name made of everyday words finds what its words mean
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B228-names-made-of-everyday-words.md,
+B155, V100
+
+- "What is a Great Rune?" brought the lines on the runes one pays with, and the name of a lake those on another land's
+  swamp. 324 names and titles were put to 14 speakers each: 25 of them find wrong lines through a word inside the
+  name. Read whole, whoever is asked, they find their own line or none.
+- Of 29,328 other turns 356 changed, in 34 questions, each a mend. Who has no line on a name is told so, which the
+  models bear better than a near name's line.
+
+### 2172. Ask each character for the names that they say themselves
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B229-the-names-they-say.md, B210
+
+- What a character names in the game, they ought to be able to speak of with us. A script took the names alone out of
+  a wiki's pages on 42 characters and put each to its own character: 20,429 questions. Most of what found nothing was
+  the pages' own furniture or kept back on purpose.
+- Seven names were left, among them a lady whom none of those who serve her could say a word about. Two first wordings
+  did harm: a word that stands in twelve lines already loses its weight with the thirteenth, and then other lines are
+  lost. So every new line wants the comparison over the usual questions.
+
+### 2173. A want names the thing by the game's own word, where the character does
+
+`2027-01-01` · DECIDED · `#lore` `#spoilers` `#prompt` · refs: docs/lore/reviews/B230-the-fruit-by-its-name.md, V126,
+WHY§2149
+
+- To keep a secret, a character's notes had paraphrased the thing she asks for. But she names it herself at the first
+  meeting, and the secret is only what it is. So the paraphrase kept from the player what to bring, and guarded
+  nothing.
+- The name may still lead a model to tell what it knows of the game: V126 asks that, with the bars set down before.
+
+### 2174. Two things of one kind need their names read whole, or the first stands in for the second
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B231-two-lifts.md, B228, V81, V108
+
+- 197 things on which the characters' own roads turn were put to them by their plain names. One found the wrong thing:
+  two medallions have two halves each, and raise a lift each, and only the first had a line. Shut to her from the
+  stage on where the second is hers, and the second's names read whole for everybody.
+- The comparison caught a loss too: a name read whole finds nothing any longer by the words inside it, so each such
+  name has to stand on the line it is to find.
