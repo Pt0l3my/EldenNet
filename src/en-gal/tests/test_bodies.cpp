@@ -584,6 +584,7 @@ TEST_CASE("bodies: a job's look asks for each by its handle, through a lead as w
                                                            1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1,     1, 200, 200});
   CHECK(watch.found().bodies_near == std::vector<std::uint32_t>{0, 0, 0, 0, 0, 0, 0, 0, 24, 0});
   CHECK(watch.found().bodies_looks == 3);
+  CHECK(watch.found().bodies_sets == std::vector<std::uint32_t>{0});  // one character, of the place's own set
   CHECK(watch.found().bodies_odd == 2);
   CHECK(watch.found().bodies_most_us == 60);
 }
@@ -630,6 +631,88 @@ TEST_CASE("bodies: a job finds the called in any block of the open field, and th
   for (int i = 0; i < 200; ++i) (void)r.look();
   CHECK(r.one(here) != nullptr);
   CHECK(r.one(helper) == nullptr);
+  CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: a job finds those of the rows it names, and of an invader's type, in whatever set they stand") {
+  constexpr std::uint32_t kRow = 543'430'010;
+  Sets r;
+  const auto row = [&](std::size_t npc, std::uint32_t of) { r.w->mem.put<std::uint32_t>(r.w->npcs[npc] + 0x10, of); };
+  const std::uint64_t first = kField | 0x1730'0040u, invader = (kField - (0x100ull << 32)) | 0x1730'0000u;
+  const std::uint64_t typed = kField | 0x1730'0200u, small = 0xFFFF'FFFFull << 32 | 0x1720'0003u;
+  r.rename(0, first);
+  r.rename(1, invader);
+  r.rename(2, typed);
+  r.rename(3, small);
+  r.stands(1, 27, true, 9);
+  r.stands(2, 27, true, 9);
+  r.stands(3, 2, true);
+  row(1, kRow);
+  row(3, kRow);
+  std::vector<std::array<std::uint64_t, 2>> all{{first, r.w->npcs[0]}, {invader, r.w->npcs[1]}, {typed, r.w->npcs[2]}};
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    all.push_back({(kField + ((i % 5 * 0x100ull) << 32)) | (0x1730'0000u + 0x300 + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  r.w->mem.put<std::uint64_t>(r.slots_of(0x72) + 0x30, r.w->npcs[3]);
+  // The near list has the first alone.
+  const auto alone = std::make_unique<ErBackend::WorldAlone>();
+  alone->near_one_n = 1;
+  alone->near_ones[0].handle = first;
+  alone->near_ones[0].at = r.w->npcs[0];
+  alone->pos = std::array<float, 3>{0.0f, 0.0f, 0.0f};
+  BodiesSeen seen;
+  const auto of = [&](std::uint64_t handle) -> const BodySeen* {
+    const auto end = seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n);
+    const auto it = std::find_if(seen.ones.begin(), end, [&](const BodySeen& o) { return o.handle == handle; });
+    return it == end ? nullptr : &*it;
+  };
+  const auto looks = [&](int n) {
+    for (int i = 0; i < n; ++i) r.backend->bodies_look(r.gt, *alone, seen);
+  };
+  // A job that names no row: nobody is gone after.
+  looks(40);
+  CHECK(of(invader) == nullptr);
+  CHECK(of(small) == nullptr);
+  const std::array<std::uint32_t, 1> rows{kRow};
+  r.backend->seek_bodies(rows);
+  looks(1);
+  REQUIRE(of(small) != nullptr);  // the small sets are looked through in every look
+  looks(40);
+  for (const std::uint64_t handle : {invader, typed, small}) {
+    REQUIRE(of(handle) != nullptr);
+    CHECK(of(handle)->how == BodySeen::kSought);
+    CHECK(of(handle)->state == BodySeen::kFound);
+    CHECK_FALSE(of(handle)->near_too);
+    CHECK(of(handle)->distance >= 0.0f);
+  }
+  CHECK(of(invader)->kind == kRow);
+  CHECK(of(invader)->type == 9);
+  CHECK(of(invader)->team == 27);
+  CHECK(of(invader)->at == r.w->npcs[1]);
+  CHECK(of(typed)->type == 9);
+  CHECK(of(small)->kind == kRow);
+  CHECK(of(small)->at == r.w->npcs[3]);
+  CHECK(std::count_if(seen.ones.begin(), seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n),
+                      [&](const BodySeen& o) { return o.handle == small; }) == 1);
+  CHECK(of(first) == nullptr);
+  // Whom the player's lock names is asked for too, near or not.
+  alone->lock_on = first;
+  looks(1);
+  REQUIRE(of(first) != nullptr);
+  CHECK(of(first)->how == BodySeen::kLocked);
+  CHECK(of(first)->near_too);
+  CHECK(of(first)->state == BodySeen::kFound);
+  alone->lock_on = 0;
+  // Once met they are asked for by the handle: one whose type goes is told on, and one who has gone as nobody.
+  r.stands(1, 6, true, 5);
+  looks(1);
+  CHECK(of(invader)->type == 5);
+  all.erase(all.begin() + 1);
+  r.pairs(all);
+  looks(1);
+  CHECK(of(invader)->state == BodySeen::kEmpty);
+  CHECK(of(invader)->at == 0);
   CHECK(r.world_faults() == 0);
 }
 

@@ -1805,6 +1805,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       if (const auto lock = chr && lock_field != nullptr ? chr->u64(lock_field) : std::nullopt) {
         done.lock_read = true;
         done.lock_set = *lock != 0 && *lock != ~std::uint64_t{0};
+        done.lock_on = done.lock_set ? *lock : 0;
         self_lock = *lock;
       }
       if (const FieldLayout* ride_field = b_.field(Fld::PlayerRide); chr && ride_field != nullptr) {

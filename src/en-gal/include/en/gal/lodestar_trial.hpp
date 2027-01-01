@@ -1182,6 +1182,7 @@ class TapeSeek {
   static constexpr std::size_t kMaxRoots = 512, kMaxTargets = 16384, kLateReserve = 4096, kMaxParts = 32,
                                kMaxNear = 128, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256, kNearSlots = 4,
                                kNearFirst = 2, kHandSlot = kNearSlots, kSlots = kNearSlots + 1;
+  static constexpr float kNamedWithin = 100.0f;  // metres
   static constexpr std::uint32_t kSpans = 16, kMaxSpan = 0x4000, kLeastSpan = 0x40, kChildSpan = 0x800, kNoise = 200,
                                  kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 2;
   // The thirtieth round's (Engine's ruling K81, WHY§1146). A word that the text rule would take out is spared where
@@ -1255,7 +1256,8 @@ class TapeSeek {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
     float distance = -1.0f;      // the near list's (negative: none)
-    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57)
+    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57); 8: the near list
+                                   // leaves it out; 16: the job names its row, and it is seated first within kNamedWithin
     friend bool operator==(const Near&, const Near&) = default;
   };
   struct Keep {
@@ -1665,6 +1667,7 @@ class TurnSeek {
     };
     Marker marker;
     Marker after;  // the switch's four presses after the view's search: from, and the lines 1 and 2 in turn (0: none)
+    std::uint32_t stage_from = 0;  // the stages of the searches before this one, which stage() counts too
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
@@ -1682,7 +1685,7 @@ class TurnSeek {
   void mark() noexcept;                                         // the next span begins; any thread
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
-  [[nodiscard]] std::uint32_t stage() const noexcept;           // 0 to 5, as above (a switch's 6 to 10); the stepping thread's
+  [[nodiscard]] std::uint32_t stage() const noexcept;           // stage_from and 0 to 5, as above (a switch's 6 to 10)
   [[nodiscard]] TurnsFound found() const;
   [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
 

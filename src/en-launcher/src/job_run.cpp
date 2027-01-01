@@ -23,9 +23,10 @@ using proto::Unexpected;
 namespace {
 
 // A run's files by the names the round and the launcher give them; anything else in the folder is not ours to name.
-constexpr std::array<std::string_view, 11> kOurs{
+constexpr std::array<std::string_view, 14> kOurs{
     kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin", "lodestar-points.bin",
-    "lodestar-turns.bin", kOlderLog,     "eldennet.log",        "launcher.log",        kNotesFile,            kAnswersFile};
+    "lodestar-turns.bin", "lodestar-turns-2.bin", "lodestar-turns-3.bin", "lodestar-turns-4.bin",
+    kOlderLog,      "eldennet.log",        "launcher.log",        kNotesFile,          kAnswersFile};
 constexpr std::string_view kShots = "shots";
 constexpr std::string_view kPackWord = "pack-asked.txt";
 constexpr std::array<std::string_view, 2> kPackBeside{"start-files.log", "launcher-last.log"};
@@ -319,7 +320,7 @@ std::string job_line(const CheckedJob& checked) {
          " sheets=" + std::to_string(checked.job.sheets.size()) + " items=" + (checked.job.items ? "1" : "0") +
          " fields=" + std::to_string(checked.job.fields.size()) + (checked.job.bodies ? " bodies=1" : "") +
          (checked.job.points ? " points=1" : "") + (checked.job.turns ? " turns=1" : "") +
-         (checked.job.marker.from != 0 ? " marker=1" : "") +
+         (!checked.job.markers.empty() ? " marker=" + std::to_string(checked.job.markers.size()) : "") +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;
 }

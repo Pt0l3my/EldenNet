@@ -842,9 +842,15 @@ void rebuild_near(std::uint32_t how = 0) {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+      const bool apart = index + 1 == options().near_apart;
+      const std::vector<std::uint32_t>& invader = options().near_left;
+      if (apart && !invader.empty()) {
+        npc->a.chr_type = static_cast<std::int32_t>(invader[0]);
+        npc->a.team = static_cast<std::uint8_t>(invader[1]);
+      }
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
       const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
-                                                    index + 1 == options().near_apart);
+                                                    (apart && (invader.empty() || w.world_s < static_cast<float>(invader[2]))));
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }
@@ -2319,6 +2325,13 @@ void FG::SettleTask::run(const FrameInfo* frame) {
 
 namespace {
 
+// --compass-switch 1: the switch once more, by way of the part of the board that it lies in (0x38 in the one at 0x1038),
+// from a function of its own, as the game LIKELY sets it: what a survey that follows a part's address is to find.
+__declspec(noinline) void set_part(std::uint8_t* part, std::uint8_t on) {
+  volatile std::uint8_t* const at = part + 0x38;
+  *at = on;
+}
+
 // --view-turns: the heading at this second of the world, the switch, and the strip's place: four units a degree, from 640
 // on, beginning again after a whole turn; and something small beside it that counts on whatever the view does.
 void turn_the_view(float world_s, bool shown) {
@@ -2359,6 +2372,7 @@ void turn_the_view(float world_s, bool shown) {
     std::memcpy(w.compass + 0x1068, &covered, 1);
   }
   if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
+  if (how == 1) set_part(w.compass + 0x1038, on);
   wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
   if (!off.empty()) {

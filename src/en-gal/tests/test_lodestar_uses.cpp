@@ -6,6 +6,7 @@
 #include <array>
 #include <cstring>
 #include <initializer_list>
+#include <optional>
 #include <vector>
 
 #include "en/gal/lodestar.hpp"
@@ -13,11 +14,14 @@
 namespace {
 
 using en::gal::lodestar::Function;
+using en::gal::lodestar::PartByte;
+using en::gal::lodestar::Setter;
 using en::gal::lodestar::Use;
 using en::gal::lodestar::UsesFound;
 
 struct Image {
-  static constexpr std::uint32_t kText = 0x1000;
+  static constexpr std::uint32_t kText = 0x1000, kData = 0x7000;
+  static constexpr std::uint64_t kBase = 0x1'4000'0000;
   std::vector<std::byte> bytes = std::vector<std::byte>(0x8000, std::byte{0xCC});
   en::gal::ImageInfo info;
   std::uint32_t at = kText;
@@ -30,6 +34,13 @@ struct Image {
     text.virtual_size = 0x6000;
     text.characteristics = en::gal::kSectionExecute;
     info.sections.push_back(text);
+    en::gal::Section data;
+    data.name = ".rdata";
+    data.rva = kData;
+    data.virtual_size = 0x1000;
+    info.sections.push_back(data);
+    info.image_base = kBase;
+    std::fill(bytes.begin() + kData, bytes.end(), std::byte{0});
   }
   // A function of these bytes, sixteen bytes after the one before at least; where it begins.
   std::uint32_t function(std::initializer_list<int> code) {
@@ -39,12 +50,31 @@ struct Image {
     at = (at + 31) & ~15u;
     return begin;
   }
+  // One without an entry of its own, as the smallest are.
+  std::uint32_t leaf(std::initializer_list<int> code) {
+    const std::uint32_t begin = function(code);
+    info.functions.pop_back();
+    return begin;
+  }
+  template <class T>
+  void put(std::uint32_t rva, T v) { std::memcpy(bytes.data() + rva, &v, sizeof v); }
+  // The last function is a piece of `whole`, by unwind information of its own that is chained; the whole one's is plain.
+  void piece_of(std::uint32_t whole, std::uint32_t unwind) {
+    const auto it = std::find_if(info.functions.begin(), info.functions.end(), [&](const auto& f) { return f.begin == whole; });
+    it->unwind = unwind;
+    put<std::uint32_t>(unwind, 0x0000'0001);
+    info.functions.back().unwind = unwind + 0x10;
+    put<std::uint32_t>(unwind + 0x10, 0x0001'0021);  // chained, after one code of two bytes and two to fill up
+    put<std::uint32_t>(unwind + 0x18, it->begin);
+    put<std::uint32_t>(unwind + 0x1C, it->end);
+    put<std::uint32_t>(unwind + 0x20, unwind);
+  }
   void call(std::uint32_t from, std::uint32_t to) {  // the four bytes after an E8 at `from`
     const std::uint32_t by = to - (from + 5);
     std::memcpy(bytes.data() + from + 1, &by, 4);
   }
-  [[nodiscard]] UsesFound uses(std::vector<std::uint32_t> offsets) const {
-    return en::gal::lodestar::uses(info, en::gal::SpanSource(bytes), ".text", offsets);
+  [[nodiscard]] UsesFound uses(std::vector<std::uint32_t> offsets, std::optional<PartByte> part = std::nullopt) const {
+    return en::gal::lodestar::uses(info, en::gal::SpanSource(bytes), ".text", offsets, part);
   }
 };
 
@@ -140,4 +170,89 @@ TEST_CASE("the uses of an object's places: one that sets a place alone, and one 
   CHECK(f.functions[2].kind == Function::Part);
   CHECK(f.functions[2].uses == std::vector<Use>{{0x1060, Use::Address, 0}});
   CHECK(f.functions[3].at == taker);
+}
+
+TEST_CASE("the uses of an object's places: a piece of a function is told with the function it is one of, and who calls that") {
+  Image g;
+  const std::uint32_t whole = g.function({0x53, 0x48, 0x8B, 0xD9, 0xC3});  // push rbx; mov rbx,rcx; ret
+  // movss [rbx+1074h],xmm0; mov [rbx+1070h],al; ret
+  const std::uint32_t piece = g.function({0xF3, 0x0F, 0x11, 0x83, 0x74, 0x10, 0, 0, 0x88, 0x83, 0x70, 0x10, 0, 0, 0xC3});
+  g.piece_of(whole, Image::kData + 0x100);
+  const std::uint32_t calls = g.function({0xE8, 0, 0, 0, 0, 0xC3});
+  g.call(calls, whole);
+  const UsesFound f = g.uses({0x1070, 0x1074});
+  REQUIRE(f.functions.size() == 1);
+  CHECK(f.functions[0].at == piece);
+  CHECK(f.functions[0].fragment);
+  CHECK(f.functions[0].whole == whole);
+  CHECK(f.functions[0].calls == 1);
+  CHECK(f.functions[0].callers == std::vector<std::uint32_t>{calls});
+  // A chain that leads out of the image is not followed: a piece all the same, of nobody knows what.
+  g.put<std::uint32_t>(Image::kData + 0x120, 0x0010'0000);
+  g.put<std::uint32_t>(Image::kData + 0x118, 0x0000'9000);
+  g.put<std::uint32_t>(Image::kData + 0x11C, 0x0000'8000);
+  const UsesFound lost = g.uses({0x1070, 0x1074});
+  CHECK(lost.functions[0].fragment);
+  CHECK(lost.functions[0].whole == 0);
+}
+
+TEST_CASE("who sets a byte of a part: those that take its address, those it is handed to, and the part's own table") {
+  Image g;
+  constexpr PartByte kSwitch{0x1038, 0x38};
+  // lea rdi,[rsi+1038h]; mov byte [rdi+38h],0; ret
+  const std::uint32_t inside = g.function({0x48, 0x8D, 0xBE, 0x38, 0x10, 0, 0, 0xC6, 0x47, 0x38, 0, 0xC3});
+  // lea rcx,[rbx+1038h]; call handed; call no_more (the register is no longer the part's); ret
+  const std::uint32_t taker = g.function({0x48, 0x8D, 0x8B, 0x38, 0x10, 0, 0, 0xE8, 0, 0, 0, 0, 0xE8, 0, 0, 0, 0, 0xC3});
+  // mov rbx,rcx; call wide; mov rcx,rbx; call small; ret; and a piece of it: mov byte [rbx+38h],1; ret
+  const std::uint32_t handed = g.function({0x48, 0x8B, 0xD9, 0xE8, 0, 0, 0, 0, 0x48, 0x8B, 0xCB, 0xE8, 0, 0, 0, 0, 0xC3});
+  const std::uint32_t piece = g.function({0xC6, 0x43, 0x38, 1, 0xC3});
+  g.piece_of(handed, Image::kData + 0x100);
+  const std::uint32_t wide = g.function({0x48, 0x89, 0x51, 0x38, 0xC3});  // mov [rcx+38h],rdx: eight bytes
+  const std::uint32_t small = g.leaf({0x84, 0xD2, 0x74, 0x01, 0xC3, 0x88, 0x51, 0x38, 0xC3});  // test dl,dl; jz +1; ret; mov [rcx+38h],dl
+  const std::uint32_t no_more = g.function({0xC6, 0x41, 0x38, 0, 0xC3});  // mov byte [rcx+38h],0: of something else
+  // mov rbx,rcx; lea rax,[rip+..]; mov [rbx+1038h],rax; ret
+  const std::uint32_t builder = g.function({0x48, 0x8B, 0xD9, 0x48, 0x8D, 0x05, 0, 0, 0, 0, 0x48, 0x89, 0x83, 0x38, 0x10, 0, 0, 0xC3});
+  const std::uint32_t table = Image::kData + 0x400;
+  g.put<std::uint32_t>(builder + 6, table - (builder + 10));
+  const std::uint32_t own = g.function({0x80, 0x49, 0x38, 1, 0xC3});  // or byte [rcx+38h],1
+  const std::uint32_t away = g.function({0xFF, 0x60, 0x10});          // jmp [rax+10h]
+  g.put<std::uint64_t>(table, Image::kBase + own);
+  g.put<std::uint64_t>(table + 8, Image::kBase + away);
+  g.put<std::uint64_t>(table + 16, Image::kBase + table);  // no function: the table has ended
+  g.put<std::uint64_t>(table + 24, Image::kBase + no_more);
+  // mov rcx,rbx; add rcx,1038h; jmp wide
+  const std::uint32_t adds = g.function({0x48, 0x8B, 0xCB, 0x48, 0x81, 0xC1, 0x38, 0x10, 0, 0, 0xE9, 0, 0, 0, 0});
+  g.call(taker + 7, handed);
+  g.call(taker + 12, no_more);
+  g.call(handed + 3, wide);
+  g.call(handed + 11, small);
+  g.call(adds + 10, wide);
+
+  const UsesFound f = g.uses({}, kSwitch);
+  CHECK(f.functions.empty());
+  CHECK(f.part.setters == std::vector<Setter>{{inside, 12, 0, Use::Writes, 0, false, 0},
+                                              {piece, 5, handed, Use::Writes, 1, false, taker},
+                                              {small, 9, 0, Use::Writes, 2, false, handed},
+                                              {own, 5, 0, Use::Changes, 1, true, table}});
+  CHECK(f.part.takers == 4);
+  CHECK(f.part.handed == 5);  // handed, wide, small, and the table's two
+  CHECK(f.part.tables == 1);
+  CHECK(f.part.indirect == 1);
+  CHECK(f.part.more == 0);
+  // Of another part, and where none is asked for: nobody.
+  CHECK(g.uses({}, PartByte{0x1040, 0x38}).part.setters.empty());
+  CHECK(g.uses({0x1068, 0x1070}).part.takers == 0);
+}
+
+TEST_CASE("who sets a byte of a part: it is handed on four calls deep and no further, and a ring of calls ends") {
+  Image g;
+  std::vector<std::uint32_t> all{g.function({0x48, 0x8D, 0x8B, 0x38, 0x10, 0, 0, 0xE8, 0, 0, 0, 0, 0xC3})};
+  for (int k = 0; k < 6; ++k) all.push_back(g.function({0xC6, 0x41, 0x38, 0, 0xE8, 0, 0, 0, 0, 0xC3}));  // sets it, and hands it on
+  g.call(all[0] + 7, all[1]);
+  for (std::size_t k = 1; k < 6; ++k) g.call(all[k] + 4, all[k + 1]);
+  g.call(all[6] + 4, all[1]);
+  const UsesFound f = g.uses({}, PartByte{0x1038, 0x38});
+  REQUIRE(f.part.setters.size() == 4);
+  CHECK(f.part.setters.back().at == all[4]);
+  CHECK(f.part.setters.back().depth == en::gal::lodestar::kMaxHands);
 }

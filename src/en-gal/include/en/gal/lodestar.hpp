@@ -1998,7 +1998,8 @@ struct References {
 // the address of something at most `kBeside` bytes before them or among them: a part of the object that is set by its own.
 // Told of each: where it begins in the image and how long it is, the places it reaches from those same registers (all of
 // them of Together, those within `kBeside` bytes of the others), how and of how many bytes, and the functions that call it
-// by a relative call. Numbers alone: no instruction, no byte.
+// by a relative call. Of a piece of a larger function, where that one begins, and then whoever calls that one. Numbers
+// alone: no instruction, no byte.
 struct Use {
   enum How : std::uint8_t { Reads = 0, Writes = 1, Changes = 2, Address = 3 };  // Changes: reads and writes; Address: takes it
   std::uint32_t offset = 0;
@@ -2012,19 +2013,45 @@ struct Function {
   Kind kind = Together;
   bool fragment = false;  // a piece of a larger function, whose beginning is elsewhere (or that can't be told)
   std::uint32_t at = 0, length = 0;
+  std::uint32_t whole = 0;             // where the function begins that it is a piece of (0: none, or it can't be told)
   std::vector<Use> uses;               // by offset, each kind once
   std::uint32_t more = 0;              // past the room for them
   std::uint32_t calls = 0;             // the relative calls and jumps to it
   std::vector<std::uint32_t> callers;  // the functions they stand in, by where they begin
 };
+// Who sets one byte, `byte`, of the part that stands at `part` of an object (the compass's switch, reached as +0x38 of
+// what stands at +0x1038). Gone after are the functions that take the part's address, whoever they hand it to as the first
+// argument, by a relative call, and the functions of the tables that are set at the part's start; each from its beginning
+// to its end as it stands, not as it runs. So each is a lead, and what is handed on by another way is counted alone.
+struct PartByte {
+  std::uint32_t part = 0, byte = 0;
+};
+struct Setter {
+  std::uint32_t at = 0, length = 0;
+  std::uint32_t whole = 0;  // as in Function
+  Use::How how = Use::Writes;
+  std::uint8_t depth = 0;     // calls from the one that takes the address; 0: that one
+  bool from_table = false;    // reached through a table of the part's
+  std::uint32_t from = 0;     // the function, or the table, that led to it
+  friend constexpr bool operator==(const Setter&, const Setter&) = default;
+};
+struct SettersFound {
+  std::vector<Setter> setters;  // by where they begin
+  // Functions that take the part's address, and those gone through after them; tables set at its start; calls by an
+  // address in memory that it is handed to (who they reach is not told); and what there was no room for.
+  std::uint32_t takers = 0, handed = 0, tables = 0, indirect = 0, more = 0;
+};
 struct UsesFound {
   std::vector<Function> functions;                    // by their kind, and where they begin
   std::array<std::uint32_t, Function::kKinds> met{};  // and how many of each there are
+  SettersFound part;                                  // where it is asked for
 };
+inline constexpr std::size_t kMaxSetters = 64, kMaxHanded = 2048, kMaxInTable = 64;
+inline constexpr std::uint8_t kMaxHands = 4;  // calls deep
 inline constexpr std::size_t kMaxUsers = 256, kMaxUsesOf = 64, kMaxCallers = 8;  // (users: of each kind)
 inline constexpr std::uint32_t kBeside = 0x40;
 [[nodiscard]] UsesFound uses(const ImageInfo& image, const ByteSource& source, std::string_view section,
-                             std::span<const std::uint32_t> offsets);
+                             std::span<const std::uint32_t> offsets, std::optional<PartByte> part = std::nullopt);
 
 // Objects of a manager's class in the image's own data: how many, and the first. Reported, never a name by itself.
 void set_in_data(InstancesFound& held, std::uint32_t id, std::uint32_t count, std::uint32_t first);
