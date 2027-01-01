@@ -1,6 +1,7 @@
 #include "en/shell/open_question.hpp"
 
 #include <algorithm>
+#include <functional>
 
 namespace en::shell {
 
@@ -167,6 +168,12 @@ bool OpenQuestion::fits(const TalkList& l) const {
   return lines->count >= held(l) && lines->count <= l.rows.size();
 }
 
+// A yes or no in the window of a list: nobody has seen one there yet (round 71), and every list of two lines that the
+// reader knows otherwise would look like it. So it is told by the way there alone, and where one can stand nothing is whole.
+bool OpenQuestion::in_list(const TalkList& l) const {
+  return l.box && open_->kind == Ui::Window::List && open_->list && !l.rows.empty() && open_->list->count == l.rows.size();
+}
+
 // Whether two of the reader's are one list of the talk's, which stands there once for each way to it.
 bool OpenQuestion::one(std::size_t a, std::size_t b) const {
   if (a == b || a >= lists_.size() || b >= lists_.size()) return a == b;
@@ -200,6 +207,7 @@ void OpenQuestion::find(std::uint64_t now_ms) {
       if (std::ranges::find(to, i) == to.end()) to.push_back(i);
     }
   };
+  const bool led = !before_ || (before_->answer && before_->sure);  // the way there is known
   Places all, first, pool, way;
   for (std::size_t i = 0; i < lists_.size(); ++i) {
     all.push_back(i);
@@ -222,20 +230,32 @@ void OpenQuestion::find(std::uint64_t now_ms) {
       }
       add(back, first);
       add(way, behind.empty() ? back : behind);
-      if (std::ranges::any_of(behind, [&](std::size_t i) { return fits(lists_[i]); })) n.how = "behind";
+      if (std::ranges::any_of(behind, [&](std::size_t i) { return fits(lists_[i]) || (led && in_list(lists_[i])); })) {
+        n.how = "behind";
+      }
       add(pool, behind);
       add(pool, back);
     }
     if (!before_->sure) pool = all;
   }
+  const auto boxed = [&](std::size_t i) { return in_list(lists_[i]); };
   const auto fitting = [&](Places of) {
     std::erase_if(of, [&](std::size_t i) { return !fits(lists_[i]); });
     return of;
   };
+  const bool maybe_box = std::ranges::any_of(pool, boxed);  // then a list of two lines isn't certain either
   open_->at = fitting(std::move(pool));
-  if (open_->at.empty()) open_->at = fitting(all);
-  open_->sure = whole_;
+  Places boxes = way;
   way = fitting(std::move(way));
+  if (way.empty() && led) {
+    std::erase_if(boxes, std::not_fn(boxed));
+    way = std::move(boxes);
+    add(open_->at, way);
+  }
+  if (open_->at.empty()) open_->at = fitting(all);
+  // The way there is known and what stands there isn't on it: something of the talk is otherwise than it was read.
+  const bool astray = led && way.empty();
+  open_->sure = whole_ && !maybe_box && !astray;
   if (way.empty() && whole_) {
     n.how = "only";
     way = open_->at;
@@ -250,7 +270,7 @@ void OpenQuestion::find(std::uint64_t now_ms) {
     n.how = "several";
     return;
   }
-  const std::size_t lines = l.box ? open_->question->count : open_->list->count;
+  const std::size_t lines = l.box && !boxed(way.front()) ? open_->question->count : open_->list->count;
   const bool every = lines == l.rows.size();
   if (!every && lines != held(l)) {
     n.how = "unsure";
@@ -261,7 +281,9 @@ void OpenQuestion::find(std::uint64_t now_ms) {
   for (const TalkList::Row& r : l.rows) {
     if (every || r.sure) now_->answers.push_back({r.answer, r.words, r.leads, r.sure});
   }
-  now_->whole = open_->kind && whole_ && held(l) == l.rows.size() && std::ranges::all_of(open_->at, same);
+  now_->whole = open_->kind && whole_ && held(l) == l.rows.size() && !maybe_box && !astray &&
+                std::ranges::all_of(open_->at, same);
+  n.box = l.box;
 }
 
 }  // namespace en::shell
