@@ -22,7 +22,7 @@ std::array<float, 4> turned(float way) { return {0, std::sin(way / 2), 0, std::c
 // Somebody at the middle, the Tarnished on a circle round them, and a writer that turns at once.
 struct Round {
   Facing facing;
-  std::optional<core::TurnOrder> order = core::TurnOrder{kGuide, true};
+  core::TurnOrder order{kGuide};
   Facing::In::Body body{{10, 2, -4}, turned(0)};
   std::array<float, 3> self{};
   bool open = false, refuses = false, slow_back = false;
@@ -92,26 +92,62 @@ TEST_CASE("facing: nobody is turned for a little, and whoever is follows as the 
   CHECK(r.look() == FacingAsk{});
 }
 
-TEST_CASE("facing: at the talk's end they stay as they stand, and go back when the order goes") {
+TEST_CASE("facing: they go back when the order goes, and the next one waits until they have") {
   Round r;
   r.stand(90);
   REQUIRE(r.look().what == What::Open);
-  r.order->face = false;
-  r.stand(200);
-  CHECK(r.look() == FacingAsk{});
-  r.order->face = true;  // spoken to again
-  CHECK(r.look().what == What::Aim);
   r.slow_back = true;
-  r.order.reset();
+  r.order = {};
   CHECK(r.look().what == What::Back);
   CHECK(r.look() == FacingAsk{});  // on the way: asked for once
   // Another is spoken to meanwhile: not before the first one is back.
-  r.order = core::TurnOrder{kOther, true};
+  r.order = {kOther};
   CHECK(r.look() == FacingAsk{});
   r.open = false;
-  CHECK(r.look() == FacingAsk{});
   CHECK(r.look().what == What::Open);
   CHECK(r.backs == 1);
+
+  // And the same one: the talk was opened again while they were on their way back.
+  Round same;
+  same.slow_back = true;
+  same.stand(90);
+  REQUIRE(same.look().what == What::Open);
+  same.order = {};
+  REQUIRE(same.look().what == What::Back);
+  same.order = {kGuide};
+  for (int i = 0; i < 5; ++i) CHECK(same.look() == FacingAsk{});
+  same.open = false;
+  CHECK(same.look().what == What::Open);
+}
+
+TEST_CASE("facing: a fight or a scene gives them back in one write, on their way back too") {
+  Round r;
+  r.stand(90);
+  REQUIRE(r.look().what == What::Open);
+  r.order = {std::nullopt, true};
+  CHECK(r.look().what == What::BackNow);
+  CHECK(r.look() == FacingAsk{});
+
+  Round slides;
+  slides.slow_back = true;
+  slides.stand(90);
+  REQUIRE(slides.look().what == What::Open);
+  slides.order = {};
+  REQUIRE(slides.look().what == What::Back);
+  slides.order = {std::nullopt, true};
+  CHECK(slides.look().what == What::BackNow);
+  CHECK(slides.look() == FacingAsk{});  // asked for once
+  slides.open = false;
+  CHECK(slides.look() == FacingAsk{});
+
+  Round low;  // given back for another reason, with the order still there
+  low.slow_back = true;
+  low.stand(90);
+  REQUIRE(low.look().what == What::Open);
+  low.body.head_m = 1.0f;
+  REQUIRE(low.look().what == What::Back);
+  low.order = {std::nullopt, true};
+  CHECK(low.look().what == What::BackNow);
 }
 
 TEST_CASE("facing: one the game moves is given back at once, and what the writer refuses or lets go of isn't begun again") {
@@ -129,9 +165,9 @@ TEST_CASE("facing: one the game moves is given back at once, and what the writer
   CHECK(no.look().what == What::Open);
   for (int i = 0; i < 5; ++i) CHECK(no.look() == FacingAsk{});
   no.refuses = false;
-  no.order.reset();
+  no.order = {};
   CHECK(no.look() == FacingAsk{});
-  no.order = core::TurnOrder{kGuide, true};  // the next talk may
+  no.order = {kGuide};  // the next talk may
   CHECK(no.look().what == What::Open);
   no.open = false;  // the game took them over
   no.stand(200);
@@ -175,14 +211,14 @@ TEST_CASE("facing: random talks: one held at a time, always given back once the 
     r.rest = static_cast<float>(some(360)) * kDegree;
     r.body.turn = turned(r.rest);
     for (int i = 0; i < 200; ++i) {
-      if (some(20) == 0) r.order = some(3) == 0 ? std::nullopt : std::optional(core::TurnOrder{some(2) != 0 ? kGuide : kOther, some(4) != 0});
+      if (some(20) == 0) r.order = some(3) == 0 ? core::TurnOrder{std::nullopt, some(3) == 0} : core::TurnOrder{some(2) != 0 ? kGuide : kOther};
       if (some(3) == 0) r.stand(static_cast<float>(some(360)), 0.1f * static_cast<float>(some(60)));
       if (some(40) == 0) r.body.feet[2] += 0.5f;
       if (r.open && some(30) == 0) r.open = false;
       r.look(some(10) != 0);
     }
     r.slow_back = false;
-    r.order.reset();
+    r.order = {};
     for (int i = 0; i < 3; ++i) r.look();
     if (r.open) {  // it was asked for before, and the writer is on its way
       r.open = false;

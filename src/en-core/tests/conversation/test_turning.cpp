@@ -14,9 +14,8 @@ const proto::ChrHandle kGuide{0x500}, kOther{0x600};
 
 struct Road {
   Turning turning;
-  Mono now = 10'000;
   std::optional<proto::ChrHandle> partner;
-  bool free = true, calm = true;
+  bool free = true, may = true, calm = true;
   proto::Chr guide, other;
   bool listed = true;
 
@@ -27,36 +26,42 @@ struct Road {
     other = guide;
     other.handle = kOther;
   }
-  std::optional<TurnOrder> look() {
-    now += 250;
+  TurnOrder look() {
     proto::WorldSnapshot s;
-    s.mono_ms = now;
     (void)s.chars.try_push_back(other);
     if (listed) (void)s.chars.try_push_back(guide);
-    return turning.step({now, &s, partner, free, calm});
+    return turning.step({&s, partner, free, may, calm});
   }
-  std::optional<TurnOrder> looks(int n) {
+  TurnOrder between() { return turning.step({nullptr, partner, free, may, calm}); }  // a step without a look
+  TurnOrder looks(int n) {
     for (int i = 1; i < n; ++i) look();
     return look();
   }
 };
 
-const TurnOrder kFaces{kGuide, true}, kStays{kGuide, false};
+const TurnOrder kFaces{kGuide}, kNobody{}, kAtOnce{std::nullopt, true};
 
 }  // namespace
 
 TEST_CASE("turning: the one talked with, who stands free, for as long as the talk lasts") {
   Road r;
-  CHECK_FALSE(r.looks(3));  // nobody talks
+  CHECK(r.looks(3) == kNobody);  // nobody talks
   r.partner = kGuide;
-  CHECK_FALSE(r.turning.step({r.now, nullptr, r.partner, true, true}));  // not before a look
+  CHECK(r.between() == kNobody);  // not before a look
   CHECK(r.look() == kFaces);
   CHECK(r.looks(400) == kFaces);
+  CHECK(r.between() == kFaces);
+  CHECK(r.turning.body() == kGuide);
+  r.partner.reset();
+  CHECK(r.between() == kNobody);  // with the talk's end, without waiting for a look
+  CHECK_FALSE(r.turning.body());
+  r.partner = kGuide;  // spoken to again
+  CHECK(r.look() == kFaces);
 
   Road sits;
   sits.free = false;  // sits, leans, or nobody knows
   sits.partner = kGuide;
-  CHECK_FALSE(sits.looks(5));
+  CHECK(sits.looks(5) == kNobody);
 }
 
 TEST_CASE("turning: nobody who is far, down, asleep, called, switched off, or resting in a pose") {
@@ -64,7 +69,7 @@ TEST_CASE("turning: nobody who is far, down, asleep, called, switched off, or re
     Road r;
     r.partner = kGuide;
     change(r.guide);
-    return r.looks(3).has_value();
+    return r.looks(3).body.has_value();
   };
   CHECK(begins([](proto::Chr& c) { c.dist_m = kTurnBeginM; }));
   CHECK_FALSE(begins([](proto::Chr& c) { c.dist_m = kTurnBeginM + 0.1f; }));
@@ -87,40 +92,40 @@ TEST_CASE("turning: a fight, a scene, a talk of the game's or the distance ends 
   CHECK(r.look() == kFaces);
   r.listed = false;
   CHECK(r.look() == kFaces);
-  CHECK_FALSE(r.look());
+  CHECK(r.look() == kNobody);
   r.listed = true;
   CHECK(r.look() == kFaces);  // there again, and the talk goes on
 
   r.calm = false;
-  CHECK_FALSE(r.turning.step({r.now, nullptr, r.partner, true, false}));  // without waiting for a look
-  CHECK_FALSE(r.look());
+  CHECK(r.between() == kAtOnce);  // without waiting for a look
+  CHECK(r.look() == kAtOnce);
   r.calm = true;
+  CHECK(r.look() == kFaces);
+  r.may = false;
+  CHECK(r.between() == kNobody);
+  r.may = true;
   CHECK(r.look() == kFaces);
   r.guide.dist_m = kTurnLeaveM;
   CHECK(r.look() == kFaces);
   r.guide.dist_m = kTurnLeaveM + 0.1f;
-  CHECK_FALSE(r.look());
+  CHECK(r.look() == kNobody);
 }
 
-TEST_CASE("turning: after the talk they stay as they stand while they are in view, and then go back") {
+TEST_CASE("turning: a fight that begins after the talk is told too, for whoever is on their way back") {
   Road r;
   r.partner = kGuide;
   REQUIRE(r.look() == kFaces);
   r.partner.reset();
-  CHECK(r.look() == kStays);
-  CHECK(r.looks(40) == kStays);
-  r.partner = kGuide;  // spoken to again
-  CHECK(r.look() == kFaces);
-  r.partner.reset();
-  r.guide.on_screen = false;
-  CHECK(r.looks(6) == kStays);  // 1,500 ms from the first look without them in view
-  CHECK_FALSE(r.look());
+  CHECK(r.look() == kNobody);
+  r.calm = false;
+  CHECK(r.between() == kAtOnce);
+}
 
-  // Another one is spoken to: the first is given back before, and the next look turns the second.
-  Road two;
-  two.partner = kGuide;
-  REQUIRE(two.look() == kFaces);
-  two.partner = kOther;
-  CHECK_FALSE(two.look());
-  CHECK(two.look() == TurnOrder{kOther, true});
+TEST_CASE("turning: another one is spoken to: the first is given back before, and the next look turns the second") {
+  Road r;
+  r.partner = kGuide;
+  REQUIRE(r.look() == kFaces);
+  r.partner = kOther;
+  CHECK(r.look() == kNobody);
+  CHECK(r.look() == TurnOrder{kOther});
 }

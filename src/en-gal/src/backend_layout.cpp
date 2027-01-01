@@ -31,9 +31,6 @@ struct Reached {
   ObjView view;
 };
 
-// A talk's window has a few lines, up to a dozen in the longest list a script makes.
-constexpr std::uint64_t kMostLines = 40;
-
 [[nodiscard]] bool plausible(std::uint64_t a) noexcept {
   return a >= 0x10000 && a % 8 == 0 && a < 0x0000'8000'0000'0000ull;
 }
@@ -225,7 +222,7 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       // Of a window that is of the other kind, or of neither, these are bytes of something else: a number that can be no
       // count of lines and no line is not told.
       if ((c == Cls::WindowList || c == Cls::WindowQuestion) && v.state == LayoutValue::kRead &&
-          v.value > kMostLines) {
+          v.value > proto::Ui::kMostLines) {
         v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
       }
       continue;

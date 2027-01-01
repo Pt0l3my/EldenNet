@@ -39,7 +39,7 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
-    "answer_held", "own_list", "wares", "said_again",
+    "answer_held", "own_list", "wares", "said_again", "game_question",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -324,7 +324,7 @@ def offered(run):
         return ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda at: (-at[1], at[0])))
 
     known = [f for f in lists if f.get("what") == "known"]
-    if lists:
+    if any(f.get("what") != "window" for f in lists):  # windows() tells those
         by = {}
         for f in known:
             by.setdefault(number(f, "row"), []).append(f)
@@ -389,6 +389,58 @@ def offered(run):
             s += ("" if own is None else "; ") + (f"the best is place {number(best, 'place')} with {number(best, 'pictured')} "
                                                   f"of {number(best, 'numbers')}")
         said.append(s + ".")
+    return said
+
+
+# How it was known which of a talk's lists or questions stood on the screen, or why it wasn't (the shell's OpenQuestion).
+WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen", "back": "the one before, or one above it",
+           "only": "no other has so many lines"}
+UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
+          "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
+
+
+def windows(run):
+    """The windows of choices that the game put up in a talk, whether it was known which each was, and what became of the
+    player's own words to them (O286). The window's places are leads: a choice that the list told doesn't have speaks
+    against them, or against the way there."""
+    seen = [f for k, f, _ in run if k == "own_list" and f.get("what") == "window"]
+    said = []
+
+    def counts(rows, key, words):
+        n = {w: sum(f.get(key) == k for f in rows) for k, w in words.items()}
+        return ", ".join(f"{w} {c}" for w, c in n.items() if c)
+
+    if seen:
+        told = [f for f in seen if f.get("how") in WINDOWS]
+        kinds = {"lines as a list alone": sum(bool(number(f, "list")) and not number(f, "question") for f in seen),
+                 "as a question alone": sum(bool(number(f, "question")) and not number(f, "list") for f in seen),
+                 "as both": sum(bool(number(f, "list")) and bool(number(f, "question")) for f in seen)}
+        s = (f"Windows of choices that the game put up: {len(seen)} (" +
+             ", ".join(f"{w} {c}" for w, c in kinds.items() if c) + f"); which it was is known for {len(told)}")
+        if told:
+            ms = sorted(number(f, "ms") for f in told)
+            s += f" ({counts(told, 'how', WINDOWS)}), after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most"
+        said.append(s + ".")
+        if len(told) < len(seen):
+            said.append(f"Not known for {len(seen) - len(told)}: {counts(seen, 'how', UNTOLD)}.")
+        wrong = sum(f.get("chose") == "other" for f in seen)
+        said.append("What was chosen in them: " + (counts(seen, "chose", {
+            "known": "an answer that it has", "left": "left without one", "some": "an answer, where it wasn't known which it is",
+            "none": "nothing that was seen"}) or "nothing") +
+            (f"; an answer that none of the lists it could be has: {wrong}, so a wrong one was told" if wrong else "") + ".")
+
+    notes = [f for k, f, _ in run if k == "game_question"]
+    if notes:
+        n = lambda what, ok=None: sum(f.get("what") == what and (ok is None or f.get("ok") == ok) for f in notes)
+        done = sorted(number(f, "ms") for f in notes if f.get("what") == "done")
+        said.append(f"The game's choices shown with their answers: {n('opened')}, {n('opened', '1')} of them certain enough to "
+                    f"choose from. The player's own words gave an answer {times(n('said'))} ({n('said', '1')} by rule, "
+                    f"{n('said', '0')} by the model) and none {times(n('neither'))}; the person spoke of the choice "
+                    f"{times(n('told'))}" + (f", and {times(n('failed'))} no line of theirs came" if n("failed") else "") + ".")
+        if n("asked") or n("by_hand"):
+            said.append(f"Choices made for the player: {n('asked')} begun, {len(done)} came about" +
+                        (f", the slowest after {done[-1]} ms" if done else "") +
+                        f"; left to the player's own hand: {n('by_hand')}.")
     return said
 
 
@@ -570,6 +622,7 @@ def answer(run):
     said += repeated(run)
     said += taken(run)
     said += offered(run)
+    said += windows(run)
     said += blacked_out(run)
     said += faults
     if failed:

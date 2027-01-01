@@ -339,6 +339,9 @@ msg::ChoicesFound choices(std::uint32_t id) {
   };
   msg::ChoicesFound::List box, list, behind;
   box.box = box.first = true;
+  box.mark = 77;
+  box.says = 900;
+  box.words = "Is it you?";
   box.rows = {row(1, true, "", Leads::Lines), row(2, true, "", Leads::Nothing)};
   list.first = true;
   list.rows = {row(1, true, "See the lamps", Leads::Calls), row(2, true, "Ask after the ford", Leads::Lines),
@@ -385,6 +388,19 @@ TEST_CASE("talk scripts: a person's own list: the entries that hold of the one t
   CHECK(heard[0].rows->mute == 1);  // it holds, and nobody knows its words
   CHECK(heard[0].rows->asks == std::vector<std::uint32_t>{15});
   CHECK(heard[0].rows->needs == std::vector<std::uint32_t>{7003});
+  // And every list and question of the talk, those that aren't sure without words.
+  const std::vector<TalkList>& every = heard[0].rows->every;
+  REQUIRE(every.size() == 3);
+  TalkList box;
+  box.mark = 77;
+  box.box = box.first = true;
+  box.words = "Is it you?";
+  box.rows = {{1, "", true, Leads::Talk}, {2, "", true, Leads::Leave}};
+  CHECK(every[0] == box);
+  CHECK(every[1].rows[0] == TalkList::Row{1, "See the lamps", true, Leads::Shop});
+  CHECK(every[1].rows[2] == TalkList::Row{3, "", false, Leads::Talk});
+  CHECK(every[2].under == std::vector<TalkList::Under>{{1, 1}});
+  CHECK_FALSE(every[2].first);
   const auto notes = r.scripts.take_notes();
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].what == What::Rows);

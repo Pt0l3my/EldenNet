@@ -185,6 +185,12 @@ struct Told {
   std::uint32_t leaving_ms = 0;  // of a look: from our last word to its rest
 };
 
+// A body's heading as the game keeps it: a rotation in four numbers, for somebody upright (0, y, 0, w). turn.hpp.
+struct Heading {
+  float x = 0, y = 0, z = 0, w = 1;
+};
+static_assert(sizeof(Heading) == 16);
+
 class Memory {
  public:
   virtual ~Memory() = default;
@@ -192,6 +198,9 @@ class Memory {
   [[nodiscard]] virtual bool plain(std::uint64_t address, std::uint32_t size) noexcept = 0;
   [[nodiscard]] virtual bool read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept = 0;
   virtual bool write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept = 0;
+  // A heading whole, in one copy each: for the Turner alone, and never there where nobody is turned.
+  [[nodiscard]] virtual bool read_heading(std::uint64_t, Heading&) noexcept { return false; }
+  virtual bool write_heading(std::uint64_t, const Heading&) noexcept { return false; }
 };
 
 class Ledger {

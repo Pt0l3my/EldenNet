@@ -317,6 +317,23 @@ TEST_CASE("the run is to read first when the count is outside its range, or ther
   CHECK_FALSE(none.found.classes.empty());
 }
 
+TEST_CASE("a trial's steps that changed nothing are told by the press before them; a look and a learning never are") {
+  lodestar::TrialsFound f;
+  CHECK(f.idle() == 0);
+  // what, press, begun, ended, why, refused, opened, lines, learned, after its press
+  const auto add = [&](std::uint32_t what, std::uint32_t mark, std::uint32_t opened) {
+    f.spans.insert(f.spans.end(), {what, mark, 1, 1, 0, 0, opened, 0, 0, 70});
+  };
+  add(0, 1, 0);
+  add(2, 2, 0);
+  add(14, 4, 0);
+  add(15, 6, 1);
+  add(15, 8, 0);
+  CHECK(f.idle() == ((1u << 4) | (1u << 8)));
+  add(12, 40, 0);  // past the word's bits
+  CHECK(f.idle() == ((1u << 4) | (1u << 8)));
+}
+
 TEST_CASE("the report is numbers, words and labels: it lints clean, and its vocabulary has no key for bytes") {
   const Run r = run(build_sample(), kSampleLeads);
   const auto text = lodestar::write_report(r.found);
@@ -329,7 +346,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 55") != std::string::npos);
+  CHECK(text->find("\"schema\": 57") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -848,6 +865,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       turns.walked = {190'000, 180'000, 4, 1, 60, 58, 2, 1, 900, 900, 0, 0};
       turns.by_depth = {2, 270, 4'000};
       turns.passes = {1, 180'000, 3, 5'100, 0, 0};
+      turns.by_marks = turns.missed = true;
+      turns.stirs = 4'321;
       with.turns = turns;
       const auto turning = lodestar::write_report(with);
       REQUIRE(turning.has_value());
@@ -855,7 +874,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
            {"\"turn_looks\": 1200", "\"turn_stage\": 4", "\"turn_again\": 2", "\"turn_statics\": 310",
             "\"turn_kept_bytes\": 90000000", "\"turn_deepest\": true", "\"turn_followed\": 77", "\"turn_holders\": 31",
             "\"turn_degrees\": 290", "\"turn_full\": false", "\"turn_walks\": [190000, 180000, 4, 1, 60, 58, 2, 1, 900, 900, 0, 0]",
-            "\"turn_by_depth\": [2, 270, 4000]", "\"turn_passes\": [1, 180000, 3, 5100, 0, 0]"}) {
+            "\"turn_by_depth\": [2, 270, 4000]", "\"turn_passes\": [1, 180000, 3, 5100, 0, 0]",
+            "\"turn_by_marks\": true", "\"turn_missed\": true", "\"turn_stirs\": 4321"}) {
         CAPTURE(word);
         CHECK(turning->find(word) != std::string::npos);
       }
@@ -986,7 +1006,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 55);
+  CHECK(v.schema == 57);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

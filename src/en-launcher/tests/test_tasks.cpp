@@ -1018,6 +1018,25 @@ TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title an
   CHECK(tasks.back().detail.find("no time limit") != std::string::npos);
 }
 
+TEST_CASE("tasks: a wait without words of its own is told hands off only where its title says to stand") {
+  en::gal::job::JobFile file;
+  for (const char* title : {"Stand still", "He is turned back: stand still and watch", "Hands off: the second line lit",
+                            "Talk to him now, and stay behind him", "Block and dodge"}) {
+    en::gal::job::Step step;
+    step.wait = true;
+    step.seconds = 5;
+    step.title = title;
+    file.steps.push_back(step);
+  }
+  const std::vector<Task> tasks = job_tasks(file);
+  REQUIRE(tasks.size() == 7);
+  for (std::size_t i = 1; i <= 5; ++i) {
+    CAPTURE(tasks[i].title);
+    CHECK((tasks[i].detail.find("Hands off") != std::string::npos) == (i <= 3));
+    CHECK((tasks[i].detail.find("ends by itself") != std::string::npos) == (i > 3));
+  }
+}
+
 TEST_CASE("tasks: a job file's steps between the wait at the title and the end, word for word, with the marks it has") {
   namespace job = en::gal::job;
   for (const std::string_view text : {std::string_view(kP50Tables), std::string_view(kP50Place),

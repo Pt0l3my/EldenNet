@@ -4,9 +4,10 @@
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
  *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
- *   the flags of a talk that the caller names, which movements that the caller names a character's body has and where a
- *   script has a body that the caller names play one, how many images of one kind have which form, or counts over the talk
- *   scripts, the voices' recordings, the characters' models and their colours. It never hands over a file, takes no path within the
+ *   the flags of a talk that the caller names, which movements that the caller names a character's body has, which of its
+ *   movements turn it on the spot, where a script has a body that the caller names play one, how many images of one kind
+ *   have which form, or counts over the talk scripts, the voices' recordings, the characters' models and their colours.
+ *   It never hands over a file, takes no path within the
  *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
  *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
@@ -25,7 +26,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 27u
+#define EN_DK_ABI 28u
 
 #ifdef __cplusplus
 extern "C" {
@@ -411,6 +412,40 @@ typedef struct en_dk_movement_count {
 
 /* `movement` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_movement)(void* context, const en_dk_movement* movement);
+
+/* A movement that turns a character's body on the spot, or that a caller named (DataPiler DP67): the way of the body as a
+ * whole, from its first moment to its last, and nothing of how its limbs move. */
+enum { /* what the movement's file says of that way */
+  EN_DK_WAY_NONE = 0,    /* there is no such movement */
+  EN_DK_WAY_STILL = 1,   /* it has none: nothing but the limbs moves */
+  EN_DK_WAY_READ = 2,
+  EN_DK_WAY_UNCLEAR = 3, /* something like it is there, and doesn't hold together */
+  EN_DK_WAY_OTHER = 4    /* the file isn't laid out as is known here */
+};
+typedef struct en_dk_turning {
+  uint32_t number;
+  uint32_t named;  /* 1 when the caller asked for it, so that it is told whatever it does */
+  uint32_t says;   /* EN_DK_WAY_; what follows is 0 but for EN_DK_WAY_READ */
+  int32_t turns;   /* tenths of a degree, those past a whole turn as well; the sign is the side */
+  uint32_t moves;  /* millimetres from where it begins to where it ends */
+  uint32_t lasts;  /* milliseconds */
+} en_dk_turning;
+
+typedef struct en_dk_turning_count {
+  uint32_t binders; /* of the character's movements, that are there */
+  uint32_t unread;  /* of them, those that can't be read */
+  uint32_t why;     /* the first of them: an EN_DK_ number */
+  uint32_t files;   /* movements that have a file, each once: the four next together */
+  uint32_t other, still, unclear, read; /* by what their files say, as in EN_DK_WAY_ */
+  uint32_t again;   /* further files of the same movements */
+  uint32_t agree;   /* of those read, as long as the curves of the limbs say */
+  uint32_t turned;  /* of those read, that turn the body by 20 degrees or more, wherever it ends */
+  uint32_t to_one[4], to_other[4]; /* of these, on the spot (it ends less than a metre away), by the side, above zero first,
+                                      and how far: below 67.5 degrees, 112.5, 157.5, and more */
+} en_dk_turning_count;
+
+/* `turning` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_turning)(void* context, const en_dk_turning* turning);
 
 /* A step in a map's event script that has a body that a caller named play a movement (DataPiler DP66). */
 typedef struct en_dk_play {
@@ -959,6 +994,14 @@ EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t*
  * can't all be read, or whose tables can't, may have more than is told. */
 EN_DK_API int32_t en_dk_movements(en_dk_game* game, uint32_t character, const uint32_t* wanted, uint32_t wanted_count,
                                   en_dk_take_movement take, void* context, en_dk_movement_count* count);
+
+/* Hands over what the body of the character `character` does as a whole in each of the movements `wanted`, in that order,
+ * and then in every other of its movements that turns it on the spot, by their numbers. `wanted_count` is 0 to
+ * EN_DK_MOVEMENTS_MOST, `character` and EN_DK_NOT_FOUND as in en_dk_movements. How a movement's file is laid out and where
+ * the way stands in it are leads: they are borne out when agree is next to read, and other and unclear next to nothing.
+ * Only a movement's own file is read: one that takes another's is told by en_dk_movements. */
+EN_DK_API int32_t en_dk_turnings(en_dk_game* game, uint32_t character, const uint32_t* wanted, uint32_t wanted_count,
+                                 en_dk_take_turning take, void* context, en_dk_turning_count* count);
 
 /* Hands over every step in one map's event script that has one of the bodies or groups `wanted` play a movement or turn to
  * another, each once, and nothing of any other body. A step of another kind is handed over when it holds one of them and

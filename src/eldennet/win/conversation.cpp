@@ -268,6 +268,9 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
 #if EN_HAND
     hand_want(out.hide_lines);
 #endif
+#if EN_HAND_TURN
+    turn_want(out.turn);
+#endif
     rows_want(s, out.rows_want);
     if (out.key) {
       Line l("key");

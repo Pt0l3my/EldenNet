@@ -1621,7 +1621,7 @@ struct PointsFound {
   std::uint64_t changes = 0, bytes = 0;                      // a point's new places written; the file's bytes
   std::uint32_t breaks = 0;                                  // steps of a way that led elsewhere later on
   std::uint32_t turns_cut = 0;                               // looks whose time did not reach every kept object
-  std::uint32_t left = 0;                                    // walks given up, as the body had gone
+  std::uint32_t left = 0;                                    // walks given up: the body had gone, or was hardly there yet
   std::uint32_t probes_most = 0;                             // the longest search of a walk's table for one address
   bool full = false;                                         // the file's cap was met
   std::vector<std::uint32_t> walked, under_way;
@@ -1645,6 +1645,9 @@ struct TurnsFound {
   std::uint32_t followed = 0, followed_more = 0;  // numbers followed; and those beyond the room
   std::uint32_t holders = 0, holders_more = 0;    // objects on the way to one whose still numbers were read; and beyond the room
   std::uint32_t turned = 0;                       // degrees the view has turned while they were
+  bool by_marks = false, missed = false;          // a list's marker's search; and one of its presses came too soon
+  std::uint64_t stirs = 0;                        // changes told of small numbers on the way to a marker's
+  std::uint32_t places = 0, places_more = 0;      // of a place's search: objects that hold it; and those past the room
   std::uint64_t changes = 0, bytes = 0;           // new values written; the file's bytes
   std::uint32_t cut = 0;                          // looks whose time did not reach every number followed
   bool full = false;                              // the file's cap was met
@@ -1670,7 +1673,10 @@ struct WordsFound {
 // no handle and no number of a line.
 //   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
 //     3 its texts, 4 its voices, 5 both, 6 its voices at a number near that no sound has, 7 at one far off, 8 as 6 and the
-//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone), its press, whether it began and ended, why it ended early (Director::Why),
+//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone, 12 a
+//     body turned by its heading's first place, 13 by all of them, 14 the compass put away by one write of its switch, 15
+//     by one whenever the game puts it on), its press, whether it began and ended, why it ended
+//     early (Director::Why),
 //     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
 //     and when after its press it began.
 //   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
@@ -1679,16 +1685,28 @@ struct WordsFound {
 //   lines: rows of kLineColumns, a line spoken in a step of the talk's each, never by its number: the press before it,
 //     which it is of the lines since that press (from 1), its place in the talk learned (from 1; 0 for another), when it
 //     began after the first one there, and how long it stood, in ms.
+//   turns: rows of kTurnColumns, a body turned each (first-writes §9): its span's row, how it ended (TurnEnd), the places
+//     of the heading that were led, how long it was open and of that on the way back in ms, the file's looks, those after
+//     which we wrote, how far it went from rest in tenths of a degree, and the ways asked for; then of each of four
+//     places the looks that found ours there, what stood there before, and another heading.
+//   switches: rows of kSwitchColumns, a time the compass was put away each (first-writes §10): its span's row, how it
+//     ended (SwitchEnd), how long it was off and of that waiting to go back in ms, the file's looks, our writes, the looks
+//     that found it off, on again, and with a menu open (not judged), and after how long it was first on again, in
+//     microseconds (all ones: never).
 //   sound: the silent sounds, never by their numbers: how the asking went (0 no step wants one, 1 not asked or not yet
 //     answered, 2 found, 3 there is none, 4 no answer), then of the longest and of the shorter one each where it lies
 //     (0 there is none, 1 with the person's own voices, 2 in the common ones) and how long it lasts, in ms.
 struct TrialsFound {
-  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5;
+  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5, kTurnColumns = 21,
+                               kSwitchColumns = 10;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
   std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
   std::array<std::uint32_t, 5> sound{};
-  std::vector<std::uint32_t> spans, places, lines;
+  std::vector<std::uint32_t> spans, places, lines, turns, switches;
+  // By the press before it, a bit each: the steps that were to change something and took no place at all, whatever the
+  // reason. (A look and the learning of a talk change nothing.)
+  [[nodiscard]] std::uint32_t idle() const noexcept;
 };
 
 struct TapeFound {
@@ -1972,6 +1990,41 @@ struct References {
 [[nodiscard]] std::vector<References> references(const ImageInfo& image, const ByteSource& source,
                                                  std::string_view section, std::span<const std::uint32_t> rvas,
                                                  std::size_t max);
+
+// Which functions of the image use certain places of one object together (package 77: the compass's switch, which the game
+// sets in every frame; read-only, and nothing is run or hooked). `offsets`: the places in the object, as a job names them.
+// Three kinds of function count, each by what it reaches from registers, a register and a number: Together, two of the
+// places at least (or the one asked for); Sets, one of them alone, which it writes; and Part, none of these, but it takes
+// the address of something at most `kBeside` bytes before them or among them: a part of the object that is set by its own.
+// Told of each: where it begins in the image and how long it is, the places it reaches from those same registers (all of
+// them of Together, those within `kBeside` bytes of the others), how and of how many bytes, and the functions that call it
+// by a relative call. Numbers alone: no instruction, no byte.
+struct Use {
+  enum How : std::uint8_t { Reads = 0, Writes = 1, Changes = 2, Address = 3 };  // Changes: reads and writes; Address: takes it
+  std::uint32_t offset = 0;
+  How how = Reads;
+  std::uint8_t size = 0;  // bytes; 0: not told
+  friend constexpr bool operator==(const Use&, const Use&) = default;
+};
+struct Function {
+  enum Kind : std::uint8_t { Together = 0, Sets = 1, Part = 2 };
+  static constexpr std::size_t kKinds = 3;
+  Kind kind = Together;
+  bool fragment = false;  // a piece of a larger function, whose beginning is elsewhere (or that can't be told)
+  std::uint32_t at = 0, length = 0;
+  std::vector<Use> uses;               // by offset, each kind once
+  std::uint32_t more = 0;              // past the room for them
+  std::uint32_t calls = 0;             // the relative calls and jumps to it
+  std::vector<std::uint32_t> callers;  // the functions they stand in, by where they begin
+};
+struct UsesFound {
+  std::vector<Function> functions;                    // by their kind, and where they begin
+  std::array<std::uint32_t, Function::kKinds> met{};  // and how many of each there are
+};
+inline constexpr std::size_t kMaxUsers = 256, kMaxUsesOf = 64, kMaxCallers = 8;  // (users: of each kind)
+inline constexpr std::uint32_t kBeside = 0x40;
+[[nodiscard]] UsesFound uses(const ImageInfo& image, const ByteSource& source, std::string_view section,
+                             std::span<const std::uint32_t> offsets);
 
 // Objects of a manager's class in the image's own data: how many, and the first. Reported, never a name by itself.
 void set_in_data(InstancesFound& held, std::uint32_t id, std::uint32_t count, std::uint32_t first);

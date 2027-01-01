@@ -470,6 +470,8 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--look-emptied") o.look_emptied = true;
+    else if (n == L"--turns") ok = p.number(o.turns) && o.turns >= 1 && o.turns <= 4;
+    else if (n == L"--walk-turn") ok = p.number(o.walk_turn) && o.walk_turn != 0;
     else if (n == L"--line-sheet") o.line_sheet = true;
     else if (n == L"--shop") o.shop = true;
     else if (n == L"--end-on-change") ok = p.number(o.end_on_change);
@@ -478,6 +480,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--save-rests") ok = p.numbers(o.save_rests);
     else if (n == L"--save-file") ok = p.value(o.save_file);
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
+    else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
     else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
     else if (n == L"--window-width") ok = p.number(o.window_width) && o.window_width >= 200 && o.window_width <= 4000;
@@ -504,12 +507,18 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--near-off") ok = p.numbers(o.near_off) && o.near_off.size() % 3 == 0;
     else if (n == L"--near-list") ok = p.numbers(o.near_list) && o.near_list.size() % 3 == 0;
     else if (n == L"--near-rig") ok = p.numbers(o.near_rig) && o.near_rig.size() == 2;
+    else if (n == L"--near-rows") ok = p.numbers(o.near_rows) && !o.near_rows.empty();
     else if (n == L"--joints") ok = p.numbers(o.joints) && (o.joints.size() == 2 || o.joints.size() == 3);
     else if (n == L"--near-life") ok = p.numbers(o.near_life) && o.near_life.size() % 4 == 0;
     else if (n == L"--throw-spans") ok = p.numbers(o.throw_spans) && o.throw_spans.size() % 2 == 0;
     else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
     else if (n == L"--own-menu") ok = p.numbers(o.own_menu) && o.own_menu.size() % 2 == 0;
+    else if (n == L"--compass-switch") ok = p.number(o.compass_switch) && o.compass_switch >= 1 && o.compass_switch <= 2;
+    else if (n == L"--compass-menu") ok = p.number(o.compass_menu) && o.compass_menu != 0;
+    else if (n == L"--hud-off") ok = p.numbers(o.hud_off) && o.hud_off.size() % 2 == 0;
+    else if (n == L"--quick-turns") ok = p.numbers(o.quick_turns) && !o.quick_turns.empty() && o.quick_turns.size() % 2 == 0;
     else if (n == L"--view-turns") ok = p.numbers(o.view_turns) && !o.view_turns.empty() && o.view_turns.size() % 2 == 0;
+    else if (n == L"--list-marker") ok = p.numbers(o.list_marker) && !o.list_marker.empty() && o.list_marker.size() % 2 == 0;
     else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
     else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
                                       std::ranges::none_of(std::array{0u, 7u, 4321u}, [&](std::uint32_t g) { return g == o.foe_flag[0] / 1000; });
@@ -797,7 +806,7 @@ void print_usage() {
       "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --joints S,E[,1]  --look-emptied  --line-sheet  --shop  --talk-run LINE,MS[,...]  --sounds VOICE,MS[,...]  --talk-press-ms T[,...]  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --near-rows ROW[,...]  --joints S,E[,1]  --look-emptied  --line-sheet  --shop  --talk-run LINE,MS[,...]  --sounds VOICE,MS[,...]  --talk-press-ms T[,...]  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
       "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
@@ -814,7 +823,9 @@ void print_usage() {
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
       "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
-      "  --view-turns T,DEG[,T,DEG...]",
+      "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
+      "  --quick-turns T,T[,T,T...]",
+      "  --list-marker T,LINE[,T,LINE...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
@@ -923,7 +934,9 @@ int run(HINSTANCE instance) {
       press_key_into(window, k.vk, k.scan, k.hold);
       by_hand = true;
     }
-    if (o.end_on_change != 0 && change_frame == 0 && fakegame::sheet_changed()) change_frame = frame;
+    if (o.end_on_change != 0 && change_frame == 0 && (fakegame::sheet_changed() || fakegame::body_turned() || fakegame::compass_away())) {
+      change_frame = frame;
+    }
     if (change_frame != 0 && frame == change_frame + o.end_on_change && window != nullptr) {
       press_key_into(window, VK_END, 0x4F, 0);
     }
@@ -1064,6 +1077,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int) {
   using namespace fakegame;
   g_started = now_s();
   g_game_thread = GetCurrentThreadId();
+  // One of the five functions that the probe looks for in a game's import tables (its log's stage=imports).
+  static volatile SHORT asked = GetKeyState(VK_CAPITAL);
+  (void)asked;
   int argc = 0;
   wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   Options opts;

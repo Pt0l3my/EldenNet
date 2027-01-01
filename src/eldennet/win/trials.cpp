@@ -1,6 +1,7 @@
 #include "trials.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <span>
 #include <utility>
 
@@ -13,6 +14,9 @@ namespace {
 
 namespace trial = en::trial;
 using en::gal::ErBackend;
+
+// How long somebody whom the list of who is near lacks is still looked at where they stood: a few looks.
+constexpr std::uint64_t kMissedUs = 1'000'000;
 
 std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
   std::vector<trial::Span> out;
@@ -32,6 +36,10 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
       case en::gal::job::Trial::Mute: s.what = trial::What::Mute; break;
       case en::gal::job::Trial::MuteShort: s.what = trial::What::MuteShort; break;
       case en::gal::job::Trial::MuteBoth: s.what = trial::What::MuteBoth; break;
+      case en::gal::job::Trial::Turn: s.what = trial::What::Turn; break;
+      case en::gal::job::Trial::TurnAll: s.what = trial::What::TurnAll; break;
+      case en::gal::job::Trial::SwitchOff: s.what = trial::What::SwitchOff; break;
+      case en::gal::job::Trial::SwitchHold: s.what = trial::What::SwitchHold; break;
     }
     s.mark = t.mark;
     s.from_ms = t.from_ms;
@@ -41,12 +49,36 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
   return out;
 }
 
+// How somebody stands, and the way from them to `me`: a heading of 0 looks along the negative third axis (first-writes
+// §9). An animation from 700 to 799 is a rest in a pose; one that was not read may be.
+trial::Stance stance_of(const ErBackend::TurnPlace& at, const std::optional<std::array<float, 3>>& me) noexcept {
+  trial::Stance s;
+  s.copies = at.copies;
+  s.at = at.at;
+  for (std::size_t i = 0; i < at.copies; ++i) s.is[i] = {at.is[i][0], at.is[i][1], at.is[i][2], at.is[i][3]};
+  s.part[0] = {at.motion_at, at.motion, 8, 0};
+  s.part[1] = {at.copied_at, at.copied, 8, 0};
+  s.guards = at.copied != 0 ? 2 : 1;
+  s.place = at.pos;
+  s.rests = !at.animation || (*at.animation >= 700 && *at.animation <= 799);
+  if (me) {
+    const float x = (*me)[0] - at.pos[0], z = (*me)[2] - at.pos[2];
+    s.to_told = std::hypot(x, z) >= 0.4f;
+    s.to = std::atan2(-x, -z);
+  }
+  return s;
+}
+
 }  // namespace
 
 Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job, std::wstring reader, std::string game)
     : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_), pipe_(std::move(reader)),
       ask_(pipe_, std::string(kVersionLabel), std::move(game)) {
-  if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what != trial::What::Look; })) sheet_ = 1;
+  turns_ = std::ranges::any_of(spans_, [](const trial::Span& s) { return trial::turns(s.what); });
+  switches_ = std::ranges::any_of(spans_, [](const trial::Span& s) { return trial::switches(s.what); });
+  if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what == trial::What::Row || trial::talks(s.what); })) {
+    sheet_ = 1;
+  }
   if (std::ranges::any_of(spans_, [](const trial::Span& s) {
         return s.what == trial::What::Mute || s.what == trial::What::MuteShort || s.what == trial::What::MuteBoth;
       })) {
@@ -57,6 +89,8 @@ Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job, std::wst
     found->spans.reserve(spans_.size() * en::gal::lodestar::TrialsFound::kSpanColumns);
     found->places.reserve(std::size_t{trial::Ledger::kTold} * en::gal::lodestar::TrialsFound::kPlaceColumns);
     found->lines.reserve(trial::Director::kStood * en::gal::lodestar::TrialsFound::kLineColumns);
+    found->turns.reserve(std::size_t{en::ledger::Turner::kTurns} * en::gal::lodestar::TrialsFound::kTurnColumns);
+    found->switches.reserve(std::size_t{en::ledger::Switcher::kTimes} * en::gal::lodestar::TrialsFound::kSwitchColumns);
   }
 }
 
@@ -73,7 +107,8 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   }
   if (look.marks != marks_) {
     marks_ = look.marks;
-    chosen_ = 0;
+    chosen_ = chosen_at_ = 0;
+    hand_us_.reset();
   }
   const std::int32_t hp = alone.hp ? alone.hp->cur : 0;
   trial::Seen seen;
@@ -92,31 +127,65 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   if (chosen_ == 0 && alone.offer.at_hand && alone.offer.shown.value_or(0.0f) > 0.0f) {
     chosen_ = alone.offer.at_hand_handle.value_or(0);
   }
+  // Or, for a turn, the one who speaks: the offer goes as a talk begins, and may be gone before the first look.
+  if (chosen_ == 0 && turns_ && seen.line != 0 && alone.talk.speaker &&
+      std::ranges::any_of(people, [&](const auto& n) { return n.handle == *alone.talk.speaker; })) {
+    chosen_ = *alone.talk.speaker;
+  }
   trial::Person person;
   const auto one = std::find_if(people.begin(), people.end(), [&](const auto& n) { return n.handle == chosen_; });
-  if (chosen_ != 0 && one != people.end()) {
-    if (const auto place = backend.look_place(gt, one->at); place && place->handle == chosen_) {
+  const bool listed = chosen_ != 0 && one != people.end();
+  if (listed) {
+    chosen_at_ = one->at;
+    chosen_us_ = look.now_us;
+  }
+  // The game fills that list anew while we read it, and about one look in fifty finds somebody at hand not on it
+  // (round 68). They are looked at where they stood, by the same handle: whoever is gone has none there.
+  if (chosen_ != 0 && chosen_at_ != 0 && look.now_us - chosen_us_ <= kMissedUs) {
+    if (const auto place = backend.look_place(gt, chosen_at_); place && place->handle == chosen_) {
       person.handle = place->handle;
       person.handle_at = place->handle_at;
       person.speech = place->speech;
       person.speech_at = place->speech_at;
       person.look_at = place->looks_at;
       person.looks = place->looks;
-      // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk.
-      const bool at_hand = alone.offer.at_hand && alone.offer.at_hand_handle == chosen_;
-      person.distance_cm = one->distance >= 0.0f && one->distance < 1000.0f
-                               ? static_cast<std::uint32_t>(one->distance * 100.0f)
-                               : at_hand ? 0u : 0xFFFF'FFFFu;
-      person.fit = !one->dead;
+      // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk. One look
+      // may catch that list so and miss the offer: they were at hand a moment ago all the same.
+      if (alone.offer.at_hand && alone.offer.at_hand_handle == chosen_) hand_us_ = look.now_us;
+      const bool at_hand = hand_us_ && look.now_us - *hand_us_ <= kMissedUs;
+      const float apart_m = listed ? one->distance : chosen_m_;
+      chosen_m_ = apart_m;
+      person.distance_cm = apart_m >= 0.0f && apart_m < 1000.0f ? static_cast<std::uint32_t>(apart_m * 100.0f)
+                           : at_hand                           ? 0u
+                                                               : 0xFFFF'FFFFu;
+      person.fit = !place->dead;
+      if (turns_) {
+        if (const auto how = backend.turn_place(gt, chosen_at_); how && how->handle == chosen_) {
+          person.stance = stance_of(*how, alone.pos);
+          // Metres, from where the two stand: the list's own number is none while a talk is offered or held (round 57).
+          person.distance_cm = 0xFFFF'FFFFu;
+          if (alone.pos) {
+            const auto& me = *alone.pos;
+            const float apart = std::hypot(how->pos[0] - me[0], how->pos[1] - me[1], how->pos[2] - me[2]);
+            if (apart < 1000.0f) person.distance_cm = static_cast<std::uint32_t>(apart * 100.0f);
+          }
+        }
+      }
       seen.person = &person;
       seen.me = place->player;
+    }
+  }
+  if (switches_) {
+    if (const auto at = backend.switch_place(gt)) {
+      seen.compass = {true, {trial::Guard{at->object_at, at->object, 8, 0}, trial::Guard{at->object, at->cls, 8, 0}},
+                      at->address, at->cover};
     }
   }
   if (sound_[0] == 1) hand_sounds();
   director_.look(seen);
   gt_ = nullptr;
   backend_ = nullptr;
-  block::probe_change(row_stands());
+  block::probe_change(row_stands(), api_.stopped() != 0);
   tell(mine_);
   if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
 }
@@ -154,6 +223,11 @@ bool Trials::ask(std::uint64_t now_ms) {
   return true;
 }
 
+bool Trials::struck() noexcept {
+  if (struck_ || api_.stopped() == 0) return false;
+  return struck_ = true;
+}
+
 Trials::Silence Trials::silence() const noexcept {
   using State = en::shell::SilentAsk::State;
   const State s = ask_.state();
@@ -189,6 +263,8 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   out.spans.clear();
   out.places.clear();
   out.lines.clear();
+  out.turns.clear();
+  out.switches.clear();
   for (const trial::Director::Stood& s : director_.stood()) {
     for (const std::uint32_t n : {s.mark, s.nth, s.place, s.from_ms, s.ms}) out.lines.push_back(n);
   }
@@ -209,6 +285,22 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
         out.places.push_back(n);
       }
     }
+    trial::SwitchTold away;
+    if (t.away >= 0 && out.switches.size() < out.switches.capacity() && api_.switch_told(t.away, &away) != 0) {
+      for (const std::uint32_t n : {i, static_cast<std::uint32_t>(away.end), away.open_ms, away.leaving_ms, away.looks,
+                                    away.writes, away.held, away.rested, away.covered, away.first_us}) {
+        out.switches.push_back(n);
+      }
+    }
+    trial::TurnTold p;
+    if (t.turn < 0 || out.turns.size() == out.turns.capacity() || api_.turn_told(t.turn, &p) == 0) continue;
+    for (const std::uint32_t n : {i, static_cast<std::uint32_t>(p.end), p.copies, p.open_ms, p.leaving_ms, p.looks,
+                                  p.writes, p.farthest, p.aims}) {
+      out.turns.push_back(n);
+    }
+    for (std::size_t c = 0; c < p.held.size(); ++c) {
+      for (const std::uint32_t n : {p.held[c], p.at_rest[c], p.other[c]}) out.turns.push_back(n);
+    }
   }
 }
 
@@ -225,7 +317,7 @@ bool Trials::row_stands() const noexcept {
 void Trials::leave() noexcept {
   api_.close_all();
   if (!answered_.load(std::memory_order_relaxed)) (void)pipe_.end();  // no process of ours outlives the round
-  block::probe_change(false);
+  block::probe_change(false, api_.stopped() != 0);
   const std::lock_guard<std::mutex> lock(mutex_);
   tell(shared_);
 }

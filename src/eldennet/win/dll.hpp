@@ -242,7 +242,7 @@ void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
 void probe_gathered(std::uint32_t word) noexcept;
 // A job of the trials (O268): whether a row of the game's own list stands changed at this look (watch.hpp's
 // change_stamp), so that the launcher knows what a save it compares was written with. Nothing with no block.
-void probe_change(bool stands) noexcept;
+void probe_change(bool stands, bool stopped) noexcept;
 // The foes watch's moments (plan 19; O221, K264): the round says that a picture of the game's window is asked for
 // (watch.hpp's kMoment*, and the round's own time); the launcher, outside the game, takes it or counts why not.
 // Nothing with no block. And the launcher's counts of its pictures, for the round's report.
@@ -635,11 +635,14 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
-// Likewise what the list of the person at hand holds (O285), while features.offers is on.
+// Likewise what the list of the person at hand holds (O285), while features.offers or features.game_answers is on.
 void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexcept;
 [[nodiscard]] std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
                                                                  const en::proto::WorldSnapshot* snapshot,
                                                                  std::uint64_t now) noexcept;
+// And, after it, which list or question of theirs waits for an answer on the game's screen (O286), when that is another
+// than at the last call, or more is known of it; nobody's once none does.
+[[nodiscard]] std::optional<en::core::CoreInput::Question> question_news() noexcept;
 
 // The goods behind an entry of that list, while it holds; of the first that leads to any without one. For no log.
 [[nodiscard]] std::optional<en::shell::ShopRows> rows_shop(std::optional<std::int64_t> entry = std::nullopt) noexcept;
@@ -675,6 +678,16 @@ void hand_want(const std::vector<en::core::Hush>& lines) noexcept;
                                                          std::uint64_t now) noexcept;
 // The reading thread, at the end of each of its steps.
 void hand_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept;
+#endif
+
+#if EN_HAND_TURN
+// ---- The person one talks with turned to the player (turned.cpp; O261): in a build that has the file for it ----
+// T6, after each step of the core: whom it names now, or nobody.
+void turn_want(const en::core::TurnOrder& order) noexcept;
+// T6, each wake: the order goes to the reading thread with where the player stands, and the log hears how turns went.
+void turn_tick(const Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* snapshot) noexcept;
+// The reading thread, at the end of each of its steps.
+void turn_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept;
 #endif
 
 // ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----

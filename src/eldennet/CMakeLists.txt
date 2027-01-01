@@ -44,6 +44,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/hushed.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/rows_read.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/open_question.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -69,6 +70,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_turn_whole.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talkevents.cpp
@@ -85,6 +87,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_hushed.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rows_read.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_open_question.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
@@ -98,8 +101,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
-  # the speech server.
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
+  # the speech server; en_ledger for a turn's whole way to the heading.
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_ledger en_overlay en_llm en_voice en_third_party en_doctest)
   target_compile_definitions(en_shell_tests PRIVATE EN_RECALL_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/recall")
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
@@ -213,14 +216,20 @@ if(EN_TRIAL)
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
 endif()
 # Likewise the build that takes a talk over whole (EN_HAND, src/en-hand; O267): the probe build with the one place that
-# loads eldennet-hand.dll, until the owner's yes puts it into the two above.
+# loads eldennet-hand.dll, until the owner's yes to a kind puts it into the two above. EN_HAND in the sources is the
+# game's lines, EN_HAND_TURN people turned to the player (O261), which with EN_HAND_PLAY=turn is the probe build's too.
 if(EN_HAND)
   en_dll(eldennet_hand en_gal_game_probe ON)
-  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp)
-  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1)
+  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/turned.cpp)
+  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1 EN_HAND_TURN=1)
   target_link_libraries(eldennet_hand PRIVATE en_hand_loader)
   set_target_properties(eldennet_hand PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand)
+endif()
+if("turn" IN_LIST EN_HAND_PLAY)
+  target_sources(eldennet_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/turned.cpp)
+  target_compile_definitions(eldennet_probe PRIVATE EN_HAND_TURN=1)
+  target_link_libraries(eldennet_probe PRIVATE en_hand_loader)
 endif()
 
 # The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
@@ -252,11 +261,19 @@ if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
     endif()
     if(EN_HAND)
       list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_hand> --writer $<TARGET_FILE:eldennet-hand>
-        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand)
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand --hand-kinds $<TARGET_FILE:eldennet-hand>=lines,turn)
+    endif()
+    set(_en_plain_dlls --dll $<TARGET_FILE:eldennet>)
+    if(EN_HAND_PLAY)  # the probe build's DLL goes with a file of its own, in a test package (O261)
+      string(REPLACE ";" "," _en_play_kinds "${EN_HAND_PLAY}")
+      list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_probe> --writer $<TARGET_FILE:eldennet-hand-play>
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand --hand-kinds $<TARGET_FILE:eldennet-hand-play>=${_en_play_kinds})
+    else()
+      list(APPEND _en_plain_dlls --dll $<TARGET_FILE:eldennet_probe>)
     endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py
         --source ${CMAKE_CURRENT_SOURCE_DIR} --module ${PROJECT_SOURCE_DIR}/src/en-overlay --objdump ${CMAKE_OBJDUMP}
-        --dll $<TARGET_FILE:eldennet> --dll $<TARGET_FILE:eldennet_probe> ${_en_trial_dlls})
+        ${_en_plain_dlls} ${_en_trial_dlls})
   endif()
 endif()

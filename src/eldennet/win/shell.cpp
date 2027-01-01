@@ -67,9 +67,14 @@ class Io final : public en::gal::TaskIo {
     return true;
   }
 
-#if EN_HAND
+#if EN_HAND || EN_HAND_TURN
   void after_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept override {
+#if EN_HAND
     hand_step(gt, backend, now_us);
+#endif
+#if EN_HAND_TURN
+    turn_step(gt, backend, now_us);
+#endif
   }
 #endif
 
@@ -671,10 +676,15 @@ DWORD core_loop(void* param) noexcept {
         step(en::core::CoreInput{std::move(*hidden)}, now);
       }
 #endif
+#if EN_HAND_TURN
+      turn_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr);
+#endif
       // And what the person at hand can be asked (O285).
       if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*rows)}, now);
       }
+      // And which list or question of theirs waits for an answer (O286).
+      if (auto question = question_news()) step(en::core::CoreInput{std::move(*question)}, now);
       // And a merchant's goods (O285), for the screen beside them.
       overlay_goods(s, wares_tick(s, core->state().snapshots > 0 ? latest.get() : nullptr,
                                   ui_model.person ? &*ui_model.person : nullptr, now));

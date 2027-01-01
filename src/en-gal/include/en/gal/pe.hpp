@@ -109,7 +109,9 @@ struct DataDirectory {
   friend constexpr bool operator==(const DataDirectory&, const DataDirectory&) = default;
 };
 
-inline constexpr std::size_t kDirBaseRelocation = 5;  // the index of the base relocation table
+inline constexpr std::size_t kDirImport = 1;           // the index of the import table
+inline constexpr std::size_t kDirBaseRelocation = 5;   // of the base relocation table
+inline constexpr std::size_t kDirDelayImport = 13;     // and of the imports taken at their first use
 
 // What read_image found. The image itself is not kept: offset_of() says where an RVA's bytes lie in the source.
 struct ImageInfo {
@@ -261,6 +263,20 @@ struct Fixup {
 [[nodiscard]] proto::Expected<std::vector<Fixup>, PeError> read_relocations(const ImageInfo& image,
                                                                             const ByteSource& source,
                                                                             std::uint32_t max_fixups = 1u << 24);
+
+// Which functions an image takes from other modules by name, asked for by name: its import table and the one of imports
+// taken at their first use, gone through once. A function that a program looks up itself as it runs stands in neither.
+struct Imports {
+  std::uint32_t found = 0;      // bit i: names[i] stands there
+  std::uint32_t modules = 0;    // the modules named in the two tables
+  std::uint32_t functions = 0;  // the functions taken by name
+  std::uint32_t unread = 0;     // modules whose names the loader has written over, where the image kept no second list
+};
+inline constexpr std::size_t kMostAsked = 32;           // names at a time
+inline constexpr std::uint32_t kMostImports = 1u << 16;  // functions, or modules, gone through
+// Nothing where a table runs out of its section or past the limits: a half of it answers no question with "no".
+[[nodiscard]] std::optional<Imports> find_imports(const ImageInfo& image, const ByteSource& source,
+                                                  std::span<const std::string_view> names) noexcept;
 
 // Whether the entry's code is a fragment of a larger function: an entry pointing at another one, or unwind information
 // chained to another entry's (UNW_FLAG_CHAININFO). Nothing when its unwind information cannot be read.

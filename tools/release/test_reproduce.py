@@ -70,6 +70,14 @@ class Compare(unittest.TestCase):
         with self.assertRaises(reproduce.Refused):
             reproduce.options("0.1.0", False, "dry")
 
+    def test_the_file_that_changes_the_game_is_made_only_where_it_is_asked_for(self):
+        self.assertIn("-DEN_HAND_PLAY=", reproduce.options("0.1.0-prealpha.9", True))
+        self.assertNotIn("eldennet-hand-play", reproduce.targets(True))
+        self.assertIn("-DEN_HAND_PLAY=turn", reproduce.options("0.1.0-prealpha.9", True, hand="turn"))
+        self.assertIn("eldennet-hand-play", reproduce.targets(True, "turn"))
+        with self.assertRaises(reproduce.Refused):
+            reproduce.options("0.1.0", False, hand="turn")
+
     def test_says_in_which_sections_a_program_differs(self):
         self.fill(self.a)
         self.fill(self.b, eldennet_launcher=program(text=b"coda", data=b"dote"))
@@ -136,7 +144,7 @@ class Twice(unittest.TestCase):
             self.commit(repo)
             before, built = self.git(repo, "rev-parse", "HEAD"), []
 
-            def build(label, commit, probe, jobs=0, talk="off"):
+            def build(label, commit, probe, jobs=0, talk="off", hand=""):
                 built.append(reproduce_named(commit, repo))
                 tree = os.path.join(held, f"tree{len(built)}")
                 dll = os.path.join(tree, reproduce.PROBE if probe else "eldennet.dll")

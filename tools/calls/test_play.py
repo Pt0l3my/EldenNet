@@ -338,6 +338,38 @@ class PlayTest(unittest.TestCase):
         a = answer(PLAYED + "ELDENNET wares what=tables state=off miss=3 table=27 t=30000\n")
         self.assertIn("The game's tables of goods were refused (check 3 of table 27).", a)
 
+    def test_the_games_own_choices(self):
+        self.assertNotIn("Windows of choices", answer(PLAYED))
+        w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"
+        rows = [w % at for at in (("first", 3, 0, 180, "known"), ("behind", 0, 2, 220, "known"), ("back", 3, 0, 90, "left"),
+                                  ("several", 2, 2, 210, "some"), ("late", 3, 0, 0, "none"))]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("Windows of choices that the game put up: 5 (lines as a list alone 3, as a question alone 1, as both 1); which "
+                  "it was is known for 3 (the first of the talk 1, behind what was chosen 1, the one before, or one above it 1), "
+                  "after 180 ms in the middle and 220 at most.",
+                  "Not known for 2: more than one could be it 1, gone before that was known 1.",
+                  "What was chosen in them: an answer that it has 2, left without one 1, an answer, where it wasn't known which "
+                  "it is 1, nothing that was seen 1."):
+            self.assertIn(s, a)
+        self.assertNotIn("Lists of people's own", a)
+        self.assertNotIn("a wrong one was told", a)
+        self.assertNotIn("shown with their answers", a)
+        rows = [w % ("only", 3, 0, 40, "other"), w % ("doubt", 3, 0, 40, "some"),
+                "game_question what=opened ok=1 id=3 n=2 ms=0", "game_question what=opened ok=0 id=4 n=3 ms=0",
+                "game_question what=neither ok=1 id=3 n=0 ms=700", "game_question what=told ok=1 id=3 n=0 ms=1400",
+                "game_question what=said ok=1 id=3 n=1 ms=0", "game_question what=asked ok=0 id=3 n=1 ms=0",
+                "game_question what=done ok=1 id=3 n=1 ms=310", "game_question what=said ok=0 id=4 n=2 ms=650",
+                "game_question what=by_hand ok=0 id=4 n=2 ms=0", "game_question what=failed ok=0 id=4 n=0 ms=9000"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("Not known for 1: a wrong one was told before 1.",
+                  "; an answer that none of the lists it could be has: 1, so a wrong one was told.",
+                  "The game's choices shown with their answers: 2, 1 of them certain enough to choose from. The player's own "
+                  "words gave an answer 2 times (1 by rule, 1 by the model) and none 1 time; the person spoke of the choice 1 "
+                  "time, and 1 time no line of theirs came.",
+                  "Choices made for the player: 1 begun, 1 came about, the slowest after 310 ms; left to the player's own "
+                  "hand: 1."):
+            self.assertIn(s, a)
+
     def test_the_reader_that_never_began(self):
         a = answer(START + "ELDENNET first_reading state=inert why=phase_a t=600\n")
         self.assertIn("The reader never began: inert (phase_a).", a)
