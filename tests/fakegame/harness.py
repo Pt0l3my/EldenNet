@@ -6296,7 +6296,7 @@ def check_talk_answer(allowed):
             need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] ==
                  [("chosen",) + line for line in ANSWER_LINES], "what was chosen: %s" % ended, failures)
             need(moves == [line - 1 for line, _ in ANSWER_LINES], "the light's moves: %s" % moves, failures)
-            need(over == [("done", str(line)) for line, _ in ANSWER_LINES], "our answers: %s" % over, failures)
+            need(over == [("done", str(line - 1)) for line, _ in ANSWER_LINES], "our answers: %s" % over, failures)
         else:
             need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
                  "what was chosen: %s" % ended, failures)

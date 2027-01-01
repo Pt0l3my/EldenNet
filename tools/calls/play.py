@@ -454,7 +454,7 @@ def windows(run):
     if keys:
         taps, ms = [number(f, "taps") for f in over], sorted(number(f, "ms") for f in over if f.get("how") == "done")
         s = (f"The game's own keys pressed for the player: {sum(f.get('what') == 'begun' for f in keys)} answers begun, "
-             f"{sum(taps)} taps" + (f"; chosen after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""))
+             f"the light moved {sum(taps)} times" + (f"; chosen after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""))
         said.append(s + "; how they ended: " + (counts(over, "how", KEYS_ENDED) or "none did") + ".")
         lost = counts([f for f in keys if f.get("what") == "tap"], "how", TAPS_LOST)
         if lost:
