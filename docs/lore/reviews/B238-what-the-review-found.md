@@ -13,7 +13,7 @@ Two differences from what was proposed:
 
 - "A school that looks like a castle" is no castle. So "looks like" keeps the thing only after "it" or "this", or where
   the sentence begins with it. Our own line on the academy says just that, and characters repeat our lines.
-- "Do you remember?", "Do you regret?", "Did you see?" and "Have you any?" leave something out just as "Are you certain?"
+- "Do you remember?", "Do you regret?", "Did you see?" and "Have you any?" leave something out, as "Are you certain?"
   does, so they are on the list as well. "Have you eaten?" and "Are you hungry?" are not.
 
 Tried and left out: letting things and customs stay beside "he" as beasts do. After "Who stole your necklace?" the
