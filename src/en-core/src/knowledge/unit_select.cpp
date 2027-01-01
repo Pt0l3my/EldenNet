@@ -529,11 +529,20 @@ std::size_t first_pointing(std::span<const std::string> words) {
 }
 
 // What a speaker says without what they only compare a thing with: "He should die in battle, and not like a dog" speaks
-// of no dogs, and "sooner than a rat would" of no rats (B234). "I'd like a torch" compares nothing.
+// of no dogs, and "sooner than a rat would" of no rats (B234). "I'd like a torch" compares nothing. And these speak of
+// the thing itself (Engine Support's finding, B238): "It looked like a dragon", "something like a dog", "Nothing is
+// worse than a bear", and whatever is called "the".
 std::string without_likes(std::string_view said) {
   static constexpr auto kWants = std::to_array<std::string_view>(
       {"i", "you", "we", "they", "would", "id", "youd", "wed", "theyd", "hed", "shed", "to", "dont", "didnt"});
-  static constexpr auto kArticles = std::to_array<std::string_view>({"a", "an", "any", "the"});
+  static constexpr auto kSeems = std::to_array<std::string_view>(
+      {"look", "looks", "looked", "sound", "sounds", "sounded", "seem", "seems", "seemed", "smell", "smells",
+       "smelled", "feel", "feels", "felt"});
+  static constexpr auto kOfIt = std::to_array<std::string_view>({"it", "this", "that"});
+  static constexpr auto kSort = std::to_array<std::string_view>({"something", "more"});
+  static constexpr auto kNone = std::to_array<std::string_view>(
+      {"nothing", "none", "nobody", "no", "never", "neither"});
+  static constexpr auto kArticles = std::to_array<std::string_view>({"a", "an", "any"});
   constexpr int kCompared = 2;  // words after the article: "a dead rat"
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
   const auto plain = [](std::string_view w) {
@@ -547,13 +556,27 @@ std::string without_likes(std::string_view said) {
     at = std::min(said.find_first_of(" \t\n", from), said.size());
     words.push_back(said.substr(from, at - from));
   }
+  const auto first = [&](std::size_t k) {  // of its sentence
+    return k == 0 || std::string_view(".;:!?").find(words[k - 1].back()) != std::string_view::npos;
+  };
+  // "It looked like a dragon", "Sounds like a troll"; but "a school that looks like a castle" is no castle.
+  const auto seems = [&](std::size_t k) {
+    if (!among(kSeems, plain(words[k]))) return false;
+    if (first(k)) return true;
+    const std::string of = plain(words[k - 1]);
+    return among(kOfIt, of) && (of != "that" || first(k - 1));
+  };
   std::string out;
+  bool none = false;  // whether the sentence has said "nothing" or "never" so far
   for (std::size_t k = 0; k < words.size(); ++k) {
     const std::string w = plain(words[k]);
-    const bool than = w == "than";
-    const bool likened = than || (w == "like" && (k == 0 || !among(kWants, plain(words[k - 1]))));
+    none = (none && !first(k)) || among(kNone, w);
+    const std::string last = k > 0 ? plain(words[k - 1]) : std::string();
+    const bool likened =
+        w == "than" ? !none
+                    : w == "like" && !among(kWants, last) && !among(kSort, last) && (k == 0 || !seems(k - 1));
     const std::string next = likened && k + 1 < words.size() ? plain(words[k + 1]) : std::string();
-    if (likened && among(kArticles, next) && (than || next != "the")) {
+    if (likened && among(kArticles, next)) {
       ++k;
       for (int n = 0; n < kCompared && k + 1 < words.size(); ++n) {
         ++k;
@@ -586,12 +609,20 @@ bool hangs_on_reply(std::span<const std::string> words) {
   static constexpr auto kNobody = std::to_array<std::string_view>({"no", "any", "some", "every"});  // "no one"
   static constexpr auto kOfThem = std::to_array<std::string_view>(
       {"who", "whom", "what", "where", "when", "why", "how", "are", "were", "do", "did", "have"});
+  // What is left out of "Why would you?", "Do you remember?" and "Are you certain?" stands in what they said (B238).
+  static constexpr auto kHelps = std::to_array<std::string_view>(
+      {"do", "did", "have", "would", "could", "should", "will", "wouldnt", "dont", "didnt"});
+  static constexpr auto kLeftOut = std::to_array<std::string_view>(
+      {"certain", "serious", "joking", "lying", "know", "see", "seen", "hear", "heard", "remember", "regret", "agree",
+       "promise", "swear", "believe", "understand", "tried", "any", "some", "many"});
   constexpr std::size_t kShort = 3;
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
   if (words.empty() || first_pointing(words) < words.size()) return true;
   // "Who taught you?" and "Are you hungry?" ask about the speaker, whatever they spoke of last (B234); "Can you help?"
   // means it.
-  const bool of_them = words.size() == kShort && among(kOfThem, words.front()) &&
+  const bool left_out = among(kLeftOut, words.back()) ||
+                        (words.size() > 1 && among(kYou, words.back()) && among(kHelps, words.end()[-2]));
+  const bool of_them = words.size() == kShort && among(kOfThem, words.front()) && !left_out &&
                        std::ranges::any_of(words, [&](const std::string& w) { return among(kYou, w); });
   if (words.size() <= kShort && !among(kSelf, words.front()) && !of_them) return true;
   for (std::size_t k = 0; k < words.size(); ++k) {
@@ -1879,11 +1910,20 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const bool names_none = std::ranges::none_of(scored, &Scored::now);
   // "He" and "she" are no beast, no thing and no custom. Where the newest line names nothing besides, a word of the
   // lines before it finds none of those: "He broke more swords than I can count" brings no smithing at "What ails him?"
-  // (B234). What is told of a land, a people or the rot stays, for it may be what ails him.
+  // (B234). What is told of a land, a people or the rot stays, for it may be what ails him. A beast that the Tarnished
+  // named themselves stays as well: "Do you know of the runebears?", "Is he dangerous?" (B238).
   const Names of{book_names_, files_.records, spelling_};
+  const auto they_named = [&](const OpenUnit& u) {
+    const std::span<const Spoken> theirs = std::span<const Spoken>(older).first(older.size() - 1);
+    return std::ranges::any_of(u.topics, [&](const std::string& t) {
+      const Term& term = term_of(t);
+      return !term.words.empty() &&
+             std::ranges::any_of(theirs, [&](const Spoken& line) { return line.holds(term.words); });
+    });
+  };
   const auto no_person = [&](const OpenUnit& u) {
     if (!u.library) return false;
-    if (u.id.starts_with("lore.beasts.")) return true;
+    if (u.id.starts_with("lore.beasts.")) return !they_named(u);
     return (u.id.starts_with("lore.things.") || u.id.starts_with("lore.customs.")) && !tells_of_somebody(u.text, of);
   };
   const std::size_t to_whom = first_pointing(newest.words);
