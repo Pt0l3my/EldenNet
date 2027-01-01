@@ -433,9 +433,46 @@ TEST_CASE("The look-up: a record the newest line names by its title brings its o
   CHECK(found[3] == "lore.figures.strangers.waiting_stranger=" + std::to_string(kPickRelated));
   // Part of a title names nothing, and what the speaker does not hold open never comes.
   CHECK(picked(with, "I lost my tally.").empty());
-  // Of the far fire's own lines it holds none; the record it leads to is one the speaker knows of.
-  CHECK(joined(picked(with, "Tell me of the far fire.")) ==
-        joined({"lore.figures.strangers.waiting_stranger=" + std::to_string(kPickRelated)}));
+  // B236: of the far fire it holds nothing, and its prompt says so. What stands beside it would tell what it is, though
+  // the record it leads to is one the speaker knows of.
+  CHECK(picked(with, "Tell me of the far fire.").empty());
+  const std::vector<std::string> held = picked(with, "Tell me of the far fire.", "ashen");
+  CHECK_FALSE(held.empty());
+}
+
+TEST_CASE("B236: a name that the speaker holds nothing of leads to none of its neighbours' lines") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  const auto subject = [&](std::string_view npc) {
+    const auto who =
+        std::find_if(pack->personas.begin(), pack->personas.end(), [&](const Persona& p) { return p.id == npc; });
+    REQUIRE(who != pack->personas.end());
+    return static_cast<std::size_t>(who - pack->personas.begin());
+  };
+  const auto found = [&](std::string_view npc, std::string line) {
+    const std::vector<std::string> player = {std::move(line)};
+    TurnTalk talk;
+    talk.player = player;
+    std::vector<std::string> out;
+    for (const KnowledgeLine& l : k->knowledge_lines(subject(npc), *fs, k->derive(*fs), talk)) {
+      if (l.topic) out.push_back(l.id);
+    }
+    return joined(out);
+  };
+  const auto unknown = [&](std::string_view npc, std::string_view line) {
+    return k->turn_asked(subject(npc), *fs, k->derive(*fs), line).unknown;
+  };
+  // The capital's line on a king whom nobody sees would have told her who he is.
+  CHECK(unknown("roderika", "Who is Morgott?") == std::vector<std::string>{"Morgott"});
+  CHECK(found("roderika", "Who is Morgott?").empty());
+  CHECK(found("roderika", "What is Leyndell?").find("places.leyndell.capital") != std::string::npos);
+  // Whoever holds something of a name still has what stands beside it.
+  CHECK(unknown("kale", "Who is Godrick?").empty());
+  CHECK(found("kale", "Who is Godrick?").find("figures.golden_lineage.godrick") != std::string::npos);
 }
 
 TEST_CASE("What the newest line names: titles the speaker holds nothing of") {

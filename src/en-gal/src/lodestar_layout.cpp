@@ -6,6 +6,7 @@
 #include <mutex>
 #include <utility>
 
+#include "backend_slots.hpp"
 #include "en/gal/layout_look.hpp"
 
 namespace en::gal::lodestar {
@@ -242,6 +243,7 @@ struct LayoutWatch::Impl {
     std::uint32_t character = 0, looks = 0, from_ms = 0, to_ms = 0;
   };
   std::vector<Body> bodies;
+  std::vector<std::uint32_t> bodies_sets;  // by character
   std::array<std::array<std::uint32_t, 5>, 2> bodies_near{};
   std::uint32_t bodies_characters = 0, bodies_looks = 0, bodies_more = 0, bodies_odd = 0;
   std::uint64_t bodies_most_us = 0;
@@ -411,6 +413,7 @@ void LayoutWatch::bodies(std::uint64_t now_us, const BodiesSeen& seen, std::uint
       continue;
     }
     now.character = any != nullptr ? any->character : ++m.bodies_characters;
+    if (any == nullptr) m.bodies_sets.push_back(set_of(one.handle));
     now.looks = 1;
     now.from_ms = now.to_ms = ms;
     m.bodies.push_back(now);
@@ -499,6 +502,7 @@ LayoutFound LayoutWatch::found() const {
     f.bodies.insert(f.bodies.end(), {r.looks, r.from_ms, r.to_ms});
   }
   for (const auto& family : m.bodies_near) f.bodies_near.insert(f.bodies_near.end(), family.begin(), family.end());
+  f.bodies_sets = m.bodies_sets;
   f.bodies_looks = m.bodies_looks;
   f.bodies_more = m.bodies_more;
   f.bodies_odd = m.bodies_odd;

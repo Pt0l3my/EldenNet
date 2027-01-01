@@ -1,39 +1,40 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI ce48a2c (0.2.182's 1.26, a face's pairs that would run into each other, D493, behind its cap "glyph-pairs";
-// 0.2.181's 1.25, a face's soft edges, D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel,
-// D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap
-// "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
-// capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
-// "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as
-// GraceUI 0.2.126 answers them (eldennet-changes §14 to §50, §94; §108's publish before register_pages,
-// GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's space has no file command, 1.8's on_present, D259,
-// is answered behind its cap "on-present", and frame() then draws a frame of the game; 0.2.69's 1.10, pad_keyboard,
-// D276, is answered behind its cap "pad-keyboard"; 1.11's set_hotkey_enabled, D280, is answered behind its cap
-// "hotkey-pause"; left empty: 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a
-// map's tiles, D298, is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is
-// answered behind its cap "log", every line kept, as GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350,
-// behind its cap "panel-bounds") and checked as GraceUI checks them: connect's answers, notices under keys (replaced in
-// place, withdrawn by an empty text, at most four, a duration running on the fake's clock, UTF-8 text of 1 to 512
-// bytes; GraceUI 0.2.126's session.cpp and notices.cpp), textures in the registration window, faces before warm-up and
-// the glyph tables after it, panels hidden until shown and moved in place with their layer and flags (D350), hotkeys (a
-// default another mod took registers unbound, GRACEUI_UNBOUND with its id, D164; a pad chord, D204; describe_hotkey and
-// a change, D210; a key the player kept, bound over the default, D208), input with a holder's events as grace-host's
-// request_input and grace-input's Capture answer it (one holder; a panel of the mod's that takes input, on the modal
-// layer for a modal holder and on another for a panel's; a hidden one not now; the same kind granted again to its
-// holder and any other refused, naming it; D77), and as its holder mail gives them (D176: a holder's events only while
-// it holds, what the mod has not taken when it ends discarded and its end given last, before the next holder's; hotkeys
-// silent while it holds; the caret only while it holds), the wait handle (D212), set by any event kept for the mod, a
-// space's among them, Plain text at connect and in the display's event with its cap (D268), poll's events in GraceUI's
-// order (a holder's, then the display's newest, once a change, D180, then hotkeys, then a hotkey changed, then the
-// space's) and by the event's size (as abi_table.cpp's first sizes: the space's from 0.2's 48 bytes, a holder's from
-// ABI 1.1's 104, the display's from 1.2's 136), each struct read and written as far as its size from its first size as
-// abi_table.cpp's read_in and write_out do, answers within their deadline from the command's poll
-// (GRACEUI_ANSWER_DEADLINE_MS, or the slow deadline for the page data's slow_commands), every slot inactive once the
-// overlay is off mid-session (go_inactive; notices too, which only the notice-only mode keeps), and submit's draw-list
-// checks (counts, the bounds, every command's ranges and indices, clip rectangles inside the panel, known texture ids,
-// the atlas's generation, the command stride). graceui-sys has no C mock; this is what stands in for one. One fake at a
-// time (the table's functions are plain C pointers).
+// GraceUI 3a9b9b6 (0.2.203's 1.31, a face in smaller sizes too, D548, behind its cap "face-sizes"; 0.2.182's 1.26, a
+// face's pairs that would run into each other, D493, behind its cap "glyph-pairs"; 0.2.181's 1.25, a face's soft edges,
+// D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture";
+// 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a
+// desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a capture's bytes, D373, left empty:
+// EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap "pointer"; 0.2.140's 1.20,
+// open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers
+// them (eldennet-changes §14 to §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded
+// files, D226, since EldenNet's space has no file command, 1.8's on_present, D259, is answered behind its cap
+// "on-present", and frame() then draws a frame of the game; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its
+// cap "pad-keyboard"; 1.11's set_hotkey_enabled, D280, is answered behind its cap "hotkey-pause"; left empty:
+// 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298, is answered
+// behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every
+// line kept, as GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and
+// checked as GraceUI checks them: connect's answers, notices under keys (replaced in place, withdrawn by an empty text,
+// at most four, a duration running on the fake's clock, UTF-8 text of 1 to 512 bytes; GraceUI 0.2.126's session.cpp and
+// notices.cpp), textures in the registration window, faces before warm-up and the glyph tables after it, panels hidden
+// until shown and moved in place with their layer and flags (D350), hotkeys (a default another mod took registers
+// unbound, GRACEUI_UNBOUND with its id, D164; a pad chord, D204; describe_hotkey and a change, D210; a key the player
+// kept, bound over the default, D208), input with a holder's events as grace-host's request_input and grace-input's
+// Capture answer it (one holder; a panel of the mod's that takes input, on the modal layer for a modal holder and on
+// another for a panel's; a hidden one not now; the same kind granted again to its holder and any other refused, naming
+// it; D77), and as its holder mail gives them (D176: a holder's events only while it holds, what the mod has not taken
+// when it ends discarded and its end given last, before the next holder's; hotkeys silent while it holds; the caret
+// only while it holds), the wait handle (D212), set by any event kept for the mod, a space's among them, Plain text at
+// connect and in the display's event with its cap (D268), poll's events in GraceUI's order (a holder's, then the
+// display's newest, once a change, D180, then hotkeys, then a hotkey changed, then the space's) and by the event's size
+// (as abi_table.cpp's first sizes: the space's from 0.2's 48 bytes, a holder's from ABI 1.1's 104, the display's
+// from 1.2's 136), each struct read and written as far as its size from its first size as abi_table.cpp's read_in and
+// write_out do, answers within their deadline from the command's poll (GRACEUI_ANSWER_DEADLINE_MS, or the slow deadline
+// for the page data's slow_commands), every slot inactive once the overlay is off mid-session (go_inactive; notices
+// too, which only the notice-only mode keeps), and submit's draw-list checks (counts, the bounds, every command's
+// ranges and indices, clip rectangles inside the panel, known texture ids, the atlas's generation, the command stride).
+// graceui-sys has no C mock; this is what stands in for one. One fake at a time (the table's functions are plain C
+// pointers).
 #include <array>
 #include <cstdint>
 #include <deque>
@@ -52,6 +53,7 @@ struct Panel {
   std::uint64_t lists = 0;          // lists that passed the checks
   std::uint32_t last_vertices = 0;  // the last one's
   std::uint32_t last_commands = 0;
+  float last_u = 0;           // the furthest place in the letters' atlas its glyphs were taken from
   GraceUiPresentHook hook{};  // set_on_present's (ABI 1.8, D259): `callback` null for none
   std::vector<GraceUiDrawVert> drawn;  // what its callback drew in the last frame; empty where it kept its own list
   std::string list;                    // set_panel_list's (ABI 1.27, D520, behind "list-panels"), as it was given
@@ -84,6 +86,7 @@ struct Grace {
                                    "hotkey-bindings", "wake", "hotkey-by", "on-present", "plain-text", "log",
                                    "panel-bounds"};
   bool edges_fit = true;  // ABI 1.25 (D491; with the "face-edges" cap, not granted by default): the atlas has room
+  bool sizes_fit = true;  // ABI 1.31 (D548; with the "face-sizes" cap, not granted by default): and for smaller sizes
   // ABI 1.22 (D408; with the "browser-view" cap, which it does not grant by default). `serve_only`: as after
   // GraceUI_ServeOnly, only what is served is named by has_cap, and a slot of any other cap answers inactive.
   bool serve_only = false;

@@ -1,0 +1,18 @@
+# The replies of v128-malenia.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Better than any man in this hold. Ask, and I'll tell you what you've earned the right to hear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A general of the red lion, and a master of gravity. He rode a horse far too small for him, and he held the very stars in their places."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

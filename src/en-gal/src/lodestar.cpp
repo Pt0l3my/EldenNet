@@ -1259,10 +1259,12 @@ constexpr auto kKeys = std::to_array<Key>({
     // `bodies` names the columns), and how the nearest eight were found by theirs.
     // Since schema 50 both have a column more: whether the game has the body switched on (round 51's lead).
     U("bodies_looks"), AU("bodies_rows"), U("bodies_more"), AU("bodies_near"), U("bodies_odd"), U("bodies_most_us"),
+    // Since schema 58 (package 78, an invader's whole visit): the set that each of them stands in, by its handle.
+    AU("bodies_sets"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 57, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 58, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -3101,6 +3103,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "bodies_near", f.bodies_near);
       w.number("bodies_odd", f.bodies_odd);
       w.number("bodies_most_us", f.bodies_most_us);
+      numbers(w, "bodies_sets", f.bodies_sets);
     }
     w.end_object();
   }

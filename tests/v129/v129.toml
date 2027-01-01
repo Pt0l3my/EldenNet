@@ -1,0 +1,99 @@
+# V129: do the mends of B237 reach the replies? The four questions that V125 and V127 showed wrong, and six fresh ones.
+# docs/lore/reviews/V129 on docs/lore holds the plan and its bars. The arm `without` has the four files that B237
+# changed as they stood before.
+#   eldennet-engine eval --set tests/v129/v129.toml --jobpack <folder>
+schema = 1
+name = "v129"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v129-after-the-four"
+code = "smith0"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-hewg.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "lord0"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-kale.toml"
+turns = [4]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "level0"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-words-kale.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "smith"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-smith.toml"
+turns = [2]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "pray"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-pray.toml"
+turns = [2]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "name"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-name.toml"
+turns = [2]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "bridge"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-bridge.toml"
+turns = [2]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "next"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-next.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "rays"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-rays.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v129-after-the-four"
+code = "strong"
+kind = "test_question"
+scenario = "../scenarios/talk/v129-strong.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10

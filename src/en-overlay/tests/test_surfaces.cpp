@@ -578,6 +578,111 @@ proto::HistoryLine said(proto::HistoryLine::Who who, std::string speaker, std::s
 
 }  // namespace
 
+TEST_CASE("surfaces: small words are drawn with the face's cut nearest to their size, and measured as ever") {
+  // Cuts at 0.7, 0.5 and 0.35 of a face of 20 px, each at its own place in the atlas.
+  const FakeFace whole;
+  const auto cut = [](float share, float u0) {
+    FakeFace f(true, 1, u0);
+    f.table.pixel_height *= share;
+    for (GraceUiGlyph& g : f.glyphs) {
+      for (float* v : {&g.advance, &g.x0, &g.y0, &g.x1, &g.y1}) *v *= share;
+    }
+    return f;
+  };
+  const std::array<FakeFace, 3> cuts = {cut(0.7f, 0.3f), cut(0.5f, 0.5f), cut(0.35f, 0.7f)};
+  const Face bare = Face::of(whole.table);
+  Face face = bare;
+  for (std::size_t i = 0; i < cuts.size(); ++i) {
+    GraceUiGlyphTable t = cuts[i].table;
+    t.glyphs = cuts[i].glyphs.data();
+    face = face.with_smaller(i, t);
+  }
+  const auto drawn = [&](const Face& f, float px) {
+    Painter p;
+    p.reset(400, 60, kWhite, 0.5f, 0.5f);
+    const float end = p.text(f, px, 3, 5, U"Esc li", kTextInk);
+    const GraceUiDrawList l = p.view();
+    std::vector<GraceUiDrawVert> v(l.vertices, l.vertices + l.vertex_count);
+    return std::pair(end, v);
+  };
+  for (const auto& [px, u] : {std::pair(30.0f, 0.1f),
+                              {20.0f, 0.1f},
+                              {17.5f, 0.1f},
+                              {15.0f, 0.3f},
+                              {12.5f, 0.3f},
+                              {11.0f, 0.5f},
+                              {9.0f, 0.5f},
+                              {8.0f, 0.7f},
+                              {4.0f, 0.7f}}) {
+    CAPTURE(px);
+    const auto [end, with] = drawn(face, px);
+    const auto [as_ever, without] = drawn(bare, px);
+    CHECK(end == as_ever);
+    REQUIRE(with.size() == without.size());
+    REQUIRE(!with.empty());
+    for (std::size_t i = 0; i < with.size(); ++i) {  // the same places, another part of the atlas
+      CHECK(with[i].x == doctest::Approx(without[i].x));
+      CHECK(with[i].y == doctest::Approx(without[i].y));
+    }
+    CHECK(with.front().u == doctest::Approx(u));
+  }
+  // Another atlas's or generation's, or a larger one, is no cut of this face; edges are drawn as they are.
+  GraceUiGlyphTable other = cuts[0].table;
+  other.glyphs = cuts[0].glyphs.data();
+  other.generation = 2;
+  CHECK(bare.with_smaller(0, other).smaller[0].glyphs.empty());
+  other.generation = 1;
+  other.pixel_height = 21;
+  CHECK(bare.with_smaller(0, other).smaller[0].glyphs.empty());
+  CHECK(bare.with_smaller(Face::kCuts, cuts[0].table).smaller[0].glyphs.empty());
+  CHECK(face.edge().smaller[0].glyphs.empty());
+}
+
+TEST_CASE(
+    "surfaces: the input row's two buttons at every size: in their row, side by side, the sign inside its button") {
+  // At 32 px and above as proposal 0012 §3.3 has them; 18 px with no frame where a frame would leave the sign no room.
+  CHECK(box_button(1.0f).side == 32.0f);
+  CHECK(box_button(1.0f).framed);
+  CHECK(box_button(2.0f).unit == 2.0f);
+  CHECK(box_button(0.75f).side == 24.0f);
+  CHECK(box_button(0.75f).framed);
+  CHECK_FALSE(box_button(0.42f).framed);
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A"};
+  BoxStyle away;
+  away.attach_x = AttachX::Left;
+  float scroll = 0;
+  HistoryView view;
+  for (int i = 25; i <= 300; i += 5) {
+    const float u = static_cast<float>(i) / 100.0f;
+    CAPTURE(u);
+    const BoxButton b = box_button(u);
+    CHECK(b.side >= 1.0f);
+    CHECK(b.side <= kInputRowPx * u);
+    CHECK(b.side == std::round(b.side));
+    CHECK(16.0f * b.unit + (b.framed ? 6.0f : 0.0f) <= b.side);
+    const Display d{1920.0f * u, 1080.0f * u, u, 1.0f};
+    const GraceUiPanelDesc panel = box_panel(d, away);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    HitMap hits;
+    (void)paint_box(p, f, d, away, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, &hits);
+    std::string why;
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    const Hit gear = *hits.find(HitKind::Gear);
+    const Hit reset = *hits.find(HitKind::Reset);
+    const Hit input = *hits.find(HitKind::Input);
+    CHECK(gear.x1 - gear.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 - reset.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 < gear.x0);
+    CHECK(input.x1 < reset.x0);
+  }
+}
+
 TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiBold, the words; the session's rule") {
   // Proposal 0012 §3.2. The strip view alone, so only the rows draw glyphs.
   using Who = proto::HistoryLine::Who;

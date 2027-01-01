@@ -94,13 +94,15 @@ enum class Expect : std::uint8_t {
   Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
   Talker,   // likewise somebody near who can speak ("points:talker")
   Turned,   // [seek] turns: the search has come to this stage of its five, 1 to 5 ("turned:1")
-  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1")
+  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1"); a second search's
+            // stages are 6 to 10, and so on
 };
 inline constexpr std::uint32_t kTurnStages = 5;
+inline constexpr std::size_t kMaxMarkers = 4;  // searches for a marker, one after another
 struct Ask {
   Expect what = Expect::Looks;
   std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
-                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, 1 to 5
+                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, from 1
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -143,6 +145,7 @@ inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
 inline constexpr std::size_t kMaxUses = 8;         // places in [seek] uses
+inline constexpr std::size_t kMaxBodiesOf = 8;    // npc rows in [seek] bodies_of (Called::rows in backend.hpp)
 inline constexpr std::size_t kMaxPointsOf = 32;    // npc rows in [seek] points_of: one person has up to fifteen, by place and time
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
@@ -170,6 +173,9 @@ struct JobFile {
   // [seek] bodies: the characters that a great foe's bar, the talk or the set of the summoned names, and whoever is called
   // to a fight, asked for by their handles through the build's [chr_sets], near or not. It needs fields.
   bool bodies = false;
+  // [seek] bodies_of: the npc rows whose bodies are looked for as well, in every set the game keeps, whether the near list
+  // has them or not; and whoever is of an invader's type. It needs `bodies`. The tape follows a named one within 100 m.
+  std::vector<std::uint32_t> bodies_of;
   // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;
@@ -189,16 +195,21 @@ struct JobFile {
   // [seek] uses: places of one object, in bytes; which of the game's functions reach two of them, and what they do there
   // (lodestar.hpp's uses()), found once when the round begins. Places and lengths go into the log, and no code.
   std::vector<std::uint32_t> uses;
+  // [seek] part, beside `uses`: where a part of the same object stands, and a byte within it; who sets that byte, where they
+  // are handed the part alone (lodestar.hpp's SettersFound). Told as `uses` is.
+  std::optional<std::array<std::uint32_t, 2>> part;
   // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
   // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
   // after each of them. Beside `turns` (and no place) it is a switch's: what goes with the game's HUD being shown (1) and
   // away (2), over the same objects, once the view's search is over; `at` is then 1, 2, 1, 2.
+  // [[seek.marker]], up to kMaxMarkers: one search after another (a shop's lit cell, then the number of pieces), each
+  // with its own four presses, after those of the one before; the one before ends as the next begins.
   struct Marker {
     std::uint32_t from = 0;  // 0: none
     std::array<std::uint8_t, 4> at{};
     friend bool operator==(const Marker&, const Marker&) = default;
   };
-  Marker marker;
+  std::vector<Marker> markers;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

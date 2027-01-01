@@ -1,0 +1,55 @@
+# The library: powers / fingers (proposal 0006 §3; B3). Our own words, written from the research note
+# docs/authoring/lore/powers/fingers.md and never from the game's text: what any Tarnished is told of the Two Fingers
+# and their maidens on the first day. The hold where Tarnished gather and every later truth wait for their own batch.
+# Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.fingers.two_fingers"
+audience = ["kind:guided", "kind:tarnished", "home:roundtable", "faction:roundtable", "heard"]
+subjects = ["npc:enia", "region:roundtable"]
+when    = ["true"]
+spoiler = 0
+topics  = ["two fingers", "fingers", "greater will"]
+see     = ["lore.powers.grace.guidance"]
+src     = ["lore-note:powers.fingers.two_fingers"]
+lexicon = ["Two", "Fingers", "Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "A1-the-late-state-audit"
+text    = "The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance."
+
+  [[entry.part]]
+  id      = "readers"
+  audience = ["kind:guided", "kind:tarnished", "kind:learned~rumour"]
+  topics  = ["finger reader", "reader", "crone"]
+  text    = "Finger readers, old women met in lonely places, tell a traveller what the Fingers say."
+
+  [[entry.part]]
+  id      = "maidens"
+  audience = ["kind:guided", "kind:tarnished", "heard"]   # B134
+  topics  = ["maiden", "finger maiden", "get stronger", "grow stronger", "become stronger", "become faster", "get faster", "get tougher", "get smarter", "tougher"]
+  text    = "A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength."
+
+  [[entry.part]]
+  id      = "maidenless"
+  audience = ["kind:guided", "kind:tarnished", "kind:learned~rumour"]
+  topics  = ["maidenless", "no maiden", "without a maiden"]
+  text    = "A Tarnished with no maiden is called maidenless, is counted unlucky, and is mocked for it."
+
+  # B18: from the fall of the capital's king. It reads the flag, not the news: that news travels only in the capital's
+  # own country, and this is the Hold's matter, known there at once and hearsay to the guided. Level 2.
+  [[entry.part]]
+  id      = "still"
+  audience = ["home:roundtable", "kind:guided~rumour"]
+  when    = ["flag('boss.morgott')"]
+  spoiler = 2
+  topics  = ["fingers gone still", "fingers silent", "no word from the fingers"]
+  text    = "The Two Fingers have gone still, and their reader has said they may not stir again for a very long time."
+
+  # B21: whom the Fingers choose, as the learned have heard it. It names no one chosen and no shadow.
+  [[entry.part]]
+  id      = "chosen"
+  audience = ["kind:learned~rumour"]
+  topics  = ["chosen by the fingers", "to succeed a god", "shadow given by the fingers", "empyrean"]
+  text    = "The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as servant."

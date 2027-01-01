@@ -95,12 +95,13 @@ text    = "The Tarnished say that grace shows them their road: from each place o
     said    = ["Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its lord holds a Great Rune.",
                "The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond the Stormgate."]
 
-    # V52: by the lake with the castle's lord alive, "the rays lead north to the castle" was taken for the way on.
+    # V52: by the lake with the castle's lord alive, "the rays lead north to the castle" was taken for the way on; and
+    # V125: in the castle itself, "north beyond the Stormgate" was still told as the way to its lord.
     [[entry.part.version]]
-    when    = ["reached('liurnia')"]
+    when    = ["reached('stormveil') || reached('liurnia')"]
     spoiler = 1
     lexicon = ["Stormveil", "Castle", "Liurnia"]
-    text    = "Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake."
+    text    = "The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake."
 
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]

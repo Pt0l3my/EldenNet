@@ -170,6 +170,9 @@ known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s1 text lore.figures.carian.pidia
+    Pidia is a timid servant who minds the puppets at the manor of the lake's royal house, and sells odds and ends from
+    a storeroom high up in it.
 known topic fact s0 text lore.figures.carian.made_anew
     Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
     larval tear.
@@ -646,6 +649,11 @@ known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
     for a blade. Her name is Lansseax.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.figures.golden_lineage.godfrey
+    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
+    of them.
+known topic rumour s0 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -690,6 +698,12 @@ known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
     Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
     for revenge, until Godfrey killed him.
+known topic rumour s0 text lore.history.age_of_the_tree.storm_king
+    Long before Godrick, Stormveil had a king of its own. War-hawks served him, and the storm about its walls was
+    fiercer in his day than it is now.
+known topic rumour s0 text lore.history.age_of_the_tree.storm_king#storm_lord
+    In the wars for Marika's order Godfrey fought one called the Storm Lord, and fought him alone. Whether that was the
+    old king of Stormveil, no tale tells.
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic rumour s0 text lore.history.shattering.malenias_march
@@ -860,8 +874,8 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
@@ -917,7 +931,7 @@ known topic rumour s0 text lore.powers.dragons.ancient
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic rumour s0 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1313,7 +1327,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
 
 == loretta @ late_on
 = as @ fresh
@@ -1496,6 +1510,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s2 text lore.figures.carian.seluvis
     Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
     others in the same lady's service.
++ known topic fact s2 text lore.figures.dragons.adula#sworn
+    Adula preyed on sorcerers until Ranni beat it. It swore itself to her then, and has kept to that.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now

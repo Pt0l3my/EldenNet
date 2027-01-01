@@ -37,6 +37,7 @@ constexpr bool plausible(std::uint64_t a) { return a >= kLowestAddress && a < kA
 constexpr std::uint32_t kFollowCopies = 24;
 // And those kept for a text or a row that the core waits for, which is read once the frame's parts are.
 constexpr std::uint32_t kKeptForTexts = 64;
+constexpr std::uint32_t kInvaderType = 9;  // read of one invader after the invasion (round 71): a lead
 constexpr std::size_t kSummonedLooked = 16;  // of the set of the summoned: more than this many at once was never seen
 
 template <class T>
@@ -182,17 +183,22 @@ std::optional<ErBackend::Stands> ErBackend::stands_at(const GameThread& gt, std:
   const bool told = call_told(leads);
   const FieldLayout* team = told ? b_.field(Fld::ChrTeam) : nullptr;
   const FieldLayout* on = told ? b_.field(Fld::ChrSwitchedOn) : nullptr;
+  const FieldLayout* row = leads ? b_.field(Fld::ChrParam) : nullptr;
+  if (row != nullptr && row->is_far) row = nullptr;
   // From the object's start to the farthest of them, so that each field is read where the table has it.
   const std::span<std::byte> bytes = scratch_->players();
   std::uint32_t last = std::max(handle->off, type->off);
   if (told) last = std::max({last, team->off, on->off});
+  if (row != nullptr) last = std::max(last, row->off);
   const std::size_t size = (std::size_t{last} + 8 + 7) / 8 * 8;
   if (size > bytes.size() || !reader_.copy_into(gt, Group::World, at, bytes.first(size), 8)) return std::nullopt;
   const ObjView view(bytes.first(size));
   const auto h = view.u64(handle);
   const auto t = view.integer(type);
   if (!h || !t) return std::nullopt;
-  return Stands{*h, called_by(*t, told ? view.integer(team) : std::nullopt, told ? view.bit(on) : std::nullopt)};
+  return Stands{*h, called_by(*t, told ? view.integer(team) : std::nullopt, told ? view.bit(on) : std::nullopt),
+                row != nullptr ? static_cast<std::uint32_t>(view.integer(row).value_or(0)) : 0,
+                static_cast<std::uint32_t>(*t)};
 }
 
 std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, std::uint64_t at) {
@@ -359,6 +365,15 @@ void ErBackend::meet(Called& fight, std::uint64_t handle) noexcept {
   fight.met = true;
 }
 
+bool ErBackend::names(const Called& job, std::uint32_t row) noexcept {
+  const auto end = job.rows.begin() + static_cast<std::ptrdiff_t>(job.rows_n);
+  return row != 0 && std::find(job.rows.begin(), end, row) != end;
+}
+
+bool ErBackend::sought(const Called& job, const Stands& one) noexcept {
+  return names(job, one.kind) || one.type == kInvaderType;
+}
+
 void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
   const ChrSets& sets = *d_.layout().chr_sets();
   const std::uint32_t number = set_of(fight.foe), block = static_cast<std::uint32_t>(fight.foe >> 32);
@@ -374,8 +389,12 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
     const auto kind = stands_at(gt, at, fight.wide);
     if (!kind || !handle_is(kind->handle)) {
       ++odd_slots_;
-    } else if (kind->called) {
+    } else if (fight.rows_n == 0 ? kind->called : sought(fight, *kind)) {
+      const bool other = fight.rows_n != 0 && !names(fight, kind->kind);
+      if (other && fight.others >= fight.most() / 2) return;
+      const std::size_t before = fight.n;
       meet(fight, kind->handle);
+      fight.others += other && fight.n != before ? 1 : 0;
     }
   };
   if (number < sets.first) {
@@ -508,6 +527,14 @@ void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
   }
 }
 
+void ErBackend::seek_bodies(std::span<const std::uint32_t> rows) noexcept {
+  sought_ = Called{};
+  sought_.wide = true;
+  for (const std::uint32_t row : rows) {
+    if (row != 0 && sought_.rows_n < sought_.rows.size()) sought_.rows[sought_.rows_n++] = row;
+  }
+}
+
 void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, BodiesSeen& out) {
   out = BodiesSeen{};
   const auto& sets = d_.layout().chr_sets();
@@ -553,10 +580,14 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
     one.team = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(BodySeen::kNotRead));
     one.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
     one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
+    one.at = at;
     proto::Meter hp;
     std::array<float, 3> pos{};
     if (read_parts(gt, *c, hp, pos, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, false) == Parts::Read) {
       one.health = hp.cur == 0 ? 0 : hp.cur < hp.max ? 1 : 2;
+      if (alone.pos) {
+        one.distance = std::hypot(pos[0] - (*alone.pos)[0], pos[1] - (*alone.pos)[1], pos[2] - (*alone.pos)[2]);
+      }
     }
   };
   const auto ask = [&](std::uint64_t handle, std::uint8_t how) {
@@ -611,6 +642,39 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
     ask(asked_.who[i], elsewhere ? BodySeen::kCalledElsewhere : BodySeen::kCalled);
   }
   if (asked_.foe != 0 && reader_.copies_left() >= kFollowCopies) look_for_the_called(gt, asked_);
+  // Those of the rows that the job names, near or not: the near list leaves an invader out while the invasion lasts
+  // (round 71). Looked for from the nearest one's place on, and through all the open field; once met, asked for on.
+  if (sought_.rows_n != 0) {
+    const auto it = std::find_if(near_by.begin(), near_by.end(), [&](const auto& o) {
+      return is_handle(o.handle) && !o.summoned &&
+             (set_of(o.handle) < sets->first || set_of(o.handle) == sets->first + sets->count);
+    });
+    if (it != near_by.end() && (sought_.foe == 0 || set_of(sought_.foe) != set_of(it->handle) ||
+                                (sought_.next == 0 && !sought_.all))) {
+      if (set_of(sought_.foe) != set_of(it->handle)) sought_.next = 0;
+      sought_.foe = it->handle;
+    }
+    if (alone.lock_on != 0) ask(alone.lock_on, BodySeen::kLocked);
+    for (std::size_t i = 0; i < sought_.n; ++i) ask(sought_.who[i], BodySeen::kSought);
+    if (sought_.foe != 0 && reader_.copies_left() >= kFollowCopies) look_for_the_called(gt, sought_);
+    // And whoever of them stands in one of the small sets, each look anew.
+    for (std::uint32_t set = sets->first; set < sets->first + sets->count; ++set) {
+      const auto record = set_record(gt, set);
+      const std::uint32_t n = record ? std::min<std::uint32_t>(record->len, kSummonedLooked) : 0;
+      for (std::uint32_t k = 0; k < n && reader_.copies_left() >= kFollowCopies; ++k) {
+        const auto at = reader_.copy<std::uint64_t>(gt, Group::World, record->slots + std::uint64_t{k} * sets->slot_step);
+        if (!at || !plausible(*at)) continue;
+        const auto stands = stands_at(gt, *at, true);
+        if (!stands || !sought(sought_, *stands)) continue;
+        const auto told = out.ones.begin() + static_cast<std::ptrdiff_t>(out.n);
+        if (std::none_of(out.ones.begin(), told, [&](const BodySeen& o) {
+              return o.handle == stands->handle && o.how == BodySeen::kSought && o.state == BodySeen::kFound;
+            })) {
+          tell(stands->handle, BodySeen::kSought, BodySeen::kFound, *at);
+        }
+      }
+    }
+  }
   // And the nearest, whom the list has given with their addresses.
   for (std::size_t i = 0; i < std::min<std::size_t>(near_by.size(), BodiesSeen::kNearAsked); ++i) {
     const std::uint32_t set = set_of(near_by[i].handle);

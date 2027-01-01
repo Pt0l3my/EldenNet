@@ -2907,6 +2907,34 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   CHECK_FALSE(s.o->surfaces()->mouse());
 }
 
+TEST_CASE(
+    "chat: what the box is written in is baked smaller too where GraceUI can, and its small words drawn from it") {
+  // Without the cap, with it, and with it in an atlas that had no room for them.
+  for (const int how : {0, 1, 2}) {
+    CAPTURE(how);
+    Session s(how == 0 ? Session::Extra{} : Session::Extra{{GRACEUI_CAP_FACE_SIZES}});
+    s.g.sizes_fit = how != 2;
+    REQUIRE(s.g.faces.size() == 7);
+    CHECK(s.r.surfaces.faces == 7);
+    CHECK(s.r.surfaces.sizes == (how == 0 ? 0 : 4));
+    for (std::size_t i = 0; i < 7; ++i) {
+      CAPTURE(i);
+      const bool of_box = i == 0 || i == 2 || i == 3 || i == 4;  // the text's, the ui's, the italic's and the label's
+      CHECK(((s.g.faces[i].flags & GRACEUI_FACE_SMALLER) != 0) == (how != 0 && of_box));
+    }
+    s.open();
+    surfaces::BoxStyle least;
+    least.size_pct = surfaces::kBoxSizePct.lo;
+    s.o->surfaces()->style(least);
+    REQUIRE(redraw(s, open_box()).empty());
+    const fake::Panel& box = s.g.panels.at(s.g.holder_panel);
+    REQUIRE(box.lists != 0);
+    REQUIRE(box.last_vertices != 0);
+    CHECK((box.last_u > 0.05f) == (how == 1));  // the face's own stand at the atlas's start
+    CHECK(s.g.refused_lists == 0);
+  }
+}
+
 // ---- Proposal 0012 §3.9 (part 3b): moved, resized, attached, kept and reset ----
 
 namespace {

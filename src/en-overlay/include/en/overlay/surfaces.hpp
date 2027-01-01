@@ -257,10 +257,23 @@ struct Face {
   // The pairs of characters whose ink would touch by their advances alone, with the room each needs, and the glyph a
   // font has for both (fi, fl); by GraceUI's measure (D493, ABI 1.26), sorted by first, then second. None with an older one.
   std::span<const GraceUiPair> pairs;
+  // The same face baked smaller, where GraceUI has it so: drawn far below the size it was baked at, a letter loses
+  // whole strokes between two of the display's lines. What is measured is this face's always, so that the layout is the
+  // same with them and without; only the glyph drawn is of the one nearest to the size.
+  struct Cut {
+    float pixel_height = 0;
+    std::span<const GraceUiGlyph> glyphs;  // the same code points, in proportion
+  };
+  static constexpr std::size_t kCuts = 3;
+  std::array<Cut, kCuts> smaller{};
 
   [[nodiscard]] static Face of(const GraceUiGlyphTable& table) noexcept;
   // This face with `edge`'s glyphs as its edges, if they are of its size, atlas and generation.
   [[nodiscard]] Face edged(const GraceUiGlyphTable& edge) const noexcept;
+  // This face with `table`'s glyphs as its `i`-th smaller cut, if they are of its atlas and generation, and smaller.
+  [[nodiscard]] Face with_smaller(std::size_t i, const GraceUiGlyphTable& table) const noexcept;
+  // The glyphs to draw `px` with: this face's own, or the cut's whose size is nearest to it (by ratio).
+  [[nodiscard]] Cut nearest(float px) const noexcept;
   // What the edges are drawn with: this face, its glyphs the edges.
   [[nodiscard]] Face edge() const noexcept;
   [[nodiscard]] bool usable() const noexcept { return !glyphs.empty() && pixel_height > 0; }
@@ -509,6 +522,15 @@ struct Addressed {
 inline constexpr float kAskPx = 15.0f;
 inline constexpr std::size_t kAskRowsShare = 2;
 inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
+// How such a button is drawn at a size of the box (`u`, its text's scale): its side, the size of the sign's unit (each
+// is 16 units wide), and whether the frame stands round it. A small box's row has no room for a sign and a frame both:
+// the sign has the button for itself there, and is made smaller only where the row itself is lower than the sign.
+struct BoxButton {
+  float side = 0;
+  float unit = 1;
+  bool framed = true;
+};
+[[nodiscard]] BoxButton box_button(float u) noexcept;
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
 inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)

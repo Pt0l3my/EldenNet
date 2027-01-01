@@ -298,8 +298,10 @@ class ErBackend final : public proto::GameBackend {
     std::optional<std::uint32_t> name_units;
     // The main player's lock (the twenty-third round), where the layout binds it: whether the field was read,
     // whether it reads a handle (neither nothing nor all ones), and, in a call that reads the near characters'
-    // fields, whether that handle is one of theirs. The handle itself is not given.
+    // fields, whether that handle is one of theirs. The handle itself (0: none)
+    // is for bodies_look alone: the caller tells it to nobody.
     bool lock_read = false, lock_set = false, lock_near = false;
+    std::uint64_t lock_on = 0;
     // The count of loading screens and the main player's ride state (the twenty-fourth round), each as read
     // where the layout binds it: leads, for the caller to count and to see change, and to tell no value of.
     std::optional<std::uint32_t> load_counter;
@@ -508,6 +510,8 @@ class ErBackend final : public proto::GameBackend {
   void set_menu_leads(bool on) noexcept { menu_leads_ = on; }
   // Whether world_alone's call with the fields reads each near character's animation and what it has noticed.
   void set_near_leads(bool on) noexcept { near_leads_ = on; }
+  // The npc rows that a job's look for bodies also goes after (bodies_look): eight at most.
+  void seek_bodies(std::span<const std::uint32_t> rows) noexcept;
   // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
   void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
@@ -782,6 +786,10 @@ class ErBackend final : public proto::GameBackend {
     std::array<std::uint64_t, 2 * kCalledMost> who{};
     std::array<bool, 2 * kCalledMost> there{};  // called, by the last look while the bar was up
     std::size_t n = 0;
+    // A job's look for the characters of these rows, in place of those called to a fight; and for those of an
+    // invader's type (round 71's lead), of whom it meets half as many as it has room for.
+    std::array<std::uint32_t, 8> rows{};
+    std::size_t rows_n = 0, others = 0;
     [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
     [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
   };
@@ -792,8 +800,13 @@ class ErBackend final : public proto::GameBackend {
   struct Stands {
     std::uint64_t handle = 0;
     bool called = false;
+    std::uint32_t kind = 0;  // its row, where `leads` asks for it and the table places it (0: not read)
+    std::uint32_t type = 0;
   };
   std::optional<Stands> stands_at(const proto::GameThread& gt, std::uint64_t at, bool leads = false);
+  // Whether a job that names rows names this one, and whether it is after this body: by its row or an invader's type.
+  static bool names(const Called& job, std::uint32_t row) noexcept;
+  static bool sought(const Called& job, const Stands& one) noexcept;
   // Whether the fields that tell a called one of an ordinary type can be asked.
   [[nodiscard]] bool call_told(bool leads) const noexcept;
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
@@ -1014,13 +1027,13 @@ class ErBackend final : public proto::GameBackend {
   std::array<Kept, proto::kMaxSnapshotChars * 2> kept_{};  // those the list has, and those missed
   std::size_t kept_n_ = 0;
   std::uint64_t near_kept_ = 0;
-  Called called_, asked_;  // the snapshot's, and a job's look's
+  Called called_, asked_, sought_;  // the snapshot's, a job's look's, and the same look's for the rows that it names
   // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
   struct PairHint {
     std::uint64_t handle = 0;
     std::uint32_t at = 0;
   };
-  std::array<PairHint, 2 * kCalledMost> pair_hints_{};
+  std::array<PairHint, 4 * kCalledMost> pair_hints_{};
   std::size_t pair_hint_next_ = 0;
   std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
