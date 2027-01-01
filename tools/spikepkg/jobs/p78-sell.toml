@@ -131,7 +131,7 @@ expect = ["looks"]
 
 [[step]]
 do = "Close the page, and leave him"
-detail = "Go back ONCE, so that his list is up, and count to five. Then leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+detail = "First go once through ALL the kinds. Is one shown that you hold NOTHING of? Scroll Lock, type EMPTY KIND SHOWN, or ALL HAVE SOMETHING, Enter. Then go back ONCE, so that his list is up, and count to five. Leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
 button = "The page and the list are gone"
 expect = ["looks"]
 

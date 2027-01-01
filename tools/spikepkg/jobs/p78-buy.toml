@@ -83,7 +83,7 @@ expect = ["marker:5"]
 
 [[step]]
 do = "Close the shop, and open it again"
-detail = "Go back ONCE, so that his list is up. Count to five. Choose the line for buying again. Count to five with the shop open. Choose nothing. Then press Pause."
+detail = "Go back ONCE, so that his list is up. Count to five. Choose the line for buying again. Count to five with the shop open, and choose nothing. WHICH good is lit now? Scroll Lock, type FIRST, or SAME if it is the one that was lit before you closed it, Enter; then press Pause."
 button = "The shop is open again"
 expect = ["looks"]
 
