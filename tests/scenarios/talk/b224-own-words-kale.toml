@@ -1,0 +1,69 @@
+# b224-own-words: a player's own words for things find the line that the people of the land have for them (sheet B224). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b224-own-words-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b224-own-words-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How do I level up?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["turning the runes they bring into strength"]
+
+[[step]]
+do = "say"
+text = "Where can I find loot?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["has a cellar under the rubble"]
+
+[[step]]
+do = "say"
+text = "This boss is too hard for me."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["need not be fought today"]

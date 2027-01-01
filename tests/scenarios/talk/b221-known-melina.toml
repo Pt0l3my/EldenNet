@@ -1,0 +1,54 @@
+# b221: common knowledge, and what somebody's trade and road have taught them. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b221-known-melina"
+persona = "melina"
+overrides = "pilot-overrides"
+mock = "b221-known-melina.mock.toml"
+
+[world]
+param = 81419
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v24_forge"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why do the soldiers attack me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["soldiers wear his colours"]
+
+[[step]]
+do = "say"
+text = "What do you know about dragons?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Dragons still live in the land"]

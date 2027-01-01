@@ -1,0 +1,71 @@
+# b228-whole-names: a name made of everyday words is read whole (sheet B228). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b228-whole-names-gideon_ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "b228-whole-names-gideon_ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v41_roundtable"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What does a great rune do?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Great Rune"]
+prompt_lacks = ["go to whoever fells it"]
+
+[[step]]
+do = "say"
+text = "Who rules Redmane Castle?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Radahn"]
+prompt_lacks = ["lord of Stormveil"]
+
+[[step]]
+do = "say"
+text = "What is the Elden Beast?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_lacks = ["Mistwood"]

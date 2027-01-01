@@ -59,14 +59,14 @@ when    = ["during('windmill')"]
 spoiler = 2
 text    = "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead."
 
-# In the snows (level 3): the one she goes north for is not named.
+# In the snows (level 3): whom she seeks, and by what way (B227).
 [[segment]]
 id      = "snows"
 block   = "self"
 when    = ["during('snows')"]
 spoiler = 3
-lexicon = ["Mountaintops", "Giants", "Malenia"]
-text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still. Malenia is there, and you mean to give back to her what she once had and let go: a mind of her own, which the rot could not rule."
+lexicon = ["Mountaintops", "Giants", "Malenia", "Haligtree"]
+text    = "You have come to the Mountaintops of the Giants. You believe Malenia is at the Haligtree, hidden in this north, and you look for a fort beyond the valley's ruins, whose master had a medallion that opens the way. You mean to give her back what she let go: a mind of her own, which the rot could not rule."
 
 # At the tree (level 3).
 [[segment]]
@@ -132,3 +132,16 @@ priority  = 80
 lexicon   = ["Church", "Plague", "Sellia"]
 topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
 text      = "You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned them to keep away."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('at_the_shack')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the talisman", "your talisman", "that talisman", "this talisman"]
+text      = "In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble."

@@ -112,6 +112,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.daily.weather
     Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
     The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
@@ -164,6 +166,8 @@ known topic fact s0 text lore.customs.trade.prices
     same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
 known topic fact s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -198,6 +202,9 @@ known topic fact s0 text lore.customs.war.great_foes
     it down, and then its head is in reach.
 known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -247,6 +254,9 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -290,6 +300,8 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
     high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
@@ -632,6 +644,8 @@ known topic fact s0 text lore.things.wares.for_the_road#rotting_finger
 known topic fact s0 text lore.things.wares.for_the_road#false_grace
     The false light of grace that some traders sell can be set down anywhere. It gives no rest, and its ray points just
     anywhere.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
 known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
     Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
 known topic fact s0 text lore.things.wares.for_makers#ruin_bits
@@ -782,10 +796,11 @@ known topic rumour s0 text lore.customs.law.gaols
 known topic rumour s0 text lore.customs.law.gaols#prisoner
     Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic rumour s0 text lore.customs.oaths.signs
-    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+    A sign of gold left on the ground, drawn with a furled finger, calls the one who left it to fight at the finder's
+    side, for that one fight.
 known topic rumour s0 text lore.customs.oaths.signs#messages
-    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
-    comes after, and some are a cruel joke.
+    Tarnished leave words on the ground for one another, written with a wizened finger. Some are a help to whoever comes
+    after, and some are a cruel joke.
 known topic rumour s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
@@ -921,6 +936,8 @@ known topic rumour s0 text lore.figures.golden_lineage.godwyn#dragons
     honour dragons after it.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic rumour s0 text lore.figures.golden_lineage.half_siblings
     Radahn and Malenia are half-siblings, both of them Radagon's. Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -1662,6 +1679,8 @@ known topic rumour s0 text lore.places.roundtable.hold#errand
 known topic rumour s0 v0 lore.places.roundtable.talk#now
     The talk at the Roundtable Hold is, as ever, of who has gone out after a Great Rune, and who has not been seen
     since.
+known topic rumour s0 text lore.places.roundtable.way_out
+    No road leads out of the Roundtable Hold: a Tarnished goes out by grace, to a place where they have rested before.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
     them.
@@ -1675,6 +1694,8 @@ known topic rumour s0 text lore.places.stormveil.peril
     war hawks attack along the cliff.
 known topic rumour s0 text lore.places.stormveil.beyond
     Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
+known topic rumour s0 text lore.places.stormveil.beyond#road
+    On from Stormveil Castle the way is the path behind it, down the cliffs to the south shore of Liurnia's lake.
 known topic rumour s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 known topic rumour s0 text lore.places.underground.rivers#sky
@@ -2009,6 +2030,36 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 known topic rumour s0 text lore.powers.spirits.ashes#glovewort
     What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
     ashes of the renowned need ghost glovewort, and that is rarer.
+known topic rumour s0 text lore.powers.writings.scrolls#royal_house
+    The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
+    the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
+    after another.
+known topic rumour s0 text lore.powers.writings.scrolls#academy
+    The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift
+    glintstone shard is quicker to cast than the pebble, and strikes less hard.
+known topic rumour s0 text lore.powers.writings.scrolls#conspectus
+    The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the
+    pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever
+    a foe goes.
+known topic rumour s0 text lore.powers.writings.books_of_fire#fire_monks
+    The fire monks' prayer book holds two prayers. O, flame lets one burst of fire out of the hand, and the longer it is
+    held back, the bigger. Surge, o flame pours out fire for as long as the prayer is kept up.
+known topic rumour s0 text lore.powers.writings.books_of_fire#godskin
+    The godskin prayer book holds two prayers of the apostles. Black flame throws a ball of black fire, and black flame
+    blade wraps a weapon in it. Whoever it strikes goes on losing strength for a moment after.
+known topic rumour s0 text lore.powers.writings.books_of_the_fingers#two_fingers
+    The Two Fingers' prayer book holds two prayers that help friends close by as well as the one who prays. Lord's heal
+    mends even grave wounds. Lord's aid cures poison, and eases what would bring on bleeding or sleep.
+known topic rumour s0 text lore.powers.writings.books_of_the_fingers#assassins
+    The assassin's prayer book holds two prayers. Assassin's approach makes footsteps silent, and a fall lighter.
+    Darkness spreads a dark veil, and whoever it touches loses sight of the one who prays for a while.
+known topic rumour s0 text lore.powers.writings.books_of_the_capital#principia
+    The Golden Order Principia is a hard book, and its two prayers ask for a scholar's learning. Radagon's rings of
+    light sends out a golden ring that strikes many foes at once. Law of regression ends every ailment and every spell
+    on whoever is near, and shows what goes in disguise.
+known topic rumour s0 text lore.powers.writings.books_of_the_capital#dragon_cult
+    The dragon cult's prayer book holds three prayers. Lightning spear is thrown, honed bolt comes down on a foe's head,
+    and electrify armament puts lightning on a weapon for a minute and a half.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -2024,6 +2075,9 @@ known topic rumour s0 text lore.things.crafts.unalloyed_gold
 known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
     does not rise again.
+known topic rumour s0 text lore.things.crafts.deathblight
+    Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they
+    die on the spot, wounded or not.
 known topic rumour s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -2054,6 +2108,9 @@ known topic rumour s0 text lore.things.wayside.golems#archer
 known topic rumour s0 text lore.things.wayside.stakes
     Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
     beside it, and not at a grace far off.
+known topic rumour s0 text lore.things.wayside.false_walls
+    In old tombs and halls a wall is sometimes only the likeness of one. Strike it once and it is gone, and the way
+    behind it lies open.
 known topic fact s0 text lore.peoples.merchants.road_traders
     You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
     who comes.

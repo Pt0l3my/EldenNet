@@ -1,0 +1,39 @@
+# b227-in-the-church: sick in the church she holds nothing of Malenia yet (sheet B227). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b227-in-the-church-millicent"
+persona = "millicent"
+overrides = "pilot-overrides"
+mock = "b227-in-the-church-millicent.mock.toml"
+
+[world]
+param = 81432
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is Malenia?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["a demigod and a swordswoman", "the path Malenia took"]

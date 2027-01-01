@@ -93,6 +93,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.daily.weather
     Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
     The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
@@ -142,6 +144,11 @@ known topic fact s0 text lore.customs.trade.prices
     same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.
@@ -260,6 +267,9 @@ known topic fact s0 text lore.history.shattering.sieges
     could take the city, and treachery is spoken of.
 known topic fact s0 text lore.history.shattering.sieges#second
     When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
     great wolves.
@@ -305,6 +315,8 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
     high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.
@@ -571,6 +583,17 @@ known topic fact s0 text lore.powers.sorcery.teachers
     Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.powers.writings.scrolls#royal_house
+    The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
+    the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
+    after another.
+known topic fact s0 text lore.powers.writings.scrolls#academy
+    The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift
+    glintstone shard is quicker to cast than the pebble, and strikes less hard.
+known topic fact s0 text lore.powers.writings.scrolls#conspectus
+    The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the
+    pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever
+    a foe goes.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#stones
@@ -614,6 +637,8 @@ known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
     Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
 known topic fact s0 text lore.things.wares.for_the_road#signs_herb
     The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
 known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
     Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
 known topic fact s0 text lore.things.wares.for_makers#ruin_bits
@@ -810,6 +835,8 @@ known topic rumour s0 v0 lore.figures.dragons.greyll#seen
     Its name is Greyll.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
@@ -1454,6 +1481,13 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 known topic rumour s0 text lore.powers.spirits.ashes#glovewort
     What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
     ashes of the renowned need ghost glovewort, and that is rarer.
+known topic rumour s0 text lore.powers.writings.books_of_the_capital#principia
+    The Golden Order Principia is a hard book, and its two prayers ask for a scholar's learning. Radagon's rings of
+    light sends out a golden ring that strikes many foes at once. Law of regression ends every ailment and every spell
+    on whoever is near, and shows what goes in disguise.
+known topic rumour s0 text lore.powers.writings.books_of_the_capital#dragon_cult
+    The dragon cult's prayer book holds three prayers. Lightning spear is thrown, honed bolt comes down on a foe's head,
+    and electrify armament puts lightning on a weapon for a minute and a half.
 known topic rumour s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.flasks.crystal_tears
@@ -1849,6 +1883,11 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#animals
+    Wolves, bears and deer live in the Consecrated Snowfield, and great crabs.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#peril
+    In the Consecrated Snowfield archers ride great wolves and shoot from far off. By night two riders in black guard a
+    carriage there.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
@@ -2014,6 +2053,11 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#animals
+    Wolves, bears and deer live in the Consecrated Snowfield, and great crabs.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#peril
+    In the Consecrated Snowfield archers ride great wolves and shoot from far off. By night two riders in black guard a
+    carriage there.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
@@ -2311,6 +2355,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord

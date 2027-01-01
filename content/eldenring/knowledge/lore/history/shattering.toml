@@ -26,7 +26,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
 
   [[entry.part]]
   id      = "linger"
-  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die", "grow old", "die for good", "really die"]
+  topics  = ["wither", "proper death", "old age", "linger on", "dead linger", "old linger", "people linger", "no one die", "grow old", "die for good", "really die", "still die"]
   text    = "Folk say no one dies as they should any more: the old wither and linger on."
 
   [[entry.part]]
@@ -47,7 +47,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   # B91.
   [[entry.part]]
   id      = "since_the_war"
-  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year", "everybody fighting", "everyone fighting"]
+  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year", "everybody fighting", "everyone fighting", "been like this", "war going on", "winning the war", "won the war"]
   text    = "The war of the Shattering is long past, and yet many of its soldiers still stand where it left them."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
@@ -119,3 +119,18 @@ text    = "The first host to march on Leyndell in the Shattering was a league of
   topics  = ["fell omen", "second siege", "who defended the capital", "defended leyndell", "defended the capital"]
   lexicon = ["Fell", "Omen", "Leyndell"]
   text    = "When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held."
+
+# B216: the state everything is in, as a newcomer asks it. An entry of its own, so that the war brings it not.
+[[entry]]
+id      = "lore.history.shattering.ruins"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["everything broken", "all in ruins", "so many ruins", "why the ruins", "broke all these", "broke all this", "these buildings", "rebuild", "rebuilt", "rebuilding", "build it up again", "build it again"]
+src     = ["lore-note:history.shattering.ruins"]
+by_name = true
+lexicon = ["Shattering"]
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build any of it up again."

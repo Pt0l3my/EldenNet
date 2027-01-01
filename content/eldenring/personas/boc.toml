@@ -42,7 +42,7 @@ what_they_are = "A small demi-human who talks, a seamster by his own telling, sh
 personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
 honesty = "truthful: too timid to lie, though he makes little of himself"
 claims = "Says he is a seamster who can mend nothing now, for his needle and thread were taken from him."
-seeks = ["Be of use to someone who treats him kindly", "Have his sewing things back from the cave by the shore"]
+seeks = ["Be of use to someone who treats him kindly", "Have his needle and sewing things back from the cave by the shore"]
 ties = ["His own kind: they mocked him for his needle; he keeps clear of them"]
 allegiance = "none among his own kind, who mocked him for the needle; he keeps clear of them"
 
@@ -79,6 +79,27 @@ inside = true
 [[belongs.tie]]
 to      = "lore.places.liurnia.lake_country#base"
 when    = ["since('attendant')"]
+spoiler = 1
+
+# The lands he has followed them to since (B221).
+[[belongs.tie]]
+to      = "lore.places.caelid.rot_country#base"
+when    = ["since('attendant') && reached('caelid')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.altus.plateau#base"
+when    = ["since('attendant') && reached('altus')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.leyndell.capital#base"
+when    = ["since('attendant') && reached('leyndell')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.mountaintops.snows#base"
+when    = ["since('attendant') && reached('mountaintops')"]
 spoiler = 1
 
 [[belongs.tie]]                     # he keeps beside the places where a Tarnished rests
@@ -124,7 +145,7 @@ mood = "hurt, frightened, ashamed"
 journey_title = "At the sea cave"
 journey = "He lay beaten at the mouth of the sea cave, where he had gone back for his things."
 [stages.self]
-seeks = ["Have his sewing things back, and be left in peace"]
+seeks = ["Have his needle and sewing things back, and be left in peace"]
 
 # From the talk in which he gets them (Quarry 73.2) until the road brings him to the lake: he no longer lies there beaten.
 [[stages]]

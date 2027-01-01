@@ -948,6 +948,19 @@ the wrong time or place. A line a rater flagged for either counts until somebody
 `--cleared`. The sheet and the JSON hold model text: they are never committed or uploaded. `en_tools_taste` runs the
 tool's own tests on invented lines.
 
+## eval --set: which answer a line gives, through LLM Jobrunner (`tests/answers/said.toml`; O286)
+
+```sh
+eldennet-engine eval --set tests/answers/said.toml --jobpack <folder>
+eldennet-engine eval --set tests/answers/said.toml --jobrunner-results <results.jsonl> [...] [--summary FILE]
+```
+
+A set with `kind = "answers"` holds invented questions and lists, what players say to them, and the answer each line
+comes to, or none. What the rule settles (`answer_meant`) is left out, as the game never asks it; each other line goes
+out as the game's own call (`answer_call`), at the `decisions` slot's temperature, and the key that comes back is read
+as the game reads it. There is no sheet: the results are counted by model, a wrong choice apart from a line put back to
+the player, and the lines marked `unsure` apart. `lib/eval_answers.hpp` has the schema.
+
 ## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
 
 ```

@@ -79,8 +79,9 @@ without = ["lore.figures.golden_lineage.godwyn#sender"]   # he serves the one it
 
 [[belongs.tie]]                     # whom the Fingers choose: his own lady's secret and her road's reveal, kept back (B21)
 to     = "lore.powers.fingers.two_fingers#chosen"
-when   = ["false"]
+when   = ["since('wolf_gaoled')"]   # where he tells it himself (B229)
 inside = true
+spoiler = 3
 
 [[belongs.tie]]                     # the queen's sons, his lady's brothers (B120)
 to = "lore.figures.redmane.radahn#general"

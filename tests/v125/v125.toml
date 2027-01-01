@@ -1,0 +1,91 @@
+# V125: do the lines of B217, B220, B223 and B224 reach the replies? A player's own words (boss, level, mana), what
+# somebody gave the Tarnished, the gate and the woods where they stand, and what the doll knows of common life.
+# docs/lore/reviews/V125 on docs/lore holds the plan and its bars. The arm `without` has the content as it was before
+# those four, for the files they changed.
+#   eldennet-engine eval --set tests/v125/v125.toml --jobpack <folder>
+schema = 1
+name = "v125"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "words"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-words-kale.toml"
+turns = [1, 2, 3, 4]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "words"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-words-rogier.toml"
+turns = [1, 2, 3, 4, 5, 6]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "words"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-words-boc.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "gave"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-gave-rogier.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "gave"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-gave-kenneth_haight.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "gave"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-gave-roderika.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "gave"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-gave-tanith.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-land-ranni.toml"
+turns = [1, 2, 3]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v125-the-new-lines"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v125-land-gowry.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4

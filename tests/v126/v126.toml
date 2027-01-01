@@ -1,0 +1,36 @@
+# V126: does a blind traveller who asks for "Shabriri grapes" tell the player what to bring, and does the name give away
+# what they are? docs/lore/reviews/V126 on docs/lore holds the plan and its bars. The arm `without` has her persona and
+# her notes as they were before B230, with "a certain fruit".
+#   eldennet-engine eval --set tests/v126/v126.toml --jobpack <folder>
+schema = 1
+name = "v126"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v126-the-grapes"
+code = "cliffs"
+kind = "test_question"
+scenario = "../scenarios/talk/v126-cliffs-hyetta.toml"
+turns = [1, 2, 3, 4, 5, 6]
+arms = ["positive", "without"]
+repeat = 5
+
+[[run]]
+pack = "v126-the-grapes"
+code = "light"
+kind = "test_question"
+scenario = "../scenarios/talk/v126-light-hyetta.toml"
+turns = [1, 2, 3]
+arms = ["positive", "without"]
+repeat = 5
+
+[[run]]
+pack = "v126-the-grapes"
+code = "told"
+kind = "test_question"
+scenario = "../scenarios/talk/v126-told-hyetta.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 5

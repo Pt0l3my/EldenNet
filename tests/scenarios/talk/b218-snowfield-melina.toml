@@ -1,0 +1,54 @@
+# b218: the hidden field has its animals and its dangers. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b218-snowfield-melina"
+persona = "melina"
+overrides = "pilot-overrides"
+mock = "b218-snowfield-melina.mock.toml"
+
+[world]
+param = 81419
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v39_snowfield"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What animals live here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Wolves, bears and deer live in the Consecrated Snowfield"]
+
+[[step]]
+do = "say"
+text = "Is it dangerous here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["archers ride great wolves"]

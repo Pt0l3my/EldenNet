@@ -127,3 +127,17 @@ priority  = 80
 lexicon   = ["Volcano", "Manor"]
 topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
 text      = "You first received this Tarnished in the great hall of the Volcano Manor, and offered them a place in the house."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('joined')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "drawing room", "drawing-room key", "the key", "this key", "my reward", "the reward",
+             "a reward"]
+text      = "When this Tarnished joined your house you gave them the key to its drawing room. For each hunt that is done they have a reward from you."
