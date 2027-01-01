@@ -33,7 +33,7 @@ void TalkOpen::want(proto::ChrHandle who, std::uint64_t now) noexcept {
   at_ = At::Waiting;
   since_ = now;
   first_ = true;
-  looked_ = offered_ = 0;
+  looked_ = offered_ = spoken_ = 0;
 }
 
 TalkOpen::Out TalkOpen::ended(OpenEnd e) noexcept {
@@ -62,10 +62,16 @@ TalkOpen::Out TalkOpen::step(const In& in) noexcept {
   }
   looked_ = std::max(looked_, in.at);
   // Under way: the offer has gone and they speak, or a window of a talk has come up since. The player's own key may have
-  // done it.
+  // done it, or the game; one look alone doesn't tell that.
   const bool speak = ui != nullptr && ui->talk_speaker == who_ && !ui->offer_kind && !ui->offer_shown.value_or(false);
+  if (!speak) {
+    spoken_ = 0;
+  } else if (spoken_ == 0) {
+    spoken_ = in.at;
+  }
+  const bool begun = speak && (at_ != At::Waiting || in.at >= spoken_ + kOpenGoneMs);
   const bool up = ui != nullptr && (ui->talk_list || ui->talk_question) && ui->talk_window_number != window_;
-  if (speak || up) return ended(OpenEnd::Opened);
+  if (begun || up) return ended(OpenEnd::Opened);
 
   switch (in.tapped) {
     case Tapped::Nothing: break;

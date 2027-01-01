@@ -82,9 +82,24 @@ TEST_CASE("the way in: what stops it, and what the player is told") {
     w.offered = false;
     w.want();
     w.step();
+    CHECK(w.notes.empty());  // not by one look
+    w.step(WayIn::kOfferMs);
     CHECK(w.opened.empty());
     CHECK(w.notes == std::vector<What>{What::Far});
     CHECK(w.notice == "Step closer to Lamp keeper: the game doesn't offer the talk from here.");
+  }
+  SUBCASE("the offer is away as the button is pressed, and back a moment later") {
+    Way w;
+    w.offered = false;
+    w.want();
+    w.step();
+    w.step();
+    CHECK(w.opened.empty());
+    w.offered = true;
+    w.step();
+    CHECK(w.opened.size() == 1);
+    CHECK(w.notes == std::vector<What>{What::Asked});
+    CHECK(w.notice.empty());
   }
   SUBCASE("the shell sees that it doesn't") {
     Way w;
@@ -404,6 +419,8 @@ TEST_CASE("the way in through the core: what stops it") {
     r.look(300);
     (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
     r.look(200);
+    CHECK_FALSE(r.told("the game doesn't offer the talk from here"));  // it may be back in a moment
+    r.look(WayIn::kOfferMs);
     CHECK(r.open_talk.empty());
     CHECK(r.told("the game doesn't offer the talk from here"));
   }
