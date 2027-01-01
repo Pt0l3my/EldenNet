@@ -108,3 +108,10 @@ now, and so has the one on sewing ("What can you sew?").
 
 With the change, the merchant's five turns of this round hold what the tested card held or less of his goods, but for
 the turn that asks for the price. So the card's result is taken to hold; it was not run again.
+
+## The owner's answer (2026-12-28)
+
+"Let it in". So `about` goes in, against the bar that it missed by one with A, and by the owner's word alone; the bar
+stays as it was written. It stands right before "Answer as", for the one reply after the speaker has offered or asked
+something. The Engine writes the rule, as it said it would (K1407), once its work goes on. The first built talks with
+it are to be read for what the test left open: that nobody holds back an offer when asked for it.
