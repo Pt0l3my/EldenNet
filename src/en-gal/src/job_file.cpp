@@ -75,6 +75,42 @@ std::optional<Object> object_of(std::string_view label, const std::string& where
   return std::nullopt;
 }
 
+// One of the searches for a marker: its first press, and the lines. Its presses come after those of the one before.
+void read_marker(const toml::table& marker, const std::string& path, Errors& errors, JobFile& out) {
+  Table m(marker, path, errors);
+  JobFile::Marker one;
+  const auto from = m.integer("from", true, 1, kMaxMarks);
+  const toml::array* const at = m.array("at", true);
+  if (at != nullptr) {
+    const std::string where = m.where("at");
+    std::size_t read = 0;
+    for (std::size_t i = 0; at->size() == one.at.size() && i < at->size(); ++i) {
+      const auto line = toml_read::integer_of(*at->get(i), toml_read::indexed(where, i), errors, 1, 16);
+      if (line) one.at[read++] = static_cast<std::uint8_t>(*line);
+    }
+    const auto& a = one.at;
+    if (at->size() != a.size()) {
+      errors.add(where, "must be 4 lines");
+    } else if (read == a.size() && (a[0] == a[1] || a[1] == a[2] || a[2] == a[3])) {
+      errors.add(where, "must name another line at each press");
+    } else if (read == a.size() && a[0] != a[2] && a[0] != a[3] && a[1] != a[3]) {
+      errors.add(where, "must come back to a line");
+    }
+  }
+  m.done();
+  if (out.turns) {
+    // Beside the view's search it is a switch's: shown and away, twice (lodestar_trial.hpp's Options::after).
+    if (out.place[0] != 0) errors.add(path, "is not for a job with a place");
+    if (one.at != std::array<std::uint8_t, 4>{1, 2, 1, 2}) errors.add(m.where("at"), "must be 1, 2, 1, 2 beside turns");
+  }
+  if (!from) return;
+  one.from = static_cast<std::uint32_t>(*from);
+  if (!out.markers.empty() && one.from < out.markers.back().from + one.at.size()) {
+    errors.add(m.where("from"), "must come after the 4 presses of the one before");
+  }
+  out.markers.push_back(one);
+}
+
 void read_seek(const toml::table& t, const std::string& path, Errors& errors, const ReadOptions& options, JobFile& out) {
   Table seek(t, path, errors);
   out.tables = seek.boolean("tables", false).value_or(false);
@@ -247,33 +283,23 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       if (at && byte) out.part = std::array{static_cast<std::uint32_t>(*at), static_cast<std::uint32_t>(*byte)};
     }
   }
-  if (const toml::table* marker = seek.table("marker", false)) {
-    Table m(*marker, seek.where("marker"), errors);
-    const auto from = m.integer("from", true, 1, kMaxMarks);
-    const toml::array* const at = m.array("at", true);
-    if (at != nullptr) {
-      const std::string where = m.where("at");
-      std::size_t read = 0;
-      for (std::size_t i = 0; at->size() == out.marker.at.size() && i < at->size(); ++i) {
-        const auto line = toml_read::integer_of(*at->get(i), toml_read::indexed(where, i), errors, 1, 16);
-        if (line) out.marker.at[read++] = static_cast<std::uint8_t>(*line);
+  if (const toml::node* marker = seek.node("marker", false)) {
+    const std::string where = seek.where("marker");
+    if (const toml::table* one = marker->as_table()) {
+      read_marker(*one, where, errors, out);
+    } else if (const toml::array* more = marker->as_array(); more != nullptr && !more->empty() && more->size() <= kMaxMarkers) {
+      for (std::size_t i = 0; i < more->size(); ++i) {
+        const std::string path = toml_read::indexed(where, i + 1);  // counted from 1, as a step is
+        if (const toml::table* one = more->get(i)->as_table()) {
+          read_marker(*one, path, errors, out);
+        } else {
+          errors.add(path, "must be a table");
+        }
       }
-      const auto& a = out.marker.at;
-      if (at->size() != a.size()) {
-        errors.add(where, "must be 4 lines");
-      } else if (read == a.size() && (a[0] == a[1] || a[1] == a[2] || a[2] == a[3])) {
-        errors.add(where, "must name another line at each press");
-      } else if (read == a.size() && a[0] != a[2] && a[0] != a[3] && a[1] != a[3]) {
-        errors.add(where, "must come back to a line");
-      }
+      if (out.turns && more->size() > 1) errors.add(where, "must be one table beside turns");
+    } else {
+      errors.add(where, "must be a table, or 1 to " + std::to_string(kMaxMarkers) + " of them");
     }
-    m.done();
-    if (out.turns) {
-      // Beside the view's search it is a switch's: shown and away, twice (lodestar_trial.hpp's Options::after).
-      if (out.place[0] != 0) errors.add(seek.where("marker"), "is not for a job with a place");
-      if (out.marker.at != std::array<std::uint8_t, 4>{1, 2, 1, 2}) errors.add(m.where("at"), "must be 1, 2, 1, 2 beside turns");
-    }
-    if (from) out.marker.from = static_cast<std::uint32_t>(*from);
   }
   out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
@@ -341,10 +367,12 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "points:player") return Ask{Expect::Player, 0};
   if (text == "points:talker") return Ask{Expect::Talker, 0};
   for (const auto& [stage, what] : {std::pair(std::string_view("turned:"), Expect::Turned), std::pair(std::string_view("marker:"), Expect::Marker)}) {
-    if (text.size() == stage.size() + 1 && text.substr(0, stage.size()) == stage &&
-        static_cast<std::uint32_t>(text.back() - '1') < kTurnStages) {
-      return Ask{what, static_cast<std::uint32_t>(text.back() - '0')};
-    }
+    if (text.substr(0, stage.size()) != stage) continue;
+    const std::uint32_t most = kTurnStages * (what == Expect::Marker ? static_cast<std::uint32_t>(kMaxMarkers) : 1);
+    std::uint32_t n = 0;
+    const auto [end, error] = std::from_chars(text.data() + stage.size(), text.data() + text.size(), n);
+    if (error != std::errc() || end != text.data() + text.size() || text[stage.size()] == '0' || n > most) return std::nullopt;
+    return Ask{what, n};
   }
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
@@ -620,7 +648,7 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
   if (const std::uint32_t marks = out.marks(); marks == 0 || marks > kMaxMarks) {
     errors.add("step", "must have 1 to " + std::to_string(kMaxMarks) + " steps that end with a mark");
   }
-  if (out.marker.from != 0 && out.marker.from + out.marker.at.size() - 1 > out.marks()) {
+  if (!out.markers.empty() && out.markers.back().from + out.markers.back().at.size() - 1 > out.marks()) {
     errors.add("seek.marker.from", "leaves fewer than 4 presses");
   }
   std::uint64_t look = 0;
@@ -645,8 +673,10 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the player's points, and seek.points_of leaves them out");
       } else if (a.what == Expect::Turned && !out.turns) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the numbers that turn, and seek.turns is not set");
-      } else if (a.what == Expect::Marker && out.marker.from == 0) {
+      } else if (a.what == Expect::Marker && out.markers.empty()) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a list's marker, and there is no [seek.marker]");
+      } else if (a.what == Expect::Marker && a.watch > out.markers.size() * kTurnStages) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a marker's search that the job does not have");
       }
     }
   }

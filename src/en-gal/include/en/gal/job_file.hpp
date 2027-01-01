@@ -94,13 +94,15 @@ enum class Expect : std::uint8_t {
   Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
   Talker,   // likewise somebody near who can speak ("points:talker")
   Turned,   // [seek] turns: the search has come to this stage of its five, 1 to 5 ("turned:1")
-  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1")
+  Marker,   // [seek.marker]: likewise; the fifth: the marker has moved since the fourth ("marker:1"); a second search's
+            // stages are 6 to 10, and so on
 };
 inline constexpr std::uint32_t kTurnStages = 5;
+inline constexpr std::size_t kMaxMarkers = 4;  // searches for a marker, one after another
 struct Ask {
   Expect what = Expect::Looks;
   std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
-                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, 1 to 5
+                            // of the fields, likewise ("field:1"); Turned, Marker: the stage, from 1
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -200,12 +202,14 @@ struct JobFile {
   // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
   // after each of them. Beside `turns` (and no place) it is a switch's: what goes with the game's HUD being shown (1) and
   // away (2), over the same objects, once the view's search is over; `at` is then 1, 2, 1, 2.
+  // [[seek.marker]], up to kMaxMarkers: one search after another (a shop's lit cell, then the number of pieces), each
+  // with its own four presses, after those of the one before; the one before ends as the next begins.
   struct Marker {
     std::uint32_t from = 0;  // 0: none
     std::array<std::uint8_t, 4> at{};
     friend bool operator==(const Marker&, const Marker&) = default;
   };
-  Marker marker;
+  std::vector<Marker> markers;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

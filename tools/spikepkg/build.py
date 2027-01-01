@@ -499,6 +499,8 @@ def find(a):
 # that fails or is left out stops none after it.
 READ_JOBS = [
     ("1-invader.cmd", "p78-invader", False),
+    ("2-buy.cmd", "p78-buy", False),
+    ("3-sell.cmd", "p78-sell", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 75's (the owner's
 # "Allow compass test" of 2026-12-28): the compass put away for ten seconds by its own switch, and put back.

@@ -1,11 +1,16 @@
 # Package 78: somebody who invades, from the moment they come until they have gone.
-#   1. Which of the game's lists holds an invader. In round 71 the list of who is near had Nerijus only once the game had
-#      sent him home; through the whole fight it left him out. So the program looks for these people by their rows, by the
-#      type such a fighter had then (9), and by whom the player's lock names: in the open field's list of bodies and in the
-#      game's four small sets, near or not. It tells when each is found, where, and their type, team and health by time.
-#   2. How they turn and fight: of each, the three parts that say which way a body faces, what it does, what was asked of it.
-#   3. Beside it, as no package goes out for it alone: which whole function each piece that uses the compass's three places
-#      belongs to, and which functions set the byte 0x38 of the part at 0x1038. Places, lengths and counts.
+#   1. Which of the game's lists holds an invader. In round 71 the list of who is near had Nerijus only once the game
+#      had sent him home; through the whole fight it left him out. So the program looks for these people by their
+#      rows, by the type such a fighter had then (9), and by whom the player's lock names: in the open field's list of
+#      bodies and in the game's four small sets, near or not. It tells when each is found, where, and their type, team
+#      and health by time.
+#   2. How they turn and fight: of each, the three parts that say which way a body faces, what it does, what was asked
+#      of it.
+#   3. Whether the game lets them come again: of each, three event flags of the map's own (Quarry's reading of the
+#      scripts; what each stands for is LIKELY: called, over for this visit, beaten for good), with two for Yura and
+#      his stage.
+#   4. Beside it, as no package goes out for it alone: which whole function each piece that uses the compass's three
+#      places belongs to, and which functions set the byte 0x38 of the part at 0x1038. Places, lengths and counts.
 # Whom and where: the players' wiki (its pages on the three, on Summonwater Village and on the Smoldering Church), read
 # 2027-01-01, a lead until the round shows it; the rows are from our own census of the maps. Reading alone.
 schema = 1
@@ -18,6 +23,8 @@ bodies = true
 bodies_of = [543430010, 543430000, 523430000, 533181010, 543690010, 543690000, 523690000, 523530040]
 uses = [0x1068, 0x1070, 0x1074]
 part = [0x1038, 0x38]
+flags = [[3625, 3626], [1042390180, 1042390180], [1042392181, 1042392182], [1043372715, 1043372718], [1043379262, 1043379262],
+         [1046400180, 1046400180], [1046402181, 1046402182]]
 fields = ["player_character.locked_on", "character.switched_on", "characters.summon_count", "vitals.noticed",
           "animation.number", "talk_record.speaker", "talk_record.line", "menus.screen_state", "menus.open_kinds",
           "boss_bar.handle[0]"]

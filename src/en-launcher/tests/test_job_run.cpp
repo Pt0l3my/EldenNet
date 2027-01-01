@@ -194,13 +194,14 @@ TEST_CASE("job run: a log put aside goes with the run that wrote in it, and with
 }
 
 TEST_CASE("job run: of the job's folder only what the round and the launcher wrote is ours to pack") {
-  for (const char* ours : {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-turns.bin", "launcher.log", "notes.txt",
+  for (const char* ours : {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-turns.bin",
+                           "lodestar-turns-2.bin", "again-1/lodestar-turns-4.bin", "launcher.log", "notes.txt",
                            "eldennet.1.log", "again-1/eldennet.1.log",
                            "answers.jsonl", "shots/shot-000003125-press.jpg", "again-1/job.toml", "again-12/eldennet.log",
                            "again-2/shots/shot-000000000-test.jpg"}) {
     CHECK_MESSAGE(is_job_file(ours), ours);
   }
-  for (const char* other : {"", "backup.bin", "ER0000.sl2", "save.7z", "shots", "shots/", "shots/mine.jpg", "shots/job.toml",
+  for (const char* other : {"", "backup.bin", "lodestar-turns-1.bin", "lodestar-turns-5.bin", "ER0000.sl2", "save.7z", "shots", "shots/", "shots/mine.jpg", "shots/job.toml",
                             "shots/more/shot-000003125-press.jpg", "job.toml/x", "JOB.TOML.bak", "again-1", "again-/job.toml",
                             "again-1x/job.toml", "again-1/job-runs.json", "again-1/again-2/job.toml", "again-1/backup.bin",
                             "mine/job.toml", "foes-sheet.html", "../job.toml"}) {

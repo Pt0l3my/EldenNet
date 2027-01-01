@@ -1667,6 +1667,7 @@ class TurnSeek {
     };
     Marker marker;
     Marker after;  // the switch's four presses after the view's search: from, and the lines 1 and 2 in turn (0: none)
+    std::uint32_t stage_from = 0;  // the stages of the searches before this one, which stage() counts too
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
@@ -1684,7 +1685,7 @@ class TurnSeek {
   void mark() noexcept;                                         // the next span begins; any thread
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
-  [[nodiscard]] std::uint32_t stage() const noexcept;           // 0 to 5, as above (a switch's 6 to 10); the stepping thread's
+  [[nodiscard]] std::uint32_t stage() const noexcept;           // stage_from and 0 to 5, as above (a switch's 6 to 10)
   [[nodiscard]] TurnsFound found() const;
   [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
 

@@ -19121,7 +19121,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
+                "p78-buy": [1] * 13, "p78-sell": [1] * 12, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19201,8 +19202,10 @@ def check_read_job(file, more, gathered=None, also=()):
             want_files.add("lodestar-tape.bin")
         if parsed.get("seek", {}).get("points"):
             want_files.add("lodestar-points.bin")
-        if parsed.get("seek", {}).get("turns") or parsed.get("seek", {}).get("marker"):
+        marker = parsed.get("seek", {}).get("marker")
+        if parsed.get("seek", {}).get("turns") or marker:
             want_files.add("lodestar-turns.bin")
+        want_files |= {"lodestar-turns-%d.bin" % (i + 1) for i in range(1, len(marker) if isinstance(marker, list) else 0)}
         # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
         if 2 in want_gathered:
             want_files.add("notes.txt")
@@ -20185,6 +20188,58 @@ def job_marker(job, presses, reads, after):
     return judged
 
 
+def job_shop(job, presses, searches):
+    # `searches`: of each, where its marker went from the first line on, how often the list was there, and its stage.
+    def judged(result, d, foes, pictured, folder):
+        failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
+        tool, path = tape_tool("turns")
+        told = d.get("view_turns") or {}
+        for i, (after, opened, stage) in enumerate(searches):
+            name = "lodestar-turns%s.bin" % ("-%d" % (i + 1) if i else "")
+            file = os.path.join(folder, name)
+            done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+            need(done.returncode == 0, "%s: exit %d %s" % (name, done.returncode, done.stdout[-300:]), failures)
+            if done.returncode != 0:
+                continue
+            with open(file, "rb") as f:
+                data = f.read()
+            f = tool.File(data)
+            need(f.schema == 2 and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
+                 "%s: the passes: %s" % (name, f.passes), failures)
+            need(sorted(f.stages) == list(range(stage + 1)), "%s: the stages: %s" % (name, f.stages), failures)
+            by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
+            lit = by.get((LIST_CONTROL, 0x40, 1))
+            need(lit is not None and list(lit.read) == [0, 1, 2, 0] and lit.values == after, "%s: the marked line: %s, wanted %s" % (
+                name, (lit.read, lit.values) if lit else sorted(by)[:12], after), failures)
+            need(not [k for k in by if k[0] == LIST_WINDOW], "%s: the words beside the list: %s" % (name, sorted(by)[:12]), failures)
+            held = [s for node, s in f.stands.items() if f.way(node) == LIST_CONTROL]
+            need(len(held) == 1 and len(held[0]) == opened and
+                 all([r for r in rows if r[0] in (0x54, 0x88)] == [(0x54, tool.BYTES, 5), (0x88, tool.APART_BY, 5 * 64)]
+                     for _, _, rows in held[0]), "%s: how many entries: %s" % (name, held), failures)
+            if i + 1 == len(searches):  # the report's counts are the last one's
+                need(told.get("turn_by_marks") is True and told.get("turn_missed") is False and told.get("turn_stage") == stage and
+                     told.get("turn_bytes") == len(data) and told.get("turn_followed") == len(f.numbers) and told.get("turn_full") is False,
+                     "the last search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+            print("    %s: stages %s, %d numbers, the marked line %s" % (
+                name, {s: at / 1000 for s, at in f.stages.items()}, len(f.numbers), lit.values if lit else None))
+        with open(os.path.join(folder, "eldennet.log")) as f:
+            lines = f.read().splitlines()
+        made = [re.search(r"search=(\d+) made=(\w+)", line).groups() for line in lines if "stage=marker " in line]
+        ended = [re.search(r"search=(\d+) reached=(\d+) missed=(\w+)", line).groups() for line in lines if "stage=marker_ended " in line]
+        need(made == [(str(i + 1), "1") for i in range(len(searches))] and
+             ended == [(str(i + 1), str(s[2]), "0") for i, s in enumerate(searches[:-1])], "the log: made %s, ended %s" % (made, ended),
+             failures)
+        kinds = {s[7] for s in stands.get("window.kind", []) if s[5] == 3}
+        need(len(kinds) == 1, "the kinds of window: %s" % kinds, failures)
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        return failures + check_pack(result, job, folder)
+
+    judged.__doc__ = """A shop's page (package 78): two searches for a marked line, one after another, each with its own four
+    presses, its own stages and a file of its own; the first follows its line until the second begins, and the log
+    tells how it ended."""
+    return judged
+
+
 def job_compass(result, d, foes, pictured, folder):
     """The compass (package 70): the search comes to a stage a step, by the heading alone; it finds the strip three pointers
     behind the HUD's object, by its way, and that its place goes with the heading at four units a degree and begins again
@@ -20348,7 +20403,7 @@ def job_invader(result, d, foes, pictured, folder):
     more, by = job_bodies(d, 1)
     failures += more
     sought = [(r["kind"], r["near"], r["type"], r["team"], r["dead"]) for r in by[6]]
-    need(sorted(sought) == [(533181010, 1, 5, 12, 0), (543430010, 0, 9, 27, 0), (543430010, 1, 9, 27, 0)],
+    need(sorted(sought) == [(533181010, 1, 2, 12, 0), (543430010, 0, 9, 27, 0), (543430010, 1, 9, 27, 0)],
          "who was looked for by their rows: %s" % by[6], failures)
     foe = [r for r in by[6] if r["kind"] == 543430010]
     need(len({r["who"] for r in foe}) == 1 and all(r["looks"] > 50 for r in foe), "the invader's looks: %s" % foe, failures)
@@ -20538,14 +20593,22 @@ JOB_CASES = {
                                                          [0, 4, 0, 1, 2, 3, 4, 0, None, 0, 1, None])),
     "p73-question": ("4", ["--list-marker", "45,1,125,2,205,1,285,2,370,1,410,0,440,1,452,2,490,0"], 4000,
                      job_marker("p73-question", 9, (1, 2, 1, 2), [1, 0, None, 0, 1, None])),
+    # (Presses fall near 3, 8, 13 and so on to 48 s of the world; the lock is on before the second, the fifth and the eighth.)
+    "p78-invader": ("5", ["--sets", "2", "--near-apart", "1", "--near-left", "9,27,30", "--near-rows", "543430010,533181010",
+                          "--lock-spans", "5,10,20,25,35,40", "--view-turns", "0,100", "--compass-switch", "1",
+                          "--quick-turns", ",".join(map(str, [50, 60] + QUICK_TURNS))], 5700, job_invader),
+    # (A row takes 4 s, as in p73-list: presses fall near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 43.2, 47.3, 55.5, 63.5, 71.5, 79.5
+    # and 83.5 s of the world. The list stands for the shop's goods, and opened anew for the box that asks how many.)
+    "p78-buy": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,350,2,360,3,370,4,400,0,415,1,445,0,455,1,535,2,615,3,690,2,700,1,"
+                      "750,2,760,1,775,100,815,0"], 6200,
+                job_shop("p78-buy", 13, [([0, 1, 2, 3, None, 0, None, 0], 3, 5), ([0, 1, 0, None], 1, 5)])),
+    # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 47.3, 55.5, 63.5, 71.5, 75.5 and 79.5 s.)
+    "p78-sell": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,340,2,350,0,360,1,435,2,520,3,595,2,605,1,690,3,740,100,780,0"],
+                 6000, job_shop("p78-sell", 12, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
     # asked again by its first.)
-    # (Presses fall near 3, 8, 13 and so on to 48 s of the world; the lock is on before the second, the fifth and the eighth.)
-    "p78-invader": ("5", ["--sets", "2", "--near-apart", "1", "--near-left", "9,27,30", "--near-rows", "543430010,533181010",
-                          "--lock-spans", "5,10,20,25,35,40", "--view-turns", "0,100", "--compass-switch", "1",
-                          "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_invader),
     "p77-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
@@ -20662,7 +20725,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p78-invader", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20682,8 +20745,9 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job == "p77-visit" else
-                                  read_steps_gal if job in ("p77-steps", "p78-invader") else read_drawn_gal if job.startswith("p77-") else
+                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell") else
+                                  read_steps_gal if job in ("p77-steps", "p78-invader") else
+                                  read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),

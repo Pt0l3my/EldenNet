@@ -236,7 +236,7 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
 TEST_CASE("job file: package 77's first job goes on from the view to the HUD's setting, each state held after its press") {
   const auto job = read_job(std::ranges::find(kAllJobs, std::string_view("p77-compass"), &JobText::name)->text, kBothWords);
   REQUIRE(job);
-  CHECK(job->marker == JobFile::Marker{7, {1, 2, 1, 2}});
+  CHECK(job->markers == std::vector<JobFile::Marker>{{7, {1, 2, 1, 2}}});
   std::vector<std::uint32_t> asked, before;  // the presses that ask for a stage of it, and how long the hands are off then
   std::uint32_t marks = 0;
   for (std::size_t i = 0; i < job->steps.size(); ++i) {
@@ -260,11 +260,12 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      if (name != "p77-compass") CHECK(job->marker == JobFile::Marker{});
+      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell") CHECK(job->markers.empty());
       continue;
     }
     ++seen;
-    CHECK(job->marker == JobFile::Marker{2, list ? std::array<std::uint8_t, 4>{1, 2, 3, 1} : std::array<std::uint8_t, 4>{1, 2, 1, 2}});
+    CHECK(job->markers == std::vector<JobFile::Marker>{
+                              {2, list ? std::array<std::uint8_t, 4>{1, 2, 3, 1} : std::array<std::uint8_t, 4>{1, 2, 1, 2}}});
     CHECK_FALSE(job->turns);
     CHECK_FALSE(job->needs_word());
     CHECK_FALSE(job->writes());
@@ -284,6 +285,71 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10});
   }
   CHECK(seen == 2);
+}
+
+TEST_CASE("job file: package 78's two jobs in a shop search twice, each search with its first walk's time and its copies'") {
+  for (const auto& [name, second, marks, stages] :
+       {std::tuple(std::string_view("p78-buy"), 8u, 13u, std::vector<std::uint32_t>{1, 2, 3, 4, 5, 6, 7, 8, 9}),
+        std::tuple(std::string_view("p78-sell"), 6u, 12u, std::vector<std::uint32_t>{1, 2, 3, 4, 6, 7, 8, 9})}) {
+    const auto job = read_job(std::ranges::find(kAllJobs, name, &JobText::name)->text, kBothWords);
+    REQUIRE(job);
+    CHECK(job->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}}, {second, {1, 2, 3, 1}}});
+    CHECK_FALSE(job->turns);
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == marks);
+    check_limits(*job, false);
+    // Each stage is asked at its own press, and followed by its wait; the searches' first presses ask for their first.
+    std::vector<std::uint32_t> asked, holds;
+    std::uint32_t mark = 0;
+    for (std::size_t i = 0; i < job->steps.size(); ++i) {
+      const Step& s = job->steps[i];
+      if (s.wait && !s.mark) continue;
+      ++mark;
+      for (const Ask& a : s.expect) {
+        if (a.what != Expect::Marker) continue;
+        asked.push_back(a.watch);
+        if (a.watch % 5 == 0) continue;
+        CHECK(mark == job->markers[a.watch / 5].from + a.watch % 5 - 1);
+        holds.push_back(i + 1 < job->steps.size() && job->steps[i + 1].wait ? job->steps[i + 1].seconds : 0);
+      }
+    }
+    CHECK(asked == stages);
+    CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10, 30, 10, 10, 10});
+  }
+}
+
+TEST_CASE("job file: searches for a marker one after another: each has its own four presses, and its own five stages") {
+  const auto text = [](std::string_view seek, std::string_view last) {
+    std::string t = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + std::string(seek);
+    for (int i = 1; i <= 9; ++i) {
+      t += "[[step]]\ndo = \"Do it\"\ndetail = \"So.\"\nbutton = \"Done\"\nexpect = [\"" + std::string(i == 9 ? last : "looks") + "\"]\n";
+    }
+    return t;
+  };
+  const std::string two = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n[[seek.marker]]\nfrom = 6\nat = [1, 2, 1, 2]\n";
+  const auto job = read_job(text(two, "marker:10"));
+  REQUIRE_MESSAGE(job, refusal(text(two, "marker:10")));
+  CHECK(job->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}}, {6, {1, 2, 1, 2}}});
+  CHECK(job->steps.back().expect == std::vector<Ask>{{Expect::Marker, 10}});
+  const auto says = [&](std::string_view seek, std::string_view last, std::string_view why) {
+    const std::string r = refusal(text(seek, last));
+    CHECK_MESSAGE(r.find(why) != std::string::npos, r);
+  };
+  says(two, "marker:11", "asks for a marker's search that the job does not have");
+  says(two, "marker:21", "must be looks, line");
+  says(two, "marker:010", "must be looks, line");
+  says(two, "marker:", "must be looks, line");
+  says("[seek]\nturns = true\n", "turned:6", "must be looks, line");
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n[[seek.marker]]\nfrom = 5\nat = [1, 2, 1, 2]\n", "looks",
+       "seek.marker[2].from: must come after the 4 presses of the one before");
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n[[seek.marker]]\nfrom = 7\nat = [1, 2, 1, 2]\n", "looks",
+       "seek.marker.from: leaves fewer than 4 presses");
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3]\n", "looks", "seek.marker[1].at: must be 4 lines");
+  says("[seek]\nmarker = []\n", "looks", "seek.marker: must be a table, or 1 to 4 of them");
+  says("[seek]\nmarker = [3]\n", "looks", "seek.marker[1]: must be a table");
+  says("[seek]\nturns = true\n[[seek.marker]]\nfrom = 1\nat = [1, 2, 1, 2]\n[[seek.marker]]\nfrom = 5\nat = [1, 2, 1, 2]\n", "looks",
+       "seek.marker: must be one table beside turns");
 }
 
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {

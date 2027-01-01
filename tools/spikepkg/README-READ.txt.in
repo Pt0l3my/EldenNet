@@ -1,42 +1,53 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-SOMEBODY WHO INVADES. One job, about 15 minutes, with up to three short fights that you may lose. It only reads, and
-nothing changes for your character but what you do yourself. Play it on any day, and delete the older packages' folders.
+SOMEBODY WHO INVADES, AND A SHOP'S PAGES. Three jobs, about 30 minutes in all. They only read, and nothing changes for
+your characters but what you do yourself. Each has its own start file: play them in any order, on any day, and leave out
+what you can't do. Delete the older packages' folders.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-What for: when somebody INVADES you, EldenNet doesn't see them today. In your round with package 77 Nerijus was missing
-from the game's list of who is near for the whole fight, and came into it only once he had been sent home. So EldenNet
-would not know that you are being attacked, nor by whom, and nobody beside you could say a word about it. This job looks
-for the invaders in the game's other lists, from the moment they come until they have gone, and it reads how they turn
-and fight.
-BESIDE IT, without a step of yours: you asked for a switch that hides the game's compass. Package 77 did not find the
-function that decides whether it is shown. This job looks for it once more, by another way, in the first minute.
-Nothing is hidden, moved, turned or chosen for you in this package.
+What for:
+  1. When somebody INVADES you, EldenNet doesn't see them today. In your round with package 77 Nerijus was missing from
+     the game's list of who is near for the whole fight, and came into it only once he had been sent home. So EldenNet
+     would not know that you are being attacked, nor by whom, and nobody beside you could say a word about it. This job
+     looks for the invaders in the game's other lists, from the moment they come until they have gone, and it reads how
+     they turn and fight.
+  2. and 3. You asked to BUY AND SELL from EldenNet's own screen. For that EldenNet must know which good is lit on the
+     game's page, which kind of things it shows, and what the box says that asks how many. These two jobs look for it.
+BESIDE THEM, without a step of yours: you asked for a switch that hides the game's compass. Package 77 did not find the
+function that decides whether it is shown. The first job looks for it once more, by another way, in its first minute.
+Nothing is hidden, moved, turned, bought, sold or chosen for you in this package.
 
 
 Which character
 ---------------
 
-  Any character who has not met all three yet. Each of the three comes ONLY ONCE for a character, so a young one is
-    best; a new one will do, if it can ride there and live through a minute of each fight. One of the three is enough
-    for an answer, two or three make it sure.
-  Who comes no more: the players' wiki says that Nerijus and Henricus stay away once you have beaten all the great foes
-    of Limgrave (the Tree Sentinel, Flying Dragon Agheel, the Tibia Mariner in Summonwater Village, the Mad Pumpkin Head
-    in the Waypoint Ruins, and Margit), and Henricus also once you have joined the Volcano Manor.
-  Somebody doesn't come? Press F8 for each of their three rows, not Pause: Pause says that the thing was done. You may
-    run the job again with another character for the ones who are missing.
+  1-invader.cmd: any character who has not met all three yet. Each of the three comes ONLY ONCE for a character, LIKELY,
+    so a young one is best; a new one will do, if it can ride there and live through a minute of each fight. One of the
+    three is enough for an answer, two or three make it sure.
+    Who comes no more: the players' wiki says that Nerijus and Henricus stay away once you have beaten all the great
+    foes of Limgrave (the Tree Sentinel, Flying Dragon Agheel, the Tibia Mariner in Summonwater Village, the Mad Pumpkin
+    Head in the Waypoint Ruins, and Margit), and Henricus also once you have joined the Volcano Manor.
+    Somebody doesn't come? Press F8 for each of their three rows, not Pause: Pause says that the thing was done. You
+    may run the job again with another character for the ones who are missing.
+  2-buy.cmd: any character for whom MERCHANT KALE sits at the Church of Elleh, with 200 runes or more.
+  3-sell.cmd: one who can visit him too, and carries things of several kinds, and three or more of some cheap thing.
 
 
 The jobs
 --------
 
   about 15 minutes   1-invader.cmd   Nerijus in the valley north-east of Agheel Lake, Henricus before the arena in the
-                                     north of Stormhill, Anastasia before the church on the border to Caelid
+                                     north of Stormhill, Anastasia before the church on the border to Caelid: up to
+                                     three short fights, which you may lose
+  about 8 minutes    2-buy.cmd       Kale's shop: the lit good, to and fro; the box that asks how many; one cheap thing
+                                     bought by your own hand
+  about 7 minutes    3-sell.cmd      the page where you sell him something: the lit thing, the kinds of things, one
+                                     cheap thing sold by your own hand
 
 
 Before you start
@@ -84,8 +95,8 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   THE ORDER is the list's: Nerijus, Henricus, Anastasia. Each has three rows: you lock on to them, you keep them in
-   view for 40 seconds, and they are gone. The list names the next grace each time; travel by the map.
+   1-invader.cmd. THE ORDER is the list's: Nerijus, Henricus, Anastasia. Each has three rows: you lock on to them, you
+   keep them in view for 40 seconds, and they are gone. The list names the next grace each time; travel by the map.
 
      NERIJUS: grace Agheel Lake North. Down to the water, up the stream to the north-east, on foot or on your horse,
      into the narrow valley towards Murkwater Cave. Yura comes to help you a little later, from behind.
@@ -104,6 +115,19 @@ The steps
    a flight.
    IF YOU DIE it does no harm to the round. Go on with the next row when you stand in the world again, and write DIED in
    a note (Scroll Lock). They may come a second time or not: write that too, if you see it.
+
+   2-buy.cmd and 3-sell.cmd. WHERE: Kale is at the grace Church of Elleh in Limgrave, inside the ruined church, by his
+   fire with his donkey.
+     LEAVE THE MOUSE ALONE from the first press to the last. A touch of it moves the light on the game's page, and the
+     program would follow the wrong thing. Use the keys or the controller, also for walking up to him and for the talk.
+     ONE THING ON THE GAME'S PAGE IS LIT. Move the light as the row says, one press at a time, and take your hands off
+     before you press Pause.
+     THE WAITS OF 30 SECONDS ARE THE WORK: the program goes through what lies behind the game's menus, twice in each
+     job. It takes up to 400 MB of memory for it, and gives most of them back after four presses.
+     PRESSED THE WRONG KEY, or the page closed? Open it again, put the light where the row wants it, and go on. If you
+     had already pressed Pause, tell me which row it was.
+     "NOT GATHERED" AT SUCH A ROW: do the rest all the same. It shows me where the search came to its end.
+     YOU BUY AND SELL ONE THING YOURSELF, for a few runes. Another thing than the row names is as good.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
@@ -128,16 +152,16 @@ The steps
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
 4. AT THE LAST ROW PRESS F7, the button you asked for: your files will be packed into one. Then quit the game. The
-   packing begins once the game has closed, since only then are the logs whole. The console says whether the job's
-   files passed their check, a page of the job's pictures is written for you to look at (foes-sheet.html in the job's
-   folder; it stays on your PC), and the files are packed into YOUR DOWNLOADS FOLDER, as you chose. It can take a
-   minute or two. Explorer then opens with the packed file chosen in it. It names itself after the job and the day,
+   packing begins once the game has closed, since only then are the logs whole. The console says whether the job's files
+   passed their check, a page of the job's pictures is written for you to look at (foes-sheet.html in the job's folder;
+   it stays on your PC), and the files are packed into YOUR DOWNLOADS FOLDER, as you chose. It can take a minute or two.
+   Explorer then opens with the packed file chosen in it. It names itself after the job and the day, such as
    EldenNet-p78-invader- and the date; a second one of the same day ends in -2. Forgot F7? The console asks once more
    after the game has closed: press F7 there, or any other key to close it.
 
 5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe\job-p78-invader
+     %APPDATA%\EldenNet\probe\job-p78-invader, job-p78-buy and job-p78-sell
 
    (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
    nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
@@ -146,16 +170,19 @@ The steps
    the game ended), lodestar-found.json (the report), lodestar-table.toml, the two logs (and eldennet.1.log, the first
    part of a long one), the shots folder with the pictures, answers.jsonl (how each row ended: as expected, went wrong
    or skipped), notes.txt (your notes, and the steps you were asked about: open it, and change or remove any line you
-   like) and lodestar-tape.bin (the tape); beside them start-files.log and launcher-last.log, and EldenNet's own record
-   if the game ended with an error. The page of the pictures is not in it, nor any save, nor any other job's files, nor
-   anything else that you may have put into the job's folder: the console says how many files it left out.
+   like) and lodestar-tape.bin (the tape); for the second and the third job also lodestar-turns.bin and
+   lodestar-turns-2.bin (the numbers that went with the light and with the other thing the job is about, 64 MB each at
+   the very most); beside them start-files.log and launcher-last.log, and EldenNet's own record if the game ended with
+   an error. The page of the pictures is not in it, nor any save, nor any other job's files, nor anything else that you
+   may have put into the job's folder: the console says how many files it left out.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.
 
-6. TELL ME IN THE CHAT only what no note of yours says already: who of the three came and who did not; how each of them
-   went, by a fall, by your death or by themselves; whether they turned after you with steps or slid round; and whether
-   the game stuttered.
+6. TELL ME IN THE CHAT only what no note of yours says already. Of the first job: who of the three came and who did not;
+   how each of them went, by a fall, by your death or by themselves; whether they turned after you with steps or slid
+   round. Of the other two: whether a box asked how many, and whether a question with yes and no came after it. And
+   whether the game stuttered.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it
@@ -176,11 +203,16 @@ What the jobs are after
   WHOM YOU LOCK ON TO. The lock names a character whatever list they stand in: a second witness, and the surest one.
   HOW THEY TURN. Which way a body faces, the number of what it does, and what was asked of it: of those who invade, of
   Yura, and of your own character where it stands.
-  WHO SETS THE COMPASS'S SWITCH. Once, before your first row, EldenNet looks through the game's own program in memory
-  for the functions that use the three places beside the compass's heading, and for those that set one byte of the part
-  of the display that the switch lies in. The log says where each begins and how long it is, which whole function a
-  piece belongs to, which of these places it reads or sets, which other places of the same object it uses, how often it
-  is called, and from which other functions. Nothing of the program is run, changed or copied out.
+  A SHOP'S PAGE. Somewhere behind the game's menus stands a number that is one thing with the first good lit, another
+  with the second, another with the third, and the first thing again when you come back. The program copies what the
+  menus lead to at each of the four presses, keeps the numbers that did just that, and follows them. Then it begins anew
+  with another thing: how many pieces the box says (when you buy), and which kind of things is shown (when you sell).
+  WHETHER BUYING AND SELLING ARE ONE KIND OF PAGE to the game, and what goes back to nothing when a page closes.
+  WHO SETS THE COMPASS'S SWITCH (the first job). Once, before your first row, EldenNet looks through the game's own
+  program in memory for the functions that use the three places beside the compass's heading, and for those that set one
+  byte of the part of the display that the switch lies in. The log says where each begins and how long it is, which
+  whole function a piece belongs to, which of these places it reads or sets, which other places of the same object it
+  uses, how often it is called, and from which other functions. Nothing of the program is run, changed or copied out.
 
 
 What it reads, and what goes into the files
@@ -188,12 +220,13 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job reads neither the sheet nor the save data.
+data on 22 December ("Allow from now on"). These jobs read neither the sheet nor the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 208 of the game's event flags; the spots of the game's display
+has, and its two numbers); the spirits you have called; 208 of the game's event flags, and in the first job 13 more, by
+number, which say whether the three have come and gone; the spots of the game's display
 that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
@@ -201,11 +234,20 @@ that name a character; and the numbers that say which menu is up.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
-  a second, from the moment your save is loaded until two seconds after the last press. It has the part that moves your
-  character, and of up to four others, the invaders first, the three parts that say which way a body faces, what it does
-  and what was asked of it. It also has the camera and the objects of the older tapes. Before anything reaches the tape,
+  a second, from the moment your save is loaded until two seconds after the last press. In the first job it has the part
+  that moves your character, and of up to four others, the invaders first, the three parts that say which way a body
+  faces, what it does and what was asked of it; in the other two a piece of the game's menus. It also has the camera and
+  the objects of the older tapes. Before anything reaches the tape,
   text is blanked, and so are your character's name and your account's number. The name is read for that at every look;
   where it cannot be read, that look is not kept. The tape is 512 MB at the very most.
+
+  THE LIT GOOD'S NUMBERS (lodestar-turns.bin and lodestar-turns-2.bin, the second and the third job). For each number
+  that went with the light, with the number of pieces or with the kind of things: by which steps from the menus it is
+  reached (places in objects, by number), what it was at the four presses, and how it went on, about ten times a second.
+  A whole number is told only below 32, a pointer only by how far it moved, and what reads as letters, in either kind of
+  text, is never told. And of the objects on the way, which places changed and when, with their numbers only where all
+  four are below 32 or they are a share between 0 and 1; of anything else only THAT it changed. So no name of a good can
+  stand there, nor what you carry, nor your runes. The save data and your character's sheet are not entered.
 
   No word of a line goes into any file. (The tape has the game's record of the talk, and with it the number of the line
   that is spoken.)
@@ -257,7 +299,7 @@ What is in it
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, lists the steps, takes the pictures, watches the game until it ends, and
                           packs the job's files into one where you ask for it with F7.
-  eldennet.dll            EldenNet in the game: the probe build, which runs this job and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.
