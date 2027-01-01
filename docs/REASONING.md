@@ -2174,6 +2174,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2156 | 2027-01-01 | A state that we hear of late still holds at the first wake that hears of its end | METHOD | `#engine` `#game-ui` `#testing` |
 | 2157 | 2027-01-01 | What a round shows of a screen that stands in the world, and what eight wishes have in common | FACT | `#overlay` `#graceui` `#game-ui` `#testing` |
 | 2158 | 2027-01-01 | A stand-in that sets a place twice in a frame makes a fault that the game doesn't have | METHOD | `#testing` `#engine` |
+| 2159 | 2027-01-01 | A file that no build names passes every suite, for its tests don't run either | METHOD | `#testing` `#engine` |
+| 2160 | 2027-01-01 | Where a player allows something is said by the name of the place, not as a question that will come | FACT | `#graceui` `#docs` |
 
 ## Entries
 
@@ -30999,3 +31001,28 @@ still names the person or the place.
   a closed list): a rule that ends something names itself in the log.
 - A case that is red now and then is asked under load and many times over, with each run's whole log kept: twice the
   red run's log was gone when it was wanted.
+
+### 2159. A file that no build names passes every suite, for its tests don't run either
+
+`2027-01-01` · METHOD · `#testing` `#engine` · refs: O286, 0024§10
+
+- The Windows link of prealpha.25's head failed: the file that presses the talk key was called, and no CMakeLists.txt
+  named it. Every suite had been green, for the file's ten tests were in no list either: what is missing from both lists
+  is missing from every count. Support found it, and had run the ten by hand when the file was written.
+- en-core finds its files by a pattern; the other libraries name theirs, so that a file left out is a decision. The
+  rules for sources now look for a file under src/ and devkit/ that no list names, by itself or by a pattern, and every
+  build runs them.
+- Ten tests that "pass" are ten names in the program that ran: after a new test file the count of cases has to rise by
+  as many as the file holds.
+
+### 2160. Where a player allows something is said by the name of the place, not as a question that will come
+
+`2027-01-01` · FACT · `#graceui` `#docs` · refs: O286, 0024§10, WHY§2157
+
+- The guide, the setting's help and the first draft of prealpha.25's steps said that GraceUI asks the player to allow
+  the keys. It asks nothing: it tells once, in a notice that goes by itself, and the switch stands on a page of its own.
+  A player who waits for a box would have played the whole round with every key refused, and each refusal looks like a
+  fault of ours.
+- It came out when the sheet for the owner was written, by looking each sentence up in the other repository's code. A
+  sentence on what another program does is checked against that program, like a number.
+- The steps have the switch as a step of its own now, with the words that stand in that row.
