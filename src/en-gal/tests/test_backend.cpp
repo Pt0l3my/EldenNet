@@ -2865,6 +2865,7 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   CHECK(offered.offer.at_hand_spoken.value_or(0) == ~0ull);
   REQUIRE(backend.snapshot(gt, *whole).has_value());
   CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  CHECK_FALSE(whole->ui.offer_talk.has_value());  // this layout names no number of a talk's
   CHECK(whole->ui.offer_shown == std::optional<bool>(true));
   REQUIRE(whole->ui.offer_at_hand.has_value());
   CHECK(whole->ui.offer_at_hand->raw == second);
@@ -2904,6 +2905,27 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   CHECK_FALSE(whole->ui.offer_kind.has_value());
   CHECK_FALSE(whole->ui.offer_shown.has_value());
   CHECK(whole->ui.offer_at_hand.has_value());
+  // A build that names the number of a talk's offer: whether it is one, as long as anything is offered.
+  w.mem.put<std::uint64_t>(slot_a, a);
+  {
+    std::string named = layout;
+    const std::string field = "offer_kind = { off = 0x2C, ty = \"u32\", group = \"ui\"";
+    const std::size_t at = named.find(field);
+    REQUIRE(at != std::string::npos);
+    named.insert(at + field.size(), ", enum = \"offer\"");
+    named += "\n[enum.offer]\nvalues = { 3 = \"talk\" }\n";
+    const auto knows = discover(*w.sys, *gated, w.patterns, named, options);
+    REQUIRE(knows.has_value());
+    ErBackend sees(*w.sys, *knows);
+    (void)sees.first_tick(gt, false);
+    for (const auto& [number, talk] : {std::pair{3u, std::optional(true)}, std::pair{5u, std::optional(false)},
+                                       std::pair{0xFFFF'FFFFu, std::optional<bool>()}}) {
+      CAPTURE(number);
+      w.mem.put<std::uint32_t>(a + 0x2C, number);
+      REQUIRE(sees.snapshot(gt, *whole).has_value());
+      CHECK(whole->ui.offer_talk == talk);
+    }
+  }
   // Not placed: nothing is asked, and the snapshot holds none of the three.
   {
     const auto bare = discover(*w.sys, *gated, w.patterns, layout, unplaced);
@@ -3080,6 +3102,7 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
             "window = { off = 0x10, ty = \"ptr\", group = \"ui\" }\nup = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
             "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n";
   layout += "\n[class.window]\ncopy_size = 0x8\nstatus = \"confirmed\"\n[class.window.fields]\n"
+            "kind = { off = 0x0, ty = \"ptr\", group = \"ui\", enum = \"talk_window\" }\n"
             "question = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n"
             "list = { off = 0x80, ty = \"ptr\", far = true, group = \"ui\" }\n";
   for (const char* const of : {"window_list", "window_question"}) {
@@ -3089,6 +3112,8 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   }
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
             "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
+  // A window's class, by the place in the image that its first word leads to; a shop's is neither kind's.
+  layout += "\n[enum.talk_window]\nvalues = { 4096 = \"list\", 4352 = \"question\", 4608 = \"shop\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -3243,6 +3268,49 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   put(list, 3, 0);
   CHECK(told() == Told(Lines{3, 0}, std::nullopt));
   CHECK(snap.ui.talk_window_number == 3);
+  // And which kind it is, by the place in the image that its first word leads to, and by that alone.
+  using Kind = en::proto::Ui::Window;
+  const auto kind = [&](std::uint64_t word) {
+    w.mem.put<std::uint64_t>(next, word);
+    CHECK(entry(98) == Entry(98));
+    return snap.ui.talk_kind;
+  };
+  const std::uint64_t image = d->module_base();
+  CHECK(kind(image + 4096) == Kind::List);
+  CHECK(snap.ui.talk_class == 4096u);
+  CHECK(kind(4096) == std::nullopt);
+  CHECK(snap.ui.talk_class == std::nullopt);  // not in the image
+  CHECK(kind(0x7000'0000'0000) == std::nullopt);
+  CHECK(snap.ui.talk_class == std::nullopt);
+  CHECK(kind(image + 4864) == std::nullopt);
+  CHECK(snap.ui.talk_class == 4864u);  // a class that the layout doesn't name
+  CHECK(kind(image) == std::nullopt);
+  CHECK(snap.ui.talk_list == Lines{3, 0});
+  CHECK(kind(image + 4352) == std::nullopt);  // a question's, with a list's lines
+  CHECK(snap.ui.talk_list == Lines{3, 0});
+  CHECK(kind(image + 4608) == std::nullopt);  // a shop's has none, whatever stands there
+  CHECK(snap.ui.talk_list == std::nullopt);
+  // With a question's lines beside them it is neither for certain, by whichever word; with those alone, a question.
+  put(question, 2, 0);
+  w.mem.put<std::uint64_t>(next + 0x40, question);
+  for (const std::uint64_t word : {4096u, 4352u}) {
+    CHECK(kind(image + word) == std::nullopt);
+    CHECK(snap.ui.talk_list == Lines{3, 0});
+    CHECK(snap.ui.talk_question == Lines{2, 0});
+  }
+  CHECK(kind(image + 4608) == std::nullopt);
+  CHECK(snap.ui.talk_question == std::nullopt);
+  w.mem.put<std::uint64_t>(next + 0x80, 0);
+  CHECK(kind(image + 4096) == std::nullopt);
+  CHECK(kind(image + 4352) == Kind::Question);
+  w.mem.put<std::uint64_t>(next + 0x80, list);
+  w.mem.put<std::uint64_t>(next + 0x40, 0);
+  CHECK(kind(image + 4096) == Kind::List);
+  put(list, 2, 0);
+  CHECK(kind(image + 4096) == Kind::List);
+  w.mem.put<std::uint32_t>(windows + 0x58, 0);  // gone: of no kind, though its pointer stays
+  CHECK(kind(image + 4096) == std::nullopt);
+  CHECK(snap.ui.talk_class == std::nullopt);
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

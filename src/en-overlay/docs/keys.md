@@ -57,6 +57,14 @@ in the game's own way. With **Beside them in the world** on Never, no goods are 
 | The next kind of goods, or the one before | E or Q | RB or LB |
 | Put them away | Esc | B |
 
+**Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test
+builds alone for now. With it on, the chat box opens when someone's own list or question waits for you in the game, and
+holds the answers. Say what you want, or click one: EldenNet lights the line that fits and chooses it, as if you had
+pressed the game's keys yourself. It doesn't ask again, and some choices are for good. Say nothing for twelve seconds,
+and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
+
+GraceUI asks you to allow those keys first. Nothing is ever pressed on a page of goods.
+
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
 

@@ -355,6 +355,9 @@ en::overlay::Does does_shown(const Shell& s) noexcept {
 #if EN_HAND_TURN
           .turns = true,
 #endif
+#if EN_ANSWERS
+          .answers = true,
+#endif
   };
 }
 
@@ -1363,6 +1366,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         log(Line("pictures").word("ended", capture_word(c.status)));
       }
     }
+#if EN_ANSWERS
+    for (const en::overlay::Overlay::Step::Tapped& t : step.tapped) answer_over(t.ticket, t.end);
+#endif
     if (step.portrait && *step.portrait < 32 && (link->portrait_told & (1u << *step.portrait)) == 0) {
       link->portrait_told |= 1u << *step.portrait;
       log(Line("portrait").word("shown", portrait_word(*step.portrait)));
@@ -1470,6 +1476,31 @@ void overlay_goods(Shell& s, WaresNew news) noexcept {
     if (news.body) sf->goods(std::move(*news.body));
   });
 }
+
+#if EN_ANSWERS
+TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  GraceUiTapAnswer a{};
+  if (link == nullptr || link->lost || link->overlay->tap_list(action, key, a) != GRACEUI_OK) return {};
+  return {a.answer, a.ticket};
+}
+
+std::uint32_t overlay_hold_back(const Shell& s) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  GraceUiTapAnswer a{};
+  if (link == nullptr || link->lost || link->overlay->hold_back_player(a) != GRACEUI_OK) return kNoTaps;
+  return a.answer;
+}
+
+Holds overlay_holds(const Shell& s) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  const en::overlay::Surfaces* const sf = link != nullptr && !link->lost ? link->overlay->surfaces() : nullptr;
+  if (sf == nullptr) return {};
+  const bool goods = sf->goods_holding();
+  // With Ctrl held, or a box opened with the pad, the mouse is the game's.
+  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse())};
+}
+#endif
 
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept {

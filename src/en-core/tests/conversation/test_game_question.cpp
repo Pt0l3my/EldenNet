@@ -52,6 +52,7 @@ struct Ford {
   SpeechParts parts = speech.parts();
   QuestionBox box;
   bool allowed = true, calls = true, page_free = true, decisions = true;
+  bool there = true;  // the person, within reach
   Mono now = 10'000;
   std::optional<proto::UiEvent> ui, page_ui;
   std::optional<proto::LlmEvent> llm;
@@ -97,6 +98,7 @@ struct Ford {
     in.parts = &parts;
     in.voice = &aloud;
     in.person = [&](proto::ChrHandle h) -> std::optional<TakenPerson> {
+      if (!there) return std::nullopt;
       if (h != kFerryman) return std::nullopt;
       return TakenPerson{3, &who, 0, "Ferryman", 30, voice};
     };
@@ -185,6 +187,7 @@ TEST_CASE("the game's question: the box opens with it and its answers, and a pla
   f.step();
   CHECK(f.opened == 1);
   CHECK(f.model.chat.view == proto::BoxView::Open);
+  CHECK(f.model.chat.question);
   CHECK(f.model.chat.partner == "Ferryman");
   CHECK(f.model.chat.heard_keys == std::vector<std::string>{"ferryman_test"});
   CHECK(f.model.chat.offers == std::vector<std::string>{"Carry the lamp", "Do not carry it"});
@@ -460,6 +463,24 @@ TEST_CASE("the game's question: danger, another talk or somebody unknown puts al
   g.run(2 * kSilence);
   CHECK(g.opened == 0);
   CHECK(g.requests.empty());
+}
+
+TEST_CASE("the game's question: gone by itself, its box goes in the same step, and the mouse with it") {
+  for (const bool window : {true, false}) {
+    Ford f;
+    f.box.known(ford());
+    f.step();
+    REQUIRE(f.model.chat.view == proto::BoxView::Open);
+    REQUIRE(f.model.chat.question);
+    if (window) {
+      f.box.known(std::nullopt);  // the game's own list went away
+    } else {
+      f.there = false;  // or whoever asked did
+    }
+    f.step();
+    CHECK(f.model.chat.view == proto::BoxView::Closed);
+    CHECK_FALSE(f.model.chat.question);
+  }
 }
 
 TEST_CASE("the game's question: answers that change under a line on its way ask for it again") {

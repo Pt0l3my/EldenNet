@@ -289,6 +289,7 @@ TEST_CASE("a talk's end is no single look, no open window and no entry that is s
   f.says(0);
   // A list is up for as long as they like; then a shop, with no window of the talk's and the entry's number standing.
   f.s.ui.talk_window = true;
+  f.s.ui.talk_entry = proto::Ui::kNoEntry;
   for (int i = 0; i < 100; ++i) CHECK(look(100).talking);
   f.s.ui.talk_entry = 3;
   f.s.ui.talk_window = false;
@@ -330,11 +331,54 @@ TEST_CASE("a talk's end is no single look, no open window and no entry that is s
   look(1'900);
   CHECK_FALSE(look(200).talking);
   f.s.chars[0].dist_m = 2.0f;
+  f.s.ui.talk_entry = proto::Ui::kNoEntry;
   begins();
   f.says(0);
+  f.s.ui.talk_entry = 3;
   CHECK(look(5'000).talking);
   f.offer(kStranger);
   CHECK_FALSE(look(100).talking);
+}
+
+TEST_CASE("a talk isn't held open by an entry that was chosen in another, nor for ever by its own") {
+  Ferry f;
+  TalkWatch w;
+  const auto ours = [](proto::ChrHandle h) { return h == kFerryman; };
+  Mono t = 1'000;
+  const auto look = [&](Mono ms) { return w.look(f.s, t += ms, ours); };
+  const auto begins = [&] {
+    f.offer(kFerryman);
+    look(100);
+    f.offer({});
+    f.says(11);
+    CHECK(look(100).line == 11);
+    f.says(0);
+  };
+  // A trader's list was left before, and its number stands (round 71): two seconds after the last words it is over.
+  for (const bool read : {true, false}) {
+    w.clear();
+    if (read) f.s.ui.talk_entry = 99;
+    else f.s.ui.talk_entry.reset();  // nobody had asked for it until this talk
+    begins();
+    f.s.ui.talk_entry = 99;
+    CHECK(look(1'900).talking);
+    CHECK_FALSE(look(200).talking);
+  }
+  // Left in this one: with a menu over the game for as long as that is there, and then for ten seconds.
+  begins();
+  f.s.ui.talk_window = true;
+  f.s.ui.talk_entry = proto::Ui::kNoEntry;
+  look(1'000);
+  f.s.ui.talk_window = false;
+  f.s.ui.talk_entry = 99;
+  f.s.ui.hud = proto::HudState::HideAll;
+  for (int i = 0; i < 60; ++i) CHECK(look(1'000).talking);
+  f.s.ui.hud = proto::HudState::Default;
+  for (int i = 0; i < 9; ++i) CHECK(look(1'000).talking);
+  CHECK(look(900).talking);
+  look(200);
+  CHECK(look(1'700).talking);
+  CHECK_FALSE(look(300).talking);
 }
 
 TEST_CASE("the first passage is made before the key, takes the game's place, and is shown and told") {

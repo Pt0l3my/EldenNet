@@ -74,7 +74,10 @@ enum class ChoiceEnd : std::uint8_t {
   ByHand,  // it didn't come about, or the player took it over: the window still stands
 };
 
-// The game's own talk with somebody, to be opened for the player (way_in.hpp), and how that ended.
+// The game's own talk with somebody, to be opened by one press of its talk key: an entry of their list was pressed on a
+// screen of ours ("Purchase", "Sell"; proposal 0024 §6). Their list comes as it always does, and the entry is chosen
+// there, as an answer given in words is. The screen on which it was pressed (the chat box, or the one beside them) stays
+// until CoreInput::TalkOpened comes: once it has gone, nothing is pressed.
 struct OpenTalk {
   proto::ChrHandle body;
 

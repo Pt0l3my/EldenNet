@@ -580,6 +580,90 @@ struct TalkRun {
 };
 TalkRun g_run;
 
+// --talk-keys: the talk's windows, one after the other, taking the keys the game read for them. On the game's own
+// thread alone, as the reading is.
+struct TalkWindows {
+  ListKeys keys;              // read since the last frame
+  std::size_t at = 0;         // which window, from 0
+  std::uint32_t lit = 0;
+  std::uint32_t chosen = 0;   // the last one's, once it has gone
+  std::uint32_t others = 0;   // presses of any other key that the game saw while one was up
+  float from = 0.0f, gone = -10.0f;
+  bool up = false, over = false;
+  std::size_t said = 0;       // how many of --talk-says were typed
+  float now = 0.0f;
+
+  // Whether one is up at `s`, the world's seconds, with what its keys did.
+  bool step(float s) {
+    constexpr float kBetween = 1.5f;
+    const auto& v = options().talk_windows;
+    const ListKeys k = std::exchange(keys, ListKeys{});
+    now = s;
+    if (over || (at + 1) * 5 > v.size()) return false;
+    const std::uint32_t* const w = &v[at * 5];
+    if (!up) {
+      if (s < static_cast<float>(w[3]) || s < gone + kBetween) return false;
+      up = true;
+      lit = others = 0;
+      from = s;
+      status("talk_window n=%zu what=up kind=%u lines=%u", at + 1, w[0], w[1]);
+      return true;  // what was pressed before it came up is none of its own
+    }
+    others += k.other;
+    const std::uint32_t lines = w[1];
+    for (std::uint32_t i = 0; i < k.down; ++i) lit = lit + 1 < lines ? lit + 1 : w[0] == 1 ? 0 : lit;
+    for (std::uint32_t i = 0; i < k.up; ++i) lit = lit > 0 ? lit - 1 : w[0] == 1 ? lines - 1 : 0;
+    if (k.up + k.down != 0) status("talk_window n=%zu what=lit line=%u", at + 1, lit + 1);
+    const bool late = s >= from + static_cast<float>(w[4] - w[3]);
+    if (k.choose == 0 && !late) return true;
+    const std::size_t number = numbers_before() + lit;
+    chosen = k.choose != 0 && number < options().talk_keys.size() ? options().talk_keys[number] : 0;
+    status("talk_window n=%zu what=%s line=%u chosen=%u others=%u ms=%u", at + 1, k.choose != 0 ? "chosen" : "left",
+           lit + 1, chosen, others, static_cast<unsigned>((s - from) * 1000.0f));
+    up = false;
+    gone = s;
+    ++at;
+    over = (at + 1) * 5 > v.size();
+    return false;
+  }
+  // What the player types now: the text of the window that is up, once, two seconds after it came.
+  const std::wstring* says() {
+    const auto& says = options().talk_says;
+    if (!up || said > at || now < from + 2.0f) return nullptr;
+    said = at + 1;
+    return at < says.size() && says[at] != L"-" ? &says[at] : nullptr;
+  }
+
+ private:
+  [[nodiscard]] std::size_t numbers_before() const {
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < at; ++i) n += options().talk_windows[i * 5 + 1];
+    return n;
+  }
+};
+TalkWindows g_windows;
+
+// --talk-waits: the talk's own clock, which stands just before its first talk until E is pressed while that is offered.
+struct TalkClock {
+  float behind = 0.0f;  // the world's, in seconds
+  bool begun = false;
+
+  float now(float s, std::uint32_t pressed) {
+    const auto& o = options();
+    if (!o.talk_waits || o.talk_spans.empty() || begun) return s - behind;
+    const float from = static_cast<float>(o.talk_spans[0]);
+    if (pressed != 0 && s - behind >= from - 6.0f) {
+      begun = true;
+      behind = s - from;
+      status("talk_key what=begun at_ms=%u", static_cast<unsigned>(s * 1000.0f));
+    } else if (s - behind >= from - 0.01f) {
+      behind = s - (from - 0.01f);
+    }
+    return s - behind;
+  }
+};
+TalkClock g_talk_clock;
+
 // --save-rests: one save, 832 KiB: the plain part, the sealed one, zeros.
 void write_save(const std::wstring& file, std::uint32_t number, std::uint64_t seal) {
   std::vector<std::uint8_t> bytes(832u * 1024u, 0);
@@ -1342,6 +1426,8 @@ std::vector<ClassSample> class_samples() {
 }
 
 bool body_turned() { return g_body_turned; }
+void talk_keys(const ListKeys& keys) { g_windows.keys = keys; }
+const std::wstring* talk_says_now() { return g_windows.says(); }
 bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
@@ -1647,11 +1733,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           files_before = files;
           if (system_from >= 0.0f && w.world_s < system_from + 3.0f) kind = 0x8010;
         }
+        const float talk_s = fakegame::g_talk_clock.now(w.world_s, fakegame::g_windows.keys.choose);
         bool talking = false;
         std::size_t talk_n = 0;  // which talk is on, from 1
         float talk_from = 0.0f, talk_to = 0.0f;
         for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
-          if (w.world_s >= static_cast<float>(t.talk_spans[i]) && w.world_s < static_cast<float>(t.talk_spans[i + 1])) {
+          if (talk_s >= static_cast<float>(t.talk_spans[i]) && talk_s < static_cast<float>(t.talk_spans[i + 1])) {
             talking = true;
             talk_n = i / 2 + 1;
             talk_from = static_cast<float>(t.talk_spans[i]);
@@ -1660,7 +1747,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         }
         std::uint32_t run_line = 0;
         if (!t.talk_run.empty() && fakegame::g_lines.rows != nullptr && talk_n == 1) {
-          run_line = fakegame::g_run.step(static_cast<std::uint64_t>(w.world_s * 1000.0f));
+          run_line = fakegame::g_run.step(static_cast<std::uint64_t>(talk_s * 1000.0f));
           talking = !fakegame::g_run.over;
           if (!talking) talk_n = 0;
         }
@@ -1715,19 +1802,28 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (*at == nullptr) *at = static_cast<char*>(fakegame::alloc_block(0x100));
           }
           std::uint32_t up = 0, chosen = 0;
-          for (std::size_t i = 0; i + 4 < t.talk_windows.size(); i += 5) {
-            const std::uint32_t* const v = &t.talk_windows[i];
-            if (w.world_s >= static_cast<float>(v[4])) chosen = v[2];
-            if (w.world_s < static_cast<float>(v[3]) || w.world_s >= static_cast<float>(v[4])) continue;
+          const auto show = [&](std::size_t n, std::uint32_t lit) {
+            const std::uint32_t* const v = &t.talk_windows[n * 5];
             up = 1;
             chosen = 0xFFFF'FFFFu;
-            char* const window = windows[i / 5 % 2];
+            char* const window = windows[n % 2];
+            put64(window, 0x0, reinterpret_cast<const char*>(v[0] == 1 ? &fg_static_phrases : &fg_static_lobby));
             put64(window, v[0] == 1 ? 0x80 : 0x40, lines[0]);
             put64(window, v[0] == 1 ? 0x40 : 0x80, lines[1]);
             put(lines[0], 0x18, v[1]);
-            put(lines[0], 0x1C, 0u);
+            put(lines[0], 0x1C, lit);
             put(lines[1], 0x18, 0x3F80'0000u);
             put64(block, 0x10, window);
+          };
+          if (!t.talk_keys.empty()) {
+            if (fakegame::g_windows.step(talk_s)) show(fakegame::g_windows.at, fakegame::g_windows.lit);
+            else chosen = fakegame::g_windows.chosen;
+          } else {
+            for (std::size_t i = 0; i + 4 < t.talk_windows.size(); i += 5) {
+              const std::uint32_t* const v = &t.talk_windows[i];
+              if (talk_s >= static_cast<float>(v[4])) chosen = v[2];
+              if (talk_s >= static_cast<float>(v[3]) && talk_s < static_cast<float>(v[4])) show(i / 5, 0);
+            }
           }
           put(block, 0x58, up);
           put(block, 0x5C, chosen);
@@ -1743,8 +1839,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             return w.npcs.size() > 3 ? w.npcs[whom] : nullptr;
           };
           for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
-            if (w.world_s >= static_cast<float>(t.talk_spans[i]) - 6.0f &&
-                w.world_s < static_cast<float>(t.talk_spans[i + 1]) + 3.0f) {
+            if (talk_s >= static_cast<float>(t.talk_spans[i]) - 6.0f &&
+                talk_s < static_cast<float>(t.talk_spans[i + 1]) + 3.0f) {
               at_hand = whom_of(i / 2, true);
             }
           }
@@ -1800,16 +1896,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         // the talk's own bit, and no line's bit in a talk held with the subtitles off.
         // And --voice: nothing is spoken for two seconds between a talk's two lines.
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
-        const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
+        const bool pause = t.voice && talk_s >= mid - 1.0f && talk_s < mid + 1.0f;
         // --talk-script: the lines as they are given, each with its number, and nothing said between them.
         std::uint32_t scripted = run_line;
         for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
-          if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
+          if (talk_s >= static_cast<float>(t.talk_script[i]) && talk_s < static_cast<float>(t.talk_script[i + 1])) {
             scripted = t.talk_script[i + 2];
           }
         }
         const bool line = t.talk_lines && talking &&
-                          (t.talk_script.empty() && t.talk_run.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
+                          (t.talk_script.empty() && t.talk_run.empty() ? !pause && talk_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1895,7 +1991,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             static const char16_t* const kLong =
                 u"There was a lamp on the stair once, and a clerk who trimmed it at every dusk; "
                 u"when he left, nobody asked where the oil was kept, and so here we sit and squint.";
-            const bool second = w.world_s >= (talk_from + talk_to - 2.0f) / 2.0f;
+            const bool second = talk_s >= (talk_from + talk_to - 2.0f) / 2.0f;
             const char16_t* const spoken =
                 !line ? nullptr : t.voice && whom == 3 && second ? kLong : kLines[whom == 2 ? 0 : 1][second ? 1 : 0];
             if (!muted) now_shown = spoken;

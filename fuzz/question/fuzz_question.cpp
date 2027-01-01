@@ -3,7 +3,7 @@
 // knows, and plays it: windows, choices, looks that miss some of it, a reading that comes late or leaves something out.
 // A finding, besides any sanitizer report: a question that is called certain and isn't the one on the screen; one that is
 // told and isn't, where the talk went as its script says; answers told of a window that isn't up, or by flags read before
-// it was; more or fewer than its lines.
+// it was; more or fewer than its lines; a question of yes or no in a list's window that may be chosen from.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -59,7 +59,9 @@ class Talk {
  public:
   explicit Talk(In in) : in_(in) {
     marked_ = !in_.one_in(4);
-    kind_ = in_.one_in(2);
+    const std::uint32_t kinds = in_.byte();
+    kind_ = kinds % 2 == 1;
+    boxed_ = kind_ && kinds / 2 % 3 == 2;  // this game puts a question of yes or no into a list's window
     const std::uint32_t n = 1 + in_.below(6);
     for (std::uint32_t i = 0; i < n; ++i) {
       List l;
@@ -194,7 +196,7 @@ class Talk {
     at_ = of[in_.below(static_cast<std::uint32_t>(of.size()))];
     screen_ = shown(*at_);
     const Ui::Lines lines{static_cast<std::uint8_t>(screen_.size()), 0};
-    const bool box = lists_[*at_].box;
+    const bool box = lists_[*at_].box && !boxed_;
     (box ? s_.ui.talk_question : s_.ui.talk_list) = lines;
     (box ? s_.ui.talk_list : s_.ui.talk_question).reset();
     if (in_.one_in(4)) {  // the other kind's place holds what might be lines
@@ -243,13 +245,17 @@ class Talk {
     if (!at_ || now->answers.empty()) return;  // a window just gone may be told for a look or two
     if (now->id != s_.ui.talk_window_number) fail("another window's question");
     if (as_of_ < since_) fail("told by flags read before the window came up");
-    if (now->answers.size() != (now->list ? s_.ui.talk_list : s_.ui.talk_question)->count) fail("not as many as its lines");
+    // A question's may stand in the list's window: by the window's kind, or, without one, where no question's are read.
+    const bool in_list = now->list || (s_.ui.talk_kind ? s_.ui.talk_kind == Ui::Window::List : !s_.ui.talk_question);
+    const auto& lines = in_list ? s_.ui.talk_list : s_.ui.talk_question;
+    if (now->answers.size() != lines->count) fail("not as many as its lines");
+    if (now->whole && boxed_ && lists_[*at_].box) fail("certain, in a window where none was ever seen");
     std::vector<std::int64_t> numbers;
     for (const OpenQuestion::Answer& a : now->answers) numbers.push_back(a.number);
     const bool right = numbers == screen_ && now->list != lists_[*at_].box;
     if (right || !marked_) return;
     if (now->whole) fail("certain, and not the one on the screen");
-    if (by_script_ && !left_out_) fail("not the one on the screen, though the talk went as its script says");
+    if (by_script_ && !left_out_ && !boxed_) fail("not the one on the screen, though the talk went as its script says");
   }
 
   In in_;
@@ -260,7 +266,7 @@ class Talk {
   std::optional<std::size_t> at_;                              // the list on the screen, and its entries
   std::vector<std::int64_t> screen_;
   std::optional<std::pair<std::size_t, std::int64_t>> before_;  // the one before it, and what was chosen
-  bool marked_ = false, kind_ = false, whole_ = true, by_script_ = true, left_out_ = false;
+  bool marked_ = false, kind_ = false, boxed_ = false, whole_ = true, by_script_ = true, left_out_ = false;
   std::uint64_t now_ = 1'000, as_of_ = 0, since_ = 0;
 };
 

@@ -275,6 +275,10 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
     turn_want(out.turn);
 #endif
     rows_want(s, out.rows_want);
+#if EN_ANSWERS
+    answer_want(out.choose, out.ui.chat);
+    open_want(out.open_talk, out.ui);
+#endif
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));

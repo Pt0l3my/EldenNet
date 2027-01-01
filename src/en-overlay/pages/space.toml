@@ -707,7 +707,7 @@ key = "features.game_answers"
 type = "bool"
 default = false
 label = "Answer the game's lists and questions in your own words"
-help = "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys. GraceUI asks you to allow that first. What you say, the question and its answers go to your AI models. Takes effect at once."
+help = "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys, and doesn't ask again: some choices are for good. GraceUI asks you to allow that first. What you say, the question and its answers go to your AI models. Takes effect at once."
 synonyms = ["menu", "options", "choices", "answers", "question", "yes", "no", "choose", "own words", "chat box", "features"]
 home = "settings.interface"
 effect = "now"
@@ -3886,4 +3886,4 @@ blocks = [{ kind = "component", component = "statement", props = { text = "Chara
 [[page.sections]]
 id = "now"
 title = "Until then"
-blocks = [{ kind = "component", component = "statement", props = { text = "People only talk. EldenNet reads the game and changes nothing in it by itself, so nothing you say can cost you an item, a quest or a character." } }]
+blocks = [{ kind = "component", component = "statement", props = { text = "People only talk, and talk with them costs you nothing. But while Settings › Interface lets you answer the game's lists and questions in your own words, what you say there chooses in the game itself, as if you had pressed the key. Some of those choices are for good: they can cost you an item, a quest or a character." } }]

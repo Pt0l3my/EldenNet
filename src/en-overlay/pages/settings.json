@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "5a4467afe0042bc2"
+    "hash": "bc0d75ce1b74336e"
   },
   "settings": [
     {
@@ -142,7 +142,7 @@
       "type": "bool",
       "default": false,
       "label": "Answer the game's lists and questions in your own words",
-      "help": "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys. GraceUI asks you to allow that first. What you say, the question and its answers go to your AI models. Takes effect at once.",
+      "help": "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys, and doesn't ask again: some choices are for good. GraceUI asks you to allow that first. What you say, the question and its answers go to your AI models. Takes effect at once.",
       "synonyms": [
         "menu",
         "options",

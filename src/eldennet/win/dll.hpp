@@ -644,6 +644,37 @@ void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexce
 // than at the last call, or more is known of it; nobody's once none does.
 [[nodiscard]] std::optional<en::core::CoreInput::Question> question_news() noexcept;
 
+// And the answer that the Tarnished's own words gave, lit and chosen in the game's window by single taps of its keys,
+// which GraceUI gives the game (line_taps.cpp; only with EN_ANSWERS). All of T6: what the core asks for and the chat box
+// that it shows, after each of its steps; each wake, after overlay_tick and with the newest snapshot or none, a step of it, and how it ended, for the
+// core; and a tap's end as GraceUI tells it (GRACEUI_TAP_END_*).
+void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::proto::ChatBox& chat) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core::Core& core,
+                                                                     const en::proto::WorldSnapshot* snapshot,
+                                                                     std::uint64_t now) noexcept;
+void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept;
+// Likewise the game's own talk with somebody, opened by one tap of its talk key: what the core asks for and the screens it
+// shows, after each of its steps, and each wake a step of it, with how it ended.
+void open_want(const std::optional<en::core::OpenTalk>& talk, const en::proto::UiModel& ui) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::core::Core& core,
+                                                                       const en::proto::WorldSnapshot* snapshot,
+                                                                       std::uint64_t now) noexcept;
+// Asked of GraceUI (overlay.cpp): one tap (GRACEUI_TAP_*, a Windows virtual key) and its answer, GRACEUI_TAP_* too or
+// kNoTaps where GraceUI takes none of ours; the player's input held back from the game for a moment, and its answer; and
+// whether the chat box, or the screen of a merchant's goods, holds the player's keyboard and pad, and the mouse as well.
+inline constexpr std::uint32_t kNoTaps = 0xFFFF'FFFFu;
+struct TapSaid {
+  std::uint32_t answer = kNoTaps;
+  std::uint64_t ticket = 0;
+};
+[[nodiscard]] TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noexcept;
+[[nodiscard]] std::uint32_t overlay_hold_back(const Shell& s) noexcept;
+struct Holds {
+  bool keys = false;  // and the pad
+  bool all = false;   // and the mouse
+};
+[[nodiscard]] Holds overlay_holds(const Shell& s) noexcept;
+
 // The goods behind an entry of that list, while it holds; of the first that leads to any without one. For no log.
 [[nodiscard]] std::optional<en::shell::ShopRows> rows_shop(std::optional<std::int64_t> entry = std::nullopt) noexcept;
 

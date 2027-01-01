@@ -412,6 +412,7 @@ void QuestionBox::show(proto::UiModel& ui) const {
   proto::ChatBox b;
   b.view = proto::BoxView::Open;
   b.conv = box_->id;
+  b.question = true;
   b.state = match_ || asked_ || choosing_ ? proto::ConvState::Awaiting : proto::ConvState::Open;
   b.partner = who_->name;
   b.heard_by = {who_->name};

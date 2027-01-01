@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI e5950e2 (0.2.182's 1.26, a face's pairs that would run into each other, D493, behind its cap "glyph-pairs"; 0.2.181's 1.25, a face's soft edges, D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// GraceUI 45cc43f (0.2.182's 1.26, a face's pairs that would run into each other, D493, behind its cap "glyph-pairs"; 0.2.181's 1.25, a face's soft edges, D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
@@ -228,6 +228,11 @@ struct Grace {
   GraceUiStatus capture_answer = GRACEUI_OK;
   std::uint32_t captures_waiting = 0;
   std::uint64_t next_ticket = 1;
+  // The taps in the game's own list (ABI 1.29, D530; with the "list-taps" cap, not granted by default): each that was
+  // asked for, its action and its key, and what it is answered (GRACEUI_TAP_*), a taken one with the next ticket.
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> taps;
+  std::uint32_t tap_answer = GRACEUI_TAP_TAKEN;
+  std::uint32_t held_back = 0;  // the asks to hold the player back, answered likewise
   // The keys captured for the mod's panels too, and each picture asked for them (ABI 1.23, D434; with the cap
   // "panel-picture", not granted by default): its key, none for one let go, and its longest side; the texture's id.
   std::vector<std::string> for_panels;
@@ -282,6 +287,7 @@ struct Grace {
   // The player turns Plain text on or off in the session (GraceUI › Menu): the display's event follows (D268).
   void set_plain_text(bool on);
   // A capture's end, as poll gives it (GRACEUI_EVENT_CAPTURED): its ticket, how it went and, taken, its size.
+  void tapped(std::uint64_t ticket, std::uint32_t end);  // a tap's end, as poll gives it (GRACEUI_EVENT_TAP)
   void captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width = 512, std::uint32_t height = 288);
   // How the newest show_picture went (GRACEUI_PICTURE_*), for the next poll; ready with its side.
   void picture_told(std::uint32_t status, std::uint32_t side = 0);

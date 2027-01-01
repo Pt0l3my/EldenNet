@@ -1112,6 +1112,51 @@ TEST_CASE("fake GraceUI: each struct read and written as far as its size, and a 
 
 // ---- The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17).
 
+TEST_CASE("overlay: a tap in the game's own list only in a build that answers it, and its end in the step") {
+  for (const bool answers : {false, true}) {
+    for (const bool offered : {false, true}) {
+      CAPTURE(answers);
+      CAPTURE(offered);
+      fake::Grace g;
+      if (offered) g.caps.emplace_back("list-taps");
+      Options o = options(false, false);
+      o.surfaces = true;
+      o.does.answers = answers;
+      Report r;
+      const auto ov = connect(g, o, r);
+      REQUIRE(ov != nullptr);
+      CHECK((g.mod_caps.find("list-taps") != std::string::npos) == answers);
+      CHECK((g.mod_caps.find("tap-talk") != std::string::npos) == answers);
+      GraceUiTapAnswer a{};
+      const GraceUiStatus st = ov->tap_list(GRACEUI_TAP_DOWN, 0x28, a);
+      if (!answers || !offered) {
+        CHECK(st == GRACEUI_NOT_YET);
+        CHECK(g.taps.empty());
+        CHECK(ov->hold_back_player(a) == GRACEUI_NOT_YET);
+        CHECK(g.held_back == 0);
+        continue;
+      }
+      REQUIRE(st == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_TAKEN);
+      CHECK(g.taps == std::vector<std::pair<std::uint32_t, std::uint32_t>>{{GRACEUI_TAP_DOWN, 0x28}});
+      CHECK(ov->step(status()).tapped.empty());
+      g.tapped(a.ticket, GRACEUI_TAP_END_UNREAD);
+      const Overlay::Step s = ov->step(status());
+      REQUIRE(s.tapped.size() == 1);
+      CHECK(s.tapped[0].ticket == a.ticket);
+      CHECK(s.tapped[0].end == GRACEUI_TAP_END_UNREAD);
+      g.tap_answer = GRACEUI_TAP_NOT_ALLOWED;
+      CHECK(ov->tap_list(GRACEUI_TAP_CHOOSE, 0x45, a) == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_NOT_ALLOWED);
+      CHECK(a.ticket == 0);
+      g.tap_answer = GRACEUI_TAP_TAKEN;
+      CHECK(ov->hold_back_player(a) == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_TAKEN);
+      CHECK(g.held_back == 1);
+    }
+  }
+}
+
 TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in the step, its ticket and its size") {
   fake::Grace none;  // a GraceUI without the cap (0.2.135 and older)
   Report r;

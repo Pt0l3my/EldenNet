@@ -481,6 +481,17 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--save-file") ok = p.value(o.save_file);
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
+    else if (n == L"--talk-keys") ok = p.numbers(o.talk_keys);
+    else if (n == L"--talk-waits") o.talk_waits = true;
+    else if (n == L"--talk-says") {
+      std::wstring list;
+      ok = p.value(list);
+      for (std::size_t at = 0; ok && at <= list.size();) {
+        const std::size_t end = std::min(list.find(L',', at), list.size());
+        o.talk_says.push_back(list.substr(at, end - at));
+        at = end + 1;
+      }
+    }
     else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
     else if (n == L"--window-width") ok = p.number(o.window_width) && o.window_width >= 200 && o.window_width <= 4000;
@@ -933,6 +944,14 @@ int run(HINSTANCE instance) {
       if (k.frame != scripted || window == nullptr) continue;
       press_key_into(window, k.vk, k.scan, k.hold);
       by_hand = true;
+    }
+    if (!o.talk_keys.empty() && window != nullptr) {
+      talk_keys(read_list_keys(window));
+      if (const std::wstring* const text = talk_says_now()) {
+        type_into(window, *text);
+        press_key_into(window, VK_RETURN, 0x1C);
+        by_hand = true;
+      }
     }
     if (o.end_on_change != 0 && change_frame == 0 && (fakegame::sheet_changed() || fakegame::body_turned() || fakegame::compass_away())) {
       change_frame = frame;

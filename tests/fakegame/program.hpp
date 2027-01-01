@@ -227,8 +227,20 @@ struct Options {
   // chosen as it goes, and from when to when it is up, in seconds of the world. In the block at the desk's 0x80: at 0x10
   // the window's own object, which stays when it has gone and is another for each, at 0x58 one while it is up, at 0x5C
   // all ones until the choice, whose number stands until the next. Behind the window's 0x80 a list's, behind its 0x40 a
-  // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that.
+  // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that. Its
+  // first word leads to the phrase book's static in the image for a list, and to the lobby warden's for a question.
   std::vector<std::uint32_t> talk_windows;
+  // --talk-keys: the windows take the keyboard, which the game reads for it once a frame as through DirectInput: Up and
+  // Down move the lit line (a list goes round, a question doesn't), E chooses it. The numbers given are the lines', one
+  // window's after the other's; the one chosen is the lit line's. A window then goes as soon as one is chosen, or after
+  // as long as it was given; the next comes a second and a half after it at the soonest.
+  // --talk-says: what the player types to each window, two seconds after it came up, with Return; "-" for nothing.
+  // --talk-waits: the first of --talk-spans begins by the player's hand alone, when E is pressed while it is offered, at
+  // the soonest six seconds before its time; all that hangs on the talk's clock then comes as much later, or earlier.
+  // With --talk-keys, which reads the key.
+  std::vector<std::uint32_t> talk_keys;
+  std::vector<std::wstring> talk_says;
+  bool talk_waits = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
@@ -558,6 +570,13 @@ void blocks_frame();
 void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
+// --talk-keys: the keyboard as the game reads it, once a frame: the fresh presses since the last one.
+struct ListKeys {
+  std::uint32_t up = 0, down = 0, choose = 0, other = 0;
+};
+ListKeys read_list_keys(HWND window);
+void talk_keys(const ListKeys& keys);          // ... for the window that is up, at the world's next frame
+const std::wstring* talk_says_now();           // --talk-says: what the player types at this frame, once
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
 std::uint32_t game_chars() noexcept;

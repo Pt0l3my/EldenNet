@@ -198,6 +198,9 @@ struct Ui {
   std::optional<std::uint32_t> offer_kind;
   std::optional<bool> offer_shown;
   std::optional<ChrHandle> offer_at_hand;
+  // Whether that act is to talk: where the build names the number that a talk has (enum.offer); empty where it doesn't,
+  // and where nothing is offered. No recording carries it.
+  std::optional<bool> offer_talk;
   // A talk's window is up: a person's list, or a question inside a talk (WHY§2095). Empty where the build doesn't tell.
   std::optional<bool> talk_window;
   // A page of the game's menus that shows the Tarnished's name is up (the status page or the system page): for the
@@ -221,7 +224,9 @@ struct Ui {
   // The lines of the window that a talk has up, a list's entries or a question's answers, and which of them is lit, from
   // 0 (leads, round 66). The two kinds keep theirs in places of their own, so each is told by itself, and only where what
   // stands there can be one: a window of the other kind may have anything there. Empty while none is up, and as
-  // talk_entry is. No recording carries them, nor the kind, which no build reads yet.
+  // talk_entry is. No recording carries them, nor the kind, which is told only where the build's layout names the
+  // class (`window.kind`'s enum) and the lines are that kind's alone. The kind is the window's: a question can come in the
+  // list's too (round 71), and is a List here.
   struct Lines {
     std::uint8_t count = 0;
     std::uint8_t lit = 0;
@@ -232,6 +237,9 @@ struct Ui {
   enum class Window : std::uint8_t { List, Question };
   std::optional<Lines> talk_list, talk_question;
   std::optional<Window> talk_kind;
+  // Where in the game's image the window's class lies, counted from its start, for the log: a class that the layout
+  // doesn't name yet is told by it. Empty where nothing there leads into the image.
+  std::optional<std::uint32_t> talk_class;
   // Which window that is: another number for each that comes up, never 0. As it was while none is up.
   std::uint32_t talk_window_number = 0;
 

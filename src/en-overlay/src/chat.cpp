@@ -1465,8 +1465,9 @@ GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
     const float w = static_cast<float>(box_.desc.width);
     const float h = static_cast<float>(box_.desc.height);
     const std::optional<surfaces::Hit> in = hits_.find(surfaces::HitKind::Input);
-    const float x =
-        in ? hits_.row_x1 - 16.0f * surfaces::at_size(display_, style_).content_scale : w * 0.5f;  // the gear's place
+    const float x = !in        ? w * 0.5f
+                    : on_line_ ? (in->x0 + in->x1) * 0.5f
+                               : hits_.row_x1 - 16.0f * surfaces::at_size(display_, style_).content_scale;  // the gear's
     const float y = in ? (in->y0 + in->y1) * 0.5f : h * 0.5f;
     req.pointer_x = std::clamp(x, 0.0f, std::max(0.0f, w - 1.0f));
     req.pointer_y = std::clamp(y, 0.0f, std::max(0.0f, h - 1.0f));
@@ -2177,6 +2178,12 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     last_box_.reset();
   } else {
     bool opening = false;
+    // A question's box (O286) has the mouse, and any other that opened by itself leaves it to the game: where one comes
+    // right after the other, input is let go and asked for anew.
+    if ((holding_ || away_) && box.question != for_question_) {
+      release(nullptr, std::nullopt);
+      asked_ = false;
+    }
     // §3.5: who hears, by name and id, and every name the box has shown; read again only when the model changed, not
     // on every frame.
     if (!last_box_ || *last_box_ != box) {
@@ -2224,6 +2231,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       asked_ = false;
     }
     if (opening) {
+      for_question_ = box.question;
       editor_.set(box.draft, box.max_chars, box.max_bytes);
       box_conv_ = box.conv;
       returned_ = box.returned;  // what was given back before this opening is not taken again
@@ -2346,7 +2354,10 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         // GraceUI's pointer then starts at the input row's right end, never at the screen's centre. Opened by the pad
         // chord, or with a GraceUI before 0.2.139, no pointer shows and the mouse stays the game's, as before; and for a
         // call-out (NPC §9.7), whose box has nothing to click, while the world does not wait: the camera is the player's.
-        const bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
+        // A question's box (O286) has it however it opened, its pointer on the input row: a stray click does nothing.
+        const bool key = pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
+        const bool mouse = pointer_cap_ && (key || box.question);
+        on_line_ = !key;
         GraceUiInputAnswer a{};
         const GraceUiStatus st = take_input(mouse, a);
         if (holding_) {

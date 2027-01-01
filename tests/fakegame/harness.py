@@ -6238,6 +6238,113 @@ case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}
           "tests' lists, by the way there, and each choice one of the answers told")
 
 
+# The same windows answered by what the player says (O286's other half; "answer"): only in a build with EN_ANSWERS, as
+# the tests' DLL is. The fake game reads its keyboard as a game does, and its windows take their keys from there; each
+# answer typed is found by rule, its line lit and chosen by GraceUI's taps (ABI 1.29), and the next window comes. What
+# the player types reaches the game in no window. "in-list": the question of a yes and a no stands in the list's window,
+# where none was ever seen: it is told, and the choice is the player's, by hand. "unallowed": a player who hasn't let EldenNet answer on GraceUI's page, as it is at
+# first: nothing is pressed, and each window waits for the player's own key.
+ANSWERS = {  # what is said; the line each gives, from 1, and its number (none: by hand); the windows, their lines' numbers
+    "answer": (["Ask after the ford", "Yes", "By the stones", "Leave"], [(2, 2), (1, 1), (2, 5), (3, 9)],
+               "1,3,0,26,38,2,2,0,27,39,1,2,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,1,2,9"),
+    "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), None, (3, 9)],
+                       "1,3,0,26,38,1,2,0,27,39,1,3,0,40,52", "1,2,9,1,2,1,2,9"),
+    "answer-unallowed": (["Ask after the ford"] * 2, None,  # the same list twice, eight seconds each
+                         "1,3,0,26,34,1,3,0,27,35", "1,2,9,1,2,9")}
+WINDOW_CLASSES = ("PhraseBook", "LobbyWarden")  # where a list's and a question's first word leads in the fake game
+
+
+def window_classes(paths):
+    at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+    return [at[name] for name in WINDOW_CLASSES]
+
+
+def install_talk_answer(allowed):
+    def then(paths):
+        install_talk_question(paths)
+        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        # Which kind a window is, by where its first word leads in the image.
+        layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+        with open(layout) as f:
+            body = f.read()
+        fields = "[class.window.fields]\n"
+        assert body.count(fields) == 1
+        kind = 'kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }\n'
+        body = body.replace(fields, fields + kind, 1) + (
+            '\n[enum.talk_window]\nvalues = { %d = "list", %d = "question" }\n' % tuple(window_classes(paths)))
+        # And which number an offer to talk has (world.cpp's --offer).
+        offer = 'offer_kind = { off = 0x2C, ty = "u32", group = "ui"'
+        assert body.count(offer) == 1, "the layout's offer_kind was not found"
+        body = body.replace(offer, offer + ', enum = "offer"', 1) + '\n[enum.offer]\nvalues = { 3 = "talk" }\n'
+        with open(layout, "w") as f:
+            f.write(body)
+        if allowed:
+            user = os.path.join(paths["gamedir"], "GraceUI", "user")
+            os.makedirs(user, exist_ok=True)
+            with open(os.path.join(user, "settings.json"), "w", encoding="utf-8") as f:
+                json.dump({"graceui_settings": 1, "values": {}, "taps_allowed": ["eldennet"]}, f)
+    return then
+
+
+def check_talk_answer(name):
+    says, chosen, windows, _ = ANSWERS[name]
+
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        if server is not None:
+            server.close()
+        failures = []
+        game_side = r.events("FAKEGAME", "talk_window")
+        ours = r.events("ELDENNET", "own_answer")
+        read = [e for e in r.events("ELDENNET", "own_list") if e.get("what") == "window"]
+        for who, lines in (("the game's windows", game_side), ("ours", ours), ("the reading", read),
+                           ("the question", r.events("ELDENNET", "game_question"))):
+            print("%s: %s" % (who, "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in lines)))
+        classes = [str(window_classes(r.paths)[int(kind) - 1]) for kind in windows.split(",")[::5]]
+        need([e.get("kind") for e in read] == classes, "the windows' classes: %s, not %s" % (read, classes), failures)
+        need([e["ok"] for e in r.events("FAKEGAME", "keyboard")] == ["1"], "the fake game has no keyboard", failures)
+        # No key of the player's own reached a window, and no window had more light moved than the way to its line.
+        ended = [e for e in game_side if e["what"] in ("chosen", "left")]
+        lit = [int(e["n"]) for e in game_side if e["what"] == "lit"]
+        moves = [lit.count(n + 1) for n in range(len(says))]
+        need(all(e["others"] == "0" for e in ended), "a key of the player's reached the game: %s" % ended, failures)
+        over = [(e.get("how"), e.get("taps")) for e in ours if e.get("what") == "over"]
+        if chosen:
+            need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] ==
+                 [("chosen",) + line if line else ("left", 1, 0) for line in chosen], "what was chosen: %s" % ended, failures)
+            need(moves == [line[0] - 1 if line else 0 for line in chosen], "the light's moves: %s" % moves, failures)
+            need(over == [("done", str(line[0] - 1)) for line in chosen if line], "our answers: %s" % over, failures)
+            by_hand = [e for e in r.events("ELDENNET", "game_question") if e.get("what") == "by_hand"]
+            need(len(by_hand) == chosen.count(None), "left to the player: %s" % by_hand, failures)
+        else:
+            need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
+                 "what was chosen: %s" % ended, failures)
+            need(not any(moves), "the light moved: %s" % moves, failures)
+            need(over[:1] == [("refused", "0")], "our answers: %s" % over, failures)
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+        words = [row["text"] for l in QUESTION_LISTS for row in l["rows"] if "text" in row] + [QUESTION_LISTS[1]["says"]]
+        need(not any(w.lower() in text for w in words), "the log holds a word of the talk's lists", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for name, what in (
+        ("answer", "each line lit and chosen by GraceUI's taps, one window after the other"),
+        ("answer-in-list", "a question of a yes and a no in the list's own window is told, and left to the player's hand"),
+        ("answer-unallowed", "a player who hasn't allowed it has nothing pressed for them")):
+    says, chosen, windows, keys = ANSWERS[name]
+    case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+              "--talk-who", "0", "--talk-spans", "22,90", "--talk-script", "22,26,81001",
+              "--talk-windows", windows, "--talk-keys", keys, "--talk-says", ",".join(says),
+              frames=3600 if chosen else 3000),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
+         prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,
+                                  then=install_talk_answer(bool(chosen))), check=check_talk_answer(name),
+         what="A talk's lists and questions answered by what the player says (O286): " + what)
+
+
 # The game's lines hidden while the person says them in words of their own (O267, O279; proposal 0018 §9; "over"): only in
 # a build with EN_HAND, whose eldennet.dll knows eldennet-hand.dll, the one file that writes. The fake game holds the
 # talk as the game does: each line as long as its voice's sound, its row read once, as it begins. The devkit's reader

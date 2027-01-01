@@ -169,10 +169,12 @@ TEST_CASE("chat: with everything on in the game, what EldenNet says it uses stil
   Options o = options();
   o.view = true;
   o.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  o.does.answers = true;
   auto all = connect(g, o, r);
   REQUIRE(all != nullptr);
   CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
-  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release"}) {
+  CHECK(g.mod_caps.size() + 20 <= GRACEUI_CAPS_MAX);  // and the next one will too
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-panels", "list-taps", "tap-talk"}) {
     CAPTURE(std::string(cap));
     CHECK(g.mod_caps.find(cap) != std::string::npos);
   }
@@ -185,8 +187,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures wake faces input holder-events "
-                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels "
-                      "list-pictures hotkey-release");
+                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -2532,6 +2533,63 @@ TEST_CASE("chat: opened by the talk key, the box takes the mouse, its pointer at
   CHECK(py > input.y0);
   CHECK(py < input.y1);
   CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
+}
+
+TEST_CASE("chat: the box of a question of the game's takes the mouse though no key opened it") {
+  for (const bool pointer : {true, false}) {
+    Session s(0, true, pointer);
+    proto::UiModel m = open_box();
+    m.chat.question = true;
+    m.chat.offers = {"Carry the lamp", "Do not carry it"};
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == (pointer ? kKeysMousePad : kKeysPad));
+    CHECK(s.o->surfaces()->mouse() == pointer);
+    if (!pointer) continue;
+    REQUIRE(s.g.pointer_at.has_value());
+    const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+    const auto [px, py] = *s.g.pointer_at;
+    CHECK(px > input.x0);
+    CHECK(px < input.x1);
+    CHECK(py > input.y0);
+    CHECK(py < input.y1);
+    click(s, hit(s, surfaces::HitKind::Ask, 1));
+    const auto said = find<proto::UiEvent::Submit>(s.poll());
+    REQUIRE(said);
+    CHECK(said->text == "Do not carry it");
+  }
+  // And any other box that opened by itself leaves it to the game, as before.
+  Session s(0, true, true);
+  REQUIRE(s.show(open_box()).empty());
+  CHECK(s.g.holder_wants == kKeysPad);
+}
+
+TEST_CASE("chat: the mouse is the game's again in the frame in which its question ends by itself") {
+  proto::UiModel m = open_box();
+  m.chat.question = true;
+  {  // the game's window went away, or the person did
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.o->surfaces()->mouse());
+    const auto closed = find<proto::UiEvent::Close>(s.show(proto::UiModel{}));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::Shut);
+    CHECK_FALSE(s.g.holding);
+    CHECK_FALSE(s.o->surfaces()->holding());
+    CHECK_FALSE(s.o->surfaces()->mouse());
+  }
+  {  // another box in its place at once, which no key opened; and a question after that
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    CHECK(s.show(open_box()).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysPad);
+    CHECK_FALSE(s.o->surfaces()->mouse());
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysMousePad);
+    CHECK(s.o->surfaces()->mouse());
+  }
 }
 
 TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, the box takes no mouse, as before") {

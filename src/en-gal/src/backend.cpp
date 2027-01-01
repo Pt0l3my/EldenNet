@@ -106,6 +106,22 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
+  if (const FieldLayout* kind = b_.field(Fld::WindowKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(kind->enum_table)) {
+      for (const auto& [place, name] : names->values) {
+        if (name == "list") window_kinds_[0] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "question") window_kinds_[1] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "shop") window_kinds_[2] = discovery.module_base() + static_cast<std::uint64_t>(place);
+      }
+    }
+  }
+  if (const FieldLayout* offer = b_.field(Fld::OfferKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(offer->enum_table)) {
+      for (const auto& [number, name] : names->values) {
+        if (name == "talk" && number >= 0 && number < 0xFFFF'FFFF) talk_offer_ = static_cast<std::uint32_t>(number);
+      }
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -1140,6 +1156,8 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
+  if (talk_offer_ && out.ui.offer_kind) out.ui.offer_talk = out.ui.offer_kind == talk_offer_;
+  else out.ui.offer_talk.reset();
   if (talk_asked_) read_choice(gt, out.ui);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
@@ -1193,6 +1211,20 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   };
   out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
   out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
+  // Which of the two it is, only where the layout names the class, and the lines read are that one's alone. A shop's
+  // window is a third, and has no lines. Where no class is named for it, its place in the image is all there is to tell.
+  const FieldLayout* const kind = b_.field(Fld::WindowKind);
+  if (kind == nullptr) return;
+  const auto is = reader_.copy<std::uint64_t>(gt, Group::Ui, *window + kind->off);
+  const std::uint64_t image = d_.image().image_base;
+  if (!is || *is < image || *is - image >= d_.image().size_of_image) return;
+  out.talk_class = static_cast<std::uint32_t>(*is - image);
+  if (*is == window_kinds_[0] && out.talk_list && !out.talk_question) out.talk_kind = proto::Ui::Window::List;
+  if (*is == window_kinds_[1] && out.talk_question && !out.talk_list) out.talk_kind = proto::Ui::Window::Question;
+  if (*is == window_kinds_[2]) {
+    out.talk_list.reset();
+    out.talk_question.reset();
+  }
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {

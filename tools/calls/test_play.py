@@ -45,7 +45,8 @@ def answer(text, i=-1):
 
 
 def packed_as_eldennet_does(files):
-    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
+    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, the pictures behind it as they are,
+    and a plain header last."""
     def number(n):
         if n < 0x80:
             return bytes([n])
@@ -53,29 +54,50 @@ def packed_as_eldennet_does(files):
 
     lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": 1 << 16, "lc": 3, "lp": 0, "pb": 2}
     pack = lzma.LZMACompressor(lzma.FORMAT_RAW, filters=[lzma1])
-    held = {n: t for n, t in files.items() if t}
-    whole = b"".join(held.values())
-    stream = pack.compress(whole) + pack.flush()
-    head = bytes([1, 4, 6, 0, 1, 9]) + number(len(stream)) + bytes([0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5, 93])
-    head += struct.pack("<I", 1 << 16) + bytes([12]) + number(len(whole)) + bytes([0, 8, 13]) + number(len(held))
-    if len(held) > 1:
-        head += bytes([9]) + b"".join(number(len(t)) for t in list(held.values())[:-1])
-    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in held.values()) + bytes([0, 0, 5])
+    logs = [t for n, t in files.items() if t and not n.endswith(".jpg")]
+    pictures = [t for n, t in files.items() if t and n.endswith(".jpg")]
+    held = [of for of in (logs, pictures) if of]
+    parts = len(held)
+    streams = ([pack.compress(b"".join(logs)) + pack.flush()] if logs else []) + ([b"".join(pictures)] if pictures else [])
+    head = bytes([1, 4, 6, 0, parts, 9]) + b"".join(number(len(s)) for s in streams) + bytes([0, 7, 11, parts, 0])
+    if logs:
+        head += bytes([1, 0x23, 3, 1, 1, 5, 93]) + struct.pack("<I", 1 << 16)
+    if pictures:
+        head += bytes([1, 1, 0])
+    head += bytes([12]) + b"".join(number(sum(map(len, of))) for of in held)
+    head += bytes([0, 8, 13]) + b"".join(number(len(of)) for of in held)
+    if len(logs) + len(pictures) > parts:
+        head += bytes([9]) + b"".join(number(len(t)) for of in held for t in of[:-1])
+    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in logs + pictures) + bytes([0, 0, 5])
     names = b"\0" + "".join(n + "\0" for n in files).encode("utf-16-le")
     head += number(len(files)) + bytes([17]) + number(len(names)) + names
-    if len(held) != len(files):
+    if (none := len(files) - len(logs) - len(pictures)) != 0:
         bits = bytearray((len(files) + 7) // 8)
         for i, t in enumerate(files.values()):
             bits[i // 8] |= 0 if t else 0x80 >> i % 8
-        none = len(files) - len(held)
         head += bytes([14]) + number(len(bits)) + bytes(bits)
         head += bytes([15]) + number((none + 7) // 8) + (((1 << none) - 1) << -none % 8).to_bytes((none + 7) // 8, "big")
     head += bytes([0, 0])
-    first = struct.pack("<QQI", len(stream), len(head), zlib.crc32(head))
-    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + stream + head
+    first = struct.pack("<QQI", sum(map(len, streams)), len(head), zlib.crc32(head))
+    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + b"".join(streams) + head
 
 
 class PlayTest(unittest.TestCase):
+    def test_the_archive_that_a_test_lists_end_makes_has_its_pictures_as_they_are(self):
+        # F7 past a list's last step: the logs in one part, the pictures in another, unpacked (O281).
+        logs = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "GraceUI/graceui.log": b"GRACEUI boot\n"}
+        pictures = {"pictures/step-1.jpg": bytes(range(256)) * 9, "pictures/step-2.jpg": b"\xff\xd8two"}
+        for files in ({**logs, **pictures}, pictures, {"eldennet.log": b"one"}, {"one.jpg": b"\xff\xd8"}):
+            self.assertEqual(packed.read_7z(packed_as_eldennet_does(files)), files)
+        whole = packed_as_eldennet_does({**logs, **pictures})
+        refused = 0
+        for i in range(len(whole)):  # a byte of it changed, wherever: refused, or one that no file's bytes hang on
+            try:
+                self.assertEqual(packed.read_7z(whole[:i] + bytes([whole[i] ^ 0x55]) + whole[i + 1:]), {**logs, **pictures})
+            except ValueError:
+                refused += 1
+        self.assertGreater(refused, len(whole) - 8)
+
     def test_the_archive_that_pack_all_logs_makes_is_read_as_the_folder_is(self):
         files = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "crashes/crash-1.json": b"{}",
                  "GraceUI/graceui.log": b"GRACEUI boot\n"}
@@ -338,6 +360,31 @@ class PlayTest(unittest.TestCase):
         a = answer(PLAYED + "ELDENNET wares what=tables state=off miss=3 table=27 t=30000\n")
         self.assertIn("The game's tables of goods were refused (check 3 of table 27).", a)
 
+    def test_the_games_keys_pressed_for_the_player(self):
+        self.assertNotIn("own keys pressed", answer(PLAYED))
+        rows = ["own_answer what=begun id=1 line=1 lines=3 lit=0", "own_answer what=tap how=unread",
+                "own_answer what=over id=1 how=done taps=3 ms=410 why=done", "own_answer what=begun id=2 line=0 lines=2 lit=0",
+                "own_answer what=over id=2 how=done taps=1 ms=180 why=done", "own_answer what=begun id=3 line=1 lines=2 lit=0",
+                "own_answer what=over id=3 how=player taps=1 ms=90 why=by_hand"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("The game's own keys pressed for the player: 3 answers begun, the light moved 5 times; chosen after 410 ms in the middle and "
+                  "410 at most; how they ended: chosen, and the game said so 2, broken off: a key of the player's, "
+                  "the box closed, a fight 1.",
+                  "Taps that came to nothing: the game never read it 1."):
+            self.assertIn(s, a)
+        self.assertNotIn("chose another line", a)
+        a = answer(PLAYED + "ELDENNET own_answer what=over id=1 how=wrong taps=2 ms=300 why=by_hand t=30000\n")
+        self.assertIn("The game chose another line than the one that was lit for the player", a)
+
+    def test_the_games_own_talk_opened_for_the_player(self):
+        self.assertNotIn("opened for the player", answer(PLAYED))
+        rows = ["talk_key what=begun offered=1", "talk_key what=over how=opened ms=640 why=none", "talk_key what=begun offered=0",
+                "talk_key what=over how=not_offered ms=2010 why=none", "talk_key what=begun offered=1", "talk_key what=stopped"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        self.assertIn("The game's own talk, opened for the player from our screen: asked for 3 times; how it ended: the talk "
+                      "began 1, the game offered none with them 1, broken off: a fight, a menu, the switch 1; the slowest "
+                      "after 640 ms.", a)
+
     def test_the_games_own_choices(self):
         self.assertNotIn("Windows of choices", answer(PLAYED))
         w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"
@@ -353,6 +400,16 @@ class PlayTest(unittest.TestCase):
             self.assertIn(s, a)
         self.assertNotIn("Lists of people's own", a)
         self.assertNotIn("a wrong one was told", a)
+        self.assertNotIn("The windows' classes", a)
+        k = "own_list what=window how=first list=%d question=%d kind=%d lists=4 ms=180 chose=known"
+        rows = [k % at for at in ((3, 0, 4096), (3, 0, 4096), (2, 0, 4096), (0, 2, 4352), (0, 2, 0))]
+        self.assertIn("The windows' classes, by their place in the game's image: 4096 (a list of 2 1, a list of 3 2); 4352 (a "
+                      "question of 2 1).", answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows))))
+        self.assertNotIn("in a list's own window", a)
+        rows = [f"own_list what=window how={how} list={at} question={q} kind=4096 lists=4 ms=180 box={box} chose=known"
+                for how, at, q, box in (("behind", 2, 0, 1), ("behind", 0, 2, 1), ("first", 2, 0, 0))]
+        self.assertIn("Questions of a yes and a no in a list's own window: 1.",
+                      answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows))))
         self.assertNotIn("shown with their answers", a)
         rows = [w % ("only", 3, 0, 40, "other"), w % ("doubt", 3, 0, 40, "some"),
                 "game_question what=opened ok=1 id=3 n=2 ms=0", "game_question what=opened ok=0 id=4 n=3 ms=0",

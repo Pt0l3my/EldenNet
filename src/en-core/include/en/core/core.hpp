@@ -257,7 +257,7 @@ struct CoreInput {
     std::uint32_t id = 0;  // the question's
     ChoiceEnd end = ChoiceEnd::Done;
   };
-  // How the opening of the game's own talk that Outputs::open_talk asked for ended (way_in.hpp).
+  // And how the press of the talk key that Outputs::open_talk asked for ended, with whom.
   struct TalkOpened {
     proto::ChrHandle body;
     TalkEnd end = TalkEnd::Opened;
@@ -277,9 +277,9 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
   // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
-               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog, Forget,
-               ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows, Question,
-               Chosen, TalkOpened, proto::SpeechNow, Break>
+               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
+               Question, Chosen, TalkOpened, proto::SpeechNow, Break>
       payload;
 };
 
@@ -374,9 +374,8 @@ struct Outputs {
   // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
   std::optional<ChosenAnswer> choose;
   std::vector<QuestionNote> question;
-  // With whom the game's own talk is to be opened for the player, once (O286's note of 2027-01-01; way_in.hpp): press
-  // the key that the game shows for it, where it offers the talk with that very person, and tell by
-  // CoreInput::TalkOpened how that ended. And what came of the way in, for the log.
+  // The game's own talk with somebody, to be opened by one press of its talk key, once (way_in.hpp);
+  // CoreInput::TalkOpened says how that ended. And what came of the way in, for the log.
   std::optional<OpenTalk> open_talk;
   std::vector<WayNote> way;
   // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.

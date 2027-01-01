@@ -11,6 +11,11 @@
 // - **What isn't certain isn't told.** The lines that hold must be as many as those on the screen, by flags read since the
 //   window came up; where two lists would do, or a line hangs on something nobody knows, the question has no answers. A
 //   choice that none of its answers has shows that the wrong list was told: then nothing more is, until the talk is over.
+// - **A yes or no may come in a list's window.** Nobody has seen one there (round 71's question there had words of its own
+//   for answers). So it is told if the way leads to it and to no list that fits, and while one can stand there nothing may
+//   be chosen from, a list of two lines neither.
+// - **The way leads elsewhere:** the only list with so many lines is told, for the player to choose by hand, and no more:
+//   something of the talk is otherwise than it was read.
 // - **The talk is over** when the game offers one anew.
 //
 // Pure. The words are the game's: in memory alone.
@@ -43,8 +48,10 @@ class OpenQuestion {
     std::string_view how;  // "first", "behind", "back" or "only", as above; or why none was told: "none" and "several"
                            // (of the lists can be it), "unsure", "late" (it went before that was known), "doubt"
     std::uint32_t list = 0, question = 0;  // the window's lines, read as the one kind and as the other
+    std::uint32_t kind = 0;                // Ui::talk_class as it came up, 0: not read
     std::uint32_t lists = 0;               // the talk's
     std::uint32_t ms = 0;                  // until it was told
+    bool box = false;                      // a yes or no was told: with `list` and no `question`, one in a list's window
     // What was chosen: "none" was seen, "left"; an answer of a list that it could be, "known", or of none of them,
     // "other"; "some", where it wasn't known which it is.
     std::string_view chose;
@@ -86,6 +93,7 @@ class OpenQuestion {
   void close(std::optional<std::uint32_t> choice);
   std::string_view chose(std::uint32_t choice);
   [[nodiscard]] bool fits(const TalkList& l) const;
+  [[nodiscard]] bool in_list(const TalkList& l) const;
   [[nodiscard]] Places above(Places lists) const;
   [[nodiscard]] bool one(std::size_t a, std::size_t b) const;
   [[nodiscard]] Places again(const Places& was, const std::vector<TalkList>& in) const;

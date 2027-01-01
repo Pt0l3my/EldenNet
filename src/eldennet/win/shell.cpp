@@ -787,6 +787,16 @@ DWORD core_loop(void* param) noexcept {
       memory_tick(s, *core, now,
                   timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
+#if EN_ANSWERS
+      // The answer that the Tarnished's words gave, lit and chosen in the game's own window, and how that went (O286).
+      if (const auto chosen = answer_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*chosen}, now);
+      }
+      // And the game's own talk opened by its key, when an entry of their list was pressed on our screen.
+      if (const auto opened = open_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*opened}, now);
+      }
+#endif
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
