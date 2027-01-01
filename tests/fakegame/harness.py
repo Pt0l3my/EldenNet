@@ -19122,7 +19122,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
                 "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
-                "p78-buy": [1] * 13, "p78-sell": [1] * 12, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p78-buy": [1] * 13, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20604,7 +20604,7 @@ JOB_CASES = {
                 job_shop("p78-buy", 13, [([0, 1, 2, 3, None, 0, None, 0], 3, 5), ([0, 1, 0, None], 1, 5)])),
     # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 47.3, 55.5, 63.5, 71.5, 75.5 and 79.5 s.)
     "p78-sell": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,340,2,350,0,360,1,435,2,520,3,595,2,605,1,690,3,740,100,780,0"],
-                 6000, job_shop("p78-sell", 12, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
+                 7400, job_shop("p78-sell", 15, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and

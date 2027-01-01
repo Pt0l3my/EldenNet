@@ -46,8 +46,8 @@ The jobs
                                      three short fights, which you may lose
   about 8 minutes    2-buy.cmd       Kale's shop: the lit good, to and fro; the box that asks how many; one cheap thing
                                      bought by your own hand
-  about 7 minutes    3-sell.cmd      the page where you sell him something: the lit thing, the kinds of things, one
-                                     cheap thing sold by your own hand
+  about 9 minutes    3-sell.cmd      the page where you sell him something: the lit thing, the kinds of things, one
+                                     cheap thing sold by your own hand; then another put down at his feet
 
 
 Before you start
@@ -128,6 +128,8 @@ The steps
      had already pressed Pause, tell me which row it was.
      "NOT GATHERED" AT SUCH A ROW: do the rest all the same. It shows me where the search came to its end.
      YOU BUY AND SELL ONE THING YOURSELF, for a few runes. Another thing than the row names is as good.
+     THE THING AT HIS FEET (the last three rows of 3-sell.cmd): in the game's inventory, LEAVE puts a thing on the
+     ground, and you can pick it up again. DISCARD destroys it. Take one you could do without all the same.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON

@@ -5,11 +5,13 @@
 # Two searches one after another ([[seek.marker]]), each behind the menus' pointer: the lit thing, first, second, third
 # and first again; then the kind of things that is shown, by the row of small pictures over them. No name of a thing is
 # read or told: only which, and how many.
+# Then, with the shop closed: which act the game offers, and which one the key takes, when a thing lies on the ground
+# beside somebody who would talk (Engine Support's ESR46; EldenNet is to begin a talk only where a talk is offered).
 # The windows' leads (rounds 66 and 71) are read beside them by EldenNet's own reader: whether one is up, and its kind.
 # Whom and where: round 66 met him there.
 schema = 1
 id = "p78-sell"
-what = "a shop, where you sell: the lit thing, which kind"
+what = "a shop, where you sell; a thing at his feet"
 
 [seek]
 fields = ["menus.open_kinds", "menus.npc_menu", "windows.up", "windows.choice", "window.kind", "window_list.count",
@@ -29,7 +31,7 @@ span = 0x1000
 
 [[step]]
 do = "Travel to the Church of Elleh, to Merchant Kale"
-detail = "ABOUT 7 MINUTES, no fight. Take a character who carries things of several kinds, and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys or the controller. Then press Pause."
+detail = "ABOUT 9 MINUTES, no fight. Take a character who carries things of several kinds, and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys or the controller. Then press Pause."
 button = "I stand before Kale"
 expect = ["looks"]
 
@@ -131,4 +133,22 @@ expect = ["looks"]
 do = "Close the page, and leave him"
 detail = "Go back ONCE, so that his list is up, and count to five. Then leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
 button = "The page and the list are gone"
+expect = ["looks"]
+
+[[step]]
+do = "Put a cheap thing down at Kale's feet"
+detail = "Stand close before him. Press Esc, open INVENTORY, choose a cheap thing, then LEAVE, and make it ONE. Not DISCARD: that destroys it. Close the menu. The thing lies on the ground beside him. It can't be left there? Press F8 for this row and the next two."
+button = "It lies at his feet"
+expect = ["looks"]
+
+[[step]]
+do = "Shift to and fro until the words change"
+detail = "Take small steps to each side, for about 20 seconds, pressing nothing else. Sometimes the game offers to TALK, sometimes to pick the thing UP. Stop where it says TALK, count to three, and press Pause. It never says talk? Press Pause all the same, and write NO TALK in a note (Scroll Lock)."
+button = "I saw which words stood there"
+expect = ["looks"]
+
+[[step]]
+do = "Press the key ONCE under each of the two"
+detail = "Under the words for TALK press the key once. He talks? Walk away. Then stand where it says pick UP, and press it once. Scroll Lock, type what came of each, such as TALK TALKED, UP PICKED UP, Enter; then press Pause."
+button = "I have tried both"
 expect = ["looks"]
