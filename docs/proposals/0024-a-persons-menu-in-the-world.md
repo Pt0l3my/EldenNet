@@ -438,7 +438,8 @@ What comes of it, in prealpha.25:
   EldenNet presses the talk key where the game offers the talk with that very person, waits for their list, and has the
   entry chosen as in §9. What is bought or sold there is the player's own press. When the key is pressed, and what could
   go wrong: [the plan](../ops/spikes/2026-12-28-a-key-for-the-player.md), §10. The second stage buys from our screen,
-  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces. The owner's round with
+  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces; how, step by step, is
+  §11 of the same plan. The owner's round with
   prealpha.24 says the same of selling: "sell menu from gracyUI doesn't work, nothing opens".
 - **Still to come**: the player's own page for selling parts each kind into sorts, with a thin line and a new row after
   each; a merchant's page has neither, as the owner's picture shows (five in a row, kind after kind). So our grid needs
