@@ -45,3 +45,26 @@ missed.
 - (a) or (b) missed: the talks that miss are looked at one by one, and only their lines are worded anew.
 - (c) missed: his old note on praying comes back, with a cue that names the prayers.
 - (d) missed on a model: the line that lost goes back to what it was.
+
+## Result (2027-01-01)
+
+Run by the owner on A and D, 200 replies each, read by Lore with model and arm hidden. **D meets every bar. A meets (b),
+(c) and (d); (a) hangs on its doubtful marks by one reply, and so it counts as missed.**
+
+| | A shipped | A `without` | D shipped | D `without` | Bar |
+|---|---|---|---|---|---|
+| (a) right, of 90 | 82 | 38 | 90 | 55 | at least 72 |
+| (a) wrong | 1, and 5 doubtful | 39, and 3 doubtful | 0 | 24 | at most 5 |
+| (b) fewest right in a talk | 6 | 0 | 10 | 0 | at least 6 |
+| (c) says to whom or for whom he prays, of 10 | 0 | 0 | 0 | 6 | at most 1 |
+
+- **All that V125 and V127 found is mended.** Without the new words A took Great Runes for common ones in 10 of 20
+  replies, and both models sent the Tarnished back past the Stormgate in 33 of 40. As shipped nobody does either.
+
+- **Rogier doesn't name the castle's lord, and A fills the gap.** His line says "the lord of Stormveil Castle" and no
+  name. Two replies said "Margit or Godrick" and one said "Godfrey". It is what V127 had shown of Kalé's line.
+
+- **Hewg's "For whom?" stands right at the bar on A**, 6 of 10: four replies speak of the forge in place of the
+  Tarnished. All of D's are right. The line stays as it is.
+
+**What follows:** Rogier's line names Godrick (with B240). Nothing else is worded anew.
