@@ -1,7 +1,7 @@
 // en_fuzz_wares: a merchant's goods as a grid (the shell's wares.hpp), and the count that finds where their pictures'
-// numbers stand (wares_census.hpp), and the look whether they can be put in order (wares_order.hpp). What they are told comes from the game's own tables, whose places may be wrong, and
-// from the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each
-// and what that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
+// numbers stand (wares_census.hpp), and the look whether they can be put in order (wares_order.hpp). What they are told
+// comes from the game's own tables, whose places may be wrong, and from the devkit's reader, a process that may answer
+// late, twice or never. The input is a run of doings, a byte each and what that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
 // (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
 // was not for sale, or not known to be; a picture's number that the sheet hasn't got, or a sheet too large; something
 // told of a shop that isn't shown, or its pictures left with GraceUI; a count that never ends though it is answered.
@@ -71,6 +71,9 @@ std::size_t characters(std::string_view text) {
 
 // GraceUI's own rules.
 constexpr std::size_t kBytes = 65'536, kRows = 200, kTabs = 24, kSide = 2'048;
+// The grid's shelves (wares.cpp's), which the player turns between.
+constexpr std::array<std::string_view, 9> kShelfIds = {"tools", "upgrades", "keys", "magic", "ashes",
+                                                       "weapons", "arrows", "armour", "talismans"};
 
 void text_of(const nlohmann::json& at, const char* name, std::size_t most, bool must = false) {
   const auto found = at.find(name);
@@ -151,7 +154,7 @@ class Shop {
       case 10: w_.held(in.byte() % 3 == 0 ? std::nullopt : std::optional(in.two() * 997)); break;
       case 11: {
         const std::uint32_t tab = in.byte();
-        w_.turn(tab < proto::kWareTabs.size() ? proto::kWareTabs[tab] : tab % 2 == 0 ? Wares::kAll : "no such tab");
+        w_.turn(tab < 192 ? kShelfIds[tab % kShelfIds.size()] : tab % 2 == 0 ? Wares::kAll : "no such tab");
         break;
       }
       case 12: {  // many goods alike
@@ -201,7 +204,8 @@ class Shop {
   // Where a good stands: its tab, its number where its kind goes by that, and its row.
   [[nodiscard]] std::array<std::uint32_t, 3> place(const Wares::Good& g) const {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
-    return {static_cast<std::uint32_t>(g.tab ? static_cast<std::size_t>(*g.tab) : proto::kWareTabs.size()), by ? *g.order : ~0u, g.row};
+    return {static_cast<std::uint32_t>(g.tab ? static_cast<std::size_t>(*g.tab) : proto::kWareTabs.size()),
+            by ? *g.order : ~0u, g.row};
   }
   std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
 
