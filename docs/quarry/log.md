@@ -3825,6 +3825,11 @@ changed in between, the place was the old list's and the number the new one's. `
   and was kept word for word. Three rarer ways of the same kind by reading: as the box moves to somebody else, behind a pick, and a line given back to the input.
 - **The mend:** an entry waits only as what it is and never becomes a draft. The last talk's entries are known too, for a line may go on to the next partner.
 - **The rule it follows from:** where something is known by equality, whatever joins, cuts or cleans the text between the place that knows it and the place that asks loses it. Each such place is to be looked at, or the thing carries its own mark.
+- *Later, the same day:* the other road to a file is GraceUI, which is handed these words to draw and whose log goes into
+  the log pack. Grace read its code for it (fd5c43ed2, 0.2.203) and says no for all: a refused list is named in the log by
+  the place and the rule, never by its words; the sheet of pictures is in memory; no panel's content goes to the browser
+  or to a file. Our own line in that log holds a count (`en-overlay`, by reading). A full memory dump of the game would
+  hold whatever was in memory; it never leaves the player's PC (O71).
 
 ### y1.248 A sale is proved by the list of what is carried, and not by the runes alone
 
@@ -3834,3 +3839,17 @@ changed in between, the place was the old list's and the number the new one's. `
 - **In the first version** only what there are two or more of, one piece for each press, of the kind that the page opens with: no trader gives a thing back.
 - **The page for selling has empty places** (round 74): each sort begins a row of its own, and the light goes to the empty ones too. So the lock that the page for buying has opened says nothing of this one.
 - **Not known:** whether the page keeps an order that the player chose. Then ours leads nowhere, and the first step finds it out.
+- *Later, the same day:* the proof and the places of such a page are built as pure code (`test/own-sold`, 3d89dca6e), held
+  by 20,000 courses by chance in which other things die, are found and move about in the list. Each rule taken out makes a
+  test fail; the first run of that trial showed that one rule had no test.
+
+### y1.249 A count of nothing found says nothing when the thing looked at was never made
+
+`2027-01-01` · METHOD · `#method` `#tests` · refs: QY403
+
+- **What happened:** a wording was to be tried that keeps GCC from a false warning. The command printed how many lines of
+  the compiler's answer said "warning:", and it said 0. The file hadn't compiled at all: its one error isn't a warning. The
+  wording was in a message to a peer already, swept and ready to go.
+- **What found it:** reading the lines around the changed one, which called a function that a pointer doesn't have.
+- **The rule:** a count of faults is told only beside the exit code of what was to be looked at. The same holds for a
+  search that finds nothing in a file that isn't there, and for a suite whose filter matches no test.

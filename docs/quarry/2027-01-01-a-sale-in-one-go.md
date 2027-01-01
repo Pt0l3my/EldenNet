@@ -98,3 +98,13 @@ On a character made for tests, the saves copied first:
 | The steps over places with empty ones between, and the proof by the list | Engine Support (`goods_pick`), or Quarry on a branch of its own |
 | The button's two words, the switch | Engine |
 | The presses | Grace: none more than §11 asks for |
+
+*Later, the same day.* The two pure pieces are built (`src/eldennet/src/sale.cpp`, commit 3d89dca6e; Engine Support joins
+them to the steps of a purchase). Two things in them are finer than the table above:
+
+- **A list counts only if its reading began after the choice,** and one that still says "as before" only half a second
+  after it. What the list loses between the look before and the choice would count as gone by our hand, so that look is
+  taken as late as can be.
+- **A wrong thing gone has to be seen by two lists** before it shuts the sale until the next start, as everything that
+  ends a purchase for not fitting does. And where the runes can't be read while the list says "this one fewer", it is
+  told as sold.
