@@ -2219,6 +2219,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2201 | 2027-01-01 | A hold of the mouse alone leaves the keys with the game | DECIDED | `#engine` `#graceui` `#overlay` |
 | 2202 | 2027-01-01 | Which way a screen in the world faces is the person's, until it has to be read for a purchase | DECIDED | `#engine` `#overlay` |
 | 2203 | 2027-01-01 | What stands before a screen in the world can't be known from the game's picture without two hooks more | FACT | `#graceui` `#overlay` |
+| 2204 | 2027-01-01 | What the player carries is believed as a whole list, or not at all | METHOD | `#engine` `#gal` `#wares` |
 
 ## Entries
 
@@ -31510,6 +31511,11 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - EldenNet's own record calls each of the four "gone", with 2, 0, 0 and 1 presses counted: the list's window goes away
   with the choosing press, before the number of the chosen line can be read. So the check for a wrong choice saw
   nothing. What was right is known from the player alone, until the line's number is waited for a little longer.
+- Later (2027-01-01, Engine Support): waiting longer would not have helped. After our own choosing press the next window
+  is up within one look (LIKELY the shop's page), so the windows' count has gone on, and the number of the chosen line
+  stands until that next window only. By hand "left" and "known" are told, LIKELY because nothing follows at once. A
+  window that goes with the next one up at once is now told in the log as what it is, neither as a line that was missed
+  nor as a proven one (0b2af0800); whether it was the right line, the page that came says, by its kind.
 
 ### 2200. People turned by their own words stay turned as long as something else holds the talk open
 
@@ -31549,3 +31555,18 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - What needs no hook: the Tarnished's own outline, from joints that EldenNet reads beside the camera, as up to sixteen
   rods with round ends. It covers the case seen most, the player standing between the camera and the screen, and no
   wall.
+
+### 2204. What the player carries is believed as a whole list, or not at all
+
+`2027-01-01` · METHOD · `#engine` `#gal` `#wares` · refs: O285, O286, 0024§11, WHY§2194
+
+- The list of what the player has (Lodestar's rounds 44 to 47) has a count of its own: how many of its places hold a
+  thing. So the reading proves itself: its head is read before and after, and as many full places must have been met as
+  that count says. A list read at the wrong place, or while the game was changing it, comes to another number, and is
+  told as none, with the reason; it is read anew three seconds later.
+- What is worn is known by the gear's own numbers only. Where two of the player's things have the same number, nobody
+  can say which of them is in the hand, so both count as maybe worn, and what may be worn is never offered for sale.
+- A thing that sells for nothing is left to the player's own hand as well (Quarry): what proves a sale is that the runes
+  rise by the sum, and with a sum of nothing a right sale and none at all look the same.
+- Still leads, held back from a release by the layout: the number that each thing keeps of its own, and which entry of a
+  talk opens the page for selling.
