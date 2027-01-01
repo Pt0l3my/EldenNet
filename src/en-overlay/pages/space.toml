@@ -727,6 +727,23 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+# How large that screen is, as a share of its own size in the world: it grows smaller with the person, never with the
+# display (the owner, 2027-01-01; proposal 0024 §10).
+[[setting]]
+key = "offers.size"
+type = "integer"
+default = 100
+min = 50
+max = 200
+step = 5
+unit = "%"
+label = "Size beside them"
+help = "How large the screen beside a person is. It stands in the world as they do, so it looks smaller from afar. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "size", "scale", "larger", "smaller", "ui"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # The game's own talk in the person's own words (O267; proposal 0018 §7). It is on the pages of a build that does something
 # with it, and there alone (space.hpp's Described); one that only tries has a help of its own.
 [[setting]]
@@ -2388,7 +2405,7 @@ blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floa
 [[page.sections]]
 id = "their_menu"
 title = "A person's own menu"
-blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "features.game_answers"] }]
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "features.game_answers"] }]
 
 [[page.sections]]
 id = "game_talk"

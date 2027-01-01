@@ -369,6 +369,7 @@ struct SpaceState {
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
   std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
+  std::uint32_t offers_size = 100;  // and how large it is
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -397,6 +398,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->chat = s.settings.chat;
     g_space->floating = s.settings.floating;
     g_space->offers_screen = s.settings.offers_screen;
+    g_space->offers_size = s.settings.offers_size;
   }
   return *g_space;
 }
@@ -796,6 +798,15 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
       return false;
     }
     st.offers_screen = static_cast<std::uint8_t>(at - en::shell::kOffersScreen.begin());
+    said("now");
+    return true;
+  }
+  if (e.key == en::shell::kOffersSizeKey) {  // ...and how large it is
+    if (!e.is_number || e.number < en::shell::kOffersSize.lo || e.number > en::shell::kOffersSize.hi) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    st.offers_size = static_cast<std::uint32_t>(e.number);
     said("now");
     return true;
   }
@@ -1258,8 +1269,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (en::overlay::Surfaces* sf = o.surfaces()) {
       sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
       sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
-      sf->beside(static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen
-                                                                         : s.settings.offers_screen));
+      sf->beside(
+          static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen : s.settings.offers_screen),
+          space != nullptr ? space->offers_size : s.settings.offers_size);
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
@@ -1517,14 +1529,15 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       }
     }
     if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->beside_shown() != link->beside_shown) {
-      // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; and how many places
-      // the reader has given it in this session, some thirty a second.
+      // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; how many places the
+      // reader has given it in this session, some thirty a second; and from how far and at what angle they are seen.
       link->beside_shown = sf->beside_shown();
       const auto n = s.stand.counts();
       Line l("beside");
       l.word("state", link->beside_shown ? "shown" : "gone");
       if (model.person) l.num("entries", model.person->entries.size()).flag("talking", model.person->talking);
-      log(l.num("placed", n.placed).num("refused", n.refused));
+      const auto v = s.stand.view();
+      log(l.num("placed", n.placed).num("refused", n.refused).num("camera_cm", v.cm).num("fov_tenths", v.tenths_deg));
     }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be

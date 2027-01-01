@@ -750,7 +750,8 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
   }
-  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
+  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\"", "size = 49", "size = 201",
+                            "size = \"large\""}) {
     CAPTURE(std::string(wrong));
     const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
     CHECK(s.refused);
@@ -760,6 +761,13 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   REQUIRE(edited.ok);
   CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
   CHECK_FALSE(is_behaviour_key(kOffersKey));  // the surfaces' own
+  // Its size (the owner, 2027-01-01): per cent of its own in the world.
+  CHECK(parse_settings("", false).settings.offers_size == 100);
+  const auto sized = edit_settings("", {SettingsEdit{"offers.size", false, false, {}, true, 75}}, false);
+  REQUIRE(sized.ok);
+  CHECK(parse_settings(sized.text, false).settings.offers_size == 75);
+  CHECK(parse_settings("[offers]\nscreen = \"near\"\nsize = 200\n", false).settings.offers_size == 200);
+  CHECK_FALSE(is_behaviour_key(kOffersSizeKey));
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {

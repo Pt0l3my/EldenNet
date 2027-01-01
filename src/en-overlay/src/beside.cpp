@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <nlohmann/json.hpp>
+#include <numbers>
 
 #include "en/overlay/barks.hpp"
 
@@ -101,6 +102,12 @@ bool Stand::put(const proto::RenderFeed& feed, const Who& w) noexcept {
   if (to == nullptr) return false;
   const std::optional<GraceUiPlace> p = place_of(feed, w);
   if (!p) return false;
+  const float far_m = std::hypot(p->beside[0] - p->camera[0], p->beside[1] - p->camera[1], p->beside[2] - p->camera[2]);
+  if (far_m < 1000.0f) cm_.store(static_cast<std::uint32_t>(far_m * 100.0f), std::memory_order_relaxed);
+  if (p->fov_y > 0.0f && p->fov_y < 4.0f) {
+    tenths_deg_.store(static_cast<std::uint32_t>(p->fov_y * 1800.0f / std::numbers::pi_v<float> + 0.5f),
+                      std::memory_order_relaxed);
+  }
   const bool taken = to(me_, w.panel, &*p) == GRACEUI_OK;
   (taken ? placed_ : refused_).fetch_add(1, std::memory_order_relaxed);
   return taken;

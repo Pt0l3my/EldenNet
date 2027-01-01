@@ -316,12 +316,14 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them.
+// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them, and how large.
 void read_offers(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "offers." + std::string(k.str());
     if (k.str() == "screen") {
       if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
+    } else if (k.str() == "size") {
+      if (const auto n = r.count(v, where, kOffersSize)) s.offers_size = *n;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -822,6 +824,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   flag("floating.name", s.floating.name);
   flag("floating.bold", s.floating.bold);
   text(kOffersKey.data(), kOffersScreen[s.offers_screen % kOffersScreen.size()]);
+  number(kOffersSizeKey.data(), s.offers_size);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);

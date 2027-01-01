@@ -222,11 +222,22 @@ void Core::follow_game_talk(Mono at) {
 // all that speaks unasked: they are waited for.
 void Core::run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui,
                         const proto::LlmEvent* llm, Outputs& out) {
+  const bool may = behaviour_.features.game_answers && state_.phase == Phase::InWorld && state_.level >= Level::L3 &&
+                   !state_.ai_paused && !conversation_.danger();
+  WayIn::In way;
+  way.now = at;
+  way.may = may;
+  way.with = game_talk_with_;
+  way.native = game_talk_with_.raw != 0 || augur_.world().world().native_talk_since.has_value() ||
+               (last_ && last_->ui.talk_window == true);
+  way.offered = last_ && way_.body() && last_->ui.offer_at_hand == *way_.body();
+  WayIn::Out led = way_.step(way);
+  out.open_talk = std::move(led.open);
   QuestionIn in;
   in.now = at;
-  in.allowed = behaviour_.features.game_answers && state_.phase == Phase::InWorld && state_.level >= Level::L3 &&
-               !state_.ai_paused && !conversation_.danger() && conversation_.state() == proto::ConvState::Closed &&
-               !conversation_.box_open() && !callout_.busy();
+  in.allowed =
+      may && conversation_.state() == proto::ConvState::Closed && !conversation_.box_open() && !callout_.busy();
+  in.wanted = question_.body() ? way_.entry(*question_.body()) : std::nullopt;
   in.calls = out.ai_allowed;
   in.page_free = !out.ui.page.has_value();
   in.llm = llm;
@@ -256,6 +267,14 @@ void Core::run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEv
   if (q.page) out.ui.page = std::move(q.page);
   out.choose = q.choose;
   out.question = std::move(q.notes);
+  if (q.wanted) {
+    way_.met(*q.wanted, at);
+    WayIn::Out met = way_.step(way);
+    led.notes.insert(led.notes.end(), met.notes.begin(), met.notes.end());
+    if (met.notice) led.notice = std::move(met.notice);
+  }
+  if (led.notice) conversation_.notice(ToastClass::Status, proto::ToastLevel::Info, std::move(*led.notice), at);
+  out.way = std::move(led.notes);
   if (!q.decided.empty() && last_ && last_->player) {  // ARCH §11.8: each decision call's one row
     const proto::Pt pt = static_cast<proto::Pt>(last_->player->play_time_ms);
     for (const proto::DecisionPick& p : q.decided) store_.decision(p, pt);

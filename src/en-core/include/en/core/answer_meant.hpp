@@ -27,6 +27,11 @@ inline constexpr std::size_t kAnswerOptionsMost = 11;  // and "none": a decision
 [[nodiscard]] std::optional<std::size_t> answer_meant(std::string_view line, std::span<const std::string> answers,
                                                       std::string_view name, std::string_view asks);
 
+// The answer whose own words the line has, and beside them nothing but that it is chosen ("I'd like to sell"): none by
+// a number or by a yes or no, for where nothing was asked.
+[[nodiscard]] std::optional<std::size_t> words_meant(std::string_view line, std::span<const std::string> answers,
+                                                     std::string_view name);
+
 // The matching by a model: which of the answers the line gives, by its number from 1, or "none", which is the rule too.
 // `asks` is the question's own words; empty for a list.
 [[nodiscard]] proto::DecisionCall answer_call(std::string_view asks, std::span<const std::string> answers,

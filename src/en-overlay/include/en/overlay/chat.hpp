@@ -263,7 +263,10 @@ class Surfaces {
   // The screen beside the one at hand (beside.hpp): when the player wants it, taken at the next show; and what gives
   // GraceUI its place with each feed of the reader's, set before the first show and living longer than the surfaces.
   // "off" where GraceUI can't stand a panel in the world.
-  void beside(beside::When when) noexcept { beside_when_ = when; }
+  void beside(beside::When when, std::uint32_t size_pct = 100) noexcept {
+    beside_when_ = when;
+    beside_scale_ = static_cast<float>(size_pct) / 100.0f;
+  }
   void stand(beside::Stand* s) noexcept;
   [[nodiscard]] bool beside_works() const noexcept { return stand_ != nullptr; }
   [[nodiscard]] bool beside_shown() const noexcept { return beside_.shown; }
@@ -550,6 +553,7 @@ class Surfaces {
   // list and the place's words as last given.
   Panel beside_;
   beside::When beside_when_ = beside::When::Talk;
+  float beside_scale_ = 1.0f;
   beside::Stand* stand_ = nullptr;
   std::uint32_t menu_ = 0;
   beside::Asked menu_asked_;  // what its key said last

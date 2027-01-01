@@ -44,7 +44,8 @@ to say it, or ask in your own words: they know of it either way, and answer in t
 The same entries stand on a floating screen beside them while you talk. **N** shows it near them and puts it away again,
 and the hint on the screen names both keys for those who have such a menu. It is only to look at: say an entry, or click
 it in the chat box. It goes while the game's own menu is open. **Beside them in the world**, on the same page, shows the
-screen whenever the game offers you a talk with them, only with the key, or never.
+screen whenever the game offers you a talk with them, only with the key, or never, and **Size beside them** sets how
+large it is.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
 are left, as they are for sale at that moment, with the words on the one you look at. They are only to look at: you buy

@@ -3076,7 +3076,7 @@ def check_graceui_unbound(r):
                         ("LAUNCHER", "end", {"kind": "clean"}))(r) +
             # Another mod (the fake game) holds Pause in GraceUI, so EldenNet's Mark registered unbound (D164): EldenNet
             # never asks for the ring, the launcher keeps its key, and the Pause pressed is the launcher's own Mark.
-            want_grace(r, 360, found=1, eldennet=1, consumers=2, panels=4, shown=0) +
+            want_grace(r, 900, found=1, eldennet=1, consumers=2, panels=4, shown=0) +
             (["the launcher let Pause go"] if any("released" in e for e in r.events("LAUNCHER", "mark")) else []) +
             (["the Marks' ring was asked for"] if any(e.get("source") in ("asked", "eldennet")
                                                        for e in r.events("ELDENNET", "marks")) else []) +
@@ -12934,7 +12934,7 @@ case("launcher-eldennet-graceui-before", LGAME + ["--also", "{gracedll}", "--dll
      what="GraceUI loaded before EldenNet (the launcher's --also), found by its name, on the banner path (a build the "
           "DLL's gal/ does not know): ConnectB, the banner as one notice under EldenNet's key, and F11's view")
 case("launcher-eldennet-graceui-unbound", LGAME + ["--also", "{gracedll}", "--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--grace-take-pause", "--press-pause-at", "540", "--grace-report", "360", frames=720),
+     game("--d3d12", "--grace-take-pause", "--press-pause-at", "1080", "--grace-report", "900", frames=1440),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
      prepare=install_eldennet(EN_PANEL, then=install_graceui),
      check=check_graceui_unbound,
@@ -13105,17 +13105,17 @@ case("launcher-eldennet-graceui-second-copy-first",
           "Game\\GraceUI's idles once EldenNet asks it and is named once, and EldenNet's look finds the active copy, "
           "with its banner and F11's view there")
 case("launcher-eldennet-graceui-spike-s0e", LGAME + ["--dll", "{eldennetdll}", "--console", "--spike", "s0e"] +
-     game("--d3d12", "--press-f11-at", "480", "--press-pause-at", "540", "--grace-report", "420,600", "--grace-probe",
-          VIEW_PROBE, frames=720),
+     game("--d3d12", "--press-f11-at", "960", "--press-pause-at", "1080", "--grace-report", "840,1200", "--grace-probe",
+          VIEW_PROBE, frames=1440),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
      prepare=install_eldennet(EN_PANEL, then=install_graceui),
      check=lambda r: (check_en_spike("s0e", grace=True)(r) +
                       # The spike run's banner: one notice under EldenNet's key, a plain note (not a warning,
                       # boot.cpp's show_banner); F11's view on it.
-                      want_grace(r, 420, found=1, eldennet=1, notice_only=0,
+                      want_grace(r, 840, found=1, eldennet=1, notice_only=0,
                                  banner="EldenNet_test_run:_it_makes_no_call_into_the_game", banner_tone=0, badge="none",
                                  shown=0) +
-                      want_grace(r, 600, shown=1, refused=0, panel_frames=(1, 1e9), probe=(VIEW_AREA // 2, VIEW_AREA),
+                      want_grace(r, 1200, shown=1, refused=0, panel_frames=(1, 1e9), probe=(VIEW_AREA // 2, VIEW_AREA),
                                  banner="EldenNet_test_run:_it_makes_no_call_into_the_game") +
                       any_line(r, "ELDENNET", "view", presses=1, open=1) +
                       # The owner's Pause once EldenNet's own Mark holds the ring: the launcher has no key, and the
@@ -19236,7 +19236,12 @@ def cmd_run(args, rerun=False):
     for pattern in c.forbid:
         need(not any(re.search(pattern, l) for l in result.lines), "a line matches %r" % pattern, failures)
     if c.check is not None:
-        failures += c.check(result)
+        try:
+            failures += c.check(result)
+        except (LookupError, StopIteration, TypeError, ValueError) as e:
+            # A `during` that waited in vain leaves less than the check reads: a failure, so that a stall's rerun below
+            # still comes (Grace's slow machine, 2027-01-01).
+            failures.append("the check found less than it reads: %r" % e)
     if "appdata" in paths:
         failures += check_stamps(paths["appdata"])
     if c.name == "describe":

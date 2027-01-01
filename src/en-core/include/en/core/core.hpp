@@ -38,40 +38,41 @@
 #include "en/augur/bus.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/behaviour.hpp"
-#include "en/core/content.hpp"
 #include "en/core/companions.hpp"
+#include "en/core/content.hpp"
 #include "en/core/conversation.hpp"
 #include "en/core/event_log.hpp"
+#include "en/core/fates.hpp"
 #include "en/core/game_question.hpp"
-#include "en/core/turning.hpp"
 #include "en/core/gate.hpp"
+#include "en/core/heard.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
 #include "en/core/met.hpp"
 #include "en/core/names.hpp"
-#include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/pool_path.hpp"
-#include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/scene.hpp"
-#include "en/core/situation.hpp"
 #include "en/core/seen.hpp"
-#include "en/core/fates.hpp"
+#include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
-#include "en/core/there.hpp"
 #include "en/core/taken_lines.hpp"
-#include "en/core/talk_watch.hpp"
 #include "en/core/talk_rows.hpp"
+#include "en/core/talk_watch.hpp"
+#include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
+#include "en/core/turning.hpp"
 #include "en/core/visits.hpp"
+#include "en/core/way_in.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/pools.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/ui.hpp"
 
@@ -256,6 +257,11 @@ struct CoreInput {
     std::uint32_t id = 0;  // the question's
     ChoiceEnd end = ChoiceEnd::Done;
   };
+  // How the opening of the game's own talk that Outputs::open_talk asked for ended (way_in.hpp).
+  struct TalkOpened {
+    proto::ChrHandle body;
+    TalkEnd end = TalkEnd::Opened;
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -271,9 +277,9 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
   // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
-               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
-               Question, Chosen, proto::SpeechNow, Break>
+               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog, Forget,
+               ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows, Question,
+               Chosen, TalkOpened, proto::SpeechNow, Break>
       payload;
 };
 
@@ -368,6 +374,11 @@ struct Outputs {
   // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
   std::optional<ChosenAnswer> choose;
   std::vector<QuestionNote> question;
+  // With whom the game's own talk is to be opened for the player, once (O286's note of 2027-01-01; way_in.hpp): press
+  // the key that the game shows for it, where it offers the talk with that very person, and tell by
+  // CoreInput::TalkOpened how that ended. And what came of the way in, for the log.
+  std::optional<OpenTalk> open_talk;
+  std::vector<WayNote> way;
   // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
   TurnOrder turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
@@ -856,6 +867,8 @@ class Core {
   Turning turning_;                  // whom the game's body is turned for (O261)
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
+  std::string beside_;                 // the name on the screen beside them
+  WayIn way_;                          // "Buy" and "Sell": into the game's own page
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
@@ -865,6 +878,7 @@ class Core {
   void want_rows(Outputs& out);
   void ask_goods(const proto::UiEvent* ui);
   void person_menu(Outputs& out);
+  [[nodiscard]] bool way_asked(const proto::UiEvent& e, Mono now);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play

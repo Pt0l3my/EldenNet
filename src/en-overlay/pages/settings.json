@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "7d07759858299557"
+    "hash": "5a4467afe0042bc2"
   },
   "settings": [
     {
@@ -197,6 +197,33 @@
         "choices",
         "toggle",
         "key"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "offers.size",
+      "type": "integer",
+      "default": 100,
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Size beside them",
+      "help": "How large the screen beside a person is. It stands in the world as they do, so it looks smaller from afar. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "goods",
+        "wares",
+        "floating",
+        "screen",
+        "size",
+        "scale",
+        "larger",
+        "smaller",
+        "ui"
       ],
       "home": "settings.interface",
       "effect": "now",

@@ -292,6 +292,14 @@ std::optional<std::size_t> answer_meant(std::string_view line, std::span<const s
   return by_words(said, words_of(name), offered);
 }
 
+std::optional<std::size_t> words_meant(std::string_view line, std::span<const std::string> answers,
+                                       std::string_view name) {
+  if (line.find('?') != std::string_view::npos) return std::nullopt;  // "Sell?" asks
+  std::vector<Words> offered;
+  for (const std::string& a : answers) offered.push_back(words_of(a));
+  return by_words(words_of(line), words_of(name), offered);
+}
+
 proto::DecisionCall answer_call(std::string_view asks, std::span<const std::string> answers, std::string_view line,
                                 std::span<const ContentFile> files) {
   proto::DecisionCall call;

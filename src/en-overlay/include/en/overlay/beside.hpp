@@ -57,6 +57,7 @@ struct Who {
   std::uint64_t panel = 0;  // 0: no screen
   proto::ChrHandle body;
   float tall_m = 0.0f;
+  float scale = 1.0f;  // of the screen's own size in the world (offers.size)
   friend bool operator==(const Who&, const Who&) = default;
 };
 inline constexpr float kTallM = 1.7f;    // most people's
@@ -87,13 +88,20 @@ class Stand {
   [[nodiscard]] Counts counts() const noexcept {
     return {placed_.load(std::memory_order_relaxed), refused_.load(std::memory_order_relaxed)};
   }
+  // From where the camera saw them in the newest place, for the log: how far off, and its whole vertical angle.
+  struct View {
+    std::uint32_t cm = 0, tenths_deg = 0;
+  };
+  [[nodiscard]] View view() const noexcept {
+    return {cm_.load(std::memory_order_relaxed), tenths_deg_.load(std::memory_order_relaxed)};
+  }
 
  private:
   bool put(const proto::RenderFeed& feed, const Who& w) noexcept;
   std::atomic<Put> put_{nullptr};
   GraceUiConsumer me_{};
   proto::Latest<Who> who_;
-  std::atomic<std::uint32_t> placed_{0}, refused_{0};
+  std::atomic<std::uint32_t> placed_{0}, refused_{0}, cm_{0}, tenths_deg_{0};
 };
 
 }  // namespace en::overlay::beside

@@ -1429,7 +1429,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     beside_list_ = std::move(list);
   }
   const floating::Stature is = floating::tall_of(tall_, model.person->body);
-  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share};
+  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share, beside_scale_};
   if (who != beside_who_) stand_->who(beside_who_ = who);
   if (beside_.shown) {
     if (goods_up_) hold_goods(now);

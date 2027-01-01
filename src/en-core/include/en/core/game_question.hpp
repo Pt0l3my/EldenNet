@@ -74,6 +74,18 @@ enum class ChoiceEnd : std::uint8_t {
   ByHand,  // it didn't come about, or the player took it over: the window still stands
 };
 
+// The game's own talk with somebody, to be opened for the player (way_in.hpp), and how that ended.
+struct OpenTalk {
+  proto::ChrHandle body;
+
+  friend bool operator==(const OpenTalk&, const OpenTalk&) = default;
+};
+enum class TalkEnd : std::uint8_t {
+  Opened,      // it is under way, by our press or the player's own
+  NotOffered,  // the game offers no talk with them now, or something else at the same key
+  ByHand,      // it didn't come about, or the player took it over: the key is theirs to press
+};
+
 struct QuestionNote {  // for the log, in numbers and fixed words
   enum class What : std::uint8_t {
     Opened,   // `n` answers; `ok`: whole
@@ -111,6 +123,8 @@ struct QuestionIn {
   Safety safety = Safety::Faithful;
   const LightList* light = nullptr;
   const proto::SpeechNow* voice = nullptr;
+  std::optional<std::int64_t>
+      wanted;  // the player's wish for an entry of this list, made before it opened (way_in.hpp)
   std::function<std::optional<TakenPerson>(proto::ChrHandle)> person;  // none: EldenNet doesn't speak for them
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle, const QuestionTask&)> prompt;
 };
@@ -122,6 +136,7 @@ struct QuestionOut {
   std::vector<proto::SpeechOrder> voice;
   std::optional<proto::PageView> page;
   std::optional<ChosenAnswer> choose;
+  std::optional<bool> wanted;  // what came of that wish: the entry is taken, or the list hasn't got it
   std::optional<std::string> notice;
   std::vector<TakenSaid> said;
   std::vector<proto::DecisionPick> decided;
@@ -136,6 +151,7 @@ class QuestionBox {
   static constexpr Mono kShutMs = 5000;      // how long the overlay's close of a box shut by the core is waited for
   static constexpr Mono kChooseMs = 8000;    // without an end by then the choice is the player's
   static constexpr Mono kMatchMs = 8000;     // a model's answer, where the slot has no bound of its own
+  static constexpr Mono kWholeMs = 1500;     // how long an entry wished for waits for its list to be known whole
 
   // The window as the shell reads it; none once it is gone. Another number is another window.
   void known(std::optional<GameQuestion> q);
@@ -149,6 +165,8 @@ class QuestionBox {
   // Whether a surface event is this box's and not the conversation's.
   [[nodiscard]] bool takes(const proto::UiEvent& e, Mono now) const;
   [[nodiscard]] bool open() const noexcept { return box_.has_value(); }
+  // Who asks, or whose list it is, while a window waits.
+  [[nodiscard]] std::optional<proto::ChrHandle> body() const { return q_ ? std::optional(q_->body) : std::nullopt; }
   // Whose picture stands beside the open box.
   [[nodiscard]] std::optional<std::size_t> persona() const {
     return box_ && who_ ? std::optional(who_->persona) : std::nullopt;
@@ -186,6 +204,7 @@ class QuestionBox {
   void on_ui(const proto::UiEvent& e, const QuestionIn& in, QuestionOut& out);
   void say(std::string line, const QuestionIn& in, QuestionOut& out);
   void neither(std::string line, bool by_model, Mono ms, const QuestionIn& in, QuestionOut& out);
+  void take_wanted(std::int64_t entry, const QuestionIn& in, QuestionOut& out);
   void choose(std::size_t index, bool by_rule, Mono ms, const QuestionIn& in, QuestionOut& out);
   void by_hand(std::uint32_t index, QuestionOut& out);
   void ask(std::string said, const QuestionIn& in, QuestionOut& out);
@@ -205,6 +224,7 @@ class QuestionBox {
   bool put_away_ = false;  // by the player, for this window
   bool done_ = false;      // chosen: the window is about to go
   bool told_ = false;      // the silence was spoken to
+  Mono known_at_ = 0;      // when its answers were first there
   Mono again_at_ = 0;
   Mono quiet_since_ = 0;
   std::vector<proto::HistoryLine> history_;

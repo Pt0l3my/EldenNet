@@ -229,6 +229,19 @@ void QuestionBox::choose(std::size_t index, bool by_rule, Mono ms, const Questio
   note(QuestionNote::What::Asked, out, at + 1);
 }
 
+// The player wished for it before the list opened ("Buy" on a good of theirs, "Sell"): it is taken without a word. One
+// that isn't certain yet waits a moment for it, and is then the player's to choose, as any other.
+void QuestionBox::take_wanted(std::int64_t entry, const QuestionIn& in, QuestionOut& out) {
+  const auto at = std::ranges::find(q_->answers, entry, &GameAnswer::number);
+  if (at == q_->answers.end()) {
+    out.wanted = false;
+    return;
+  }
+  if (!(q_->whole && at->sure) && in.now - known_at_ < kWholeMs) return;
+  out.wanted = true;
+  choose(static_cast<std::size_t>(at - q_->answers.begin()), true, 0, in, out);
+}
+
 // The person's line: what they take up, or the silence. It is a reply's call when the player waits for it.
 void QuestionBox::ask(std::string said, const QuestionIn& in, QuestionOut& out) {
   std::optional<RenderedPrompt> prompt;
@@ -359,6 +372,7 @@ QuestionOut QuestionBox::step(const QuestionIn& in) {
   }
   if (box_ && !q_->answers.empty() && !std::exchange(opened_, true)) {
     note(QuestionNote::What::Opened, out, static_cast<std::uint32_t>(q_->answers.size()), 0, q_->whole);
+    known_at_ = in.now;
     if (!q_->says.empty()) {
       proto::HistoryLine asks{proto::HistoryLine::Who::Npc, who_->name, q_->says};
       asks.to = proto::HistoryLine::Who::Tarnished;
@@ -366,6 +380,7 @@ QuestionOut QuestionBox::step(const QuestionIn& in) {
       history_.push_back(std::move(asks));
     }
   }
+  if (in.wanted && box_ && q_->list && opened_ && !choosing_) take_wanted(*in.wanted, in, out);
   if (line_) {
     const bool was = !line_->said().empty();
     out.page = line_->step(in.now, in.page_free, in.page_ui, in.voice);

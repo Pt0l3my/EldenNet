@@ -730,6 +730,7 @@
               "keys": [
                 "features.offers",
                 "offers.screen",
+                "offers.size",
                 "features.game_answers"
               ]
             }

@@ -8,15 +8,15 @@
 #include <functional>
 #include <iterator>
 #include <new>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
-#include <nlohmann/json.hpp>
-
 #include "en/augur/audience.hpp"  // tell_alone
+#include "en/core/answer_meant.hpp"
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
@@ -520,6 +520,7 @@ void Core::take_content(ContentParts parts) {
   barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
   question_.clear();
+  way_.clear();
   turning_ = {};
   callout_.clear();
   heard_.clear();
@@ -755,6 +756,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
           question_.clear();
+          way_.clear();
           turning_ = {};
           rows_watch_.clear();
           game_talk_with_ = {};
@@ -960,6 +962,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                      }
                    } else if (std::holds_alternative<proto::UiEvent::PutAway>(e.event)) {
                      goods_.reset();
+                   } else if (way_asked(e, std::max(now, clock_))) {
+                     // The game's own page of it opens: nobody answers, and nothing is put in anybody's record.
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
                               std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
                      bark_ui = &e;
@@ -1051,6 +1055,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    question_.known(q.body.raw != 0 ? std::optional(std::move(q)) : std::nullopt);
                  },
                  [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
+                 [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1118,6 +1123,8 @@ Outputs Core::step(CoreInput input, Mono now) {
   if (!remarks) {
     question_.clear();
     out.choose.reset();
+    way_.clear();
+    out.open_talk.reset();
     taken_.clear();
     out.hide_lines.clear();
     barks_.clear();
@@ -2002,6 +2009,31 @@ void Core::ask_goods(const proto::UiEvent* ui) {
   if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
 }
 
+// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or an entry of
+// theirs that leads to another of the game's menus, by its button or in its own words. An entry that leads to lines or
+// to goods is the talk's, as ever, and so is all of it while nothing may be chosen for the player.
+bool Core::way_asked(const proto::UiEvent& e, Mono now) {
+  const bool buy = std::holds_alternative<proto::UiEvent::Buy>(e.event);
+  const auto* said = std::get_if<proto::UiEvent::Submit>(&e.event);
+  if (!buy && said == nullptr) return false;
+  if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || conversation_.body() != rows_->body) {
+    return buy;  // a press that comes too late is nobody's
+  }
+  const TalkRow* row = nullptr;
+  if (buy) {
+    const auto at = std::ranges::find_if(rows_->rows, [&](const TalkRow& r) { return goods_ && r.entry == *goods_; });
+    if (at != rows_->rows.end()) row = &*at;
+  } else {
+    std::vector<std::string> words;
+    for (const TalkRow& r : rows_->rows) words.push_back(r.words);
+    const auto at = words_meant(said->text, words, beside_);
+    if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
+  }
+  if (row == nullptr) return buy;
+  way_.want(WayIn::Wish{rows_->body, row->entry, beside_, row->words}, now);
+  return true;
+}
+
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
 // is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
 // companion with no body has no place for one.
@@ -2014,7 +2046,9 @@ void Core::person_menu(Outputs& out) {
   m.talking = conversation_.body() == m.body;
   m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
   if (m.name.empty()) return;
+  beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;
+  m.way_in = behaviour_.features.game_answers;
   m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
