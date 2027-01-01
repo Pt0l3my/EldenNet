@@ -236,13 +236,15 @@ stop the game's page stays open, and the player goes on by hand.
 - **Nothing is bought, and it isn't seen why.** A line of ours says so, and that the page is theirs.
 - **The player's runes at stake.** They stand before a merchant, and a fight may begin: §5 stops everything then.
 
-**The trial,** on a character made for tests, the saves copied first, and in two packages, for the first shows whether
-the second is safe (Engine):
+**The trial,** on a character made for tests, the saves copied first:
 
-1. The light goes to the third good and back, and nothing is chosen. The log tells at each step whether the game's number
-   and ours agree, yes or no.
+1. The light goes to the third good and back, and nothing is chosen. The log tells at each step whether the game's
+   number and ours agree, yes or no.
 2. One arrow or a throwing knife, bought once from our screen; then the same with the runes too few, where nothing may
    be pressed.
+
+Between the two stands a lock of EldenNet's own (Engine): "Buy" stays shut until, in that run of the game, the first has
+gone right with the same number at every step. One number that differs, then or later, shuts it until the next start.
 
 **Several pieces at once** comes after that: the same box, its number read after each press.
 
@@ -262,7 +264,8 @@ game's page has. Until then "Sell" leads into the game's page, as in §10.
 *Later (2027-01-01, Grace; GraceUI's G58, open until package 78 has answered).* Its conditions, all taken over: a switch
 of its own for each mod, off, so that nobody who has allowed the answers is asked again; every press on a page of goods
 marked as one, with left, right and back there alone, and back never the Escape key; the player's own press on "Buy"
-first, seen by GraceUI itself, after which the marked presses are taken for a short time and three of them may choose;
+first, seen by GraceUI itself, after which the marked presses are taken for 30 seconds and two of them may choose, the
+good and the box that says 1 (a yes or no stays the player's);
 and whatever ends one press early ends them all. So neither a fault of EldenNet's nor a model's words can buy.
 
 **Built as far as it goes without the game** (`goods_pick.hpp`): the steps 3 to 8 as pure code, held against a made-up
