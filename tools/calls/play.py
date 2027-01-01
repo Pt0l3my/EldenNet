@@ -358,8 +358,9 @@ def offered(run):
             s += f", {number(f, key)} {word}" if number(f, key) else ""
         said.append(s + ".")
         if number(f, "odd") or number(f, "unknown"):
+            bare = (f" ({number(f, 'bare')} of them run out with no flag to count them)" if number(f, "bare") else "")
             said.append(f"Against the places in the shops' table: {number(f, 'odd')} rows where the number of pieces and "
-                        f"the flag that counts them don't fit together, {number(f, 'unknown')} of no known kind.")
+                        f"the flag that counts them don't fit together{bare}, {number(f, 'unknown')} of no known kind.")
     if unread(wares):
         said.append(f"Shops whose goods could not be read: {unread(wares)}.")
     shown = [f for f in wares if f.get("what") == "shown"]
@@ -389,6 +390,35 @@ def offered(run):
             s += ("" if own is None else "; ") + (f"the best is place {number(best, 'place')} with {number(best, 'pictured')} "
                                                   f"of {number(best, 'numbers')}")
         said.append(s + ".")
+    # Whether the goods of a kind go by the game's own number (the shell's WaresOrder), and which order the kinds have.
+    orders = {}
+    for f in wares:
+        if f.get("what") == "order":
+            orders.setdefault(f.get("of", "?"), []).append(f)
+    for kind, rows in orders.items():
+        own = next((f for f in rows if f.get("own") == "1"), None)
+        others = [f for f in rows if f.get("own") != "1"]
+        s = f"The order of {kind}: "
+        if own is not None:
+            s += (f"the layout's place {number(own, 'place')} " +
+                  ("can be sorted by, and is" if own.get("holds") == "1" else
+                   "can't be sorted by, so they stand as the game's table has them") +
+                  f" ({number(own, 'held')} of {number(own, 'rows')} rows have a number, {number(own, 'numbers')} "
+                  f"different ones; {number(own, 'sorts')} sorts of things in {number(own, 'runs')} stretches, by chance "
+                  f"{number(own, 'chance')})")
+        if others:
+            s += ("" if own is None else "; ") + "other places that could be it: " + ", ".join(
+                f"{number(f, 'place')} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches, by chance "
+                f"{number(f, 'chance')})" for f in others)
+        said.append(s + ".")
+    for f in wares:
+        if f.get("what") == "across":
+            counts = ("what", "kinds", "rows", "runs", "chance", "t", "ms")
+            tabs = sorted((int(v), k) for k, v in f.items() if k not in counts and v.isdigit())
+            n = number(f, "kinds")
+            said.append(f"The kinds by their middle numbers: {', '.join(k for _, k in tabs)} ({number(f, 'runs')} "
+                        f"stretches in {number(f, 'rows')} rows of {n} table{'' if n == 1 else 's'}, by chance "
+                        f"{number(f, 'chance')}).")
     return said
 
 
