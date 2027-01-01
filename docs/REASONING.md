@@ -2192,6 +2192,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2174 | 2027-01-01 | Two things of one kind need their names read whole, or the first stands in for the second | METHOD | `#lore` `#knowledge` `#search` |
 | 2175 | 2027-01-01 | What the stand-in game leaves standing hides what the game takes away | FACT | `#engine` `#tests` `#dialogue` |
 | 2176 | 2027-01-01 | A check asks about what is on the screen, not about all that could be there | FACT | `#engine` `#game-ui` `#safety` |
+| 2177 | 2027-01-01 | What the Linux checks leave for the day of a package | METHOD | `#engine` `#build` `#release` |
 
 ## Entries
 
@@ -31228,3 +31229,17 @@ WHY§2149
 - What could still go wrong: a sure entry that isn't there while the unsure one is. The number of lines fits then too.
   The number that the game gives for the choice shows it after the first time (`own_answer what=over how=wrong` in the
   log), and nothing more is chosen for the player until the next start.
+
+### 2177. What the Linux checks leave for the day of a package
+
+`2027-01-01` · METHOD · `#engine` `#build` `#release` · refs: O261, WHY§2175
+
+- The head of prealpha.25 was green with GCC and MinGW, every test and the eval, and the release build of the same head
+  stopped at one line: a function kept a list of strings of its own, built at the first call. Clang for Windows refuses
+  that, since such a list is torn down when the DLL goes; the other two compilers say nothing. The line had come in with
+  a change of the knowledge search, which touches no Windows file, so nobody had built it for Windows.
+- So a change under `src/en-core` is compiled once with clang-cl before it goes into a shared branch. The core alone
+  takes three minutes there, and the whole takes half an hour on the day when nobody has it.
+- The packer then refused the package, rightly by its own rule: the file that turns people names the trials' file, to
+  open nothing beside it. The packer's mend for that was a day old, on the last package's branch alone, which nobody had
+  merged back. A package's branch is merged into the next one as soon as the package is out.
