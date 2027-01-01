@@ -8,7 +8,7 @@
 # more than two minutes. ASCII alone.
 schema = 1
 id = "prealpha-24"
-what = "Somebody turns to you, a merchant who listens, and the game's own shop for what comes next"
+what = "Somebody turns to you, and a look at the game's own shop"
 
 [[step]]
 title = "Your test character, and the switch"
