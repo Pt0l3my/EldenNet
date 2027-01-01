@@ -881,6 +881,11 @@ What is left is 11.1's last paragraph, and both halves of it are useful:
 
 ## 12. The compass's switch, set in the game's own frame (a plan, 2027-01-01; nothing of it is built)
 
+**Put off by Engine (K1431, 2027-01-01): stages 2 and 3 are not to be built now.** A hook is a bound that the owner set
+(O65), and their word that we needn't ask for permission doesn't move it (O288). Stage 1's two questions to the survey
+may be asked, as places, lengths and counts, in a package that goes out anyway. A compass of GraceUI's own beside the
+game's would show two, so that isn't built now either.
+
 Why: the game writes the switch in every frame, and a 0 from another thread comes too late (10.9). A 0 written by the
 game's own thread, right after the game's own write, can't come late, if the drawing reads the switch after it.
 
