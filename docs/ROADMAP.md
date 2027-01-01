@@ -5671,12 +5671,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Payloads carries the session's figures, and on GraceUI 0.2.158 a reaction has its wait beside its switch, Home is
     in two columns and a conversation is a transcript. On GraceUI 0.2.159 Playthrough is Named NPCs' first tab, there
     only for somebody met on the journey chosen (WHY§1680, WHY§1681).
-- j The game's own compass: shown or hidden, and moved to where the player wants it [next]
+- j The game's own compass: shown or hidden, and moved to where the player wants it [idea]
   - refs: O280, O101, PAGES§4.6
   - gives: the owner's wish of 2026-12-27, with their yes to EldenNet's writing these two values and nothing else.
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
+    Since 2027-01-01 it rests: the switch can't be held from outside, and no way to the compass's place is the same in
+    two rounds (packages 75 and 77). It is taken up again only if a reading finds one; a hook isn't covered by O280.
 - k A person's menu beside them in the world, and its rows in the prompt [active]
   - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
   - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
