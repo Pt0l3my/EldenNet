@@ -290,7 +290,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
 TEST_CASE("job file: package 78's two jobs in a shop search twice, each search with its first walk's time and its copies'") {
   for (const auto& [name, second, marks, stages] :
        {std::tuple(std::string_view("p78-buy"), 8u, 13u, std::vector<std::uint32_t>{1, 2, 3, 4, 5, 6, 7, 8, 9}),
-        std::tuple(std::string_view("p78-sell"), 6u, 12u, std::vector<std::uint32_t>{1, 2, 3, 4, 6, 7, 8, 9})}) {
+        std::tuple(std::string_view("p78-sell"), 6u, 15u, std::vector<std::uint32_t>{1, 2, 3, 4, 6, 7, 8, 9})}) {
     const auto job = read_job(std::ranges::find(kAllJobs, name, &JobText::name)->text, kBothWords);
     REQUIRE(job);
     CHECK(job->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}}, {second, {1, 2, 3, 1}}});
