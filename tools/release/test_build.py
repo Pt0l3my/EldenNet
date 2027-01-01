@@ -197,6 +197,7 @@ class Package(unittest.TestCase):
         self.assertNotIn("--knowledge", asked)
         with zipfile.ZipFile(self.out) as z:
             self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/EldenNet/README.txt"))
+            self.assertNotIn(b"eldennet-hand", z.read("EldenNet/EldenNet/README.txt"))  # nor is it there
             self.assertIn(b"Ring the bell", z.read("EldenNet/EldenNet/steps.toml"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/EldenNet/eldennet.dll"))
 
@@ -316,6 +317,9 @@ class Package(unittest.TestCase):
         self.assertEqual(code, 0, said)
         with zipfile.ZipFile(self.out) as z:
             self.assertIn("EldenNet/EldenNet/eldennet-hand.dll", z.namelist())
+            told = z.read("EldenNet/EldenNet/README.txt")
+        self.assertIn(b"ONE THING IN THE GAME CHANGES", told)
+        self.assertIn(b"- eldennet-hand.dll: turns someone", told)
         os.remove(self.out)
         self.eldennet("play", label, dll=build.SPECIAL_BUILD, EN_HAND_PLAY="turn")
         self.refused("doesn't know the file that changes numbers in the game", "play")
