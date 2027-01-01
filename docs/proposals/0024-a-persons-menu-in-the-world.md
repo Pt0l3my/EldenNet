@@ -1,7 +1,8 @@
 # Proposal 0024: a person's menu beside them in the world
 
 *2026-12-27 · Asked for by the owner, by way of the Grace session. To find out first whether it can be done; nothing
-is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes.*
+is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes. The screen, the
+goods and the answers have been built since (§4, §6, §9), and §10 holds the owner's round with them.*
 
 ## 1. What the owner asked for
 
@@ -338,3 +339,43 @@ answers stay in the chat box; and whoever is asked and says nothing is told so b
   choice's tap once, on a fresh look at the right line. Whatever isn't as it was ends it. If the game's number of what was chosen isn't the wanted one, nothing is chosen for the
   player again until the next start.
 - **Off** (`features.game_answers`) and on no page, until a reading in play has shown that the game's list hears a tap.
+
+## 10. The owner's round with prealpha.23
+
+*2027-01-01, in the owner's words:*
+
+> "some improvements could be made:
+> 1. make the N key to show NPC menu toggle action.
+> 2. show the N key to press to show NPC menu along with B when close to an NPC (and only when applicable (not all NPCs
+>    have NPC menu).
+> 3. the floating NPC menu keeps getting bigger as I move away from NPC whilst it's open. the size should be locked to
+>    NPC and should not get bigger (it should get smaller along with NPC, so GraceUI should be able to detect distance
+>    and keep the size adjusting to distance to keep it smaller, basically as if the floating NPC menu was an object in
+>    the world).
+> 4. allow camera operation with right mouse button held down whilst floating NPC menus is open (including purchasing,
+>    sell menu) and whilst the chatbox is open.
+> 5. Add UI size setting to chatbox. and add UI size setting for floating NPC menu (if not yet), make the default size
+>    the current's 75% (which will be shown as 100% in graceUI).
+> 6. I couldn't find the buy button, and could not access sell menu.
+> 7. The kinds were all over the place in purchase menu.
+> 8. The floating NPC menu persists through game UI."
+
+And from the round's notes: "change size with a slider in % (and also show an image next to the option what size it would
+look like)"; "some have only one items shown as a kind"; "only show N for characters that have a menu".
+
+What comes of it, in prealpha.25:
+
+- **The key** (1, 2) shows the screen and puts it away, a press each, for as long as the person is at hand; what the
+  setting says holds until the key is pressed. The hint names it beside the talk key, for those with a menu alone.
+- **Size** (3, 5): the screen has a fixed size in the world, so it grows smaller with the person. GraceUI draws it so;
+  EldenNet gives the number, from 50 to 200 %. The chat box has a size of its own, its letters, rows and width together.
+  At 100 % both are three quarters of what they were. Each slider has a small drawing beside it that follows it.
+- **The camera** (4): with the right button held, the mouse's movement is the game's, in the chat box and over the goods,
+  and nothing else of the mouse is. Ctrl held does the same in the chat box, as before.
+- **Under the game's own menu** (8) nothing stands beside anybody, and it is there again once that is closed.
+- **Kinds** (7): only those that the merchant has something of, and nine at most: tools, upgrades, key items, magic,
+  ashes, weapons, arrows, armour, talismans. In which order the game's own shop has the goods is being read.
+- **Buying and selling** (6), in two stages (O286's note of the same day). First a button opens the game's own page:
+  EldenNet presses the talk key where the game offers the talk with that very person, waits for their list, and has the
+  entry chosen as in §9. What is bought or sold there is the player's own press. The second stage buys from our screen,
+  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces.

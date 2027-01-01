@@ -7212,10 +7212,19 @@ there is something to choose, and what. Settled by us: they say it once a questi
 player types.
 
 *Note (2027-01-01).* What was to be seen first has been seen (package 77, round 71): with the chat box open and arrows
-and letters typed into it, the lit line of the game's list was the same in all 2,263 looks. So every road by which the list
-hears a key is one that the filter covers. The mouse does move the lit line, and a list, a shop and the menus each have
-a kind that can be read; a question can come in the list's own window. Which keys are up, down and choose isn't told by
-any file, so the first step of the package that chooses is a move down and back up, with nothing chosen.
+and letters typed into it, the lit line of the game's list was the same in all 2,263 looks. So every road by which the
+list hears a key is one that the filter covers. The mouse does move the lit line, and a list, a shop and the menus each
+have a kind that can be read; a question can come in the list's own window. Which keys are up, down and choose isn't told
+by any file, so the first step of the package that chooses is a move down and back up, with nothing chosen.
+
+*Note (2027-01-01, the owner after their round with prealpha.23).* Buying and selling from the floating screen are asked
+for: "I couldn't find the buy button, and could not access sell menu", and in the round's notes "I had no runes with this
+character so I wanted to sell some, so I can buy something, but I couldn't because I am locked out." So they are covered
+from now on, by this entry's own road and no other: single keys through GraceUI's filter, in the game's own windows, with
+no write, no call and no hook, tried on a character made for tests, with what can go wrong told beforehand. A fourth key
+comes with it, the one the game itself shows for talking. First, a button leads into the game's own page, where the player
+buys or sells by hand (prealpha.25). Then, once a reading package has shown what the shop has lit and how its box for the
+number of pieces reads, "Buy" on our screen does the whole purchase, behind a switch of its own. Proposal 0024 §10.
 
 ## O287
 

@@ -5722,6 +5722,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later that day (engine f071c51a6, WHY§2144): prealpha.22 stopped short in most talks when it read a person's list,
     so prealpha.23 with that mended takes its place with the owner. 480 replies show that people name what stands on
     their list once it is in the prompt; an entry that no line of ours covers is still denied or made up in part.
+    2027-01-01, the owner's round with prealpha.23: lists, goods, prices and pictures were read and shown, and eight
+    wishes came back (0024 §10): the key as a toggle, named in the hint; a screen of a fixed size in the world; the
+    camera while it or the chat box is open; sizes to set, three quarters of today's at first; buying and selling;
+    fewer kinds; nothing over the game's own menu. All of it goes into prealpha.25, buying and selling in two stages
+    (O286's note).
 
 ### S15.2 GraceUI 0.6
 
