@@ -1546,7 +1546,7 @@ class Body final : public en::gal::TaskBody {
         std::size_t near_n = 0;
         for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
           const auto& one = a.near_ones[i];
-          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance, one.dead};
+          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance, one.dead && !one.lives};
         }
         points->nearby(std::span<const lodestar::PointsSeek::Near>(nears.data(), near_n));
       }

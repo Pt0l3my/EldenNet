@@ -2001,6 +2001,23 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   CHECK(f.near_team_most == n - 1);
   CHECK(f.near_dead == 1);
   CHECK(f.near_on_screen == 2);
+  // The mark alone: one who has it and health lives all the same, and no other is asked.
+  const auto vitals_2 = w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(w.npcs[2] + 0x30) + 0x0);
+  const auto marked = [&](const WA& of) {
+    std::vector<std::uint32_t> at;
+    for (std::uint32_t i = 0; i < of.near_one_n; ++i) {
+      if (!of.near_ones[i].dead) CHECK_FALSE(of.near_ones[i].lives);
+      else at.push_back(of.near_ones[i].lives ? 1 : 0);
+    }
+    return at;
+  };
+  CHECK(marked(f) == std::vector<std::uint32_t>{w.mem.get<std::int32_t>(vitals_2) > 0 ? 1u : 0u});
+  for (const std::int32_t hp : {0, 5}) {
+    const std::int32_t was = w.mem.get<std::int32_t>(vitals_2);
+    w.mem.put<std::int32_t>(vitals_2, hp);
+    CHECK(marked(backend.world_alone(gt, true)) == std::vector<std::uint32_t>{hp > 0 ? 1u : 0u});
+    w.mem.put<std::int32_t>(vitals_2, was);
+  }
   CHECK(f.self_object);
   CHECK(f.self_handle);
   CHECK_FALSE(f.self_param);

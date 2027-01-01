@@ -2071,6 +2071,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               if (dist && std::isfinite(*dist) && *dist >= 0.0f && *dist <= 1.0e6f) one.distance = *dist;
               one.dead = c->bit(dead_field).value_or(false);
               one.on_screen = c->bit(screen_field).value_or(false);
+              if (one.dead && has_parts) {
+                proto::Meter hp{};
+                std::array<float, 3> pos{};
+                one.lives = read_parts(gt, *c, hp, pos, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, false) ==
+                                Parts::Read && hp.cur > 0;
+              }
               if (const auto by = felled_field != nullptr ? c->u64(felled_field) : std::nullopt) {
                 one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
                 felled[done.near_one_n - 1] = *by;
