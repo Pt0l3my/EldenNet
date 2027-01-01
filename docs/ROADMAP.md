@@ -4216,6 +4216,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stand-in game it hides a talk's lines, text and voice, and puts everything back, also when EldenNet stops in the
     middle. Left: the first figures of the real game's talks, from prealpha.21's list with nothing hidden, and then the
     question to the owner about the first package that hides.
+    Later (2027-01-01, WHY§2184): no call of that part makes the game's frame wait any more, as the turn's did in
+    prealpha.24's round: a thread of its own looks and writes, and a line counts as hidden once it is written. Still off
+    and in no package. Left are the scripts' places where a talk stays, which the rounds of .23 and .24 had none of.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;

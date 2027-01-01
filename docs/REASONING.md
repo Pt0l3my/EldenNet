@@ -2199,6 +2199,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2181 | 2027-01-01 | A plural rule that cuts "es" off any word joins strangers | FACT | `#lore` `#knowledge` |
 | 2182 | 2027-01-01 | A name is read whole for as long as its line counts | FACT | `#lore` `#knowledge` |
 | 2183 | 2027-01-01 | What is asked now goes before what was said earlier | FACT | `#lore` `#knowledge` |
+| 2184 | 2027-01-01 | A caller that can't wait asks, and hears later; what begins in between belongs to the other | METHOD | `#engine` `#performance` `#memory-writes` `#dialogue` |
 
 ## Entries
 
@@ -31249,6 +31250,11 @@ WHY§2149
 - The packer then refused the package, rightly by its own rule: the file that turns people names the trials' file, to
   open nothing beside it. The packer's mend for that was a day old, on the last package's branch alone, which nobody had
   merged back. A package's branch is merged into the next one as soon as the package is out.
+- Later (2027-01-01): the stand-in cases belong to the same list. The chat box had got a new size that morning, and the
+  change had mended the one case that names a width. Five others knew the old size without naming it: in the order of a
+  sheet's rows, in how many names fit the foot, in a line's height. They were red on the day of the package, each by
+  itself and none for a fault. So a change of a default is followed by every case that shows the thing, before it goes
+  into the shared branch; for the chat box that is a dozen cases and about five minutes.
 
 ### 2178. Single questions hide what a talk loses
 
@@ -31304,3 +31310,18 @@ WHY§2149
 - A line's score added up what the newest words and the older ones gave it. Three older words beat one new one, so a
   question on two people brought what had been told of the first. The newest line's own share is compared first now,
   and the rest decides only among equals.
+
+### 2184. A caller that can't wait asks, and hears later; what begins in between belongs to the other
+
+`2027-01-01` · METHOD · `#engine` `#performance` `#memory-writes` `#dialogue` · refs: O267, O261, WHY§2161,
+docs/proposals/0018-the-games-talk-taken-over.md
+
+- The file that hides the game's own lines had the fault that turning people showed in play: each call from the game's
+  frame waited for the file's own look and write. A row is up to four writes and as many questions to the system, so
+  the first package that hides would have cost more than the turn did. It was found by reading; no case showed it.
+- The mend is the turn's: orders and outcome left under a lock that is held for a copy, every look and write on the
+  file's own thread, the system asked once for the list's whole stretch of memory and four times a second.
+- What changes for the caller is the time in between. Hidden now has two beginnings, asked for and written. What the
+  core plans by is the second alone, and a line that begins between the two is the game's, for nobody can tell which came
+  first. The test for it lets the writes come late, early or never, and compares what is told with what stands in memory.
+- A rule that compares (a changed number is the game's) went on holding, since the same file reads before each write.
