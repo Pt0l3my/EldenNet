@@ -40,6 +40,15 @@ becomes a link to `tarnished`.
 - **Leaves out:** how the Roundtable Hold is reached, which has a line of its own.
 - **Test questions:** how to travel fast; how to make time pass.
 
+### tarnished#waking: where one wakes after death (B240, 2027-01-01)
+
+- **Held to be so:** [the game's own way] a Tarnished who dies stands again at the site of grace where they last rested.
+- **Who would know it, and from when:** kind:tarnished, kind:guided and kind:guide, from the start. Other folk know only
+  that a Tarnished can die and be seen on the road again.
+- **Leaves out:** the statues that let one wake nearer to a fight; what becomes of the runes, which has a line of its
+  own.
+- **Test questions:** where do I wake if I fall; why do I keep coming back.
+
 ### called_back: what brought the Tarnished back (B195)
 
 - **Held to be so:** [W, the page on the Tarnished] after the war grace called them back, the living and the dead.

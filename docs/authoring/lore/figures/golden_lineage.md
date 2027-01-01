@@ -48,6 +48,15 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Test questions:** where the Tarnished come from; who the first lord was.
 - **Lexicon:** Godfrey, Lord.
 
+### serosh: the lion at his back (B240, 2027-01-01)
+
+- **Held to be so:** [W, the page on the beast regent] Serosh was a lion, a counsellor in years, and Godfrey took him on
+  his back when he meant to be a lord, to keep his love of battle down.
+- **Who would know it, and from when:** whoever knows of Godfrey, from the start: it is as old as he is.
+- **Leaves out:** that the two come back, and how it ends between them (level 3).
+- **Test questions:** who Serosh is; what the lion on the old lord's back was.
+- **Lexicon:** Godfrey, Serosh.
+
 ### godwyn: the first of the dead
 - **Held to be so:**
   - [F ER04§6 s1, stated in game] Godwyn was the first of the demigods to die, in one night, which is called the
