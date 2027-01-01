@@ -78,6 +78,7 @@ class Wares {
     std::uint32_t many = 0;            // how many the player has; 0: a merchant's good
     std::uint32_t level = 0;           // how often it was made stronger
     bool worn = false;
+    bool twin = false;                 // another of the player's things has the same number
 
     friend bool operator==(const Good&, const Good&) = default;
   };

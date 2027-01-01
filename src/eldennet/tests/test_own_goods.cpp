@@ -247,7 +247,7 @@ TEST_CASE("own goods: tables that can't be read yet, and a question that nobody 
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Looking...");
   // A new list doesn't hurry it.
-  s.add(tool(2), {.name = "Odd button"});
+  s.add(tool(2), {.name = "Odd button", .sell = std::nullopt});
   s.own.carried(s.all, s.now);
   s.step();
   CHECK(s.asks.size() == 1);
@@ -306,6 +306,40 @@ TEST_CASE("own goods: nothing is said about selling of a kind whose sums aren't 
   s.own.carried(s.all, s.now);
   s.run(300);
   CHECK(s.notes.back().unsummed == 2);
+}
+
+TEST_CASE("own goods: what is left to the player's own hand, for no trader gives a thing back") {
+  Sack s;
+  const WareThing knife{ItemKind::Weapon, 2'000'000}, twin{ItemKind::Weapon, 3'000'000};
+  s.add(tool(1), {.name = "Tin whistle", .sell = 5}, 7);
+  s.add(tool(2), {.name = "Borrowed spade", .sell = 0});
+  s.add(tool(3), {.name = "Odd button", .sell = std::nullopt});
+  s.add(knife, {.name = "Bread knife", .tab = WareTab::Melee, .sell = 100}, 1, true);
+  s.add({ItemKind::Weapon, 2'000'004}, {.name = "Bread knife", .tab = WareTab::Melee, .sell = 100});
+  s.add(twin, {.name = "Butter knife", .tab = WareTab::Melee, .sell = 100});
+  s.add(twin, {.name = "Butter knife", .tab = WareTab::Melee, .sell = 100});
+  // The same number of another kind is another thing.
+  s.add({ItemKind::Armour, 3'000'000}, {.name = "Tea cosy", .tab = WareTab::Head, .sell = 1});
+  s.open();
+  std::optional<OwnGoods::News> news;
+  while (const auto a = s.own.ask()) s.tell(*a);
+  while (auto n = s.own.news()) news = std::move(n);
+  REQUIRE(news);
+  REQUIRE(news->whole);
+  std::vector<ByHand> how;
+  for (const Wares::Good& g : news->goods) how.push_back(by_hand(g));
+  CHECK(how == std::vector{ByHand::None, ByHand::None, ByHand::Unsummed, ByHand::Worn, ByHand::Stronger, ByHand::Twin,
+                           ByHand::Twin, ByHand::None});
+  const auto note = s.own.note();
+  REQUIRE(note);
+  CHECK(note->by_hand == 5);
+  // One of the two gone: the other can be told from all else.
+  s.all.erase(s.all.begin() + 5);
+  s.own.carried(s.all, s.now);
+  news = s.own.news();
+  REQUIRE(news);
+  CHECK(by_hand(news->goods.at(5)) == ByHand::None);
+  CHECK(to_string(ByHand::Twin) == "twin");
 }
 
 TEST_CASE("own goods: an answer about another thing than was asked for is taken for none") {

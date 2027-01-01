@@ -8,6 +8,8 @@
 // - **What can't be known isn't there**: a thing with no name, and one that the tables can't be read for. What can't be
 //   sold isn't either. One whose sum isn't known stands there without one; and whether a sum is one is known of its kind
 //   only once the game's tables were looked through for it (WaresOrder::valued).
+// - **Not everything there is sold for the player** (by_hand): no trader gives a thing back. What is worn, what was made
+//   stronger, what has no known sum, and what the game's page can't tell from another of theirs is left to their own hand.
 //
 // Pure; T6's. Names are the game's: in memory alone, and never in a log, which has counts.
 #include <cstdint>
@@ -37,6 +39,11 @@ struct Carried {
 // How often a weapon was made stronger: 0 as it was found, and for all else.
 [[nodiscard]] std::uint32_t ware_level(const proto::WareThing& ware) noexcept;
 
+// Why a thing of the player's isn't sold for them; None: it may be.
+enum class ByHand : std::uint8_t { None, Worn, Stronger, Unsummed, Twin };
+[[nodiscard]] std::string_view to_string(ByHand b) noexcept;
+[[nodiscard]] ByHand by_hand(const Wares::Good& good) noexcept;
+
 class OwnGoods {
  public:
   struct News {
@@ -52,6 +59,7 @@ class OwnGoods {
     std::uint32_t unsummed = 0;              // there, without what it is sold for
     std::uint32_t twice = 0;                 // left out, for its own number was another's too
     std::uint32_t worn = 0, stronger = 0;    // of those to be seen
+    std::uint32_t by_hand = 0;               // likewise, and not sold for the player
     std::uint32_t asked = 0;                 // things asked of the tables since it was opened
     std::uint32_t ms = 0;                    // since it was opened, or for a later list since that came
   };

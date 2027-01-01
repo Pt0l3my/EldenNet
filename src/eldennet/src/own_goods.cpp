@@ -2,6 +2,7 @@
 #include "en/shell/own_goods.hpp"
 
 #include <algorithm>
+#include <map>
 #include <span>
 #include <string>
 #include <tuple>
@@ -20,6 +21,24 @@ std::tuple<proto::ItemKind, std::uint32_t> key(const WareThing& w) noexcept { re
 }  // namespace
 
 std::uint32_t ware_level(const WareThing& ware) noexcept { return ware.number - proto::item_name_id(ware.kind, ware.number); }
+
+std::string_view to_string(ByHand b) noexcept {
+  switch (b) {
+    case ByHand::None: return "none";
+    case ByHand::Worn: return "worn";
+    case ByHand::Stronger: return "stronger";
+    case ByHand::Unsummed: return "unsummed";
+    case ByHand::Twin: return "twin";
+  }
+  return "none";
+}
+
+ByHand by_hand(const Wares::Good& good) noexcept {
+  if (good.worn) return ByHand::Worn;
+  if (good.level != 0) return ByHand::Stronger;
+  if (good.price < 0) return ByHand::Unsummed;
+  return good.twin ? ByHand::Twin : ByHand::None;
+}
 
 void OwnGoods::open(std::uint64_t now_ms) {
   if (open_) return;
@@ -128,6 +147,8 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
   Note n;
   n.carried = static_cast<std::uint32_t>(all_.size());
   std::unordered_set<std::uint32_t> ones;
+  std::map<std::tuple<proto::ItemKind, std::uint32_t>, std::uint32_t> numbers;
+  for (const Carried& c : all_) numbers[key(c.ware)] += c.many != 0 ? 1 : 0;
   std::size_t open = 0;
   for (const Carried& c : all_) {
     if (c.many == 0) continue;
@@ -151,11 +172,13 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       g.at = static_cast<std::uint32_t>(&c - all_.data());
       g.many = c.many;
       g.worn = c.worn;
+      g.twin = numbers[key(c.ware)] > 1;
       // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
       g.price = sell && g.level == 0 ? *sell : -1;
       n.unsummed += g.price < 0 ? 1 : 0;
       n.worn += g.worn ? 1 : 0;
       n.stronger += g.level != 0 ? 1 : 0;
+      n.by_hand += by_hand(g) != ByHand::None ? 1 : 0;
       out.goods.push_back(std::move(g));
     }
   }
