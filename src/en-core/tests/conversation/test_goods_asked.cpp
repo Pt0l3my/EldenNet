@@ -182,6 +182,13 @@ TEST_CASE("goods asked: what the player has is for sale, in many ways of saying 
            "Could you take these off my hands?",
            "I'm selling.",
            "Hello there, I need to sell some of these.",
+           "I'd like you to buy my sword.",
+           "Buy my sword, please.",
+           "Will you take this off me?",
+           "What would you give me?",
+           "How much can you offer me for a sword?",
+           "What can you offer me for these?",
+           "What price would you give me for it?",
        }) {
     CAPTURE(std::string(line));
     CHECK(goods_asked(line) == GoodsAsked::Selling);
@@ -197,6 +204,15 @@ TEST_CASE("goods asked: what the player has is for sale, in many ways of saying 
            "I want to sell my soul.",
            "Do you buy your goods from the soldiers?",
            "I need to buy back my honour.",
+           "I want to buy my freedom.",
+           "I have no time to sell things.",
+           "I have no swords to sell.",
+           "Take your hands off me.",
+           "Can you take this curse off me?",
+           "What advice would you give me?",
+           "What advice would you give me for my journey?",
+           "I came to sell you out.",
+           "What can you give me?",
        }) {
     CAPTURE(std::string(line));
     CHECK(goods_asked(line) != GoodsAsked::Selling);
@@ -229,8 +245,12 @@ TEST_CASE("goods asked: the entry that is meant") {
     REQUIRE(goods_row(line, trader) != nullptr);
     CHECK(goods_row(line, trader)->entry == 7);
   }
-  REQUIRE(goods_row("What do you sell?", trader) != nullptr);
-  CHECK(goods_row("What do you sell?", trader)->entry == 1);
+  for (const char* line : {"What do you sell?", "What can you offer me?", "What do you offer me?",
+                           "What do you have to offer me?", "What have you got for me?"}) {
+    CAPTURE(line);
+    REQUIRE(goods_row(line, trader) != nullptr);
+    CHECK(goods_row(line, trader)->entry == 1);
+  }
   CHECK(goods_row("Show me your wares.", std::span(trader).first(1)) == nullptr);
 }
 

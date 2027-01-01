@@ -100,10 +100,10 @@ class RowsReading {
   struct Note {
     std::string_view what;  // "known", or why nothing is: "failed" (the reader had no answer), "flags", "late"
     std::uint32_t lists = 0, all = 0, held = 0, flags = 0, questions = 0, ms = 0;
-    std::array<std::uint32_t, 5> leads{};  // of those that hold, by core::TalkRow::Leads
-    std::uint32_t mute = 0;                // as RowsFound's
-    std::uint32_t left = 0;                // flags it still asked for with its last question used up
-    std::string asks;                      // as RowsFound's, "9-14", the first few
+    std::array<std::uint32_t, core::TalkRow::kLeads> leads{};  // of those that hold, by where they lead
+    std::uint32_t mute = 0;  // as RowsFound's
+    std::uint32_t left = 0;  // flags it still asked for with its last question used up
+    std::string asks;        // as RowsFound's, "9-14", the first few
     bool changed = false;  // a flag did: asked for anew
     bool more = false;
   };
