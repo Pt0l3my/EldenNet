@@ -30726,6 +30726,10 @@ still names the person or the place.
   list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
   model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
   things of a list belongs in the list. V122 tries that.
+- Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
+  list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
+  its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
+  things of a list goes before the list, as a sentence of its own.
 
 ### 2142. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
 
@@ -30755,11 +30759,6 @@ still names the person or the place.
 - Of the fourteen it finds eleven, two of them only since the invented talks go back further up and since "certain" is
   held to its rows. Two can't lead to a wrong list, only to none. The last, a talk of which a list was left out first and
   not later, is so rare that it has a test of its own.
-
-- Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
-  list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
-  its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
-  things of a list goes before the list, as a sentence of its own.
 
 ### 2144. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
 
