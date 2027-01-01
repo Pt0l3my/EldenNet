@@ -27,13 +27,14 @@ namespace en::core {
 
 struct WayNote {  // for the log, in fixed words
   enum class What : std::uint8_t {
-    Asked,    // the shell is asked for the talk
-    Opened,   // it runs, in `ms` from the start
-    Chosen,   // the entry's line is being chosen, in `ms`
-    Far,      // the game doesn't offer the talk from here
-    ByHand,   // the talk didn't open: the player's own key is left
-    Gone,     // the talk ended, or is another's, or a fight began
-    NoEntry,  // their list hasn't got it
+    Asked,     // the shell is asked for the talk
+    Opened,    // it runs, in `ms` from the start
+    Chosen,    // the entry's line is being chosen, in `ms`
+    Far,       // the game doesn't offer the talk from here
+    OtherAct,  // it offers something else there first
+    ByHand,    // the talk didn't open: the player's own key is left
+    Gone,      // the talk ended, or is another's, or a fight began
+    NoEntry,   // their list hasn't got it
   };
   What what = What::Asked;
   std::uint64_t ms = 0;

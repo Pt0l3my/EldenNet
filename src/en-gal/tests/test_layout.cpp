@@ -860,6 +860,18 @@ TEST_CASE("layout: the characters' sets are read whole, and a table that a reade
   CHECK(read->chr_sets()->block_step == 0x160);
   CHECK(read->chr_sets()->summoned == 0x71);
   CHECK(read->chr_sets()->most == 1500);
+  CHECK(read->chr_sets()->invaders.empty());
+  // The types of those who invade: up to four, each a type and told once.
+  const auto typed = [&](const std::string& list) {
+    return with("summoned = 0x71\n", "summoned = 0x71\ninvaders = " + list + "\n");
+  };
+  const auto two = load_layout(gated(), typed("[20, 21]"), kNeeds, LayoutMode::Release);
+  REQUIRE(two.has_value());
+  CHECK(two->chr_sets()->invaders == std::vector<std::uint8_t>{20, 21});
+  for (const char* list : {"[0]", "[256]", "[20, 20]", "[1, 2, 3, 4, 5]", "[\"20\"]", "20"}) {
+    CAPTURE(list);
+    CHECK_FALSE(refusal(typed(list)).empty());
+  }
   CHECK_FALSE(read->has_leads());
   CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: chr_sets",
                   "is a lead, which a release build refuses"));

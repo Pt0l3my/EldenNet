@@ -30,7 +30,8 @@ inline constexpr std::uint64_t kOpenEndMs = 1'000;    // for the tap's end to be
 
 enum class OpenEnd : std::uint8_t {
   Opened,      // the talk is under way
-  NotOffered,  // the game offers no talk with them, or something else
+  NotOffered,  // the game offers no talk with them
+  OtherAct,    // it offers something else there first, at the same key
   Refused,     // GraceUI takes no taps of ours: not allowed, or too many
   Player,      // the player pressed something, or our screen went
   Unheard,     // the game did nothing with the key, or never read it

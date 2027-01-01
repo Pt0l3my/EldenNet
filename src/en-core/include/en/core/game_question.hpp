@@ -86,7 +86,8 @@ struct OpenTalk {
 };
 enum class TalkEnd : std::uint8_t {
   Opened,      // it is under way, by our press or the player's own
-  NotOffered,  // the game offers no talk with them now, or something else at the same key
+  NotOffered,  // the game offers no talk with them now
+  OtherAct,    // they are at hand, but the same key does something else first: a thing that lies there is picked up
   ByHand,      // it didn't come about, or the player took it over: the key is theirs to press
 };
 

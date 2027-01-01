@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <nlohmann/json.hpp>
+#include <numbers>
 #include <string>
 #include <thread>
 #include <vector>
@@ -136,6 +137,12 @@ TEST_CASE("beside: the goods get a button where the game's own page may be opene
     CAPTURE(std::string(no));
     CHECK_FALSE(beside::good_of(no));
   }
+  CHECK(beside::entry_of("e0") == 0u);
+  CHECK(beside::entry_of("e12") == 12u);
+  for (const char* no : {"", "e", "g1", "1", "e1x", "e-1", "e99999999999"}) {
+    CAPTURE(std::string(no));
+    CHECK_FALSE(beside::entry_of(no));
+  }
 }
 
 TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's of the same frame") {
@@ -180,6 +187,37 @@ TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's o
   g = f;
   g.view[8] = 0.0f;  // a camera with no direction, as while a world loads
   CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
+}
+
+TEST_CASE(
+    "beside: the screen of somebody who can't turn faces the Tarnished as far round as a head turns, and no farther") {
+  constexpr float kDeg = std::numbers::pi_v<float> / 180.0f;
+  proto::RenderFeed f = feed_at(42);
+  f.heads[0].pos = {10.0f, 0.5f, 20.0f};
+  f.heads[0].way = 30.0f * kDeg;
+  f.heads[0].way_known = true;
+  // The Tarnished 4 m off, so many degrees round from where they look; and how far round the screen then faces.
+  const auto faces = [&](float round, bool follows) {
+    const float way = f.heads[0].way + round * kDeg;
+    f.self = {10.0f - 4.0f * std::sin(way), 1.25f, 20.0f - 4.0f * std::cos(way)};
+    const auto p = beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 1.0f, follows});
+    REQUIRE(p);
+    CHECK(p->faces[1] == 1.25f);
+    CHECK(std::hypot(10.0f - p->faces[0], 20.0f - p->faces[2]) == doctest::Approx(4.0).epsilon(0.001));
+    return std::remainder(std::atan2(10.0f - p->faces[0], 20.0f - p->faces[2]) - f.heads[0].way, 360.0f * kDeg) / kDeg;
+  };
+  for (const float round : {0.0f, 40.0f, -65.0f, 69.0f})
+    CHECK(faces(round, false) == doctest::Approx(round).epsilon(0.01));
+  CHECK(faces(95.0f, false) == doctest::Approx(69.9).epsilon(0.01));
+  CHECK(faces(179.0f, false) == doctest::Approx(69.9).epsilon(0.01));
+  CHECK(faces(-120.0f, false) == doctest::Approx(-69.9).epsilon(0.01));
+  CHECK(faces(140.0f, true) == doctest::Approx(140.0).epsilon(0.01));  // somebody who turns, or a screen in use
+  f.heads[0].way_known = false;                                        // and where nobody knows how they look
+  CHECK(faces(140.0f, false) == doctest::Approx(140.0).epsilon(0.01));
+  // So near that no way can be told.
+  f.heads[0].way_known = true;
+  f.self = {10.0f, 0.5f, 20.1f};
+  CHECK(beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 1.0f, false})->faces[2] == 20.1f);
 }
 
 TEST_CASE("beside: each feed gives a place, and none for nobody") {

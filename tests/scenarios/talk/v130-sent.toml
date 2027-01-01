@@ -1,0 +1,40 @@
+# kale: one's own past, and the lines of B240 (docs/lore/reviews/V130 on docs/lore). Our own scenario, invented data
+# and replies; the last turn is the one that is measured.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v130-sent"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v130-sent.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why were my people banished?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Why grace was taken from the Tarnished's forebears"]

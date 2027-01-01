@@ -691,8 +691,11 @@ TEST_CASE("open question: a question that hangs on something unknown, once it st
 TEST_CASE("open question: lines that come after the window's first look are told as they are then, and none before") {
   Game g;
   // Four entries hold, and a fifth in the middle hangs on something unknown: with four lines it isn't there.
-  g.lists = {list_of({{1, "See the lamps", true}, {2, "Ask after the ford", true}, {3, "The ferry", false},
-                      {4, "The bridge", true}, {9, "Leave", true}})};
+  g.lists = {list_of({{1, "See the lamps", true},
+                      {2, "Ask after the ford", true},
+                      {3, "The ferry", false},
+                      {4, "The bridge", true},
+                      {9, "Leave", true}})};
   g.s.ui.talk_kind = proto::Ui::Window::List;
   g.up(Lines{4, 0});
   REQUIRE(g.words() == Words{"See the lamps", "Ask after the ford", "The bridge", "Leave"});
@@ -708,7 +711,8 @@ TEST_CASE("open question: lines that come after the window's first look are told
   CHECK(g.notes() == std::vector<std::string>{"first known"});
 }
 
-TEST_CASE("open question: fewer lines than before are believed on the second look, for a window that goes may lose them") {
+TEST_CASE(
+    "open question: fewer lines than before are believed on the second look, for a window that goes may lose them") {
   Game g;
   g.s.ui.talk_kind = proto::Ui::Window::List;
   g.up(Lines{3, 0});
@@ -801,7 +805,10 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
       if (lines.count > 1 && of_late() % 4 == 0) {
         const Lines so_far{static_cast<std::uint8_t>(1 + of_late() % (lines.count - 1)), 0};
         const int looks = static_cast<int>(1 + of_late() % 4);
-        if (list) g.up(so_far, {}, looks); else g.up({}, so_far, looks);
+        if (list)
+          g.up(so_far, {}, looks);
+        else
+          g.up({}, so_far, looks);
         (list ? g.s.ui.talk_list : g.s.ui.talk_question) = lines;
         g.steps(3);
         ++late;

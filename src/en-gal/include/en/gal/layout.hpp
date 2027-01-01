@@ -277,6 +277,8 @@ struct ChrSets {
   std::uint32_t slot_step = 0;
   std::uint32_t pairs = 0, pairs_len = 0, most = 0;  // `most`: no set of the game's has more slots, or pairs
   std::uint32_t summoned = 0;                        // the number of the set that holds the player's summoned
+  // The types (character.chr_type) that a body has while it invades, when the near list leaves it out (round 72).
+  std::vector<std::uint8_t> invaders;
   LayoutStatus status = LayoutStatus::Lead;
 };
 // The bodies whose joints the reader can tell (round 55), by the number of their model, for the words over somebody's
@@ -302,7 +304,7 @@ struct JointsLayout {
 };
 inline constexpr std::uint32_t kMaxJointBodies = 64;
 
-inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40;
+inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40, kMaxInvaderTypes = 4;
 
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;

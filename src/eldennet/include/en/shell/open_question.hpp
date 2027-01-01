@@ -1,22 +1,26 @@
 #pragma once
 // Which of a talk's lists or questions stands on the screen (O286; proposal 0024): the game tells how many lines the
 // window of a talk has and what was chosen in it (Ui::talk_list, talk_question and talk_choice), the reader which lists
-// the talk's script has and behind which answer each comes up (rows_read.hpp). This holds the two together, for the core
-// to tell the player that there is a choice to be made, and in time to make it with their own words.
+// the talk's script has and behind which answer each comes up (rows_read.hpp). This holds the two together, for the
+// core to tell the player that there is a choice to be made, and in time to make it with their own words.
 //
 // - **By the way there.** Nothing was chosen yet: it is one the talk may begin with. An answer was: the one that comes
 //   up behind it, or, once the words are said or the goods put away, that same list or one it lay behind.
 // - **Or because no other can be it.** Where the way isn't known, since a choice went by unseen or the talk had begun
 //   before it was read, it is told if of all the talk's lists one alone has so many lines.
-// - **What isn't certain isn't told.** The lines that hold must be as many as those on the screen, by flags read since the
+// - **What isn't certain isn't told.** The lines that hold must be as many as those on the screen, by flags read since
+// the
 //   window came up; where two lists would do, or a line hangs on something nobody knows, the question has no answers. A
-//   choice that none of its answers has shows that the wrong list was told: then nothing more is, until the talk is over.
+//   choice that none of its answers has shows that the wrong list was told: then nothing more is, until the talk is
+//   over.
 // - **As many as stand there now.** Should the window be seen before all its lines are there, or before its kind can be
 //   read, what was told of it is taken back and looked for again.
-// - **A yes or no may come in a list's window.** Nobody has seen one there (round 71's question there had words of its own
-//   for answers). So it is told if the way leads to it and to no list that fits, and while one can stand there nothing may
-//   be chosen from, a list of two lines neither.
-// - **The way leads elsewhere:** the only list with so many lines is told, for the player to choose by hand, and no more:
+// - **A yes or no may come in a list's window.** Nobody has seen one there (round 71's question there had words of its
+// own
+//   for answers). So it is told if the way leads to it and to no list that fits, and while one can stand there nothing
+//   may be chosen from, a list of two lines neither.
+// - **The way leads elsewhere:** the only list with so many lines is told, for the player to choose by hand, and no
+// more:
 //   something of the talk is otherwise than it was read.
 // - **The talk is over** when the game offers one anew.
 //
@@ -84,7 +88,7 @@ class OpenQuestion {
     Places at;
     bool sure = false;   // that it is one of `at`
     bool fresh = false;  // the lists were read since it came up
-    std::uint8_t fewer = 0;  // the lines of the last look, where they were fewer than before; 0: they weren't
+    std::uint8_t fewer = 0;   // the lines of the last look, where they were fewer than before; 0: they weren't
     std::uint64_t at_ms = 0;  // the snapshot of the last look: the same one may be given several times
     Note note;
   };

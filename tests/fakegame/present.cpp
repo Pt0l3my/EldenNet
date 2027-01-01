@@ -1100,6 +1100,19 @@ void inject_mouse(LONG dx, LONG dy, DWORD flags, DWORD data = 0) {
 bool hit_point(const Options::PointerStep& st, float& x, float& y, long (&rect)[4]) {
   const std::string text = read_hits();
   if (text.empty()) return false;
+  // "entry" and "good": a row of the list that stands beside somebody in the world ("beside PANEL"), where GraceUI's test
+  // build drew its middle; its rectangle is told as that one point.
+  if (st.hit == "entry" || st.hit == "good") {
+    const auto get = export_of<uint32_t (*)(uint64_t, const char*, float*)>(reported_copy(), "GraceUI_Test_GetListBox");
+    const std::size_t at = text.rfind("beside ");
+    const std::string row = (st.hit == "entry" ? "e" : "g") + std::to_string(st.index);
+    float box[6] = {};
+    if (get == nullptr || at == std::string::npos) return false;
+    if (get(std::strtoull(text.c_str() + at + 7, nullptr, 10), row.c_str(), box) == 0) return false;
+    x = box[4], y = box[5];
+    rect[0] = rect[2] = std::lround(x), rect[1] = rect[3] = std::lround(y);
+    return true;
+  }
   // Lines "KIND INDEX X0 Y0 X1 Y1", and "box X0 Y0 X1 Y1", "sheet X0 Y0 X1 Y1" (index 0).
   const char* line = text.c_str();
   while (*line != '\0') {

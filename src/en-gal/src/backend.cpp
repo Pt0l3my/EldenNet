@@ -485,6 +485,8 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     seen_count_ = 0;
     kept_n_ = 0;
     called_ = Called{};
+    invading_ = Called{};
+    invaders_n_ = 0;
   }
   if (mode_ == ReadMode::Full) {
     if (!in_world_ || again_) {
@@ -513,6 +515,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (mode_ == ReadMode::Full && ok(Group::World)) {
     const std::size_t near = seen_count_;
     read_followed(gt, out);
+    read_invaders(gt, out);
     keep_missed(gt, out, near);
   }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
@@ -2479,6 +2482,9 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
           for (std::size_t i = 0; i < 4 && b_.field(Fld::BodyTurn) != nullptr; ++i) {
             turn[i] = mot->f32(b_.field(Fld::BodyTurn), i).value_or(0.0f);
           }
+          head.way_known =
+              head.present && is_turn(turn.data()) && std::fabs(turn[0]) < 0.05f && std::fabs(turn[2]) < 0.05f;
+          if (head.way_known) head.way = 2.0f * std::atan2(turn[1], turn[3]);
           if (const auto joint = head.present ? head_joint(gt, *c, head.pos, turn) : std::nullopt) {
             head.joint = joint->at;
             head.crown_m = joint->crown_m;

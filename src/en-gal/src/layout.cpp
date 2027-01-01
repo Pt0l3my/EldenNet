@@ -1447,6 +1447,18 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     take("pairs_len", out.pairs_len, 0, kFar, 4);
     take("most", out.most, 1, 4096, 1);
     take("summoned", out.summoned, 0, (1 << kHandleSetBits) - 1, 1);
+    if (const toml::array* types = t.array("invaders", false)) {
+      for (const toml::node& n : *types) {
+        const auto v = n.value_exact<std::int64_t>();
+        if (!v || *v < 1 || *v > 0xFF || out.invaders.size() == kMaxInvaderTypes ||
+            std::ranges::find(out.invaders, static_cast<std::uint8_t>(*v)) != out.invaders.end()) {
+          errors.add(t.where("invaders"), "must be up to " + std::to_string(kMaxInvaderTypes) +
+                                               " types from 1 to 255, each once");
+          break;
+        }
+        out.invaders.push_back(static_cast<std::uint8_t>(*v));
+      }
+    }
     out.status = read_status(t, errors).value_or(LayoutStatus::Lead);
     t.done();
     if (out.first + out.count >= (1u << kHandleSetBits)) errors.add("chr_sets", "leaves no number for the open field's set");

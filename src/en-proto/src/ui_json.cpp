@@ -184,6 +184,7 @@ void read(const json& j, const At& at, UiEvent::BarkDropped& out);
 void read(const json& j, const At& at, UiEvent::Typing& out);
 void read(const json& j, const At& at, UiEvent::PutAway& out);
 void read(const json& j, const At& at, UiEvent::Buy& out);
+void read(const json& j, const At& at, UiEvent::Ask& out);
 void read(const json& j, const At& at, UiEvent& out);
 
 constexpr std::array kConvStates = {ConvState::Closed,    ConvState::Open, ConvState::Awaiting, ConvState::Streaming,
@@ -262,7 +263,8 @@ void read(const json& j, const At& at, TalkHint& out) {
 void read(const json& j, const At& at, PersonMenu& out) {
   out = PersonMenu{};
   Fields(j, at)("body", out.body)("name", out.name)("entries", out.entries)("at_hand", out.at_hand)(
-      "talking", out.talking)("open", out.open)("way_in", out.way_in)("covered", out.covered)
+      "talking", out.talking)("open", out.open)("way_in", out.way_in)("covered", out.covered)("turns", out.turns)(
+      "leads", out.leads)
       .done();
 }
 
@@ -357,6 +359,10 @@ void read(const json& j, const At& at, UiEvent::Buy& out) {
   out = UiEvent::Buy{};
   Fields(j, at)("ware", out.ware).done();
 }
+void read(const json& j, const At& at, UiEvent::Ask& out) {
+  out = UiEvent::Ask{};
+  Fields(j, at)("body", out.body.raw)("words", out.words).done();
+}
 
 void read(const json& j, const At& at, UiEvent& out) {
   check_version(j, at);
@@ -373,18 +379,19 @@ void read(const json& j, const At& at, UiEvent& out) {
   std::optional<UiEvent::Typing> typing;
   std::optional<UiEvent::PutAway> put_away;
   std::optional<UiEvent::Buy> buy;
+  std::optional<UiEvent::Ask> ask;
   Fields(j, at)("version", version)("open_chat", open_chat)("submit", submit)("page_shown", page_shown)("close", close)(
       "skip", skip)("choose", choose)("choice_closed", choice_closed)("bark_shown", bark_shown)(
-      "bark_dropped", bark_dropped)("typing", typing)("put_away", put_away)("buy", buy)
+      "bark_dropped", bark_dropped)("typing", typing)("put_away", put_away)("buy", buy)("ask", ask)
       .done();
   const int kinds = int{open_chat.has_value()} + int{submit.has_value()} + int{page_shown.has_value()} +
                     int{close.has_value()} + int{skip.has_value()} + int{choose.has_value()} +
                     int{choice_closed.has_value()} + int{bark_shown.has_value()} + int{bark_dropped.has_value()} +
-                    int{typing.has_value()} + int{put_away.has_value()} + int{buy.has_value()};
+                    int{typing.has_value()} + int{put_away.has_value()} + int{buy.has_value()} + int{ask.has_value()};
   if (kinds != 1) {
     fail(at,
          "needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-         "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\" and \"buy\"");
+         "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\", \"buy\" and \"ask\"");
   }
   if (open_chat) {
     out.event = *open_chat;
@@ -408,6 +415,8 @@ void read(const json& j, const At& at, UiEvent& out) {
     out.event = *put_away;
   } else if (buy) {
     out.event = *buy;
+  } else if (ask) {
+    out.event = std::move(*ask);
   } else {
     out.event = *bark_dropped;
   }
@@ -470,6 +479,8 @@ json write(const PersonMenu& v) {
   if (v.open) out["open"] = *v.open;
   if (v.way_in) out["way_in"] = true;
   if (v.covered) out["covered"] = true;
+  if (v.turns) out["turns"] = true;
+  if (v.leads) out["leads"] = true;
   return out;
 }
 
@@ -531,6 +542,7 @@ json write(const UiEvent::BarkDropped& v) { return {{"id", v.id}, {"reason", to_
 json write(const UiEvent::Typing&) { return json::object(); }
 json write(const UiEvent::PutAway&) { return json::object(); }
 json write(const UiEvent::Buy& v) { return {{"ware", v.ware}}; }
+json write(const UiEvent::Ask& v) { return {{"body", v.body.raw}, {"words", v.words}}; }
 
 json write(const UiEvent& v) {
   json out = {{"version", kUiVersion}};
@@ -556,6 +568,8 @@ json write(const UiEvent& v) {
     out["put_away"] = write(*put_away);
   } else if (const auto* buy = std::get_if<UiEvent::Buy>(&v.event)) {
     out["buy"] = write(*buy);
+  } else if (const auto* ask = std::get_if<UiEvent::Ask>(&v.event)) {
+    out["ask"] = write(*ask);
   } else {
     out["bark_dropped"] = write(std::get<UiEvent::BarkDropped>(v.event));
   }
@@ -636,6 +650,8 @@ void to_json(json& j, const UiEvent::PutAway& v) { j = write(v); }
 void from_json(const json& j, UiEvent::PutAway& v) { detail::read_root(j, "PutAway", v); }
 void to_json(json& j, const UiEvent::Buy& v) { j = write(v); }
 void from_json(const json& j, UiEvent::Buy& v) { detail::read_root(j, "Buy", v); }
+void to_json(json& j, const UiEvent::Ask& v) { j = write(v); }
+void from_json(const json& j, UiEvent::Ask& v) { detail::read_root(j, "Ask", v); }
 void to_json(json& j, const UiEvent& v) { j = write(v); }
 void from_json(const json& j, UiEvent& v) { detail::read_root(j, "UiEvent", v); }
 

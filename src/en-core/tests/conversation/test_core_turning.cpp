@@ -1,6 +1,6 @@
 // Whom the core has turned to the Tarnished (O261; turning.hpp), through the whole core: by the row of the body talked
-// with, from the talk's beginning to its end, and nobody while the switch is off, the game talks or the Tarnished rides.
-// The shipped test persona; every line is invented.
+// with, from their first words until a while after their last, and nobody while the switch is off, the game talks or
+// the Tarnished rides. The shipped test persona; every line is invented.
 #include <doctest.h>
 
 #include <optional>
@@ -41,14 +41,15 @@ struct Road {
   Outputs last;
   float dist = 2;
   std::uint32_t hp = 400;
-  bool listed = true, rides = false;
+  bool listed, rides = false;
   std::uint32_t line = 0;  // of the game's own talk with the keeper
 
-  explicit Road(std::string_view pose = "free", bool on = true) {
+  explicit Road(std::string_view pose = "free", bool on = true, bool there = true) : listed(there) {
     REQUIRE(core.load_content(with_pose(pose), Realm::Eval).empty());
     Behaviour b;
     b.features.turns = on;
     core.set_behaviour(b);
+    core.set_game_build("2.7.2.0-ww");
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
@@ -71,6 +72,7 @@ struct Road {
       c.bearing_deg = 3.0f;
       c.on_screen = true;
       c.hp = proto::Meter{100, 100};
+      c.team = 26;  // friendly: who is known to be no foe may speak up
       if (listed) (void)s.chars.try_push_back(c);
       if (line != 0) {
         s.ui.talk_speaker = kKeeper;
@@ -85,9 +87,10 @@ struct Road {
     REQUIRE(last.ui.chat.view == proto::BoxView::Open);
   }
   // They say something: the box opens, a line of the Tarnished's goes, and the answer's first page is on the screen.
-  void speaks() {
+  // `leaves`: the box goes once the line is sent, as it does unless the player says otherwise.
+  void speaks(bool leaves = false) {
     open();
-    (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+    (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?", {}, leaves}}});
     REQUIRE(last.requests.size() == 1);
     answer(last.requests.front().id, "It is, for as long as the oil lasts.");
   }
@@ -116,23 +119,71 @@ const TurnOrder kFaces{kKeeper}, kNobody{};
 
 }  // namespace
 
-TEST_CASE("turning through the core: who stands free is turned from their first words to the talk's end") {
+TEST_CASE("turning through the core: who stands free is turned from their first words until a while after their last") {
   Road r;
   CHECK(r.last.turn == kNobody);
   r.open();
   CHECK(r.look(5'000) == kNobody);  // the box alone turns nobody, nor does what the Tarnished says
-  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?", {}, true}}});
   REQUIRE(r.last.requests.size() == 1);
   const proto::RequestId id = r.last.requests.front().id;
   CHECK(r.look(1'000) == kNobody);
   r.answer(id, "It is, for as long as the oil lasts.");
   CHECK(r.look(250) == kFaces);
-  CHECK(r.look(20'000) == kFaces);  // long after the words are off
-  r.close();
-  CHECK(r.last.turn == kNobody);  // with the talk's end, before another look
+  while (r.last.ui.page) CHECK(r.look(250) == kFaces);
+  REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+  REQUIRE(r.last.ui.chat.state != proto::ConvState::Closed);  // the talk goes on
+  CHECK(r.look(kTurnSaidMs - 500) == kFaces);
   CHECK(r.look(1'000) == kNobody);
+  CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
+  CHECK(r.look(5'000) == kNobody);
   r.open();
   CHECK(r.look(5'000) == kNobody);  // spoken to again, and silent yet
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"And when it is gone?"}}});
+  REQUIRE(r.last.requests.size() == 1);
+  r.answer(r.last.requests.front().id, "Then I fetch more.");
+  CHECK(r.look(250) == kFaces);
+}
+
+TEST_CASE("turning through the core: a box that is opened meanwhile holds nobody") {
+  Road r;
+  r.speaks(true);
+  REQUIRE(r.look(250) == kFaces);
+  while (r.last.ui.page) (void)r.look(250);
+  REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+  r.open();
+  CHECK(r.look(kTurnSaidMs - 500) == kFaces);
+  CHECK(r.look(1'000) == kNobody);
+  CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+}
+
+// "NPCs should turn and track player when they speak, both by request or voluntarily" (the owner, 2027-01-01).
+TEST_CASE("turning through the core: a line nobody asked for turns them too, and no talk begins for it") {
+  Road r("free", true, false);
+  r.listed = true;
+  std::optional<proto::RequestId> id;
+  for (int i = 0; i < 80 && !id; ++i) {
+    CHECK(r.look(250) == kNobody);
+    if (!r.last.requests.empty()) id = r.last.requests.front().id;
+  }
+  REQUIRE(id);
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = *id;
+  d.text = "Rest a while by the lamp.";
+  (void)r.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = *id;
+  e.chat = proto::ChatResult{};
+  (void)r.feed(CoreInput{e});
+  for (int i = 0; i < 40 && !r.last.ui.page; ++i) CHECK(r.look(250) == kNobody);
+  r.shown();
+  CHECK(r.look(250) == kFaces);
+  CHECK(r.last.ui.chat.state == proto::ConvState::Closed);
+  while (r.last.ui.page) CHECK(r.look(250) == kFaces);
+  CHECK(r.look(kTurnSaidMs - 1'000) == kFaces);
+  CHECK(r.look(2'000) == kNobody);
 }
 
 TEST_CASE("turning through the core: a talk that ends with their words on the screen: until a little after them") {
@@ -141,7 +192,7 @@ TEST_CASE("turning through the core: a talk that ends with their words on the sc
   REQUIRE(r.look(250) == kFaces);
   r.close();
   CHECK(r.look(1'000) == kFaces);
-  CHECK(r.look(15'000) == kNobody);
+  CHECK(r.look(20'000) == kNobody);
 }
 
 TEST_CASE("turning through the core: nobody else, by the row: sitting, lying, kneeling, or not known to stand free") {

@@ -2287,6 +2287,48 @@ case("launcher-eldennet-followed", LGAME + ["--dll", "{eldennetdll}", "--console
      check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_followed(r),
      what="characters the game's near list leaves out, followed by their handles: the fallen foe, one on the set of the "
           "summoned and one called to the fight stand in the snapshots, marked, each once (K767.2, K771)")
+
+
+def check_invader(r):
+    """The recording's snapshots of one who invades (--near-visit): nobody while the body is switched off, then told in
+    every snapshot and once in each, from the coming past the fall to the going home, by one and the same handle;
+    followed for as long as the near list hasn't them, and of the type the game gives them."""
+    failures = []
+    files = [f for f in en_recordings(r) if f.endswith(".jsonl")]
+    need(len(files) == 1, "%d recordings" % len(files), failures)
+    told = []  # of each snapshot with a player: what it has of them
+    for path in files:
+        with open(path, encoding="utf-8") as f:
+            snaps = [d for d in (json.loads(l) for l in f if l.strip()) if d["k"] == "snap"]
+        told += [[c for c in d["chars"] if c["param"] == 81100] for d in snaps if d.get("chars")]
+    need(all(len(t) < 2 for t in told), "they stand twice in a snapshot", failures)
+    first = next((n for n, t in enumerate(told) if t), len(told))
+    seen = told[first:]
+    need(first >= 50 and len(seen) >= 200, "%d snapshots before them and %d with them" % (first, len(seen)), failures)
+    gaps = [n for n, t in enumerate(seen) if not t]
+    need(len(gaps) == 0, "missing in %d snapshots after their coming: %s" % (len(gaps), gaps[:5]), failures)
+    them = [t[0] for t in seen if t]
+    need(len({c["handle"] for c in them}) == 1, "they went by %d handles" % len({c["handle"] for c in them}), failures)
+    stages = []
+    for c in them:
+        stage = (c["kind"], bool(c["dead"]), bool(c.get("followed")))
+        if not stages or stages[-1] != stage:
+            stages.append(stage)
+    print("before them %d, with them %d, stages %s" % (first, len(seen), stages))
+    # (The fifth of a second between the going home and the near list may fall between two snapshots.)
+    need([s for s in stages if s != (9, True, True)] == [(21, False, True), (21, True, True), (9, True, False)],
+         "the stages: %s" % stages, failures)
+    return failures
+
+
+case("launcher-eldennet-invader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--sets", "2", "--actors", "8", "--near-apart", "1", "--near-visit", "10,24,28", "--press-pause-at", "300",
+          frames=2400),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
+     prepare=install_eldennet(EN_RECORD, gal_change=chr_sets_confirmed),
+     check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_invader(r),
+     what="one who invades, whom the game's near list never has: told from the coming on, past the fall, until they "
+          "are back at home, once a snapshot and by one handle (K1491, round 72)")
 case("launcher-eldennet-late", LGAME + ["--dll", "{eldennetdll}", "--console", "--inject-at", "title",
                                         "--title-wait", "1"] + game("--stay-title", frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
@@ -11545,6 +11587,50 @@ case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
      what="What a person can be asked, on a screen beside them in the world: in a talk, and by a key that shows it and "
           "puts it away, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own menu")
+# The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
+# the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
+# clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
+BESIDE_MOUSE = "1600:hit:entry:1,1606:down,1610:up,2000:hit:entry:0,2006:down,2010:up"
+BESIDE_MOUSE_REPLIES = [["Recall: nothing\n", "It is still there, under the water."], ["Recall: nothing\n", "Look, then."]]
+
+
+def install_beside_mouse(paths):
+    install_asks(paths)
+    with_shot_folder(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(r) for r in BESIDE_MOUSE_REPLIES]
+
+
+def check_beside_mouse(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    steps = pointer_steps(r)
+    for frame in ("1600", "2000"):
+        need(steps.get(frame, {}).get("ok") == "1", "the pointer on an entry: %s" % steps.get(frame), failures)
+    chats = [(e.get("what"), e.get("frame")) for e in r.events("ELDENNET", "chat")]
+    print("the chat: %s" % chats)
+    need([w for w, _ in chats].count("page_shown") == 2, "two answers: %s" % chats, failures)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
+    for frame, held in (("1590", "1"), ("1700", "1"), ("1990", "2")):  # 2: the pointer alone, beside the box that has the rest
+        e = seen.get(frame, {})
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
+    need([t for t, in kept] == ["(asked for something on their list)"] * 2, "what the journey keeps: %s" % kept, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080",
+          "--press-keys", "1500:n,1940:b,2300:escape", "--cursor-once", "--pointer", BESIDE_MOUSE, "--hits-file", "{hits}",
+          "--grace-report", "1590,1700,1930,1990,2100,2360", "--shot-at", "1590,1700,1990,2100", "--shot-dir", "{shotdir}",
+          frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_mouse), check=check_beside_mouse,
+     what="An entry on the screen beside a person clicked with the mouse: without a chat box, and with it open")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
@@ -17182,6 +17268,7 @@ pairs = 0x2B0
 pairs_len = 0x2A0
 most = 64
 summoned = 0x71
+invaders = [20, 21]
 status = "lead"
 '''
 

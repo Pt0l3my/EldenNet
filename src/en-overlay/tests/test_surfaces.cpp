@@ -1355,12 +1355,25 @@ TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and 
   rows.rows = 1;
   CHECK(box_panel(kHd, rows).height == doctest::Approx(182));
   BoxStyle large;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(box_panel(kHd, large).height == doctest::Approx(349));  // 10 + 274 × 1.2 + 10, rounded up
   BoxStyle small;
-  small.text = TextSize::Small;
+  small.text = 9;
   CHECK(box_panel(kHd, small).height == doctest::Approx(267));  // 10 + 274 × 0.9 + 10, rounded up
   CHECK(box_panel(kHd, BoxStyle{}).height == box_panel(kHd).height);
+  // In numbers from 5 to 20 (the owner, 2027-01-01), each a little higher than the one before.
+  float was = 0;
+  for (std::uint32_t n = kBoxText.lo; n <= kBoxText.hi; ++n) {
+    BoxStyle st2;
+    st2.text = n;
+    CHECK(box_panel(kHd, st2).height > was);
+    was = box_panel(kHd, st2).height;
+  }
+  CHECK(was == doctest::Approx(568));  // 10 + 274 × 2 + 10
+  small.text = 0;
+  CHECK(clamped(small).text == 5);
+  small.text = 99;
+  CHECK(clamped(small).text == 20);
 
   // Painted: as many rows as asked are shown; with the times off, no time is drawn and the words start at the left.
   const FourFaces ff;
@@ -1814,10 +1827,10 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
   CHECK(past.attach_y == AttachY::Bottom);
   CHECK(at_home(homed(past)));
   // The rows whose height is nearest, within their range.
-  CHECK(rows_for(kHd, box_height(9), TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, box_height(9) + 10.0f, TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, 0, TextSize::Medium) == 2);
-  CHECK(rows_for(kHd, 1e5f, TextSize::Medium) == 16);
+  CHECK(rows_for(kHd, box_height(9), 10) == 9);
+  CHECK(rows_for(kHd, box_height(9) + 10.0f, 10) == 9);
+  CHECK(rows_for(kHd, 0, 10) == 2);
+  CHECK(rows_for(kHd, 1e5f, 10) == 16);
   // The lower third: a box in the top-left corner leaves it where it is; at home it goes above the box.
   const GraceUiPanelDesc page = page_panel(kHd);
   CHECK(page_clear_of(kHd, page, tl_panel).y == page.y);
@@ -1971,8 +1984,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   REQUIRE(hb.top < hr.height);
   CHECK(hr.top == hb.top + hb.height + 6.0f);
   BoxStyle large = home;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.hi;  // and no larger with the largest words, nor too small to read with the smallest
+  CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.lo;
+  CHECK(sheet_rect(kHd, large).width == 270.0f);
   // Its panel: the bottom anchor's offsets for that rectangle.
   const GraceUiPanelDesc panel = bottom_panel(kHd, r);
   CHECK(panel.anchor == GRACEUI_ANCHOR_BOTTOM);
@@ -1987,8 +2004,8 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   CHECK(sheet_step(st, 0, 1).size_pct == 105);
   CHECK(sheet_step(st, 1, 1).width_pct == 36);
   CHECK(sheet_step(st, 2, -1).rows == 5);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
-  CHECK(sheet_step(st, 3, -1).text == TextSize::Small);
+  CHECK(sheet_step(st, 3, 1).text == 11);
+  CHECK(sheet_step(st, 3, -1).text == 9);
   CHECK(sheet_step(st, 4, -1).opacity_pct == 75);
   CHECK(sheet_step(st, kSheetTimes, 1).times == !st.times);
   CHECK(sheet_step(st, kSheetTimes, -1).times == !st.times);
@@ -1996,12 +2013,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   st.size_pct = kBoxSizePct.lo;
   st.width_pct = kBoxWidthPct.hi;
   st.rows = kBoxRowsRange.lo;
-  st.text = TextSize::Large;
+  st.text = kBoxText.hi;
   st.opacity_pct = kBoxOpacityPct.hi;
   CHECK(sheet_step(st, 0, -1).size_pct == kBoxSizePct.lo);
   CHECK(sheet_step(st, 1, 1).width_pct == kBoxWidthPct.hi);
   CHECK(sheet_step(st, 2, -1).rows == kBoxRowsRange.lo);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 3, 1).text == kBoxText.hi);
   CHECK(sheet_step(st, 4, 1).opacity_pct == kBoxOpacityPct.hi);
   st.attach_y = AttachY::Top;
   CHECK(sheet_step(st, kSheetReset, 1) == homed(st));

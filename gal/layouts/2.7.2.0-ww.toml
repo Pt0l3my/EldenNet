@@ -1483,6 +1483,10 @@ status = "lead"
 # had, found in 426 looks of 426; the guide at a grace, in the summoned set, in 323 of 323; the foe of the bar in all of
 # 337, on the near list too; and of 16,040 near characters asked for by their handles each at the list's own address.
 # Not seen yet: one whom the list leaves out as he falls (nobody fell in that round).
+# `invaders`: the types (character.chr_type) of somebody who invades. Round 72, the same reader, three people by their
+# rows: 5 and switched off before; 20 (one) or 21 (two) and switched on from the invasion on, in 1,374 looks, in none of
+# which the near list had them, seconds after the fall of two included; then 9, and on that list again within a fifth of
+# a second. The handle stayed the same throughout, all three in the open field's set.
 [chr_sets]
 records = 0x10EE0
 record_step = 0x58
@@ -1499,6 +1503,7 @@ pairs = 0x110B8
 pairs_len = 0x11060
 most = 1500
 summoned = 0x71
+invaders = [20, 21]
 status = "confirmed"
 
 # Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held

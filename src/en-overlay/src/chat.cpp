@@ -247,6 +247,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
   s->look_cap_ = api.has_cap(GRACEUI_CAP_INPUT_LOOK);  // ABI 1.30 (D540): the camera with the right button held
+  s->pointer_list_cap_ = api.has_cap(GRACEUI_CAP_POINTER_LIST) && GRACEUI_API1_COVERS(t, set_pointer_list);
   // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
@@ -464,16 +465,20 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_ || e.hotkey_id == menu_);
     case GRACEUI_EVENT_LIST:
       if (beside_.id == 0 || e.panel_id != beside_.id) return false;
-      if (!goods_holding_) return true;  // let go of meanwhile
+      if (beside_wants_ == 0 && !(holding_ && pointer_listed_)) return true;  // let go of meanwhile
       if (e.list_event == GRACEUI_LIST_BACK) {
-        release_goods();
+        release_beside();
         out.emplace_back(proto::UiEvent::PutAway{});
       } else if (e.list_event == GRACEUI_LIST_TAB && goods_tab_ && e.frame != nullptr) {
         goods_tab_(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
-      } else if (e.list_event == GRACEUI_LIST_ROW && press_cap_ && e.frame != nullptr) {
-        // A press of an older GraceUI's is passed over: its list promised nothing.
-        const auto good = beside::good_of(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
-        if (good) out.emplace_back(proto::UiEvent::Buy{*good});
+      } else if (e.list_event == GRACEUI_LIST_ROW && e.frame != nullptr) {
+        const std::string_view row(e.frame, static_cast<std::size_t>(e.frame_length));
+        const auto good = beside::good_of(row);
+        if (!good) {
+          press_entry(row, out);
+        } else if (press_cap_) {  // an older GraceUI's press of a good is passed over: its list promised nothing
+          out.emplace_back(proto::UiEvent::Buy{*good});
+        }
       }
       return true;
     case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540), the pointer hidden
@@ -513,10 +518,16 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         grants_first_ = (grants_first_ + 1) % grants_.size();
         --grants_count_;
       }
-      if (goods_holding_ && grant == goods_grant_) {
-        if (e.kind == GRACEUI_EVENT_INPUT_ENDED) {  // danger, the menu, the player's own exit
-          goods_holding_ = false;
-          out.emplace_back(proto::UiEvent::PutAway{});
+      if (beside_wants_ != 0 && grant == beside_grant_) {
+        if (e.kind == GRACEUI_EVENT_INPUT_ENDED) {
+          beside_wants_ = 0;
+          looking_ = false;
+          beside_asked_ = now;  // asked for again, where the screen stays
+          // Behind another window goods stay, as the box does, and take the input again once the game is in front: the
+          // key that opens the steps' note closed them (the owner, 2027-01-01). Danger, the menu and the player's own
+          // way out put them away; and that way out the entries too, or the mouse would be taken again at once.
+          if (goods_up_ && e.why != GRACEUI_CLOSED_FOCUS_LOST) out.emplace_back(proto::UiEvent::PutAway{});
+          if (e.why == GRACEUI_CLOSED_PLAYER) menu_asked_.press(true);
         }
         return true;
       }
@@ -1395,35 +1406,70 @@ bool Surfaces::goods_pictures(const GraceUiPictureSheet* sheet) {
   return taken;
 }
 
-void Surfaces::hold_goods(std::uint64_t now) {
+void Surfaces::hold_beside(std::uint32_t wants, std::uint64_t now) {
   constexpr std::uint64_t kAgainMs = 250;  // GraceUI gives none while the screen can't be seen, or somebody else holds it
-  if (goods_holding_ || holding_ || away_ || choice_holding_) return;
-  if (goods_asked_ && now < *goods_asked_ + kAgainMs) return;
-  goods_asked_ = now;
+  if (beside_wants_ == wants) return;
+  if (beside_wants_ != 0) {
+    if (api_.table()->set_input_wants(me_, wants) == GRACEUI_OK) beside_wants_ = wants;
+    return;
+  }
+  if (holding_ || away_ || choice_holding_) return;
+  if (beside_asked_ && now < *beside_asked_ + kAgainMs) return;
+  beside_asked_ = now;
   GraceUiInputRequest req{};
   req.size = sizeof req;
   req.kind = GRACEUI_HOLDER_PANEL;
-  req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | GRACEUI_WANT_MOUSE;
+  req.wants = wants;
   req.panel = beside_.id;
   req.flags = GRACEUI_INPUT_EVENTS | look_flag();
   GraceUiInputAnswer a{};
   if (api_.request_input(me_, req, a) != GRACEUI_OK || a.answer != GRACEUI_INPUT_GRANTED) return;
-  goods_holding_ = true;
-  goods_grant_ = granted();
+  beside_wants_ = wants;
+  beside_grant_ = granted();
 }
 
-void Surfaces::release_goods() {
-  goods_asked_.reset();
-  if (!goods_holding_) return;
+// The box is done and the screen beside somebody still stands: the same holder goes back to it, with the mouse alone.
+// The next show takes the keys too, where goods are up.
+bool Surfaces::hand_to_beside() {
+  if (!pointer_listed_ || !menu_up_ || !beside_.shown) return false;
+  GraceUiInputRequest req{};
+  req.size = sizeof req;
+  req.kind = GRACEUI_HOLDER_PANEL;
+  req.wants = GRACEUI_WANT_MOUSE;
+  req.panel = beside_.id;
+  req.flags = GRACEUI_INPUT_EVENTS | look_flag();
+  GraceUiInputAnswer a{};
+  if (api_.request_input(me_, req, a) != GRACEUI_OK || a.answer != GRACEUI_INPUT_GRANTED) return false;
+  beside_wants_ = GRACEUI_WANT_MOUSE;
+  beside_grant_ = box_grant_;
+  return true;
+}
+
+void Surfaces::release_beside() {
+  beside_asked_.reset();
+  if (beside_wants_ == 0) return;
   (void)api_.release_input(me_);
-  goods_holding_ = false;
+  beside_wants_ = 0;
+  looking_ = false;
+}
+
+// An entry on the screen beside somebody was pressed: said to them as the box's own button says it.
+void Surfaces::press_entry(std::string_view row, std::vector<proto::UiEvent>& out) {
+  const auto at = beside::entry_of(row);
+  if (!at || *at >= beside_entries_.size()) return;  // of a list that has changed since
+  if (holding_ && last_box_ && !heard_names_.empty() && heard_names_.front() == last_box_->partner) {
+    out.emplace_back(proto::UiEvent::Submit{beside_entries_[*at], heard_keys_.front(), !style_.stay});
+  } else {
+    out.emplace_back(proto::UiEvent::Ask{beside_who_.body, beside_entries_[*at]});
+  }
 }
 
 void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now) {
   if (stand_ == nullptr) return;
   const auto gone = [&] {
-    release_goods();
+    release_beside();
     goods_up_ = false;
+    beside_entries_.clear();
     if (beside_who_ != beside::Who{}) stand_->who(beside_who_ = {});
     hide(beside_);
   };
@@ -1436,7 +1482,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     d.size = sizeof d;
     d.layer = GRACEUI_LAYER_PANEL;
     d.anchor = GRACEUI_ANCHOR_CENTRE;
-    d.flags = goods_work_ ? GRACEUI_PANEL_TAKES_INPUT : 0u;  // the goods alone ask for it
+    d.flags = goods_work_ || pointer_list_cap_ ? GRACEUI_PANEL_TAKES_INPUT : 0u;
     d.width = std::round(460.0f * display_.content_scale);
     d.height = std::round(200.0f * display_.content_scale);
     beside_.desc = d;
@@ -1448,7 +1494,12 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     }
   }
   goods_up_ = goods_work_ && model.person->open && !goods_list_.empty();
-  if (!goods_up_) release_goods();
+  // The player's hands on it: all of them for goods, and while the game's own page is being opened; else the mouse
+  // alone, which GraceUI must then let turn the camera (the owner, 2027-01-01).
+  constexpr std::uint32_t kAll = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | GRACEUI_WANT_MOUSE;
+  const bool points = pointer_list_cap_ && pointer_cap_ && look_cap_;
+  const std::uint32_t wants = goods_up_ || (points && model.person->leads) ? kAll : points ? GRACEUI_WANT_MOUSE : 0u;
+  if (wants == 0) release_beside();
   const bool buys = goods_up_ && press_cap_ && model.person->way_in;
   std::string list = buys ? beside::to_buy(goods_list_) : goods_up_ ? goods_list_ : beside::list_of(*model.person);
   if (list != beside_list_) {
@@ -1458,11 +1509,17 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     }
     beside_list_ = std::move(list);
   }
+  // Named once, for the time when the box has the input: a click on the screen reaches it then too.
+  if (points && !pointer_listed_) {
+    pointer_listed_ = api_.table()->set_pointer_list(me_, beside_.id) == GRACEUI_OK;
+  }
+  beside_entries_ = goods_up_ ? std::vector<std::string>() : model.person->entries;
   const floating::Stature is = floating::tall_of(tall_, model.person->body);
-  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share, beside_scale_};
+  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share, beside_scale_,
+                        goods_up_ || model.person->turns};
   if (who != beside_who_) stand_->who(beside_who_ = who);
   if (beside_.shown) {
-    if (goods_up_) hold_goods(now);
+    if (wants != 0) hold_beside(wants, now);
     return;
   }
   // Shown once it has a place, so that it never lies on the display first; until the feed has them, the next show tries.
@@ -1484,7 +1541,10 @@ void Surfaces::address(std::size_t who) {
 
 // Input for the box, whose panel is shown: `holding_` once it is granted, with the pointer when `mouse`.
 GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
-  release_goods();  // the box has it before them, and they have it again once it is done
+  // The box has it before the screen beside somebody, which has it again once the box is done: the same holder goes
+  // over where GraceUI can (D550), so that the mouse is never the game's in between.
+  const bool over = beside_wants_ != 0 && pointer_list_cap_;
+  if (!over) release_beside();
   GraceUiInputRequest req{};
   req.size = sizeof req;
   req.kind = GRACEUI_HOLDER_PANEL;
@@ -1515,7 +1575,8 @@ GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
     holding_ = true;
     forget_pointer();
     mouse_asked_ = mouse_ = mouse;
-    box_grant_ = granted();
+    box_grant_ = over ? beside_grant_ : granted();
+    if (over) beside_wants_ = 0;
     caret(caret_);
   }
   return st;
@@ -1523,7 +1584,7 @@ GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
 
 void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason) {
   if (!holding_ && !away_) return;
-  if (holding_) (void)api_.release_input(me_);
+  if (holding_ && !hand_to_beside()) (void)api_.release_input(me_);
   holding_ = false;
   away_ = false;
   caret_ = {};
@@ -1534,11 +1595,11 @@ void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::Cl
 
 void Surfaces::fault() noexcept {
   // First, then the report (NPC §5.5: ffi_guard releases input first).
-  if (holding_ || choice_holding_ || goods_holding_) (void)api_.release_input(me_);
+  if (holding_ || choice_holding_ || beside_wants_ != 0) (void)api_.release_input(me_);
   holding_ = false;
   away_ = false;
   choice_holding_ = false;
-  goods_holding_ = false;
+  beside_wants_ = 0;
   faulted_ = true;
   forget_pointer();
   close_sheet();
@@ -1549,8 +1610,8 @@ void Surfaces::lost(std::vector<proto::UiEvent>& out) {
   if (choice_holding_ && last_choice_) {
     out.emplace_back(proto::UiEvent::ChoiceClosed{last_choice_->id, proto::CloseReason::InputLost, std::string()});
   }
-  if (goods_holding_) out.emplace_back(proto::UiEvent::PutAway{});
-  goods_holding_ = false;
+  if (beside_wants_ != 0 && goods_up_) out.emplace_back(proto::UiEvent::PutAway{});
+  beside_wants_ = 0;
   holding_ = false;
   away_ = false;
   choice_holding_ = false;
@@ -1662,7 +1723,7 @@ void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::
     out.emplace_back(proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::NotNow, "not_ready"});
     return;
   }
-  release_goods();
+  release_beside();
   // The modal layer's holder, the keyboard and the pad with the holder's events (D176): EldenNet moves its own focus.
   GraceUiInputRequest req{};
   req.size = sizeof req;

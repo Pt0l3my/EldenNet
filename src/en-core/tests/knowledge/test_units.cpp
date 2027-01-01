@@ -438,6 +438,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.history.shattering.ruins";
     const bool b224 = e.id == "lore.customs.war.too_strong" || e.id == "lore.things.wayside.false_walls";
     const bool b229 = e.id == "lore.figures.carian.ranni";
+    const bool b240 = e.id == "lore.figures.golden_lineage.serosh";
     const bool b236 = e.id == "lore.figures.carian.pidia" || e.id == "lore.history.age_of_the_tree.storm_king";
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
@@ -467,6 +468,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b224 ? "B224-a-players-own-words"
                         : b229 ? "B229-the-names-they-say"
                         : b236 ? "B236-names-nobody-knows"
+                        : b240 ? "B240-a-hundred-plain-questions"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -616,6 +618,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.further_on.millicent_in_the_snow", "lore.figures.further_on.boggart",
                    "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
+                   "lore.figures.golden_lineage.serosh",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.half_siblings", "lore.figures.golden_lineage.malenia",
                    "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",

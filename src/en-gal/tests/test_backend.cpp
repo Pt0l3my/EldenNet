@@ -1740,6 +1740,8 @@ TEST_CASE("backend: where a body's facing stands, with its guards, and nothing w
   const en::proto::ChrHandle want[] = {handle};
   REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
   CHECK(f->feet == feed.heads[0].pos);
+  CHECK(feed.heads[0].way_known);  // which way they look, for what stands beside them
+  CHECK(feed.heads[0].way == doctest::Approx(2 * std::atan2(0.6f, 0.8f)));
   // How high the head is: of the common body, once it has a pose, and of no other.
   CHECK_FALSE(f->head_m.has_value());
   const float x = f->feet[0], y = f->feet[1], z = f->feet[2];
@@ -1756,6 +1758,9 @@ TEST_CASE("backend: where a body's facing stands, with its guards, and nothing w
 
   turn({0.5f, 0.5f, 0.5f, 0.5f});  // lying, or carried
   CHECK_FALSE(told().has_value());
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK(feed.heads[0].present);
+  CHECK_FALSE(feed.heads[0].way_known);
   turn({0, 0, 0, 0});  // nothing there
   CHECK_FALSE(told().has_value());
   turn({0, 1, 0, 0});

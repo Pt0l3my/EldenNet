@@ -119,6 +119,7 @@ UiEvent event_of(UiEvent::BarkDropped e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::Typing e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::PutAway e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::Buy e) { return UiEvent{e}; }
+UiEvent event_of(UiEvent::Ask e) { return UiEvent{std::move(e)}; }
 
 }  // namespace
 
@@ -208,6 +209,9 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   CHECK(json(event_of(UiEvent::PutAway{})) == json{{"version", 1}, {"put_away", json::object()}});
   round_trip(event_of(UiEvent::Buy{4711}));
   CHECK(json(event_of(UiEvent::Buy{4711})) == json{{"version", 1}, {"buy", {{"ware", 4711}}}});
+  round_trip(event_of(UiEvent::Ask{ChrHandle{0x500}, "See the lamps"}));
+  CHECK(json(event_of(UiEvent::Ask{ChrHandle{0x500}, "See the lamps"})) ==
+        json{{"version", 1}, {"ask", {{"body", 0x500}, {"words", "See the lamps"}}}});
   CHECK(json(event_of(UiEvent::Typing{})) == json{{"version", 1}, {"typing", json::object()}});  // that, and no words
   CHECK(json(event_of(UiEvent::BarkDropped{41, BarkDrop::Late}))["bark_dropped"]["reason"] == "late");
   CHECK(json(event_of(UiEvent::Choose{4, ChoiceAnswer::Keep}))["choose"]["answer"] == "keep");
@@ -250,10 +254,10 @@ TEST_CASE("malformed forms are refused, naming the path and the problem") {
   // Exactly one kind.
   CHECK(refusal<UiEvent>(json{{"version", 1}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\" and \"buy\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\", \"buy\" and \"ask\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"skip", json::object()}, {"submit", json::object()}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\" and \"buy\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\", \"typing\", \"put_away\", \"buy\" and \"ask\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"gesture", json::object()}}) == "UiEvent: has an unknown field \"gesture\"");
 
   // Each field of its own type, by its path.
