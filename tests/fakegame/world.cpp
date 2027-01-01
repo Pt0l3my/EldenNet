@@ -2188,6 +2188,13 @@ void FG::SettleTask::run(const FrameInfo* frame) {
 
 namespace {
 
+// --compass-switch 1: the switch once more, by way of the part of the board that it lies in (0x38 in the one at 0x1038),
+// from a function of its own, as the game LIKELY sets it: what a survey that follows a part's address is to find.
+__declspec(noinline) void set_part(std::uint8_t* part, std::uint8_t on) {
+  volatile std::uint8_t* const at = part + 0x38;
+  *at = on;
+}
+
 // --view-turns: the heading at this second of the world, the switch, and the strip's place: four units a degree, from 640
 // on, beginning again after a whole turn; and something small beside it that counts on whatever the view does.
 void turn_the_view(float world_s, bool shown) {
@@ -2228,6 +2235,7 @@ void turn_the_view(float world_s, bool shown) {
     std::memcpy(w.compass + 0x1068, &covered, 1);
   }
   if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
+  if (how == 1) set_part(w.compass + 0x1038, on);
   wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
   if (!off.empty()) {

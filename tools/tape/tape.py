@@ -172,7 +172,8 @@ class Tape:
                     need(1)
                     n = data[i]
                     i += 1
-                    # Schema 2: the list's distance (negative: none) and a byte of bits (1 on screen, 2 dead) as well.
+                    # Schema 2: the list's distance (negative: none) and a byte of bits as well (1 on screen, 2 dead, 4
+                    # summoned; since package 78: 8 the near list leaves it out, 16 the job looks for it).
                     each, shape = (24, "<QQII") if self.schema == 1 else (29, "<QQIIfB")
                     need(n * each)
                     nears = [struct.unpack_from(shape, data, i + c * each) for c in range(n)]

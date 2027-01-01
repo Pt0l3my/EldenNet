@@ -175,6 +175,28 @@ TEST_CASE("job file: whose bodies the job's look goes after, in every set the ga
   CHECK(job->bodies_of == std::vector<std::uint32_t>{543'430'010, 533'181'010});
 }
 
+TEST_CASE("job file: package 78's job goes after three who invade, and asks who sets the byte of the board's part") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    const bool invader = name == "p78-invader";
+    CHECK(job->bodies_of.size() == (invader ? 8 : 0));
+    CHECK(job->part == (invader ? std::optional(std::array<std::uint32_t, 2>{0x1038, 0x38}) : std::nullopt));
+    if (!invader) continue;
+    ++seen;
+    CHECK(job->bodies);
+    CHECK_FALSE(job->turns);
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == 10);
+    CHECK(job->watches == std::vector<Watch>{{Object::Parts, 0, 0x400, false, 13}, {Object::NearParts, 0, 0x100, false, 3},
+                                             {Object::NearParts, 0, 0x400, false, 13}, {Object::NearParts, 0, 0x400, false, 16}});
+    check_limits(*job, false);
+  }
+  CHECK(seen == 1);
+}
+
 TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
   std::uint32_t seen = 0;
   for (const auto& [name, text] : kAllJobs) {
@@ -183,7 +205,7 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
     const bool after = name == "p77-compass", steps = name == "p77-steps";
     CHECK(job->turns == (name == "p70-compass" || name == "p75-compass" || after || steps));
     CHECK((job->place[0] != 0) == (name == "p75-compass" || steps));  // these look for a place alone, at one stage
-    CHECK(job->uses == (after || steps ? std::vector<std::uint32_t>{0x1068, 0x1070, 0x1074} : std::vector<std::uint32_t>{}));
+    CHECK(job->uses == (after || steps || name == "p78-invader" ? std::vector<std::uint32_t>{0x1068, 0x1070, 0x1074} : std::vector<std::uint32_t>{}));
     if (!job->turns || job->place[0] != 0) continue;
     ++seen;
     std::vector<std::uint32_t> stages;

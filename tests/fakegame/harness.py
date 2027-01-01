@@ -19121,7 +19121,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19933,7 +19933,8 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 def job_bodies(d, family):
     """The characters asked for by their handles: each row by its column, by how it came to be asked for (1 a bar, 2 the
-    talk, 3 the set of the summoned, 4 called to a fight); and of the eight nearest every one found at the near list's
+    talk, 3 the set of the summoned, 4 called to a fight, 6 the job names their row or their type is an invader's, 7 the
+    player's lock); and of the eight nearest every one found at the near list's
     own address, all of them in the one family (0 a place with a set of its own, 1 the open field)."""
     f, failures = d.get("layout_reads") or {}, []
     columns = ("who", "how", "state", "near", "kind", "entity", "type", "team", "dead", "health", "on",
@@ -19951,7 +19952,7 @@ def job_bodies(d, family):
     ash = [r for r in rows if r["how"] == 3]
     need(ash and {(r["who"], r["near"], r["kind"]) for r in ash} == {(ash[0]["who"], 0, 81700)},
          "who stands on the set of the summoned: %s" % ash, failures)
-    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
+    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5, 6, 7)}
 
 
 def called_of(by):
@@ -20338,6 +20339,45 @@ def job_steps(result, d, foes, pictured, folder):
     return failures + check_pack(result, "p77-steps", folder)
 
 
+def job_invader(result, d, foes, pictured, folder):
+    """Somebody who invades (package 78): the near list leaves them out until they are sent home; the look finds them all the
+    while, by their row, in the open field's list of bodies, with their type and their team, and so does the player's lock;
+    the report says in which set they stand; the tape names them from the first look on and follows them; who helps, whom
+    the near list has, is told by their row too; and the log has the functions that set the byte of the board's part."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p78-invader")[0].decode())
+    more, by = job_bodies(d, 1)
+    failures += more
+    sought = [(r["kind"], r["near"], r["type"], r["team"], r["dead"]) for r in by[6]]
+    need(sorted(sought) == [(533181010, 1, 5, 12, 0), (543430010, 0, 9, 27, 0), (543430010, 1, 9, 27, 0)],
+         "who was looked for by their rows: %s" % by[6], failures)
+    foe = [r for r in by[6] if r["kind"] == 543430010]
+    need(len({r["who"] for r in foe}) == 1 and all(r["looks"] > 50 for r in foe), "the invader's looks: %s" % foe, failures)
+    need({r["who"] for r in by[7]} == {r["who"] for r in foe} and [r["near"] for r in by[7]] == [0, 1],
+         "whom the lock names: %s" % by[7], failures)
+    sets = (d.get("layout_reads") or {}).get("bodies_sets") or []
+    need(foe and len(sets) >= foe[0]["who"] and sets[foe[0]["who"] - 1] == 0x73, "the sets: %s" % sets, failures)
+    failures += compass_users(result)
+    told = [e for e in result.events("ELDENNET", "read") if e.get("stage") in ("part", "setter")]
+    need(told and told[0]["stage"] == "part" and int(told[0]["setters"]) == len(told) - 1 and
+         any(e["how"] == "writes" and e["depth"] == "1" for e in told[1:]), "who sets the part's byte: %s" % told, failures)
+    tool, _ = load_tape_tool()
+    with open(os.path.join(folder, "lodestar-tape.bin"), "rb") as f:
+        tape = tool.Tape(f.read())
+    flags, handle = [], None
+    for record in tape.records():
+        if record[0] != tool.NEAR:
+            continue
+        for one in record[1]:
+            if one[3] == 543430010:
+                handle = one[0]
+                flags.append(one[5] & (8 | 16))
+    need(flags and flags[0] == 24 and flags[-1] == 16 and sorted(flags, reverse=True) == flags,
+         "the invader in the tape's list: %s ... %s" % (flags[:3], flags[-3:]), failures)
+    need(handle is None or handle >> 20 & 0xFF == 0x73, "the invader's handle names another set", failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p78-invader", folder)
+
+
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
 # the mark; the head's joint; and the mark's place.
 STANCE_ROAD = (0x3B0, 0x1D8, 0x28)  # --joints: from the body to its bones in the world, 48 bytes each
@@ -20502,6 +20542,10 @@ JOB_CASES = {
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
     # asked again by its first.)
+    # (Presses fall near 3, 8, 13 and so on to 48 s of the world; the lock is on before the second, the fifth and the eighth.)
+    "p78-invader": ("5", ["--sets", "2", "--near-apart", "1", "--near-left", "9,27,30", "--near-rows", "543430010,533181010",
+                          "--lock-spans", "5,10,20,25,35,40", "--view-turns", "0,100", "--compass-switch", "1",
+                          "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_invader),
     "p77-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
@@ -20618,7 +20662,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p78-invader", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20639,7 +20683,7 @@ for number, job in enumerate(READ_JOBS, 1):
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
                                   read_window_gal if job == "p77-visit" else
-                                  read_steps_gal if job == "p77-steps" else read_drawn_gal if job.startswith("p77-") else
+                                  read_steps_gal if job in ("p77-steps", "p78-invader") else read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),
