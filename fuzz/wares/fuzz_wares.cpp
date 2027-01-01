@@ -313,6 +313,7 @@ class Shop {
     if ((more & 64) != 0) t.stock_flag = 6;
     if ((more & 48) != 0) t.offered = (more & 48) != 16;
     if ((more & 8) != 0) t.order = 1 + t.number * 7 % 11;
+    if ((more & 16) != 0) t.sell = static_cast<std::int32_t>(in.byte()) * 100 - 100;
     (void)t.text.try_assign(words(in, proto::kWareText));
     if (asked_ && asked_->kind == WaresAsk::Kind::Goods && t.ref == asked_->ref) {
       if (told_n_++ >= proto::kWaresMost) return;  // more are never told
@@ -508,8 +509,14 @@ void order(In in) {
   for (auto& p : places) {
     if (const std::uint32_t at = in.byte(); at % 3 != 0) p = at;
   }
-  const bool search = in.byte() % 2 == 0;
-  WaresOrder o(places, search);
+  const std::uint32_t how = in.byte();
+  const bool search = how % 2 == 0;
+  WaresOrder::Places worths;
+  for (std::size_t k = 0; k < worths.size(); ++k) {
+    if (how >> (k + 1) & 1u) worths[k] = 4 * in.byte();
+  }
+  WaresOrder o(places, search, worths);
+  std::size_t own_worths = 0, valued = 0;
   std::size_t own = 0, held = 0;
   bool across = false;
   for (std::size_t turn = 0;; ++turn) {
@@ -529,6 +536,16 @@ void order(In in) {
     for (const auto& a : aparts) {
       if (a.sorts > a.runs || a.runs > a.rows || a.chance > a.rows) fail("more of a byte's than there are");
       if (a.place >= a.by && a.place - a.by < 4) fail("the number told as what stands beside it");
+    }
+    for (const auto& w : o.worths()) {
+      if (w.none + w.zero + w.some + w.odd != w.rows || w.sums > w.some || w.round > w.some) fail("more sums than there are things");
+      if (w.holds && (w.rows < kOrderLeast || w.odd != 0 || w.some == 0)) fail("sums where none can be");
+      if (!worths[static_cast<std::size_t>(w.thing)] || (!w.own && (!search || !w.holds))) fail("sums of a kind that has no place");
+      own_worths += w.own ? 1 : 0;
+      valued += w.own && w.holds ? 1 : 0;
+    }
+    for (const proto::ItemKind k : o.valued()) {
+      if (!worths[static_cast<std::size_t>(k)] || valued-- == 0) fail("a kind with sums that has none");
     }
     for (const proto::ItemKind k : o.held()) {
       if (!places[static_cast<std::size_t>(k)] || held-- == 0) fail("a kind in order that isn't");
@@ -553,11 +570,15 @@ void order(In in) {
         t.tab = is % 11 == 10 ? std::nullopt : std::optional(static_cast<proto::WareTab>(r % sorts % proto::kWareTabs.size()));
         t.bytes = in.byte() % 3 == 0 ? is : 40;
         for (std::uint32_t i = 0; i < t.bytes; ++i) t.raw[i] = static_cast<std::byte>(i % 4 == 0 ? r % sorts * by : i % 4 == 1 ? is : 0);
+        t.sell = is % 13 == 12 ? std::nullopt : std::optional(by % 5 == 0 ? static_cast<std::int32_t>(is) - 2 : 10 * static_cast<std::int32_t>(is % 9));
         o.told(t);
       }
       t.what = WaresTold::What::End;
       o.told(t);
     }
+  }
+  if (own_worths != static_cast<std::size_t>(std::ranges::count_if(worths, [](const auto& p) { return p.has_value(); }))) {
+    fail("not one count of sums for each kind");
   }
   if (own != static_cast<std::size_t>(std::ranges::count_if(places, [](const auto& p) { return p.has_value(); }))) {
     fail("not one note for each kind");

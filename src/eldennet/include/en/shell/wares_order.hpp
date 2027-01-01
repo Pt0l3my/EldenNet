@@ -10,6 +10,11 @@
 // player's own page for selling, 2027-01-01). LIKELY another number of each thing says where: no larger than a byte, and the
 // same for those that stand together. No place is known for it, so a build that looks for places looks for that one too.
 //
+// And whether the place where LIKELY stands what a thing sells for can hold that: a sum of runes for a good part of the
+// things or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is.
+// That it is the sum a merchant gives shows only a sale (and, the other way about, a shop: nothing sells for more than it
+// costs, which wares.hpp counts).
+//
 // Pure; T6's, once a session, in every build. Of the rows it keeps nothing, and a note has places and counts, and no
 // number of a row.
 #include <array>
@@ -28,13 +33,17 @@ inline constexpr std::uint32_t kOrderLeast = 24;  // read, or nothing is said of
 inline constexpr std::uint32_t kOrderRefs = 0x4000'0000;  // its questions' numbers have this bit, a shop's never
 inline constexpr std::size_t kOrderTold = 3;  // other places that could be it, the best first, where they are looked for
 inline constexpr std::size_t kApartTold = 5;  // bytes that could be what the lines are drawn by, likewise
+inline constexpr std::size_t kWorthTold = 3;  // places that could be what things sell for, likewise
+inline constexpr std::int32_t kWorthMost = 1'000'000;  // runes: more than any one thing brings
 
 class WaresOrder {
  public:
   // The layout's place of a kind's number, or none for a kind that has none: not looked at, and never in order.
   using Places = std::array<std::optional<std::uint32_t>, proto::kItemKinds>;
-  // `search`: every other place of the rows is looked at as well, for a build that finds out what stands where.
-  WaresOrder(const Places& places, bool search) : places_(places), search_(search) {}
+  // `worths`: of what a kind's things sell for, likewise. `search`: every other place of the rows is looked at as well, for
+  // a build that finds out what stands where.
+  WaresOrder(const Places& places, bool search, const Places& worths = {})
+      : places_(places), worths_(worths), search_(search) {}
 
   struct Note {
     proto::ItemKind thing{};
@@ -59,6 +68,21 @@ class WaresOrder {
     std::uint32_t rows = 0, sorts = 0, runs = 0, chance = 0;
     friend bool operator==(const Apart&, const Apart&) = default;
   };
+  // What the rows have at the place of what a thing sells for.
+  struct Worth {
+    proto::ItemKind thing{};
+    std::uint32_t place = 0;
+    bool own = false;           // the layout's
+    std::uint32_t rows = 0;     // read
+    std::uint32_t none = 0;     // of them, with the mark for none (-1)
+    std::uint32_t zero = 0;
+    std::uint32_t some = 0;     // with a sum
+    std::uint32_t odd = 0;      // with what is none of these
+    std::uint32_t sums = 0;     // different ones
+    std::uint32_t round = 0;    // things with a sum that ten divides
+    bool holds = false;
+    friend bool operator==(const Worth&, const Worth&) = default;
+  };
   // Of all kinds that hold, once: whether one number sorts across the tabs as well. The tabs in the order of their
   // middle numbers, and runs and chance as above, with the tabs for sorts.
   struct Across {
@@ -72,6 +96,9 @@ class WaresOrder {
   bool step();
   // A kind whose goods can be put in order; each given out once.
   [[nodiscard]] std::vector<proto::ItemKind> held() { return std::exchange(held_, {}); }
+  // A kind whose place can hold what its things sell for; each given out once.
+  [[nodiscard]] std::vector<proto::ItemKind> valued() { return std::exchange(valued_, {}); }
+  [[nodiscard]] std::vector<Worth> worths() { return std::exchange(worth_notes_, {}); }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
   [[nodiscard]] std::vector<Apart> aparts() { return std::exchange(aparts_, {}); }
   [[nodiscard]] std::optional<Across> across() { return std::exchange(across_, std::nullopt); }
@@ -81,19 +108,22 @@ class WaresOrder {
     std::uint32_t row = 0;
     std::optional<std::uint32_t> order, group;
     std::optional<proto::WareTab> tab;
+    std::optional<std::int32_t> sell;
     std::vector<std::byte> bytes;  // where other places are looked for
   };
   struct Numbered {
     std::uint32_t number = 0, sort = 0, row = 0;
   };
-  // Runs, sorts and what chance would give, of numbered things.
-  static void count(std::vector<Numbered>& of, Note& out);
+  // Runs, sorts and what chance would give, of numbered things. Given back: the pairs of one sort, each counted both ways.
+  static std::uint64_t count(std::vector<Numbered>& of, Note& out);
   [[nodiscard]] Note look(std::uint32_t place, bool own) const;
-  void gather();
+  [[nodiscard]] Worth look_worth(std::uint32_t place, bool own) const;
+  void gather_order();
+  void gather_worth();
   void apart(std::uint32_t by, std::size_t bytes);
   void finish();
 
-  Places places_;
+  Places places_, worths_;
   bool search_;
   std::size_t kind_ = 0;
   enum class Now : std::uint8_t { Begin, Rows, Over } now_ = Now::Begin;
@@ -102,9 +132,10 @@ class WaresOrder {
   std::vector<Row> rows_;
   std::vector<Numbered> all_;  // of the kinds that hold, with their tabs for sorts
   std::uint32_t kinds_ = 0;
-  std::vector<proto::ItemKind> held_;
+  std::vector<proto::ItemKind> held_, valued_;
   std::vector<Note> notes_;
   std::vector<Apart> aparts_;
+  std::vector<Worth> worth_notes_;
   std::optional<Across> across_;
 };
 

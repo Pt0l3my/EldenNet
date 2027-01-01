@@ -289,6 +289,11 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
     ++counts_.odd;
     if (counted) ++counts_.bare;
   }
+  if (const std::int64_t sell = told.sell.value_or(0); sell > 0) {
+    ++counts_.sells;
+    const bool runes = told.coin.value_or(0) == 0 && told.price.value_or(0) > 0;
+    if (runes && sell * std::max<std::int64_t>(1, told.set.value_or(1)) > *told.price) ++counts_.dear;
+  }
   ++counts_.things[told.thing ? static_cast<std::size_t>(*told.thing) : proto::kItemKinds];
   if (!told.offered || told.got != WaresTold::Got::Read || (counted && told.stock_flag != 0 && !told.sold)) {
     ++counts_.unsure;

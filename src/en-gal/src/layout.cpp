@@ -696,10 +696,11 @@ WaresLayout read_wares(const toml::table& table, Errors& errors) {
     if (const toml::table* sheet = one.table("sheet", true)) {
       read_param(*sheet, std::string(kWareThings[k]), path + ".sheet", errors, thing.sheet);
       const auto known = [&](const FieldLayout& x) {
-        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order");
+        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order" ||
+                            (x.name == "sell" && x.type == FieldType::I32));
       };
       if (!thing.sheet.field("icon") || !std::ranges::all_of(thing.sheet.fields, known)) {
-        errors.add(path + ".sheet.fields", "must be icon and, where known, group and order (whole numbers)");
+        errors.add(path + ".sheet.fields", "must be icon and, where known, group, order and sell (i32; whole numbers)");
       }
       if (thing.sheet.row_size > proto::kWareRow) errors.add(path + ".sheet.row_size", "is larger than a thing's row may be");
       if (!thing.groups.empty() && !thing.sheet.field("group") == (thing.div == 0)) {

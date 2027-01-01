@@ -6711,7 +6711,7 @@ rows = 40
 row_size = 0x40
 type_mark = 0xF09D9A79
 status = "confirmed"
-fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" } }
+fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" }, sell = { off = 0x14, ty = "i32" } }
 '''
 SHOP_WORDS = ("kettle", "storm lantern", "almanac", "letter", "loaf", "parcel", "tongue", "harbours", "ferries")
 
@@ -6735,9 +6735,10 @@ def check_wares(r):
     # Eight rows: one whose flag isn't set, one that is sold, and two with no name to tell (one of no kind that is known).
     need(len(goods) == 1 and {k: goods[0].get(k) for k in
                               ("asked", "rows", "held", "unsure", "nameless", "strange", "flagged", "finite", "odd", "icons",
-                               "goods", "unknown")} ==
+                               "sells", "dear", "goods", "unknown")} ==
          {"asked": "8", "rows": "8", "held": "4", "unsure": "0", "nameless": "2", "strange": "1",
-          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "goods": "7", "unknown": "1"}, "the shop: %s" % goods, failures)
+          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "sells": "5", "dear": "0", "goods": "7", "unknown": "1"},
+         "the shop: %s" % goods, failures)
     shown = [e for e in told if e.get("what") == "shown"]
     need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
          "what there was to see: %s" % shown, failures)
@@ -6782,6 +6783,12 @@ def check_wares_order(r):
                                                               "runs")} ==
          {"of": "goods", "place": "32", "own": "1", "holds": "1", "rows": "40", "held": "40", "numbers": "40", "sorts": "8",
           "runs": "9"}, "the goods' order: %s" % orders, failures)
+    # And the place of what they sell for can hold that; no other can.
+    worths = [{k: v for k, v in e.items() if k not in ("t", "what")} for e in told if e.get("what") == "worth"]
+    need(len(worths) == 1 and {k: worths[0].get(k) for k in ("of", "place", "own", "holds", "rows", "none", "zero", "some", "odd",
+                                                              "sums", "round")} ==
+         {"of": "goods", "place": "20", "own": "1", "holds": "1", "rows": "40", "none": "5", "zero": "5", "some": "30", "odd": "0",
+          "sums": "4", "round": "25"}, "what the goods sell for: %s" % worths, failures)
     across = [e for e in told if e.get("what") == "across"]
     need(len(across) == 1 and (across[0].get("kinds"), across[0].get("rows")) == ("1", "40"), "across: %s" % across, failures)
     need(not any(e.get("what") == "goods" for e in told), "a shop was read", failures)

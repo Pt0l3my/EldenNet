@@ -550,7 +550,13 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
-                  "must be icon and, where known, group and order (whole numbers)"));
+                  "must be icon and, where known, group, order and sell (i32; whole numbers)"));
+  const auto sums = load_layout(gated(), with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"i32\" } }"), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(sums.has_value());
+  CHECK(sums->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Goods)]->sheet.field("sell")->off == 0x14);
+  CHECK(has_error(refusal(with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"u32\" } }")),
+                  "layout.toml: wares.goods.sheet.fields", "must be icon and"));  // it has a mark below 0
   CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
   std::string twice = goods;
   while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");
