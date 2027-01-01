@@ -240,6 +240,9 @@ struct Options {
   // With --talk-keys, which reads the key.
   std::vector<std::uint32_t> talk_keys;
   std::vector<std::wstring> talk_says;
+  // --talk-turn N,MS: the right mouse button goes down just before the text typed to the Nth window (from 1), moves the
+  // mouse a little, and comes up MS milliseconds later: a player who looks round while their answer is on its way.
+  std::vector<std::uint32_t> talk_turn;
   bool talk_waits = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
@@ -576,6 +579,7 @@ struct ListKeys {
 };
 ListKeys read_list_keys(HWND window);
 void talk_keys(const ListKeys& keys);          // ... for the window that is up, at the world's next frame
+std::size_t talk_window_now();                 // the number of the talk's window that is up, or was last (from 1)
 const std::wstring* talk_says_now();           // --talk-says: what the player types at this frame, once
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
@@ -594,6 +598,8 @@ void grace_copy(std::uint64_t frame);
 void pad_chord_frame(std::uint64_t frame);
 // --pointer and --pad-at: called every frame; each step at its frame, a move checked and corrected on later frames.
 void pointer_frame(std::uint64_t frame, HWND window);
+// --talk-turn: the right mouse button, down or up, and the mouse moved a little with it.
+void turn_by_hand(bool down);
 void pad_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.

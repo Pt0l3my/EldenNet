@@ -289,6 +289,20 @@ When there is no reply to show, "…" stands in its place.
 - **Talk with named characters** must be on, on Behaviour › Conversation.
 - Content packs must show your files as loaded: a refused file of yours can stop all of EldenNet's content loading.
 
+## When the game's list is left to you
+
+EldenNet chooses a line for you only when nothing about it is in doubt. Where anything is, a message names the line, and
+you choose it in the game's own window. The usual reasons:
+
+- **Answer the game's lists and questions in your own words** must be on, on Settings › Interface. It is off at first,
+  and only a test build has it for now.
+- You must have allowed it, under **The game's lists** on GraceUI › Installed mods. That table names the keys.
+- The game must have its own first keys for its menus: the up and down arrows, and **E** to choose. If you have changed
+  them in the game, choose by hand.
+- While you turn the camera nothing is pressed. It goes on when you let go, unless you turn for longer than 15 seconds.
+- If the game once chose another line than the one meant, EldenNet chooses nothing more until you start the game again.
+  Please report that one: see [Reporting a bug](doc:troubleshooting#Reporting a bug).
+
 ## When words do not stand over somebody's head
 
 - **Floating Text** must be on, on Settings › Interface.

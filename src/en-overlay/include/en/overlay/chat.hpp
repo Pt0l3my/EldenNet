@@ -200,7 +200,7 @@ class Surfaces {
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
   // The box has the mouse and lent it to the game, for the camera (Ctrl, or the right button held): now, or for a while
-  // that began and ended since the step before, which the last event alone wouldn't tell.
+  // that began and ended since the step before: the light of the game's list goes with the mouse (en/shell/line_taps.hpp).
   [[nodiscard]] bool turns() const noexcept { return holding_ && ((mouse_asked_ && !mouse_) || looking_ || turned_); }
   // Before a step's events are taken.
   void begin_events() noexcept { turned_ = false; }

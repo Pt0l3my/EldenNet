@@ -86,7 +86,9 @@ std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& see
     stop();
     return over;
   }
-  if (hand.turns && !end_ && pick_.busy() && !chose_) {
+  // At the wake that hears of its end, the camera turned until a moment ago: the light may have moved since the last look.
+  const bool turned = std::exchange(turned_, hand.turns) || hand.turns;
+  if (turned && !end_ && pick_.busy() && !chose_) {
     // A tap under way was let go, and nobody knows whether the game had read it: the next look at the light tells.
     pick_.stop();
     (void)pick_.begin(wanted_, lines_, now);

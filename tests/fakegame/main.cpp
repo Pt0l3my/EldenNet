@@ -483,6 +483,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
     else if (n == L"--talk-keys") ok = p.numbers(o.talk_keys);
     else if (n == L"--talk-waits") o.talk_waits = true;
+    else if (n == L"--talk-turn") ok = p.numbers(o.talk_turn) && o.talk_turn.size() == 2;
     else if (n == L"--talk-says") {
       std::wstring list;
       ok = p.value(list);
@@ -895,6 +896,7 @@ int run(HINSTANCE instance) {
   bool saw_title = false;
   bool saw_world = false;
   std::uint64_t change_frame = 0;  // --end-on-change: the frame that first saw the sheet changed
+  std::uint64_t turn_until = 0;    // --talk-turn: when the right button comes up again
   bool by_hand = false;  // the frame before pressed or typed something: its time is the presses' own waits
   while (!g_quit && (o.forever || frame < o.frames)) {
     ++frame;
@@ -947,7 +949,17 @@ int run(HINSTANCE instance) {
     }
     if (!o.talk_keys.empty() && window != nullptr) {
       talk_keys(read_list_keys(window));
+      if (turn_until != 0 && GetTickCount64() >= turn_until) {
+        turn_by_hand(false);
+        status("talk_turn what=over frame=%llu", static_cast<unsigned long long>(frame));
+        turn_until = 0;
+      }
       if (const std::wstring* const text = talk_says_now()) {
+        if (o.talk_turn.size() == 2 && o.talk_turn[0] == talk_window_now()) {
+          turn_by_hand(true);
+          status("talk_turn what=begun frame=%llu", static_cast<unsigned long long>(frame));
+          turn_until = GetTickCount64() + o.talk_turn[1];
+        }
         type_into(window, *text);
         press_key_into(window, VK_RETURN, 0x1C);
         by_hand = true;
