@@ -6602,7 +6602,7 @@ for name, check, writer, settings, span, more in (
 
 # The same with the files of a test package (EN_HAND_PLAY=turn) and a whole talk of ours over GraceUI: B pressed behind the
 # third character near, who is the test persona's here and known to stand free (`pose`), a line sent, a reply shown, and
-# Escape. They turn while the box is open, follow the player's walk round them, and stand as before some seconds after it.
+# Escape. They turn when they speak, follow the player's walk round them, and stand as before some seconds after it.
 def install_talk_turn(free):
     def then(paths):
         install_talk(paths)
@@ -6619,7 +6619,7 @@ def install_talk_turn(free):
 
 
 def check_talk_turns(r):
-    """Somebody who stands free turns to the player while a talk of ours is open, and is given back at its end."""
+    """Somebody who stands free turns to the player with their first words, and is given back at the talk's end."""
     failures = check_talk(r)
     by, off = turn_lines(r, failures)
     need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
@@ -6627,11 +6627,15 @@ def check_talk_turns(r):
     if not failures:
         begun, over = by["begun"][0], by["over"][0]
         opened = next(e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened")
-        closed = next(e for e in r.events("ELDENNET", "chat") if e.get("what") == "close")
-        print("begun %s after the box, over %s after it closed" % (begun.get("t"), over.get("t")))
-        need(opened and closed and 150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        spoke = next(e for e in r.events("ELDENNET", "commit") if e.get("kind") == "npc_said")
+        print("the box %s, their words %s, the turn %s to %s" % tuple(e.get("t") for e in (opened, spoke, begun, over)))
+        need(150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        # With their words, not with the box (O261, the owner's note of 2027-01-01).
+        need(0 <= int(begun["t"]) - int(spoke["t"]) <= 1_500, "the turn began at %s, their words came at %s" %
+             (begun["t"], spoke["t"]), failures)
+        # By a slide, however far round the walk has taken them by then.
         need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and
-             600 <= int(over["back_ms"]) <= 2_600, "the turn: %s" % over, failures)
+             int(over["back_ms"]) <= 2_600 and abs(off[-2]) < 30, "the turn: %s, drawn %s" % (over, off), failures)
     return failures
 
 
