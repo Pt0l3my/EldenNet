@@ -556,7 +556,8 @@ bool hangs_on_reply(std::span<const std::string> words) {
 }
 
 // Whether a line is a bare question ("Why?", "Against whom?", "Hunt what?"; Lore's B232): it asks on and names nothing,
-// for every word of it is a small one or the speaker's own last. What is asked of the speaker ("And you?") is none.
+// for every word of it is a small one or the speaker's own last. What is asked of the speaker ("And you?") is none, nor
+// what points at somebody ("Who is he?"), though nearly every reply has such a word in it.
 bool bare_question(std::string_view line, std::span<const std::string> words, std::span<const std::string> reply) {
   static constexpr auto kAsking = std::to_array<std::string_view>(
       {"who", "whom", "whose", "what", "which", "when", "where", "why", "how"});
@@ -571,10 +572,13 @@ bool bare_question(std::string_view line, std::span<const std::string> words, st
        "came", "go", "get", "got", "way", "next", "make", "made", "give", "given", "say", "said", "mean", "happen",
        "happened", "i", "me", "we", "us", "between", "among", "under", "through", "off", "down", "until", "while",
        "because", "yes", "oh", "well"});
+  static constexpr auto kYou = std::to_array<std::string_view>(
+      {"you", "your", "yours", "yourself", "yourselves", "youre", "youve", "youll", "youd"});
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
   const auto asking = [&](const std::string& w) { return among(kAsking, w); };
   const auto is_small = [&](const std::string& w) {
-    return asking(w) || among(kSmall, w) || phrase_in(std::span(&w, 1), reply);
+    if (asking(w) || among(kSmall, w)) return true;
+    return !among(kYou, w) && points_at(w) == Points::Nobody && phrase_in(std::span(&w, 1), reply);
   };
   const std::size_t end = line.find_last_not_of(" \t\n");
   const bool asks = (end != std::string_view::npos && line[end] == '?') || std::ranges::any_of(words, asking);

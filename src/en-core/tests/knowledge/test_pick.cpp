@@ -2009,10 +2009,18 @@ TEST_CASE("B232: a bare question, a he and a named land keep to what the talk is
     CHECK_FALSE(has(told(w, {other}, {"bread"}), "bread"));
   }
   CHECK_FALSE(has(told(world(""), {"Why?"}, {"bread"}), "bread"));
+  // Nearly every reply says "you", and one on somebody "he": neither makes the question a bare one.
+  const std::string of_him = "He was here with you, and that's your own.";
+  for (const char* other : {"And you?", "How are you?", "Who are you?", "And yours?", "What of your own?"}) {
+    CHECK_FALSE(has(told(w, {other}, {"bread"}, of_him), "bread"));
+  }
+  CHECK(has(told(w, {"Here?"}, {"bread"}, of_him), "bread=3"));
   // "He" is somebody: what was told of bread doesn't stay for him.
   CHECK(has(told(w, {"Is it good?"}, {"bread", "baker"}), "bread=3"));
   CHECK_FALSE(has(told(w, {"Is he good?"}, {"bread", "baker"}), "bread"));
   CHECK(has(told(w, {"Is he good?"}, {"bread", "baker"}), "baker=3"));
+  CHECK_FALSE(has(told(w, {"Who is he?"}, {"bread", "baker"}, of_him), "bread"));
+  CHECK(has(told(w, {"Who is he?"}, {"bread", "baker"}, of_him), "baker=3"));
   // What they told of themselves stays for a question that asks on, and for nothing else.
   CHECK(has(told(w, {"Who put you in that chain?"}, {}), "me_chain"));
   CHECK(has(told(w, {"By whom?"}, {"me_chain"}), "me_chain"));
