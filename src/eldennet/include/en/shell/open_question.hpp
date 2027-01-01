@@ -39,8 +39,8 @@ class OpenQuestion {
 
   // Its id is Ui::talk_window_number. Its answers are as many as the lines on the screen, in their order, or none: it
   // isn't known which it is. One that isn't sure holds by the number of lines alone, and has no words. Whole is certain
-  // enough to choose from: the window's kind was read, no other list can stand there, all that was asked of any of its
-  // entries is known, and the reader left nothing out.
+  // enough to choose from: the window's kind was read, no other list can stand there, the reader left nothing out, and
+  // each of the lines is sure. An entry that nobody can tell of is none of them where there are only as many as hold.
   using Question = core::GameQuestion;
   using Answer = core::GameAnswer;
   // For the log, one for each window: numbers and fixed words.

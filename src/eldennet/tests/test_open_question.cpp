@@ -2,6 +2,7 @@
 // lines; and what isn't told, since it isn't certain. The game and the reader are stand-ins; every word is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <random>
@@ -380,12 +381,12 @@ TEST_CASE("open question: both kinds' places hold something, and the kind, once 
   CHECK(g.words() == kMain);
   CHECK(g.q.now()->whole);
   g.choose(1);
-  // Only what is known of all its entries may be chosen from, though one that holds no more isn't on the screen.
+  // An entry that nobody can tell of isn't on the screen where there are only as many lines as hold.
   g.lists[0].rows.push_back({12, "", false});
   g.offer(kKeeper);
   g.up(Lines{3, 0}, Lines{2, 1});
   CHECK(g.words() == kMain);
-  CHECK_FALSE(g.q.now()->whole);
+  CHECK(g.q.now()->whole);
   g.choose(1);
   g.lists[0].rows.pop_back();
   g.whole = false;
@@ -594,6 +595,38 @@ TEST_CASE("open question: one that can't stand there by the way is told, and nev
   CHECK(g.notes() == std::vector<std::string>{"only known"});
 }
 
+// The merchant of the owner's round of prealpha.24: six entries, of one of which nobody knows whether it holds, and
+// five lines on the screen each time.
+TEST_CASE("open question: a list with one entry that hangs on something unknown") {
+  for (const bool there : {false, true}) {
+    CAPTURE(there);
+    Game g;
+    g.s.ui.talk_kind = proto::Ui::Window::List;
+    g.lists = {list_of({{1, "Buy lamps", true}, {2, "Sell", true}, {3, "", false}, {4, "Ask after the ford", true},
+                        {5, "Ask after the bell", true}, {9, "Leave", true}})};
+    g.offer(kKeeper);
+    g.up(Lines{static_cast<std::uint8_t>(there ? 6 : 5), 0});
+    REQUIRE(g.known());
+    CHECK(g.words() == (there ? Words{"Buy lamps", "Sell", "", "Ask after the ford", "Ask after the bell", "Leave"}
+                              : Words{"Buy lamps", "Sell", "Ask after the ford", "Ask after the bell", "Leave"}));
+    CHECK(g.q.now()->whole == !there);  // where it stands there too, the player chooses by hand
+    // The reader left something out: then nothing is certain.
+    g.choose(4);
+    g.whole = false;
+    g.offer(kKeeper);
+    g.up(Lines{static_cast<std::uint8_t>(there ? 6 : 5), 0});
+    REQUIRE(g.known());
+    CHECK_FALSE(g.q.now()->whole);
+  }
+  // Of two such entries one may be there: nobody can tell which.
+  Game g;
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.lists = {list_of({{1, "Buy lamps", true}, {2, "", false}, {3, "", false}, {9, "Leave", true}})};
+  g.offer(kKeeper);
+  g.up(Lines{3, 0});
+  CHECK_FALSE(g.known());
+}
+
 // Talks made up by chance and played as a script would: what stands there is known here, and what is told is held against
 // it. Each yes or no comes in its own window, in a list's, or now this way and now that.
 TEST_CASE("open question: random talks: what may be chosen from is what stands there") {
@@ -648,6 +681,7 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
       const bool may = known && g.q.now()->whole;
       told += known, whole += may, boxes += right && t.box && list;
       if (may) CHECK(right);
+      if (may) CHECK(std::ranges::all_of(g.q.now()->answers, &OpenQuestion::Answer::sure));
       if (t.box && list) CHECK_FALSE(may);
       if (known && way == 0 && g.whole) CHECK(right);
       const std::int64_t answer = shown[n(shown.size())]->answer;

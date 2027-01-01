@@ -6880,7 +6880,8 @@ case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", 
 # goods clicked in the chat box, the second good looked at and "Buy in the shop" pressed by Return; that entry is lit as
 # the list comes, so the light goes one line away and back first. "said": an entry that leads to another page of the
 # game's, in the player's own words. "far": the same, where the game offers no talk: no key is pressed, and the box
-# says so.
+# says so. "riddle": said again, where another entry of the list hangs on something nobody can tell of: six entries, and
+# five lines on the screen, as at the merchant of the owner's round of prealpha.24.
 # "unallowed": the player hasn't let EldenNet press keys on GraceUI's page: the talk stays theirs to begin. "older": they
 # let it answer the game's lists when that was all it asked for, and not begin a talk: GraceUI asks anew.
 WAY_ENTRIES = [{"entry": 1, "text": "See the lamps", "leads": "shop", "goods": [100, 107]},
@@ -6888,9 +6889,12 @@ WAY_ENTRIES = [{"entry": 1, "text": "See the lamps", "leads": "shop", "goods": [
                {"entry": 3, "text": "Part with something", "leads": "other"}]
 WAY_LIST = {"first": True, "rows": [{"answer": e["entry"], "text": e["text"]} for e in WAY_ENTRIES] +
             [{"answer": 9, "text": "Leave"}]}
+WAY_RIDDLE = {"first": True, "rows": WAY_LIST["rows"][:1] + [{"answer": 4, "sure": False}] + WAY_LIST["rows"][1:2] +
+              [{"answer": 5, "text": "Ask after the bell"}] + WAY_LIST["rows"][2:]}
 WAYS = {  # the steps told; how the key's press ended; the line chosen and its number, the light's moves
     "buy": (["asked", "opened", "chosen"], "opened", (1, 1, 2)),
     "said": (["asked", "opened", "chosen"], "opened", (3, 3, 2)),
+    "riddle": (["asked", "opened", "chosen"], "opened", (4, 3, 3)),
     "far": (["far"], None, None),
     "unallowed": (["asked", "by_hand"], "refused", None),
     "older": (["asked", "by_hand"], "refused", None)}
@@ -6909,7 +6913,8 @@ def install_way(name):
         TALK_RUNS[paths["case"]].scripted = [list(WARES_REPLY)]
         with_shot_folder(paths)
         with open(paths["rows"], "w", encoding="utf-8") as f:
-            json.dump({"people": [{"row": 81300, "entries": WAY_ENTRIES, "lists": [WAY_LIST]}]}, f)
+            lists = [WAY_RIDDLE if name == "riddle" else WAY_LIST]
+            json.dump({"people": [{"row": 81300, "entries": WAY_ENTRIES, "lists": lists}]}, f)
         with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
             f.write(SHOP_SHEET)
     return then
@@ -6954,6 +6959,7 @@ def check_way(name):
 
 for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen beside them opens the game's own shop"),
                    ("said", "an entry that leads to a page of the game's, said in the player's words, opens that page"),
+                   ("riddle", "so too where another entry of their list is one that nobody can tell of"),
                    ("far", "where the game offers no talk nothing is pressed"),
                    ("unallowed", "a player who hasn't allowed it has no key pressed for them"),
                    ("older", "a player who allowed the lists alone, before there was more to allow, is asked again")):
@@ -6962,8 +6968,9 @@ for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen 
               "--prompt", "--offer", "--talk-lines", "--talk-record", "--talk-who", "0", "--shop", "--cursor-once",
               *(("--near-rows", "81300,81200,81100", "--talk-spans", "200,260", "--talk-script", "200,204,81001",
                  "--talk-windows", "1,4,0,204,216") if name == "far" else
-                ("--talk-spans", "22,90", "--talk-script", "22,26,81001", "--talk-windows", "1,4,0,26,38")),
-              "--talk-waits", "--talk-keys", "1,2,3,9",
+                ("--talk-spans", "22,90", "--talk-script", "22,26,81001",
+                 "--talk-windows", "1,5,0,26,38" if name == "riddle" else "1,4,0,26,38")),
+              "--talk-waits", "--talk-keys", "1,2,5,3,9" if name == "riddle" else "1,2,3,9",
               *(("--press-keys", "1500:b,1840:right,1900:return", "--pointer", "1600:hit:ask:0,1640:down,1644:up")
                 if name == "buy" else ("--press-keys", "1500:b,1740:return", "--type-at", "1560:Part with something")),
               "--hits-file", "{hits}", "--shot-at", "1590,1700,1890,1960,2100,2300", "--shot-dir", "{shotdir}",

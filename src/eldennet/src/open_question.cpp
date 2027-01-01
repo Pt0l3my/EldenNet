@@ -282,8 +282,9 @@ void OpenQuestion::find(std::uint64_t now_ms) {
   for (const TalkList::Row& r : l.rows) {
     if (every || r.sure) now_->answers.push_back({r.answer, r.words, r.leads, r.sure});
   }
-  now_->whole = open_->kind && whole_ && held(l) == l.rows.size() && !maybe_box && !astray &&
-                std::ranges::all_of(open_->at, same);
+  // As many lines as hold: an entry that nobody can tell of isn't among them, and takes nothing from the others.
+  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same) &&
+                std::ranges::all_of(now_->answers, &Answer::sure);
   n.box = l.box;
 }
 
