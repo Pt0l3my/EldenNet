@@ -9,6 +9,8 @@
 //   and no window of a talk up. The same key lifts an item, opens a door and rests at a grace: with any other offer, or
 //   none, it isn't pressed. What they call out by themselves leaves the offer where it is, so the offer tells whether a
 //   talk is under way, and not their voice.
+// - **On two looks in a row.** The offer can come and go within a tenth of a second while the player stands still
+//   (Lodestar 47), so one look alone isn't enough.
 // - **Only while our own screen holds the keys**, so that the player's hand and ours never act at once.
 // - **Once.** Whatever becomes of it, it isn't pressed again for the same wish.
 #include <cstdint>
@@ -72,6 +74,8 @@ class TalkOpen {
   std::uint64_t since_ = 0;      // the wish, then the tap's asking, then its end
   std::uint32_t window_ = 0;     // the number of the talk's last window as the wish came
   bool first_ = true;            // no look yet
+  std::uint64_t looked_ = 0;     // the last look, and the first of those in a row that have the offer; 0: none
+  std::uint64_t offered_ = 0;
 };
 
 }  // namespace en::shell

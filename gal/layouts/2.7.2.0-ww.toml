@@ -1055,7 +1055,7 @@ player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat", s
 copy_size = 0x60
 status = "lead"
 [class.speech_a.fields]
-offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed" }
+offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed", enum = "offer" }
 offer_shown = { off = 0x5C, ty = "f32", group = "ui", status = "confirmed" }
 
 [class.speech_b]
@@ -1125,6 +1125,10 @@ values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
 # 45295944.
 [enum.talk_window]
 values = { 45002488 = "list", 45230448 = "shop" }
+# The number of a talk offered, out of 22 recordings of play (Lodestar 47): 7000 in 204 stretches, each with its words on
+# the screen and a character at hand. A body that could only be looked at most likely had 7030, and a grace has others.
+[enum.offer]
+values = { 7000 = "talk" }
 
 # The bodies whose head EldenNet can find, in the table that `figure` leads to: a row of 0x30 bytes a joint, three times
 # four floats, the first three of each its turn and the last its place, in the axes of the

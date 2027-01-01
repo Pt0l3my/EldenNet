@@ -1,6 +1,7 @@
 // The game's own talk, opened by one tap of its talk key (talk_open.hpp): when it is pressed, and above all when not.
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -17,7 +18,7 @@ namespace {
 constexpr std::uint32_t kTalk = 7;
 constexpr proto::ChrHandle kWho{0x500}, kOther{0x600};
 
-// A world with an offer, looked at now; GraceUI answers as `says`, and the tap's end comes with the next step.
+// A world with an offer, seen once already; GraceUI answers as `says`, and the tap's end comes with the next step.
 struct World {
   proto::Ui ui;
   TalkOpen open;
@@ -31,6 +32,7 @@ struct World {
     offer(kTalk, kWho);
     ui.talk_window_number = 4;
     open.want(kWho, now);
+    (void)step();
   }
   void offer(std::uint32_t kind, proto::ChrHandle who) {
     ui.offer_kind = kind;
@@ -113,13 +115,26 @@ TEST_CASE("talk open: never with another offer, another person, or while a windo
 
 TEST_CASE("talk open: never on an old look, nor while the player's keys reach the game") {
   World w;
-  CHECK_FALSE(w.step(50, kOpenFreshMs + 1));
+  CHECK_FALSE(w.step(250, kOpenFreshMs + 1));
   CHECK(w.taps == 0);
   w.ours = false;
   CHECK_FALSE(w.step());
   CHECK(w.taps == 0);
   w.ours = true;
   CHECK_FALSE(w.step(50, kOpenFreshMs));
+  CHECK(w.taps == 1);
+}
+
+TEST_CASE("talk open: never on one look alone, for the offer can go within a tenth of a second") {
+  World w;
+  CHECK(w.taps == 0);  // the first look had it
+  w.no_offer();
+  CHECK_FALSE(w.step(100));
+  w.offer(kTalk, kWho);
+  CHECK_FALSE(w.step(100));  // here again, for the first time
+  CHECK_FALSE(w.step(40, 40));  // the same look once more
+  CHECK(w.taps == 0);
+  CHECK_FALSE(w.step(60));
   CHECK(w.taps == 1);
 }
 
@@ -221,6 +236,8 @@ TEST_CASE("talk open: whatever the game and GraceUI do, one press at the most, o
     std::uint64_t over_at = 0;  // the tap's end; 0: none under way
     Tapped next = Tapped::Nothing;
     std::optional<OpenEnd> end;
+    std::uint64_t looked = 0;
+    std::uint32_t in_a_row = 0;  // looks with the offer
     open.want(kWho, now);
     for (int i = 0; i < 400 && !end; ++i) {
       now += 16 + rng() % 60;
@@ -243,9 +260,13 @@ TEST_CASE("talk open: whatever the game and GraceUI do, one press at the most, o
         over_at = 0;
       }
       TalkOpen::In in{now, &ui, now - rng() % 300, ours, stands, std::exchange(next, Tapped::Nothing)};
+      const bool offers = ui.offer_talk == true && ui.offer_shown == true && ui.offer_at_hand == kWho && !ui.talk_list;
+      in_a_row = !offers ? 0 : in_a_row + (in.at > looked ? 1 : 0);
+      looked = std::max(looked, in.at);
       TalkOpen::Out out = open.step(in);
       if (out.tap) {
         CHECK_FALSE(out.end);
+        REQUIRE(in_a_row >= 2);
         REQUIRE(ui.offer_talk == true);
         REQUIRE(ui.offer_shown == true);
         REQUIRE(ui.offer_at_hand == kWho);
