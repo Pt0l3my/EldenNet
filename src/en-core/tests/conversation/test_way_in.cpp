@@ -94,6 +94,16 @@ TEST_CASE("the way in: what stops it, and what the player is told") {
     w.step();
     CHECK(w.notes == std::vector<What>{What::Asked, What::Far});
   }
+  SUBCASE("something else is offered there first") {
+    Way w;
+    w.want();
+    w.step();
+    w.way.opened(kKeeper, TalkEnd::OtherAct);
+    w.step();
+    CHECK(w.notes == std::vector<What>{What::Asked, What::OtherAct});
+    CHECK(w.notice ==
+          "The game offers something else here first, such as a thing to pick up. Then ask Lamp keeper again.");
+  }
   SUBCASE("it didn't come about, or the player's own key came first") {
     Way w;
     w.want();

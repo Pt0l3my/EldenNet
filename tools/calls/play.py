@@ -471,8 +471,9 @@ WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen",
 UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
           "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
 # How an answer given by the game's own keys ended, and what became of a tap that didn't arrive.
-TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them", "player": "the player pressed "
-               "something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
+TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them",
+               "other_act": "the game offered something else there first",
+               "player": "the player pressed something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
                "stopped": "broken off: a fight, a menu, the switch"}
 KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went first",
               "changed": "it was another window by then", "lost": "the light didn't go where it was sent",
@@ -481,6 +482,7 @@ KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went f
               "wrong": "another line was chosen"}
 # What became of a page of the game's own that the player asked for from our screen or in words (en-core's way_in.hpp).
 WAYS_ENDED = {"chosen": "the entry found on their list and chosen", "far": "the game offers no talk from there",
+              "other_act": "the game offers something else there first",
               "by_hand": "left to the player's hand", "gone": "a fight, a menu, the switch or the talk's end came "
               "first",
               "no_entry": "no such entry on their list"}

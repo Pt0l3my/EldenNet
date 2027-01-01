@@ -11,6 +11,7 @@ std::string_view to_string(WayNote::What what) noexcept {
     case WayNote::What::Opened: return "opened";
     case WayNote::What::Chosen: return "chosen";
     case WayNote::What::Far: return "far";
+    case WayNote::What::OtherAct: return "other_act";
     case WayNote::What::ByHand: return "by_hand";
     case WayNote::What::Gone: return "gone";
     case WayNote::What::NoEntry: return "no_entry";
@@ -27,6 +28,8 @@ void WayIn::over(WayNote::What what, Mono now) {
   const Wish& w = at_->wish;
   if (what == WayNote::What::Far) {
     notice_ = "Step closer to " + w.name + ": the game doesn't offer the talk from here.";
+  } else if (what == WayNote::What::OtherAct) {
+    notice_ = "The game offers something else here first, such as a thing to pick up. Then ask " + w.name + " again.";
   } else if (what == WayNote::What::ByHand) {
     notice_ = "Talk to " + w.name + " with the game's own key, and choose \"" + w.words + "\".";
   } else if (what == WayNote::What::NoEntry) {
@@ -56,7 +59,10 @@ WayIn::Out WayIn::step(const In& in) {
     if (*end == TalkEnd::Opened) {
       note(WayNote::What::Opened, in.now);
     } else {
-      over(*end == TalkEnd::NotOffered ? WayNote::What::Far : WayNote::What::ByHand, in.now);
+      over(*end == TalkEnd::NotOffered ? WayNote::What::Far
+           : *end == TalkEnd::OtherAct ? WayNote::What::OtherAct
+                                       : WayNote::What::ByHand,
+           in.now);
     }
   }
   if (at_) {

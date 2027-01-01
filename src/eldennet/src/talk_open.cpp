@@ -10,6 +10,7 @@ std::string_view to_string(OpenEnd e) noexcept {
   switch (e) {
     case OpenEnd::Opened: return "opened";
     case OpenEnd::NotOffered: return "not_offered";
+    case OpenEnd::OtherAct: return "other_act";
     case OpenEnd::Refused: return "refused";
     case OpenEnd::Player: return "player";
     case OpenEnd::Unheard: return "unheard";
@@ -21,6 +22,7 @@ core::TalkEnd told(OpenEnd e) noexcept {
   switch (e) {
     case OpenEnd::Opened: return core::TalkEnd::Opened;
     case OpenEnd::NotOffered: return core::TalkEnd::NotOffered;
+    case OpenEnd::OtherAct: return core::TalkEnd::OtherAct;
     case OpenEnd::Refused:
     case OpenEnd::Player:
     case OpenEnd::Unheard: break;
@@ -87,7 +89,11 @@ TalkOpen::Out TalkOpen::step(const In& in) noexcept {
     return late ? ended(OpenEnd::Unheard) : Out{};
   }
   if (!in.stands) return ended(OpenEnd::Player);
-  if (in.now > since_ + kOpenAskMs) return ended(offers ? OpenEnd::Refused : OpenEnd::NotOffered);
+  if (in.now > since_ + kOpenAskMs) {
+    if (offers) return ended(OpenEnd::Refused);
+    const bool other = ui != nullptr && ui->offer_shown == true && ui->offer_at_hand == who_ && ui->offer_talk == false;
+    return ended(other ? OpenEnd::OtherAct : OpenEnd::NotOffered);
+  }
   const bool twice = offered_ != 0 && in.at > offered_;
   return {twice && in.ours && in.now <= in.at + kOpenFreshMs && in.tapped != Tapped::Later, std::nullopt};
 }
