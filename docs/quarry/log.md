@@ -3762,8 +3762,9 @@ changed in between, the place was the old list's and the number the new one's. `
 - **Two checks that need nobody's help**, in the log as counts alone. Of a kind's rows: a sum for a good part of them or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is. Of a shop's goods: none paid for in
   runes sells for more than it costs, or the game would give runes without end.
 - **What they don't show** is that the sum is the one given. A sale does: the runes held rise by it, and by nothing else.
-- **An upgraded weapon** has no row of its own, so what it brings isn't known, and none is told. SPECULATION: the same as a plain one.
+- **An upgraded weapon** has no row of its own, so what it brings isn't known, and none is told. SPECULATION: the same as a plain one. (A search of public pages on 2027-01-01 found none that says either.)
 - **The player's own things** aren't in a shop's rows. So the game's thread can be asked now what things are by their kind and number alone, 32 at once: name, picture's number, tab, place in the order and sum. What the player carries, Lodestar looks for.
+- *Later, 2027-01-01 (more public figures, for the count's rule):* talismans sell for 100, 500, 1,000 and 2,000, each better one for more than the one before; armour for 100 or 200. So both kinds have more than one sum, which the rule asks for, and it can say yes to each.
 
 ### y1.243 The talismans' order does hold: a rule made for many of a sort said no where few are
 
@@ -3774,3 +3775,23 @@ changed in between, the place was the old list's and the number the new one's. `
   its own. By chance that happens less than once in fifty million times (six pairs of two: only every second row was looked at, so none has three). And 30 neighbours stand the other way round than in the table, so it isn't the table's order either.
 - **The mend:** where each sort is in one stretch, the rule asks how likely chance would be to do that, and takes less than one in ten million as proof. None of 600,000 tables made by chance passed.
 - **The lesson:** a count that can't say yes says nothing with its no. Each such rule should tell a third thing, or be tried on every shape of table that it will meet.
+
+### y1.244 One look without the game's offer isn't "no talk here": two places that took it for that
+
+`2027-01-01` · FACT for the code and its tests, SPECULATION for whether it ever happened in play · `#devkit` `#talk` `#method` · refs: O286; proposal 0024 §6, §10; Lodestar 47; `test/late-offer`
+
+- **What is known:** the game's offer to talk can come and go within a tenth of a second while the player stands still (Lodestar 47). So the shell presses the talk's key only on two looks in a row that have it.
+- **The other way round it wasn't held to.** The core answered "Buy" or "Sell" pressed on a look without the offer with "Step closer" at once, and never asked the shell, which would have waited two seconds for it. And the shell took a call of theirs on such a look for a
+  talk under way: no key was pressed, and the wish ran out after six seconds.
+- **The mend:** the core waits half a second for the offer. Before a tap of ours, the offer must have been gone for 0.3 s with them speaking to count as a talk; after our tap nothing changed.
+- **The rule it follows from:** where a sign is known to flicker, both answers need more than one look, the no as well as the yes. It is the third of its kind within a day (y1.240 for the light, y1.241 for the lines).
+
+### y1.245 For a sale the thing's number isn't enough, as it is for a purchase
+
+`2027-01-01` · METHOD, with what is from memory marked · `#wares` `#safety` · refs: the spike of 2026-12-28 §11; QY394; Lodestar 89; O286; y1.242
+
+- **A purchase** may go by the lit good's own number, for a trader rarely has one thing twice, and where they do nothing is bought.
+- **In the player's own pack** weapons don't stack. Two entries of one number may differ in the ash on them, or one is worn, and the number says "right" for both. The list that Lodestar found has a handle for each entry: the sale must go by that, or leave alone whatever stands there
+  twice by number.
+- **A wrong sale is worse than a wrong purchase:** LIKELY no trader sells a thing back (from memory). So the first version leaves out what is worn while that isn't certain, weapons made stronger, and what has no sum.
+- **What an upgraded weapon sells for** is to be read off the game's page with it lit alone (Lodestar's package 79): nobody has to lose one to find out.
