@@ -342,6 +342,7 @@ struct Conversation::Impl {
   std::optional<Mono> quiet_until;
   Toasts toasts;
   std::vector<KeptDraft> drafts;
+  std::vector<std::string> past_titles;  // the last talk's Active::titles
   std::map<std::string, DeflectionRing> rings;  // each persona's deflections, least recently used first (§8.4)
   std::optional<std::pair<std::string, Mono>> shut_for;  // the persona a Close{Shut} after an end belongs to
 
@@ -1132,9 +1133,23 @@ struct Conversation::Impl {
   // An entry's words, said as they stand there. They are the game's, and known as such before the line is taken: a talk
   // that begins with them has shown no list yet, and no file of ours takes them (Active::titles).
   void say_entry(const std::string& words) {
-    const std::string line = clean_line(words);
-    if (std::find(conv->titles.begin(), conv->titles.end(), line) == conv->titles.end()) conv->titles.push_back(line);
+    shows_entry(clean_line(words));
     on_submit({words, conv->persona_id, true});
+  }
+
+  // The entries of the partner's list, as a line of them would come in; and whether a line is one, of this talk's or of
+  // the last one's: it may come, or go on, as the box moves. Such a line may wait for its turn, but it never becomes a
+  // draft: joined with what the player types it would be known no more, and nothing of the player's own goes with it.
+  void shows_entry(std::string line) {
+    if (std::find(conv->titles.begin(), conv->titles.end(), line) == conv->titles.end()) {
+      conv->titles.push_back(std::move(line));
+    }
+  }
+  [[nodiscard]] bool is_entry(const std::string& line) const {
+    const auto among = [&line](const std::vector<std::string>& of) {
+      return std::find(of.begin(), of.end(), line) != of.end();
+    };
+    return (conv && among(conv->titles)) || among(past_titles);
   }
 
   // An entry pressed on the screen beside somebody: a line of the Tarnished's to them, as the box's own button says it.
@@ -1233,9 +1248,9 @@ struct Conversation::Impl {
   // A line sent that never went, as the talk ends: it waited behind a reply, a gap or (`pick`) a pick. It comes back in
   // the box as the draft, before what was typed since, so that nothing the player sent is lost without a word.
   void keep_waiting(bool pick) {
-    std::string line = pick && conv->picking ? conv->picking->line : std::string();
+    std::string line = pick && conv->picking && !is_entry(conv->picking->line) ? conv->picking->line : std::string();
     for (std::optional<std::string>* waits : {&conv->gap_line, &conv->queued}) {
-      if (*waits) line += " " + **waits;
+      if (*waits && !is_entry(**waits)) line += " " + **waits;
       waits->reset();
     }
     line = clean_line(line);
@@ -1463,6 +1478,7 @@ struct Conversation::Impl {
       // Sent while the page up plays out and the box moves to another: whom it is for was not settled as it was typed,
       // so it waits in their box, as a line does that waited behind the pick.
       if (e.leaves) box_goes();
+      if (is_entry(line)) return;
       conv->retarget_draft = clean_line(conv->retarget_draft.value_or(std::string()) + " " + line);
       return;
     }
@@ -1470,7 +1486,10 @@ struct Conversation::Impl {
       // Proposal 0012 §3.5: a line `@` addressed to another who hears: the box moves to them after the page up, and the
       // line is theirs (retarget, NPC §5.7). One who no longer hears gets nothing: the line goes back to the input.
       const Candidate* c = hearer(to);
-      if (c == nullptr || !would_open(*c)) return give_back(to, line);
+      if (c == nullptr || !would_open(*c)) {
+        if (!is_entry(line)) give_back(to, line);
+        return;
+      }
       if (e.leaves) box_goes();  // the new conversation's box is as this one's
       box_closed(conv->persona_id, {});
       conv->retarget = snap()->chars[c->chr].handle;
@@ -2085,8 +2104,9 @@ struct Conversation::Impl {
     p.deadline = now + std::max<Mono>(w.decisions_bound_ms, 1);
     p.rule = a.target;
     out->requests.push_back(proto::LlmRequest::decision(p.request, addressee_call(a, w.decision_prompts)));
-    out->calls.push_back(
-        CallNote{CallNote::What::Decision, p.request, conv->id, 0, std::string(proto::kDecisions), {}, {}});
+    CallNote sent{CallNote::What::Decision, p.request, conv->id, 0, std::string(proto::kDecisions), {}, {}};
+    if (is_entry(line)) sent.titles.push_back(line);  // typed word for word: it is asked about as it stands
+    out->calls.push_back(std::move(sent));
     decision_calls.push_back(p.request);
     if (decision_calls.size() > kDecisionCallsKept) decision_calls.pop_front();
     conv->picking = std::move(p);
@@ -2108,6 +2128,7 @@ struct Conversation::Impl {
     if (id != conv->persona_id) {
       if (conv->retarget_line) {
         // A line with `@` moved the box while the pick ran: that one goes, and this waits before what was sent since.
+        if (is_entry(p.line)) return;
         conv->retarget_draft = clean_line(p.line + " " + conv->retarget_draft.value_or(std::string()));
         return;
       }
@@ -2116,7 +2137,7 @@ struct Conversation::Impl {
         conv->retarget_line = std::move(p.line);
         conv->retarget_time = p.time;
         conv->retarget_aloud = true;
-        conv->retarget_draft = std::move(conv->queued);
+        if (conv->queued && !is_entry(*conv->queued)) conv->retarget_draft = std::move(conv->queued);
         conv->queued.reset();
         conv->queued_addressed = false;
         end(EndReason::Retarget, false);
@@ -2166,7 +2187,7 @@ struct Conversation::Impl {
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
     c.text = line;
-    if (std::find(conv->titles.begin(), conv->titles.end(), line) != conv->titles.end()) {
+    if (is_entry(line)) {
       c.text = kFromTheList;
       if (std::find(conv->titles_said.begin(), conv->titles_said.end(), line) == conv->titles_said.end()) {
         conv->titles_said.push_back(line);
@@ -2742,6 +2763,7 @@ struct Conversation::Impl {
     const std::string was = conv->persona_id;
     const bool boxed = conv->box_open, went = conv->gone, by_esc = conv->esc_closed;
     if (conv->player_lines > 0) parted = Parted{was, now};
+    past_titles = std::move(conv->titles);
     conv.reset();
     // A line that never went is their draft again: said, where no open box shows it.
     const auto kept = [&] {
@@ -2773,10 +2795,11 @@ struct Conversation::Impl {
       } else if (line) {
         // Gone, or an error, before the page up ended: the line is the old box's draft, with the one that waited behind
         // it, after what was sent before it and before what was typed since.
+        if (is_entry(*line)) line->clear();
         const std::string sent = kept_sent(was), typed = kept_draft(was).substr(sent.size());
         std::string lines = clean_line(sent + " " + *line + " " + draft.value_or(std::string()));
         const std::string all = clean_line(lines + " " + typed);
-        keep_draft(was, all, std::move(lines), true);
+        if (lines != sent) keep_draft(was, all, std::move(lines), true);
         kept();
       }
     }
@@ -3356,9 +3379,7 @@ struct Conversation::Impl {
     o.nobody = !conv && !free && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
     if (conv) {
-      for (const std::string& t : o.ui.chat.offers) {
-        if (std::find(conv->titles.begin(), conv->titles.end(), t) == conv->titles.end()) conv->titles.push_back(t);
-      }
+      for (const std::string& t : o.ui.chat.offers) shows_entry(clean_line(t));
     }
     order_voices();
     in = nullptr;
@@ -3373,7 +3394,8 @@ struct Conversation::Impl {
     const auto* shut = std::get_if<proto::UiEvent::Close>(&e.event);
     const std::string words = clean_line(sent != nullptr ? sent->text : shut != nullptr ? shut->draft : std::string());
     const std::string before = kept_sent(whose);
-    if (words.empty() || (" " + before + " ").find(" " + words + " ") != std::string::npos) return;
+    if (words.empty() || is_entry(words)) return;
+    if ((" " + before + " ").find(" " + words + " ") != std::string::npos) return;
     std::string all = clean_line(before + " " + words);
     keep_draft(whose, all, all, sent != nullptr || line_waits(whose));
   }

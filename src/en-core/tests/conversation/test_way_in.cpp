@@ -224,6 +224,7 @@ struct Stall {
   std::uint32_t line = 0;
   bool sells = false;  // "Sell" leads to the player's own goods, and not to some page of the game's
   float far_m = 2.0f;  // from the Tarnished
+  std::vector<std::string> kept;  // of the Tarnished's lines, as the journey has them
 
   explicit Stall(bool on = true, const char* build = "") {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
@@ -242,6 +243,9 @@ struct Stall {
     if (last.open_talk) open_talk.push_back(last.open_talk->body);
     if (last.choose) chosen.push_back(*last.choose);
     for (const WayNote& n : last.way) way.push_back(n.what);
+    for (const Commit& c : last.commits) {
+      if (c.kind == Commit::Kind::PlayerSaid) kept.push_back(c.text);
+    }
     for (const proto::Toast& x : last.ui.toasts) {
       if (std::find(toasts.begin(), toasts.end(), x.text) == toasts.end()) toasts.push_back(x.text);
     }
@@ -471,13 +475,9 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     CHECK_FALSE(r.last.ui.person->talking);
     // What is kept of it, in the journey and for the logs: that something on their list was asked for. The entry's words
     // are the game's, and no box has shown the list in this talk.
-    std::vector<std::string> kept;
     std::vector<std::string> titles;
     CallRecord calls;
     const auto take = [&] {
-      for (const Commit& c : r.last.commits) {
-        if (c.kind == Commit::Kind::PlayerSaid) kept.push_back(c.text);
-      }
       for (const CallNote& n : r.last.calls) calls.note(n, 1000);
       for (const auto& q : r.last.requests) {
         const auto told = calls.game_titles(q.id);
@@ -488,7 +488,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     take();
     CHECK(r.last.ui.chat.view != proto::BoxView::Open);
     CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
-    CHECK(kept == std::vector<std::string>{std::string(kFromTheList)});
+    CHECK(r.kept == std::vector<std::string>{std::string(kFromTheList)});
     CHECK(std::find(titles.begin(), titles.end(), "Buy lamps") != titles.end());
     r.look(200);
     CHECK(r.calls == 1);
@@ -536,6 +536,53 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     CHECK(r.calls == 1);
     (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
     CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(r.last.ui.chat.draft == "And the ferry?");
+  }
+  // An entry is no draft: in the box it would be joined with what the player types, and be known as the game's no more.
+  SUBCASE("one that waited for their answer as the talk ended is gone with it") {
+    for (const bool boxed : {false, true}) {
+      CAPTURE(boxed);
+      Stall r;
+      if (boxed) {
+        r.box();
+      } else {
+        r.beside();
+      }
+      const auto press = [&](const char* words) {
+        (void)r.event(boxed ? proto::UiEvent{proto::UiEvent::Submit{words, {}, {}}} : ask(words));
+      };
+      press("Buy lamps");
+      press("Buy lamps");  // their answer to the first is still to come
+      r.look(200);
+      CHECK(r.calls == 1);
+      REQUIRE(r.kept == std::vector<std::string>{std::string(kFromTheList)});
+      r.far_m = 60.0f;  // they are left standing
+      r.look(20'000);
+      REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+      r.far_m = 2.0f;
+      r.look(6'000);
+      r.box();
+      REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+      CHECK(r.last.ui.chat.draft.empty());
+      CHECK_FALSE(r.told("Buy lamps"));
+      const std::string line = r.last.ui.chat.draft + " And the ferry?";
+      (void)r.event(proto::UiEvent{proto::UiEvent::Submit{line, {}, {}}});
+      r.look(200);
+      CHECK(r.kept == std::vector<std::string>{std::string(kFromTheList), "And the ferry?"});
+    }
+  }
+  SUBCASE("and what the player typed themselves comes back as before") {
+    Stall r;
+    r.box();
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Is the ford open?", {}, {}}});
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"And the ferry?", {}, {}}});
+    r.look(200);
+    r.far_m = 60.0f;
+    r.look(20'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    r.far_m = 2.0f;
+    r.look(6'000);
+    r.box();
     CHECK(r.last.ui.chat.draft == "And the ferry?");
   }
 }
