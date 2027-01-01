@@ -278,13 +278,15 @@ void OpenQuestion::find(std::uint64_t now_ms) {
     return;
   }
   now_->list = !l.box;
-  now_->says = l.words;
+  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same);
+  // The number of lines tells of an entry that nobody can tell of otherwise: with as many as there are entries it stands
+  // there, with only as many as hold it doesn't. Its words are told only where that is certain, and a question's own too.
+  if (now_->whole || held(l) != 0) now_->says = l.words;
   for (const TalkList::Row& r : l.rows) {
-    if (every || r.sure) now_->answers.push_back({r.answer, r.words, r.leads, r.sure});
+    if (!every && !r.sure) continue;
+    const bool sure = r.sure || now_->whole;
+    now_->answers.push_back({r.answer, sure ? r.words : std::string(), r.leads, sure});
   }
-  // As many lines as hold: an entry that nobody can tell of isn't among them, and takes nothing from the others.
-  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same) &&
-                std::ranges::all_of(now_->answers, &Answer::sure);
   n.box = l.box;
 }
 
