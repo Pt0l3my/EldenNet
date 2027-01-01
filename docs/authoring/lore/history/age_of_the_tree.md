@@ -51,3 +51,15 @@ spoiler 1: the old war as the lake country tells it.
 - **Test questions:** what the time of plenty was.
 - **Lexicon:** "Erdtree". The sheet is B207.
 
+### storm_king: who held Stormveil before the lord everybody knows (B236, 2027-01-01)
+
+- [C wiki] https://eldenring.wiki.fextralife.com/Stormhawk+Deenh: long ago, when the storm was stronger, war-hawks of
+  Stormveil served a king of its own.
+- [C wiki] https://eldenring.wiki.fextralife.com/Lore: in the wars for the Erdtree's order Godfrey met the Storm Lord
+  and fought him alone.
+- [S] That the king and the Storm Lord were one and the same: often guessed, said nowhere. Our line says that no tale
+  tells it.
+- Who knows: the castle's own people and the learned as fact; Limgrave and warriors by hearsay. The Storm Lord's part is
+  for the learned, and for warriors and Tarnished by hearsay.
+- No link to the castle's entry: with one, questions on the castle and its bridge brought this line along, and lost
+  better ones for it.

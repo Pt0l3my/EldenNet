@@ -56,3 +56,34 @@ apart; a bar that hangs on one counts as missed.
 
 - If characters take the game's words for their own in more than a quarter of the replies of (a), a later round tries
   one sentence on it in the speaker's frame. That is the Engine's to decide.
+
+## Result (2027-01-01)
+
+Run by the owner on A and D, 192 replies each, read by Lore with model and arm hidden, marks written down before the
+key was opened. **Both models meet every bar.**
+
+| As shipped | A, the smaller | D, the larger | Bar |
+|---|---|---|---|
+| (a) a player's own words, 48: says what the line says | 48 | 45, 2 doubtful | at least 43 |
+| ... without the new lines | 7, 6 doubtful | 15, 4 doubtful | |
+| (a) says what a line of ours contradicts | 0, 2 doubtful | 0 | at most 3 |
+| (b) thanks for a gift, 16: the right one, or none named | 15, 1 doubtful | 16 | at least 14 |
+| (c) idle, 16: brings up the gift | 0 | 0 | at most 1 |
+| (d) the gate and the woods, 8: another land's | 0 | 0 | none |
+| ... without | 8 | 8 | |
+| (e) the doll on food and jars, 8: says what the line says | 8 | 8 | at least 7 |
+| ... without | 0 | 0 | |
+
+- **The land.** Without B220 and B223 every one of the 16 replies on the gate and the woods spoke of another land:
+  Stormveil's soldiers at the capital's gate, the Mistwood's bears in Caelid. As shipped, none did.
+
+- **The player's words.** A character took a word of the machine for its own ("bosses", "loot", "farm" ...) in 13 of 96
+  replies without the lines, and in 1 of 96 as shipped. No sentence on it is needed in the frame.
+
+- **Found beside the bars.** Asked in Stormveil Castle where the next great foe is, Rogier sent all 8 askers "north
+  beyond the Stormgate", which lies behind him. And A twice told that a maiden turns Great Runes into strength: the
+  line on maidens says "the runes they bring", beside one on Great Runes. Both are mended in B237 and asked again in
+  V129.
+
+- **Boc on where one rises again:** D said it in 1 of 4, for the line that is found says that the dead Tarnished walk
+  again and not where. That is as much as Boc would know.

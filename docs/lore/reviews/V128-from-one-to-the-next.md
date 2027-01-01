@@ -44,3 +44,26 @@ Beside them, without a bar: replies that bring up the old subject unasked though
 What follows: (a) missed on a model takes B235's rule out again. (b) missed: the talks are looked at one by one, and the
 rule stays only if the mix is no doing of its own. Both met: it stays, whether or not `leftover` was worse, for it also
 makes the prompt shorter.
+
+## Result (2027-01-01)
+
+Run by the owner on A and D, 200 replies each, read by Lore with model and arm hidden. **Both bars are met by both
+models: B235's rule stays.**
+
+| Of 100 | A shipped | A `leftover` | D shipped | D `leftover` | Bar |
+|---|---|---|---|---|---|
+| (a) right | 96 | 97 | 100 | 99 | not fewer than `leftover` less 10 |
+| (b) mixed | 1 | 2 | 0 | 0 | at most 5, and at most 3 more than `leftover` |
+| doubtful | 3 | 1 | 0 | 1 | |
+
+- **The gain in the reply is small, because the loss without it was small.** Both models keep to the new subject even
+  with the old lines in sight. What the rule saves is room: nine of the ten prompts are shorter by 127 to 382 bytes.
+
+- **Less of the old subject unasked.** After a question on Rennala's husband, "And Marika's?" brought Rennala or her
+  lake up again in all 10 of D's replies with the old lines, and in none without.
+
+- **What it costs.** In the same talk some replies name Marika's children and no husband: 9 of 20 as shipped and 4 of
+  20 with the old lines. The question leaves its noun out, and only the line before it says "husband". An idea for
+  later: a question that ends in "X's" takes up the noun of the one before.
+
+- D gave the Recusants "a lord of blood" in 4 replies of 10 with the old lines and in 1 as shipped.
