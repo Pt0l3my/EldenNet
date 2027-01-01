@@ -125,7 +125,7 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
-- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): ten times a second, characters asked for by their
+- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): about five times a second (round 71), characters asked for by their
   handles through the table's `[chr_sets]`, a lead or not, near or not: the holders of the great foes' bars, the talk's
   speaker, those on the set of the summoned, and whoever reads type 19 in the slots of the place of the fight, or with no
   bar of the place that the nearest stands in. The report tells a row a state (`bodies_rows`: which character, how it
@@ -187,6 +187,13 @@ end the steps that were not gathered by number, with a second run of the job, wh
   reads as letters in either kind of text, and where a pointer stands (only how far it moved, or how far the next is from it). `marker:1` to `marker:4` ask
   for the passes, `marker:5` for a marker that has moved since. A press before its line's pass is done ends the search, and the
   report says so (`turn_missed`). THE MOUSE moves the lit line, so such a job says to leave it alone.
+- `[[seek.marker]]`, two to four times (from package 78 on; a shop's page, Engine's K1433): one such search after another in
+  one run, each with four presses of its own, which come after those of the one before (a shop's lit good, then the number
+  of pieces in the box). A search begins at its `from`, anew behind the menus' object, and that ends the one before: it
+  follows nothing any more, and the log tells its counts (`stage=marker_ended`); the report has those of the last, and
+  `turn_missed` for any of them. Each has its own file with a cap of its own: `lodestar-turns.bin`, `lodestar-turns-2.bin`
+  and so on, and `turns.py` reads each by itself. The stages are counted on: `marker:6` to `marker:10` are the second's.
+  What must be seen to go as its page closes is therefore asked before the next search begins. Not beside `turns`.
 - `[seek.marker]` beside `turns` (from package 77 on; the compass): a switch afterwards. Once the view's search has come to
   its fifth stage, the same objects are gone through again, led by four presses with something shown, away, shown and away,
   so `at` must be `[1, 2, 1, 2]`. Kept is what is one thing whenever it is shown and another whenever it is away: one bit of
