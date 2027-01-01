@@ -228,7 +228,8 @@ struct Options {
   // the window's own object, which stays when it has gone and is another for each, at 0x58 one while it is up, at 0x5C
   // all ones until the choice, whose number stands until the next. Behind the window's 0x80 a list's, behind its 0x40 a
   // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that. Its
-  // first word leads to the phrase book's static in the image for a list, and to the lobby warden's for a question.
+  // first word leads to the phrase book's static in the image for a list, and to the lobby warden's for a question. The
+  // HUD's state goes with them, as in the game: nothing shown under a list, a pop-up's under a question.
   std::vector<std::uint32_t> talk_windows;
   // --talk-keys: the windows take the keyboard, which the game reads for it once a frame as through DirectInput: Up and
   // Down move the lit line (a list goes round, a question doesn't), E chooses it. The numbers given are the lines', one

@@ -92,6 +92,7 @@ struct WorldState {
   std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
   std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
   std::uint8_t* gone = nullptr;            // --list-marker: the window that went in the last frame
+  std::uint32_t talk_up = 0;        // --talk-windows: 1 a list is up, 2 a question, for MenuTask's HUD later in the frame
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -1807,9 +1808,11 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (*at == nullptr) *at = static_cast<char*>(fakegame::alloc_block(0x100));
           }
           std::uint32_t up = 0, chosen = 0;
+          bool list = false;
           const auto show = [&](std::size_t n, std::uint32_t lit) {
             const std::uint32_t* const v = &t.talk_windows[n * 5];
             up = 1;
+            list = v[0] == 1;
             chosen = 0xFFFF'FFFFu;
             char* const window = windows[n % 2];
             put64(window, 0x0, reinterpret_cast<const char*>(v[0] == 1 ? &fg_static_phrases : &fg_static_lobby));
@@ -1832,6 +1835,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
           put(block, 0x58, up);
           put(block, 0x5C, chosen);
+          w.talk_up = up == 0 ? 0u : list ? 1u : 2u;
           if (auto* desk = static_cast<FG::MenuDeskImp*>(fg_get_menu())) put64(reinterpret_cast<char*>(desk), 0x80, block);
         }
         if (t.prompt) {
@@ -2465,6 +2469,8 @@ void FG::MenuTask::run(const FrameInfo* frame) {
       const std::uint64_t since = w.world_frames - fakegame::g_compass_out_at;
       if (w.phase == Phase::World && since >= 30 && since < 90) gauges->hud_state = 1;
     }
+    // Nothing of the HUD shows under a talk's list, as in the game (WHY 1404), and a pop-up's state under a question.
+    if (w.phase == Phase::World && w.talk_up != 0) gauges->hud_state = w.talk_up == 1 ? 0 : 2;
     if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
     own = gauges->hud_state == 1;
   }
@@ -2474,6 +2480,10 @@ void FG::MenuTask::run(const FrameInfo* frame) {
       menu->wide[1] = w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
     } else if (!fakegame::options().hud_off.empty()) {
       menu->wide[1] = own ? 0x100u : 0u;  // and of the map
+    } else if (w.talk_up != 0) {
+      menu->wide[1] = w.talk_up == 1 ? 0x80004u : 0x4u;  // a list's; for a question what all others of the game's have
+    } else if (!fakegame::options().talk_windows.empty()) {
+      menu->wide[1] = 0;
     }
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }
