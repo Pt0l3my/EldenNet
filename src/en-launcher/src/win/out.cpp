@@ -24,6 +24,7 @@ const char* g_who = "LAUNCHER";
 const char* g_file = "launcher";
 // The console's writer (WHY§290): its queue, the test hook, and the console input's mode as it was found.
 LineQueue* g_queue = nullptr;  // made once, never freed: the writer may still hold it at the process's end
+std::thread* g_writer = nullptr;  // never freed either: a console that takes no lines keeps it for good
 ConsoleHook g_hook;
 HANDLE g_conin = INVALID_HANDLE_VALUE;
 DWORD g_conin_mode = 0;
@@ -150,13 +151,16 @@ void open_output(bool console) {
   const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_CONSOLE", hook, 64);
   if (n > 0 && n < 64) g_hook = parse_console_hook(narrow(std::wstring_view(hook, n)));
   g_queue = new LineQueue(g_hook.queue);
-  std::thread(console_writer, g_queue, g_out, g_hook).detach();
+  g_writer = new std::thread(console_writer, g_queue, g_out, g_hook);
 }
 
 void close_output() {
   if (g_queue == nullptr) return;
   g_queue->close();
   const bool drained = g_queue->drain(1000);  // a console that does not take them: given up after a second
+  // The writer has nothing left and ends. A thread that ends beside the process can lend it its own exit code, 0, under
+  // Wine as Linux reads it, so the tests saw a launcher that had failed end well.
+  if (drained && g_writer->joinable()) g_writer->join();
   char note[128];
   std::snprintf(note, sizeof note, "console lines=%llu dropped=%llu drained=%d",
                 static_cast<unsigned long long>(g_queue->pushed()),
