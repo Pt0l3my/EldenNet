@@ -3597,3 +3597,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What it costs:** nothing of the right ones by the way's rule, and 5 in 100 by both with the plan (57,589 to 54,805), where the reader has everything. There none was wrong in any of the ways, as long as plain questions have a window of their own.
 - **Not touched by it:** `features.game_answers` is off up to prealpha.24, and nothing chooses yet. The shares are of talks made by chance, not of the game's.
 - **Later (2027-01-01, ESQ81, K1432):** Support held five ways against the same talks and took both rules whole for prealpha.25: 222 wrong and certain, against 285 with the way's rule alone and 802 as it was. Six in a hundred of the right ones are left to the player's hand.
+
+### y1.233 The 14 invaders and their three numbers; what calls them is asked in en-0131
+
+`2027-01-01` · FACT for what the scripts ask (en-0076; game 2.7.2.0), LIKELY for the meanings · `#devkit` `#datapiler` `#quests` · refs: DP50, DP53; y1.117; Lodestar 85 and my 94
+
+- **13 of them go by one form:** the map's start puts the body away. It comes out while one number is on (LIKELY: called) and two are off (LIKELY: over for this visit; beaten for good). The last alone keeps it away at the map's start too. Most are the block's 2181, 2182 and 0180.
+- **Nerijus (1043370740) has three of his own:** 1043372715, 1043372716 and 1043379262. Yura beside him comes by 1043372717, only in his stages 3625 and 3626 and while the last two are off, and goes by 1043372718.
+- **Each is a body of the map's own,** there from its start and switched on for the invasion, not one made for it.
+- **Not known:** what sets the first number, and so whether the fall of an area's great foe ends an invasion, as the players' wiki has it. `en-0131` asks what sets or clears 57 such numbers and what is checked before (DP53). It goes to the owner with DataPiler 0.2.85, and `en-0130` again with it, for the counts that the log of 0.2.84 left out.
