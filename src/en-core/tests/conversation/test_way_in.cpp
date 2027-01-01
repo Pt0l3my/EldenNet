@@ -10,7 +10,9 @@
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
 #include "en/core/answer_meant.hpp"
+#include "en/core/calls.hpp"
 #include "en/core/core.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/core/way_in.hpp"
 
 using namespace en;
@@ -467,9 +469,27 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     r.beside();
     REQUIRE(r.last.ui.person);
     CHECK_FALSE(r.last.ui.person->talking);
+    // What is kept of it, in the journey and for the logs: that something on their list was asked for. The entry's words
+    // are the game's, and no box has shown the list in this talk.
+    std::vector<std::string> kept;
+    std::vector<std::string> titles;
+    CallRecord calls;
+    const auto take = [&] {
+      for (const Commit& c : r.last.commits) {
+        if (c.kind == Commit::Kind::PlayerSaid) kept.push_back(c.text);
+      }
+      for (const CallNote& n : r.last.calls) calls.note(n, 1000);
+      for (const auto& q : r.last.requests) {
+        const auto told = calls.game_titles(q.id);
+        titles.assign(told.begin(), told.end());
+      }
+    };
     (void)r.event(ask("Buy lamps"));
+    take();
     CHECK(r.last.ui.chat.view != proto::BoxView::Open);
     CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
+    CHECK(kept == std::vector<std::string>{std::string(kFromTheList)});
+    CHECK(std::find(titles.begin(), titles.end(), "Buy lamps") != titles.end());
     r.look(200);
     CHECK(r.calls == 1);
     CHECK(r.last.ui.chat.view != proto::BoxView::Open);

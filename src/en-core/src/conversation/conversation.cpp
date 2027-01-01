@@ -1129,6 +1129,14 @@ struct Conversation::Impl {
     open(*c, answering);
   }
 
+  // An entry's words, said as they stand there. They are the game's, and known as such before the line is taken: a talk
+  // that begins with them has shown no list yet, and no file of ours takes them (Active::titles).
+  void say_entry(const std::string& words) {
+    const std::string line = clean_line(words);
+    if (std::find(conv->titles.begin(), conv->titles.end(), line) == conv->titles.end()) conv->titles.push_back(line);
+    on_submit({words, conv->persona_id, true});
+  }
+
   // An entry pressed on the screen beside somebody: a line of the Tarnished's to them, as the box's own button says it.
   // Where no box is open one opens for it and goes with it, so that none is seen; what had been typed waits for the
   // next. A press for somebody else than the one talked with came too late, and is nobody's.
@@ -1139,7 +1147,7 @@ struct Conversation::Impl {
       return note_key("held");
     }
     if (conv && (conv->handle != e.body || conv->ending)) return note_key(conv->ending ? "ending" : "another");
-    if (conv && conv->box_open) return on_submit({e.words, conv->persona_id, true});
+    if (conv && conv->box_open) return say_entry(e.words);
     shut_free();
     if (conv) {
       open_again();
@@ -1149,7 +1157,7 @@ struct Conversation::Impl {
     }
     if (!conv || !conv->box_open) return;  // the game's talk, danger, or nobody who would answer
     unshown(conv->persona_id);
-    on_submit({e.words, conv->persona_id, true});
+    say_entry(e.words);
   }
 
   // Rule 0's line, while its speaker is a candidate the key would open on (NPC §5.2, §5.9).
