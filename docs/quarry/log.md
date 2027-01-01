@@ -3659,3 +3659,22 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   prealpha.25's log stands beside such a picture.
 - **A trap on the way:** books and notes look alike as small pictures, and were first told the wrong way round. What a picture shows is best told by the name under it; a public
   list of the merchant's goods, of 18 as well, gave the swap away.
+
+### y1.236 The thin line between two sorts of things: where the game draws it, and a count in play that looks for the byte behind it
+
+`2027-01-01` · FACT for where the line is, SPECULATION for the byte, METHOD for the count · `#devkit` `#wares` `#method` · refs: O285; K1451, QY364, QY366, QY369, K1458; y1.235
+
+- **Seen in the owner's pictures:** on the player's own page for selling (its tools tab) a thin line stands between two sorts of things, and a new row begins after it. The first
+  merchant's page has none: its 18 goods run on, five in a row (5, 5, 5 and 3). So our grid of wares is as the game has it, and the line is of use only once EldenNet
+  shows the player's own things.
+- **What is behind it:** LIKELY a byte in each thing's own row that says which things are shown together. That is from memory; its place isn't known for any kind.
+- **How EldenNet looks for it** (`test/goods-apart` 31a501d7c, for prealpha.25, in a build that looks for places alone): once a kind can be put in order by its number, its 64 rows
+  are sorted by tab and number. Then each byte of the rows is looked at in turn: how many different values it has, and in how many stretches they stand. One that
+  says what stands together has hardly more stretches than values. A flag has too few values to tell anything (four at least), and the low byte of a number that
+  differs from thing to thing has too many. The number's own four bytes are left out, for they hold by themselves.
+- **In the log:** `wares what=apart of= by= place= rows= sorts= runs= chance=`, at most five for a kind, once a session: counts and places alone.
+- **How it is known to work:** for the goods the byte that tells their sort LIKELY is among the five, and its place the layout already has. In the stand-in game the count named that
+  one and no other. Of 499 tables with a byte by chance none was told.
+- **What it can't tell:** two bytes that part the things alike are both told, and which of them the game goes by stays open. For the line that makes no difference.
+- **On the way the fuzzer found** that the goods' sort leaned on the order from before: a kind that could no longer be put in order would have kept its old one. It can't happen in play. The shop's
+  row is the last key now.
