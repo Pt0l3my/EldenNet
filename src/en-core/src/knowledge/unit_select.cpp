@@ -615,7 +615,7 @@ std::string without_likes(std::string_view said) {
   bool none = false;  // whether the sentence has said "nothing" or "never" so far
   for (std::size_t k = 0; k < words.size(); ++k) {
     const std::string w = plain(words[k]);
-    none = (none && !first(k)) || among(kNone, w);
+    none = (none && !first(k)) || (among(kNone, w) && words[k].back() != ',');  // "No, he's louder than a dog"
     const std::string last = k > 0 ? plain(words[k - 1]) : std::string();
     const bool likened =
         w == "than" ? !none

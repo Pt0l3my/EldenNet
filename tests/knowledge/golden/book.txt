@@ -16,7 +16,7 @@
 @ late_on: 392 records, 161 locked texts open
 @ midway: 384 records, 51 locked texts open
 @ two_runes: 382 records, 18 locked texts open
-= 997 texts open from the start, 229 locked
+= 999 texts open from the start, 229 locked
 
 lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on

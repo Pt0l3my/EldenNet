@@ -90,7 +90,7 @@ id = "person.godfrey"
 kind = "person"
 title = "Godfrey"
 themes = ["rule", "war"]
-entries = ["lore.figures.golden_lineage.godfrey"]
+entries = ["lore.figures.golden_lineage.godfrey", "lore.figures.golden_lineage.serosh"]
 see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
   "power.tarnished", "person.godfrey_shade", "event.war_with_the_giants",

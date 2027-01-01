@@ -124,7 +124,7 @@ idioms = [
   "dead wrong", "dead end", "over my dead body",
   "the rest of", "tell me the rest", "all the rest", "rest assured", "no rest for the wicked", "rest my case",
   "rest my hopes",
-  "face the music", "same song", "over the moon", "you're a star", "guiding star",
+  "face the music", "same song", "over the moon", "you're a star", "guiding star", "fall asleep", "fall in love",
   "feel like a ghost", "you've seen a ghost", "butterflies in my stomach",
   "water under the bridge", "cross that bridge when i", "cross that bridge when we",
   "burn your bridges", "burn my bridges", "burned my bridges",
@@ -260,11 +260,13 @@ topic = "erdtree"
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
          "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
-         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore",
+         "was the ring broken", "was the elden ring broken"]
 topic = "shattering"
 
 [[alias]]
-says  = ["still fighting", "war still", "fighting still", "still a war"]
+says  = ["still fighting", "war still", "fighting still", "still a war", "long has the war", "long did the war",
+         "when was the war", "war lasted", "the war begin", "the war start", "war long ago", "war been over", "old is the war"]
 topic = "the war over"
 
 [[alias]]
@@ -564,7 +566,7 @@ topic = "the faith"
 
 [[alias]]
 says  = ["cemetery", "burying", "bury", "back to the roots", "to the roots", "the bodies", "the corpses",
-         "bury them", "bury the dead", "bury their dead", "dead bodies"]
+         "bury them", "bury the dead", "bury their dead", "dead bodies", "who buries", "buries the dead", "cares for the dead"]
 topic = "burial"
 
 [[alias]]
@@ -828,7 +830,9 @@ topic = "black smoke"
 
 [[alias]]
 says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe",
-         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
+         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath",
+         "place that is safe", "place that's safe", "anywhere that is safe", "somewhere that is safe",
+         "safe to stay", "am i safe", "i can hide", "can i hide", "to hide in", "any shelter", "shelter nearby", "take shelter"]
 topic = "place to rest"
 
 [[alias]]
@@ -972,7 +976,8 @@ says  = ["ash falling", "falling ash", "ash in the air", "ash from the sky", "ra
 topic = "burning tree"
 
 [[alias]]
-says  = ["before godfrey", "before marika"]
+says  = ["before godfrey", "before marika", "before the golden order", "first people", "first folk",
+         "lived here first", "were here first", "first to live here", "here before everyone", "are the oldest", "oldest people"]
 topic = "lord before the erdtree"
 
 [[alias]]
@@ -1278,8 +1283,17 @@ says  = ["checkpoint", "save point", "where do i save", "save my game", "save th
 topic = "site of grace"
 
 [[alias]]
-says  = ["respawn", "respawned", "respawning"]
+says  = ["respawn", "respawned", "respawning", "do i wake", "will i wake", "woke up by", "woke up at", "woke up beside",
+         "waking up by", "waking up next to", "wake up again", "alive again", "if i fall", "when i fall", "keep coming back",
+         "it kills me", "thing kills me", "they kill me", "i get killed", "i am killed", "do i come back here",
+         "do i come back at", "will i come back if", "do i end up"]
 topic = "back to life"
+
+[[alias]]
+says  = ["we banished", "banished us", "people banished", "people were banished", "banished the tarnished",
+         "tarnished banished", "throw us out", "threw us out", "cast us out", "we cast out", "drove us out",
+         "were driven out"]
+topic = "why were we sent away"
 
 [[alias]]
 says  = ["backstab", "crouch", "crouching", "stealth", "stealthy"]

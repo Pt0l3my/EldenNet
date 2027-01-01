@@ -2116,7 +2116,8 @@ TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
                              "He is louder than the dog."}) {
     CHECK_MESSAGE(has(told(itself, "Is it old?"), "dog"), itself);
   }
-  for (const char* likened : {"Nothing stirs. He snores louder than a dog.", "The gate looks like a dog."}) {
+  for (const char* likened : {"Nothing stirs. He snores louder than a dog.", "The gate looks like a dog.",
+                              "No, he snores louder than a dog."}) {
     CHECK_FALSE_MESSAGE(has(told(likened, "Is it old?"), "dog"), likened);
   }
   // Three words that ask about the speaker hang on nothing they said; a request does, and so does "And you?".

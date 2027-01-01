@@ -22,7 +22,7 @@ text    = "The Two Fingers speak for the Greater Will, and the faithful among th
   [[entry.part]]
   id      = "readers"
   audience = ["kind:guided", "kind:tarnished", "kind:learned~rumour"]
-  topics  = ["finger reader", "reader", "crone"]
+  topics  = ["finger reader", "reader", "crone", "read my fortune", "tell my fortune", "fortune teller", "read my palm", "tell me my future", "see my future", "tell fortunes", "tells fortunes"]
   text    = "Finger readers, old women met in lonely places, tell a traveller what the Fingers say."
 
   [[entry.part]]
