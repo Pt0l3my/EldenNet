@@ -198,6 +198,9 @@ struct Ui {
   std::optional<std::uint32_t> offer_kind;
   std::optional<bool> offer_shown;
   std::optional<ChrHandle> offer_at_hand;
+  // Whether that act is to talk: where the build names the number that a talk has (enum.offer); empty where it doesn't,
+  // and where nothing is offered. No recording carries it.
+  std::optional<bool> offer_talk;
   // A talk's window is up: a person's list, or a question inside a talk (WHY§2095). Empty where the build doesn't tell.
   std::optional<bool> talk_window;
   // A page of the game's menus that shows the Tarnished's name is up (the status page or the system page): for the

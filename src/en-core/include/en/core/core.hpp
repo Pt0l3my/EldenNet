@@ -256,6 +256,11 @@ struct CoreInput {
     std::uint32_t id = 0;  // the question's
     ChoiceEnd end = ChoiceEnd::Done;
   };
+  // And how the press of the talk key that Outputs::open_talk asked for ended, with whom.
+  struct TalkOpened {
+    proto::ChrHandle body;
+    TalkEnd end = TalkEnd::Opened;
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -273,7 +278,7 @@ struct CoreInput {
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
                Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
-               Question, Chosen, proto::SpeechNow, Break>
+               Question, Chosen, TalkOpened, proto::SpeechNow, Break>
       payload;
 };
 
@@ -368,6 +373,9 @@ struct Outputs {
   // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
   std::optional<ChosenAnswer> choose;
   std::vector<QuestionNote> question;
+  // The game's own talk with somebody, to be opened by one press of its talk key, once; CoreInput::TalkOpened says how
+  // that ended.
+  std::optional<OpenTalk> open_talk;
   // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
   TurnOrder turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.

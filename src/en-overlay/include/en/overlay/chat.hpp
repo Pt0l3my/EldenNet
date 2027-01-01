@@ -198,6 +198,8 @@ class Surfaces {
   // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
+  // The screen of a merchant's goods holds the keyboard, the pad and the mouse.
+  [[nodiscard]] bool goods_holding() const noexcept { return goods_holding_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
   // §3.6's sheet, for the tests: whether it is open, its focused row, its panel (0 before its first opening), and what

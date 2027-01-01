@@ -653,8 +653,15 @@ void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::
                                                                      const en::proto::WorldSnapshot* snapshot,
                                                                      std::uint64_t now) noexcept;
 void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept;
+// Likewise the game's own talk with somebody, opened by one tap of its talk key: what the core asks for and the screens it
+// shows, after each of its steps, and each wake a step of it, with how it ended.
+void open_want(const std::optional<en::core::OpenTalk>& talk, const en::proto::UiModel& ui) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::core::Core& core,
+                                                                       const en::proto::WorldSnapshot* snapshot,
+                                                                       std::uint64_t now) noexcept;
 // Asked of GraceUI (overlay.cpp): one tap (GRACEUI_TAP_*, a Windows virtual key) and its answer, GRACEUI_TAP_* too or
-// kNoTaps where GraceUI takes none of ours; and whether the chat box holds the player's keyboard, mouse and pad.
+// kNoTaps where GraceUI takes none of ours; and whether the chat box, or the screen of a merchant's goods, holds the
+// player's keyboard, mouse and pad.
 inline constexpr std::uint32_t kNoTaps = 0xFFFF'FFFFu;
 struct TapSaid {
   std::uint32_t answer = kNoTaps;

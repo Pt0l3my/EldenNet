@@ -274,6 +274,7 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
     rows_want(s, out.rows_want);
 #if EN_ANSWERS
     answer_want(out.choose, out.ui.chat);
+    open_want(out.open_talk, out.ui);
 #endif
     if (out.key) {
       Line l("key");

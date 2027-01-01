@@ -482,6 +482,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
     else if (n == L"--talk-keys") ok = p.numbers(o.talk_keys);
+    else if (n == L"--talk-waits") o.talk_waits = true;
     else if (n == L"--talk-says") {
       std::wstring list;
       ok = p.value(list);

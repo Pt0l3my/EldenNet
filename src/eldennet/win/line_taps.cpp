@@ -3,6 +3,9 @@
 // at a time, on what the newest snapshot shows of the window; and GraceUI gives the game each tap, in the game's own read
 // of its keyboard and nowhere else, once the player has allowed EldenNet that on GraceUI's Installed mods page.
 //
+// And the game's own talk opened by one tap of its talk key (talk_open.hpp), when an entry of the person's list was
+// pressed on a screen of ours (Outputs::open_talk): the same build, the same switch, the same road.
+//
 // - All of it on T6, and only while features.game_answers is on in a world: turned off, or out of it, no key is pressed.
 // - A window counts only where the build's layout says which kind it is (Ui::talk_kind): a page of goods is of neither,
 //   so there is never a tap on one.
@@ -16,11 +19,13 @@
 #include "en/overlay/overlay.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/line_taps.hpp"
+#include "en/shell/talk_open.hpp"
 
 namespace eldennet {
 
 using en::shell::Line;
 using en::shell::LineTaps;
+using en::shell::TalkOpen;
 using en::shell::Tap;
 using en::shell::Tapped;
 
@@ -39,6 +44,13 @@ Key key_of(Tap t) noexcept {
   }
   return {};
 }
+
+// The game's talk key, E in its default layout: an action of its own in GraceUI, since the player allows it by its name.
+#ifdef GRACEUI_TAP_TALK
+constexpr std::uint32_t kTalkTap = GRACEUI_TAP_TALK;
+#else
+constexpr std::uint32_t kTalkTap = 4;  // a GraceUI that has none refuses it, and the key stays the player's to press
+#endif
 
 // What GraceUI answered last that was no "taken", and how a tap ended that wasn't read, for the log.
 std::string_view word_of(std::uint32_t answer) noexcept {
@@ -75,10 +87,37 @@ struct Answers {
   bool stands = false;
   std::uint32_t said = GRACEUI_TAP_TAKEN;
 };
+struct Opening {
+  TalkOpen open;
+  std::optional<en::core::OpenTalk> wanted;  // since the last wake
+  // Where it was pressed, and whether that stands still: a chat box, by its number, or else the screen beside them.
+  en::proto::ConvId box = 0;
+  bool stands = false;
+  std::uint64_t ticket = 0;  // the tap under way; 0: none
+  std::uint64_t since = 0;
+  Tapped next = Tapped::Nothing;  // for the next step
+  std::uint32_t said = GRACEUI_TAP_TAKEN;
+};
 // T6's, and never destroyed.
 Answers& answers() {
   static Answers* const a = new Answers;
   return *a;
+}
+Opening& opening() {
+  static Opening* const o = new Opening;
+  return *o;
+}
+
+Tapped ended_as(std::uint32_t end) noexcept {
+  return end == GRACEUI_TAP_END_GIVEN    ? Tapped::Given
+         : end == GRACEUI_TAP_END_UNREAD ? Tapped::Unread
+                                         : Tapped::Player;
+}
+
+// In a world, with the gate open and the player's switch on.
+bool may_tap(const Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* snapshot) noexcept {
+  return s.host == nullptr && snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame &&
+         core.state().gate_open && core.behaviour().features.game_answers;
 }
 
 }  // namespace
@@ -97,15 +136,17 @@ void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::
 
 void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    const Tapped how = end == GRACEUI_TAP_END_GIVEN    ? Tapped::Given
-                       : end == GRACEUI_TAP_END_UNREAD ? Tapped::Unread
-                                                       : Tapped::Player;
+    const Tapped how = ended_as(end);
     if (how != Tapped::Given) {
       log(Line("own_answer").word("what", "tap").word("how", how == Tapped::Unread             ? "unread"
                                                              : end == GRACEUI_TAP_END_PLAYER ? "player"
                                                                                              : "stopped"));
     }
     answers().taps.over({ticket, how});
+    Opening& o = opening();
+    if (o.ticket == 0 || o.ticket != ticket) return;
+    o.ticket = 0;
+    o.next = how;
   });
 }
 
@@ -116,9 +157,7 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     Answers& a = answers();
     const auto wanted = std::exchange(a.wanted, std::nullopt);
-    const bool on = s.host == nullptr && snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame &&
-                    core.state().gate_open && core.behaviour().features.game_answers;
-    if (!on) {
+    if (!may_tap(s, core, snapshot)) {
       if (a.taps.busy()) log(Line("own_answer").word("what", "stopped"));
       a.taps.stop();
       a.window.clear();
@@ -142,6 +181,72 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
       log(Line("own_answer").word("what", "over").num("id", end->id).word("how", en::shell::to_string(end->how))
               .num("taps", end->taps).num("ms", end->ms).word("why", word_of(a.said)));
       if (const auto told = en::shell::told(end->how)) out = en::core::CoreInput::Chosen{end->id, *told};
+    }
+  });
+  return out;
+}
+
+void open_want(const std::optional<en::core::OpenTalk>& talk, const en::proto::UiModel& ui) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    Opening& o = opening();
+    const bool open = ui.chat.view == en::proto::BoxView::Open;
+    if (talk) {
+      o.wanted = talk;
+      o.box = open ? ui.chat.conv : 0;
+    }
+    const auto who = o.wanted ? std::optional(o.wanted->body) : o.open.who();
+    o.stands = o.box != 0 ? open && ui.chat.conv == o.box : who && ui.person && ui.person->body == *who;
+  });
+}
+
+std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::core::Core& core,
+                                                         const en::proto::WorldSnapshot* snapshot,
+                                                         std::uint64_t now) noexcept {
+  std::optional<en::core::CoreInput::TalkOpened> out;
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    Opening& o = opening();
+    const auto wanted = std::exchange(o.wanted, std::nullopt);
+    if (!may_tap(s, core, snapshot)) {
+      // The core gets its answer all the same: whoever asked waits for one.
+      const auto who = wanted ? std::optional(wanted->body) : o.open.who();
+      if (who) {
+        log(Line("talk_key").word("what", "stopped"));
+        out = en::core::CoreInput::TalkOpened{*who, en::core::TalkEnd::ByHand};
+      }
+      o.open.stop();
+      o.ticket = 0;
+      o.next = Tapped::Nothing;
+      return;
+    }
+    if (wanted) {
+      log(Line("talk_key").word("what", "begun").flag("offered", snapshot->ui.offer_talk.value_or(false)));
+      o.open.want(wanted->body, now);
+      o.since = now;
+      o.ticket = 0;
+      o.next = Tapped::Nothing;
+      o.said = GRACEUI_TAP_TAKEN;
+    }
+    const auto who = o.open.who();
+    if (!who) return;
+    TalkOpen::In in{now, &snapshot->ui, snapshot->mono_ms, overlay_holds_all(s), o.stands,
+                    std::exchange(o.next, Tapped::Nothing)};
+    TalkOpen::Out step = o.open.step(in);
+    if (step.tap) {
+      const TapSaid said = overlay_tap(s, kTalkTap, 'E');
+      if (said.answer != GRACEUI_TAP_TAKEN) o.said = said.answer;
+      o.ticket = said.ticket;
+      if (const Tapped how = tapped_of(said.answer); how == Tapped::Later) {
+        o.next = how;
+      } else {
+        in.tapped = how;
+        step = o.open.step(in);
+      }
+    }
+    if (step.end) {
+      o.ticket = 0;
+      log(Line("talk_key").word("what", "over").word("how", en::shell::to_string(*step.end)).num("ms", now - o.since)
+              .word("why", word_of(o.said)));
+      out = en::core::CoreInput::TalkOpened{*who, en::shell::told(*step.end)};
     }
   });
   return out;

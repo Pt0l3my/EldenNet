@@ -1466,7 +1466,8 @@ TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noe
 bool overlay_holds_all(const Shell& s) noexcept {
   const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
   const en::overlay::Surfaces* const sf = link != nullptr && !link->lost ? link->overlay->surfaces() : nullptr;
-  return sf != nullptr && sf->holding() && sf->mouse();  // with Ctrl held, or without a pointer, the mouse is the game's
+  if (sf == nullptr) return false;
+  return sf->goods_holding() || (sf->holding() && sf->mouse());  // with Ctrl held, or no pointer, the mouse is the game's
 }
 #endif
 

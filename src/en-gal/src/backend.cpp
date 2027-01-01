@@ -109,6 +109,13 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       }
     }
   }
+  if (const FieldLayout* offer = b_.field(Fld::OfferKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(offer->enum_table)) {
+      for (const auto& [number, name] : names->values) {
+        if (name == "talk" && number >= 0 && number < 0xFFFF'FFFF) talk_offer_ = static_cast<std::uint32_t>(number);
+      }
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -1142,6 +1149,8 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
+  if (talk_offer_ && out.ui.offer_kind) out.ui.offer_talk = out.ui.offer_kind == talk_offer_;
+  else out.ui.offer_talk.reset();
   if (talk_asked_) read_choice(gt, out.ui);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));

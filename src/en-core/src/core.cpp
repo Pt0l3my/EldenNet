@@ -1051,6 +1051,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    question_.known(q.body.raw != 0 ? std::optional(std::move(q)) : std::nullopt);
                  },
                  [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
+                 [](CoreInput::TalkOpened&) {},  // whoever asks for it (Outputs::open_talk) hears it here
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;

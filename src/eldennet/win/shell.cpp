@@ -792,6 +792,10 @@ DWORD core_loop(void* param) noexcept {
       if (const auto chosen = answer_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*chosen}, now);
       }
+      // And the game's own talk opened by its key, when an entry of their list was pressed on our screen.
+      if (const auto opened = open_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*opened}, now);
+      }
 #endif
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();

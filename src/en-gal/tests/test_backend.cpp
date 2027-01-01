@@ -2865,6 +2865,7 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   CHECK(offered.offer.at_hand_spoken.value_or(0) == ~0ull);
   REQUIRE(backend.snapshot(gt, *whole).has_value());
   CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  CHECK_FALSE(whole->ui.offer_talk.has_value());  // this layout names no number of a talk's
   CHECK(whole->ui.offer_shown == std::optional<bool>(true));
   REQUIRE(whole->ui.offer_at_hand.has_value());
   CHECK(whole->ui.offer_at_hand->raw == second);
@@ -2904,6 +2905,27 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   CHECK_FALSE(whole->ui.offer_kind.has_value());
   CHECK_FALSE(whole->ui.offer_shown.has_value());
   CHECK(whole->ui.offer_at_hand.has_value());
+  // A build that names the number of a talk's offer: whether it is one, as long as anything is offered.
+  w.mem.put<std::uint64_t>(slot_a, a);
+  {
+    std::string named = layout;
+    const std::string field = "offer_kind = { off = 0x2C, ty = \"u32\", group = \"ui\"";
+    const std::size_t at = named.find(field);
+    REQUIRE(at != std::string::npos);
+    named.insert(at + field.size(), ", enum = \"offer\"");
+    named += "\n[enum.offer]\nvalues = { 3 = \"talk\" }\n";
+    const auto knows = discover(*w.sys, *gated, w.patterns, named, options);
+    REQUIRE(knows.has_value());
+    ErBackend sees(*w.sys, *knows);
+    (void)sees.first_tick(gt, false);
+    for (const auto& [number, talk] : {std::pair{3u, std::optional(true)}, std::pair{5u, std::optional(false)},
+                                       std::pair{0xFFFF'FFFFu, std::optional<bool>()}}) {
+      CAPTURE(number);
+      w.mem.put<std::uint32_t>(a + 0x2C, number);
+      REQUIRE(sees.snapshot(gt, *whole).has_value());
+      CHECK(whole->ui.offer_talk == talk);
+    }
+  }
   // Not placed: nothing is asked, and the snapshot holds none of the three.
   {
     const auto bare = discover(*w.sys, *gated, w.patterns, layout, unplaced);

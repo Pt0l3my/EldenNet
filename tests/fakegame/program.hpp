@@ -235,8 +235,12 @@ struct Options {
   // window's after the other's; the one chosen is the lit line's. A window then goes as soon as one is chosen, or after
   // as long as it was given; the next comes a second and a half after it at the soonest.
   // --talk-says: what the player types to each window, two seconds after it came up, with Return; "-" for nothing.
+  // --talk-waits: the first of --talk-spans begins by the player's hand alone, when E is pressed while it is offered, at
+  // the soonest six seconds before its time; all that hangs on the talk's clock then comes as much later, or earlier.
+  // With --talk-keys, which reads the key.
   std::vector<std::uint32_t> talk_keys;
   std::vector<std::wstring> talk_says;
+  bool talk_waits = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
