@@ -23,9 +23,9 @@ using proto::Unexpected;
 namespace {
 
 // A run's files by the names the round and the launcher give them; anything else in the folder is not ours to name.
-constexpr std::array<std::string_view, 10> kOurs{
+constexpr std::array<std::string_view, 11> kOurs{
     kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin", "lodestar-points.bin",
-    "lodestar-turns.bin", "eldennet.log",  "launcher.log",        kNotesFile,            kAnswersFile};
+    "lodestar-turns.bin", kOlderLog,     "eldennet.log",        "launcher.log",        kNotesFile,            kAnswersFile};
 constexpr std::string_view kShots = "shots";
 constexpr std::string_view kPackWord = "pack-asked.txt";
 constexpr std::array<std::string_view, 2> kPackBeside{"start-files.log", "launcher-last.log"};
@@ -163,6 +163,15 @@ proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::s
   }
   out.job = std::move(*job);
   out.text = std::string(text);
+  return out;
+}
+
+std::vector<std::string> run_logs(const fs::path& logs, const fs::path& folder) {
+  std::vector<std::string> out{"eldennet.log", "launcher.log"};
+  std::error_code ec, older;
+  const auto began = fs::last_write_time(folder / kJobCopy, ec);
+  const auto written = fs::last_write_time(logs / kOlderLog, older);
+  if (is_file(logs / kOlderLog) && !ec && !older && written >= began) out.insert(out.begin(), std::string(kOlderLog));
   return out;
 }
 
