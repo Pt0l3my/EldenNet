@@ -10,14 +10,16 @@ The last numbered one is WHY 2174 (2027-01-01).
 Each check of the library's search since B79 put single questions to it, tens of thousands of them, and they looked
 well. Put through 72 whole talks, 124 of 353 later turns found nothing: a short question holds nothing to search by,
 and what it is about stands a turn or two earlier. A search that serves a conversation has to be measured on
-conversations, with the answers in them, and one batch has to be written before the mend is tried and one after.
+conversations, with the answers in them, and one batch has to be written before the mend is tried and one after. The
+answers have to be whole ones: mine had three words as a rule, and hid a fault that Engine Support found by reading.
 
 **2027-01-01 · FACT · A question of small words alone is about what was just told.** `#lore #knowledge` refs: B79, B232
 
 "Why?" and "Against whom?" point back as "it" does, though no list of pointing words can hold them: what marks them is
-that every word is a small one, or the speaker's own last. They keep the lines of the turn before, and the speaker's
-own notes with them, which had shown only for a line that says "you". With that and the next entry the turns that find
-nothing fell from 124 to 46, and in a batch written afterwards from 17 to 6 of 49.
+that every word is a small one, or stood in the speaker's last line. "You" and "he" never count as the speaker's: nearly
+every line has one, and "How are you?" would keep what was told before. Bare questions keep the lines of the turn
+before, and the speaker's own notes with them, which had shown only for a line that says "you". With that and the next
+entry the turns that find nothing fell from 124 to 46 of 353, and in a batch written afterwards from 17 to 6 of 49.
 
 **2027-01-01 · FACT · A land that the talk has named is at hand.** `#lore #knowledge` refs: B140, B220, B232
 

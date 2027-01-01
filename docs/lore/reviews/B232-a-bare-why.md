@@ -25,7 +25,8 @@ Of 353 turns after a talk's first, 124 found nothing at all, most of them for fi
 
 - **The search** (`unit_select.cpp`): a question of small words alone, or with a word of the speaker's own last line
   in it ("I tear." "Tear what?"), keeps the lines of the turn before, as "it" has done since B79. Where a line has
-  several sentences, its last question is read. "And you?" is no such question.
+  several sentences, its last question is read. "And you?" and "Who is he?" are no such questions: "you" and the words
+  that point at somebody never count as the speaker's own.
 - A question that asks on keeps the speaker's own notes of the turn before as well, as long as it names nothing. What
   is no question keeps none.
 - "He" and "she" keep only lines that speak of somebody, by a word for a person or by a person's name.
@@ -53,6 +54,20 @@ Of 353 turns after a talk's first, 124 found nothing at all, most of them for fi
 - **Time:** the 974 test talks took 27.8 to 33.6 seconds before and 28.1 to 31.2 after, three runs each by turns.
 - **Found while writing V127:** "Between whom?" counted as naming something, and "Were you an orphan?" found none of a
   character's own notes. Both are mended, with a few words of their kind.
+
+## Mended after Engine Support's reading
+
+Engine Support read the code and found what these talks could not show. A word counted as small where the speaker's last
+line held it, and nearly every line says "you": after "He was here with you." both "How are you?" and "Who is he?" were
+bare questions and kept everything from the turn before. The answers in my batches had three words as a rule, and 19
+of 283 a "you", so the fault stayed hidden.
+
+- "You" and its forms, and the words that point, no longer count that way.
+- The figures in the table above stand as they were, counted again on the mended code.
+- **Counted once more with full answers,** each speaker giving the text of their best line and a closing "That is all I
+  can tell you of it, and of him.": the mend changes 24 of 3,476 later turns, 74 lines gone and 10 new. Kalé's whole
+  stock no longer comes at "How long have you been here?". In the test talks as written it changes one turn.
+- V127's prompts are the same to the letter with the mended code.
 
 ## Looked at and left
 
