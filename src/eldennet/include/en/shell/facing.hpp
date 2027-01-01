@@ -5,7 +5,8 @@
 //
 // - **Not for a little.** Whoever has the Tarnished before them, within kFaceFrom, isn't turned at all, and one who was
 //   turned is only aimed anew once the Tarnished is as far aside again: their feet slide, for the game has no step for it.
-// - **As they stand** once the talk is over (TurnOrder::face): no new aim, until they are given back.
+// - **Given back with the order**: by a slide, or in one write where a fight or a scene has begun (TurnOrder::at_once),
+//   on the way back too. The next order, for the same one as well, begins once the writer holds nobody any more.
 // - **Not one who is low.** Whoever's head is lower than anybody's on their feet sits, kneels or crouches, whatever the
 //   core knows of them: not begun, and given back if it comes to that.
 // - **Moved by the game**, or let go by the writer for a reason of its own: not begun again for this order.
@@ -41,7 +42,7 @@ struct FacingAsk {
 class Facing {
  public:
   struct In {
-    std::optional<core::TurnOrder> order;
+    core::TurnOrder order;
     // The body the order names, as it was just looked at; empty where that look found none.
     struct Body {
       std::array<float, 3> feet{};
@@ -57,9 +58,10 @@ class Facing {
   void clear() noexcept { *this = Facing{}; }
 
  private:
-  std::optional<proto::ChrHandle> body_;  // whom it was asked for; kept while the order stands
-  bool asked_ = false;                    // Open was asked for: not again for this body and order
+  std::optional<proto::ChrHandle> body_;  // whom Open was asked for: not again for this order
+  bool over_ = false;                     // that order is gone, whatever came after it
   bool leaving_ = false;                  // Back was asked for
+  bool at_once_ = false;                  // and BackNow
   std::array<float, 3> stood_{};
   float aimed_ = 0;
 };

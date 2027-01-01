@@ -40,7 +40,8 @@ struct Road {
   Mono t = 0;
   Outputs last;
   float dist = 2;
-  bool listed = true, seen = true, rides = false;
+  std::uint32_t hp = 400;
+  bool listed = true, rides = false;
   std::uint32_t line = 0;  // of the game's own talk with the keeper
 
   explicit Road(std::string_view pose = "free", bool on = true) {
@@ -54,12 +55,12 @@ struct Road {
     look(6'000);  // past the gate's hold
   }
   const Outputs& feed(CoreInput input) { return last = core.step(std::move(input), t); }
-  std::optional<TurnOrder> look(Mono ms) {
+  TurnOrder look(Mono ms) {
     for (const Mono until = t + ms; t < until;) {
       t += 250;
       proto::WorldSnapshot s = test::world(t);
       s.player->handle = proto::ChrHandle{1};
-      s.player->hp = proto::Meter{400, 400};
+      s.player->hp = proto::Meter{hp, 400};
       s.player->riding = rides;
       s.ui.hud = proto::HudState::Default;
       s.ui.subtitles_on = true;
@@ -68,7 +69,7 @@ struct Road {
       c.param = 81100;
       c.dist_m = dist;
       c.bearing_deg = 3.0f;
-      c.on_screen = seen;
+      c.on_screen = true;
       c.hp = proto::Meter{100, 100};
       if (listed) (void)s.chars.try_push_back(c);
       if (line != 0) {
@@ -86,24 +87,21 @@ struct Road {
   void close() { (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}}); }
 };
 
-const TurnOrder kFaces{kKeeper, true}, kStays{kKeeper, false};
+const TurnOrder kFaces{kKeeper}, kNobody{};
 
 }  // namespace
 
-TEST_CASE("turning through the core: who stands free is turned from the first look of the talk till the Tarnished goes") {
+TEST_CASE("turning through the core: who stands free is turned from the first look of the talk to its end") {
   Road r;
-  CHECK_FALSE(r.last.turn);
+  CHECK(r.last.turn == kNobody);
   r.open();
   CHECK(r.look(250) == kFaces);
   CHECK(r.look(5'000) == kFaces);
   r.close();
-  CHECK(r.look(1'000) == kStays);
-  CHECK(r.look(20'000) == kStays);  // near, and in view
+  CHECK(r.last.turn == kNobody);  // with the talk's end, before another look
+  CHECK(r.look(1'000) == kNobody);
   r.open();
   CHECK(r.look(250) == kFaces);
-  r.close();
-  r.seen = false;
-  CHECK_FALSE(r.look(3'000));
 }
 
 TEST_CASE("turning through the core: nobody else, by the row: sitting, lying, kneeling, or not known to stand free") {
@@ -111,11 +109,11 @@ TEST_CASE("turning through the core: nobody else, by the row: sitting, lying, kn
     CAPTURE(std::string(pose));
     Road r(pose);
     r.open();
-    CHECK_FALSE(r.look(2'000));
+    CHECK(r.look(2'000) == kNobody);
   }
   Road off("free", false);
   off.open();
-  CHECK_FALSE(off.look(2'000));
+  CHECK(off.look(2'000) == kNobody);
 }
 
 TEST_CASE("turning through the core: let go at the game's own talk, on horseback, far away, and once they are gone") {
@@ -124,44 +122,41 @@ TEST_CASE("turning through the core: let go at the game's own talk, on horseback
     r.open();
     REQUIRE(r.look(500) == kFaces);
     r.line = 41;
-    CHECK_FALSE(r.look(500));
+    CHECK(r.look(500) == kNobody);
   }
-  SUBCASE("a line of theirs after the talk, while they still stay as they were") {
+  SUBCASE("a fight, and that is told apart") {
     Road r;
     r.open();
     REQUIRE(r.look(500) == kFaces);
-    r.close();
-    REQUIRE(r.look(500) == kStays);
-    r.line = 41;
-    CHECK_FALSE(r.look(250));
-    r.line = 0;
-    CHECK_FALSE(r.look(10'000));  // nothing is taken up again by itself
+    r.hp = 250;  // health lost: the chat goes on, and they are given back at once
+    CHECK(r.look(250) == TurnOrder{std::nullopt, true});
+    CHECK(r.look(10'000) == kFaces);
   }
   SUBCASE("on horseback") {
     Road r;
     r.rides = true;
     r.open();
-    CHECK_FALSE(r.look(500));
+    CHECK(r.look(500) == kNobody);
   }
   SUBCASE("far away") {
     Road r;
     r.open();
     REQUIRE(r.look(500) == kFaces);
     r.dist = 9;
-    CHECK_FALSE(r.look(500));
+    CHECK(r.look(500) == kNobody);
   }
   SUBCASE("gone") {
     Road r;
     r.open();
     REQUIRE(r.look(500) == kFaces);
     r.listed = false;
-    CHECK_FALSE(r.look(1'000));
+    CHECK(r.look(1'000) == kNobody);
   }
   SUBCASE("a loading screen") {
     Road r;
     r.open();
     REQUIRE(r.look(500) == kFaces);
     (void)r.feed(in(loading(r.t += 250)));
-    CHECK_FALSE(r.last.turn);
+    CHECK(r.last.turn == kNobody);
   }
 }

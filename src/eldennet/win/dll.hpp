@@ -683,7 +683,7 @@ void hand_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std
 #if EN_HAND_TURN
 // ---- The person one talks with turned to the player (turned.cpp; O261): in a build that has the file for it ----
 // T6, after each step of the core: whom it names now, or nobody.
-void turn_want(const std::optional<en::core::TurnOrder>& order) noexcept;
+void turn_want(const en::core::TurnOrder& order) noexcept;
 // T6, each wake: the order goes to the reading thread with where the player stands, and the log hears how turns went.
 void turn_tick(const Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* snapshot) noexcept;
 // The reading thread, at the end of each of its steps.

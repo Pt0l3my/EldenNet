@@ -25,30 +25,32 @@ float aside(float from, float to) noexcept { return std::remainder(to - from, kR
 FacingAsk Facing::step(const In& in) noexcept {
   using What = FacingAsk::What;
   const auto back = [&](What how) -> FacingAsk {
-    if (!in.open || leaving_) return {};
+    const bool now = how == What::BackNow;
+    if (!in.open || (now ? at_once_ : leaving_)) return {};
     leaving_ = true;
+    at_once_ = at_once_ || now;
     return {how, 0};
   };
-  if (body_ && (!in.order || in.order->body != *body_)) {
-    const FacingAsk ask = back(What::Back);
-    if (!in.open) clear();  // it is over: the next order may begin
-    return ask;
+  const bool same = in.order.body == body_;
+  over_ = over_ || (body_ && !same);
+  if (over_) {
+    if (in.open) return back(in.order.at_once ? What::BackNow : What::Back);
+    clear();  // it is over, and whatever is ordered now may begin
   }
-  if (!in.order) return {};
-  if (asked_) {
+  if (!in.order.body) return {};
+  if (body_) {
     if (!in.open || leaving_ || !in.body) return {};
     if (!(over_ground(in.body->feet, stood_) <= kFaceMovedM)) return back(What::BackNow);
     if (in.body->head_m && *in.body->head_m < kFaceLowM) return back(What::Back);
   }
-  if (in.open && !asked_) return {};  // still on its way back from another's
+  if (in.open && !body_) return {};  // the writer is still on its way back from before
   if (in.body && in.body->head_m && *in.body->head_m < kFaceLowM) return {};
-  if (!in.order->face || !in.body || !in.self || !(over_ground(in.body->feet, *in.self) >= kFaceNearM)) return {};
+  if (!in.body || !in.self || !(over_ground(in.body->feet, *in.self) >= kFaceNearM)) return {};
   const float to = way_to(in.body->feet, *in.self);
-  if (!(std::abs(aside(asked_ ? aimed_ : way_of(in.body->turn), to)) > kFaceFrom)) return {};
+  if (!(std::abs(aside(body_ ? aimed_ : way_of(in.body->turn), to)) > kFaceFrom)) return {};
   aimed_ = to;
-  if (asked_) return {What::Aim, to};
-  body_ = in.order->body;
-  asked_ = true;
+  if (body_) return {What::Aim, to};
+  body_ = in.order.body;
   stood_ = in.body->feet;
   return {What::Open, to};
 }

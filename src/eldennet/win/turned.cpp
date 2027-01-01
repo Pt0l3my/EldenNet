@@ -35,7 +35,7 @@ constexpr std::uint64_t kLookUs = 50'000;      // how often the two are looked a
 constexpr std::uint64_t kOrderUs = 1'000'000;  // an order not given again for so long is over
 
 struct Want {
-  std::optional<en::core::TurnOrder> order;
+  en::core::TurnOrder order;
   std::optional<std::array<float, 3>> self;
 };
 struct News {
@@ -94,7 +94,8 @@ void write(const News& n) {
   Line l("turn");
   if (n.over) {
     const en::ledger::TurnTold& t = n.told;
-    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end)).num("ms", t.open_ms)
+    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end))
+        .num("ms", t.open_ms)
         .num("back_ms", t.leaving_ms).num("aims", t.aims).num("far_deg", (t.farthest + 5) / 10).num("looks", t.looks)
         .num("writes", t.writes).num("ours", t.held[0]).num("as_before", t.at_rest[0]).num("other", t.other[0]);
   } else if (n.id >= 0) {
@@ -112,7 +113,7 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   in.order = t.want.order;
   in.self = t.want.self;
   std::optional<en::gal::BodyFacing> body;
-  if (in.order) body = backend.body_facing(gt, in.order->body);
+  if (in.order.body) body = backend.body_facing(gt, *in.order.body);
   if (body) in.body = Facing::In::Body{body->feet, body->is, body->head_m};
   in.open = t.turn.open_now() != 0;
   if (t.held >= 0 && !in.open) {
@@ -130,7 +131,9 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
       if (!body) break;  // it is asked for of a body alone
       en::ledger::TurnAsk place;
       place.guards = static_cast<std::uint32_t>(body->guard.size());
-      for (std::size_t i = 0; i < body->guard.size(); ++i) place.guard[i] = {body->guard[i].address, body->guard[i].value, 8, 0};
+      for (std::size_t i = 0; i < body->guard.size(); ++i) {
+        place.guard[i] = {body->guard[i].address, body->guard[i].value, 8, 0};
+      }
       place.copies = 1;
       place.address[0] = body->address;
       place.rest[0] = {body->is[0], body->is[1], body->is[2], body->is[3]};
@@ -138,7 +141,9 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
       News begun{.id = t.turn.open(&place)};
       begun.aside = static_cast<std::uint32_t>(
           std::lround(std::abs(en::shell::aside(en::shell::way_of(body->is), ask.to)) / en::shell::kDegree));
-      if (body->head_m && *body->head_m > 0) begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
+      if (body->head_m && *body->head_m > 0) {
+        begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
+      }
       (void)t.news.try_push(begun);
       if (begun.id >= 0) t.held = begun.id;
       break;
@@ -148,7 +153,7 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
 
 }  // namespace
 
-void turn_want(const std::optional<en::core::TurnOrder>& order) noexcept {
+void turn_want(const en::core::TurnOrder& order) noexcept {
   if (Turned* const t = g_turned.load(std::memory_order_relaxed)) t->want_now.order = order;
 }
 
@@ -158,12 +163,14 @@ void turn_tick(const Shell& s, const en::core::Core& core, const en::proto::Worl
                     snapshot->player && core.state().gate_open && core.behaviour().features.turns;
     Turned* const t = on ? open_file(s) : g_turned.load(std::memory_order_relaxed);
     if (t == nullptr) return;
-    if (!on) t->want_now.order.reset();
+    if (!on) t->want_now.order = {};
     t->want_now.self.reset();
     if (on) t->want_now.self = snapshot->player->pos;
     t->wants.publish(t->want_now);
     for (News n; t->news.try_pop(n);) write(n);
-    if (t->api.stopped() != 0 && !std::exchange(t->stopped, true)) log(Line("turn").word("what", "stopped"), LogLevel::Warn);
+    if (t->api.stopped() != 0 && !std::exchange(t->stopped, true)) {
+      log(Line("turn").word("what", "stopped"), LogLevel::Warn);
+    }
   });
 }
 
@@ -172,8 +179,8 @@ void turn_step(const en::proto::GameThread& gt, ErBackend& backend, std::uint64_
   if (t == nullptr) return;
   en::proto::ffi_guard(en::proto::Component::Task, [&] {
     if (t->wants.take(t->want)) t->want_us = now_us;
-    if (now_us - t->want_us > kOrderUs) t->want.order.reset();
-    if (!t->want.order && t->held < 0) return t->facing.clear();  // nobody, or whoever was is back: the next may come
+    if (now_us - t->want_us > kOrderUs) t->want.order = {};
+    if (!t->want.order.body && t->held < 0) return t->facing.clear();  // nobody, or whoever was is back: the next may come
     if (now_us - t->looked_us < kLookUs) return;
     t->looked_us = now_us;
     look(*t, gt, backend);

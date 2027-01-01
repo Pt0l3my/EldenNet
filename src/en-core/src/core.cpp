@@ -520,7 +520,7 @@ void Core::take_content(ContentParts parts) {
   barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
   question_.clear();
-  turning_.clear();
+  turning_ = {};
   callout_.clear();
   heard_.clear();
   deeds_.clear();
@@ -755,7 +755,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
           question_.clear();
-          turning_.clear();
+          turning_ = {};
           rows_watch_.clear();
           game_talk_with_ = {};
           callout_.clear();
@@ -1095,7 +1095,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
-  run_turning(at, snapshot != nullptr, out);
+  run_turning(snapshot != nullptr, out);
   if (was == Phase::InWorld && state_.phase == Phase::Title) {
     // Out of the world with no loading screen between: a talk ended just above, and its end is in the file, with the
     // stage it was held at, before the file closes and the flags are forgotten. The game shows one, so a talk ends a
@@ -2063,21 +2063,19 @@ Pose Core::pose_of(const proto::Chr& c) const {
   return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
 }
 
-void Core::run_turning(Mono at, bool fresh, Outputs& out) {
+void Core::run_turning(bool fresh, Outputs& out) {
   Turning::In in;
-  in.now = at;
   if (fresh && last_) in.fresh = last_.get();
   const proto::ConvState talk = conversation_.state();
   if (talk != proto::ConvState::Closed && talk != proto::ConvState::Ending && conversation_.body().raw != 0) {
     in.partner = conversation_.body();
   }
-  in.calm = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && !conversation_.danger() &&
-            !scene_.on() && game_talk_with_.raw == 0;
+  in.calm = !conversation_.danger() && !scene_.on();
+  in.may = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && game_talk_with_.raw == 0;
   // A line of the game's own from the one who is turned, whoever began it: its talk may turn them itself.
   if (last_ && last_->ui.talk_speaker) {
     const proto::ChrHandle says = *last_->ui.talk_speaker;
-    const std::optional<TurnOrder>& held = turning_.order();
-    in.calm = in.calm && !(held && held->body == says) && !(in.partner && *in.partner == says);
+    in.may = in.may && turning_.body() != says && in.partner != says;
   }
   if (in.partner && last_ && last_->player && !last_->player->riding) {
     for (const proto::Chr& c : last_->chars) {
