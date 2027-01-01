@@ -226,16 +226,17 @@ void keep_last_log(const Paths& p) {
 }
 
 // A focused job keeps a copy of the two logs beside its report, as they stand when the game has gone: the next job
-// of the package writes on in the same two files, and what the tester sends back is one folder a job.
+// of the package writes on in the same two files, and what the tester sends back is one folder a job. A log that grew past
+// its size in this run has its first part in a file of its own, which goes with them.
 void keep_job_logs(const Paths& p, const fs::path& folder) {
   const std::vector<std::string> names = private_names();
-  for (const char* name : {"eldennet.log", "launcher.log"}) {
+  for (const std::string& name : run_logs(p.logs, folder)) {
     const auto text = read_text(p.logs / name, kMostLog);
     const SharedLog shared = text ? log_to_share(*text, names) : SharedLog{};
     std::error_code ec;
     if (text) write_text(folder / name, shared.text);
     const bool kept = text && fs::file_size(folder / name, ec) == shared.text.size() && !ec;
-    say("read job_log=%s kept=%d bytes=%zu withheld=%zu", name, kept ? 1 : 0, shared.text.size(), shared.withheld);
+    say("read job_log=%s kept=%d bytes=%zu withheld=%zu", name.c_str(), kept ? 1 : 0, shared.text.size(), shared.withheld);
   }
 }
 
