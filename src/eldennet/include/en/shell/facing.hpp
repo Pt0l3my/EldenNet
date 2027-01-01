@@ -60,6 +60,7 @@ class Facing {
   std::optional<proto::ChrHandle> body_;  // whom it was asked for; kept while the order stands
   bool asked_ = false;                    // Open was asked for: not again for this body and order
   bool leaving_ = false;                  // Back was asked for
+  bool gone_ = false;                     // its order went, be it for a moment
   std::array<float, 3> stood_{};
   float aimed_ = 0;
 };
