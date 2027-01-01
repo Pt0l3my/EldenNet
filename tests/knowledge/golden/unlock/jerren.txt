@@ -998,8 +998,8 @@ known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 known topic rumour s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 known topic rumour s0 text lore.places.altus.plateau#lux
@@ -1298,7 +1298,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1353,7 +1353,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1414,7 +1414,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1457,7 +1457,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1495,7 +1495,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1567,7 +1567,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1617,7 +1617,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1683,7 +1683,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1731,7 +1731,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1958,7 +1958,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s0 v1 lore.places.limgrave.caves#groveside
@@ -2064,7 +2064,7 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now

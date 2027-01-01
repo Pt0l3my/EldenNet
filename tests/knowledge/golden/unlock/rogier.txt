@@ -1346,8 +1346,8 @@ known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 known topic rumour s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 known topic rumour s0 text lore.places.altus.plateau#lux
@@ -1842,7 +1842,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -1853,7 +1853,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1888,7 +1888,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -1903,7 +1903,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1987,7 +1987,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2002,7 +2002,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2074,7 +2074,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2087,7 +2087,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2135,7 +2135,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2150,7 +2150,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2208,7 +2208,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2225,7 +2225,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2357,7 +2357,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2372,7 +2372,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2428,7 +2428,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2443,7 +2443,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2567,7 +2567,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2580,7 +2580,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2669,7 +2669,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2697,7 +2697,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -2931,7 +2931,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 text arts
     The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into
     a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon
@@ -2944,7 +2944,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now

@@ -741,7 +741,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v2 lore.powers.grace.road#on
@@ -768,7 +768,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -810,7 +810,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -853,7 +853,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -888,7 +888,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -932,7 +932,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -987,7 +987,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -1026,7 +1026,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -1073,7 +1073,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -1144,7 +1144,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -1246,7 +1246,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic fact s1 v3 lore.powers.grace.road#on

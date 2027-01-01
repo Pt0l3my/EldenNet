@@ -4777,8 +4777,10 @@ TALK_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2460"
 # channel, which the fake game's ground (16, 40, 32) and the box's are far from.
 TALK_PAGE_PROBE = "144,362,816,432,232,226,208,72"
 # The box's input row (proposal 0012 §3.1: 0.46 W, attached to the bottom edge, 147 px tall at this scale; its input
-# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words, which are within 72 too.
-TALK_BOX_PROBE = "262,499,698,521,232,226,208,72"
+# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words. In 540 lines the box's
+# letters are small enough for GraceUI's smaller face, whose thin strokes stay darker than the ink: within 72 stands the
+# caret alone, within 130 the words, and the box's ground is further off still.
+TALK_BOX_PROBE = "262,499,698,521,232,226,208,130"
 # The box kept open after a line is sent (chat.stay), so that a case can send another, or close it itself; as shipped it
 # goes with the line, which the case talk-goes holds.
 STAYS = "chat = { stay = true }\n"
@@ -11645,7 +11647,7 @@ def check_beside_mouse(r):
     need([w for w, _ in chats].count("page_shown") == 2, "two answers: %s" % chats, failures)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
     print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
-    for frame in ("1590", "1700", "1990"):  # held 2: the pointer alone, the keys the game's or the box's (GraceUI D549, D550)
+    for frame in ("1590", "1700", "1990"):  # held 2: the pointer alone, with no chat box and beside one, which has the rest
         e = seen.get(frame, {})
         need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"), "the screen at %s: %s" % (frame, e), failures)
     saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))

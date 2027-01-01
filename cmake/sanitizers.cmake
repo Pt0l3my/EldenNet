@@ -33,6 +33,9 @@ if(en_sanitizers)
   # Frame pointers and debug information, so that every report names the file and line of each frame.
   add_compile_options(-fsanitize=${en_sanitize_flag} -fno-omit-frame-pointer -g)
   add_link_options(-fsanitize=${en_sanitize_flag})
+  # No sanitizer says anything of a std::array read or written past its end inside another object; libstdc++'s own checks
+  # do, and stop there.
+  add_compile_definitions(_GLIBCXX_ASSERTIONS)
   if("undefined" IN_LIST en_sanitizers)
     add_compile_options(-fno-sanitize-recover=all)  # UBSan halts at its first report instead of going on
   endif()
