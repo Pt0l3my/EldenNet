@@ -3,6 +3,8 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -252,7 +254,7 @@ TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to")
   CHECK(s.last().at("rows").size() == 4);
 }
 
-TEST_CASE("wares: every kind stands on one of nine tabs, those of a tab together, and an empty shop says so") {
+TEST_CASE("wares: every kind stands on one of nine tabs, in all of them one after the other, and an empty shop says so") {
   Stall s;
   s.things.clear();
   for (std::uint32_t i = 0; i < proto::kWareTabs.size(); ++i) {  // the last kind first
@@ -264,20 +266,24 @@ TEST_CASE("wares: every kind stands on one of nine tabs, those of a tab together
   s.run(500);
   CHECK(s.last().at("title") == "Wares");
   const std::vector<std::string> all = ids(s.last().at("rows")), tabs = ids(s.last().at("tabs"));
-  CHECK(all.size() == 18);
-  CHECK(all[0] == "g117");  // the tools first
+  std::vector<std::string> by_kind;  // the tools first, the notes last
+  for (std::size_t i = proto::kWareTabs.size(); i-- > 0;) by_kind.push_back("g" + std::to_string(100 + i));
+  CHECK(all == by_kind);
   CHECK(tabs == std::vector<std::string>{"all", "tools", "upgrades", "keys", "magic", "ashes", "weapons", "arrows",
                                          "armour", "talismans"});
-  std::vector<std::string> one_after_the_other;
+  std::vector<std::string> on_a_tab;
   for (const std::string& id : tabs) {
     s.w.turn(id);
     s.step();
     CHECK(s.last().at("tab") == id);
     if (id == "all") continue;
-    CHECK_FALSE(s.last().at("rows").empty());
-    std::ranges::copy(ids(s.last().at("rows")), std::back_inserter(one_after_the_other));
+    const std::vector<std::string> here = ids(s.last().at("rows"));
+    CHECK_FALSE(here.empty());
+    CHECK(std::ranges::is_sorted(here, std::ranges::greater{}));  // as they follow each other among all
+    std::ranges::copy(here, std::back_inserter(on_a_tab));
   }
-  CHECK(one_after_the_other == all);
+  std::ranges::sort(on_a_tab, std::ranges::greater{});
+  CHECK(on_a_tab == all);  // each on one of them
   s.w.turn("armour");
   s.step();
   CHECK(ids(s.last().at("rows")) ==
@@ -287,6 +293,26 @@ TEST_CASE("wares: every kind stands on one of nine tabs, those of a tab together
   s.run(kWaresLookMs + 500);
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing for sale now.");
+}
+
+TEST_CASE("wares: all goods follow each other as on the game's own page of a merchant, whatever tab of ours they are on") {
+  // The kinds of the first merchant's page, as it was seen in play (2027-01-01): three tools, five that are kept, arrows
+  // and bolts, a torch and a shield, a suit's four pieces, and the notes at the end. Here the shop has them turned round.
+  const std::vector<WareTab> page{WareTab::Tools,      WareTab::Tools,   WareTab::Tools,   WareTab::Keys, WareTab::Keys,
+                                  WareTab::Keys,       WareTab::Keys,    WareTab::Keys,    WareTab::Ammunition,
+                                  WareTab::Ammunition, WareTab::Shields, WareTab::Shields, WareTab::Head, WareTab::Body,
+                                  WareTab::Hands,      WareTab::Legs,    WareTab::Notes,   WareTab::Notes};
+  Stall s;
+  s.things.clear();
+  for (std::uint32_t i = 0; i < page.size(); ++i) {
+    s.things.push_back({.row = 100 + i, .name = "Thing " + std::to_string(i), .tab = page[page.size() - 1 - i]});
+  }
+  s.w.open(100, 199, "Someone", s.now);
+  s.w.show(true, s.now);
+  s.run(500);
+  std::vector<WareTab> shown;
+  for (const Wares::Good& g : s.w.goods()) shown.push_back(g.tab.value_or(WareTab::Upgrading));
+  CHECK(shown == page);
 }
 
 TEST_CASE("wares: in a tab the goods go by the game's number, where their kind can be put in order by it") {

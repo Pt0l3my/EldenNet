@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
-#include <tuple>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
@@ -279,14 +279,15 @@ void Wares::ordered(const Kinds& kinds) {
   put_in_order(goods_);
 }
 
-// Shelf after shelf, and on one kind after kind; what has none at the end. In a kind by the game's number, where that can
-// be told to be one to sort by; what has none then stands behind, and all the rest as the shop has it.
+// Kind after kind, whatever shelf each stands on: in the order of the inventory's own tabs (kTabs), which a merchant's page
+// of the game goes by too, arrows before shields and notes last (the first merchant's, seen in play on 2027-01-01). What
+// has no kind stands at the end. In a kind by the game's number, where that can be told to be one to sort by; what has
+// none then stands behind, and all the rest as the shop has it.
 void Wares::put_in_order(std::vector<Good>& goods) const {
   std::ranges::stable_sort(goods, {}, [&](const Good& g) {
-    const ShelfWords* s = shelf_of(g);
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
-    return std::tuple(s != nullptr ? static_cast<std::size_t>(s->shelf) : kShelves.size(),
-                      g.tab ? static_cast<std::size_t>(*g.tab) : 0, by ? *g.order : std::numeric_limits<std::uint32_t>::max());
+    return std::pair(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
+                     by ? *g.order : std::numeric_limits<std::uint32_t>::max());
   });
 }
 
