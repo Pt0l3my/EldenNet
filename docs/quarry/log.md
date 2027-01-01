@@ -3695,3 +3695,30 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What the words brought with them (ESQ88):** lists were compared whole, so two that differ in the open entry alone became two once it had words, also where it isn't on the screen. Now only the lines that stand there are compared. That holds
   whichever talks the game has, so no count over its scripts was needed.
 - **A trap on the way:** one kind of count row (kind of offer, kind of question, scripts) looked as if it said how many entries hang on a question. It says how many scripts have both. The reader's own header told; the figure was caught before it went out.
+
+*Later (2027-01-01):* Engine took it (K1470), Support's cases with GraceUI are green on it, and it is in `wip/b41` since f8d744e8b, for the package
+after prealpha.25.
+
+### y1.238 Under Wine a program may be told to have ended with the code of a thread that ended beside it
+
+`2027-01-01` · FACT for the counts, LIKELY for the cause inside Wine · `#method` `#testing` `#launcher` · refs: QY385, QY388; WHY§290; `test/launcher-end`
+
+- **The case:** `launcher-steam-starts-it` was red once: exit code 0, while the launcher's own log had `finish exit=14`. Then green 90 times of 90.
+- **Found** with the cheapest thing that ends the same way, a wrong option, again and again: 8 of 4,558 ended with 0 in place of 2. A case of 12 s gave nothing in 150 runs.
+- **The cause:** the launcher's console is written by a thread that ends with 0 just as the process ends. A program of a few lines with 24 such threads was told wrong in 146 of 516 runs, and in none of 513 when it waited for them first. LIKELY Wine's process
+  ends with the code of whichever thread is the last to go.
+- **Only Linux sees it.** Asked from a program inside Wine (`GetExitCodeProcess`), the code was right in all 590 runs of the same program. So no player was ever told a wrong one. Our tests start Wine from Linux, and each that checks an exit code may
+  fail so, seldom, and for any program with a thread that ends late.
+- **The mend:** the launcher waits for its writer, once that has nothing left: none wrong of 4,201. With a console that takes no lines nobody waits, as before.
+- **For the next such case:** a control that does nothing but end tells soon whose fault it is. And a seldom thing is looked for with a short program in a loop, not with the long case.
+
+### y1.239 A page's place and its number may not come together: after a step both must have changed
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` · refs: O286; docs/ops/spikes/2026-12-28-a-key-for-the-player.md §11; QY386, ESQ93, QY388; `test/page-number`
+
+- **What was read:** `goods_pick`, Support's pure code that leads the light to a good on the game's page and chooses it there. Nothing calls it yet, and nothing of it is in a package.
+- **First reading (QY386):** five holes, four of them shown by a trial, all mended by Support the same evening.
+- **Second reading, with a made-up shop of my own:** the number of the lit thing may come later than its place. Two looks 60 ms apart were to tell, and one frame can last longer than that. With numbers up to 120 ms late 8 of 60,000 rounds chose the good beside
+  the wanted one, where a good that we leave out had made the false pair fit, and 2,242 shut buying for the run. Whether the game's number is ever late, nobody has seen.
+- **No clock is needed:** the late number is always the one of the place before. So while it is that one, and stands on the page once, the light is still on its way. None wrong and none shut in 300,000 rounds, with numbers up to 400 ms late.
+- **Two made-up shops found different things.** Support's had looks with a false pair, mine had numbers late by a time. Whoever writes the code also writes what they thought of into its shop; a second one by somebody else is cheap.
