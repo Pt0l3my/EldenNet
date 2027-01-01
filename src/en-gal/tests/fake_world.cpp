@@ -789,6 +789,7 @@ void FakeWorld::build_image(const WorldOptions& options) {
           "\n[joints]\nrow_size = 0x30\n"
           "[[joints.body]]\nmodel = 0\nneck = 2\nhead = 3\nneck_mm = [95, 115]\nup_mm = [250, 2200]\n"
           "aside_mm = 1000\ncrown_mm = 200\nstatus = \"lead\"\n"
+          "rods = [[2, 3, 170, 50, 60, 160], [1, 2, 240, 0, 300, 700], [1, 0, 120, 210, 300, 900]]\n"
           // A giant, whose joints are counted another way.
           "[[joints.body]]\nmodel = 4711\nneck = 1\nhead = 0\nneck_mm = [900, 1000]\nup_mm = [3000, 7000]\n"
           "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"lead\"\n"

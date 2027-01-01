@@ -5,7 +5,8 @@
 // (game_question.hpp). What is bought, sold or changed on that page is the player's own press.
 //
 // - Asked for by the player alone, never by a person or a model, and only while the game offers the talk with that very
-//   person at this moment.
+//   person at this moment. The offer can be away for a look or two while the player stands still (talk_open.hpp), so it
+//   is waited for a little before they are told to step closer.
 // - Once. It is over when the entry is chosen, and for good when the talk didn't open, when it ends or is another's,
 //   when a fight begins, or when their list has no such entry. Nothing is pressed twice: a notice says what is left to
 //   the player's own hand.
@@ -47,6 +48,7 @@ class WayIn {
  public:
   // The shell's answer comes within five seconds, or never, and the game's talk is seen right after it.
   static constexpr Mono kOpenMs = 6000;
+  static constexpr Mono kOfferMs = 500;  // without the offer, from the wish
 
   struct Wish {
     proto::ChrHandle body;

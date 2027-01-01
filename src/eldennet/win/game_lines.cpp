@@ -317,7 +317,7 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
         .num("held", n.held).num("flags", n.flags).num("questions", n.questions).num("ms", n.ms);
     // Of those that hold, what each leads to, counted; and which questions the others hang on.
     using Leads = en::core::TalkRow::Leads;
-    for (const Leads of : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Other, Leads::Leave}) {
+    for (const Leads of : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Sell, Leads::Other, Leads::Leave}) {
       if (const std::uint32_t c = n.leads[static_cast<std::size_t>(of)]; c != 0) l.num(en::core::to_string(of), c);
     }
     if (n.mute != 0) l.num("mute", n.mute);  // held without words: where those lie is a guess of the layout's
@@ -360,7 +360,7 @@ std::optional<en::core::CoreInput::Rows> rows_from(const std::wstring& path, en:
     if (p.at("row").get<std::uint32_t>() != c->param) continue;
     for (const nlohmann::json& e : p.at("entries")) {
       Leads leads = Leads::Unknown;
-      for (const Leads l : {Leads::Talk, Leads::Shop, Leads::Other, Leads::Leave}) {
+      for (const Leads l : {Leads::Talk, Leads::Shop, Leads::Sell, Leads::Other, Leads::Leave}) {
         if (e.at("leads").get<std::string>() == en::core::to_string(l)) leads = l;
       }
       out.rows.rows.push_back({e.at("entry").get<std::int64_t>(), e.at("text").get<std::string>(), leads});

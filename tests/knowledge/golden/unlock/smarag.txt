@@ -354,7 +354,7 @@ known topic fact s0 text lore.history.shattering.war#queen
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
-    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+    The war of the Shattering ended long ago. Even so, many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.ruins
     Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
     any of it up again.

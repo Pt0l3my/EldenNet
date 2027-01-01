@@ -493,7 +493,7 @@ struct Rig {
 struct StanceJoint {          // a joint's place in the world (--joints): each line three numbers of its turn, one of its place
   float row[3][4];
 };
-inline constexpr std::uint32_t kStanceJoints = 84, kStanceNeck = 78, kStanceHead = 79;
+inline constexpr std::uint32_t kStanceJoints = 128, kStanceNeck = 78, kStanceHead = 79;
 struct Stance {
   std::uint8_t spare[0x28];
   StanceJoint* joints;        // 0x28: kStanceJoints of them

@@ -190,6 +190,7 @@ struct PersonMenu {
   // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
   // them in the entries' place, once they are there, until the player puts them away.
   std::optional<std::int64_t> open = {};
+  bool selling = false;  // what is open is the player's own goods, to sell to them
   bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
   bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
   bool turns = false;    // their body may turn to the Tarnished (turning.hpp): the screen beside them may too

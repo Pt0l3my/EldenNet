@@ -335,14 +335,19 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
 void read(const json& j, const At& at, Head& out) {
   out = Head{};
   Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present)("joint", out.joint)(
-      "joint_known", out.joint_known)("crown_m", out.crown_m)
+      "joint_known", out.joint_known)("crown_m", out.crown_m)("way", out.way)("way_known", out.way_known)
       .done();
+}
+
+void read(const json& j, const At& at, Rod& out) {
+  out = Rod{};
+  Fields(j, at)("a", out.a)("b", out.b)("radius", out.radius).done();
 }
 
 void read(const json& j, const At& at, RenderFeed& out) {
   out = RenderFeed{};
   Fields(j, at)("seq", out.seq)("qpc_us", out.qpc_us)("view", out.view)("fov_rad", out.fov_rad)("aspect", out.aspect)(
-      "camera_ok", out.camera_ok)("self", out.self)("self_ok", out.self_ok)("heads", out.heads)
+      "camera_ok", out.camera_ok)("self", out.self)("self_ok", out.self_ok)("heads", out.heads)("figure", out.figure)
       .done();
 }
 
@@ -732,14 +737,13 @@ void to_json(json& j, const WorldSnapshot& v) {
 void from_json(const json& j, WorldSnapshot& v) { detail::read_root(j, "WorldSnapshot", v); }
 
 void to_json(json& j, const Head& v) {
-  j = {{"handle", json(v.handle)},
-       {"pos", numbers(v.pos)},
-       {"present", v.present},
-       {"joint", numbers(v.joint)},
-       {"joint_known", v.joint_known},
-       {"crown_m", v.crown_m}};
+  j = {{"handle", json(v.handle)},     {"pos", numbers(v.pos)}, {"present", v.present}, {"joint", numbers(v.joint)},
+       {"joint_known", v.joint_known}, {"crown_m", v.crown_m},  {"way", v.way},         {"way_known", v.way_known}};
 }
 void from_json(const json& j, Head& v) { detail::read_root(j, "Head", v); }
+
+void to_json(json& j, const Rod& v) { j = {{"a", numbers(v.a)}, {"b", numbers(v.b)}, {"radius", v.radius}}; }
+void from_json(const json& j, Rod& v) { detail::read_root(j, "Rod", v); }
 
 void to_json(json& j, const RenderFeed& v) {
   j = {{"seq", v.seq},
@@ -750,7 +754,8 @@ void to_json(json& j, const RenderFeed& v) {
        {"camera_ok", v.camera_ok},
        {"self", numbers(v.self)},
        {"self_ok", v.self_ok},
-       {"heads", list(v.heads)}};
+       {"heads", list(v.heads)},
+       {"figure", list(v.figure)}};
 }
 void from_json(const json& j, RenderFeed& v) { detail::read_root(j, "RenderFeed", v); }
 
@@ -787,7 +792,7 @@ void to_json(json& j, const GameCommand::SetWatchFlags& v) {
 }
 void from_json(const json& j, GameCommand::SetWatchFlags& v) { detail::read_root(j, "SetWatchFlags", v); }
 
-void to_json(json& j, const GameCommand::SetTracked& v) { j = {{"handles", list(v.handles)}}; }
+void to_json(json& j, const GameCommand::SetTracked& v) { j = {{"handles", list(v.handles)}, {"figure", v.figure}}; }
 void from_json(const json& j, GameCommand::SetTracked& v) { detail::read_root(j, "SetTracked", v); }
 
 void to_json(json& j, const GameCommand::ResolveText& v) { j = {{"fmg", v.fmg}, {"ids", list(v.ids)}}; }

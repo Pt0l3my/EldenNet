@@ -74,7 +74,7 @@ WayIn::Out WayIn::step(const In& in) {
     } else if (!at_->asked && in.native) {
       at_->asked = true;  // it runs already: their list is all that is waited for
     } else if (!at_->asked && !in.offered) {
-      over(WayNote::What::Far, in.now);
+      if (in.now - at_->since >= kOfferMs) over(WayNote::What::Far, in.now);
     } else if (!at_->asked) {
       at_->asked = true;
       out.open = OpenTalk{at_->wish.body};

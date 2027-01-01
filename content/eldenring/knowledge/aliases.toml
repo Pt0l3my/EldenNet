@@ -84,12 +84,16 @@ whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "ga
 
 # Names made of everyday words, read whole whoever is asked (Lore's sheet B228): "a Great Rune" isn't the rune one pays
 # with, "the Lake of Rot" isn't Caelid's swamp, and Redmane Castle isn't Stormveil. A line finds them by the name.
+# So too a castle said with its land (Lore's sheet B241): the castle in the snow isn't Stormveil either. Never with a
+# side of the sky alone, since from the lake country it is Stormveil that lies in the south.
 whole_names = [
   "great rune", "rune of death", "rune arc", "lake of rot", "three fingers", "bloody finger", "furled finger",
   "wizened finger", "twin maidens", "tree sentinel", "tree spirit", "erdtree avatar",
   "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
   "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
   "secret medallion", "haligtree medallion", "grand lift of rold",
+  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh", "castle in caelid",
+  "castle on the coast", "castle on the peninsula",
 ]
 
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
@@ -919,7 +923,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]

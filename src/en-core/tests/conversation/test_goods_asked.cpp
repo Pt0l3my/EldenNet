@@ -123,8 +123,6 @@ TEST_CASE("goods asked: talk of the trade, of oneself and of anything else is no
            "Do you trade in secrets?",
            "You sell lies.",
            "I'd trade places with you.",
-           "Do you want to buy my sword?",
-           "Can I sell you something?",
            "Let me sell you a story.",
            "Do you have a family?",
            "Do you have any news?",
@@ -162,6 +160,49 @@ TEST_CASE("goods asked: talk of the trade, of oneself and of anything else is no
   }
 }
 
+TEST_CASE("goods asked: what the player has is for sale, in many ways of saying it") {
+  for (const std::string_view line : {
+           "Can I sell you something?",
+           "I want to sell.",
+           "I'd like to sell some things.",
+           "I would like to sell you this sword",
+           "I have something to sell.",
+           "I've got a few things to sell",
+           "Let me sell you my old shield.",
+           "I came to sell my things",
+           "sell",
+           "Sell my stuff, please.",
+           "Will you buy this from me?",
+           "would you buy my sword?",
+           "Do you want to buy my sword?",
+           "Do you buy anything from me?",
+           "Won't you buy these?",
+           "What would you give me for this?",
+           "How much would you pay for my armour?",
+           "Could you take these off my hands?",
+           "I'm selling.",
+           "Hello there, I need to sell some of these.",
+       }) {
+    CAPTURE(std::string(line));
+    CHECK(goods_asked(line) == GoodsAsked::Selling);
+  }
+  for (const std::string_view line : {
+           "I don't want to sell anything.",
+           "I would never sell my sword.",
+           "I sold my horse.",
+           "Where can I sell these?",
+           "Why would you buy my sword?",
+           "Who would buy this?",
+           "Would you sell your soul?",
+           "I want to sell my soul.",
+           "Do you buy your goods from the soldiers?",
+           "I need to buy back my honour.",
+       }) {
+    CAPTURE(std::string(line));
+    CHECK(goods_asked(line) != GoodsAsked::Selling);
+  }
+}
+
 TEST_CASE("goods asked: the entry that is meant") {
   const std::vector<TalkRow> both = {{1, "See the lamps", Leads::Shop},
                                      {2, "Ask after the ford", Leads::Talk},
@@ -180,6 +221,17 @@ TEST_CASE("goods asked: the entry that is meant") {
   const std::vector<TalkRow> talker = {both[1], {4, "Show the wares", Leads::Unknown}, {5, "Sell", Leads::Other}};
   CHECK(goods_row("What do you sell?", talker) == nullptr);
   CHECK(goods_row("What do you sell?", {}) == nullptr);
+  // Who buys from the player too: their own goods for that, by the entry's words or in others, and the wares as ever.
+  CHECK(goods_row("Can I sell you something?", both) == nullptr);
+  const std::vector<TalkRow> trader = {{7, "Trade in your things", Leads::Sell}, both[0], both[2]};
+  for (const char* line : {"Can I sell you something?", "Trade in your things"}) {
+    CAPTURE(line);
+    REQUIRE(goods_row(line, trader) != nullptr);
+    CHECK(goods_row(line, trader)->entry == 7);
+  }
+  REQUIRE(goods_row("What do you sell?", trader) != nullptr);
+  CHECK(goods_row("What do you sell?", trader)->entry == 1);
+  CHECK(goods_row("Show me your wares.", std::span(trader).first(1)) == nullptr);
 }
 
 TEST_CASE("goods asked: lines written by somebody else, before the rule was run on them") {
