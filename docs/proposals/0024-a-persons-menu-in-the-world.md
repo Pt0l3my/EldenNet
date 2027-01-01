@@ -66,8 +66,10 @@ asked that isn't a flag.
 
 - The words come from the game's text table while the game runs, as names of people and things do. Nothing of them is
   kept, logged or shipped.
-- **A row is told only when all that is asked on its way is known and holds now.** One we can't be sure of is left
-  out, not guessed. So the prompt and our screen never tell of a row that the game would not show yet.
+- **A row is told only when all that is asked on its way is known and holds now**, or the game's own window proves that
+  it stands there: it shows as many lines as the list has rows at all, and the reader left none out (Quarry's rule of
+  2027-01-01; 0013 §25.5). One we can't be sure of is left out, not guessed. So the prompt and our screen never tell of
+  a row that the game would not show yet.
 - The check: one round of the owner's, reading alone, that sets the rows we name beside those the game shows for a few
   people.
 
@@ -438,5 +440,7 @@ What comes of it, in prealpha.25:
   go wrong: [the plan](../ops/spikes/2026-12-28-a-key-for-the-player.md), §10. The second stage buys from our screen,
   and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces. The owner's round with
   prealpha.24 says the same of selling: "sell menu from gracyUI doesn't work, nothing opens".
-- **Still to come**: the game's pages part each kind into sorts, with a thin line and a new row after each. Our grid has
-  no such line yet; which number of the game's parts them is to be found first, then GraceUI's grid needs a break in it.
+- **Still to come**: the player's own page for selling parts each kind into sorts, with a thin line and a new row after
+  each; a merchant's page has neither, as the owner's picture shows (five in a row, kind after kind). So our grid needs
+  the line only once it shows the player's own things. Which number of the game's parts the sorts is looked for in
+  prealpha.25's round (the log's `wares what=apart`).
