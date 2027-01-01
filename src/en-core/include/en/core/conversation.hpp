@@ -142,7 +142,9 @@ struct Surroundings {
   bool native_near = false;    // native, and not a line called out from beyond 8 m: what keeps the key (§5.8)
   bool native_called = false;  // native, as a line alone: no pop-up, no talk camera, no menu (after S3)
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
-  bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
+  // The game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too. Not so under a talk's list,
+  // which has no HUD either: what we say of that list is for then.
+  bool hud_off = false;
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
@@ -212,6 +214,10 @@ struct ConversationWorld {
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step
   bool memory_changed = false;  // the player takes away or words anew what the open talk rests on: it ends
+  // With whom a talk of the game's own runs that the player asked for (talk_watch.hpp), by our box (way_in.hpp) or by
+  // the game's key: ours with them ends at once. Neither the HUD nor a line tells it alone: a line called out reads as
+  // the first of a talk does, and a list hides the HUD and has no speaker.
+  std::optional<proto::ChrHandle> begun;
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;

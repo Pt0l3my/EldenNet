@@ -50,12 +50,19 @@ tell us.
 WHAT YOU SAY CAN CHOOSE IN THE GAME, once you turn it on: F5, Settings,
 Interface, "Answer the game's lists and questions in your own words". GraceUI
 passes on no such key until you allow it too: F5, GraceUI, Installed mods, The
-game's lists, EldenNet's row. When someone's list or question waits for you, say in the chat box what you want: EldenNet lights the line that
-fits and chooses it, as if you had pressed the keys yourself. It doesn't ask
-again, and it can take you wrong. Some choices are for good: they can cost you
-an item, a quest or a character. So play this with a character made for tests.
-It presses nothing on a page of goods, so it buys and sells nothing. To choose
-by hand, close the chat box with Esc.
+game's lists, EldenNet's row. When someone's list or question waits for you,
+say in the chat box what you want: EldenNet lights the line that fits and
+chooses it, as if you had pressed the keys yourself. It doesn't ask again, and
+it can take you wrong. Some choices are for good: they can cost you an item, a
+quest or a character. So play this with a character made for tests. To choose
+by hand, close the chat box first, with Esc.
+
+"Buy in the shop", beside a trader's goods, and an entry such as selling begin
+the game's own talk and open its page for you. EldenNet presses nothing on a
+page of goods: what you buy or sell there, you do yourself.
+
+It presses the game's first keys: E, and the up and down arrows. If you have
+changed those in the game, leave this off.
 
 {{/answers}}
 INSTALL

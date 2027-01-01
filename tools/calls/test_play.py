@@ -399,6 +399,45 @@ class PlayTest(unittest.TestCase):
                       "began 1, the game offered none with them 1, broken off: a fight, a menu, the switch 1; the slowest "
                       "after 640 ms.", a)
 
+    def test_the_way_into_a_page_of_the_games_own_and_the_screen_beside_somebody(self):
+        rows = ["way what=asked ms=0", "way what=opened ms=640", "way what=chosen ms=5210", "way what=far ms=0",
+                "way what=asked ms=0", "way what=by_hand ms=6000",
+                "beside state=shown entries=4 talking=0 placed=90 refused=0 camera_cm=340 fov_tenths=480 looks=0",
+                "beside state=gone placed=900 refused=0 camera_cm=1210 fov_tenths=480 looks=2",
+                "beside state=shown entries=4 talking=1 placed=990 refused=0 camera_cm=820 fov_tenths=480 looks=2"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        self.assertIn("Pages of the game's own asked for from our screen or in words: 3; what became of them: left to the "
+                      "player's hand 1, the entry found on their list and chosen 1, the game offers no talk from there 1; "
+                      "from the asking to the choice 5210 ms in the middle and 5210 at most.", a)
+        self.assertIn("The screen beside somebody: shown 2 times, from 3.4 to 8.2 m off; the camera was turned with the "
+                      "right button held 2 times.", a)
+        for word in ("Pages of the game's own", "beside somebody", "turned to the player"):
+            self.assertNotIn(word, answer(PLAYED))
+
+    def test_somebody_turned_to_the_player(self):
+        over = ("turn what=over turn=%d how=%s why=%s ms=7000 back_ms=900 aims=3 far_deg=170 looks=700 writes=5 ours=600 "
+                "as_before=90 other=%d")
+        rows = ["turn what=loaded abi=2", "turn what=begun turn=0 deg=24 head_cm=168", over % (0, "back", "no_talk", 0),
+                "turn what=begun turn=1 deg=171", over % (1, "gone", "file", 2), "turn what=refused why=3 deg=40"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        self.assertIn("Somebody turned to the player: 2 times, by 24 to 171 degrees; how it ended: as they stood before 1, "
+                      "their body was gone 1; for what: the file let go by itself 1, the talk was over 1; looks that found "
+                      "a heading neither ours nor theirs: 2.", a)
+        self.assertIn("Not turned: the file refused 1 time.", a)
+
+    def test_every_word_of_the_way_and_of_the_turning_has_its_own(self):
+        root = HERE.parents[1] / "src"
+        way = (root / "en-core/src/conversation/way_in.cpp").read_text(encoding="utf-8")
+        written = set(re.findall(r'case WayNote::What::\w+: return "([a-z_]+)"', way))
+        self.assertGreater(len(written), 5)
+        self.assertEqual(written, set(play.WAYS_ENDED) | {"asked", "opened"})
+        turned = (root / "eldennet/win/turned.cpp").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'case TurnEnd::\w+: return "([a-z_]+)"', turned)), set(play.TURNS_ENDED))
+        turning = (root / "en-core/include/en/core/turning.hpp").read_text(encoding="utf-8")
+        words = set(re.findall(r'"([a-z_]+)"', re.search(r"kTurnNot\[\] = \{([^}]*)\}", turning).group(1)))
+        words |= set(re.findall(r't\.why = (?:t\.late \? )?"([a-z_]+)"', turned)) | {"body"}
+        self.assertEqual(words, set(play.TURNS_WHY))
+
     def test_the_games_own_choices(self):
         self.assertNotIn("Windows of choices", answer(PLAYED))
         w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"

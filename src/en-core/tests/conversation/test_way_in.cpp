@@ -195,12 +195,14 @@ struct Stall {
   std::size_t calls = 0;
   bool offer = true, window = false;
   std::uint32_t line = 0;
+  float far_m = 2.0f;  // from the Tarnished
 
-  explicit Stall(bool on = true) {
+  explicit Stall(bool on = true, const char* build = "") {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     Behaviour b;
     b.features.game_answers = on;
     core.set_behaviour(b);
+    if (*build != '\0') core.set_game_build(build);
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
@@ -223,12 +225,13 @@ struct Stall {
       proto::WorldSnapshot s = test::world(t);
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
-      s.ui.hud = proto::HudState::Default;
+      // A list of the game's hides the HUD (round 36: 0 under a list, 3 in play).
+      s.ui.hud = window ? proto::HudState::HideAll : proto::HudState::Default;
       s.ui.subtitles_on = true;
       proto::Chr c;
       c.handle = kKeeper;
       c.param = 81100;
-      c.dist_m = 2.0f;
+      c.dist_m = far_m;
       c.bearing_deg = 3.0f;
       c.hp = proto::Meter{100, 100};
       (void)s.chars.try_push_back(c);
@@ -258,12 +261,14 @@ struct Stall {
     look(200);
   }
   // The game's talk as our press opens it: a line of theirs, then the list.
-  void talk_opens(bool has_it = true) {
+  void talk_opens(bool has_it = true, bool line_first = true, bool by_us = true) {
     offer = false;
-    line = 41;
-    look(300);
-    (void)feed(CoreInput{CoreInput::TalkOpened{kKeeper, TalkEnd::Opened}});
-    look(2'000);
+    if (line_first) {
+      line = 41;
+      look(300);
+    }
+    if (by_us) (void)feed(CoreInput{CoreInput::TalkOpened{kKeeper, TalkEnd::Opened}});
+    if (line_first) look(2'000);
     line = 0;
     window = true;
     look(200);
@@ -310,6 +315,68 @@ TEST_CASE("the way in through the core: \"Sell\" opens the game's talk and its l
     CHECK(r.open_talk.size() == 1);
     CHECK(r.chosen.size() == 1);
   }
+}
+
+// On a build whose own talk is told in full (s3.observer, which the owner's has), a line called out while our box is
+// open ends no talk of ours: nobody asked for it. This one the player did ask for, by our box, so the box lets go at
+// once; else the list comes while it stands, and nothing of ours may answer it.
+TEST_CASE("the way in through the core: our talk ends as the game's begins, a line first or the list at once") {
+  for (const bool line_first : {true, false}) {
+    for (const float far_m : {2.0f, 3.6f}) {
+      CAPTURE(line_first);
+      CAPTURE(far_m);
+      Stall r(true, "2.7.2.0-ww");
+      r.far_m = far_m;
+      r.box();
+      REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+      (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+      r.look(200);
+      REQUIRE(r.open_talk.size() == 1);
+      r.talk_opens(true, line_first);
+      CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+      CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
+      CHECK(r.toasts.empty());
+    }
+  }
+}
+
+// The same with the game's own key, which the player has while no box of ours is up: a talk of ours that is still on
+// its way, its box gone, holds its pages for a line called out, and ends for a talk. Their list then has its own box.
+TEST_CASE("the game's own key beside an open talk of ours: the list of theirs is answered all the same") {
+  for (const bool waits : {false, true}) {  // a reply of theirs is still to come
+    for (const bool line_first : {true, false}) {
+      CAPTURE(waits);
+      CAPTURE(line_first);
+      Stall r(true, "2.7.2.0-ww");
+      r.far_m = 3.6f;
+      r.box();
+      if (waits) {
+        (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Is the ford open?", {}, {}}});
+        r.look(200);
+        REQUIRE(r.calls == 1);
+      }
+      (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}});
+      r.look(500);
+      REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+      r.talk_opens(true, line_first, false);
+      CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+      CHECK(r.last.ui.chat.offers == std::vector<std::string>{"Buy lamps", "Sell", "Leave"});
+      CHECK(r.chosen.empty());
+      CHECK(r.open_talk.empty());
+    }
+  }
+}
+
+// What a person calls out takes no offer away, and ends no talk of ours: the box stays, and so does what was typed.
+TEST_CASE("the way in through the core: a line called out beside an open box is no talk") {
+  Stall r(true, "2.7.2.0-ww");
+  r.box();
+  r.line = 41;
+  r.look(1'500);
+  r.line = 0;
+  r.look(500);
+  CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+  CHECK(r.toasts.empty());
 }
 
 TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry whose goods are open") {

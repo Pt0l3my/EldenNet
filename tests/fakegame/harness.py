@@ -6189,13 +6189,15 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
 # Which of the talk's lists and questions is open (O286): the tests' file has the talk, the fake game its windows, a
 # list of three, the question behind its second entry and the list behind that one's first answer, and then the first
 # again. The log has how each was found and whether the choice was one of its answers, and no word and no number of them.
+# The list behind the question has lines in a number of its own: one of two could be the question, in a list's window.
 QUESTION_LISTS = [
     {"first": True, "rows": [{"answer": 1, "text": "See the lamps"}, {"answer": 2, "text": "Ask after the ford"},
                              {"answer": 9, "text": "Leave"}]},
     {"box": True, "says": "Shall I light the way over?", "under": [{"list": 0, "answer": 2}],
      "rows": [{"answer": 1}, {"answer": 2}]},
     {"under": [{"list": 1, "answer": 1}],
-     "rows": [{"answer": 4, "text": "By the reeds"}, {"answer": 5, "text": "By the stones"}]}]
+     "rows": [{"answer": 4, "text": "By the reeds"}, {"answer": 5, "text": "By the stones"},
+              {"answer": 6, "text": "By the old mill"}, {"answer": 7, "text": "Not today"}]}]
 QUESTION_ENTRIES = [{"entry": r["answer"], "text": r["text"], "leads": "talk"} for r in QUESTION_LISTS[0]["rows"][:2]]
 
 
@@ -6207,8 +6209,9 @@ def install_talk_question(paths):
     kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
     assert body.count(kinds) == 1, "the layout's open_kinds was not found"
     with open(layout, "w") as f:
-        f.write(body.replace(kinds, kinds + ', windows = { off = 0x80, ty = "ptr", far = true, group = "ui", status = '
-                                            '"lead" }', 1) + TALK_WINDOW_LAYOUT)
+        f.write(body.replace(kinds, kinds.replace(" }", ', bits = "open_kinds" }') +
+                             ', windows = { off = 0x80, ty = "ptr", far = true, group = "ui", status = "lead" }', 1) +
+                TALK_WINDOW_LAYOUT + '[bits.open_kinds.values]\n4 = "modal"\n524288 = "held"\n')
     paths["rows"] = os.path.join(paths["case"], "rows.json")
     with open(paths["rows"], "w", encoding="utf-8") as f:
         json.dump({"people": [{"row": 81300, "entries": QUESTION_ENTRIES, "lists": QUESTION_LISTS}]}, f)
@@ -6222,7 +6225,7 @@ def check_talk_question(r):
     seen = [e for e in r.events("ELDENNET", "own_list") if e.get("what") == "window"]
     print("the windows: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen))
     need([(e.get("how"), e.get("list"), e.get("question"), e.get("chose")) for e in seen] ==
-         [("first", "3", "0", "known"), ("behind", "0", "2", "known"), ("behind", "2", "0", "known"),
+         [("first", "3", "0", "known"), ("behind", "0", "2", "known"), ("behind", "4", "0", "known"),
           ("back", "3", "0", "left")], "the windows: %s" % seen, failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
     words = [row["text"] for l in QUESTION_LISTS for row in l["rows"] if "text" in row] + [QUESTION_LISTS[1]["says"]]
@@ -6233,7 +6236,7 @@ def check_talk_question(r):
 case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
           "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", "22,26,81001",
-          "--talk-windows", "1,3,2,26,29,2,2,1,30,33,1,2,5,34,37,1,3,0,39,42", frames=3000),
+          "--talk-windows", "1,3,2,26,29,2,2,1,30,33,1,4,5,34,37,1,3,0,39,42", frames=3000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk_question),
@@ -6254,7 +6257,7 @@ case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}
 ANSWERS = {  # what is said; the line each gives, from 1, its number, and the light's moves if not the straight way there
     # (none: by hand); the windows, their lines' numbers
     "answer": (["Ask after the ford", "Yes", "By the stones", "Leave"], [(2, 2), (1, 1), (2, 5), (3, 9)],
-               "1,3,0,26,38,2,2,0,27,39,1,2,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,1,2,9"),
+               "1,3,0,26,38,2,2,0,27,39,1,4,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,6,7,1,2,9"),
     "answer-lit": (["See the lamps", "Leave"], [(1, 1, 2), (3, 9)], "1,3,0,26,38,1,3,0,27,39", "1,2,9,1,2,9"),
     "answer-turned": (["Ask after the ford", "Yes"], [(2, 2), (1, 1)], "1,3,0,26,38,2,2,0,27,39", "1,2,9,1,2"),
     "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), None, (3, 9)],
@@ -6293,7 +6296,8 @@ def install_talk_answer(allowed):
             user = os.path.join(paths["gamedir"], "GraceUI", "user")
             os.makedirs(user, exist_ok=True)
             with open(os.path.join(user, "settings.json"), "w", encoding="utf-8") as f:
-                json.dump({"graceui_settings": 1, "values": {}, "taps_allowed": ["eldennet"]}, f)
+                json.dump({"graceui_settings": 1, "values": {}, "taps_allowed": ["eldennet"],
+                           "talk_allowed": ["eldennet"]}, f)  # one switch of GraceUI's page, kept as two (its D542)
     return then
 
 
@@ -6336,7 +6340,8 @@ def check_talk_answer(name):
                 over_at = next((i for i, l in enumerate(game) if " talk_turn what=over" in l), 0)
                 need(not any(" what=lit " in l or " what=chosen " in l for l in game[:over_at]),
                      "pressed while the camera turned: %s" % game[:over_at], failures)
-                need(ended and int(ended[0]["ms"]) >= 2000 + TURN_MS, "chosen too soon: %s" % ended[:1], failures)
+                # The turn begins shortly before the answer is typed, which is two seconds after the window came.
+                need(ended and int(ended[0]["ms"]) >= 1500 + TURN_MS, "chosen too soon: %s" % ended[:1], failures)
         else:
             need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
                  "what was chosen: %s" % ended, failures)
@@ -6867,6 +6872,108 @@ case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", 
      check=lambda r: check_wares_beside(r, said=True),
      what="A merchant's goods asked for in the player's own words (O285): typed and sent, and the goods stand on the "
           "screen beside the merchant as when their entry is pressed")
+
+
+# The whole way into a page of the game's own (way_in.hpp; "Buy in the shop" and Sell, prealpha.25), from our screen on:
+# what the player asked for, the game's talk key pressed once by GraceUI's tap where the game offers the talk, its list
+# open, and the entry lit and chosen. The fake game's talk waits for that key (--talk-waits). "buy": the entry of the
+# goods clicked in the chat box, the second good looked at and "Buy in the shop" pressed by Return; that entry is lit as
+# the list comes, so the light goes one line away and back first. "said": an entry that leads to another page of the
+# game's, in the player's own words. "far": the same, where the game offers no talk: no key is pressed, and the box
+# says so.
+# "unallowed": the player hasn't let EldenNet press keys on GraceUI's page: the talk stays theirs to begin. "older": they
+# let it answer the game's lists when that was all it asked for, and not begin a talk: GraceUI asks anew.
+WAY_ENTRIES = [{"entry": 1, "text": "See the lamps", "leads": "shop", "goods": [100, 107]},
+               {"entry": 2, "text": "Ask after the ford", "leads": "talk"},
+               {"entry": 3, "text": "Part with something", "leads": "other"}]
+WAY_LIST = {"first": True, "rows": [{"answer": e["entry"], "text": e["text"]} for e in WAY_ENTRIES] +
+            [{"answer": 9, "text": "Leave"}]}
+WAYS = {  # the steps told; how the key's press ended; the line chosen and its number, the light's moves
+    "buy": (["asked", "opened", "chosen"], "opened", (1, 1, 2)),
+    "said": (["asked", "opened", "chosen"], "opened", (3, 3, 2)),
+    "far": (["far"], None, None),
+    "unallowed": (["asked", "by_hand"], "refused", None),
+    "older": (["asked", "by_hand"], "refused", None)}
+
+
+def install_way(name):
+    def then(paths):
+        install_talk_answer(name != "unallowed")(paths)
+        if name == "older":
+            kept = os.path.join(paths["gamedir"], "GraceUI", "user", "settings.json")
+            with open(kept, encoding="utf-8") as f:
+                said = {k: v for k, v in json.load(f).items() if k != "talk_allowed"}
+            with open(kept, "w", encoding="utf-8") as f:
+                json.dump(said, f)
+        paths["hits"] = os.path.join(paths["case"], "hits.txt")
+        TALK_RUNS[paths["case"]].scripted = [list(WARES_REPLY)]
+        with_shot_folder(paths)
+        with open(paths["rows"], "w", encoding="utf-8") as f:
+            json.dump({"people": [{"row": 81300, "entries": WAY_ENTRIES, "lists": [WAY_LIST]}]}, f)
+        with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+            f.write(SHOP_SHEET)
+    return then
+
+
+def check_way(name):
+    steps, how, line = WAYS[name]
+
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        if server is not None:
+            server.close()
+        failures = []
+        way, key = r.events("ELDENNET", "way"), r.events("ELDENNET", "talk_key")
+        begun, windows = r.events("FAKEGAME", "talk_key"), r.events("FAKEGAME", "talk_window")
+        for who, lines in (("the way", way), ("the talk's key", key), ("the game's talk", begun),
+                           ("the game's windows", windows), ("our answers", r.events("ELDENNET", "own_answer")),
+                           ("the question", r.events("ELDENNET", "game_question")),
+                           ("the wares", r.events("ELDENNET", "wares")), ("the box", r.events("ELDENNET", "chat"))):
+            print("%s: %s" % (who, "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in lines)))
+        if name == "buy":
+            step = pointer_steps(r).get("1600", {})
+            need(step.get("ok") == "1", "the pointer on the goods' entry: %s" % step, failures)
+            need([e for e in r.events("ELDENNET", "wares") if e.get("what") == "goods" and e.get("held") == "4"],
+                 "no goods were read", failures)
+        need([e.get("what") for e in way] == steps, "the way's steps: %s" % way, failures)
+        need([(e.get("what"), e.get("how")) for e in key] == ([("begun", None), ("over", how)] if how else []),
+             "the talk's key: %s" % key, failures)
+        need(len(begun) == (1 if line else 0), "the talk's key as the game had it: %s" % begun, failures)
+        ended = [e for e in windows if e["what"] in ("chosen", "left")]
+        need([(e["what"], int(e["line"]), int(e["chosen"]), e["others"]) for e in ended] ==
+             ([("chosen",) + line[:2] + ("0",)] if line else []), "what was chosen: %s" % ended, failures)
+        need(len([e for e in windows if e["what"] == "lit"]) == (line[2] if line else 0),
+             "the light's moves: %s" % windows, failures)
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+        need(not any(e["text"].lower() in text for e in WAY_ENTRIES), "the log holds a word of the talk's list",
+             failures)
+        need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen beside them opens the game's own shop"),
+                   ("said", "an entry that leads to a page of the game's, said in the player's words, opens that page"),
+                   ("far", "where the game offers no talk nothing is pressed"),
+                   ("unallowed", "a player who hasn't allowed it has no key pressed for them"),
+                   ("older", "a player who allowed the lists alone, before there was more to allow, is asked again")):
+    case("launcher-eldennet-graceui-way-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080", "--wide-leads",
+              "--prompt", "--offer", "--talk-lines", "--talk-record", "--talk-who", "0", "--shop", "--cursor-once",
+              *(("--near-rows", "81300,81200,81100", "--talk-spans", "200,260", "--talk-script", "200,204,81001",
+                 "--talk-windows", "1,4,0,204,216") if name == "far" else
+                ("--talk-spans", "22,90", "--talk-script", "22,26,81001", "--talk-windows", "1,4,0,26,38")),
+              "--talk-waits", "--talk-keys", "1,2,3,9",
+              *(("--press-keys", "1500:b,1840:right,1900:return", "--pointer", "1600:hit:ask:0,1640:down,1644:up")
+                if name == "buy" else ("--press-keys", "1500:b,1740:return", "--type-at", "1560:Part with something")),
+              "--hits-file", "{hits}", "--shot-at", "1590,1700,1890,1960,2100,2300", "--shot-dir", "{shotdir}",
+              "--grace-report", "1530,1700,1890,1960,2100,2300", frames=2760 if WAYS[name][2] else 2340),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}", ELDENNET_TEST_HITS="{hits}"),
+         timeout=240, check=check_way(name),
+         prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,
+                                  then=install_way(name)),
+         what="The way into a page of the game's own (O286, prealpha.25): " + what)
 
 
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented

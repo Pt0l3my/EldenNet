@@ -5,13 +5,14 @@
 // - **Before a talk, and after it,** it is the person whom the game's offer to talk named last, while the Tarnished
 //   stays by them: the offer goes with the key, and comes back a second or two after a talk.
 // - **A talk** begins when the record names that person as the speaker with the offer just gone (the first line comes
-//   0.00 to 0.08 s after it, 12 of 12 talks), and ends once nothing has told of it for two seconds: its short gaps are
-//   bridged. A list or a question holds it open while its window is up, and so does the entry chosen from a list, through
-//   the shop and the words behind it, while the Tarnished stays by them (rounds 63 and 64; WHY§2095); the last words after
-//   a list begin up to 1.1 s later. That number may stand long after its talk, and in another's (round 71: 99, for leaving
-//   a trader's list), so it holds only the talk in which it came, and with the game's own display up for kChosenMs alone.
-//   After a question inside a talk there is no such number, so it alone never says that a talk is over. An offer on the
-//   screen again, with nobody speaking and no window up, ends the talk at once.
+//   0.00 to 0.08 s after it, 12 of 12 talks), or a talk's window comes up in the offer's place with no line before it,
+//   and ends once nothing has told of it for two seconds: its short gaps are bridged. A list or a question holds it open
+//   while its window is up, and so does the entry chosen from a list, through the shop and the words behind it, while the
+//   Tarnished stays by them (rounds 63 and 64; WHY§2095); the last words after a list begin up to 1.1 s later. That
+//   number may stand long after its talk, and in another's (round 71: 99, for leaving a trader's list), so it holds only
+//   the talk in which it came, and with the game's own display up for kChosenMs alone. After a question inside a talk
+//   there is no such number, so it alone never says that a talk is over. An offer on the screen again, with nobody
+//   speaking and no window up, ends the talk at once.
 // - **A line** is over once nobody has been read as speaking for kGapMs: a line was read as over for a single look in its
 //   middle (round 64).
 // - A line called out in passing takes no offer away, so it is no talk.

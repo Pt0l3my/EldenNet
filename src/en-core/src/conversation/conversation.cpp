@@ -450,7 +450,7 @@ struct Conversation::Impl {
                       !s.ui.popup_talk_id;
     // Such a line, called out by one beyond the design's 8 m, keeps the key from nobody at hand (NPC §5.8).
     w.native_near = w.native && !(w.native_called && native_by && beyond_reach(*native_by));
-    w.hud_off = s.ui.hud == proto::HudState::HideAll;
+    w.hud_off = s.ui.hud == proto::HudState::HideAll && s.ui.talk_window != true;
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
     if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) {  // O219's guard
@@ -2784,6 +2784,8 @@ struct Conversation::Impl {
           st == Conscious::Asleep || st == Conscious::Senseless) {
         return end(EndReason::NpcState, true);
       }
+      // The game's own talk with them, which the player asked for: its list is not to find ours still open.
+      if (in->world.begun == conv->handle) return end(EndReason::NativeTalk, true);
       // Native talk with the partner: the one the game's record names, or, while it names nobody (and before S3), any
       // native talk while the partner is within 3 m. Another's holds the pages (hold()).
       // A line that nobody asked for, called out while the box holds the keyboard, is no talk begun with them: it holds

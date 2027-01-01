@@ -297,8 +297,10 @@ you choose it in the game's own window. The usual reasons:
 - **Answer the game's lists and questions in your own words** must be on, on Settings › Interface. It is off at first,
   and only a test build has it for now.
 - You must have allowed it, under **The game's lists** on GraceUI › Installed mods. That table names the keys.
-- The game must have its own first keys for its menus: the up and down arrows, and **E** to choose. If you have changed
+- The game must have its own first keys: **E** to talk and to choose, and the up and down arrows. If you have changed
   them in the game, choose by hand.
+- The game's own page of goods opens only from where the game offers you a talk with them. Step closer if EldenNet says
+  so.
 - While you turn the camera nothing is pressed. It goes on when you let go, unless you turn for longer than 15 seconds.
 - If the game once chose another line than the one meant, EldenNet chooses nothing more until you start the game again.
   Please report that one: see [Reporting a bug](doc:troubleshooting#Reporting a bug).

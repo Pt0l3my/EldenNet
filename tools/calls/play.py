@@ -40,6 +40,7 @@ TOLD = {
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
     "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
+    "way", "turn", "beside",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -436,6 +437,19 @@ KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went f
               "player": "broken off: a key of the player's, the box closed, a fight",
               "refused": "the player hasn't allowed it in GraceUI", "late": "out of time",
               "wrong": "another line was chosen"}
+# What became of a page of the game's own that the player asked for from our screen or in words (en-core's way_in.hpp).
+WAYS_ENDED = {"chosen": "the entry found on their list and chosen", "far": "the game offers no talk from there",
+              "by_hand": "left to the player's hand", "gone": "a fight, a menu, the switch or the talk's end came "
+              "first",
+              "no_entry": "no such entry on their list"}
+# Somebody turned to the player (O261): how that ended (win/turned.cpp) and for what (en-core's turning.hpp).
+TURNS_ENDED = {"back": "as they stood before", "taken": "the game turned them itself", "gone": "their body was gone",
+               "leaving": "not yet back when told", "open": "never let go"}
+TURNS_WHY = {"none": "no reason told", "no_talk": "the talk was over", "far": "too far off",
+             "unfit": "no body to turn then", "missing": "not among who is near", "danger": "a fight or a scene",
+             "may_not": "the switch, the world or a talk of the game's", "another": "the talk went on with another",
+             "late": "EldenNet had stopped asking",
+             "body": "another body asked for", "file": "the file let go by itself"}
 TAPS_LOST = {"unread": "the game never read it", "player": "the player pressed a key first", "stopped": "GraceUI stopped it"}
 
 
@@ -519,6 +533,55 @@ def windows(run):
                     f"{times(sum(f.get('what') == 'begun' for f in doors))}; how it ended: " +
                     (counts(over, "how", TALKS_ENDED) or "nothing was told") +
                     (f"; the slowest after {ms[-1]} ms" if ms else "") + ".")
+    return said
+
+
+def led(run):
+    """The pages of the game's own asked for from our screen or in words (way_in.hpp), the screen beside somebody and how
+    far it was seen from, and who was turned to the player (O261), in counts."""
+    said = []
+
+    def counts(rows, key, words):
+        n = {}
+        for f in rows:
+            n[f.get(key, "none")] = n.get(f.get(key, "none"), 0) + 1
+        order = sorted(n.items(), key=lambda at: (-at[1], at[0]))
+        return ", ".join(f"{words.get(k, k.replace('_', ' '))} {c}" for k, c in order)
+
+    ways = [f for k, f, _ in run if k == "way"]
+    over = [f for f in ways if f.get("what") in WAYS_ENDED]
+    if ways:
+        ms = sorted(number(f, "ms") for f in over if f["what"] == "chosen")
+        s = (f"Pages of the game's own asked for from our screen or in words: {len(over)}; what became of them: " +
+             (counts(over, "what", WAYS_ENDED) or "nothing was told"))
+        s += f"; from the asking to the choice {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""
+        said.append(s + ".")
+
+    screens = [f for k, f, _ in run if k == "beside"]
+    shown = [f for f in screens if f.get("state") == "shown"]
+    if screens:
+        cm = sorted(number(f, "camera_cm") for f in shown if number(f, "camera_cm"))
+        looks = max(number(f, "looks") for f in screens)
+        said.append(f"The screen beside somebody: shown {times(len(shown))}" +
+                    (f", from {cm[0] / 100:.1f} to {cm[-1] / 100:.1f} m off" if cm else "") +
+                    f"; the camera was turned with the right button held {times(looks)}.")
+
+    turns = [f for k, f, _ in run if k == "turn"]
+    if turns:
+        begun, done = ([f for f in turns if f.get("what") == w] for w in ("begun", "over"))
+        s = f"Somebody turned to the player: {times(len(begun))}"
+        if begun:
+            deg = sorted(abs(int(f["deg"])) for f in begun if re.fullmatch(r"-?\d+", f.get("deg", "")))
+            s += f", by {deg[0]} to {deg[-1]} degrees" if deg else ""
+        if done:
+            s += f"; how it ended: {counts(done, 'how', TURNS_ENDED)}; for what: {counts(done, 'why', TURNS_WHY)}"
+            other = sum(number(f, "other") for f in done)
+            s += f"; looks that found a heading neither ours nor theirs: {other}" if other else ""
+        said.append(s + ".")
+        refused, missing = (sum(f.get("what") == w for f in turns) for w in ("refused", "missing"))
+        if refused or missing:
+            said.append(f"Not turned: the file refused {times(refused)}" +
+                        (", and it wasn't there" if missing else "") + ".")
     return said
 
 
@@ -701,6 +764,7 @@ def answer(run):
     said += taken(run)
     said += offered(run)
     said += windows(run)
+    said += led(run)
     said += blacked_out(run)
     said += faults
     if failed:

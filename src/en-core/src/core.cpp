@@ -1908,6 +1908,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.memory_changed = !after_talk_.empty();
+  // While a box of ours holds the keys, no key of the game's begins one but the way in's.
+  if (const auto whom = way_.asked(); whom && (way_.told() || game_talk_with_ == *whom)) {
+    w.begun = whom;
+  } else if (game_talk_with_.raw != 0 && !conversation_.box_open()) {
+    w.begun = game_talk_with_;
+  }
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   w.memory_lines = behaviour_.memory.lines;
