@@ -202,7 +202,13 @@ This is on paper. It waits for what Lodestar's package 78 reads of the shop, and
 that the lit thing is the wanted one, by **its own number**: its row in the shops' table, or the thing's. Our grid has
 both for each good, so a mistaken place doesn't matter, and a good that we left out only costs a few steps more. Its
 place alone is not enough: a wrong order would buy the wrong thing, and nothing would tell us before. If the number
-can't be found, "Buy" stays the way into the game's own page (Grace and Lodestar say the same).
+can't be found, "Buy" stays the way into the game's own page (Grace and Lodestar say the same). The number has to be the
+good's alone on that page: the shop's row, or the thing's together with its kind. A merchant may have the same thing
+twice, a cheap one and more of it dear; by the thing's number neither of the two is bought for the player (Quarry).
+
+**Seen twice.** The page is read while the light moves, so its place can come with the number of the good before it.
+Where we left a good out, such a look even fits, and the good beside the wanted one would be chosen. So two looks, one
+after the other, must say the same before any choice; and a number that isn't ours ends it only when two looks say so.
 
 **Step by step.** The player has the good marked in our grid and presses "Buy".
 
@@ -222,9 +228,9 @@ can't be found, "Buy" stays the way into the game's own page (Grace and Lodestar
    that shows the page, and never twice: once the page is gone the same key does something else. Our screen is there again
    once that list is gone. The key that goes back is the third that GraceUI doesn't have yet.
 
-**What stops it** is §5, and these: the page has another number of things than before the first press; the light is
-somewhere else than one step further; the runes change before the choice; ten seconds since the first press. After any
-stop the game's page stays open, and the player goes on by hand.
+**What stops it** is §5, and these: the page has more or fewer things than we know of, or another number of them than
+before the first press; the light is somewhere else than one step further; the runes change before the choice; ten
+seconds since the first press. After any stop the game's page stays open, and the player goes on by hand.
 
 **What could go wrong, in plain words.**
 
@@ -234,6 +240,8 @@ stop the game's page stays open, and the player goes on by hand.
   started again once the runes fall by another sum than the price.
 - **Bought twice.** Only if a key were pressed again; none is.
 - **Nothing is bought, and it isn't seen why.** A line of ours says so, and that the page is theirs.
+- **It can't be told.** If the runes can't be read after the choice, our line says just that, and never that nothing was
+  bought, for the player would press "Buy" again.
 - **The player's runes at stake.** They stand before a merchant, and a fight may begin: §5 stops everything then.
 
 **The trial,** on a character made for tests, the saves copied first:
@@ -269,5 +277,6 @@ good and the box that says 1 (a yes or no stays the player's);
 and whatever ends one press early ends them all. So neither a fault of EldenNet's nor a model's words can buy.
 
 **Built as far as it goes without the game** (`goods_pick.hpp`): the steps 3 to 8 as pure code, held against a made-up
-shop in 20,000 random courses, in which no other good was ever chosen and no key was pressed twice. It is called by
-nothing yet. What the page shows, and the presses, come to it once they can be read and made.
+shop in 20,000 random courses, in which no other good was ever chosen and no key was pressed twice. Quarry read it and
+found five cases more; with looks taken while the light moves, the courses found the one of "Seen twice" (WHY§2186). It
+is called by nothing yet. What the page shows, and the presses, come to it once they can be read and made.

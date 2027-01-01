@@ -2201,6 +2201,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2183 | 2027-01-01 | What is asked now goes before what was said earlier | FACT | `#lore` `#knowledge` |
 | 2184 | 2027-01-01 | A caller that can't wait asks, and hears later; what begins in between belongs to the other | METHOD | `#engine` `#performance` `#memory-writes` `#dialogue` |
 | 2185 | 2027-01-01 | One wrong exit code in 91 runs isn't the console's writer | FACT | `#engine` `#launcher` `#tests` |
+| 2186 | 2027-01-01 | Two numbers read one after the other can fit together and still be wrong | METHOD | `#engine` `#reader` `#dialogue` `#tests` |
 
 ## Entries
 
@@ -31337,3 +31338,18 @@ docs/proposals/0018-the-games-talk-taken-over.md
   program of the same form: 8,400 ends with the thread leaving, and 8,000 with it asleep, gave the right code each time.
   So that isn't it, and the launcher stays as it is. The cause is open; if it comes again, look at what that case alone
   has, its error window and its look for the game that Steam started.
+
+### 2186. Two numbers read one after the other can fit together and still be wrong
+
+`2027-01-01` · METHOD · `#engine` `#reader` `#dialogue` `#tests` · refs: WHY§2184, O286
+
+- The purchase's code (`goods_pick.hpp`, called by nothing yet) chose a good when its place and its number fitted our
+  list. Quarry noted that the two are read one after the other while the light moves, so that the new place can come
+  with the number before it, and that this shut the buying for no reason.
+- With such looks put into the made-up shop, the random courses found the worse half: where our list had left a good
+  out, each place may hold the number of the one before it. So the false pair fitted, and the good beside the wanted one
+  was chosen (course 82 of 20,000).
+- A check that two readings fit together is no proof that they belong to one moment. What can't be taken back now needs
+  the same pair from two looks at least 60 ms apart; so does an end that shuts the buying for the rest of the run.
+- The stand-in was too kind before: its looks were always of one moment. A made-up game has to read as badly as the real
+  one may.
