@@ -158,6 +158,9 @@ known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.trade.selling
     Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.

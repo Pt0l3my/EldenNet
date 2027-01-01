@@ -38,7 +38,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   [[entry.part]]
   id      = "cliff_path"
   audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
-  topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
+  topics  = ["cliff path", "pass the castle", "around the castle", "another way past", "another way north", "another way round", "another way around"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
 # B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open. Whose the manor is,

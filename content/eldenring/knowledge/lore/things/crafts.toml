@@ -31,7 +31,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
 
   [[entry.part]]
   id      = "making"
-  topics  = ["crafting", "recipe", "cookbook", "make things", "craft things", "crafting kit", "make my own"]
+  topics  = ["crafting", "recipe", "cookbook", "make things", "craft things", "crafting kit", "make my own", "how do i craft", "can i craft", "craft something"]
   text    = "Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how."
 
 # B14: the arts of battle, as anyone who carries arms meets them. Reviewed by Lore, as the owner delegated (O194).

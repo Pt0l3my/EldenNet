@@ -434,6 +434,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b216 = e.id == "lore.customs.trade.selling" || e.id == "lore.peoples.homelands.no_ship" ||
                       e.id == "lore.places.roundtable.way_out" || e.id == "lore.things.crafts.deathblight" ||
                       e.id == "lore.history.shattering.ruins";
+    const bool b224 = e.id == "lore.customs.war.too_strong" || e.id == "lore.things.wayside.false_walls";
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -459,6 +460,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b214 ? "B214-what-the-wares-are-for"
                         : b215 ? "B215-what-the-books-hold"
                         : b216 ? "B216-what-a-newcomer-asks"
+                        : b224 ? "B224-a-players-own-words"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -585,7 +587,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.trade.prices", "lore.customs.trade.runes_won", "lore.customs.trade.selling",
                    "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
-                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
+                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes", "lore.customs.war.too_strong",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -807,7 +809,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
                    "lore.things.wayside.sword_mounds",
                    "lore.things.wayside.marker_stones", "lore.things.wayside.lights",
-                   "lore.things.wayside.stakes", "lore.things.wayside.skulls"});
+                   "lore.things.wayside.stakes", "lore.things.wayside.skulls", "lore.things.wayside.false_walls"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

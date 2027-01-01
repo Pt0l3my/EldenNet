@@ -73,7 +73,7 @@ kind = "thing"
 title = "Imp seals"
 themes = ["travel"]
 entries = ["lore.things.keys_and_tokens.imp_seals"]
-see = ["custom.burial_and_the_catacombs", "thing.trapped_chests", "beast.imps"]
+see = ["custom.burial_and_the_catacombs", "thing.trapped_chests", "beast.imps", "thing.false_walls"]
 opens = "start"
 
 [[record]]
@@ -110,6 +110,15 @@ title = "Waygates"
 themes = ["travel"]
 entries = ["lore.things.wayside.waygates"]
 see = ["thing.trapped_chests", "thing.lone_rises"]
+opens = "start"
+
+[[record]]
+id = "thing.false_walls"
+kind = "thing"
+title = "False walls"
+themes = ["danger", "craft"]
+entries = ["lore.things.wayside.false_walls"]
+see = ["thing.imp_seals"]
 opens = "start"
 
 [[record]]

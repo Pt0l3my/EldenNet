@@ -79,7 +79,7 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   id      = "lie"
   subjects = ["region:limgrave"]
   audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "heard"]
-  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
+  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region", "regions"]
   lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
   text    = "Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the high Altus Plateau with the capital. East of Limgrave lies Caelid."
 

@@ -202,6 +202,9 @@ known topic fact s0 text lore.customs.war.great_foes
     it down, and then its head is in reach.
 known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -2102,6 +2105,9 @@ known topic rumour s0 text lore.things.wayside.golems#archer
 known topic rumour s0 text lore.things.wayside.stakes
     Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
     beside it, and not at a grace far off.
+known topic rumour s0 text lore.things.wayside.false_walls
+    In old tombs and halls a wall is sometimes only the likeness of one. Strike it once and it is gone, and the way
+    behind it lies open.
 known topic fact s0 text lore.peoples.merchants.road_traders
     You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
     who comes.

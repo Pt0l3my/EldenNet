@@ -62,6 +62,14 @@ spoiler   = 0
 certainty = "fact"
 text      = "You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your home, and the others in it are all your family."
 
+[[segment]]                          # asked what is inside them (B223)
+id        = "me_inside"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Like every living jar, you hold the remains of fallen warriors."
+
 # What the two have been through, kept once its own stage is over (B117, 2026-12-25).
 
 [[segment]]

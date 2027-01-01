@@ -50,7 +50,7 @@ id      = "lore.things.wayside.trap_chests"
 audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["trapped chest", "chest trap", "snare chest", "those chests", "these chests", "open a chest", "open this chest", "open the chest", "some chests"]
+topics  = ["trapped chest", "chest trap", "snare chest", "those chests", "these chests", "open a chest", "open this chest", "open the chest", "some chests", "any traps", "there traps"]
 looks   = ["chest", "smoke", "opened", "gas", "teleported", "fog", "trap", "grabbed", "somewhere", "box", "flings"]
 src     = ["lore-note:things.wayside.trap_chests"]
 content = "base"
@@ -235,3 +235,16 @@ content = "base"
 drafted = "assisted"
 review  = "B170-things-picked-up"
 text    = "Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it open."
+
+# B224: walls that are none.
+[[entry]]
+id      = "lore.things.wayside.false_walls"
+audience = ["kind:tarnished", "kind:traveller~rumour", "kind:robber"]
+when    = ["true"]
+spoiler = 0
+topics  = ["false wall", "fake wall", "illusory wall", "hidden wall", "secret wall", "secret door", "hidden door", "secret room", "hidden room", "secret passage", "hidden passage"]
+src     = ["lore-note:things.wayside.false_walls"]
+content = "base"
+drafted = "assisted"
+review  = "B224-a-players-own-words"
+text    = "In old tombs and halls a wall is sometimes only the likeness of one. Strike it once and it is gone, and the way behind it lies open."

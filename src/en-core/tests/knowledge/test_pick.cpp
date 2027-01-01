@@ -1873,3 +1873,54 @@ TEST_CASE("B167: only a person found in a land has `near` words") {
   CHECK(errors("subjects = [\"region:limgrave\"]\n").find(says) != std::string::npos);
   CHECK(errors("about = \"test_tollwarden\"\nsubjects = [\"region:limgrave\"]\n") == "");
 }
+
+TEST_CASE("B225: what the Tarnished tells of their own life finds nothing but the names in it") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"Stormveil\"]\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("dogs", "\"dog\", \"stray dog\"");
+        add("tailors", "\"tailor\", \"needle\"");
+        add("trolls", "\"troll\", \"big troll\"");
+        add("keep", "\"stormveil\", \"old keep\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, const std::vector<std::string>& lines) {
+    Moment m;
+    m.player = lines;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const UnitsWorld w = world("own_life = [\"my mother\", \"at home\"]\nown_thing = [\"i had a\", \"i was a\"]\n");
+  const UnitsWorld without = world("");
+  const auto finds = [](const std::string& got, const std::string& id) {
+    return got.find(id + "=") != std::string::npos;
+  };
+  using Case = std::pair<std::string, std::string>;
+  // A sentence of one's own life, and two words after "I had a".
+  for (const Case& c : std::vector<Case>{{"My mother was a tailor.", "tailors"},
+                                         {"We kept a dog at home", "dogs"},
+                                         {"I had a dog, he was good.", "dogs"}}) {
+    CHECK_MESSAGE(finds(told(without, {c.first}), c.second), c.first);
+    CHECK_FALSE_MESSAGE(finds(told(w, {c.first}), c.second), c.first);
+    CHECK_FALSE_MESSAGE(finds(told(w, {c.first, "Go on."}), c.second), c.first);  // nor as the line before
+  }
+  // What is asked stays, with its question mark or without, and so do names and what stands beside the two words.
+  for (const Case& c : std::vector<Case>{
+           {"Was my mother a tailor?", "tailors"},
+           {"My mother is gone, where can I find a tailor", "tailors"},
+           {"I'm looking for a needle that was my mother's.", "tailors"},
+           {"My mother died at Stormveil.", "keep"},
+           {"I was a fool to fight that troll.", "trolls"},
+           {"My mother is at home. There is a dog behind you.", "dogs"}}) {
+    CHECK_MESSAGE(finds(told(w, {c.first}), c.second), c.first);
+  }
+}

@@ -101,7 +101,7 @@ audience = ["home:stormhill", "home:stormveil", "heard"]
 subjects = ["region:stormveil", "region:stormhill", "boss:godrick", "w:castle_fallen"] # B158: seen from the hill
 when    = ["true"]
 spoiler = 0
-topics  = ["castle", "castle on the cliffs", "storm castle", "storm"]
+topics  = ["castle", "castle on the cliffs", "storm castle", "storm veil"]
 src     = ["lore-note:places.limgrave.castle"]
 lexicon = ["Castle", "Stormgate"]
 content = "base"
@@ -215,7 +215,7 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
 
   [[entry.part]]
   id      = "boatman"
-  topics  = ["boatman", "boat", "tibia mariner", "mariner", "a horn", "that horn", "the horn"]
+  topics  = ["boatman", "a boat", "the boat", "that boat", "tibia mariner", "mariner", "a horn", "that horn", "the horn"]
   lexicon = ["Tibia", "Mariner"]
     [[entry.part.version]]
     when    = ["true"]

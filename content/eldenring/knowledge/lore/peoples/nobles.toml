@@ -27,7 +27,7 @@ text    = "Nobles in faded finery walk the roads in slow files, as lost as the c
   [[entry.part]]
   id      = "pages"
   audience = ["kind:noble", "kind:soldier", "kind:folk~rumour", "kind:traveller~rumour"]
-  topics  = ["noble's page", "page with a crossbow", "hooded servant", "servant of the nobles", "page"]
+  topics  = ["noble's page", "page with a crossbow", "hooded servant", "servant of the nobles", "these pages"]
   looks   = ["blindfold", "masked", "hood", "crossbow", "rapier", "small", "agile", "bodyguard", "thin", "sword"]
   text    = "Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters with a thin sword and a crossbow."
 

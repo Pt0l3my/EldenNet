@@ -26,7 +26,7 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
 
   [[entry.part]]
   id      = "returning"
-  topics  = ["death", "when I die", "if I die", "when you die", "can you die", "can I die", "someone die", "we die", "one die", "people die", "I died", "back to life"]
+  topics  = ["after death", "when I die", "if I die", "when you die", "can you die", "can I die", "someone die", "we die", "one die", "people die", "I died", "back to life"]
   text    = "A Tarnished can die and be seen walking the road again. Folk do not like it."
 
   [[entry.part]]
@@ -132,7 +132,7 @@ id      = "lore.powers.grace.passing"
 audience = ["kind:tarnished", "kind:guided"]
 when    = ["true"]
 spoiler = 0
-topics  = ["travel fast", "travel faster", "travel quickly", "get there faster", "get there quickly", "get there sooner", "fastest way", "from grace to grace"]
+topics  = ["travel fast", "travel faster", "travel quickly", "get there faster", "get there quickly", "get there sooner", "fastest way", "from grace to grace", "fast travel", "can I teleport", "to teleport", "travel back"]
 src     = ["lore-note:powers.grace.passing"]
 content = "base"
 drafted = "assisted"

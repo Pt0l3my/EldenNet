@@ -198,7 +198,8 @@ id = "custom.how_folk_fight"
 kind = "custom"
 title = "How folk fight"
 themes = ["war"]
-entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes", "lore.customs.war.flying_foes"]
+entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
+           "lore.customs.war.too_strong"]
 see = ["custom.great_arenas", "custom.how_the_great_foes_fight"]
 opens = "start"
 

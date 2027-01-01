@@ -248,6 +248,88 @@ struct Reading {
   const WordSlips& slips;
   const WordsHeld& held;
   std::span<const std::vector<std::string>> idioms;
+  std::span<const std::vector<std::string>> own_life{};
+  std::span<const std::vector<std::string>> own_thing{};
+
+  // What the Tarnished tells of their own life asks for nothing of the land (Lore's B225): of "My mother was a tailor"
+  // nothing is left but the names in it, and of "I had a dog, and we fought a troll" the dog alone is taken out. What
+  // is asked stays whole: "My mother is sick, where can I find a healer?" keeps its second half.
+  [[nodiscard]] std::string of_the_land(std::string_view line) const {
+    std::string out;
+    for (std::size_t from = 0; from < line.size();) {
+      const std::size_t to = std::min(line.find_first_of(".?!;\n", from), line.size());
+      const bool asked = to < line.size() && line[to] == '?';
+      const std::string_view said = line.substr(from, to - from);
+      const bool life = tells_of(topic_words(said), own_life);
+      for (std::size_t at = 0; at <= said.size();) {
+        const std::size_t comma = std::min(said.find(',', at), said.size());
+        const std::string_view clause = said.substr(at, comma - at);
+        out += asks(clause) || (asked && comma == said.size()) ? std::string(clause) : names_of(clause, life);
+        if (comma < said.size()) out += ',';
+        at = comma + 1;
+      }
+      if (to < line.size()) out += line[to];
+      from = to + 1;
+    }
+    return out;
+  }
+
+  static bool tells_of(const std::vector<std::string>& words, std::span<const std::vector<std::string>> phrases) {
+    return std::any_of(phrases.begin(), phrases.end(), [&](const std::vector<std::string>& p) {
+      return !p.empty() && std::search(words.begin(), words.end(), p.begin(), p.end()) != words.end();
+    });
+  }
+
+  // Players leave the question mark out: a clause asks where it begins as a question does, or says what is wanted.
+  static bool asks(std::string_view clause) {
+    static const std::vector<std::vector<std::string>> kWanting = {
+        {"looking", "for"}, {"search", "of"}, {"searching", "for"}, {"i", "need"}, {"i", "seek"}, {"help", "me"}};
+    static constexpr auto kAsking = std::to_array<std::string_view>(
+        {"who", "whose", "what", "where", "when", "why", "how", "which", "is", "are", "was", "were", "do", "does",
+         "did", "can", "could", "will", "would", "should", "shall", "may", "have", "has", "any", "tell", "show",
+         "know"});
+    const std::vector<std::string> words = topic_words(clause);
+    return tells_of(words, kWanting) ||
+           (!words.empty() && std::find(kAsking.begin(), kAsking.end(), words.front()) != kAsking.end());
+  }
+
+  // The clause without what is of their own life: all but its names, or the two words after a phrase of `own_thing`.
+  [[nodiscard]] std::string names_of(std::string_view clause, bool life) const {
+    std::vector<std::string_view> pieces;
+    std::vector<std::string> words;
+    std::vector<std::size_t> of;  // each word's piece
+    for (std::size_t i = 0; i < clause.size();) {
+      const std::size_t start = clause.find_first_not_of(" \t", i);
+      if (start == std::string_view::npos) break;
+      const std::size_t end = std::min(clause.find_first_of(" \t", start), clause.size());
+      pieces.push_back(clause.substr(start, end - start));
+      for (std::string& w : topic_words(pieces.back())) {
+        words.push_back(std::move(w));
+        of.push_back(pieces.size() - 1);
+      }
+      i = end;
+    }
+    std::vector<bool> out_of(pieces.size(), life);
+    if (!life) {
+      for (const std::vector<std::string>& p : own_thing) {
+        if (p.empty()) continue;
+        for (auto at = words.begin(); (at = std::search(at, words.end(), p.begin(), p.end())) != words.end();) {
+          at += static_cast<std::ptrdiff_t>(p.size());
+          for (std::size_t n = 0; n < 2 && at + static_cast<std::ptrdiff_t>(n) != words.end(); ++n) {
+            out_of[of[static_cast<std::size_t>(at - words.begin()) + n]] = true;
+          }
+        }
+      }
+    }
+    for (std::size_t i = 0; i < words.size(); ++i) {
+      if (names.is_name(words[i])) out_of[of[i]] = false;
+    }
+    std::string left;
+    for (std::size_t i = 0; i < pieces.size(); ++i) {
+      if (!out_of[i]) left += " " + std::string(pieces[i]);
+    }
+    return left;
+  }
 
   // Takes what is only a manner of speaking out of a line's words (Lore's B222): "I can't bear it" asks after no bear.
   // Word for word: "I have heard of mines" holds no "of mine".
@@ -1125,14 +1207,22 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Reading reading{spelling_, slips_, held_, idioms_};
-  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &reading, leave);
+  const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_};
+  const Spoken newest(n > 0 ? reading.of_the_land(talk.player[n - 1]) : std::string(), aliases_, &reading, leave);
   std::vector<Spoken> older;
-  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);
+  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) {
+    older.emplace_back(reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
+  }
   older.emplace_back(talk.npc_last, aliases_);
-  // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it.
+  // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it,
+  // as it was said: "I had a dream about my mother" is no short line, though nothing of it is left to search by.
+  std::vector<std::string> as_said;
+  if (n > 0) {
+    as_said = reading.plainly(talk.player[n - 1], leave).words;
+    reading.leave_idioms_out(as_said);
+  }
   const std::span<const Spoken> before =
-      std::span<const Spoken>(older).first(older.size() - (hangs_on_reply(newest.words) ? 0 : 1));
+      std::span<const Spoken>(older).first(older.size() - (hangs_on_reply(as_said) ? 0 : 1));
   // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
   // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.
   const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };

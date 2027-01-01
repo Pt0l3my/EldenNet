@@ -563,6 +563,9 @@ known topic fact s0 text lore.customs.war.great_foes
     it down, and then its head is in reach.
 known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
@@ -1060,6 +1063,9 @@ known topic fact s0 text lore.things.wayside.stakes
 known topic fact s0 text lore.things.wayside.skulls
     Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
     open.
+known topic fact s0 text lore.things.wayside.false_walls
+    In old tombs and halls a wall is sometimes only the likeness of one. Strike it once and it is gone, and the way
+    behind it lies open.
 
 == anastasia @ after_godrick
 = as @ fresh
