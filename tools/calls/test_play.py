@@ -418,6 +418,25 @@ class PlayTest(unittest.TestCase):
         for word in ("Pages of the game's own", "beside somebody", "turned to the player"):
             self.assertNotIn(word, answer(PLAYED))
 
+    def test_the_games_own_lines_hidden(self):
+        def told(*rows):
+            return answer(PLAYED + "".join(f"ELDENNET hand {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        sounds = "what=sounds how=%s told=2 long_ms=%d short_ms=%d starts=1 open_ms=600 took_ms=900%s"
+        row = "what=rows held=%d changed=%d refused=%d lost=%d late=%d most=%d"
+        a = told("what=loaded abi=4", sounds % ("found", 5000, 1000, ""), row % (3, 0, 0, 0, 0, 3), row % (4, 1, 2, 1, 1, 4))
+        self.assertIn("Silent sounds of the game's own: 5.0 s and 1.0 s.", a)
+        self.assertIn("Lines of the game's that stood hidden: 7, at most 4 at one time; 1 given the other silence; 1 begun "
+                      "before they were hidden, so the game's; 2 refused by the file that writes; 1 taken back by the game or "
+                      "the file.", a)
+        self.assertNotIn("put back what it had", a)
+        self.assertIn("Silent sounds of the game's own: none, so no line of its was hidden (none).", told(sounds % ("none", 0, 0, "")))
+        self.assertIn("was hidden (time).", told(sounds % ("failed", 0, 0, " why=time")))
+        self.assertIn("The file that writes stopped, and put back what it had.", told("what=stopped"))
+        self.assertIn("isn't made for it", told("what=missing why=kind"))
+        self.assertIn("was not taken (abi)", told("what=missing why=abi"))
+        for word in ("Silent sounds", "stood hidden"):
+            self.assertNotIn(word, answer(PLAYED))
+
     def test_somebody_turned_to_the_player(self):
         over = ("turn what=over turn=%d how=%s why=%s ms=7000 back_ms=900 aims=3 far_deg=170 looks=700 writes=5 ours=600 "
                 "as_before=90 other=%d")
