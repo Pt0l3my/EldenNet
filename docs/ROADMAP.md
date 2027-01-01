@@ -3664,7 +3664,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
-- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
+- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [done]
   - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
   - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
     setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner
@@ -3690,6 +3690,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2121): the owner's round passed in all nine steps, with the bigger model fetched and in use.
     A memory was written over by another matter under its number, twice: an id stays with its matter now (engine
     wip/b36).
+    Later (2027-01-01): on `main` since 2026-12-28 with that mended, and in every package since. The third pack for the
+    owner's models is still with them; what it shows is a number to set, no part of its own.
 
 ### S12.2 GraceUI 0.3
 
@@ -4276,6 +4278,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of it (engine wip/b39, for prealpha.25): they turn when they speak, a line nobody asked for included, and no more when
     the chat box opens (O261's note of that day); and the game no longer waits for the file that turns them, which had
     cost it a frame in ten (WHY§2161).
+    That evening (engine f450245ce): both are with the owner in 0.1.0-prealpha.25, with GraceUI 0.2.202.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5746,6 +5749,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     cases in the stand-in game, answered as the owner's build does, and the key to talk is pressed for the player where
     the game's list isn't open yet. The cases and the owner's log showed four faults, mended before the package: one left
     every merchant with an entry of unknown state to the player's own hand.
+    That evening (engine f450245ce, WHY§2177): 0.1.0-prealpha.25 is with the owner, with GraceUI 0.2.202, in thirteen
+    steps on a character made for tests: the first package that presses a key of the game's, behind two switches that are
+    off. 128 cases with GraceUI and 60 on the packed files passed. What it is to show: whether the tap moves the line in
+    the game's own list, whether the right page opens, and that nothing is pressed after the player's own key.
 
 ### S15.2 GraceUI 0.6
 
