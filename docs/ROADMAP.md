@@ -3664,7 +3664,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
-- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
+- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [done]
   - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
   - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
     setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner
@@ -3690,6 +3690,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2121): the owner's round passed in all nine steps, with the bigger model fetched and in use.
     A memory was written over by another matter under its number, twice: an id stays with its matter now (engine
     wip/b36).
+    Later (2027-01-01): on `main` since 2026-12-28 with that mended, and in every package since. The third pack for the
+    owner's models is still with them; what it shows is a number to set, no part of its own.
 
 ### S12.2 GraceUI 0.3
 
@@ -3779,7 +3781,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     prompts of later talks carried what one had kept; in the last two, 22 prompts carried the last lines of an earlier
     talk; and with an older save loaded, the two rows written after it went. C11 and C14 were asked again on 2026-12-25,
     for the Recall line now shipped (WHY§1870). Done.
-- b Forget's confirmation and backup; the spoiler goldens for memories and journeys [active]
+- b Forget's confirmation and backup; the spoiler goldens for memories and journeys [done]
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
     spoiler goldens over two journeys after NG+; checked in game at the exit.
@@ -3792,7 +3794,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the command named the character by different words, and no test had sent what the page sends. Mended, and every
     button and form of the pages is pressed by a test now. Left: the press in the next package.
     Later the same day (engine 6059aba0): the press is a step of 0.1.0-prealpha.20, which the owner has.
-- c Each memory by itself: to read, to edit, to delete [active]
+    Closed on 2027-01-01: the owner pressed it in that round and it was as it should be.
+- c Each memory by itself: to read, to edit, to delete [done]
   - refs: O282, MEM§9.5, PAGES§4.6.5
   - gives: the owner's wish of 2026-12-27: whatever a character remembers in a row of its own, opened by a press, and
     Edit and Delete for that one alone. The store, the core, the page and the two commands are written (WHY§2085;
@@ -3809,6 +3812,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     ran on the packed files. Left: what they find.
     Later (2026-12-28, engine f071c51a6): 0.1.0-prealpha.23, with GraceUI 0.2.197, is with the owner and takes the place
     of prealpha.22; 47 cases ran on the packed files.
+    Closed on 2027-01-01: the owner's round with it passed, Matters and Edit right after a talk among its steps.
 
 ## S13 v0.4 War cries
 
@@ -4113,7 +4117,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
     Merged with x, which built it on 2026-12-25.
-- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [active]
+- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [done]
   - refs: O257, NPC§10.3, WHY§1900, WHY§1901, WHY§1902, WHY§1903
   - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice. Built the
     same day (engine eca8bfff) after the owner's play of 0.1.0-play.7, where the labels were faded and choppy: the place
@@ -4148,6 +4152,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their joints. For the package after prealpha.19. Left: the owner's look at those two.
     Later the same day (engine 6059aba0): both are in 0.1.0-prealpha.20, which the owner has. Three more bodies wait for
     what they see (Lodestar's offer).
+    Closed on 2027-01-01: the owner's round passed for the giant smith, and every round since ran beside the merchant
+    with nothing to say against the words' place. A row for another body comes when somebody's words stand wrong; what
+    shows through a wall is v.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4276,6 +4283,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of it (engine wip/b39, for prealpha.25): they turn when they speak, a line nobody asked for included, and no more when
     the chat box opens (O261's note of that day); and the game no longer waits for the file that turns them, which had
     cost it a frame in ten (WHY§2161).
+    That evening (engine f450245ce): both are with the owner in 0.1.0-prealpha.25, with GraceUI 0.2.202.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5746,6 +5754,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     cases in the stand-in game, answered as the owner's build does, and the key to talk is pressed for the player where
     the game's list isn't open yet. The cases and the owner's log showed four faults, mended before the package: one left
     every merchant with an entry of unknown state to the player's own hand.
+    That evening (engine f450245ce, WHY§2177): 0.1.0-prealpha.25 is with the owner, with GraceUI 0.2.202, in thirteen
+    steps on a character made for tests: the first package that presses a key of the game's, behind two switches that are
+    off. 128 cases with GraceUI and 60 on the packed files passed. What it is to show: whether the tap moves the line in
+    the game's own list, whether the right page opens, and that nothing is pressed after the player's own key.
 
 ### S15.2 GraceUI 0.6
 
