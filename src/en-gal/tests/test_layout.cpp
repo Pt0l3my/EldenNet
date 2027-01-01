@@ -784,6 +784,27 @@ TEST_CASE("layout: whose joints are the neck and the head is told by body, each 
   CHECK(has_error(refusal(with("[95, 115]", "[115, 95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("[95, 115]", "[95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("row_size = 0x30", "row_size = 0x34")), "layout.toml: joints.row_size", "of 16"));
+  // And an outline, where one is known: its rods in their order, or a word on what is wrong with one.
+  CHECK(read->joints()->of(0)->rods.empty());
+  const auto rods = [&](const std::string& list) { return with("model = 0\n", "model = 0\nrods = " + list + "\n"); };
+  const auto drawn = load_layout(gated(), rods("[[78, 79, 170, 50, 60, 160], [18, 21, 240, 0, 120, 600]]"), kNeeds,
+                                 LayoutMode::Release);
+  REQUIRE(drawn.has_value());
+  const std::vector<JointRod>& two = drawn->joints()->of(0)->rods;
+  REQUIRE(two.size() == 2);
+  CHECK(two[0].from == 78);
+  CHECK(two[0].to == 79);
+  CHECK(two[0].radius_m == doctest::Approx(0.17f));
+  CHECK(two[0].past_m == doctest::Approx(0.05f));
+  CHECK(two[1].least_m == doctest::Approx(0.12f));
+  CHECK(two[1].most_m == doctest::Approx(0.6f));
+  CHECK(has_error(refusal(rods("[]")), first + ".rods", "must be 1 to 16 rods"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170]]")), first + ".rods[0]", "must be six numbers"));
+  CHECK(has_error(refusal(rods("[[78, 78, 170, 50, 60, 160]]")), first + ".rods[0]", "one joint for both its ends"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170, 50, 160, 60]]")), first + ".rods[0]", "the least length before"));
+  CHECK(has_error(refusal(rods("[[78, 79, 9000, 50, 60, 160]]")), first + ".rods[0][2]", ""));
+  CHECK(has_error(refusal(with("model = 4711\n", "model = 4711\naxes = \"body\"\nrods = [[1, 2, 100, 0, 60, 160]]\n")),
+                  "layout.toml: joints.body[1].rods", "the world's axes"));
   for (const char* line : {"row_size = 0x30\n", "neck = 78\n", "up_mm = [250, 2200]\n", "crown_mm = 200\n"}) {
     CAPTURE(line);
     CHECK_FALSE(load_layout(gated(), with(line, ""), kNeeds, LayoutMode::Dev).has_value());

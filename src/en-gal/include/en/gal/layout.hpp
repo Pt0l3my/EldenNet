@@ -276,11 +276,19 @@ struct ChrSets {
 //
 // The game holds more than one such table. The common body's is read in the world's axes; for two that were met in
 // round 60 another one was found, in the body's own axes, with a count of its own: `own_axes` says it is that one.
+//
+// `rods` are the outline of such a body, where it is known: a rod with round ends from one joint to another, and on
+// past the second, with the lengths it can have from joint to joint. All of them hold, or there is no outline.
+struct JointRod {
+  std::uint32_t from = 0, to = 0;
+  float radius_m = 0, past_m = 0, least_m = 0, most_m = 0;
+};
 struct JointBody {
   std::int64_t model = 0;
   std::uint32_t neck = 0, head = 0;
   bool own_axes = false;
   float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
+  std::vector<JointRod> rods;
   LayoutStatus status = LayoutStatus::Lead;
 };
 struct JointsLayout {

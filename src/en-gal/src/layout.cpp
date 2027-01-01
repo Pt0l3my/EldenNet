@@ -8,6 +8,7 @@
 #include <limits>
 
 #include "en/gal/roles.hpp"
+#include "en/proto/render.hpp"
 #include "toml_reader.hpp"
 
 namespace en::gal {
@@ -736,6 +737,42 @@ std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool requ
   return out;
 }
 
+// A body's `rods`, six numbers each: from which joint to which, then in millimetres its radius, how far it goes on past
+// the second, and the least and the most from joint to joint.
+void read_rods(Table& r, JointBody& b, Errors& errors) {
+  const toml::array* const list = r.array("rods", false);
+  if (list == nullptr) return;
+  if (list->empty() || list->size() > proto::kFigureRods) {
+    errors.add(r.where("rods"), "must be 1 to " + std::to_string(proto::kFigureRods) + " rods");
+    return;
+  }
+  if (b.own_axes) errors.add(r.where("rods"), "need the world's axes");
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string where = toml_read::indexed(r.where("rods"), i);
+    const toml::array* const six = list->get(i)->as_array();
+    if (six == nullptr || six->size() != 6) {
+      errors.add(where, "must be six numbers: from, to, radius, past, least, most");
+      continue;
+    }
+    constexpr std::array<std::array<std::int64_t, 2>, 6> kBounds{
+        {{0, 1023}, {0, 1023}, {10, 2000}, {0, 1000}, {1, 5000}, {1, 5000}}};
+    std::array<std::int64_t, 6> v{};
+    bool all = true;
+    for (std::size_t k = 0; k < v.size(); ++k) {
+      const auto n =
+          toml_read::integer_of(*six->get(k), toml_read::indexed(where, k), errors, kBounds[k][0], kBounds[k][1]);
+      all = all && n.has_value();
+      v[k] = n.value_or(0);
+    }
+    if (!all) continue;
+    if (v[0] == v[1]) errors.add(where, "has one joint for both its ends");
+    if (v[4] >= v[5]) errors.add(where, "must have the least length before the most");
+    const auto metres = [](std::int64_t mm) { return static_cast<float>(mm) / 1000.0f; };
+    b.rods.push_back(JointRod{static_cast<std::uint32_t>(v[0]), static_cast<std::uint32_t>(v[1]), metres(v[2]),
+                              metres(v[3]), metres(v[4]), metres(v[5])});
+  }
+}
+
 // [joints]: the bodies whose neck and head are known (layout.hpp, JointBody). Lengths in the file are millimetres.
 JointsLayout read_joints(const toml::table& table, Errors& errors) {
   Table t(table, "joints", errors);
@@ -781,6 +818,7 @@ JointsLayout read_joints(const toml::table& table, Errors& errors) {
     between("up_mm", 50000, b.low_m, b.high_m);
     if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);
     if (const auto crown = r.integer("crown_mm", true, 0, 10000)) b.crown_m = metres(*crown);
+    read_rods(r, b, errors);
     b.status = read_status(r, errors).value_or(LayoutStatus::Lead);
     r.done();
     if (b.neck == b.head) errors.add(where, "has one joint for the neck and the head");

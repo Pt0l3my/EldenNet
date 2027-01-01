@@ -2972,7 +2972,10 @@ void Core::track_barks(Outputs& out) {
     (void)want.handles.try_push_back(h);
   };
   if (behaviour_.features.labels && state_.phase == Phase::InWorld) add(conversation_.body());
-  if (out.ui.person) add(out.ui.person->body);  // the screen beside them stands by the feed, labels or none
+  if (out.ui.person) {  // the screen beside them stands by the feed, labels or none, and behind the Tarnished
+    add(out.ui.person->body);
+    want.figure = true;
+  }
   if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) add(out.ui.page->body);
   for (const proto::BarkView& v : out.ui.barks) {
     if (v.surface != proto::BarkSurface::Label) continue;
