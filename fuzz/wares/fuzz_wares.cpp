@@ -212,6 +212,8 @@ class Shop {
         open_ = own_ = true;
         w_.open_own(title, now_);
         o_.open(now_);
+        l_.open(now_);
+        l_.shown(w_.shown());
         break;
       }
       case 16: {  // what they carry now
@@ -225,9 +227,10 @@ class Shop {
           c.ware = {static_cast<proto::ItemKind>(i / 16 % proto::kItemKinds), i * step};
           c.one = twice != 0 && i % twice == 3 ? i / 2 : i;
           c.many = i % 23 == 5 ? 0 : 1 + i % 99;
-          c.worn = i % 31 == 0;
+          if (i % 29 != 1) c.worn = i % 31 == 0;
           all.push_back(c);
         }
+        if (listed_ && !list(all, twice)) break;
         if (own_) has_ = all;
         o_.carried(std::move(all), now_);
         break;
@@ -239,6 +242,13 @@ class Shop {
         t.got = WaresTold::Got::Unread;
         o_.told(t, now_);
         if (things_ && t.ref == things_->ref) things_.reset();
+        if (listed_ && in.byte() % 2 == 0) {
+          t.ref = listed_->ref;
+          t.number = in.byte() % 7;
+          l_.told(t, now_);
+          listed_.reset();
+          if (l_.list() || !l_.unread()) fail("a list that couldn't be read, read");
+        }
         break;
       }
       default: now_ += in.byte() * 40; break;
@@ -248,8 +258,41 @@ class Shop {
   void put_away() {
     own_ = false;
     o_.close();
+    l_.close();
     things_.reset();
+    listed_.reset();
     has_.clear();
+  }
+
+  // The same, as the game's thread tells it to whoever asked, whole or not. Whether it was told whole.
+  bool list(const std::vector<Carried>& all, std::uint32_t how) {
+    const std::uint32_t ref = std::exchange(listed_, std::nullopt)->ref;
+    bool right = true;
+    std::uint32_t part = 0;
+    for (std::size_t at = 0; at < all.size(); ++part) {
+      WaresTold t;
+      t.what = WaresTold::What::Own;
+      t.got = WaresTold::Got::Read;
+      t.ref = ref;
+      t.row = static_cast<std::uint32_t>(at);
+      while (at < all.size() && proto::put_own(t, all[at])) ++at;
+      const bool lost = how % 11 == 3 && part == how / 11;
+      right = right && !lost;
+      if (!lost) l_.told(t, now_);
+      if (how % 11 == 5 && part == how / 11) {  // and once more
+        l_.told(t, now_);
+        right = false;
+      }
+    }
+    WaresTold end;
+    end.ref = ref;
+    end.got = WaresTold::Got::Read;
+    end.row = static_cast<std::uint32_t>(all.size());
+    l_.told(end, now_);
+    const auto got = l_.list();
+    if (got.has_value() != right) fail(right ? "a whole list that isn't told" : "a list told that isn't whole");
+    if (got && *got != all) fail("another list than was told");
+    return right;
   }
 
   // What the tables say of a thing, made of its number and its kind alone: the same every time.
@@ -327,6 +370,12 @@ class Shop {
   }
 
   void look() {
+    l_.tick(now_);
+    if (const auto a = l_.ask()) {
+      if (!own_ || a->kind != WaresAsk::Kind::Own || (a->ref & kListRefs) == 0) fail("a question that isn't the list's");
+      listed_ = a;
+    }
+    if (const auto n = l_.note(); n && n->read && (n->lost != 0 || n->miss != proto::OwnMiss::None)) fail("a list read with a part lost");
     o_.tick(now_);
     if (auto n = o_.news()) {
       if (n->goods.size() > n->carried) fail("more goods than the player carries");
@@ -449,6 +498,8 @@ class Shop {
 
   Wares w_;
   OwnGoods o_;
+  OwnList l_;
+  std::optional<WaresAsk> listed_;   // its question
   std::vector<Carried> has_;         // what the player carries, while their own goods are open
   std::uint32_t long_lists_ = 0;
   std::optional<WaresAsk> things_;   // the question for some of them
