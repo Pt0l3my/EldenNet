@@ -124,7 +124,7 @@ TEST_CASE("encyclopedia: where each typed word is searched by itself, a row brin
   SpaceFacts facts;
   facts.memory = &memory;
   const std::map<std::uint32_t, bool> versions = {{kSearchByWord - 1, false}, {kSearchByWord, true}, {3u << 12, true}};
-  CHECK(kSearchByWord == 2u * 4096 + 200);  // 0.2.200
+  CHECK(kSearchByWord == 2u * 4096 + 201);  // 0.2.201
   for (const auto& [version, once] : versions) {
     Space space;
     facts.graceui = version;

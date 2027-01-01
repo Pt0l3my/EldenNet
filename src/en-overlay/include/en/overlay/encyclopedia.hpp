@@ -36,7 +36,7 @@ inline constexpr std::string_view kBookWhole = "encyclopedia.whole";  // the com
 inline constexpr std::size_t kBookListBytes = 250 * 1024;
 // The first GraceUI whose search asks for each typed word by itself, in any order (Grace, 2027-01-01). Before it the whole
 // typed text has to stand in the row as one piece. As GRACEUI_VERSION_PACK packs it: 10, 10 and 12 bits.
-inline constexpr std::uint32_t kSearchByWord = (0u << 22) | (2u << 12) | 200u;
+inline constexpr std::uint32_t kSearchByWord = (0u << 22) | (2u << 12) | 201u;
 // The list's body, and a record's document; an empty object for a record that is not there (absence is silent). With
 // `by_word` (that search) a row's texts bring each of their words once, a fifth less for the whole list; no page shows them.
 [[nodiscard]] nlohmann::json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole,
