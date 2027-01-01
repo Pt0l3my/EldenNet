@@ -529,8 +529,10 @@ TEST_CASE("line taps: random turns of the camera, short and long: never a line t
     REQUIRE(end);
     if (g.chosen) REQUIRE(*g.chosen == meant);
     CHECK(end->how != PickEnd::Wrong);
-    if (g.rare == 120) ++restless, restless_done += end->how == PickEnd::Done ? 1 : 0;
-    else ++(end->how == PickEnd::Done ? done : by_hand);
+    if (g.rare == 120)
+      ++restless, restless_done += end->how == PickEnd::Done ? 1 : 0;
+    else
+      ++(end->how == PickEnd::Done ? done : by_hand);
   }
   CAPTURE(done);
   CAPTURE(by_hand);

@@ -300,7 +300,11 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
     } else if (key == "rows") {
       if (const auto n = r.count(v, where, kChatRows)) s.chat.rows = *n;
     } else if (key == "text_size") {
-      if (const auto w = r.word(v, where, kChatTextSizes)) s.chat.text_size = static_cast<std::uint8_t>(*w);
+      if (v.is_string()) {
+        if (const auto w = r.word(v, where, kChatTextWords)) s.chat.text_size = kChatTextOfWord[*w];
+      } else if (const auto n = r.count(v, where, kChatTextSize)) {
+        s.chat.text_size = *n;
+      }
     } else if (key == "opacity") {
       if (const auto n = r.count(v, where, kChatOpacity)) s.chat.opacity = *n;
     } else if (key == "times") {
@@ -816,7 +820,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   number("chat.size", s.chat.size);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
-  text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
+  number("chat.text_size", s.chat.text_size);
   number("chat.opacity", s.chat.opacity);
   flag("chat.times", s.chat.times);
   flag("chat.stay", s.chat.stay);

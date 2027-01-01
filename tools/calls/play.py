@@ -492,7 +492,7 @@ TURNS_ENDED = {"back": "as they stood before", "taken": "the game turned them it
 TURNS_WHY = {"none": "no reason told", "no_talk": "the talk was over", "far": "too far off",
              "unfit": "no body to turn then", "missing": "not among who is near", "danger": "a fight or a scene",
              "may_not": "the switch, the world or a talk of the game's", "another": "the talk went on with another",
-             "late": "EldenNet had stopped asking",
+             "late": "EldenNet had stopped asking", "silent": "silent for a while, the talk still open",
              "body": "another body asked for", "file": "the file let go by itself"}
 TAPS_LOST = {"unread": "the game never read it", "player": "the player pressed a key first", "stopped": "GraceUI stopped it"}
 

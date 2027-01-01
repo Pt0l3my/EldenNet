@@ -206,7 +206,9 @@ class Surfaces {
   // Before a step's events are taken.
   void begin_events() noexcept { turned_ = false; }
   // The screen of a merchant's goods holds the keyboard, the pad and the mouse.
-  [[nodiscard]] bool goods_holding() const noexcept { return goods_holding_; }
+  // What the screen beside somebody holds of the input (GRACEUI_WANT_*): all of it for goods, and the mouse alone for
+  // what they can be asked, so that the Tarnished goes on walking by the keys. 0: nothing.
+  [[nodiscard]] std::uint32_t beside_holds() const noexcept { return beside_wants_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
   // §3.6's sheet, for the tests: whether it is open, its focused row, its panel (0 before its first opening), and what
@@ -319,8 +321,10 @@ class Surfaces {
   void show_over(std::uint64_t now);
   // The screen beside the one at hand: made at its first use, given its list as that changes, and hidden with them.
   void show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now);
-  void hold_goods(std::uint64_t now);  // the input for the goods on it, asked for until they have it
-  void release_goods();
+  void hold_beside(std::uint32_t wants, std::uint64_t now);  // the input for it, asked for until it has it
+  void release_beside();
+  [[nodiscard]] bool hand_to_beside();
+  void press_entry(std::string_view row, std::vector<proto::UiEvent>& out);
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -576,16 +580,22 @@ class Surfaces {
   beside::Who beside_who_;
   // The goods there: whether GraceUI has pictures for a list, the list as last given to us, whether it is what the screen
   // shows; and the screen's hold of the input, when it was last asked for, and its grant.
-  bool goods_work_ = false, goods_up_ = false, goods_holding_ = false;
+  bool goods_work_ = false, goods_up_ = false;
+  std::uint32_t beside_wants_ = 0;           // GRACEUI_WANT_*, while it holds them
+  std::vector<std::string> beside_entries_;  // the words of the entries on it, by their rows; none while goods are
   bool press_cap_ = false;  // a list can have a button (ABI 1.30, D541)
   bool look_cap_ = false;   // the camera turns while the right button is held, over the box and the goods (D540)
+  // ABI 1.31 (D549, D550): the mouse reaches the screen beside somebody while the box holds the input, a holder with
+  // the mouse alone leaves the keys and the hotkeys to the game, and one holder goes from panel to panel.
+  bool pointer_list_cap_ = false;
+  bool pointer_listed_ = false;  // the screen was named to GraceUI for it
   bool looking_ = false;    // and does so now, as GraceUI said
   bool turned_ = false;     // or did, by this or by Ctrl, among the events of this step
   [[nodiscard]] std::uint32_t look_flag() const noexcept { return look_cap_ ? GRACEUI_INPUT_LOOK : 0u; }
   std::string goods_list_;
   std::function<void(std::string_view)> goods_tab_;
-  std::optional<std::uint64_t> goods_asked_;
-  std::uint32_t goods_grant_ = 0;
+  std::optional<std::uint64_t> beside_asked_;
+  std::uint32_t beside_grant_ = 0;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

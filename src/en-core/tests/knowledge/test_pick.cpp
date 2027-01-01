@@ -2071,9 +2071,9 @@ TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
   CHECK(has(told("I'd like a dog, and some bread.", "Would it bite?"), "dog"));
   CHECK(has(told("Nothing smells like the bread here.", "Is it fresh?"), "bread"));
   // What a thing looks like, or is the worst of, is what is spoken of (Engine Support's finding, B238).
-  for (const char* itself : {"It looked like a dog to me.", "Sounds like a dog.", "That smells like an old dog.",
-                             "It was something like a dog.", "Nothing here is worse than an old dog.",
-                             "He is louder than the dog."}) {
+  for (const char* itself :
+       {"It looked like a dog to me.", "Sounds like a dog.", "That smells like an old dog.",
+        "It was something like a dog.", "Nothing here is worse than an old dog.", "He is louder than the dog."}) {
     CHECK_MESSAGE(has(told(itself, "Is it old?"), "dog"), itself);
   }
   for (const char* likened : {"Nothing stirs. He snores louder than a dog.", "The gate looks like a dog."}) {

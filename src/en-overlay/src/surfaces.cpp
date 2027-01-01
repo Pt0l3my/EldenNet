@@ -104,7 +104,7 @@ BoxStyle clamped(BoxStyle s) noexcept {
   s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
   s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
   s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
-  if (s.text != TextSize::Small && s.text != TextSize::Large) s.text = TextSize::Medium;
+  s.text = std::clamp(s.text, kBoxText.lo, kBoxText.hi);
   s.x = std::isfinite(s.x) ? std::clamp(s.x, 0.0f, 1.0f) : 0.5f;
   s.y = std::isfinite(s.y) ? std::clamp(s.y, 0.0f, 1.0f) : 0.5f;
   if (s.attach_x > AttachX::Right) s.attach_x = AttachX::Centre;
@@ -186,11 +186,11 @@ BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept {
   return style;
 }
 
-std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept {
+std::uint32_t rows_for(const Display& d, float height, std::uint32_t text) noexcept {
   std::uint32_t best = kBoxRowsRange.lo;
   float best_d = -1.0f;
   for (std::uint32_t n = kBoxRowsRange.lo; n <= kBoxRowsRange.hi; ++n) {
-    const float diff = std::abs(box_height(n, text_scale(t)) * d.content_scale - height);
+    const float diff = std::abs(box_height(n, text_scale(text)) * d.content_scale - height);
     if (best_d < 0 || diff < best_d) {
       best_d = diff;
       best = n;
@@ -1674,10 +1674,13 @@ std::string_view to_string(HitKind k) noexcept {
   return "none";
 }
 
+// The sheet's own letters follow the text size only so far: it is where the size is put right again.
+static float sheet_scale(const BoxStyle& st) noexcept { return std::clamp(text_scale(st.text), 0.9f, 1.2f); }
+
 BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const float u = s * text_scale(st.text);
+  const float u = s * sheet_scale(st);
   const BoxRect box = box_rect(d, st);
   BoxRect r;
   r.width = std::min(d.width, std::round(kSheetWidthPx * u));
@@ -1714,7 +1717,7 @@ BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept {
     case 0: st.size_pct = moved(st.size_pct, kBoxSizePct, 5); break;
     case 1: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
     case 2: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
-    case 3: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
+    case 3: st.text = moved(st.text, kBoxText, 1); break;
     case 4: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
     case kSheetTimes: st.times = !st.times; break;
     case kSheetReset: st = homed(st); break;
@@ -1730,7 +1733,7 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
   hit.clear();
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const float u = s * text_scale(st.text);
+  const float u = s * sheet_scale(st);
   const BoxRect r = sheet_rect(d, st);
   const float w = r.width;
   const float h = r.height;
@@ -1779,15 +1782,15 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
         low = st.rows <= kBoxRowsRange.lo;
         high = st.rows >= kBoxRowsRange.hi;
       } else if (i == 3) {
-        value = st.text == TextSize::Small ? U"Small" : st.text == TextSize::Large ? U"Large" : U"Medium";
-        low = st.text == TextSize::Small;
-        high = st.text == TextSize::Large;
+        value = u32(std::to_string(st.text));
+        low = st.text <= kBoxText.lo;
+        high = st.text >= kBoxText.hi;
       } else {
         value = u32(std::to_string(st.opacity_pct)) + U"%";
         low = st.opacity_pct <= kBoxOpacityPct.lo;
         high = st.opacity_pct >= kBoxOpacityPct.hi;
       }
-      const float room = measure(f.ui, px, U"Medium") + 12.0f * s;
+      const float room = measure(f.ui, px, U"100%") + 16.0f * s;
       const float plus0 = x1 - bw;
       const float minus1 = plus0 - room;
       const float minus0 = minus1 - bw;

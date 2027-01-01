@@ -100,7 +100,8 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
     before_ = Before{};
     return;
   }
-  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, s.mono_ms, {}};
+  open_ =
+      Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, s.mono_ms, {}};
   open_->note.list = ui.talk_list ? ui.talk_list->count : 0;
   open_->note.question = ui.talk_question ? ui.talk_question->count : 0;
   open_->note.kind = ui.talk_class.value_or(0);
@@ -112,8 +113,9 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
 }
 
 // The window that is up, at a later look. One with more lines than before is another thing to find, and so is one whose
-// kind can be read only now. Fewer are believed on the second look that has them: a window that is just going may lose its
-// lines before its choice is read, and what was told of it says which that was. A look that reads none says nothing.
+// kind can be read only now. Fewer are believed on the second look that has them: a window that is just going may lose
+// its lines before its choice is read, and what was told of it says which that was. A look that reads none says
+// nothing.
 void OpenQuestion::seen_as(const Ui& ui, std::uint64_t now_ms) {
   const auto other = [&](Ui::Window kind, const std::optional<Ui::Lines>& now, const std::optional<Ui::Lines>& was) {
     if (!now || (open_->kind && *open_->kind != kind)) return false;

@@ -1073,24 +1073,7 @@ struct Conversation::Impl {
           return;
         }
       }
-      // Reopens on the same target with its draft, once danger has cleared (§5.4).
-      const Candidate* c = candidate_of(conv->handle);
-      if (c == nullptr) return note_key("nobody");
-      if (const auto why = conversable(facts_of(*c), around, now)) {
-        refuse(*why, *c);
-        return note_key(to_string(*why), c);
-      }
-      if (const auto unsafe = safe_context(around)) {
-        refuse_unsafe(*unsafe);
-        return note_key(to_string(*unsafe), c);
-      }
-      note_key("again", c);
-      conv->box_open = true;
-      conv->gone = false;
-      conv->box_draft = draft_for_box(conv->persona_id);
-      conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
-      ++epoch;
-      return;
+      return open_again();
     }
     if (!target) {  // nobody to talk with: rule 6's call-out, else the box with nobody in it (O255)
       if (in->world.callout) {
@@ -1105,7 +1088,32 @@ struct Conversation::Impl {
       open_free();
       return note_key("free");
     }
-    const Candidate* c = candidate_of(*target);
+    begin(*target, answering);
+  }
+
+  // The talk that is open gets its box back, on the same person and with its draft, once danger has cleared (§5.4).
+  void open_again() {
+    const Candidate* c = candidate_of(conv->handle);
+    if (c == nullptr) return note_key("nobody");
+    if (const auto why = conversable(facts_of(*c), around, now)) {
+      refuse(*why, *c);
+      return note_key(to_string(*why), c);
+    }
+    if (const auto unsafe = safe_context(around)) {
+      refuse_unsafe(*unsafe);
+      return note_key(to_string(*unsafe), c);
+    }
+    note_key("again", c);
+    conv->box_open = true;
+    conv->gone = false;
+    conv->box_draft = draft_for_box(conv->persona_id);
+    conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
+    ++epoch;
+  }
+
+  // A talk with `who`, where nothing speaks against it.
+  void begin(proto::ChrHandle who, const ConversationWorld::Answer* answering) {
+    const Candidate* c = candidate_of(who);
     if (c == nullptr) return note_key("nobody");
     if (const auto why = conversable(facts_of(*c), around, now)) {
       refuse(*why, *c);
@@ -1116,9 +1124,32 @@ struct Conversation::Impl {
       return note_key(to_string(*unsafe), c);
     }
     // Fail closed, silently: the game may be talking.
-    if (const std::string_view holds = observer_holds(*target); !holds.empty()) return note_key(holds, c);
+    if (const std::string_view holds = observer_holds(who); !holds.empty()) return note_key(holds, c);
     note_key("opened", c);
     open(*c, answering);
+  }
+
+  // An entry pressed on the screen beside somebody: a line of the Tarnished's to them, as the box's own button says it.
+  // Where no box is open one opens for it and goes with it, so that none is seen; what had been typed waits for the
+  // next. A press for somebody else than the one talked with came too late, and is nobody's.
+  void on_ask(const proto::UiEvent::Ask& e) {
+    if (snap() == nullptr || cast() == nullptr || !in->world.chat) return note_key("not_active");
+    if (!in->world.chat_held.empty()) {
+      toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
+      return note_key("held");
+    }
+    if (conv && (conv->handle != e.body || conv->ending)) return note_key(conv->ending ? "ending" : "another");
+    if (conv && conv->box_open) return on_submit({e.words, conv->persona_id, true});
+    shut_free();
+    if (conv) {
+      open_again();
+    } else {
+      const ConversationWorld::Answer* a = answerable();
+      begin(e.body, a != nullptr && a->speaker == e.body ? a : nullptr);
+    }
+    if (!conv || !conv->box_open) return;  // the game's talk, danger, or nobody who would answer
+    unshown(conv->persona_id);
+    on_submit({e.words, conv->persona_id, true});
   }
 
   // Rule 0's line, while its speaker is a candidate the key would open on (NPC §5.2, §5.9).
@@ -3286,6 +3317,8 @@ struct Conversation::Impl {
               on_open_chat();
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Submit>) {
               on_submit(ev);
+            } else if constexpr (std::is_same_v<E, proto::UiEvent::Ask>) {
+              on_ask(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::PageShown>) {
               on_page_shown(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Close>) {

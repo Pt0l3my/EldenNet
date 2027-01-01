@@ -21,6 +21,10 @@ struct Head {
   std::array<float, 3> joint{};
   bool joint_known = false;
   float crown_m = 0;  // and how far over the joint the head ends, for a body of that build
+  // The way their body looks over the ground, as a turn about the upright axis (facing.hpp's `way_of`): a body turned
+  // by `way` looks along (-sin, -cos) of it in x and z.
+  float way = 0;
+  bool way_known = false;
 
   friend constexpr bool operator==(const Head&, const Head&) = default;
 };

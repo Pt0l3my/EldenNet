@@ -535,13 +535,13 @@ std::size_t first_pointing(std::span<const std::string> words) {
 std::string without_likes(std::string_view said) {
   static constexpr auto kWants = std::to_array<std::string_view>(
       {"i", "you", "we", "they", "would", "id", "youd", "wed", "theyd", "hed", "shed", "to", "dont", "didnt"});
-  static constexpr auto kSeems = std::to_array<std::string_view>(
-      {"look", "looks", "looked", "sound", "sounds", "sounded", "seem", "seems", "seemed", "smell", "smells",
-       "smelled", "feel", "feels", "felt"});
+  static constexpr auto kSeems =
+      std::to_array<std::string_view>({"look", "looks", "looked", "sound", "sounds", "sounded", "seem", "seems",
+                                       "seemed", "smell", "smells", "smelled", "feel", "feels", "felt"});
   static constexpr auto kOfIt = std::to_array<std::string_view>({"it", "this", "that"});
   static constexpr auto kSort = std::to_array<std::string_view>({"something", "more"});
-  static constexpr auto kNone = std::to_array<std::string_view>(
-      {"nothing", "none", "nobody", "no", "never", "neither"});
+  static constexpr auto kNone =
+      std::to_array<std::string_view>({"nothing", "none", "nobody", "no", "never", "neither"});
   static constexpr auto kArticles = std::to_array<std::string_view>({"a", "an", "any"});
   constexpr int kCompared = 2;  // words after the article: "a dead rat"
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
@@ -573,8 +573,7 @@ std::string without_likes(std::string_view said) {
     none = (none && !first(k)) || among(kNone, w);
     const std::string last = k > 0 ? plain(words[k - 1]) : std::string();
     const bool likened =
-        w == "than" ? !none
-                    : w == "like" && !among(kWants, last) && !among(kSort, last) && (k == 0 || !seems(k - 1));
+        w == "than" ? !none : w == "like" && !among(kWants, last) && !among(kSort, last) && (k == 0 || !seems(k - 1));
     const std::string next = likened && k + 1 < words.size() ? plain(words[k + 1]) : std::string();
     if (likened && among(kArticles, next)) {
       ++k;
@@ -613,8 +612,8 @@ bool hangs_on_reply(std::span<const std::string> words) {
   static constexpr auto kHelps = std::to_array<std::string_view>(
       {"do", "did", "have", "would", "could", "should", "will", "wouldnt", "dont", "didnt"});
   static constexpr auto kLeftOut = std::to_array<std::string_view>(
-      {"certain", "serious", "joking", "lying", "know", "see", "seen", "hear", "heard", "remember", "regret", "agree",
-       "promise", "swear", "believe", "understand", "tried", "any", "some", "many"});
+      {"certain", "serious", "joking",  "lying", "know",    "see",        "seen",  "hear", "heard", "remember",
+       "regret",  "agree",   "promise", "swear", "believe", "understand", "tried", "any",  "some",  "many"});
   constexpr std::size_t kShort = 3;
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
   if (words.empty() || first_pointing(words) < words.size()) return true;

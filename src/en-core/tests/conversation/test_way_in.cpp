@@ -264,6 +264,11 @@ struct Stall {
     look(1'000);
     (void)event(proto::UiEvent{proto::UiEvent::OpenChat{}});
     look(500);
+    beside();
+  }
+  // Their list read, whether a box is open or not.
+  void beside() {
+    look(500);
     TalkRows rows;
     rows.body = kKeeper;
     rows.rows = {{4, "Buy lamps", TalkRow::Leads::Shop}, {6, "Sell", TalkRow::Leads::Other}};
@@ -404,6 +409,69 @@ TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry who
   CHECK(r.last.ui.person->open == 4);  // stays until the talk is there
   r.talk_opens();
   CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+}
+
+// The owner, 2027-01-01: the entries on the screen beside somebody can be pressed, with no box of ours open.
+TEST_CASE("an entry pressed beside somebody: said to them, or the game's own page of it, and no box comes") {
+  const auto ask = [](const char* words, proto::ChrHandle whom = kKeeper) {
+    return proto::UiEvent{proto::UiEvent::Ask{whom, words}};
+  };
+  SUBCASE("a line of the Tarnished's, the talk begun for it") {
+    Stall r;
+    r.beside();
+    REQUIRE(r.last.ui.person);
+    CHECK_FALSE(r.last.ui.person->talking);
+    (void)r.event(ask("Buy lamps"));
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
+    r.look(200);
+    CHECK(r.calls == 1);
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->talking);
+    CHECK(r.last.ui.person->open == 4);  // and their goods beside them
+    CHECK(r.open_talk.empty());
+    // Once more in the same talk, its box gone.
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+  }
+  SUBCASE("what leads to a page of the game's needs no talk of ours") {
+    Stall r;
+    r.beside();
+    const std::size_t before = r.calls;
+    (void)r.event(ask("Sell"));
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->leads);
+    r.look(200);
+    CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+    CHECK(r.calls == before);
+    r.talk_opens();
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+    CHECK(r.calls == before);
+  }
+  SUBCASE("somebody else's entry came too late") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps", proto::ChrHandle{0x999}));
+    r.look(200);
+    CHECK(r.calls == 0);
+    CHECK(r.open_talk.empty());
+    CHECK(r.last.ui.chat.state == proto::ConvState::Closed);
+  }
+  SUBCASE("what was typed before waits for the next box") {
+    Stall r;
+    r.box();
+    (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "And the ferry?", {}}});
+    r.look(500);
+    REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    CHECK(r.calls == 1);
+    (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(r.last.ui.chat.draft == "And the ferry?");
+  }
 }
 
 TEST_CASE("the way in through the core: what stops it") {
