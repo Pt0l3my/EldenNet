@@ -32,6 +32,7 @@ std::optional<core::ChoiceEnd> told(PickEnd e) noexcept {
 
 bool LinePick::begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now) {
   if (want_ || spoiled_ || lines == 0 || lines > kPickLines || wanted.index >= lines) return false;
+  if (wanted.lines != 0 && wanted.lines != lines) return false;
   want_ = wanted;
   lines_ = lines;
   since_ = over_at_ = now;
