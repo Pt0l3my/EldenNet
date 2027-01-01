@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 
 namespace en::shell {
 
@@ -80,7 +81,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
       close(chosen);
     } else if (up) {
       open_->seen_ms = now_ms;
-      seen_as(ui, now_ms);
+      if (std::exchange(open_->at_ms, s.mono_ms) != s.mono_ms) seen_as(ui, now_ms);
     } else if (now_ms - open_->seen_ms >= kGoneMs) {
       close(std::nullopt);
       pending_ = true;
@@ -99,7 +100,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
     before_ = Before{};
     return;
   }
-  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, {}};
+  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, s.mono_ms, {}};
   open_->note.list = ui.talk_list ? ui.talk_list->count : 0;
   open_->note.question = ui.talk_question ? ui.talk_question->count : 0;
   open_->note.kind = ui.talk_class.value_or(0);

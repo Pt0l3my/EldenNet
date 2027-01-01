@@ -63,8 +63,13 @@ struct Game {
     offer(kKeeper);
     speak(kKeeper);
   }
-  void step() {
-    now += 100;
+  void step(std::uint64_t ms = 100) {
+    now += ms;
+    s.mono_ms = now;
+    wake();
+  }
+  // The engine's thread looks several times at one snapshot, until the next one comes.
+  void wake() {
     q.look(s, now);
     q.lists(lists, whole, as_of, now);
     if (q.waits() && answers) as_of = now;
@@ -726,6 +731,8 @@ TEST_CASE("open question: fewer lines than before are believed on the second loo
   h.s.ui.talk_list = Lines{2, 0};
   h.step();
   CHECK(h.words().size() == 3);
+  for (int i = 0; i < 5; ++i) ++h.now, h.wake();
+  CHECK(h.words().size() == 3);  // the same look again is no second one
   h.step();
   CHECK(h.words() == Words{"See the lamps", "Leave"});
   h.s.ui.talk_list.reset();  // a look that reads nothing
