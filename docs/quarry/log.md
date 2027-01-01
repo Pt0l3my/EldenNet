@@ -3563,3 +3563,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The reading holds:** the steps that were known beforehand, 2010's and 3200's, come out as turns of 90 and 180 degrees, eight each, within half a degree. All 64 movements whose length section 26 also reads last as long by both ways.
 - **METHOD:** the list of words that a log line mustn't hold was guessed and not worked out, though the lost and the kept lines of en-0129 were at hand.
 - **Later (2026-12-28, Lodestar 81; first-writes 9.7):** Lodestar searched nine recordings of play for 26001 to 26031, 26250 and 26050. Nobody near was ever in one, and neither was the player in the eight that hold the player's number. So whose steps they are stays LIKELY. Lodestar proposes no trial for now, only reading more first.
+
+### y1.230 A page's data over 256 KB isn't shown at all, and the Encyclopedia's list was on its way there
+
+`2027-01-01` · FACT · `#pages` `#graceui` `#encyclopedia` · refs: O234; proposal 0015; GraceUI D250; B213; Grace's answer of 2027-01-01
+
+- **The limit:** GraceUI refuses a frame over 256 KB, so the page would have stood empty, and EldenNet's log gave a status number alone. It now names the topic and the length.
+- **What fills the list** is the search: 132 of its 203 KB are the records' open texts, which the page never draws. The rest is names, kinds, themes and regions.
+- **Each word once** in a row makes it 162 KB. That loses nothing where each typed word is searched by itself, and loses typed phrases where the whole text has to stand as one piece. GraceUI did the second until 0.2.199 and does the first from 0.2.200, so EldenNet asks for the version as it runs.
+- **Past the frame** the longest texts are searched by their beginnings alone, and no row is left out. If the book outgrows even that, the way is a page source: rows asked for a page at a time, and the search asked of EldenNet.
+- **METHOD:** the check had been measuring more than the page can hold (every form of a line at once), which is why its bar had already been raised once. Before a bar is raised, look at what the measure counts.
