@@ -31,6 +31,9 @@
 //                                            # stands in (its `at`, unless empty or `here`), where the game would
 //                                            # have the Tarnished when they meet, so that O219's guard lets the talk
 //                                            # open; that region is noted as reached as any other stood in (C9)
+//   list = [{ words = "Ask after the ford", leads = "talk" }]   # optional: what the partner's own list holds, as the
+//                                            # game would have it read (talk_rows.hpp; O285), in invented words; leads:
+//                                            # talk, shop, other or unknown
 //   [[step]]                                # in order, from when the world is ready and the observer allows chat
 //   do = "open"                              # open | say | wait | esc | skip | move | flags | expect | restart
 //   [[step]]
@@ -113,6 +116,7 @@
 #include "en/core/content.hpp"
 #include "en/core/gate.hpp"
 #include "en/core/remind.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
@@ -216,6 +220,7 @@ struct EvalScenario {
     float distance_m = 0, bearing_deg = 0;
   };
   std::vector<Extra> extras;
+  std::vector<core::TalkRow> list;  // the partner's own list, answered whenever the core wants it
   std::vector<EvalStep> steps;
 };
 

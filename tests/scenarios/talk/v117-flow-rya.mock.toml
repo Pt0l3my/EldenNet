@@ -1,0 +1,28 @@
+# The replies of v117-flow-rya.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Well enough, thank you. It's only that my necklace was taken. Could you get it back for me?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It doesn't, no. A man by the lake has my necklace. If you would only ask him for it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The ground is drier where he sits. He has the necklace still, I'm sure of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That's a lovely thing. I'd be less afraid with my necklace back. Would you help me?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My necklace. If you could bring it back, I'd be so grateful."
+first_token_ms = 600
+chunk_ms = 40

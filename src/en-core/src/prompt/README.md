@@ -52,13 +52,14 @@ something, the group with the talk's best line last; the template prints this);
 `asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
 block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
-`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask); `asked_deed` (`go`, `heal`, `hold` or `lend`: the newest line that asks the persona for a deed no talk can do, asked_deed.hpp; empty: none, or a deed in the record's `does`); `answered` (`once` or `often`: the persona has answered the newest line before, in these words, said_again.hpp; empty: not) and `repeated` (the reply before this one said again what they had said); `passage` (the game's own next lines, to be told on this turn; empty: none);
+`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask); `asked_deed` (`go`, `heal`, `hold` or `lend`: the newest line that asks the persona for a deed no talk can do, asked_deed.hpp; empty: none, or a deed in the record's `does`); `answered` (`once` or `often`: the persona has answered the newest line before, in these words, said_again.hpp; empty: not) and `repeated` (the reply before this one said again what they had said); `their_turn` (true: the reply before this one offered or asked something, and the newest line is about something else, so this reply is the Tarnished's; their_turn.hpp, block 11's sentence); `passage` (the game's own next lines, to be told on this turn; empty: none);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
 `unasked` (`motive`, `about`, `motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and
 0 for a reply); and `taken` (`words`, `again`, `after`, `answered`, `most`: a line of the game's own talk in the
-person's own words, taken_task.hpp; likewise).
+person's own words, taken_task.hpp; likewise), and `question` (`list`, `asks`, `answers`, `said`, `most`: a question or
+list of the game's that waits for the Tarnished, question_task.hpp; likewise).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.
@@ -101,6 +102,10 @@ load. The content's load checks each persona's largest task block against the ca
 **A line of the game's own talk** (O267; proposal 0018 §4): a context with `taken` set does the same with
 `prompts/dialogue/11_taken.j2`, optional too, against a cap of 520 tokens, for the game's words are in it. It goes
 before `unasked`.
+
+**A question of the game's that waits** (O286; proposal 0024 §9): a context with `question` set does the same with
+`prompts/dialogue/11_question.j2`, optional too, against a cap of 780 tokens, for the question and its answers are in it.
+It goes before both.
 
 ## Tests
 

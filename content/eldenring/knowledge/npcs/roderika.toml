@@ -99,3 +99,16 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "They call you a Tarnished, and yet grace has never shown you its light. You are no hand with a weapon either: others always fought for you."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('tuner') && passed('roderika.tuner')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "jellyfish", "the ashes you gave"]
+text      = "You gave this Tarnished the ashes of a spirit jellyfish, soon after the two of you first met."

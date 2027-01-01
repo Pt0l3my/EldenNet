@@ -1752,6 +1752,10 @@ def of_version(data, change):
     was = data[at:end].decode("utf-16-le")
     now = change(was)
     assert len(now) == len(was), (was, now)
+    # What the launcher takes for a version of ours (eldennet_install.cpp's kWords); another label is a developer's own, and
+    # no release can be newer or older than that.
+    assert now == was or re.fullmatch(r"\d+\.\d+\.\d+(-(spike|lodestar|prealpha|alpha|beta|rc)\.\d+)?", was), (
+        "this case needs a build with a release's label: cmake -DEN_VERSION_LABEL=0.1.0-prealpha.1, not %s" % was)
     return data[:at] + now.encode("utf-16-le") + data[end:], now
 
 
@@ -3076,7 +3080,7 @@ def check_graceui_unbound(r):
                         ("LAUNCHER", "end", {"kind": "clean"}))(r) +
             # Another mod (the fake game) holds Pause in GraceUI, so EldenNet's Mark registered unbound (D164): EldenNet
             # never asks for the ring, the launcher keeps its key, and the Pause pressed is the launcher's own Mark.
-            want_grace(r, 360, found=1, eldennet=1, consumers=2, panels=4, shown=0) +
+            want_grace(r, 900, found=1, eldennet=1, consumers=2, panels=4, shown=0) +
             (["the launcher let Pause go"] if any("released" in e for e in r.events("LAUNCHER", "mark")) else []) +
             (["the Marks' ring was asked for"] if any(e.get("source") in ("asked", "eldennet")
                                                        for e in r.events("ELDENNET", "marks")) else []) +
@@ -6089,21 +6093,57 @@ for name, way, check, what in (
          what="The game's own talk in the person's own words (O267), " + what)
 
 
+# The talk's window behind the menus, as the fake game puts it there (program.hpp's --talk-windows; --families has the
+# choice alone).
+TALK_WINDOW_LAYOUT = """
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x58, ty = "u32", group = "ui" }
+choice = { off = 0x5C, ty = "i32", group = "ui" }
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+question = { off = 0x40, ty = "ptr", far = true, group = "ui" }
+list = { off = 0x80, ty = "ptr", far = true, group = "ui" }
+[class.window_list]
+copy_size = 0x20
+status = "lead"
+[class.window_list.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
+[class.window_question]
+copy_size = 0x20
+status = "lead"
+[class.window_question.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
+"""
+TALK_SAID = {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0, "picked": 1, "picked_on_offer": 0}
+
+
 # The same talk with the switch that only watches ("dry"), and the devkit's own reader beside the game as the DLL starts
 # it: in the world it is started once and asked to open the game it stands beside. This one is no game that it knows, so
 # it says why and is ended, and isn't tried again; the talk goes on as the game made it, and nothing of ours is asked of
 # a model or shown.
 def install_talk_reader(paths):
     install_talk_taken(paths)
-    # The number of the entry chosen last in a person's list, where --families keeps it: past the desk's copy.
+    # The numbers of the entry chosen last in a person's list, where --families keeps them: past the desk's copy, and in
+    # the first of its blocks, as the talk's window.
     layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
     with open(layout) as f:
         body = f.read()
     kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
     assert body.count(kinds) == 1, "the layout's open_kinds was not found"
     with open(layout, "w") as f:
-        f.write(body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", '
-                                            'status = "lead" }', 1))
+        body = body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", status = '
+                                           '"lead" }, windows = { off = 0x80, ty = "ptr", far = true, group = "ui", '
+                                           'status = "lead" }', 1)
+        body += TALK_WINDOW_LAYOUT
+        f.write(body)
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
 
 
@@ -6120,12 +6160,12 @@ def check_talk_reader(r):
          "the reader's steps: %s" % reader, failures)
     failures += any_line(r, "ELDENNET", "game_lines", what="unknown", lines=0, answers=0)
     failures += any_line(r, "ELDENNET", "game_lines", what="words", state="off")  # the fake game's table has none
-    # What the talk came to, in counts: its three lines, none of them named, and the one choice that the game's number
-    # showed, with no answers on offer to hold it against.
+    # What the talk came to, in counts: its three lines, none of them named, and the one choice that each of the game's two
+    # numbers showed, with no answers on offer to hold it against.
     said = [e for e in r.events("ELDENNET", "game_lines") if e.get("what") == "said"]
     print("what was said: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in said))
-    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in ("named", "said", "offers", "chose", "on_offer")}
-    need(total == {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0}, "the counts: %s" % total, failures)
+    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in TALK_SAID}
+    need(total == TALK_SAID, "the counts: %s" % total, failures)
     talk = [(e.get("what"), e.get("ok"), e.get("lines")) for e in r.events("ELDENNET", "game_talk")]
     need(not any(what in ("asked", "answered") or (what == "met" and ok == "1") for what, ok, _ in talk),
          "a talk was taken over without its lines: %s" % talk, failures)
@@ -6144,6 +6184,193 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
                               then=install_talk_reader), check=check_talk_reader,
      what="The reader of the game's talk scripts beside a game that it can't read (O267): started once in the world, "
           "ended with its reason, and the talk untouched")
+
+
+# Which of the talk's lists and questions is open (O286): the tests' file has the talk, the fake game its windows, a
+# list of three, the question behind its second entry and the list behind that one's first answer, and then the first
+# again. The log has how each was found and whether the choice was one of its answers, and no word and no number of them.
+# The list behind the question has lines in a number of its own: one of two could be the question, in a list's window.
+QUESTION_LISTS = [
+    {"first": True, "rows": [{"answer": 1, "text": "See the lamps"}, {"answer": 2, "text": "Ask after the ford"},
+                             {"answer": 9, "text": "Leave"}]},
+    {"box": True, "says": "Shall I light the way over?", "under": [{"list": 0, "answer": 2}],
+     "rows": [{"answer": 1}, {"answer": 2}]},
+    {"under": [{"list": 1, "answer": 1}],
+     "rows": [{"answer": 4, "text": "By the reeds"}, {"answer": 5, "text": "By the stones"},
+              {"answer": 6, "text": "By the old mill"}, {"answer": 7, "text": "Not today"}]}]
+QUESTION_ENTRIES = [{"entry": r["answer"], "text": r["text"], "leads": "talk"} for r in QUESTION_LISTS[0]["rows"][:2]]
+
+
+def install_talk_question(paths):
+    install_talk_taken(paths)
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds.replace(" }", ', bits = "open_kinds" }') +
+                             ', windows = { off = 0x80, ty = "ptr", far = true, group = "ui", status = "lead" }', 1) +
+                TALK_WINDOW_LAYOUT + '[bits.open_kinds.values]\n4 = "modal"\n524288 = "held"\n')
+    paths["rows"] = os.path.join(paths["case"], "rows.json")
+    with open(paths["rows"], "w", encoding="utf-8") as f:
+        json.dump({"people": [{"row": 81300, "entries": QUESTION_ENTRIES, "lists": QUESTION_LISTS}]}, f)
+
+
+def check_talk_question(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    seen = [e for e in r.events("ELDENNET", "own_list") if e.get("what") == "window"]
+    print("the windows: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen))
+    need([(e.get("how"), e.get("list"), e.get("question"), e.get("chose")) for e in seen] ==
+         [("first", "3", "0", "known"), ("behind", "0", "2", "known"), ("behind", "4", "0", "known"),
+          ("back", "3", "0", "left")], "the windows: %s" % seen, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    words = [row["text"] for l in QUESTION_LISTS for row in l["rows"] if "text" in row] + [QUESTION_LISTS[1]["says"]]
+    need(not any(w.lower() in text for w in words), "the log holds a word of the talk's lists", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", "22,26,81001",
+          "--talk-windows", "1,3,2,26,29,2,2,1,30,33,1,4,5,34,37,1,3,0,39,42", frames=3000),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk_question),
+     check=check_talk_question,
+     what="Which of a talk's lists or questions is open (O286): the talk's window in the fake game held against the "
+          "tests' lists, by the way there, and each choice one of the answers told")
+
+
+# The same windows answered by what the player says (O286's other half; "answer"): only in a build with EN_ANSWERS, as
+# the tests' DLL is. The fake game reads its keyboard as a game does, and its windows take their keys from there; each
+# answer typed is found by rule, its line lit and chosen by GraceUI's taps (ABI 1.29), and the next window comes. What
+# the player types reaches the game in no window. "lit": the line asked for first is the one that is lit as the list
+# comes up: the light goes one line away and back before it is chosen, which shows that the taps arrive. "turned": the
+# right mouse button is held from before the first answer until three seconds after it: nothing is pressed meanwhile,
+# and then it is. "in-list": the question of a yes and a no stands in the list's window, where none was ever seen: it is
+# told, and the choice is the player's, by hand. "unallowed": a player who hasn't let EldenNet answer on GraceUI's page,
+# as it is at first: nothing is pressed, and each window waits for the player's own key.
+ANSWERS = {  # what is said; the line each gives, from 1, its number, and the light's moves if not the straight way there
+    # (none: by hand); the windows, their lines' numbers
+    "answer": (["Ask after the ford", "Yes", "By the stones", "Leave"], [(2, 2), (1, 1), (2, 5), (3, 9)],
+               "1,3,0,26,38,2,2,0,27,39,1,4,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,6,7,1,2,9"),
+    "answer-lit": (["See the lamps", "Leave"], [(1, 1, 2), (3, 9)], "1,3,0,26,38,1,3,0,27,39", "1,2,9,1,2,9"),
+    "answer-turned": (["Ask after the ford", "Yes"], [(2, 2), (1, 1)], "1,3,0,26,38,2,2,0,27,39", "1,2,9,1,2"),
+    "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), None, (3, 9)],
+                       "1,3,0,26,38,1,2,0,27,39,1,3,0,40,52", "1,2,9,1,2,1,2,9"),
+    "answer-unallowed": (["Ask after the ford"] * 2, None,  # the same list twice, eight seconds each
+                         "1,3,0,26,34,1,3,0,27,35", "1,2,9,1,2,9")}
+TURN_MS = 3000  # "turned": how long the camera is turned for, from just before the first answer is typed
+WINDOW_CLASSES = ("PhraseBook", "LobbyWarden")  # where a list's and a question's first word leads in the fake game
+
+
+def window_classes(paths):
+    at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+    return [at[name] for name in WINDOW_CLASSES]
+
+
+def install_talk_answer(allowed):
+    def then(paths):
+        install_talk_question(paths)
+        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        # Which kind a window is, by where its first word leads in the image.
+        layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+        with open(layout) as f:
+            body = f.read()
+        fields = "[class.window.fields]\n"
+        assert body.count(fields) == 1
+        kind = 'kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }\n'
+        body = body.replace(fields, fields + kind, 1) + (
+            '\n[enum.talk_window]\nvalues = { %d = "list", %d = "question" }\n' % tuple(window_classes(paths)))
+        # And which number an offer to talk has (world.cpp's --offer).
+        offer = 'offer_kind = { off = 0x2C, ty = "u32", group = "ui"'
+        assert body.count(offer) == 1, "the layout's offer_kind was not found"
+        body = body.replace(offer, offer + ', enum = "offer"', 1) + '\n[enum.offer]\nvalues = { 3 = "talk" }\n'
+        with open(layout, "w") as f:
+            f.write(body)
+        if allowed:
+            user = os.path.join(paths["gamedir"], "GraceUI", "user")
+            os.makedirs(user, exist_ok=True)
+            with open(os.path.join(user, "settings.json"), "w", encoding="utf-8") as f:
+                json.dump({"graceui_settings": 1, "values": {}, "taps_allowed": ["eldennet"],
+                           "talk_allowed": ["eldennet"]}, f)  # one switch of GraceUI's page, kept as two (its D542)
+    return then
+
+
+def check_talk_answer(name):
+    says, chosen, windows, _ = ANSWERS[name]
+
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        if server is not None:
+            server.close()
+        failures = []
+        game_side = r.events("FAKEGAME", "talk_window")
+        ours = r.events("ELDENNET", "own_answer")
+        read = [e for e in r.events("ELDENNET", "own_list") if e.get("what") == "window"]
+        for who, lines in (("the game's windows", game_side), ("ours", ours), ("the reading", read),
+                           ("the question", r.events("ELDENNET", "game_question"))):
+            print("%s: %s" % (who, "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in lines)))
+        classes = [str(window_classes(r.paths)[int(kind) - 1]) for kind in windows.split(",")[::5]]
+        need([e.get("kind") for e in read] == classes, "the windows' classes: %s, not %s" % (read, classes), failures)
+        need([e["ok"] for e in r.events("FAKEGAME", "keyboard")] == ["1"], "the fake game has no keyboard", failures)
+        # No key of the player's own reached a window, and no window had more light moved than the way to its line.
+        ended = [e for e in game_side if e["what"] in ("chosen", "left")]
+        lit = [int(e["n"]) for e in game_side if e["what"] == "lit"]
+        moves = [lit.count(n + 1) for n in range(len(says))]
+        need(all(e["others"] == "0" for e in ended), "a key of the player's reached the game: %s" % ended, failures)
+        over = [(e.get("how"), e.get("taps")) for e in ours if e.get("what") == "over"]
+        if chosen:
+            need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] ==
+                 [("chosen",) + line[:2] if line else ("left", 1, 0) for line in chosen], "what was chosen: %s" % ended,
+                 failures)
+            way = [0 if not line else line[2] if len(line) > 2 else line[0] - 1 for line in chosen]
+            need(moves == way, "the light's moves: %s, not %s" % (moves, way), failures)
+            need(over == [("done", str(n)) for n, line in zip(way, chosen) if line], "our answers: %s" % over, failures)
+            by_hand = [e for e in r.events("ELDENNET", "game_question") if e.get("what") == "by_hand"]
+            need(len(by_hand) == chosen.count(None), "left to the player: %s" % by_hand, failures)
+            if name == "answer-turned":
+                turn = [e["what"] for e in r.events("FAKEGAME", "talk_turn")]
+                need(turn == ["begun", "over"], "the camera: %s" % turn, failures)
+                game = [l for l in r.lines if l.startswith("FAKEGAME talk_")]
+                over_at = next((i for i, l in enumerate(game) if " talk_turn what=over" in l), 0)
+                need(not any(" what=lit " in l or " what=chosen " in l for l in game[:over_at]),
+                     "pressed while the camera turned: %s" % game[:over_at], failures)
+                # The turn begins shortly before the answer is typed, which is two seconds after the window came.
+                need(ended and int(ended[0]["ms"]) >= 1500 + TURN_MS, "chosen too soon: %s" % ended[:1], failures)
+        else:
+            need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
+                 "what was chosen: %s" % ended, failures)
+            need(not any(moves), "the light moved: %s" % moves, failures)
+            need(over[:1] == [("refused", "0")], "our answers: %s" % over, failures)
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+        words = [row["text"] for l in QUESTION_LISTS for row in l["rows"] if "text" in row] + [QUESTION_LISTS[1]["says"]]
+        need(not any(w.lower() in text for w in words), "the log holds a word of the talk's lists", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for name, what in (
+        ("answer", "each line lit and chosen by GraceUI's taps, one window after the other"),
+        ("answer-lit", "a line that is lit already is chosen once the light has gone one line away and come back"),
+        ("answer-turned", "nothing is pressed while the player turns the camera, and the line is chosen right after"),
+        ("answer-in-list", "a question of a yes and a no in the list's own window is told, and left to the player's hand"),
+        ("answer-unallowed", "a player who hasn't allowed it has nothing pressed for them")):
+    says, chosen, windows, keys = ANSWERS[name]
+    case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+              "--talk-who", "0", "--talk-spans", "22,90", "--talk-script", "22,26,81001",
+              "--talk-windows", windows, "--talk-keys", keys, "--talk-says", ",".join(says),
+              *(("--talk-turn", "1,%d" % TURN_MS) if name == "answer-turned" else ()), frames=3600 if chosen else 3000),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
+         prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,
+                                  then=install_talk_answer(bool(chosen))), check=check_talk_answer(name),
+         what="A talk's lists and questions answered by what the player says (O286): " + what)
 
 
 # The game's lines hidden while the person says them in words of their own (O267, O279; proposal 0018 §9; "over"): only in
@@ -6297,6 +6524,168 @@ for name, check, sounds, more, env in (
          what="The game's own lines hidden while the person says them (O267): " + " ".join(check.__doc__.split()))
 
 
+# Somebody turned to the player by the file that writes (O261): in a build with EN_HAND, whose eldennet.dll takes the
+# nearest one from the environment between two milliseconds of the world, as if a talk with them stood open. The fake
+# game's third character stands with their back to the player and is drawn by the heading that stands in their body
+# (--turns); it says itself how far they are drawn turned.
+TURN_ON = "schema = 2\n[features]\nturns = true\n"
+
+
+def install_turn(writer):
+    def then(paths):
+        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        if writer:
+            shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+    return then
+
+
+def turn_lines(r, failures):
+    """Our log's lines of it by their word, and the game's: the ways drawn. No place in memory is told."""
+    said = r.events("ELDENNET", "turn")
+    for e in said:
+        print("the turn: %s" % " ".join("%s=%s" % kv for kv in e.items()))
+        need(all(re.fullmatch(r"[a-z_]+|\d{1,6}", v) for k, v in e.items() if k not in ("_rest", "t")), "a line: %s" % e, failures)
+    by = {}
+    for e in said:
+        by.setdefault(e.get("what"), []).append(e)
+    off = [int(e["off"]) for e in r.events("FAKEGAME", "faces")]
+    print("the body as drawn: %s" % off)
+    return by, off
+
+
+def check_turn_whole(r):
+    """Turned to the player, who then walks round them, and given back once the talk is over."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    need(len(off) > 6 and max(map(abs, off)) >= 165 and off[-1] == 0, "the ways drawn: %s" % off, failures)
+    if not failures:
+        begun, over = by["begun"][0], by["over"][0]
+        need(150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and 600 <= int(over["back_ms"]) <= 2_600 and
+             6_000 <= int(over["ms"]) <= 9_500 and int(over["ours"]) > 500, "the turn: %s" % over, failures)
+    return failures
+
+
+def check_turn_missing(r):
+    """Without the file that writes one warning says so, and nobody turns."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(list(by) == ["missing"] and len(by["missing"]) == 1 and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_turn_off(r):
+    """With the switch off the file isn't even loaded."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(not by and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_turn_left(r):
+    """The world is left while they are turned: their body goes, and nothing is written where it stood."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(len(by.get("loaded", [])) == 1 and "refused" not in by and by.get("over", []) and
+         by["over"][0]["how"] == "gone" and len(by["begun"]) - len(by["over"]) in (0, 1), "the lines: %s" % by, failures)
+    return failures
+
+
+for name, check, writer, settings, span, more in (
+        ("turn", check_turn_whole, True, TURN_ON, "3000,9000", []),
+        ("turn-missing", check_turn_missing, False, TURN_ON, "3000,9000", []),
+        ("turn-off", check_turn_off, True, "schema = 2\n", "3000,9000", []),
+        ("turn-left", check_turn_left, True, TURN_ON, "3000,60000", ["--reload-at", "1200", "--move-mode", "poison"])):
+    case("launcher-eldennet-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--calm", "--turns", "1", "--near-life", "1,3,0,0", "--walk-turn", "1", *more, frames=1800),
+         program="{launcher}", needs=EN_PROBE_NEEDS + ("eldennet_hand", "hand_writer"), toolchains=("clang-cl",), timeout=180,
+         env=dict(EN_ENV, ELDENNET_TEST_TURN=span),
+         prepare=install_eldennet(settings, probe=True, then=install_turn(writer)), check=check,
+         what="Somebody turned to the player (O261): " + " ".join(check.__doc__.split()))
+
+
+# The same with the files of a test package (EN_HAND_PLAY=turn) and a whole talk of ours over GraceUI: B pressed behind the
+# third character near, who is the test persona's here and known to stand free (`pose`), a line sent, a reply shown, and
+# Escape. They turn when they speak, follow the player's walk round them, and stand as before some seconds after it.
+def install_talk_turn(free):
+    def then(paths):
+        install_talk(paths)
+        shutil.copy2(paths["hand_play"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        index = os.path.join(paths["appdata"], "EldenNet", "overrides", "identity", "personas.toml")
+        with open(index, encoding="utf-8") as f:
+            text = f.read()
+        assert text.count("expect_name_id = 0, verified = true }") == 1
+        if free:
+            with open(index, "w", encoding="utf-8") as f:
+                f.write(text.replace("expect_name_id = 0, verified = true }",
+                                     'expect_name_id = 0, verified = true, pose = "free" }'))
+    return then
+
+
+def check_talk_turns(r):
+    """Somebody who stands free turns to the player with their first words, and is given back at the talk's end."""
+    failures = check_talk(r)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    need(len(off) > 6 and max(map(abs, off)) >= 165 and off[-1] == 0, "the ways drawn: %s" % off, failures)
+    if not failures:
+        begun, over = by["begun"][0], by["over"][0]
+        opened = next(e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened")
+        spoke = next(e for e in r.events("ELDENNET", "commit") if e.get("kind") == "npc_said")
+        print("the box %s, their words %s, the turn %s to %s" % tuple(e.get("t") for e in (opened, spoke, begun, over)))
+        need(150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        # With their words, not with the box (O261, the owner's note of 2027-01-01).
+        need(0 <= int(begun["t"]) - int(spoke["t"]) <= 1_500, "the turn began at %s, their words came at %s" %
+             (begun["t"], spoke["t"]), failures)
+        # By a slide, however far round the walk has taken them by then.
+        need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and
+             int(over["back_ms"]) <= 2_600 and abs(off[-2]) < 30, "the turn: %s, drawn %s" % (over, off), failures)
+    return failures
+
+
+def check_talk_turns_unknown(r):
+    """Somebody of whom it isn't known that they stand free is left as they are, with the switch on."""
+    failures = check_talk(r)
+    by, off = turn_lines(r, failures)
+    need(list(by) == ["loaded"] and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_talk_turns_struck(r):
+    """The player is struck while somebody is turned to them: that one stands as before at once, by no slide."""
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    # A slide would be told at every 15 degrees.
+    need(len(off) > 3 and off[-1] == 0 and abs(off[-2]) >= 30, "the ways drawn: %s" % off, failures)
+    if not failures:
+        over = by["over"][0]
+        need(over["how"] == "back" and int(over["back_ms"]) <= 100 and int(over["other"]) == 0, "the turn: %s" % over,
+             failures)
+    return failures + en_log_is_clean(r)
+
+
+TURN_TALK = ["--press-keys", TALK_KEYS, "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe",
+             TALK_BOX_PROBE]
+for name, check, free, more, frames in (
+        ("turns", check_talk_turns, True, TURN_TALK, 2760),
+        ("turns-unknown", check_talk_turns_unknown, False, TURN_TALK, 2760),
+        ("turns-struck", check_talk_turns_struck, True, ["--press-keys", "1500:b,1700:return", "--hit-at-frame", "1800"],
+         1960)):
+    case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--turns", "1", "--walk-turn", "1", "--near-rows", "81300,81200,81100",
+              "--type-at", "1560:" + TALK_TYPED, *more, frames=frames),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "hand_play"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+         prepare=install_eldennet(TALK_SETTINGS + "[features]\nturns = true\n", probe=True, then=install_talk_turn(free)),
+         check=check, what="A whole talk (O261): " + " ".join(check.__doc__.split()))
+
+
 # A merchant's goods read beside the talk (O285): the fake game's own shop (--shop), its tables proved, the goods for sale
 # picked by its flags and stocks, their words out of its texts, and their pictures out of an invented game by the devkit's
 # reader. The log has counts alone: no name, no word of any of it.
@@ -6313,7 +6702,7 @@ fields = { thing = { off = 0x0, ty = "i32" }, price = { off = 0x4, ty = "i32" },
 [wares.goods]
 kind = 3
 tab = "tools"
-tabs = { notes = [12] }
+tabs = { keys = [12] }
 infos = [10]
 words = [11]
 [wares.goods.sheet]
@@ -6322,7 +6711,7 @@ rows = 40
 row_size = 0x40
 type_mark = 0xF09D9A79
 status = "confirmed"
-fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" } }
+fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" } }
 '''
 SHOP_WORDS = ("kettle", "storm lantern", "almanac", "letter", "loaf", "parcel", "tongue", "harbours", "ferries")
 
@@ -6358,7 +6747,8 @@ def check_wares(r):
     # forty have one.
     places = [(e.get("of"), e.get("place"), e.get("own"), e.get("rows"), e.get("numbers"), e.get("pictured"))
               for e in told if e.get("what") == "place"]
-    need(places[-1:] == [("goods", "48", "1", "40", "40", "2")], "the pictures' place: %s" % places, failures)
+    need([p for p in places if p[1] == "48"] == [("goods", "48", "1", "40", "40", "2")], "the pictures' place: %s" % places,
+         failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
     need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
     return failures + en_log_is_clean(r)
@@ -6373,6 +6763,36 @@ case("launcher-eldennet-graceui-wares", LGAME + ["--dll", "{eldennetdll}", "--co
      prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_wares), check=check_wares,
      what="A merchant's goods (O285): read from the fake game's shop, for sale as its flags say, with their words, and their "
           "pictures made by the devkit's reader beside it; in the log counts alone")
+
+
+# Whether the goods can be put in the game's own order (wares_order.hpp): found out in the world by itself, before anybody has
+# a shop, and with no screen for it. Of the forty goods a number puts the sorts together, which the layout names; a build that
+# looks for other places finds none that holds as well.
+def install_wares_order(paths):
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SHOP_SHEET)
+
+
+def check_wares_order(r):
+    failures = []
+    told = r.events("ELDENNET", "wares")
+    print("the order: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    orders = [{k: v for k, v in e.items() if k not in ("t", "what")} for e in told if e.get("what") == "order"]
+    need(len(orders) == 1 and {k: orders[0].get(k) for k in ("of", "place", "own", "holds", "rows", "held", "numbers", "sorts",
+                                                              "runs")} ==
+         {"of": "goods", "place": "32", "own": "1", "holds": "1", "rows": "40", "held": "40", "numbers": "40", "sorts": "8",
+          "runs": "9"}, "the goods' order: %s" % orders, failures)
+    across = [e for e in told if e.get("what") == "across"]
+    need(len(across) == 1 and (across[0].get("kinds"), across[0].get("rows")) == ("1", "40"), "across: %s" % across, failures)
+    need(not any(e.get("what") == "goods" for e in told), "a shop was read", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-wares-order", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--calm", "--near-ring", "--wide-leads", "--talk-lines", "--shop", frames=1500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
+     prepare=install_eldennet("", probe=True, then=install_wares_order), check=check_wares_order,
+     what="A number that a merchant's goods can be put in order by (O285) is found to hold in play, in counts alone")
 
 
 # The same goods as a player comes to them (proposal 0024 §6): the entry that leads to them pressed in the chat box, the
@@ -6398,13 +6818,14 @@ def install_wares_beside(paths):
         f.write(SHOP_SHEET)
 
 
-def check_wares_beside(r):
+def check_wares_beside(r, said=False):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
         server.close()
     failures = []
-    step = pointer_steps(r).get("1600", {})
-    need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
+    if not said:
+        step = pointer_steps(r).get("1600", {})
+        need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
     told = r.events("ELDENNET", "wares")
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
     goods = [e for e in told if e.get("what") == "goods"]
@@ -6437,6 +6858,129 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside), check=check_wares_beside,
      what="A merchant's goods as a player comes to them (O285): their entry pressed in the chat box, then the goods with "
           "their pictures on the screen beside the merchant, with the input, until Escape")
+# And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
+case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
+          "--press-keys", "1500:b,1640:return,1840:e,2040:escape", "--type-at", "1560:So what do you sell",
+          "--hits-file", "{hits}",
+          "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
+          "--shot-dir", "{shotdir}", frames=2160),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside),
+     check=lambda r: check_wares_beside(r, said=True),
+     what="A merchant's goods asked for in the player's own words (O285): typed and sent, and the goods stand on the "
+          "screen beside the merchant as when their entry is pressed")
+
+
+# The whole way into a page of the game's own (way_in.hpp; "Buy in the shop" and Sell, prealpha.25), from our screen on:
+# what the player asked for, the game's talk key pressed once by GraceUI's tap where the game offers the talk, its list
+# open, and the entry lit and chosen. The fake game's talk waits for that key (--talk-waits). "buy": the entry of the
+# goods clicked in the chat box, the second good looked at and "Buy in the shop" pressed by Return; that entry is lit as
+# the list comes, so the light goes one line away and back first. "said": an entry that leads to another page of the
+# game's, in the player's own words. "far": the same, where the game offers no talk: no key is pressed, and the box
+# says so. "riddle": said again, where another entry of the list hangs on something nobody can tell of: six entries, and
+# five lines on the screen, as at the merchant of the owner's round of prealpha.24.
+# "unallowed": the player hasn't let EldenNet press keys on GraceUI's page: the talk stays theirs to begin. "older": they
+# let it answer the game's lists when that was all it asked for, and not begin a talk: GraceUI asks anew.
+WAY_ENTRIES = [{"entry": 1, "text": "See the lamps", "leads": "shop", "goods": [100, 107]},
+               {"entry": 2, "text": "Ask after the ford", "leads": "talk"},
+               {"entry": 3, "text": "Part with something", "leads": "other"}]
+WAY_LIST = {"first": True, "rows": [{"answer": e["entry"], "text": e["text"]} for e in WAY_ENTRIES] +
+            [{"answer": 9, "text": "Leave"}]}
+WAY_RIDDLE = {"first": True, "rows": WAY_LIST["rows"][:1] + [{"answer": 4, "sure": False}] + WAY_LIST["rows"][1:2] +
+              [{"answer": 5, "text": "Ask after the bell"}] + WAY_LIST["rows"][2:]}
+WAYS = {  # the steps told; how the key's press ended; the line chosen and its number, the light's moves
+    "buy": (["asked", "opened", "chosen"], "opened", (1, 1, 2)),
+    "said": (["asked", "opened", "chosen"], "opened", (3, 3, 2)),
+    "riddle": (["asked", "opened", "chosen"], "opened", (4, 3, 3)),
+    "far": (["far"], None, None),
+    "unallowed": (["asked", "by_hand"], "refused", None),
+    "older": (["asked", "by_hand"], "refused", None)}
+
+
+def install_way(name):
+    def then(paths):
+        install_talk_answer(name != "unallowed")(paths)
+        if name == "older":
+            kept = os.path.join(paths["gamedir"], "GraceUI", "user", "settings.json")
+            with open(kept, encoding="utf-8") as f:
+                said = {k: v for k, v in json.load(f).items() if k != "talk_allowed"}
+            with open(kept, "w", encoding="utf-8") as f:
+                json.dump(said, f)
+        paths["hits"] = os.path.join(paths["case"], "hits.txt")
+        TALK_RUNS[paths["case"]].scripted = [list(WARES_REPLY)]
+        with_shot_folder(paths)
+        with open(paths["rows"], "w", encoding="utf-8") as f:
+            lists = [WAY_RIDDLE if name == "riddle" else WAY_LIST]
+            json.dump({"people": [{"row": 81300, "entries": WAY_ENTRIES, "lists": lists}]}, f)
+        with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+            f.write(SHOP_SHEET)
+    return then
+
+
+def check_way(name):
+    steps, how, line = WAYS[name]
+
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        if server is not None:
+            server.close()
+        failures = []
+        way, key = r.events("ELDENNET", "way"), r.events("ELDENNET", "talk_key")
+        begun, windows = r.events("FAKEGAME", "talk_key"), r.events("FAKEGAME", "talk_window")
+        for who, lines in (("the way", way), ("the talk's key", key), ("the game's talk", begun),
+                           ("the game's windows", windows), ("our answers", r.events("ELDENNET", "own_answer")),
+                           ("the question", r.events("ELDENNET", "game_question")),
+                           ("the wares", r.events("ELDENNET", "wares")), ("the box", r.events("ELDENNET", "chat"))):
+            print("%s: %s" % (who, "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in lines)))
+        if name == "buy":
+            step = pointer_steps(r).get("1600", {})
+            need(step.get("ok") == "1", "the pointer on the goods' entry: %s" % step, failures)
+            need([e for e in r.events("ELDENNET", "wares") if e.get("what") == "goods" and e.get("held") == "4"],
+                 "no goods were read", failures)
+        need([e.get("what") for e in way] == steps, "the way's steps: %s" % way, failures)
+        need([(e.get("what"), e.get("how")) for e in key] == ([("begun", None), ("over", how)] if how else []),
+             "the talk's key: %s" % key, failures)
+        need(len(begun) == (1 if line else 0), "the talk's key as the game had it: %s" % begun, failures)
+        ended = [e for e in windows if e["what"] in ("chosen", "left")]
+        need([(e["what"], int(e["line"]), int(e["chosen"]), e["others"]) for e in ended] ==
+             ([("chosen",) + line[:2] + ("0",)] if line else []), "what was chosen: %s" % ended, failures)
+        need(len([e for e in windows if e["what"] == "lit"]) == (line[2] if line else 0),
+             "the light's moves: %s" % windows, failures)
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+        need(not any(e["text"].lower() in text for e in WAY_ENTRIES), "the log holds a word of the talk's list",
+             failures)
+        need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen beside them opens the game's own shop"),
+                   ("said", "an entry that leads to a page of the game's, said in the player's words, opens that page"),
+                   ("riddle", "so too where another entry of their list is one that nobody can tell of"),
+                   ("far", "where the game offers no talk nothing is pressed"),
+                   ("unallowed", "a player who hasn't allowed it has no key pressed for them"),
+                   ("older", "a player who allowed the lists alone, before there was more to allow, is asked again")):
+    case("launcher-eldennet-graceui-way-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080", "--wide-leads",
+              "--prompt", "--offer", "--talk-lines", "--talk-record", "--talk-who", "0", "--shop", "--cursor-once",
+              *(("--near-rows", "81300,81200,81100", "--talk-spans", "200,260", "--talk-script", "200,204,81001",
+                 "--talk-windows", "1,4,0,204,216") if name == "far" else
+                ("--talk-spans", "22,90", "--talk-script", "22,26,81001",
+                 "--talk-windows", "1,5,0,26,38" if name == "riddle" else "1,4,0,26,38")),
+              "--talk-waits", "--talk-keys", "1,2,5,3,9" if name == "riddle" else "1,2,3,9",
+              *(("--press-keys", "1500:b,1840:right,1900:return", "--pointer", "1600:hit:ask:0,1640:down,1644:up")
+                if name == "buy" else ("--press-keys", "1500:b,1740:return", "--type-at", "1560:Part with something")),
+              "--hits-file", "{hits}", "--shot-at", "1590,1700,1890,1960,2100,2300", "--shot-dir", "{shotdir}",
+              "--grace-report", "1530,1700,1890,1960,2100,2300", frames=2760 if WAYS[name][2] else 2340),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}", ELDENNET_TEST_HITS="{hits}"),
+         timeout=240, check=check_way(name),
+         prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,
+                                  then=install_way(name)),
+         what="The way into a page of the game's own (O286, prealpha.25): " + what)
 
 
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
@@ -10405,9 +10949,10 @@ def check_recall(how):
         last = asked[asked.rfind(heading):] if heading in asked else ""
         need(RECALL_LIGHT[0] in last.replace("\\n", "\n").split("\n\n")[0], "what came back: %s" % last[:400], failures)
         print("under the heading: %s" % last[:500])
-        # (The job that weighs a talk reads every memory there is, and may.)
-        need(not any(RECALL_LIGHT[1] in l and '"ABOUT ' not in l for l in asked.splitlines()),
-             "the light one the line isn't about was in a reply's request", failures)
+        # (The memory's own jobs read every memory there is, and may.)
+        replies = [p for p in re.split(r"(?m)^\[[0-9: .-]+\] (?=\{)", asked) if '"purpose": "reply"' in p]
+        need(replies and not any(RECALL_LIGHT[1] in p for p in replies),
+             "the light one the line isn't about was in a reply's request (%d replies)" % len(replies), failures)
         for text in RECALL_WEIGHTY:
             need(text in asked, "a weighty one isn't there: %s" % text, failures)
         files = store_files(r)
@@ -10727,13 +11272,13 @@ case("launcher-eldennet-graceui-talk-danger", LGAME + ["--dll", "{eldennetdll}",
 # pointer by relative mouse moves, as a player's mouse would (--pointer), to the places EldenNet's probe build writes
 # to the case's hits file (ELDENNET_TEST_HITS: the box's rectangle and each thing it can click, in the back buffer's
 # pixels, numbers alone), and checks where GraceUI's pointer went. B opens the box; the pointer into the input, then onto
-# the box's ground; a press there, a move 300 px to the left and the release: the box moved, against the left edge (its
+# the box's ground; a press there, a move 340 px to the left and the release: the box moved, against the left edge (its
 # place kept, written to settings.toml); Reset, which shows only while the box is away, puts it home; the gear opens its
-# sheet, whose width's + makes the box a step wider; Esc closes the sheet alone, Esc again the box. The holder's pointer
+# sheet, whose first row's + makes the box a step larger; Esc closes the sheet alone, Esc again the box. The holder's pointer
 # drawn throughout, where the last move left it (--cursor-once: no press moves it), and no mouse input or key the game's
 # while the box held input.
 CHATBOX_KEYS = "1500:b,2060:escape,2120:escape"
-CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-300:0,1700:up,"
+CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-340:0,1700:up,"
                    "1730:hit:box:0,1760:hit:reset:0,1800:down,1804:up,1860:hit:gear:0,1900:down,1904:up,1960:hit:sheet_up:0,"
                    "2000:down,2004:up")
 CHATBOX_REPORTS = "1440,1530,1630,1690,1750,1850,1950,2050,2090,2180"
@@ -10794,7 +11339,7 @@ def check_chatbox(r):
     places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
     need(len(places) == 3, "chat.place kept %d times, wanted 3 (the move, Reset, the sheet's step)" % len(places),
          failures)
-    # The gear's sheet opened by the pointer (its focus on the first row), its width's + on it; open at 2050, closed by
+    # The gear's sheet opened by the pointer (its focus on the first row), its size's + on it; open at 2050, closed by
     # Esc at 2060 with the box still holding and the pointer where it was; Esc again closes the box.
     sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
     need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
@@ -10810,14 +11355,14 @@ def check_chatbox(r):
          "mouse input reached the game while the box held: %s" % [g.get("passed_mouse") for g in held], failures)
     need(grace.get("2090", {}).get("game_keys") == grace.get("1530", {}).get("game_keys"),
          "keys reached the game while the box held", failures)
-    # settings.toml: home again after Reset, a step wider from the sheet.
+    # settings.toml: home again after Reset, a step larger from the sheet.
     path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
     try:
         with open(path, "rb") as f:
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("width") == 47, "settings.toml's chat after the sheet: %s" % chat, failures)
+    need((chat.get("size"), chat.get("width")) == (105, 35), "settings.toml's chat after the sheet: %s" % chat, failures)
     return failures + en_log_is_clean(r)
 
 
@@ -10829,7 +11374,7 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox,
      what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
           "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
-          "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+          "making it a step larger, Esc closing the sheet alone, then the box; no mouse input or key the game's")
 # What a person's own list holds (O285; proposal 0024 §3), from the tests' file in place of the reader of talk scripts:
 # its entries stand in the character's prompt and as buttons in the box, all but the one that only leaves; a click on
 # the second says it, and the reply comes. The game's words are in the prompt and on the screen, and in no file: not in
@@ -10887,11 +11432,13 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_asks,
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
-# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: nothing
-# before its key; N held, the list stands beside them, turned to the player; let go, it is gone; in a talk it stands
-# without the key, while the box has the keyboard; and closed, it goes with the talk.
-BESIDE_KEYS = "1500:n_down,1640:n_up,1760:b,2000:escape"
-BESIDE_REPORTS = "1480,1560,1580,1600,1620,1700,1840,1870,1900,1930,2080"
+# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: in a
+# talk the list stands beside them without a key, turned to the player, while the box has the keyboard; closed, it goes
+# with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
+# gone, and it stands again once that is closed.
+BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:n"
+BESIDE_MENU = "1900,1960"
+BESIDE_REPORTS = "1480,1560,1580,1600,1620,1720,1740,1820,1840,1860,1880,1930,1950,2000,2020,2040,2110"
 
 
 def check_beside(r):
@@ -10901,20 +11448,21 @@ def check_beside(r):
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}))(r)
     failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
-    need(sorted(seen, key=int) == ["1560", "1580", "1600", "1620", "1840", "1870", "1900", "1930"],
-         "a screen beside them at frames %s" % sorted(seen, key=int), failures)
+    talk, by_key = ("1560", "1580", "1600", "1620"), ("1820", "1840", "1860", "1880", "2000", "2020", "2040")
+    need(sorted(seen, key=int) == list(talk + by_key), "a screen beside them at frames %s" % sorted(seen, key=int),
+         failures)
     for frame, e in seen.items():
         need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
              "the screen at %s: %s" % (frame, e), failures)
     # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
     # fades: by the key and in the talk it is there to be read in one of the pictures at least.
-    for frames in (("1560", "1580", "1600", "1620"), ("1840", "1870", "1900", "1930")):
+    for frames in (talk, by_key):
         read = [e for e in (seen.get(f, {}) for f in frames) if e.get("visible") == "1" and
                 float(e.get("alpha", 0)) > 0.9 and float(e["right"]) - float(e["left"]) > 60 and
                 float(e["bottom"]) - float(e["top"]) > 60]
         need(read, "not to be read in any of %s" % (frames,), failures)
     states = [(e.get("state"), e.get("talking")) for e in r.events("ELDENNET", "beside")]
-    need([s for s, _ in states] == ["shown", "gone", "shown", "gone"], "shown and gone: %s" % states, failures)
+    need([s for s, _ in states] == ["shown", "gone"] * 3, "shown and gone: %s" % states, failures)
     last = r.events("ELDENNET", "beside")[-1:] or [{}]
     need(int(last[0].get("placed", 0)) > 120 and last[0].get("refused") == "0",  # one a feed, thirty a second
          "its places: %s" % last, failures)
@@ -10926,14 +11474,14 @@ def check_beside(r):
 
 
 case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--press-keys", BESIDE_KEYS,
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--press-keys", BESIDE_KEYS, "--own-menu", BESIDE_MENU,
           "--cursor-once", "--hits-file", "{hits}",
-          "--grace-report", BESIDE_REPORTS, frames=2140),
+          "--grace-report", BESIDE_REPORTS, frames=2160),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
-     what="What a person can be asked, on a screen beside them in the world: with its key held and in a talk, drawn by "
-          "GraceUI where each of the reader's feeds puts it, and gone with them")
+     what="What a person can be asked, on a screen beside them in the world: in a talk, and by a key that shows it and "
+          "puts it away, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own menu")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
@@ -10987,7 +11535,7 @@ def check_chatbox_place(r):
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("width", 0) > 46 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
+    need(chat.get("width", 0) > 35 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
          failures)
     return failures + en_log_is_clean(r)
 
@@ -11136,7 +11684,7 @@ CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet
 CROWD_BITS = ("Soft-spoken and careful", "Cheerful and blunt", "Restless and wry")  # the three's personalities
 CROWD_KEYS = "1500:b,1620:return,2100:return,2500:return,2940:escape"
 CROWD_TYPED = "1560:Good evening,1900:@,2040:Fine work,2440:Farewell"
-CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:1,2000:down,"
+CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:2,2000:down,"
                  "2004:up,2400:hit:foot:0,2800:hit:box:0:0.5:0.3,2840:wheel:3,2880:hit:latest:0,2900:down,2904:up,"
                  "2930:hit:latest:0")
 CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
@@ -11195,6 +11743,7 @@ def check_chatbox_crowd(r):
     need(steps.get("2930", {}).get("found") == "0", "the jump's mark after the click: %s" % steps.get("2930"), failures)
     rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
     before, after = rect("1540"), rect("2400")
+    # The one picked from the list is the third: the second's name is as wide as the first's, to a fraction of a pixel.
     need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
          "move to the addressee" % (before, after), failures)
     failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
@@ -11465,7 +12014,7 @@ case("launcher-eldennet-graceui-chatbox-alone", LGAME + ["--dll", "{eldennetdll}
 FOOT_SETTINGS = TALK_SETTINGS.replace(STAYS, 'chat = { stay = true, width = 20, text_size = "large" }\n')
 FOOT_KEYS = "1500:b,1620:return,2040:return,2440:return,2860:prior,2920:end"
 FOOT_TYPED = "1560:Good evening,1980:Fine work,2380:Farewell"
-FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:3,1600:hit:foot:3,2880:hit:latest:0,2940:hit:latest:0,"
+FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:4,1600:hit:foot:4,2880:hit:latest:0,2940:hit:latest:0,"
                 "3000:hit:latest:0,3090:hit:latest:0,3300:hit:foot:1")
 FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
 FOOT_REPORTS = "1530,2850,3390"
@@ -11473,12 +12022,13 @@ FOOT_REPORTS = "1530,2850,3390"
 
 def install_fifth(paths):
     """A fifth of the crowd, bound to the seventh actor (--actors 7, at 14 m), in this case's own copy of the overrides:
-    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot."""
+    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot.
+    Theirs is too long to stand beside the four, in the narrowest box there is."""
     over = os.path.join(paths["appdata"], "EldenNet", "overrides")
     with open(os.path.join(over, "personas", "rope_mender.toml"), encoding="utf-8") as f:
         text = f.read()
     with open(os.path.join(over, "personas", "sail_mender.toml"), "w", encoding="utf-8") as f:
-        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender"))
+        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender by the Grey Ferry"))
     with open(os.path.join(over, "identity", "personas.toml"), "a", encoding="utf-8") as f:
         f.write('\n[[persona]]\nid = "sail_mender"\nfile = "personas/sail_mender.toml"\n'
                 'npc_params = [ { param = 81700, form = "default", expect_name_id = 0, verified = true } ]\n'
@@ -11535,12 +12085,12 @@ case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}"
           "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
           "foot once the player has crossed into another block; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
-# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
+# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; four D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
 # box. Each press held six frames through GraceUI's XInput filter (--pad-at) and none of them seen by the game.
 # There is no Steam here, so its keyboard is asked for once and answered "none to show here" (GRACEUI_UNAVAILABLE): the
 # box stays open and holding, and names how to type in its empty line (NPC §5.6).
-CHATPAD_PRESSES = "1620:y,1660:down,1700:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
+CHATPAD_PRESSES = "1620:y,1650:down,1680:down,1710:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
 CHATPAD_REPORTS = "1440,1600,1890,1940,2020"
 
 
@@ -11575,7 +12125,7 @@ def check_chatbox_pad(r):
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("width") == 46,
+    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("size") == 100 and chat.get("width") == 35,
          "settings.toml's chat after the pad: %s" % chat, failures)
     return failures + en_log_is_clean(r)
 
@@ -11614,7 +12164,7 @@ def check_chatbox_pad_keys(r):
     need(len(shown) == 2 and all(e.get("mode") == "0" for e in shown), "Steam's side: %s" % steam, failures)
     for e in shown:  # one line, beside the input row at the box's foot: inside the window, wide and low
         x, y, w, h = (int(e.get(k, "-1")) for k in ("x", "y", "w", "h"))
-        need(x >= 0 and y > 0 and w > 200 and 10 < h < 80 and x + w <= 1280 and y + h <= 720,
+        need(x >= 0 and y > 0 and w > 200 and 8 <= h < 80 and x + w <= 1280 and y + h <= 720,
              "the line's place for Steam: %s" % e, failures)
     need(steam and steam[-1].get("what") == "dismissed", "Steam's keyboard left up after the box: %s" % steam, failures)
     submits = [e.get("chars") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
@@ -12668,7 +13218,7 @@ case("launcher-eldennet-graceui-before", LGAME + ["--also", "{gracedll}", "--dll
      what="GraceUI loaded before EldenNet (the launcher's --also), found by its name, on the banner path (a build the "
           "DLL's gal/ does not know): ConnectB, the banner as one notice under EldenNet's key, and F11's view")
 case("launcher-eldennet-graceui-unbound", LGAME + ["--also", "{gracedll}", "--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--grace-take-pause", "--press-pause-at", "540", "--grace-report", "360", frames=720),
+     game("--d3d12", "--grace-take-pause", "--press-pause-at", "1080", "--grace-report", "900", frames=1440),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
      prepare=install_eldennet(EN_PANEL, then=install_graceui),
      check=check_graceui_unbound,
@@ -12839,17 +13389,17 @@ case("launcher-eldennet-graceui-second-copy-first",
           "Game\\GraceUI's idles once EldenNet asks it and is named once, and EldenNet's look finds the active copy, "
           "with its banner and F11's view there")
 case("launcher-eldennet-graceui-spike-s0e", LGAME + ["--dll", "{eldennetdll}", "--console", "--spike", "s0e"] +
-     game("--d3d12", "--press-f11-at", "480", "--press-pause-at", "540", "--grace-report", "420,600", "--grace-probe",
-          VIEW_PROBE, frames=720),
+     game("--d3d12", "--press-f11-at", "960", "--press-pause-at", "1080", "--grace-report", "840,1200", "--grace-probe",
+          VIEW_PROBE, frames=1440),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
      prepare=install_eldennet(EN_PANEL, then=install_graceui),
      check=lambda r: (check_en_spike("s0e", grace=True)(r) +
                       # The spike run's banner: one notice under EldenNet's key, a plain note (not a warning,
                       # boot.cpp's show_banner); F11's view on it.
-                      want_grace(r, 420, found=1, eldennet=1, notice_only=0,
+                      want_grace(r, 840, found=1, eldennet=1, notice_only=0,
                                  banner="EldenNet_test_run:_it_makes_no_call_into_the_game", banner_tone=0, badge="none",
                                  shown=0) +
-                      want_grace(r, 600, shown=1, refused=0, panel_frames=(1, 1e9), probe=(VIEW_AREA // 2, VIEW_AREA),
+                      want_grace(r, 1200, shown=1, refused=0, panel_frames=(1, 1e9), probe=(VIEW_AREA // 2, VIEW_AREA),
                                  banner="EldenNet_test_run:_it_makes_no_call_into_the_game") +
                       any_line(r, "ELDENNET", "view", presses=1, open=1) +
                       # The owner's Pause once EldenNet's own Mark holds the ring: the launcher has no key, and the
@@ -17846,6 +18396,21 @@ def check_stamps(appdata):
     return failures
 
 
+def check_last_words(result):
+    """Under Wine a program that a signal ends outside its own code (in a driver, in the C library beneath it) is told
+    as exit code 0, the game's by the launcher too. So whoever ended well has said so itself: the launcher its `finish`,
+    the game its `end`."""
+    failures = []
+    said = lambda start: any(l.startswith(start) for l in result.lines)
+    if said("LAUNCHER "):
+        need(said("LAUNCHER finish exit=0"), "exit 0, and the launcher never said that it finished", failures)
+        if not any(l.startswith("LAUNCHER end exit_code=0x00000000 kind=clean") for l in result.lines):
+            return failures
+    if said("FAKEGAME boot"):
+        need(said("FAKEGAME end "), "a clean end, and the game never said so", failures)
+    return failures
+
+
 class Result:
     def __init__(self, code, out, err, killed, status_text=""):
         status_text = unstamped(status_text)
@@ -18946,12 +19511,21 @@ def cmd_run(args, rerun=False):
     if c.exit is not None:
         want = c.exit if args.native else c.exit & 0xFF
         need(code == want, "exit %s, wanted %s (0x%X)" % (code, want, c.exit), failures)
+    if not args.native and c.exit is not None:
+        for run in runs:
+            if run.code == 0 and not run.killed:
+                failures += check_last_words(run)
     for pattern in c.expect:
         need(any(re.search(pattern, l) for l in result.lines), "no line matches %r" % pattern, failures)
     for pattern in c.forbid:
         need(not any(re.search(pattern, l) for l in result.lines), "a line matches %r" % pattern, failures)
     if c.check is not None:
-        failures += c.check(result)
+        try:
+            failures += c.check(result)
+        except (LookupError, StopIteration, TypeError, ValueError) as e:
+            # A `during` that waited in vain leaves less than the check reads: a failure, so that a stall's rerun below
+            # still comes (Grace's slow machine, 2027-01-01).
+            failures.append("the check found less than it reads: %r" % e)
     if "appdata" in paths:
         failures += check_stamps(paths["appdata"])
     if c.name == "describe":
@@ -19323,7 +19897,9 @@ def check_pack(result, job, folder):
     need(code == 0 and len(made) == 1 and archives() == sorted([made[0], made[0][:-3] + "-2.7z"]),
          "the second of the day: exit %s %s" % (code, archives()), failures)
     for no_job in ("p1-none", "..", "job-another"):
-        need(packs(["--pack-job", no_job], "--yes")[0] == 3 and len(archives()) == 2, "packed for %s" % no_job, failures)
+        code, said = packs(["--pack-job", no_job], "--yes")
+        need(code == 3 and len(archives()) == 2, "packed for %s: exit %s, %s, %s" % (no_job, code, archives(), said[-400:]),
+             failures)
     need(archives(probe) == [], "in the probe folder too: %s" % archives(probe), failures)
     code, said = packs(line, "--yes", to=os.path.join(downloads, "not there"))
     need(code == 0 and archives(probe) == made and len(archives()) == 2,

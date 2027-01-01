@@ -87,8 +87,9 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
   }
   if (const toml::table* w = root["world"].as_table()) {
-    constexpr std::array<std::string_view, 10> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
-                                                         "flags",  "walk",       "meet",        "extra", "look"};
+    constexpr std::array<std::string_view, 11> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
+                                                         "flags",  "walk",       "meet",        "extra", "look",
+                                                         "list"};
     for (auto&& [k, v] : *w) {
       if (std::find(kWorld.begin(), kWorld.end(), k.str()) == kWorld.end()) return proto::Unexpected{at(v, "world: an unknown key")};
     }
@@ -114,6 +115,22 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         x.bearing_deg = static_cast<float>(e["bearing_deg"].value_or(0.0));
         if ((x.param == 0) == x.card.empty()) return proto::Unexpected{at(e, "world.extra: param or card is needed")};
         s.extras.push_back(x);
+      }
+    }
+    if (const toml::array* list = (*w)["list"].as_array()) {
+      using Leads = core::TalkRow::Leads;
+      for (const toml::node& n : *list) {
+        const toml::table* e = n.as_table();
+        const std::string words = e != nullptr ? (*e)["words"].value_or(std::string()) : std::string();
+        const std::string leads = e != nullptr ? (*e)["leads"].value_or(std::string()) : std::string();
+        core::TalkRow row{static_cast<std::int64_t>(s.list.size()) + 1, words, Leads::Leave};
+        for (const Leads l : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Other}) {
+          if (leads == core::to_string(l)) row.leads = l;
+        }
+        if (words.empty() || row.leads == Leads::Leave) {
+          return proto::Unexpected{at(n, "world.list: each has words, and leads is talk, shop, other or unknown")};
+        }
+        s.list.push_back(std::move(row));
       }
     }
     if (const toml::table* l = (*w)["look"].as_table()) {
@@ -759,6 +776,11 @@ class Runner {
       }
       for (proto::DbResult& r : answers) feed(core::CoreInput{std::move(r)});
     }
+    // What their own list holds, as the reader of the game's talks answers it.
+    if (!s_.list.empty() && o.rows_want != listed_) {
+      listed_ = o.rows_want;
+      if (listed_ == kPartner) feed(core::CoreInput{core::CoreInput::Rows{core::TalkRows{kPartner, s_.list}}});
+    }
     // The attempts the conversation opened in this step belong to the line in flight: the newest, its PlayerSaid
     // committed in this step or before.
     for (; seen_attempts_ < tap_->attempts().size(); ++seen_attempts_) {
@@ -1280,6 +1302,7 @@ class Runner {
   std::unique_ptr<RunFolder> folder_;
   std::unique_ptr<store::StoreCore> store_;
   bool given_ = false;  // options_.journal
+  std::optional<proto::ChrHandle> listed_;  // whose list the core was last seen to want
   proto::Pt pt_base_ = 600000;  // the save's play time when loaded
   Mono t_base_ = 0;
   std::uint8_t ng_ = 0;

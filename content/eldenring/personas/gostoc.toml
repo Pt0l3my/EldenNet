@@ -47,7 +47,7 @@ claims = "Says he is a lowly servant of the castle, and no more than that. Asked
 seeks = [
   "Keep a stranger trusting him",
   "Look after himself, whoever rules the castle",
-  "Have this stranger take the side way in that he offers",
+  "Have this stranger take the side way by the hole in the wall",
 ]
 ties = []
 allegiance = "the castle and whoever rules it, by the telling: a lowly servant"
@@ -84,6 +84,8 @@ spoiler = 3
 to     = "lore.figures.as_found.nepheli"
 when   = ["!since('new_court')"]
 inside = true
+[[belongs.tie]]                     # what is sold here has its price beside it (B209)
+to = "lore.customs.trade.prices"
 
 
 [[stages]]

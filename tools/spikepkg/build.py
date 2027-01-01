@@ -88,14 +88,19 @@ LIBRARY = "eldennet-devkit.dll"
 LIBRARY_FOLDER = "EldenNet-Devkit-Library"
 LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 TRIAL = "eldennet-trial.dll"  # the file that writes (O268): in the package of the trials alone
+HAND = "eldennet-hand.dll"  # the file that turns people (O261)
 READER = "eldennet-devkit.exe"  # the devkit's reader, a process of its own: the trials' package asks it for a silent sound
 TRIAL_FOLDER = "EldenNet-Trial"
 TRIAL_WORDS = tuple(w.encode(e) for w in ("eldennet-trial", "EldenNetTrial_Open") for e in ("ascii", "utf-16-le"))
 
 
 def of_trials(name, data):
-    """Whether a file is the one that writes, or a program that knows it: its name or its export in the bytes."""
-    return name.lower().endswith(TRIAL) or (name.lower().endswith((".dll", ".exe")) and any(w in data for w in TRIAL_WORDS))
+    """Whether a file is the one that writes, or a program that knows it: its name or its export in the bytes.
+
+    eldennet-hand.dll names it for one thing alone: to open nothing where it is loaded, so that never two write in one
+    game (src/en-hand/win/dll.cpp). Its export, which every program that uses it asks for, stands in no hand."""
+    words = TRIAL_WORDS[2:] if name.lower().endswith(HAND) else TRIAL_WORDS
+    return name.lower().endswith(TRIAL) or (name.lower().endswith((".dll", ".exe")) and any(w in data for w in words))
 
 
 def fail(text):

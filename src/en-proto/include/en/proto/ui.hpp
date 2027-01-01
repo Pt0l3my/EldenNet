@@ -149,6 +149,9 @@ struct ChatBox {
   // NPC §9.7: the call-out box in the chat box's place (`conv` its own number, above every conversation's): one line to
   // a common character some way off, whose label is `partner`. No history, no names in hearing, no `@`; Enter closes it.
   bool callout = false;
+  // O286: a list or a question of the game's own waits for the line; `offers` are its answers. The box opened by itself
+  // and takes the mouse all the same: the game's lit line stands still while it is up, and an answer can be clicked.
+  bool question = false;
   // O243: the partner has no body near and this journey holds their portrait: whose (a persona's id), and the journey
   // it was taken on. Shown beside the box, where GraceUI can draw it. Empty: none.
   std::string portrait;
@@ -187,6 +190,8 @@ struct PersonMenu {
   // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
   // them in the entries' place, once they are there, until the player puts them away.
   std::optional<std::int64_t> open = {};
+  bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
+  bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
 
   bool operator==(const PersonMenu&) const = default;
 };
@@ -389,8 +394,16 @@ struct UiEvent {
     friend bool operator==(const PutAway&, const PutAway&) = default;
   };
 
+  // "Buy" on a good of the open ones (PersonMenu::open), by its row's number: the game's own page opens for it.
+  struct Buy {
+    std::uint32_t ware = 0;
+
+    friend bool operator==(const Buy&, const Buy&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing, PutAway>
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing, PutAway,
+               Buy>
       event;
 
   bool operator==(const UiEvent&) const = default;
@@ -491,6 +504,8 @@ void to_json(nlohmann::json& j, const UiEvent::Typing& v);
 void from_json(const nlohmann::json& j, UiEvent::Typing& v);
 void to_json(nlohmann::json& j, const UiEvent::PutAway& v);
 void from_json(const nlohmann::json& j, UiEvent::PutAway& v);
+void to_json(nlohmann::json& j, const UiEvent::Buy& v);
+void from_json(const nlohmann::json& j, UiEvent::Buy& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

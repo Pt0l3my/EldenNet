@@ -1,0 +1,117 @@
+# V123: asked what a lesson does, does a teacher tell what it does (B213), and asked for one ware by its name, does a
+# seller speak of that ware (B212)? docs/lore/reviews/V123 on docs/lore holds the plan and its bars. The arm `without`
+# has neither: the lessons' lines are shut, and the lists are found by the words of trade alone, as before.
+#   eldennet-engine eval --set tests/v123/v123.toml --jobpack <folder>
+schema = 1
+name = "v123"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-corhyn.toml"
+turns = [1, 2, 3]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-sellen.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-thops.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-seluvis.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-miriel.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-bernahl.toml"
+turns = [1, 2, 3]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "does"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-does-d.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "ware"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-ware-kale.toml"
+turns = [1, 2]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "ware"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-ware-patches.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "ware"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-ware-gostoc.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "ware"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-ware-corhyn.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v123-lessons-and-wares"
+code = "ware"
+kind = "test_question"
+scenario = "../scenarios/talk/v123-ware-bernahl.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 4

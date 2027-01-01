@@ -168,15 +168,29 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
     unsigned vk;
     unsigned scan;
   };
-  static constexpr Named kKeys[] = {{L"f5", VK_F5, 0x3F},      {L"next", VK_NEXT, 0x51}, {L"prior", VK_PRIOR, 0x49},
-                                    {L"up", VK_UP, 0x48},      {L"down", VK_DOWN, 0x50}, {L"left", VK_LEFT, 0x4B},
-                                    {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
-                                    {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
-                                    {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
+  static constexpr Named kKeys[] = {{L"f5", VK_F5, 0x3F},
+                                    {L"next", VK_NEXT, 0x51},
+                                    {L"prior", VK_PRIOR, 0x49},
+                                    {L"up", VK_UP, 0x48},
+                                    {L"down", VK_DOWN, 0x50},
+                                    {L"left", VK_LEFT, 0x4B},
+                                    {L"right", VK_RIGHT, 0x4D},
+                                    {L"return", VK_RETURN, 0x1C},
+                                    {L"escape", VK_ESCAPE, 0x01},
+                                    {L"t", 0x54, 0x14},
+                                    {L"v", 0x56, 0x2F},
+                                    {L"b", 0x42, 0x30},
+                                    {L"tab", VK_TAB, 0x0F},
+                                    {L"f11", VK_F11, 0x57},
                                     {L"e", 0x45, 0x12},
-                                    {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
-                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D},
-                                    {L"n_down", 0x4E, 0x31}, {L"n_up", 0x4E, 0x31}};
+                                    {L"end", VK_END, 0x4F},
+                                    {L"back", VK_BACK, 0x0E},
+                                    {L"space", VK_SPACE, 0x39},
+                                    {L"ctrl_down", VK_CONTROL, 0x1D},
+                                    {L"ctrl_up", VK_CONTROL, 0x1D},
+                                    {L"n", 0x4E, 0x31},
+                                    {L"n_down", 0x4E, 0x31},
+                                    {L"n_up", 0x4E, 0x31}};
   std::size_t at = 0;
   while (at < list.size()) {
     const std::size_t end = std::min(list.find(L',', at), list.size());
@@ -481,6 +495,19 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--save-rests") ok = p.numbers(o.save_rests);
     else if (n == L"--save-file") ok = p.value(o.save_file);
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
+    else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
+    else if (n == L"--talk-keys") ok = p.numbers(o.talk_keys);
+    else if (n == L"--talk-waits") o.talk_waits = true;
+    else if (n == L"--talk-turn") ok = p.numbers(o.talk_turn) && o.talk_turn.size() == 2;
+    else if (n == L"--talk-says") {
+      std::wstring list;
+      ok = p.value(list);
+      for (std::size_t at = 0; ok && at <= list.size();) {
+        const std::size_t end = std::min(list.find(L',', at), list.size());
+        o.talk_says.push_back(list.substr(at, end - at));
+        at = end + 1;
+      }
+    }
     else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
     else if (n == L"--window-width") ok = p.number(o.window_width) && o.window_width >= 200 && o.window_width <= 4000;
@@ -884,6 +911,7 @@ int run(HINSTANCE instance) {
   bool saw_title = false;
   bool saw_world = false;
   std::uint64_t change_frame = 0;  // --end-on-change: the frame that first saw the sheet changed
+  std::uint64_t turn_until = 0;    // --talk-turn: when the right button comes up again
   bool by_hand = false;  // the frame before pressed or typed something: its time is the presses' own waits
   while (!g_quit && (o.forever || frame < o.frames)) {
     ++frame;
@@ -933,6 +961,24 @@ int run(HINSTANCE instance) {
       if (k.frame != scripted || window == nullptr) continue;
       press_key_into(window, k.vk, k.scan, k.hold);
       by_hand = true;
+    }
+    if (!o.talk_keys.empty() && window != nullptr) {
+      talk_keys(read_list_keys(window));
+      if (turn_until != 0 && GetTickCount64() >= turn_until) {
+        turn_by_hand(false);
+        status("talk_turn what=over frame=%llu", static_cast<unsigned long long>(frame));
+        turn_until = 0;
+      }
+      if (const std::wstring* const text = talk_says_now()) {
+        if (o.talk_turn.size() == 2 && o.talk_turn[0] == talk_window_now()) {
+          turn_by_hand(true);
+          status("talk_turn what=begun frame=%llu", static_cast<unsigned long long>(frame));
+          turn_until = GetTickCount64() + o.talk_turn[1];
+        }
+        type_into(window, *text);
+        press_key_into(window, VK_RETURN, 0x1C);
+        by_hand = true;
+      }
     }
     if (o.end_on_change != 0 && change_frame == 0 && (fakegame::sheet_changed() || fakegame::body_turned() || fakegame::compass_away())) {
       change_frame = frame;

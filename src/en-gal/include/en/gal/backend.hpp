@@ -147,6 +147,22 @@ enum class TextMiss : std::uint8_t {
 };
 [[nodiscard]] const char* to_string(TextMiss m) noexcept;  // "none", "count", "head", "order", "strings"
 
+// Where the way that a body faces stands in the game's memory (O261), for the file that turns somebody: this module writes
+// nothing. The numbers are addresses: for that file alone, never for a log, a recording or a report.
+struct BodyFacing {
+  // The words that show that it is still theirs, each at its place: their handle, the word that leads to their parts and
+  // the one that leads from there to what moves them.
+  struct Word {
+    std::uint64_t address = 0, value = 0;
+    friend bool operator==(const Word&, const Word&) = default;
+  };
+  std::array<Word, 3> guard{};
+  std::uint64_t address = 0;    // of the way itself: x, y, z and w of a turn, 16 bytes
+  std::array<float, 4> is{};    // what stands there
+  std::array<float, 3> feet{};  // where they stand
+  std::optional<float> head_m;  // how high over them their head is; told of the common human body alone
+};
+
 class ErBackend final : public proto::GameBackend {
  public:
   ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOptions& options = {});
@@ -160,6 +176,11 @@ class ErBackend final : public proto::GameBackend {
   proto::Expected<void, proto::ReadError> render_feed(const proto::GameThread& gt, std::span<const proto::ChrHandle> want,
                                                       proto::RenderFeed& out) override;
   proto::Expected<void, proto::ApplyError> apply(const proto::GameThread& gt, const proto::GameCommand& cmd) override;
+
+  // The way that the body of `who` faces, of those the last snapshot found, looked up as render_feed looks for a head.
+  // Nothing where they are gone since, where the table doesn't place it, or where what stands there is no turn about the
+  // upright axis alone: such a body isn't one that stands.
+  [[nodiscard]] std::optional<BodyFacing> body_facing(const proto::GameThread& gt, proto::ChrHandle who);
 
   // ---- The task's controls ----
   // The first tick: the reading thread's stack joins the stack table, reads are bound to this thread, and, for the
@@ -520,7 +541,7 @@ class ErBackend final : public proto::GameBackend {
   // they do and only from what the budget has left. False while the ask before is still being answered.
   // An ask for lines or answers with no ids makes the proofs of the sheet and the tables, and is answered once.
   // Nothing that goes wrong here counts against a group: the names never wait on the talk's words, nor fall with them.
-  // From the first ask on, the snapshot also says which entry of a talk's list was chosen last (Ui::talk_entry).
+  // From the first ask on, the snapshot also says what was chosen last in a talk (Ui::talk_entry and talk_choice).
   [[nodiscard]] bool ask_talk(const proto::TalkAsk& ask) noexcept;
   [[nodiscard]] bool talk_busy() const noexcept { return talk_busy_; }
   // What a reading had to tell; no other tells more until these are taken.
@@ -561,6 +582,8 @@ class ErBackend final : public proto::GameBackend {
   // Where the layout has the number of a thing's picture in its row, by its kind; none of a kind it doesn't know. Of any
   // thread: the layout stays as it was read.
   [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_icons() const noexcept;
+  // And where it has the number that they are put in order by.
+  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_orders() const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
@@ -659,7 +682,7 @@ class ErBackend final : public proto::GameBackend {
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
-  [[nodiscard]] std::optional<std::uint32_t> talk_entry(const proto::GameThread& gt);
+  void read_choice(const proto::GameThread& gt, proto::Ui& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is
@@ -1047,6 +1070,9 @@ class ErBackend final : public proto::GameBackend {
   std::vector<ParamProof> params_;  // one a table, in the layout's order
   std::uint32_t talk_windows_ = 0;  // both stand while a talk's window is up, a list or a question; 0: not named
   std::uint32_t grace_menu_ = 0;    // and this one beside them while it is a grace's own menu
+  std::array<std::uint64_t, 3> window_kinds_{};  // the first word of a list's, a question's and a shop's; 0: not named
+  std::optional<std::uint32_t> talk_offer_;      // the number that an offer to talk has; none: not named
+  std::uint32_t menu_pages_ = 0;    // the open kinds' bits of the game's own pages; 0: the main menu isn't named
   std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;
@@ -1091,6 +1117,8 @@ class ErBackend final : public proto::GameBackend {
   proto::TalkAsk talk_ask_;
   bool talk_busy_ = false;
   bool talk_asked_ = false;  // once at least
+  std::uint64_t window_at_ = 0;    // where the talk's window stood at the last look; 0: none was up
+  std::uint32_t window_number_ = 0;
   std::size_t talk_at_ = 0;       // the ids answered so far
   std::uint8_t talk_tries_ = 0;   // of the next one
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
@@ -1102,7 +1130,7 @@ class ErBackend final : public proto::GameBackend {
   struct WareTables {
     struct Thing {
       ParamProof sheet;
-      const FieldLayout *icon = nullptr, *group = nullptr;
+      const FieldLayout *icon = nullptr, *group = nullptr, *order = nullptr;
       const WaresLayout::Thing* layout = nullptr;
       std::uint32_t kind = 0;
       std::vector<TextProof> texts;  // the tables of its words, short and long

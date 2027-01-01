@@ -26,7 +26,7 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
 
   [[entry.part]]
   id      = "returning"
-  topics  = ["death", "when I die", "if I die", "when you die", "can you die", "can I die", "someone die", "we die", "one die", "people die", "I died", "back to life"]
+  topics  = ["after death", "when I die", "if I die", "when you die", "can you die", "can I die", "someone die", "we die", "one die", "people die", "I died", "back to life"]
   text    = "A Tarnished can die and be seen walking the road again. Folk do not like it."
 
   [[entry.part]]
@@ -44,7 +44,7 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
   [[entry.part]]
   id      = "eyes"
   audience = ["kind:learned", "kind:faithful~rumour", "kind:folk~rumour", "kind:tarnished~rumour"]
-  topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes", "my eyes look like", "eyes not gold"]
+  topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes", "my eyes look", "eyes not gold", "eyes dull", "dull eyes"]
   text    = "Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's forebears, their eyes went dull."
 
 [[entry]]
@@ -132,7 +132,7 @@ id      = "lore.powers.grace.passing"
 audience = ["kind:tarnished", "kind:guided"]
 when    = ["true"]
 spoiler = 0
-topics  = ["travel fast", "travel faster", "travel quickly", "get there faster", "get there quickly", "get there sooner", "fastest way", "from grace to grace"]
+topics  = ["travel fast", "travel faster", "travel quickly", "get there faster", "get there quickly", "get there sooner", "fastest way", "from grace to grace", "fast travel", "can I teleport", "to teleport", "travel back"]
 src     = ["lore-note:powers.grace.passing"]
 content = "base"
 drafted = "assisted"

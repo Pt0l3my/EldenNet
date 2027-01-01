@@ -31,7 +31,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
 
   [[entry.part]]
   id      = "making"
-  topics  = ["crafting", "recipe", "cookbook", "make things", "craft things", "crafting kit", "make my own"]
+  topics  = ["crafting", "recipe", "cookbook", "make things", "craft things", "crafting kit", "make my own", "how do i craft", "can i craft", "craft something"]
   text    = "Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how."
 
 # B14: the arts of battle, as anyone who carries arms meets them. Reviewed by Lore, as the owner delegated (O194).
@@ -41,13 +41,13 @@ audience = ["kind:teacher", "kind:warrior", "kind:crafter", "kind:tarnished", "k
 subjects = ["npc:bernahl"]
 when    = ["true"]
 spoiler = 0
-topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill", "weapon get a skill", "skill for a weapon", "skills for my weapon"]
+topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill", "weapon get a skill", "skill for a weapon", "skills for my weapon", "ash of war"]
 see     = ["lore.things.crafts.smithing"]
 src     = ["lore-note:things.crafts.battle_arts"]
 content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
-text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
+text    = "The arts of battle are skills of arms, and what holds one is called an ash of war. They can be bought from those who teach them, and set into a weapon."
 
   # B103
   [[entry.part]]
@@ -156,7 +156,7 @@ id      = "lore.things.crafts.tailoring"
 audience = ["kind:folk", "kind:noble", "kind:trader", "kind:crafter", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["tailoring", "tailor's tools", "tailoring tools", "sewing", "alter my armour", "alter my armor", "alter my clothes", "mend my clothes", "mend my cloak", "torn cloak"]
+topics  = ["tailoring", "tailor's tools", "tailoring tools", "sewing", "can you sew", "alter my armour", "alter my armor", "alter my clothes", "mend my clothes", "mend my cloak", "torn cloak"]
 see     = ["lore.things.crafts.smithing"]
 src     = ["lore-note:things.crafts.tailoring"]
 content = "base"
@@ -168,3 +168,19 @@ text    = "Armour and clothes can be altered with a tailor's tools, so that a cl
   id      = "soap"
   topics  = ["soap", "wash off", "wash myself", "clean myself", "get clean"]
   text    = "Mushrooms give a soap that takes off mud, blood and a little poison."
+
+# B216: the ill that kills outright.
+[[entry]]
+id      = "lore.things.crafts.deathblight"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:death_wise", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["deathblight", "death blight", "kills at once", "die at once", "died at once", "without a wound", "fell dead", "dropped dead"]
+see     = ["lore.beasts.horrors.basilisks"]
+src     = ["lore-note:things.crafts.deathblight"]
+lexicon = []
+by_name = true
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they die on the spot, wounded or not."

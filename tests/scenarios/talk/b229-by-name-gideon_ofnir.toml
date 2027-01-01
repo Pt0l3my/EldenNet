@@ -1,0 +1,41 @@
+# b229-by-name: a name that somebody uses in the game finds what they know of it (sheet B229). Our own scenario,
+# invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b229-by-name-gideon_ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "b229-by-name-gideon_ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v41_roundtable"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is a furled finger?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["drawn with a furled finger"]
+prompt_lacks = ["Two Fingers chose"]

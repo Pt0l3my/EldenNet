@@ -94,8 +94,11 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text, panels moved in place, the
   // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
   // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
+  // the game's own list answered for the player, and its talk opened, in a build that does it (D530): these two names
+  // have the player find EldenNet on GraceUI's page that allows it, and say which keys;
   // GraceUI's log for a few lines of its own (D323). GraceUI refuses a list longer than GRACEUI_CAPS_MAX, so each name
-  // stands once, and two small additions to what is named already go unsaid: panel-bounds and hotkey-pause.
+  // stands once, and four small additions to what is named already go unsaid: panel-bounds, hotkey-pause,
+  // hotkey-release and list-pictures.
   std::string caps;
   if (options.steps_only) {  // a read round's list of steps: what it is drawn with, and nothing more
     caps = "log panels textures faces display wake plain-text panel-bounds on-present";
@@ -107,7 +110,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     if (options.closed || options.surfaces) caps += " wake";
     if (options.surfaces) {
       caps += " faces input holder-events display pad-chords hotkey-by plain-text pointer open-page on-present world-panels "
-              "list-panels list-pictures hotkey-release";
+              "list-panels";
+      if (options.does.answers) caps += " list-taps tap-talk";
     }
   }
   graceui::Mod mod;
@@ -155,6 +159,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     (void)o->make_view(why);
     report.view = why;
   }
+  o->taps_ = options.surfaces && options.does.answers;
   if (options.surfaces) o->surfaces_ = Surfaces::make(api, o->me_, options.fonts, answer, report.surfaces);
   if (options.mark) {
     const GraceUiStatus mark = o->register_mark();  // GRACEUI_UNBOUND: registered, Pause taken first (D164)
@@ -164,7 +169,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // EldenNet's space, once, after connect (§23 item 1): its page data and settings description as the protocol's JSON,
   // at its release's increment (D173). A refusal leaves the rest of the connection as it is.
   if (options.space_views != 0 && api.has_cap(GRACEUI_CAP_PAGES)) {
-    const Described ours = described(options.closed, options.talk);
+    const Described ours = described(options.closed, options.does);
     report.pages = api.register_pages(o->me_, options.space_views, packed(options.version), ours.pages, ours.settings,
                                       kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
@@ -465,6 +470,7 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   if (notices_only_ || (!caps_hotkeys_ && !pages_ && !steps_only_)) return out;
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
+  if (surfaces_) surfaces_->begin_events();
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.
@@ -519,6 +525,10 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
                                             event.picture_height});
       continue;
     }
+    if (event.kind == GRACEUI_EVENT_TAP) {  // one of the taps in the game's list (D530): line_taps.hpp takes it
+      out.tapped.push_back(Step::Tapped{event.ticket, event.tap_end});
+      continue;
+    }
     if (event.kind == GRACEUI_EVENT_PICTURE) {  // the portrait's (D434): drawn once ready, and not without it
       if (surfaces_ && !portrait_key_.empty()) {
         surfaces_->portrait(event.picture_status == GRACEUI_PICTURE_READY ? portrait_id_ : 0);
@@ -562,6 +572,8 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
         ++out.published;
       } else {
         out.page_refused = published;
+        out.refused_topic = topic_of(f);
+        out.refused_bytes = f.size();
       }
     }
   }
@@ -677,6 +689,16 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
   request.key = key.data();
   request.key_length = key.size();
   return api_.table()->capture(me_, &request, &ticket);
+}
+
+GraceUiStatus Overlay::tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept {
+  answer = GraceUiTapAnswer{};
+  return taps_ && !lost_ ? api_.tap_list(me_, action, key, answer) : GraceUiStatus{GRACEUI_NOT_YET};
+}
+
+GraceUiStatus Overlay::hold_back_player(GraceUiTapAnswer& answer) noexcept {
+  answer = GraceUiTapAnswer{};
+  return taps_ && !lost_ ? api_.hold_back_player(me_, answer) : GraceUiStatus{GRACEUI_NOT_YET};
 }
 
 Overlay::Served Overlay::served() noexcept {

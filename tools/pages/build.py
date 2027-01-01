@@ -39,7 +39,8 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 44  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.44's window for a row's words
+PROTOCOL_MINOR = 45  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.45's picture of a size beside
+#                     its slider (`preview`, D543; GraceUI 0.2.201); 1.44's window for a row's words
 #                     (`words`, D511; GraceUI 0.2.190); 1.43's own things in the search
 #                     at the top (D508; GraceUI 0.2.188); 1.41's window to choose from, chosen row
 #                     with an action and file's name (D502 to D504; GraceUI 0.2.185); 1.40's chosen row in a form and in a
@@ -71,7 +72,8 @@ SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "s
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
-                  "help", "synonyms", "home", "effect", "availability", "locked", "sensitive", "with", "example")
+                  "help", "synonyms", "home", "effect", "availability", "locked", "sensitive", "with", "example",
+                  "preview")
 DELIMITER = ")space\""
 
 

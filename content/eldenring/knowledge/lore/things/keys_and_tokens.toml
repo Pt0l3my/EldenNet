@@ -15,7 +15,7 @@ src     = ["lore-note:things.keys_and_tokens.imp_seals"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the opening."
+text    = "Some doors are barred by a mist and a stone imp, and open only to a stonesword key, a key of stone shaped like a sword, which is spent in the opening."
 
   # B103
   [[entry.part]]
@@ -40,7 +40,7 @@ lexicon = ["Roundtable", "Hold"]
 content = "base"
 drafted = "assisted"
 review  = "B15-teachers-and-tokens"
-text    = "The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can draw its power out."
+text    = "The greatest of the fallen leave behind a remembrance, a memory of themselves, and the finger reader of the Roundtable Hold can draw its power out."
 
 # B103
 [[entry]]

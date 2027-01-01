@@ -1,0 +1,100 @@
+# kale: what their own list holds stands in the prompt (O285; tests/rows). Our own scenario and
+# invented data; the entries and the replies are our own, and no list of the game has them.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "rows-trader-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "rows-trader-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+list = [
+  { words = "See what he carries", leads = "shop" },
+  { words = "Ask after the bell in the marsh", leads = "talk" },
+  { words = "Ask after the tower with no door", leads = "talk" },
+]
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You look like you have not slept."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "What can you do for me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "Have you ever heard a bell out in the marsh?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+
+[[step]]
+do = "say"
+text = "What do you sell?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+
+[[step]]
+do = "say"
+text = "Could you sell me a horse?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0

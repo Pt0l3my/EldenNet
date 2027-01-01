@@ -1,0 +1,9 @@
+# v42_headland, with the beast of Castle Morne beaten and nobody told of it yet (B206).
+schema = 1
+state = "b206_headland_after"
+journey = 1
+region = "weeping_peninsula"
+reached = ["limgrave", "weeping_peninsula"]
+
+[flags]
+"boss.headland_beast" = true

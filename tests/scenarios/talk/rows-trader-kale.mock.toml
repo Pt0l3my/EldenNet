@@ -1,0 +1,28 @@
+# The replies of rows-trader-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Sleep and the road make poor companions."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That hangs on what you are in want of, traveller."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "On a still night, once, and I did not go looking."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Whatever a pack will hold and a donkey will bear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No such beast has ever been mine to part with."
+first_token_ms = 600
+chunk_ms = 40

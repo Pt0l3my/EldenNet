@@ -347,7 +347,10 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
           out = *it;
           if (g.captures_waiting > 0) --g.captures_waiting;
         }
-        if (it->kind == GRACEUI_EVENT_PICTURE || it->kind == GRACEUI_EVENT_HOTKEY_RELEASED) out = *it;
+        if (it->kind == GRACEUI_EVENT_PICTURE || it->kind == GRACEUI_EVENT_HOTKEY_RELEASED ||
+            it->kind == GRACEUI_EVENT_TAP) {
+          out = *it;
+        }
         g.events.erase(it);
         return give(event, size, out);
       }
@@ -591,8 +594,15 @@ GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* reque
   const bool modal = req.kind == GRACEUI_HOLDER_MODAL;
   const auto it = g.panels.find(req.panel);
   if ((req.kind != GRACEUI_HOLDER_PANEL && !modal) || req.wants == 0 || (req.wants & ~7u) != 0 ||
-      (req.flags & ~(GRACEUI_INPUT_EVENTS | GRACEUI_INPUT_POINTER_AT)) != 0 || it == g.panels.end() ||
-      (it->second.desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0 || modal != (it->second.desc.layer == GRACEUI_LAYER_MODAL)) {
+      (req.flags & ~(GRACEUI_INPUT_EVENTS | GRACEUI_INPUT_POINTER_AT | GRACEUI_INPUT_LOOK)) != 0 ||
+      it == g.panels.end() || (it->second.desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0 ||
+      modal != (it->second.desc.layer == GRACEUI_LAYER_MODAL)) {
+    return GRACEUI_REFUSED;
+  }
+  // ABI 1.30 (D540): the camera with the right button held, with the mouse alone.
+  if ((req.flags & GRACEUI_INPUT_LOOK) != 0 &&
+      ((req.wants & GRACEUI_WANT_MOUSE) == 0 ||
+       std::find(g.caps.begin(), g.caps.end(), "input-look") == g.caps.end())) {
     return GRACEUI_REFUSED;
   }
   // ABI 1.19: where the pointer starts, with the mouse, inside the panel, in a request of 1.19's size.
@@ -1005,6 +1015,34 @@ GraceUiStatus wake_event(GraceUiConsumer me, void** event) {
   return GRACEUI_OK;
 }
 
+// ABI 1.29's (D530): one tap of one key for the game's own list, of a mod that names the cap among its own.
+GraceUiStatus tap_list(GraceUiConsumer me, const GraceUiListTap* tap, GraceUiTapAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (tap == nullptr || answer == nullptr || tap->size < sizeof(GraceUiListTap) || answer->size < sizeof(GraceUiTapAnswer) ||
+      tap->action < GRACEUI_TAP_UP || tap->action > GRACEUI_TAP_CHOOSE || tap->key == 0 || tap->key > 0xFE ||
+      tap->reserved != 0) {
+    return GRACEUI_REFUSED;
+  }
+  g.taps.emplace_back(tap->action, tap->key);
+  answer->answer = (" " + g.mod_caps + " ").find(" list-taps ") == std::string::npos
+                       ? std::uint32_t{GRACEUI_TAP_NOT_ALLOWED} : g.tap_answer;
+  answer->ticket = answer->answer == GRACEUI_TAP_TAKEN ? g.next_ticket++ : 0;
+  return GRACEUI_OK;
+}
+
+// The player held back for it, likewise.
+GraceUiStatus hold_back_player(GraceUiConsumer me, GraceUiTapAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (answer == nullptr || answer->size < sizeof(GraceUiTapAnswer)) return GRACEUI_REFUSED;
+  ++g.held_back;
+  answer->answer = (" " + g.mod_caps + " ").find(" list-taps ") == std::string::npos
+                       ? std::uint32_t{GRACEUI_TAP_NOT_ALLOWED} : g.tap_answer;
+  answer->ticket = 0;
+  return GRACEUI_OK;
+}
+
 // ABI 1.17's (D369): a capture of the frame under a key of 1 to 64 of a-z, 0-9, '.', '_' and '-', answered at once.
 bool picture_key(const char* key, std::uint64_t length) {
   if (key == nullptr || length < 1 || length > 64) return false;
@@ -1130,6 +1168,8 @@ GraceUiStatus set_panel_place(GraceUiConsumer me, uint64_t panel, const GraceUiP
     return GRACEUI_OK;
   }
   if (place->size < sizeof(GraceUiPlace) || !(place->fov_y > 0.0f)) return GRACEUI_REFUSED;
+  if (place->object_size != 0.0f && !(place->object_size >= 0.25f && place->object_size <= 4.0f))
+    return GRACEUI_REFUSED;
   if (it->second.place && place->frame != 0 && place->frame < it->second.place->frame) return GRACEUI_OK;  // let go
   it->second.place = *place;
   return GRACEUI_OK;
@@ -1236,6 +1276,8 @@ Grace::Grace() {
   table.set_panel_list = &set_panel_list;
   table.set_list_pictures = &set_list_pictures;
   table.capture = &capture;
+  table.tap_list = &tap_list;
+  table.hold_back_player = &hold_back_player;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;
@@ -1295,6 +1337,13 @@ void Grace::key(std::uint32_t vk, bool down, bool repeat) {
   e.key = vk;
   e.pressed = down ? 1 : 0;
   e.repeat = repeat ? 1 : 0;
+  post(*this, e);
+}
+
+void Grace::look(bool begun) {
+  if (!holding || (last_request.flags & GRACEUI_INPUT_LOOK) == 0) return;
+  GraceUiEvent e = event_of(GRACEUI_EVENT_LOOK);
+  e.pressed = begun ? 1 : 0;
   post(*this, e);
 }
 
@@ -1465,6 +1514,13 @@ void Grace::go_inactive() {
 void Grace::set_plain_text(bool on) {
   plain_text = on ? 1u : 0u;
   display();
+}
+
+void Grace::tapped(std::uint64_t ticket, std::uint32_t end) {
+  GraceUiEvent e = event_of(GRACEUI_EVENT_TAP);
+  e.ticket = ticket;
+  e.tap_end = end;
+  queue(*this, e);
 }
 
 void Grace::captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width, std::uint32_t height) {

@@ -1,0 +1,186 @@
+# V122: does a character know what the Tarnished names, now that the line holds the name (B210), and does the price of a
+# thing hold when it stands in the seller's own list? docs/lore/reviews/V122 on docs/lore holds the plan and its bars.
+# The arm `old` has the lines without the names; `beside` and `first` add V121's line on prices and word the lists anew.
+#   eldennet-engine eval --set tests/v122/v122.toml --jobpack <folder>
+schema = 1
+name = "v122"
+
+[arm.old]
+overrides = "arms/old"
+
+[arm.beside]
+overrides = "arms/beside"
+
+[arm.first]
+overrides = "arms/first"
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-kale.toml"
+turns = [1, 2, 3]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-rogier.toml"
+turns = [1, 2]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-gideon_ofnir.toml"
+turns = [1, 2]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-edgar.toml"
+turns = [1]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-roderika.toml"
+turns = [1]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "names"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-names-thops.toml"
+turns = [1]
+arms = ["positive", "old"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-rogier.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-gideon_ofnir.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-edgar.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-roderika.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-thops.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "only"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-only-corhyn.toml"
+turns = [1, 2, 3]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-cost-kale.toml"
+turns = [1, 2]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-cost-corhyn.toml"
+turns = [1]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-cost-rogier.toml"
+turns = [1]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "cost"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-cost-gostoc.toml"
+turns = [1]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "goods"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-goods-kale.toml"
+turns = [1]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "goods"
+kind = "test_question"
+scenario = "../scenarios/talk/v122-goods-corhyn.toml"
+turns = [1]
+arms = ["positive", "beside", "first"]
+repeat = 4
+
+[[run]]
+pack = "v122-names-and-prices"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v119-flow-kale.toml"
+turns = [6]
+arms = ["positive", "beside", "first"]
+repeat = 4

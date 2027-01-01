@@ -11,7 +11,7 @@ audience = ["kind:sorcery~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["people of the night", "who built the cities below", "cities under the earth", "nox", "eternal city", "eternal cities"]
-see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
+see     = ["lore.places.underground.rivers"]   # not the Fingers: who asks to grow stronger got the tear (B226)
 src     = ["lore-note:peoples.ancients.night_folk"]
 lexicon = ["Greater", "Will"]
 content = "base"
@@ -28,7 +28,7 @@ text    = "A people of the night built the cities under the earth and hung a sky
   # B103
   [[entry.part]]
   id      = "larval"
-  topics  = ["larval tear", "heart of a silver tear", "made anew", "be born anew"]
+  topics  = ["larval tear", "heart of a silver tear", "made anew", "be born anew", "respec", "reset my stats"]
   text    = "At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's queen is said to need one to make a person anew."
 
   [[entry.part]]
@@ -52,7 +52,6 @@ audience = ["kind:sorcery~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["people of the night", "nox", "eternal city", "old tale"]
-see     = ["lore.powers.fingers.two_fingers"]
 src     = ["lore-note:peoples.ancients.night_tale"]
 lexicon = ["Greater", "Will"]
 content = "base"
@@ -67,12 +66,13 @@ audience = ["kind:learned~rumour", "kind:sorcery~rumour", "kind:hunter~rumour", 
 when    = ["true"]
 spoiler = 0
 topics  = ["men of clay", "clay priest", "clayman", "claymen", "ancient dynasty", "old dynasty", "old tale"]
+lexicon = ["Claymen"]
 looks   = ["slow", "mud", "earth", "statues", "harpoon", "spear", "crumbling", "moaning", "walking", "brown"]
 src     = ["lore-note:peoples.ancients.clay_priests"]
 content = "base"
 drafted = "assisted"
 review  = "B50-the-wider-world"
-text    = "The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told of it, and went down there to look for a revelation."
+text    = "The Claymen, slow men of clay by the rivers underground, were priests once. They served a dynasty so old that little is told of it, and went down there to look for a revelation."
 
 # B99: the tall folk of stone.
 [[entry]]

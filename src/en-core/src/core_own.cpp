@@ -211,6 +211,87 @@ std::optional<TakenPerson> Core::taken_person(proto::ChrHandle who) const {
   return t;
 }
 
+// With whom a talk of the game's runs now: for their list and for a question of theirs that waits (O285, O286).
+void Core::follow_game_talk(Mono at) {
+  const auto ours = [this](proto::ChrHandle h) { return taken_person(h).has_value(); };
+  const TalkWatch::Now t = rows_watch_.look(*last_, at, ours);
+  game_talk_with_ = t.talking ? t.with : proto::ChrHandle{};
+}
+
+// A window of the game's that waits for the Tarnished, answered by what they say (game_question.hpp; O286). First of
+// all that speaks unasked: they are waited for.
+void Core::run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui,
+                        const proto::LlmEvent* llm, Outputs& out) {
+  const bool may = behaviour_.features.game_answers && state_.phase == Phase::InWorld && state_.level >= Level::L3 &&
+                   !state_.ai_paused && !conversation_.danger();
+  WayIn::In way;
+  way.now = at;
+  way.may = may;
+  way.with = game_talk_with_;
+  way.native = game_talk_with_.raw != 0 || augur_.world().world().native_talk_since.has_value() ||
+               (last_ && last_->ui.talk_window == true);
+  way.offered = last_ && way_.body() && last_->ui.offer_at_hand == *way_.body();
+  WayIn::Out led = way_.step(way);
+  out.open_talk = std::move(led.open);
+  QuestionIn in;
+  in.now = at;
+  in.allowed =
+      may && conversation_.state() == proto::ConvState::Closed && !conversation_.box_open() && !callout_.busy();
+  in.wanted = question_.body() ? way_.entry(*question_.body()) : std::nullopt;
+  in.calls = out.ai_allowed;
+  in.page_free = !out.ui.page.has_value();
+  in.llm = llm;
+  in.page_ui = page_ui;
+  in.ui = box_ui;
+  in.clock = last_ ? last_->clock : std::nullopt;
+  in.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
+  in.decisions_bound_ms = net_.decisions_first_token_ms;
+  in.decision_prompts = decision_prompts_;
+  in.parts = content_loaded_ ? &conversation_.parts() : nullptr;
+  in.safety = behaviour_.safety;
+  in.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;
+  in.voice = &voice_;
+  in.person = [this](proto::ChrHandle h) { return taken_person(h); };
+  in.prompt = [this](std::size_t persona, proto::ChrHandle as, const QuestionTask& t) {
+    return own_prompt(persona, as, UnaskedTask{}, nullptr, &t);
+  };
+  QuestionOut q = question_.step(in);
+  if (q.opened) conversation_.box_elsewhere();
+  question_.show(out.ui);
+  if (const auto who = question_.persona()) show_portrait(*who, out);
+  if (q.notice) conversation_.notice(ToastClass::Status, proto::ToastLevel::Info, std::move(*q.notice), at);
+  for (proto::LlmRequest& r : q.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : q.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : q.cancels) out.cancels.push_back(id);
+  for (proto::SpeechOrder& o : q.voice) out.voice.push_back(std::move(o));
+  if (q.page) out.ui.page = std::move(q.page);
+  out.choose = q.choose;
+  out.question = std::move(q.notes);
+  if (q.wanted) {
+    way_.met(*q.wanted, at);
+    WayIn::Out met = way_.step(way);
+    led.notes.insert(led.notes.end(), met.notes.begin(), met.notes.end());
+    if (met.notice) led.notice = std::move(met.notice);
+  }
+  if (led.notice) conversation_.notice(ToastClass::Status, proto::ToastLevel::Info, std::move(*led.notice), at);
+  out.way = std::move(led.notes);
+  if (!q.decided.empty() && last_ && last_->player) {  // ARCH §11.8: each decision call's one row
+    const proto::Pt pt = static_cast<proto::Pt>(last_->player->play_time_ms);
+    for (const proto::DecisionPick& p : q.decided) store_.decision(p, pt);
+  }
+  for (TakenSaid& s : q.said) {
+    OwnSaid o;
+    o.persona = s.persona;
+    o.speaker = s.speaker;
+    o.motive = augur::Motive::StageTalk;
+    o.key = "game_question";
+    o.text = std::move(s.text);
+    o.to_tarnished = true;
+    o.at = s.at;
+    own_said(o, out);
+  }
+}
+
 // The game's own talk in the person's own words (taken_lines.hpp), while a call may go, nothing threatens and no talk
 // of ours is open.
 void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out) {
@@ -260,7 +341,7 @@ void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* l
 }
 
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task,
-                                               const TakenTask* taken) const {
+                                               const TakenTask* taken, const QuestionTask* question) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const Persona& p = directory_.persona(persona);
   const nlohmann::json record =
@@ -279,7 +360,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
   // What the Tarnished could ask of them now (O285): one who speaks first may begin with it.
-  if (behaviour_.features.offers && rows_ && rows_->body == as) {
+  if (behaviour_.features.offers && rows_ && rows_->body == as && question == nullptr) {  // its task tells them all
     for (const TalkRow& row : rows_->rows) ctx.scene.offers.push_back(row.words);
   }
   std::optional<TarnishedBlock> tarnished;
@@ -359,7 +440,10 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
       b != nullptr && b->journal && tarnished) {
     // What the line is about brings back (O283), as a reply's own line does.
     TalkMoment moment;
-    if (taken != nullptr) {
+    if (question != nullptr) {
+      moment.line = question->said.empty() ? question->asks : question->said;
+      moment.before = question->said.empty() ? std::string() : question->asks;
+    } else if (taken != nullptr) {
       moment.line = taken->words;
       moment.before = taken->answered;
     } else {
@@ -386,6 +470,22 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   talk.lines = behaviour_.knowledge.lines;
   // Asked to remark on a new land, they are told what they know of it: with its name alone a model makes the rest up.
   talk.of_ground = task.motive == to_string(OwnMotive::NewLand);
+  // Asked something else while their question stands, they take it up: with what they know of it, as in a reply.
+  std::vector<std::string> said, leave;
+  std::vector<Turn> since;
+  if (question != nullptr && !question->said.empty()) {
+    said = {question->said};
+    leave = {shown_name(persona)};
+    talk.player = said;
+    talk.npc_last = question->asks;
+    talk.leave = leave;
+  }
+  if (question != nullptr) {
+    for (const QuestionSaid& x : question->talk) {
+      since.push_back(Turn{x.tarnished ? Turn::Who::Tarnished : Turn::Who::Persona, x.text});
+    }
+    ctx.history = since;
+  }
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, talk, seen,
                                                                             recall);
   std::vector<KnowledgeText> known_texts;
@@ -395,8 +495,9 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen, recall);
   if (taken == nullptr) ctx.knowledge = known_texts;
   ctx.self_lines = self;
-  if (taken == nullptr) ctx.unasked = &task;
+  if (taken == nullptr && question == nullptr) ctx.unasked = &task;
   ctx.taken = taken;
+  ctx.question = question;
   auto r = conversation_.parts().prompt.render(ctx);
   if (!r) return std::nullopt;
   return std::move(*r);

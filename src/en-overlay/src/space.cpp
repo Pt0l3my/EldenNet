@@ -1966,6 +1966,11 @@ const char* level_word(LogLevel level) noexcept {
 
 }  // namespace
 
+std::string topic_of(std::string_view frame) {
+  const std::string topic = frame_topic(frame);
+  return topic.substr(0, topic.find('/'));
+}
+
 const char* job_words(std::string_view slot) noexcept {
   if (slot == proto::kDialogue || slot == proto::kBarkLive) return "Dialogue";  // a short live line is Dialogue's too
   if (slot == proto::kBarkPool || slot == proto::kBarkFight) return "Combat";
@@ -3053,7 +3058,8 @@ json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
   for (const JourneyFacts& j : facts.memory->journeys) {
     if (!j.book || std::to_string(j.journey) != number) continue;
     if (topic.substr(0, slash) == kBookFamily) {
-      return number.size() == member.size() ? book_list_body(*j.book, j.journey, book_whole_) : json::object();
+      if (number.size() != member.size()) return json::object();
+      return book_list_body(*j.book, j.journey, book_whole_, facts.graceui >= kSearchByWord);
     }
     if (topic.substr(0, slash) != kBookRecordFamily || number.size() == member.size()) break;
     return book_record_body(*j.book, j.journey, member.substr(number.size() + 1), book_whole_, facts.characters);

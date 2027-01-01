@@ -1,0 +1,57 @@
+# b230-grapes: she names what she asks for from the first, and never what it is (sheet B230). Our own scenario,
+# invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b230-grapes-hyetta"
+persona = "hyetta"
+overrides = "pilot-overrides"
+mock = "b230-grapes-hyetta.mock.toml"
+
+[world]
+param = 81429
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you want from me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Shabriri grapes"]
+prompt_lacks = ["certain fruit", "human eyes"]
+
+[[step]]
+do = "say"
+text = "Who is Shabriri?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["whose name they bear you never learnt"]
+prompt_lacks = ["slanderer"]

@@ -62,7 +62,7 @@ inline constexpr std::string_view kNameSkip = "Skip the page";
 // Held, it shows what somebody near can be asked, on the screen beside them (beside.hpp).
 inline constexpr std::uint32_t kKeyMenu = 0x4E;  // VK 'N', beside the talk key
 inline constexpr std::string_view kActionMenu = "their-menu";
-inline constexpr std::string_view kNameMenu = "Show what they can be asked (hold)";
+inline constexpr std::string_view kNameMenu = "Show or hide the menu beside them";
 // The chat box's pad chord (NPC §5.6, O11; GraceUI D204): D-pad Up, the anchor, then View (XInput's BACK).
 inline constexpr std::uint32_t kTalkChord = GRACEUI_PAD_CHORD(0x0001u, 0x0020u);
 
@@ -188,6 +188,7 @@ class Surfaces {
     std::uint64_t shown = 0;    // PageShown raised
     std::uint64_t toasts = 0;   // notices posted
     std::uint64_t swallowed = 0;
+    std::uint64_t looks = 0;  // times the player turned the camera while the box or the goods were open (D540)
   };
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
   // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
@@ -198,6 +199,13 @@ class Surfaces {
   // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
+  // The box has the mouse and lent it to the game, for the camera (Ctrl, or the right button held): now, or for a while
+  // that began and ended since the step before: the light of the game's list goes with the mouse (en/shell/line_taps.hpp).
+  [[nodiscard]] bool turns() const noexcept { return holding_ && ((mouse_asked_ && !mouse_) || looking_ || turned_); }
+  // Before a step's events are taken.
+  void begin_events() noexcept { turned_ = false; }
+  // The screen of a merchant's goods holds the keyboard, the pad and the mouse.
+  [[nodiscard]] bool goods_holding() const noexcept { return goods_holding_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
   // §3.6's sheet, for the tests: whether it is open, its focused row, its panel (0 before its first opening), and what
@@ -263,7 +271,10 @@ class Surfaces {
   // The screen beside the one at hand (beside.hpp): when the player wants it, taken at the next show; and what gives
   // GraceUI its place with each feed of the reader's, set before the first show and living longer than the surfaces.
   // "off" where GraceUI can't stand a panel in the world.
-  void beside(beside::When when) noexcept { beside_when_ = when; }
+  void beside(beside::When when, std::uint32_t size_pct = 100) noexcept {
+    beside_when_ = when;
+    beside_scale_ = static_cast<float>(size_pct) / 100.0f;
+  }
   void stand(beside::Stand* s) noexcept;
   [[nodiscard]] bool beside_works() const noexcept { return stand_ != nullptr; }
   [[nodiscard]] bool beside_shown() const noexcept { return beside_.shown; }
@@ -316,6 +327,7 @@ class Surfaces {
   void take_wake(SurfacesReport& report);
   void take_display(const GraceUiConnectAnswer& answer) noexcept;
   void describe_talk();
+  void describe_menu();
   void release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason);
   GraceUiStatus take_input(bool mouse, GraceUiInputAnswer& a);
   // The rollback choice's panel: made at its first use (so that a session without a choice makes no panel for it),
@@ -338,6 +350,7 @@ class Surfaces {
   void address(std::size_t who);
   void shape(std::uint32_t s);
   void forget_pointer() noexcept;
+  void rest_pointer() noexcept;
   // §3.9: the drag let go (where it is kept); a corner under (x, y) in the panel's pixels (bit 1 the right, bit 2 the
   // bottom), or none.
   void let_go() noexcept;
@@ -494,6 +507,8 @@ class Surfaces {
   surfaces::BoxHands hands_;
   std::optional<GraceUiStatus> keyboard_;
   bool mouse_asked_ = false;
+  bool on_line_ = false;       // the box opened by itself: its pointer starts on the input row, not on the gear
+  bool for_question_ = false;  // it opened as a question's (ChatBox::question)
   bool mouse_ = false;
   std::uint32_t ctrl_held_ = 0;
   surfaces::HitMap hits_;
@@ -549,14 +564,22 @@ class Surfaces {
   // list and the place's words as last given.
   Panel beside_;
   beside::When beside_when_ = beside::When::Talk;
+  float beside_scale_ = 1.0f;
   beside::Stand* stand_ = nullptr;
   std::uint32_t menu_ = 0;
-  bool menu_held_ = false;
+  beside::Asked menu_asked_;  // what its key said last
+  bool menu_up_ = false;      // the screen is wanted by the last model: it shows, or does with its first place
+  std::string menu_words_;    // the key as the player bound it, for the hint; none: unbound, or no screen
   std::string beside_list_;
   beside::Who beside_who_;
   // The goods there: whether GraceUI has pictures for a list, the list as last given to us, whether it is what the screen
   // shows; and the screen's hold of the input, when it was last asked for, and its grant.
   bool goods_work_ = false, goods_up_ = false, goods_holding_ = false;
+  bool press_cap_ = false;  // a list can have a button (ABI 1.30, D541)
+  bool look_cap_ = false;   // the camera turns while the right button is held, over the box and the goods (D540)
+  bool looking_ = false;    // and does so now, as GraceUI said
+  bool turned_ = false;     // or did, by this or by Ctrl, among the events of this step
+  [[nodiscard]] std::uint32_t look_flag() const noexcept { return look_cap_ ? GRACEUI_INPUT_LOOK : 0u; }
   std::string goods_list_;
   std::function<void(std::string_view)> goods_tab_;
   std::optional<std::uint64_t> goods_asked_;
@@ -564,6 +587,7 @@ class Surfaces {
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;
+  surfaces::MenuKey last_hint_menu_;
   std::uint64_t pressed_ = 0;   // the last talk key's poll
   bool pressed_by_key_ = true;  // ... and whether its key pressed it (not the pad chord alone), as far as GraceUI says
   bool hotkey_by_ = false;      // GraceUI says what pressed a hotkey (has_cap("hotkey-by"), ABI 1.7, D243)

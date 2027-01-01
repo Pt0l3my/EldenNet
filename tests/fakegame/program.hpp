@@ -219,9 +219,32 @@ struct Options {
   // read 0x101 at other times and nothing with family 1, 2 or 3 open; the eight at 0x38 read nothing at other
   // times and five in the upper half with the family's bit in the lower; the number at 0x48 is the family's; the
   // number at 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x80 always (its
-  // number at 0x58 is the family's), at 0x88 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with
-  // family 1 or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5).
+  // number at 0x58 is the family's; at 0x5C all ones with family 1 and one from family 2 on), at 0x88 only with family
+  // 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with family 1 or 2), at 0x108 always (at 0x60 the family's number,
+  // at 0x64 one with family 4 or 5).
   std::vector<std::uint32_t> families;
+  // --talk-windows: the windows of a talk, five numbers each: 1 a list or 2 a question, its lines, the number that is
+  // chosen as it goes, and from when to when it is up, in seconds of the world. In the block at the desk's 0x80: at 0x10
+  // the window's own object, which stays when it has gone and is another for each, at 0x58 one while it is up, at 0x5C
+  // all ones until the choice, whose number stands until the next. Behind the window's 0x80 a list's, behind its 0x40 a
+  // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that. Its
+  // first word leads to the phrase book's static in the image for a list, and to the lobby warden's for a question. The
+  // HUD's state goes with them, as in the game: nothing shown under a list, a pop-up's under a question.
+  std::vector<std::uint32_t> talk_windows;
+  // --talk-keys: the windows take the keyboard, which the game reads for it once a frame as through DirectInput: Up and
+  // Down move the lit line (a list goes round, a question doesn't), E chooses it. The numbers given are the lines', one
+  // window's after the other's; the one chosen is the lit line's. A window then goes as soon as one is chosen, or after
+  // as long as it was given; the next comes a second and a half after it at the soonest.
+  // --talk-says: what the player types to each window, two seconds after it came up, with Return; "-" for nothing.
+  // --talk-waits: the first of --talk-spans begins by the player's hand alone, when E is pressed while it is offered, at
+  // the soonest six seconds before its time; all that hangs on the talk's clock then comes as much later, or earlier.
+  // With --talk-keys, which reads the key.
+  std::vector<std::uint32_t> talk_keys;
+  std::vector<std::wstring> talk_says;
+  // --talk-turn N,MS: the right mouse button goes down just before the text typed to the Nth window (from 1), moves the
+  // mouse a little, and comes up MS milliseconds later: a player who looks round while their answer is on its way.
+  std::vector<std::uint32_t> talk_turn;
+  bool talk_waits = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
@@ -554,6 +577,14 @@ void blocks_frame();
 void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
+// --talk-keys: the keyboard as the game reads it, once a frame: the fresh presses since the last one.
+struct ListKeys {
+  std::uint32_t up = 0, down = 0, choose = 0, other = 0;
+};
+ListKeys read_list_keys(HWND window);
+void talk_keys(const ListKeys& keys);          // ... for the window that is up, at the world's next frame
+std::size_t talk_window_now();                 // the number of the talk's window that is up, or was last (from 1)
+const std::wstring* talk_says_now();           // --talk-says: what the player types at this frame, once
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
 std::uint32_t game_chars() noexcept;
@@ -571,6 +602,8 @@ void grace_copy(std::uint64_t frame);
 void pad_chord_frame(std::uint64_t frame);
 // --pointer and --pad-at: called every frame; each step at its frame, a move checked and corrected on later frames.
 void pointer_frame(std::uint64_t frame, HWND window);
+// --talk-turn: the right mouse button, down or up, and the mouse moved a little with it.
+void turn_by_hand(bool down);
 void pad_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.

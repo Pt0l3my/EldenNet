@@ -25,6 +25,9 @@ struct TakenTask {
   friend bool operator==(const TakenTask&, const TakenTask&) = default;
 };
 
+// The end of a text: its last sentences that go into `bytes`, else its last words.
+[[nodiscard]] std::string_view text_end(std::string_view text, std::size_t bytes);
+
 // `usual` is the person's most words in a reply. Of `after` its last sentences are kept, else its last words.
 [[nodiscard]] TakenTask taken_task(const Passage& passage, bool again, std::string_view after,
                                    std::string_view answered, std::uint16_t usual);

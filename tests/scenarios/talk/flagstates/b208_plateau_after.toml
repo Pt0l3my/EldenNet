@@ -1,0 +1,37 @@
+# v81_plateau, with four of the land's keepers beaten (B208).
+schema = 1
+state = "v81_plateau"
+journey = 1
+region = "altus"
+reached = [
+  "limgrave",
+  "weeping_peninsula",
+  "stormhill",
+  "stormveil",
+  "roundtable",
+  "liurnia",
+  "raya_lucaria",
+  "underground",
+  "caelid",
+  "dragonbarrow",
+  "altus",
+]
+
+[flags]
+"boss.altus_mine_crystals" = true
+"boss.old_mine_troll" = true
+"boss.writheblood_killer" = true
+"boss.wyndham_cat" = true
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"boss.rennala" = true
+"runes.ge2" = true
+"story.festival_on" = true
+"boss.radahn" = true
+"story.star_fell" = true
+"runes.ge3" = true
+"corhyn.left_hold" = true

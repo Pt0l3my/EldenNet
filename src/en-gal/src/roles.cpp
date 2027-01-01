@@ -271,7 +271,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Motion, "turns", Kind::Array, kWorld, true},
     {Cls::Parts, "turn_copies", Kind::Ptr, kWorld, true},
     {Cls::TurnCopies, "turns", Kind::Array, kWorld, true},
-    // Round 66's tapes, leads all, which nothing of the snapshot reads: the window a talk opens. Behind the menus'
+    // Round 66's tapes, leads all: the window a talk opens (Ui::talk_choice, talk_list, talk_question). Behind the menus'
     // object stands one of the windows: whether one is up, the one that was opened last, and the number of the entry
     // chosen there (all ones until one is; the script's own number, not the line's place). The opened one holds either
     // a list's lines or a question's answers, each with how many there are and which is lit, from 0. Which of the two

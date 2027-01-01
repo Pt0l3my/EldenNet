@@ -55,6 +55,8 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "fight_lines") return &f.fight_lines;
   if (key == "game_talks") return &f.game_talks;
   if (key == "offers") return &f.offers;
+  if (key == "game_answers") return &f.game_answers;
+  if (key == "turns") return &f.turns;
   return nullptr;
 }
 
@@ -282,12 +284,19 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
 
 // chat (proposal 0012 §3.6, §3.9): the chat box's width, rows, text size, ground and times, within their bounds, and
 // where the player left it.
+// A width kept before the box had a size was chosen on the larger box: the same three quarters of it that everything
+// else of the box has now (surfaces::kBoxAtFirst; the owner, 2027-01-01).
+std::uint32_t width_before_size(std::int64_t width) {
+  return static_cast<std::uint32_t>(std::max<std::int64_t>((width * 3 + 2) / 4, kChatWidth.lo));
+}
 void read_chat(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
     const std::string where = "chat." + key;
-    if (key == "width") {
-      if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = *n;
+    if (key == "size") {
+      if (const auto n = r.count(v, where, kChatSize)) s.chat.size = *n;
+    } else if (key == "width") {
+      if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = t.contains("size") ? *n : width_before_size(*n);
     } else if (key == "rows") {
       if (const auto n = r.count(v, where, kChatRows)) s.chat.rows = *n;
     } else if (key == "text_size") {
@@ -312,12 +321,14 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them.
+// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them, and how large.
 void read_offers(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "offers." + std::string(k.str());
     if (k.str() == "screen") {
       if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
+    } else if (k.str() == "size") {
+      if (const auto n = r.count(v, where, kOffersSize)) s.offers_size = *n;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -715,7 +726,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
                          "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
-                         "game_talks", "offers"}) {
+                         "game_talks", "offers", "game_answers", "turns"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
@@ -802,6 +813,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   text("debug.log_level", to_string(s.log_level));
   number("journey.pictures", s.journey_pictures);
   text(overlay::kSearchModelKey.data(), kSearchModels[s.bigger_search ? 1 : 0]);
+  number("chat.size", s.chat.size);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
@@ -816,7 +828,8 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
   flag("floating.bold", s.floating.bold);
-  text("offers.screen", kOffersScreen[s.offers_screen % kOffersScreen.size()]);
+  text(kOffersKey.data(), kOffersScreen[s.offers_screen % kOffersScreen.size()]);
+  number(kOffersSizeKey.data(), s.offers_size);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);
@@ -883,6 +896,16 @@ bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
 
 constexpr std::string_view kEnabledKey = "enabled";
 
+// The box's size stands in the file beside its width from the first edit on, so that a width is taken over once.
+void keep_chat_size(toml::table& table, bool before) {
+  toml::table* chat = table.get("chat") != nullptr ? table.get("chat")->as_table() : nullptr;
+  if (chat == nullptr || chat->contains("size")) return;
+  const auto width = (*chat)["width"].value<std::int64_t>();
+  if (!width) return;
+  if (before) chat->insert_or_assign("width", std::int64_t{width_before_size(*width)});
+  chat->insert_or_assign("size", std::int64_t{ChatBoxSettings{}.size});
+}
+
 EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEdit>& edits, bool probe_build) {
   EditedSettings out;
   toml::table table;
@@ -900,6 +923,7 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
   } else {
     table.insert_or_assign("schema", 2);
   }
+  keep_chat_size(table, true);
   for (const SettingsEdit& e : edits) {
     if (const std::string_view slot = allow_slot(e.key); !slot.empty() && e.allow) {
       // A slot's whole set, in place of the file's own (Characters › NPC types); an empty one leaves the file.
@@ -953,6 +977,7 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
       sub->insert_or_assign(leaf, e.flag);
     }
   }
+  keep_chat_size(table, false);
   std::string written = proto::toml_keep(text, table);
   if (parse_settings(written, probe_build).refused) {
     out.why = "result_refused";

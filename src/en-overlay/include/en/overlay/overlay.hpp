@@ -90,7 +90,7 @@ struct Options {
   // fails (PAGES §4.4, GraceUI §7.2 item 1).
   std::uint32_t space_views = 0;
   bool closed = false;  // the game is closed (O76): the space's pages are off_game_pages()
-  GameTalk talk = GameTalk::None;  // what this build does with the game's own talk (space.hpp's described())
+  Does does;  // what of the parts that not every build has this one does (space.hpp's described())
   // The conversation's surfaces (chat.hpp; WHY§364, part C): the talk and skip hotkeys, the lower third, the chat box,
   // the hint and the toasts. `fonts` reads GraceUI's own font files from GraceUI's folder, those of the type connect
   // chooses (chat.hpp); empty, the surfaces draw GraceUI's notices' face.
@@ -190,6 +190,8 @@ class Overlay {
     std::uint32_t commands = 0;              // taken, each answered once: at once, or later (answer_later)
     std::uint32_t published = 0;             // frames GraceUI took
     GraceUiStatus page_refused = GRACEUI_OK;  // a publish's or an answer's answer other than ok, if any
+    std::string refused_topic;                // of a publish refused: the topic, a family's without its member
+    std::size_t refused_bytes = 0;            // and the frame's length, since a view takes 256 KB and no more
     // The surfaces': what the player did (the talk key, Tab, the box's events), for the core, in order.
     std::vector<proto::UiEvent> ui;
     // The journey's pictures (S14.3.e; GraceUI D369): the captures that ended (GRACEUI_EVENT_CAPTURED), in order.
@@ -200,6 +202,12 @@ class Overlay {
       std::uint32_t height = 0;
     };
     std::vector<Captured> captured;
+    // The taps in the game's own list that are over (O286; GRACEUI_EVENT_TAP), in order.
+    struct Tapped {
+      std::uint64_t ticket = 0;
+      std::uint32_t end = 0;  // GRACEUI_TAP_END_*
+    };
+    std::vector<Tapped> tapped;
     // How the portrait asked for beside the box went (GRACEUI_PICTURE_*, D434), the newest, where one was told.
     std::optional<std::uint32_t> portrait;
   };
@@ -241,6 +249,15 @@ class Overlay {
   // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
   // time either changes, and lets it go with the box; a step takes how it went.
   [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
+  // One tap of one key for the game's own list or question (O286; D530, ABI 1.29, its cap "list-taps", which EldenNet
+  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, or the one that opens
+  // the game's own talk (its cap "tap-talk", named likewise; a GraceUI that has none refuses it), `key` the Windows
+  // virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
+  // GRACEUI_NOT_YET where GraceUI takes none. T6 alone calls it. Which line is lit, and in what, is the caller's to know.
+  GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept;
+  // The player's keyboard, mouse and pad held back from the game for 150 ms, and to the end of the key asked for within
+  // them: for a choice or the talk key while our own holder leaves the mouse to the game.
+  GraceUiStatus hold_back_player(GraceUiTapAnswer& answer) noexcept;
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;
@@ -270,6 +287,7 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   GraceUiStatus answer_file(const FileAnswer& a) noexcept;
+  bool taps_ = false;        // named the cap "list-taps", so the player finds the mod on the page that allows it
   bool caps_files_ = false;  // has_cap("files") and the table covers answer_file (D464)
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)

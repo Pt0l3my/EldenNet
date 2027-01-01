@@ -370,15 +370,20 @@ std::string light_words(const pr::CallRow& r) {
   return out;
 }
 
-// The names EldenNet read for what the player typed in the line the call answers (Lore's B87); nothing with none.
+// The names EldenNet read for what the player typed in the line the call answers (Lore's B87), and the words typed with
+// a slip (B200); nothing with none.
 void read_blocks(json& blocks, const pr::CallRow& r) {
-  if (r.names_read.empty()) return;
-  json items = json::array();
-  for (const pr::NameRead& n : r.names_read) {
-    items.push_back(within("\"" + payload_scrubbed(n.typed) + "\" was read as \"" + n.name + "\"", kDocTextMax));
-  }
-  blocks.push_back(heading("Names in your line", 3));
-  blocks.push_back(json{{"list", std::move(items)}});
+  const auto part = [&](const char* title, const std::vector<pr::NameRead>& read) {
+    if (read.empty()) return;
+    json items = json::array();
+    for (const pr::NameRead& n : read) {
+      items.push_back(within("\"" + payload_scrubbed(n.typed) + "\" was read as \"" + n.name + "\"", kDocTextMax));
+    }
+    blocks.push_back(heading(title, 3));
+    blocks.push_back(json{{"list", std::move(items)}});
+  };
+  part("Names in your line", r.names_read);
+  part("Words in your line", r.words_read);
 }
 
 // What EldenNet made of the answer, by the calls' record (O239): the words that reached the screen, unless they are the

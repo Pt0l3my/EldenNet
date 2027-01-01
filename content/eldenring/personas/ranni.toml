@@ -103,7 +103,10 @@ words = "It has been quiet for a while. You have chosen to show yourself, for a 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
 kinds  = ["sorcery", "spirit_wise"]
-without = ["lore.peoples.ancients.night_folk#offence"]   # she knows better (B68)
+also   = [ { faction = "carian", when = ["true"] },   # her own house (B219)
+           { kind = "folk", when = ["since('doll')"], spoiler = 2 } ]   # the doll sees the road (B223)
+# She knows better of the first (B68); the second speaks of her as of another (B219).
+without = ["lore.peoples.ancients.night_folk#offence", "lore.figures.carian.seluvis"]
 
 [[belongs.tie]]
 to = "lore.places.limgrave.church"

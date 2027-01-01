@@ -77,12 +77,29 @@ text    = "You are back in your old cave by the river, keeping shop as if nothin
 # ---- Block 7, by topic ----
 
 # His stock (B92): the same wherever he keeps shop. Not while he lies hurt.
+# The list below is too long to begin with this (V122): it stands right before it in the prompt, by its priority.
+[[segment]]
+id        = "stock_price"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 59
+topics    = ["trade", "your wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+wares     = ["fowl's feet", "fowl foot", "throwing knife", "throwing knives", "any knives", "some knives",
+             "your knives", "glass shard", "parrying dagger", "estoc", "shield", "shackle", "stone key",
+             "stonesword key", "twig", "twig charm", "false grace", "any recipes", "recipe book", "cookbook", "herb",
+             "rotting finger"]
+text      = "The price of a thing here is marked beside it in runes and never named aloud."
+
 [[segment]]
 id        = "stock"
 when      = ["!during('wounded')"]
 certainty = "fact"
 priority  = 60
 topics    = ["trade", "your wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+wares     = ["fowl's feet", "fowl foot", "throwing knife", "throwing knives", "any knives", "some knives",
+             "your knives", "glass shard", "parrying dagger", "estoc", "shield", "shackle", "stone key",
+             "stonesword key", "twig", "twig charm", "false grace", "any recipes", "recipe book", "cookbook", "herb",
+             "rotting finger"]
 text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.

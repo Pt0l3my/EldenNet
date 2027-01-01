@@ -1,0 +1,28 @@
+# The replies of v116-flow-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Old notes of mine, nothing grand. If you find a spare key to the academy, do think of me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Do sit a while. And should a second key turn up on your way, I'd be ever so grateful."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "One gets used to it. My desk was warmer. A spare key would put me back at it, you see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He sounds a good soul. I'd read for him at my desk, if only you brought me that key."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The key, traveller. Only that, if one should turn up."
+first_token_ms = 600
+chunk_ms = 40

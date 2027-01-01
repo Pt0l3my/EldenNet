@@ -40,12 +40,13 @@ audience = ["home:raya_lucaria", "home:gelmir", "home:volcano_manor", "home:liur
 when    = ["true"]
 spoiler = 0
 topics  = ["iron maiden", "iron virgin", "iron woman", "abductor", "iron cage", "cage on wheels", "on wheels", "iron women", "metal woman", "blade on a chain", "blades on chains"]
+lexicon = ["Abductor", "Virgins"]
 looks   = ["iron", "metal", "steel", "women", "lady", "woman", "rolling", "wheels", "blades", "swinging", "sickles", "spinning", "grabbing", "sawblades"]
 src     = ["lore-note:beasts.horrors.iron_women"]
 content = "base"
 drafted = "assisted"
 review  = "B39-what-walks-by-night"
-text    = "Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a man up inside them."
+text    = "Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their arms. They can shut a man up inside them."
 
 # The tale of one of them, as one man tells it by the lake (B204): his alone, by a tie. It does carry people off, though
 # not to where he was told; so the line is told as a tale, and says nothing of where it leads in truth.
@@ -118,7 +119,7 @@ lexicon = ["Altus", "Plateau"]
 content = "base"
 drafted = "assisted"
 review  = "B39-what-walks-by-night"
-text    = "On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death."
+text    = "On the Altus Plateau there are wormfaces, tall cloaked things with worms where a face should be. Their breath is death."
 
 # B49: the hands of the manor, as anyone who has gone near it tells of them.
 [[entry]]
@@ -133,7 +134,7 @@ lexicon = ["Caria", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B49-the-later-regions"
-text    = "About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones come in numbers, and the largest could hold a man."
+text    = "About Caria Manor, and in other lonely places, great severed hands called fingercreepers go about on their own fingers. The small ones come in numbers, and the largest could hold a man."
 
 # B49: whose they were is told nowhere.
 [[entry]]
@@ -165,11 +166,11 @@ spoiler = 0
 topics  = ["avatar", "erdtree avatar", "walking stump", "walking tree", "tree trunk", "guard of the small tree", "guards the small tree", "tree man", "tree with a staff", "stump with a staff", "tree that walks", "wooden giant"]
 looks   = ["big", "huge", "walking", "tree", "trunk", "stump", "wooden", "hammer", "guarding", "small", "golden", "giant", "roots", "slamming"]
 src     = ["lore-note:beasts.horrors.tree_wardens"]
-lexicon = ["Erdtrees"]
+lexicon = ["Erdtrees", "Avatar"]
 content = "base"
 drafted = "assisted"
 review  = "B99-what-else-walks-the-land"
-text    = "By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It strikes down whoever comes to the tree. Fire hurts it most."
+text    = "By many of the minor Erdtrees stands an Erdtree Avatar, a huge, headless thing like a walking tree stump, with a great staff. It strikes down whoever comes to the tree. Fire hurts it most."
 
   # B99: what they are, as the faith tells it.
   [[entry.part]]
@@ -186,12 +187,13 @@ audience = ["kind:traveller", "kind:tarnished", "kind:crafter", "kind:folk~rumou
 when    = ["true"]
 spoiler = 0
 topics  = ["miranda", "poison flower", "great flower", "giant flower", "flower that moves", "walking flower", "walking plant", "flower that eats", "man-eating flower", "huge flower", "big flower", "poisonous flower"]
+lexicon = ["Miranda"]
 looks   = ["giant", "huge", "flower", "blooms", "petals", "plant", "poisonous", "gas", "pollen", "creeping", "moving", "walking", "spraying"]
 src     = ["lore-note:beasts.horrors.poison_flowers"]
 content = "base"
 drafted = "assisted"
 review  = "B99-what-else-walks-the-land"
-text    = "Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a poison dust, and fire is the best thing against them."
+text    = "The great flowers called Miranda feed on flesh, and grow in ruins and wet woods, with small ones creeping about them. They scatter a poison dust, and fire is the best thing against them."
 
 # B141: the imps themselves; `customs.burial.rites#watchdogs` only names them, and `imp_seals` tells of the doors.
 [[entry]]

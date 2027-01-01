@@ -144,6 +144,23 @@ TEST_CASE("what the player chose: the game's number after an open list, held aga
   CHECK(n.on_offer == 1);
 }
 
+TEST_CASE("what the player chose: an entry chosen after a shop, whose number stands over the list that comes back") {
+  constexpr std::uint32_t kNone = proto::Ui::kNoEntry;
+  TalkSaid t;
+  t.want(wants(), 0);
+  t.named({}, offered({0, 1, 2}), 100);
+  // The list's number: the shop's stays, and the next is told by its change alone.
+  for (const std::uint32_t n : {0u, kNone, 1u, 1u, 1u, 2u, 0u}) t.entry(n);
+  // The window's own: open again after the shop, and it tells the answer to a question and the leaving too.
+  for (const std::uint32_t n : {0u, kNone, 1u, 1u, kNone, 2u, kNone, 5u, kNone, 0u, 0u}) t.choice(n);
+  t.want(std::nullopt, 9'000);
+  const Note n = only(t);
+  CHECK(n.chose == 2);
+  CHECK(n.on_offer == 2);
+  CHECK(n.picked == 4);
+  CHECK(n.picked_on_offer == 3);
+}
+
 TEST_CASE("what the player chose: a list that opens with no word before it, one unread, and one that nobody knows") {
   constexpr std::uint32_t kNone = proto::Ui::kNoEntry;
   TalkSaid t;

@@ -73,7 +73,7 @@ struct WaresTold {
   // Of Good. What a build's table doesn't place, or what can't be read, is not told.
   std::uint32_t row = 0;                   // (of Raw too)
   std::optional<ItemKind> thing;           // none: a kind that EldenNet doesn't know
-  std::optional<WareTab> tab;
+  std::optional<WareTab> tab;              // (of Raw too)
   std::uint32_t number = 0;                // the thing's own
   std::optional<std::int32_t> price;
   std::optional<std::uint8_t> coin;        // what it is paid with; 0: runes
@@ -83,6 +83,9 @@ struct WaresTold {
   std::optional<std::uint8_t> sold;        // the flags from the one that counts, the first in the highest bit
   std::optional<std::uint32_t> icon;       // its picture's number
   std::uint32_t offer_flag = 0, stock_flag = 0;  // the numbers of the two flags; 0: it has none
+  // Of Good and of Raw: what sort of thing it is, by the game's own number; and its place among things that are put in
+  // order, the lower the earlier, as its row has it. Whether that is one, eldennet's WaresOrder finds out in play.
+  std::optional<std::uint32_t> group, order;
 
   std::uint32_t bytes = 0;                 // of Raw, and what they are
   std::array<std::byte, kWareRow> raw{};

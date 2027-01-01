@@ -805,13 +805,19 @@ windows = { off = 0x80, ty = "ptr", group = "ui" }
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
 
-# LEADS all, from round 66's tapes (one merchant's list of five, one question of two answers): the window a talk opens.
-# Jobs read them; nothing in play does. Confirmed only once this reader has read them on another list and another question.
+# LEADS all, from round 66's tapes (one merchant's list of five, one question of two answers) and round 71's (another
+# trader's list and shop, and another person's question): the window a talk opens. Jobs read them, and in play the
+# snapshot (Ui::talk_choice, talk_list, talk_question, talk_kind), which tells nobody anything that they decide yet.
+# Confirmed only once this reader has read them on another list and another question.
 #   windows.up      one while a window of a talk is up, nothing otherwise. It is read before all that follows.
 #   windows.window  the window opened last: another object for each. The pointer stays when its window has gone.
 #   windows.choice  the number of the entry chosen: all ones from the opening until one is. It is the number the talk's
-#                   script gave the entry, not the line's place (the shop, first in the list, was 1; leaving, last, 0).
-#   window.kind     which class of window it is, told by where in the game's image its first word leads. Not read yet.
+#                   script gave the entry, not the line's place (the shop, first in the list, was 1; leaving, last, 0,
+#                   and 99 with another trader: no number says by itself that they took leave).
+#   window.kind     which class of window it is, told by where in the game's image its first word leads (round 71;
+#                   enum.talk_window). A question inside a talk can come in the list's window, at the foot of the screen,
+#                   with the list's class and its lines; round 66's came in one of its own, whose class was not written
+#                   down. EldenNet's log has each window's class as a number, so the next one seen in play names it.
 #   window.list     a list's lines: how many there are, and which is lit, from 0 at the top. It goes round.
 #   window.question a question's answers, the same way. It does not go round.
 [class.windows]
@@ -826,7 +832,7 @@ choice = { off = 0x178, ty = "i32", far = true, group = "ui" }
 copy_size = 0x8
 status = "lead"
 [class.window.fields]
-kind = { off = 0x0, ty = "ptr", group = "ui" }
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
 question = { off = 0x6B8, ty = "ptr", far = true, group = "ui" }
 list = { off = 0xB00, ty = "ptr", far = true, group = "ui" }
 
@@ -1049,7 +1055,7 @@ player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat", s
 copy_size = 0x60
 status = "lead"
 [class.speech_a.fields]
-offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed" }
+offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed", enum = "offer" }
 offer_shown = { off = 0x5C, ty = "f32", group = "ui", status = "confirmed" }
 
 [class.speech_b]
@@ -1115,6 +1121,14 @@ values = { 0 = "OnFoot", 1 = "Riding" }
 values = { 0 = "B", 1 = "A" }
 [enum.hold]
 values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
+# Places counted from the start of the game's image (round 71): the main menu and the map have others, 45098768 and
+# 45295944.
+[enum.talk_window]
+values = { 45002488 = "list", 45230448 = "shop" }
+# The number of a talk offered, out of 22 recordings of play (Lodestar 47): 7000 in 204 stretches, each with its words on
+# the screen and a character at hand. A body that could only be looked at most likely had 7030, and a grace has others.
+[enum.offer]
+values = { 7000 = "talk" }
 
 # The bodies whose head EldenNet can find, in the table that `figure` leads to: a row of 0x30 bytes a joint, three times
 # four floats, the first three of each its turn and the last its place, in the axes of the
@@ -1373,7 +1387,9 @@ rows = 2329
 row_size = 176
 type_mark = 0xA1DEC29E
 status = "lead"
-fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" } }
+# `order`, here and below: what the game's own windows LIKELY sort by. Its places are leads from memory; EldenNet counts in
+# play whether what stands there can be one (eldennet's wares_order.hpp), and goes by it only where it can.
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.weapons]
 kind = 0
@@ -1388,7 +1404,7 @@ rows = 3636
 row_size = 664
 type_mark = 0xAD399C3C
 status = "lead"
-fields = { icon = { off = 0xBE, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" } }
 
 [wares.armour]
 kind = 1
@@ -1403,11 +1419,12 @@ rows = 838
 row_size = 416
 type_mark = 0xFD38AB66
 status = "lead"
-fields = { icon = { off = 0xA6, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" } }
 
 [wares.talismans]
 kind = 2
 tab = "talismans"
+by_number = [10, 100000]  # a talisman and its better ones
 infos = [417, 317, 23]
 words = [418, 318, 27]
 [wares.talismans.sheet]
@@ -1416,7 +1433,7 @@ rows = 157
 row_size = 96
 type_mark = 0x20122D66
 status = "lead"
-fields = { icon = { off = 0x26, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" } }
 
 # The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
 [wares.ashes]

@@ -260,11 +260,25 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
       l.num("lines", n.lines).num("more", n.more).num("ms", n.ms);
       log(l);
     }
+    for (const en::core::QuestionNote& n : out.question) {  // the game's question or list (O286), in numbers alone
+      log(Line("game_question").word("what", en::core::to_string(n.what)).flag("ok", n.ok).num("id", n.id).num("n", n.n)
+              .num("ms", n.ms));
+    }
+    for (const en::core::WayNote& n : out.way) {  // the way to the game's own page for the player (0024 §10)
+      log(Line("way").word("what", en::core::to_string(n.what)).num("ms", n.ms));
+    }
     lines_want(s, out.talk_want);
 #if EN_HAND
     hand_want(out.hide_lines);
 #endif
+#if EN_HAND_TURN
+    turn_want(out.turn);
+#endif
     rows_want(s, out.rows_want);
+#if EN_ANSWERS
+    answer_want(out.choose, out.ui.chat);
+    open_want(out.open_talk, out.ui);
+#endif
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));

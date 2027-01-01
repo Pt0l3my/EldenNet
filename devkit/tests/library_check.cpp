@@ -10,6 +10,9 @@
 //   library_check <library> <executable> flags <map> <a flag> [stop after so many]
 //   library_check <library> <executable> bodies <map> <a character's row> [stop after so many]
 //   library_check <library> <executable> switches <map> <a body's number> [stop after so many]
+//   library_check <library> <executable> movements <a character> <a movement> [stop after so many]
+//   library_check <library> <executable> turnings <a character> <a movement> [stop after so many]
+//   library_check <library> <executable> plays <map> <a body's number> [stop after so many]
 //   library_check <library> <executable> talks <map> <a flag> [stop after so many]
 //   library_check <library> <executable> sets <map> <a flag> [stop after so many]
 //   library_check <library> <executable> talk_flags <map> <a talk's number> [stop after so many]
@@ -101,6 +104,21 @@ std::int32_t take_switch(void* context, const en_dk_switch* change) {
   s.add(change, sizeof *change);
   return ++s.calls == s.stop_after ? 1 : 0;
 }
+std::int32_t take_movement(void* context, const en_dk_movement* movement) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(movement, sizeof *movement);  // numbers of four bytes, and so are the next
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+std::int32_t take_turning(void* context, const en_dk_turning* turning) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(turning, sizeof *turning);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+std::int32_t take_play(void* context, const en_dk_play* play) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(play, sizeof *play);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
 static_assert(sizeof(en_dk_switch) == 120);
 
 std::int32_t take_talk(void* context, const en_dk_talk* step) {
@@ -175,6 +193,9 @@ int main(int argc, char** argv) {
   const auto flags = reinterpret_cast<decltype(&en_dk_flags)>(call("en_dk_flags"));
   const auto bodies = reinterpret_cast<decltype(&en_dk_bodies)>(call("en_dk_bodies"));
   const auto switches = reinterpret_cast<decltype(&en_dk_switches)>(call("en_dk_switches"));
+  const auto movements = reinterpret_cast<decltype(&en_dk_movements)>(call("en_dk_movements"));
+  const auto turnings = reinterpret_cast<decltype(&en_dk_turnings)>(call("en_dk_turnings"));
+  const auto plays = reinterpret_cast<decltype(&en_dk_plays)>(call("en_dk_plays"));
   const auto talks = reinterpret_cast<decltype(&en_dk_talks)>(call("en_dk_talks"));
   const auto sets = reinterpret_cast<decltype(&en_dk_sets)>(call("en_dk_sets"));
   const auto talk_flags = reinterpret_cast<decltype(&en_dk_talk_flags)>(call("en_dk_talk_flags"));
@@ -189,7 +210,8 @@ int main(int argc, char** argv) {
       fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
       sets == nullptr || talk_flags == nullptr || forms == nullptr || open_again == nullptr || keep == nullptr ||
       there == nullptr || count_talks == nullptr || count_voices == nullptr || count_speakers == nullptr ||
-      count_models == nullptr || count_colours == nullptr) {
+      count_models == nullptr || count_colours == nullptr || movements == nullptr || turnings == nullptr ||
+      plays == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -356,6 +378,39 @@ int main(int argc, char** argv) {
                   "calls %llu sum %016llx\n",
                   answer, n.version, n.given, n.runs, n.odd, n.switches, n.unreached, n.jumps, n.lost_jumps,
                   n.passed_over, static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "movements") {
+      en_dk_movement_count n{};
+      const auto wanted = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = movements(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &wanted,
+                                            1, take_movement, &seen, &n);
+      std::printf("movements %d binders %u unread %u why %u files %u tables %u amiss %u entries %u looked %u silent %u "
+                  "calls %llu sum %016llx\n",
+                  answer, n.binders, n.unread, n.why, n.files, n.tables, n.tables_amiss, n.entries, n.looked, n.silent,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "turnings") {
+      en_dk_turning_count n{};
+      const auto wanted = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer = turnings(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &wanted,
+                                           1, take_turning, &seen, &n);
+      std::printf("turnings %d binders %u unread %u files %u other %u still %u unclear %u read %u agree %u turned %u "
+                  "calls %llu sum %016llx\n",
+                  answer, n.binders, n.unread, n.files, n.other, n.still, n.unclear, n.read, n.agree, n.turned,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "plays") {
+      en_dk_play_count n{};
+      const auto body = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::uint32_t movement = 5'010;
+      const std::int32_t answer = plays(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &body, 1,
+                                        &movement, 1, take_play, &seen, &n);
+      std::printf("plays %d version %u given %u runs %u odd %u played %u turned %u named %u calls %llu sum %016llx\n",
+                  answer, n.version, n.given, n.runs, n.odd, n.played, n.turned, n.named,
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     if (std::string_view(argv[3]) == "talks") {

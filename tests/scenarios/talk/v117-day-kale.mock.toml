@@ -1,0 +1,23 @@
+# The replies of v117-day-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day, friend. Arrows, a torch, a crafting kit: say what you're after."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They do that. Better buy a shield off me before you meet the next one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That's a lonely thing. A torch makes decent company. Want one?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That it's best left alone."
+first_token_ms = 600
+chunk_ms = 40

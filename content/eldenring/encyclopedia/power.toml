@@ -241,7 +241,7 @@ see = [
   "person.sellen", "people.sorcerers_of_the_academy", "place.sellia_town_of_sorcery", "place.liurnia_of_the_lakes",
   "place.ways_to_the_academy", "place.academy_of_raya_lucaria", "power.stars_and_fate",
   "power.first_masters_of_the_academy", "material.crystal_buds", "material.cracked_crystal", "material.fireflies",
-  "person.miriam", "people.crystalians", "people.joined_sorcerers", "people.miners",
+  "person.miriam", "people.crystalians", "people.joined_sorcerers", "people.miners", "power.what_the_sorceries_do",
 ]
 opens = "start"
 
@@ -251,7 +251,72 @@ kind = "power"
 title = "Teachers of sorcery and prayer"
 themes = ["sorcery", "faith", "trade"]
 entries = ["lore.powers.sorcery.teachers"]
-see = ["thing.arts_of_battle", "person.miriel", "person.thops"]
+see = [
+  "thing.arts_of_battle", "person.miriel", "person.thops", "power.what_the_prayers_do", "power.what_the_sorceries_do",
+  "power.what_the_scrolls_hold", "power.what_the_prayer_books_hold",
+]
+opens = "start"
+
+[[record]]
+id = "power.what_the_prayers_do"
+kind = "power"
+title = "What the prayers do"
+themes = ["faith"]
+entries = [
+  "lore.powers.lessons.healing",
+  "lore.powers.lessons.warding",
+  "lore.powers.lessons.striking",
+  "lore.powers.lessons.against_the_dead",
+  "lore.powers.lessons.pest_threads",
+]
+see = ["power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_sorceries_do"
+kind = "power"
+title = "What the sorceries do"
+themes = ["sorcery"]
+entries = [
+  "lore.powers.lessons.bolts",
+  "lore.powers.lessons.helps",
+  "lore.powers.lessons.night",
+  "lore.powers.lessons.blades",
+  "lore.powers.lessons.cold",
+]
+see = ["power.teachers_of_sorcery_and_prayer", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_scrolls_hold"
+kind = "power"
+title = "What the scrolls hold"
+themes = ["sorcery"]
+entries = ["lore.powers.writings.scrolls"]
+see = ["power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_prayer_books_hold"
+kind = "power"
+title = "What the prayer books hold"
+themes = ["faith"]
+entries = [
+  "lore.powers.writings.books_of_fire",
+  "lore.powers.writings.books_of_the_fingers",
+  "lore.powers.writings.books_of_the_capital",
+  "lore.powers.writings.hidden_books",
+]
+see = ["power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_arts_of_battle_do"
+kind = "power"
+title = "What the arts of battle do"
+themes = ["war", "craft"]
+entries = ["lore.powers.lessons.stances", "lore.powers.lessons.blows"]
+see = ["thing.arts_of_battle"]
 opens = "start"
 
 [[record]]

@@ -172,8 +172,8 @@ struct UnitLint {
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
   // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
   // one of a library text's tales or other wordings, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
-  // speaker would say of themselves, so it speaks to them; and so does the one on how they first met the Tarnished
-  // ("met_first", V45), which is found by topic.
+  // speaker would say of themselves, so it speaks to them; and so do the one on how they first met the Tarnished
+  // ("met_first", V45), which is found by topic, and the one on what they gave them ("gave", B217), by its name.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
     const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' || kind == 't' ? where : where + ".text";
@@ -370,7 +370,7 @@ struct UnitLint {
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
       level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at, *subject);
-      const char known = seg.mode == UnitMode::Asked || seg.id == "met_first" ? 'a' : 'k';
+      const char known = seg.mode == UnitMode::Asked || seg.id == "met_first" || seg.id == "gave" ? 'a' : 'k';
       const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? known : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
@@ -1076,8 +1076,9 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
-      "# columns. A character's first section is the state at which the fewest units are open, in full; each other\n"
-      "# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.\n"
+      "# columns. A character's first section is the state `fresh`, in full (without one, the state at which the\n"
+      "# fewest units are open); each other state says what differs from that one: + a unit open here and not there,\n"
+      "# - a unit open there and not here.\n"
       "# Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
       "# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
       "# shut for a stranger, and shown here as it stands when every memory term reads in its favour.\n";
@@ -1123,12 +1124,15 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
         if (!same) open[si].push_back(Row{"~ " + row(u), u.text});
       }
     }
-    // The state at which the fewest are open (the first of equals) stands in full; the others against it, so that a
-    // character's file holds each line once for each state that changes it, not once for every state.
+    // The game's start, `fresh`, stands in full; the others against it, so that a character's file holds each line once
+    // for each state that changes it, not once for every state. Until B206 it was the state at which the fewest are
+    // open, and a line or two that closed at a foe's fall moved it and wrote a hundred files anew.
     std::size_t base = 0;
+    const auto start = std::find_if(states.begin(), states.end(), [](const LintState& s) { return s.name == "fresh"; });
     for (std::size_t si = 1; si < states.size(); ++si) {
       if (open[si].size() < open[base].size()) base = si;
     }
+    if (start != states.end()) base = static_cast<std::size_t>(start - states.begin());
     const auto has = [](const std::vector<Row>& rows, const Row& r) { return std::find(rows.begin(), rows.end(), r) != rows.end(); };
     const auto section = [&](std::size_t si) {
       out += "\n== " + n.npc + " @ " + states[si].name + "\n";

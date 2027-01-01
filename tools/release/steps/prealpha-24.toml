@@ -1,0 +1,87 @@
+# What to test in 0.1.0-prealpha.24, drawn in the game's own picture (O265). Somebody who stands free turns to the
+# player while a talk of ours with them is open, and back at its end (O261): the first time that EldenNet sets
+# anything in the running game, on a character made for tests, with a line of the game's while they are turned (WHY
+# 2148). A merchant who has offered once lets the next reply be the player's (O287). Last, the game's own shop, looked
+# at by hand: in which order it has its goods, and what the windows of its selling and of its number of pieces are
+# told by, for prealpha.25's "Buy" and "Sell" (proposal 0024 section 10). Prealpha.23 was played on 2027-01-01. In a
+# copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
+# more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-24"
+what = "Somebody turns to you, and a look at the game's own shop"
+
+[[step]]
+title = "Your test character, and the switch"
+where = "Limgrave, the grace The First Step, with a character you made for tests. Then the menu, F5: Behaviour, Conversation."
+do = "Load the test character and go to The First Step. In the menu turn on People turn to you while you talk, and close the menu. From now on EldenNet sets which way a person's body faces in the running game, and nothing else of it. The worst we expect is a crash. The way out: turn the switch off; if he should stay turned away, load the character again."
+should = "The switch is gold and says On. Nothing else changes yet."
+button = "It is on"
+minutes = 1
+
+[[step]]
+title = "White Mask Varre turns to you"
+where = "White Mask Varre stands a few steps from the grace The First Step, in white, with a mask."
+do = "Stand at his SIDE, three steps away. Press B and say good day to him. Then walk slowly round him while he talks. Where the stones behind him are in your way, go back and round the other side. Say something more if he has finished."
+should = "His whole body turns to you within about two seconds, and again each time you have gone a good way round. His feet slide; that is known. Write into the note whether his HEAD looks at you as well."
+button = "He turned"
+minutes = 2
+
+[[step]]
+title = "And back at the end"
+where = "Beside White Mask Varre, at the grace The First Step."
+do = "Press B, then Escape, so that the talk is over. Stay and look at him for five seconds."
+should = "He turns back to where he looked before, in about two seconds, and stands there as ever."
+button = "He turned back"
+minutes = 1
+
+[[step]]
+title = "Talk, stop and talk again at once"
+where = "Beside White Mask Varre, at the grace The First Step."
+do = "Stand at his side. Press B and say something. When he has turned, press B, Escape and B again, quickly one after another, so that he is still turning back. Stay at his side and say something more."
+should = "He first finishes turning back, then turns to you again. That may take four seconds from your last key."
+button = "Again"
+minutes = 1
+
+[[step]]
+title = "The game's own talk in between"
+where = "Beside White Mask Varre, at the grace The First Step."
+do = "Press B and say something from his side. While he answers, use the GAME'S OWN talk key. Hear the game's line out and leave his talk."
+should = "He lets go of you as the game's line begins, and the game's talk runs as ever. Nothing jerks or hangs. Write into the note what he did with his body."
+button = "As ever"
+minutes = 2
+
+[[step]]
+title = "One who sits stays as he is"
+where = "Limgrave, the grace Church of Elleh, a short way north. Merchant Kale sits by the fire in the ruined church there."
+do = "Press B from his side and say good day. Walk half round him while he answers."
+should = "He stays as he sits. Nobody turns who sits, leans or lies."
+button = "He stayed"
+minutes = 1
+
+[[step]]
+title = "He listens"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press B and say four things to him that have nothing to do with his goods, one after another: the weather, a dream, your family, whatever you like."
+should = "He may bring up his goods once. After that he speaks of what YOU said."
+button = "He listened"
+minutes = 2
+
+[[step]]
+title = "The game's own shop, for its order"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with no chat box open."
+do = "Talk to him with the GAME'S OWN talk key and choose Purchase. Take a picture with F9. Move down until the goods below come into view, and take another. Then choose a thing of which he has several, so that the game asks how many, wait two seconds and go back without buying."
+should = "All of it is the game's own, as ever. The pictures tell me in which order it has his goods."
+button = "Two pictures"
+minutes = 2
+
+[[step]]
+title = "And its Sell page"
+where = "In Merchant Kale's own list, at the grace Church of Elleh."
+do = "Choose Sell, wait two seconds, and go back. Sell something you do not need if you like. Then leave his list."
+should = "The game's own page for selling opens, as ever. EldenNet notes only which window it is, for its own Sell button in the next version."
+button = "Seen"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F7 now, then close the game. Everything of this round is packed into one file in your Downloads folder: send me that one. No voice file of yours is in it, nor its name."

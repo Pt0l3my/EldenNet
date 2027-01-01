@@ -93,6 +93,11 @@ to     = "lore.figures.as_found.iji"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # its princess, whom he speaks of himself (B229)
+to      = "lore.figures.carian.ranni"
+when    = ["passed('ranni.met_in_tower')"]
+spoiler = 2
+
 [[belongs.tie]]                     # what he heralded: his general's fate, his own fact once it holds (P27)
 to = "lore.figures.redmane.radahn#fate"
 

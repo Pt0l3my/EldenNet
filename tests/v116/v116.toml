@@ -1,0 +1,91 @@
+# V116: whether somebody with a strong want presses it in every reply of a talk, and what ends that: as shipped
+# (positive), with either of two sentences in the task from the second reply on (heard, go_on), and with the line on
+# what they want left out from there on (no_want); and the merchant without the word on trade in the way he turns a
+# question aside (no_trade). docs/lore/reviews/V116 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v116/v116.toml --jobpack <folder>
+schema = 1
+name = "v116"
+
+[arm.heard]
+overrides = "arms/heard"
+
+[arm.go_on]
+overrides = "arms/go_on"
+
+[arm.no_want]
+overrides = "arms/no_want"
+
+[arm.no_trade]
+overrides = "arms/no_trade"
+
+[[run]]
+pack = "v116-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-flow-kale.toml"
+turns = [3, 4, 5, 6]
+arms = ["positive", "heard", "go_on", "no_want", "no_trade"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-flow-thops.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "go_on", "no_want"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-flow-gowry.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "go_on", "no_want"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-flow-kenneth.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "go_on", "no_want"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-quiet-kale.toml"
+turns = [3]
+arms = ["positive", "heard", "go_on"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-quiet-thops.toml"
+turns = [3]
+arms = ["positive", "heard", "go_on"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-quiet-gowry.toml"
+turns = [3]
+arms = ["positive", "heard", "go_on"]
+repeat = 4
+
+[[run]]
+pack = "v116-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v116-quiet-kenneth.toml"
+turns = [3]
+arms = ["positive", "heard", "go_on"]
+repeat = 4

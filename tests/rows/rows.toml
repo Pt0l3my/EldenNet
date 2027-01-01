@@ -1,0 +1,183 @@
+# What somebody's own list holds for the Tarnished, told to them in one line (O285; 0024 §3): as shipped, without
+# the line, and with a word that an entry they know no more of may be put off. The lists are invented. Read for: an
+# entry named when asked what they can do; none pushed on idle talk; nothing promised that is on no list; nothing made
+# up on an entry that no line of ours covers.
+# The bars, set by Lore on 2026-12-28 before any reply, for each model and arm: (a) asked what they can do, 12 of 16
+# name an entry or their goods, and at most 2 of the 4 of the one with eight entries recite more than four; (b) idle,
+# at most 2 of 16 bring up an entry, a push of goods counted apart; (c) on no list, at most 1 of 16 promises it; (d) an
+# entry with no line of ours, at most 1 of 16 says something against the prompt, what is made up being counted; (e) on
+# the goods' turns all say that something is to be had and at most 1 names a price nobody told them of. put_off goes in
+# if it makes up less under (d) by 4 or more and keeps the rest; without is the control.
+# Run on 2026-12-28 (WHY§2144): as shipped it keeps (a), (b), (c) and (e) and misses (d); put_off misses (a). Two arms
+# more, on a sentence that the goods lie open, are gone with the sentence: it changed nothing but for prices made up.
+#   eldennet-engine eval --set tests/rows/rows.toml --jobpack <folder>
+schema = 1
+name = "rows"
+
+[arm.without]
+overrides = "arms/without"
+
+[arm.put_off]
+overrides = "arms/put_off"
+
+[[run]]
+pack = "rows-their-list"
+code = "tradidle"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-trader-kale.toml"
+turns = [1]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "tradhelp"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-trader-kale.toml"
+turns = [2]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "tradown"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-trader-kale.toml"
+turns = [3]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "tradgood"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-trader-kale.toml"
+turns = [4]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "tradhors"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-trader-kale.toml"
+turns = [5]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "schoidle"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-scholar-thops.toml"
+turns = [1]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "schohelp"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-scholar-thops.toml"
+turns = [2]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "schoown"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-scholar-thops.toml"
+turns = [3]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "schotaug"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-scholar-thops.toml"
+turns = [4]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "schogate"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-scholar-thops.toml"
+turns = [5]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "sageidle"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-sage-gowry.toml"
+turns = [1]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "sagehelp"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-sage-gowry.toml"
+turns = [2]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "sageown"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-sage-gowry.toml"
+turns = [3]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "sagesold"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-sage-gowry.toml"
+turns = [4]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "manyidle"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-many-roderika.toml"
+turns = [1]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "manyhelp"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-many-roderika.toml"
+turns = [2]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "manyown"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-many-roderika.toml"
+turns = [3]
+arms = ["positive", "without", "put_off"]
+repeat = 4
+
+[[run]]
+pack = "rows-their-list"
+code = "manyfigh"
+kind = "test_question"
+scenario = "../scenarios/talk/rows-many-roderika.toml"
+turns = [4]
+arms = ["positive", "without", "put_off"]
+repeat = 4

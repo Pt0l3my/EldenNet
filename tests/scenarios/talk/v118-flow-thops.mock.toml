@@ -1,0 +1,28 @@
+# The replies of v118-flow-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Not at all. I'd be in my own seat at the academy, had I but a spare key. You haven't seen one?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They're poor ones. The academy has better. One key, and I'd bring you a box of them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That's hard. I still see my desk quite clearly. A second key, that's all it wants."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I read what I have twice. A key would open a whole library, you know."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A key to the academy, if you ever come by a second one."
+first_token_ms = 600
+chunk_ms = 40

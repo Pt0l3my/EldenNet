@@ -21,21 +21,48 @@ namespace en::overlay::beside {
 
 // offers.screen (Settings › Interface).
 enum class When : std::uint8_t {
-  Near,   // whenever the game itself offers to talk with them, in a talk, and with the key
-  Talk,   // in a talk with them, and while its key is held near them
-  Key,    // while its key is held alone
+  Near,  // whenever the game itself offers to talk with them, and in a talk
+  Talk,  // in a talk with them
+  Key,   // with its key alone
   Never,
 };
-[[nodiscard]] bool shows(When when, const proto::PersonMenu& m, bool held) noexcept;
+// `asked`: what the key said last beside this person, whatever the setting says by itself: shown, or put away (a press
+// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu.
+[[nodiscard]] bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept;
+
+// What the key says, for as long as they are at hand: another person starts anew, and so does one who was gone for a
+// while (a look or two without them, as their list is read again, is no leave).
+class Asked {
+ public:
+  static constexpr std::uint64_t kGoneMs = 3000;
+  // With each model: whom the screen would stand beside now, if anybody.
+  void look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept;
+  // The key went down, while the screen was `shown` or not. Nothing with nobody there.
+  void press(bool shown) noexcept;
+  void forget() noexcept { asked_.reset(); }
+  [[nodiscard]] std::optional<bool> asked() const noexcept { return asked_; }
+
+ private:
+  std::optional<bool> asked_;
+  proto::ChrHandle who_;
+  std::uint64_t seen_ms_ = 0;
+  bool here_ = false;
+};
 
 // The list as GraceUI takes it (set_panel_list): the name over the entries, each whole within GraceUI's limits.
 [[nodiscard]] std::string list_of(const proto::PersonMenu& m);
+// The goods, which are to look at, with a button that leads to the game's own page of them (D541; the owner,
+// 2027-01-01), where EldenNet may open that page (PersonMenu::way_in); as they were where there is no room for it.
+[[nodiscard]] std::string to_buy(std::string_view goods);
+// The good whose row was pressed, by the number its shop has for it; none of another list's row.
+[[nodiscard]] std::optional<std::uint32_t> good_of(std::string_view row) noexcept;
 
 // Whom the screen stands beside. `tall_m` is where their head ends, 0 for most people's.
 struct Who {
   std::uint64_t panel = 0;  // 0: no screen
   proto::ChrHandle body;
   float tall_m = 0.0f;
+  float scale = 1.0f;  // of the screen's own size in the world (offers.size)
   friend bool operator==(const Who&, const Who&) = default;
 };
 inline constexpr float kTallM = 1.7f;    // most people's
@@ -66,13 +93,20 @@ class Stand {
   [[nodiscard]] Counts counts() const noexcept {
     return {placed_.load(std::memory_order_relaxed), refused_.load(std::memory_order_relaxed)};
   }
+  // From where the camera saw them in the newest place, for the log: how far off, and its whole vertical angle.
+  struct View {
+    std::uint32_t cm = 0, tenths_deg = 0;
+  };
+  [[nodiscard]] View view() const noexcept {
+    return {cm_.load(std::memory_order_relaxed), tenths_deg_.load(std::memory_order_relaxed)};
+  }
 
  private:
   bool put(const proto::RenderFeed& feed, const Who& w) noexcept;
   std::atomic<Put> put_{nullptr};
   GraceUiConsumer me_{};
   proto::Latest<Who> who_;
-  std::atomic<std::uint32_t> placed_{0}, refused_{0};
+  std::atomic<std::uint32_t> placed_{0}, refused_{0}, cm_{0}, tenths_deg_{0};
 };
 
 }  // namespace en::overlay::beside

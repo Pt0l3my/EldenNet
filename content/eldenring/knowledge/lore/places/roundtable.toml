@@ -92,3 +92,19 @@ review  = "B196-any-news"
     when    = ["world('erdtree_burned')"]
     spoiler = 2
     text    = "The talk at the Roundtable Hold, as everywhere, is of the burning of the Erdtree."
+
+# B216: where a road goes, asked at the Hold.
+[[entry]]
+id      = "lore.places.roundtable.way_out"
+audience = ["home:roundtable", "faction:roundtable"]
+when    = ["true"]
+spoiler = 0
+topics  = ["road out of the hold", "way out of the hold"]
+near    = ["road go", "road lead", "which road", "any road", "how do I go", "how do I get out"]
+src     = ["lore-note:places.roundtable.way_out"]
+lexicon = ["Roundtable", "Hold"]
+by_name = true
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "No road leads out of the Roundtable Hold: a Tarnished goes out by grace, to a place where they have rested before."

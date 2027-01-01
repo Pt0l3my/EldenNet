@@ -1,0 +1,89 @@
+# kale: what is told of a place whose keeper is beaten (B208; docs/lore/reviews/B208 on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b208-gone-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b208-gone-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b208_limgrave_after"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is in Groveside Cave?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The beastman who kept the back"]
+prompt_lacks = ["keeps the back of it"]
+
+[[step]]
+do = "say"
+text = "Is there anything in the Limgrave Tunnels?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["The troll that held the deepest chamber"]
+prompt_lacks = ["a troll holds"]
+
+[[step]]
+do = "say"
+text = "What lives in Highroad Cave?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["The golem that guarded"]
+prompt_lacks = ["guards the last chamber"]
+
+[[step]]
+do = "say"
+text = "Have you heard of the Murkwater Catacombs?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["The great warden of the graves is gone"]
+prompt_lacks = ["waits in the last hall"]

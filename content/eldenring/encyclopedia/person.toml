@@ -9,7 +9,7 @@ kind = "person"
 title = "Rennala"
 themes = ["rule", "sorcery"]
 regions = ["raya_lucaria", "liurnia"]
-entries = ["lore.figures.carian.rennala", "lore.places.liurnia.rule"]
+entries = ["lore.figures.carian.rennala", "lore.figures.carian.ranni", "lore.places.liurnia.rule"]
 see = [
   "person.queen_marika", "person.shardbearers", "person.radagon", "person.radahn", "event.wars_of_the_lake_country",
   "people.sorcerers_of_the_academy", "place.liurnia_of_the_lakes", "place.caria_manor",

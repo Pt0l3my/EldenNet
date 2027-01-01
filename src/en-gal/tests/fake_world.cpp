@@ -743,7 +743,8 @@ void FakeWorld::build_image(const WorldOptions& options) {
                       "icon = { off = 0x24, ty = \"i32\" } }\n"
                       "[wares.goods]\nkind = 3\ntab = \"tools\"\ntabs = { keys = [1, 9], sorceries = [5] }\ninfos = [11]\nwords = [13, 12]\n"
                       "[wares.goods.sheet]\nslot = 1\nrows = 3\nrow_size = 0x20\nstatus = \"confirmed\"\n"
-                      "fields = { icon = { off = 0x10, ty = \"u16\" }, group = { off = 0x13, ty = \"u8\" } }\n"
+                      "fields = { icon = { off = 0x10, ty = \"u16\" }, group = { off = 0x13, ty = \"u8\" }, "
+                      "order = { off = 0x18, ty = \"i32\" } }\n"
                       "[wares.weapons]\nkind = 0\ntab = \"melee\"\nby_number = [1000, 1000]\ntabs = { shields = [1] }\nwords = [14]\n"
                       "[wares.weapons.sheet]\nslot = 2\nrows = 2\nrow_size = 0x40\nstatus = \"confirmed\"\n"
                       "fields = { icon = { off = 0x2E, ty = \"u16\" } }\n\n");

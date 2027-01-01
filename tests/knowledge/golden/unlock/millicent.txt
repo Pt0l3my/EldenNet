@@ -1,19 +1,20 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== millicent @ after_godrick
+== millicent @ fresh
 self - - s0 text pain
     The sickness has taken every thought of the road from you: you want only for the pain to ease, and all you can
     picture beyond this church is clean air, somewhere the rot has not reached.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
-    A few bears grow to a monstrous size, and nothing else in the woods will face one.
+    Runebears are bears grown to a monstrous size, and nothing else in the woods will face one.
 known topic fact s0 text lore.beasts.birds.birds
     Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.grazers.herds
@@ -58,6 +59,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.daily.weather
     Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
     The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
@@ -70,7 +73,7 @@ known topic fact s0 text lore.customs.faith.churches#priests
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
-    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+    The Night's Cavalry, riders in black armour, hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
 known topic fact s0 text lore.customs.roads.perils
@@ -91,7 +94,7 @@ known topic fact s0 text lore.customs.roads.climbing
     Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
     round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+    Runes are the land's coin: every price is reckoned in runes, and in nothing else.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
@@ -104,6 +107,11 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -111,6 +119,9 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.history.age_of_the_tree.before_the_war
+    Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
+    the dead went to their rest.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -123,6 +134,9 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
 known topic fact s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -154,6 +168,8 @@ known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
@@ -205,13 +221,14 @@ known topic fact s0 text lore.powers.grace.tarnished#why
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v2 lore.powers.grace.road#on
-    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
+known topic fact s0 v0 lore.powers.grace.road#on
+    The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
+    the Stormgate.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The world was ordered by the Elden Ring, which the queen bore. It is broken now.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
-    Ring was broken.
+    The great shards of the Elden Ring are called Great Runes. The demigods who took them up when the Ring was broken
+    are called shardbearers.
 known topic fact s0 text lore.powers.ring_and_runes.ring#lord
     An Elden Lord rules all the Lands Between at the queen's side. Marika has had two, Godfrey first and then Radagon,
     and there has been none since.
@@ -234,6 +251,39 @@ known topic fact s0 text lore.things.crafts.tailoring
     Tarnished see to it while they rest at grace.
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
+known topic fact s0 text lore.things.wares.for_the_road#telescope
+    A telescope brings far-off things close to the eye. It is good for looking, and for nothing else.
+known topic fact s0 text lore.things.wares.for_the_road#crafting_kit
+    A crafting kit is a bag of small tools. With it a traveller can make arrows, pots to throw and remedies out of what
+    the land gives, as recipe books teach.
+known topic fact s0 text lore.things.wares.for_the_road#clay_pot
+    The clay pots that traders sell are for throwing. A maker fills one with fire or poison, it breaks on a foe, and
+    afterwards it is whole again.
+known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
+    Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
+known topic fact s0 text lore.things.wares.for_the_road#signs_herb
+    The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
+known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
+    Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
+known topic fact s0 text lore.things.wares.for_makers#ruin_bits
+    The bits of old ruins that traders sell can be thrown at a foe, or worked into glowing stones to mark a path.
+known topic fact s0 text lore.things.wares.for_makers#glass_shards
+    The glass shards that some traders sell glitter, and that is all they do.
+known topic fact s0 text lore.things.wares.arms#estoc
+    An estoc is a long, narrow sword made for thrusting.
+known topic fact s0 text lore.things.wares.arms#buckler
+    A buckler is a small, light shield. It strikes a blow aside quicker than a bigger one, but merely held up it stops
+    less.
+known topic fact s0 text lore.things.wares.arms#fist_wrap
+    Studded fist wraps are worn on both hands, and their spikes make a foe bleed.
+known topic fact s0 text lore.things.wares.arms#heavy_arrows
+    Heavy arrows are made for the greatest bows, and fit no other.
+known topic fact s0 text lore.things.wares.arms#heavy_bolts
+    Heavy bolts are made for crossbows so big that few can carry one, and fit nothing smaller.
+known topic fact s0 text lore.things.wares.arms#leather_shield
+    A large leather shield stops most of a blow, and can strike one aside at the right moment.
 known topic fact s0 text lore.things.wayside.pointing_statues
     By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
     the nearest catacomb, and a light runs from it when it is touched.
@@ -245,16 +295,17 @@ known topic rumour s0 text lore.beasts.birds.birds#warhawks
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
 known topic rumour s0 text lore.beasts.dragons.dragons#hearts
-    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
+    Some warriors eat a dragon's heart to take its power, which is called dragon communion, and are said to lose their
+    own shape for it in the end.
 known topic rumour s0 text lore.beasts.horrors.deathbirds
     On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
     is gone.
 known topic rumour s0 text lore.beasts.horrors.tree_wardens
-    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
-    strikes down whoever comes to the tree. Fire hurts it most.
+    By many of the minor Erdtrees stands an Erdtree Avatar, a huge, headless thing like a walking tree stump, with a
+    great staff. It strikes down whoever comes to the tree. Fire hurts it most.
 known topic rumour s0 text lore.beasts.horrors.poison_flowers
-    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
-    poison dust, and fire is the best thing against them.
+    The great flowers called Miranda feed on flesh, and grow in ruins and wet woods, with small ones creeping about
+    them. They scatter a poison dust, and fire is the best thing against them.
 known topic rumour s0 text lore.beasts.horrors.imps
     Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
     until someone comes near.
@@ -280,15 +331,28 @@ known topic rumour s0 text lore.beasts.the_dead.risen#rotting
     Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
     dull, and are dangerous by their number.
 known topic rumour s0 text lore.beasts.vermin.scarabs
-    Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+    Scarabs are beetles that roll a shining ball before them. They flee from travellers, and leave something of worth
+    behind when caught.
 known topic rumour s0 text lore.beasts.vermin.pests
-    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
-    many arms. They make those spears themselves, so they are no mere beasts.
+    The pests are pale creatures like prawns as tall as a man. They crawl about the lands touched by the scarlet rot,
+    with spears in their many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.beasts.wolves_and_hounds.lions
     Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic rumour s0 text lore.customs.burial.rites#watchdogs
-    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
-    them.
+    The stone guardians of the catacombs are called watchdogs, though they are made in the shape of great cats, and imps
+    creep about in the dark near them.
+known topic rumour s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic rumour s0 text lore.customs.counsel.general
+    It takes a rider, or many at once, to beat Radahn: he is held to be more than a match for any one warrior, and
+    shoots great arrows from far across the sands.
+known topic rumour s0 text lore.customs.counsel.swamp_commander
+    A rider can outrun all the shades that O'Neil calls up with his standard, and those that are struck down don't rise
+    again.
+known topic rumour s0 text lore.customs.counsel.night_riders
+    A black rider of the Night's Cavalry falls when the horse under him is killed. Whoever stays close to him then has
+    the best of it: given room, he calls up another horse.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -306,7 +370,8 @@ known topic rumour s0 text lore.customs.war.hosts_at_war#fields
 known topic rumour s0 text lore.customs.war.hosts_at_war#surgeons
     Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic rumour s0 text lore.customs.war.arenas
-    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+    A great round arena, the Limgrave Colosseum, stands in the north of Limgrave, and there are others in the lands
+    beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.customs.war.arenas#wardens
@@ -360,8 +425,8 @@ known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 known topic rumour s0 v0 lore.figures.dragons.greyll#seen
     On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
     Its name is Greyll.
-known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
@@ -379,6 +444,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
 known topic rumour s0 text lore.figures.redmane.oneil
     O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
     was last seen with his standard, in the swamp of Aeonia.
+known topic rumour s0 text lore.history.age_of_the_tree.plenty
+    Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
+    It was soon over, and now all one can do is ask.
 known topic rumour s0 text lore.history.shattering.malenias_march#cleanrot
     The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them,
     though they knew that her rot would have them all in time.
@@ -427,8 +495,8 @@ known topic rumour s0 text lore.peoples.soldiery.kaiden
     The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
     riders.
 known topic rumour s0 text lore.peoples.soldiery.helmed
-    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
-    fight is near.
+    There are huge madmen who go about with the whole head locked in a great round helm, and are called pumpkin heads
+    for it. They are quiet enough until a fight is near.
 known topic rumour s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic rumour s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -471,14 +539,15 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#dunes
 known topic rumour s0 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 known topic rumour s0 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+    Before the Caelid Colosseum, the arena in the north of Caelid, sits a jar of huge size, and whoever greets it is put
+    to the proof.
 known topic rumour s0 text lore.places.caelid.caves#abandoned
     The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a
     fallen tree. The scarlet rot has filled it.
-known topic rumour s0 text lore.places.caelid.caves#gaol_cave
+known topic rumour s0 v0 lore.places.caelid.caves#gaol_cave
     The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of
     his wits is at the back of it.
-known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
+known topic rumour s0 v0 lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
 known topic rumour s0 v0 lore.places.caelid.caves#caelem
@@ -489,7 +558,7 @@ known topic rumour s0 text lore.places.caelid.caves#forsaken
 known topic rumour s0 text lore.places.caelid.tombs#caelid_tomb
     The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors.
     Skeletons walk there among poison flowers.
-known topic rumour s0 text lore.places.caelid.tombs#lesser_tree
+known topic rumour s0 v0 lore.places.caelid.tombs#lesser_tree
     The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the
     last hall.
 known topic rumour s0 text lore.places.caelid.tombs#war_dead
@@ -527,7 +596,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights#fort
     Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
 known topic rumour s0 text lore.places.dragonbarrow.heights#tower
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
-known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
@@ -552,7 +621,7 @@ known topic rumour s0 text lore.places.gelmir.heat
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
@@ -562,14 +631,16 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
     stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
-known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
-known topic rumour s1 v1 lore.places.limgrave.talk#now
-    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
+known topic rumour s0 v0 lore.places.limgrave.talk#now
+    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
+    down whole.
 known topic rumour s0 text lore.places.limgrave.animals
     The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic rumour s0 text lore.places.liurnia.lake_country
@@ -591,7 +662,7 @@ known topic rumour s0 text lore.places.mountaintops.animals
     snow.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
-    to one who carries the academy's key.
+    to one who carries the academy's glintstone key.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -624,11 +695,14 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic rumour s0 text lore.powers.grace.called_back
     What brought the Tarnished back is grace: it showed itself to them again, even to those who lay dead in other lands.
+known topic rumour s0 text lore.powers.lessons.pest_threads#pest_threads
+    The prayer called pest threads throws a bundle of threads that seek out a foe. It does most to a big one, for they
+    pass through it and wound it again and again.
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
-    The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+    Spirit ashes, the ashes of the dead, can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 known topic rumour s0 text lore.powers.spirits.ashes#glovewort
@@ -665,19 +739,44 @@ known topic rumour s0 text lore.things.wayside.skulls
     Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
     open.
 
+== millicent @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
++ known topic rumour s1 v2 lore.powers.grace.road#on
+    With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
+
 == millicent @ after_mohg
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -689,6 +788,12 @@ known topic rumour s0 text lore.things.wayside.skulls
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -699,15 +804,21 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 
 == millicent @ after_morgott
-= as @ after_godrick
+= as @ fresh
 - self - - s0 text pain
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + self - - s2 text on_plateau
     You are going north to follow the path Malenia took after her battle with General Radahn. She has not been seen
@@ -721,10 +832,14 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s1 text met_first
     You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned
     them to keep away.
++ known topic fact s1 text gave
+    In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -738,6 +853,12 @@ known topic rumour s0 text lore.things.wayside.skulls
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -746,6 +867,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -765,17 +895,26 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ after_radahn
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -787,17 +926,35 @@ known topic rumour s0 text lore.things.wayside.skulls
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 
 == millicent @ after_rykard
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -808,17 +965,21 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 
 == millicent @ ashen
-= as @ after_godrick
+= as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -829,6 +990,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -842,6 +1005,10 @@ known topic rumour s0 text lore.things.wayside.skulls
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
@@ -856,15 +1023,27 @@ known topic rumour s0 text lore.things.wayside.skulls
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
 
 == millicent @ capital_reached
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -875,30 +1054,38 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 
 == millicent @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 - self - - s0 text pain
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + self - - s2 text armed
     This Tarnished brought you the needle that holds your rot back, and then a made limb to fight with.
 + self - - s3 text snows
-    You have come as far as the Mountaintops of the Giants, and you are bound further north still. Malenia is there, and
-    you mean to give back to her what she once had and let go: a mind of her own, which the rot could not rule.
+    You have come to the Mountaintops of the Giants. You believe Malenia is at the Haligtree, hidden in this north, and
+    you look for a fort beyond the valley's ruins, whose master had a medallion that opens the way. You mean to give her
+    back what she let go: a mind of her own, which the rot could not rule.
 + known asked fact s1 text me_origin
     Little of your life before the sickness has come back to you, and who your people were has not.
 + known topic fact s1 text met_first
     You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned
     them to keep away.
++ known topic fact s1 text gave
+    In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -907,6 +1094,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -920,6 +1109,10 @@ known topic rumour s0 text lore.things.wayside.skulls
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
@@ -932,6 +1125,15 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -975,20 +1177,34 @@ known topic rumour s0 text lore.things.wayside.skulls
     it.
 + known topic fact s3 text lore.places.mountaintops.snows#stargazers
     The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ festival
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -998,70 +1214,44 @@ known topic rumour s0 text lore.things.wayside.skulls
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
 
-== millicent @ fresh
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
-    the Stormgate.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-+ known topic rumour s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
-
 == millicent @ lake_no_rune
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
     Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-+ known topic rumour s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
 
 == millicent @ late_on
-= as @ after_godrick
+= as @ fresh
 - self - - s0 text pain
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.general
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.caelid.caves#gaol_cave
+- known topic rumour s0 v0 lore.places.caelid.caves#crystal_tunnel
 - known topic rumour s0 v0 lore.places.caelid.caves#caelem
+- known topic rumour s0 v0 lore.places.caelid.tombs#lesser_tree
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 - known topic rumour s0 v0 lore.places.caelid.talk#now
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#barrow_cave
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.talk#now
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.leyndell.peril#streets
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + self - - s2 text on_plateau
@@ -1074,6 +1264,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s1 text met_first
     You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned
     them to keep away.
++ known topic fact s1 text gave
+    In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1088,6 +1280,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
 + known topic rumour s1 v1 lore.figures.dragons.greyll#seen
     The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1095,14 +1289,26 @@ known topic rumour s0 text lore.things.wayside.skulls
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.caelid.caves#gaol_cave
+    The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east
+    of Fort Gael, and it is full of cells.
++ known topic rumour s1 v1 lore.places.caelid.caves#crystal_tunnel
+    The beast that came down with a star is gone from the bottom of the Sellia Crystal Tunnel. The tunnel is a mine in
+    the rock near Sellia, and miners still cut crystal there beside creatures of the rot.
 + known topic rumour s1 v1 lore.places.caelid.caves#caelem
     The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
     stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
     watch.
++ known topic rumour s1 v1 lore.places.caelid.tombs#lesser_tree
+    The two great stone cats are gone from the last hall of the Minor Erdtree Catacombs. The catacombs lie under
+    Caelid's lesser Erdtree, and imps live in them.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#barrow_cave
+    The two beastmen with blades are gone from the back of Dragonbarrow Cave. The cave is in the cliff below the lesser
+    Erdtree of the Dragonbarrow, and wolves and bears have it.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.
@@ -1115,6 +1321,10 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s3 v1 lore.places.leyndell.peril#streets
     Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
     monsters.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
     The talk in Limgrave, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.liurnia.talk#now
@@ -1127,6 +1337,15 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1146,17 +1365,16 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ midway
-= as @ after_godrick
+= as @ fresh
 - self - - s0 text pain
-- known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 text lore.customs.counsel.swamp_commander
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-- known topic rumour s1 v1 lore.places.limgrave.castle#lord
-- known topic rumour s1 v1 lore.places.limgrave.castle#warden
-- known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + self - - s2 text on_plateau
     You are going north to follow the path Malenia took after her battle with General Radahn. She has not been seen
@@ -1171,23 +1389,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s1 text met_first
     You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned
     them to keep away.
++ known topic fact s1 text gave
+    In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
-+ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
-    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
-+ known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-+ known topic rumour s0 v0 lore.places.limgrave.talk#now
-    The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
-    down whole.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1196,6 +1406,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1215,17 +1434,31 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ two_runes
-= as @ after_godrick
-- known topic rumour s1 v2 lore.powers.grace.road#on
+= as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
++ known topic rumour s1 v1 lore.places.limgrave.talk#now
+    The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within

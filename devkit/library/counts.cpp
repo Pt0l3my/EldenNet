@@ -192,7 +192,7 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
   give({EN_DK_TALLY_TALKS, {talks.refused}, {c.scripts, talks.unread, talks.again, c.calls, c.lost, talks.maps_unread}});
   for (const auto& k : c.kinds) give({EN_DK_TALLY_CALL, {k.bank, k.kind}, {k.scripts, k.times, k.least, k.most}});
   for (const auto& n : c.numbers) {
-    give({EN_DK_TALLY_NUMBER, {n.bank, n.kind, named(n.place)}, {n.known, n.unknown, n.rows, n.texts, n.small}});
+    give({EN_DK_TALLY_NUMBER, {n.bank, n.kind, named(n.place)}, {n.known, n.unknown, n.rows, n.texts, n.small, n.parts}});
   }
   for (const auto& q : c.questions) {
     give({EN_DK_TALLY_QUESTION, {named(q.question)}, {q.scripts, q.least, q.most, q.before}});
@@ -228,6 +228,14 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
   for (const auto& x : c.stays) {
     const auto& n = x.scripts;
     give({EN_DK_TALLY_STAYS, {named(x.stir), named(x.calling), named(x.question), x.with}, {n[0], n[1], n[2], n[3], n[4]}});
+  }
+  for (const auto& x : c.done) give({EN_DK_TALLY_DONE, {x.bank, x.kind}, {x.scripts}});
+  for (const auto& x : c.sought) {
+    give({EN_DK_TALLY_SOUGHT, {static_cast<std::int32_t>(x.what), named(x.of), named(x.with)}, {x.n[0], x.n[1], x.n[2], x.n[3]}});
+  }
+  for (const auto& x : c.near) {
+    give({EN_DK_TALLY_NEAR, {static_cast<std::int32_t>(x.what) + (x.sought ? 10 : 0), named(x.of), static_cast<std::int32_t>(x.how), x.with},
+          {x.n[0], x.n[1], x.n[2], x.n[3]}});
   }
   return give.done();
 }

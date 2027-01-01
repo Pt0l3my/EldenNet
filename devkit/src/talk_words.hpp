@@ -84,7 +84,7 @@ struct TalkKnown {
     bool once = false;                // what the player does: it answers but one of the script's steps
   };
   std::function<std::optional<bool>(std::uint32_t flag)> flag;
-  std::function<Answer(std::int64_t question)> other;
+  std::function<Answer(std::int64_t question, std::span<const std::int64_t> given)> other;  // the last number first, 0 for one not known
   std::function<std::optional<Clock>(std::int64_t question)> clock;
   std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
   // For one that goes every way that may be: what stands for it. A flag that isn't known then stands for itself.
@@ -138,6 +138,8 @@ class TalkWords {
   // A question, and a number that its answer is held against; none for one with a part behind the point.
   std::vector<std::pair<std::int64_t, std::optional<std::int64_t>>> compared;
   std::vector<TalkHeld> held;  // all that is asked, in its order; kept only where nothing is known of the game
+  static constexpr std::int64_t kAsksCalled = -1;
+  bool tells_called = false;   // `held` tells also of how the machine called stands, as if it were a question of this number
   std::vector<double> later;   // seconds until a clock that was held against a number comes to it
 
  private:

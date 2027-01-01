@@ -238,7 +238,7 @@ mood = "sore, sorry for himself"
 journey_title = "The errand"
 journey = "He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor."
 [stages.self]
-seeks = ["Have his keepsake carried to the lady of the manor", "Be pitied, and patched up if possible"]
+seeks = ["Have the castanets carried to the lady of the manor", "Be pitied, and patched up if possible"]
 
 [[stages]]
 id = "last_shop"

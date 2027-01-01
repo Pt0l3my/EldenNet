@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.frenzy.yellow_madness"
-audience = ["kind:learned~rumour"]
+audience = ["kind:learned~rumour", "faction:carian~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["madness", "yellow flame", "yellow eyes", "eyes yellow", "frenzy", "frenzied flame", "flame of frenzy"]

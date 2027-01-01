@@ -45,7 +45,8 @@ def answer(text, i=-1):
 
 
 def packed_as_eldennet_does(files):
-    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
+    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, the pictures behind it as they are,
+    and a plain header last."""
     def number(n):
         if n < 0x80:
             return bytes([n])
@@ -53,29 +54,50 @@ def packed_as_eldennet_does(files):
 
     lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": 1 << 16, "lc": 3, "lp": 0, "pb": 2}
     pack = lzma.LZMACompressor(lzma.FORMAT_RAW, filters=[lzma1])
-    held = {n: t for n, t in files.items() if t}
-    whole = b"".join(held.values())
-    stream = pack.compress(whole) + pack.flush()
-    head = bytes([1, 4, 6, 0, 1, 9]) + number(len(stream)) + bytes([0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5, 93])
-    head += struct.pack("<I", 1 << 16) + bytes([12]) + number(len(whole)) + bytes([0, 8, 13]) + number(len(held))
-    if len(held) > 1:
-        head += bytes([9]) + b"".join(number(len(t)) for t in list(held.values())[:-1])
-    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in held.values()) + bytes([0, 0, 5])
+    logs = [t for n, t in files.items() if t and not n.endswith(".jpg")]
+    pictures = [t for n, t in files.items() if t and n.endswith(".jpg")]
+    held = [of for of in (logs, pictures) if of]
+    parts = len(held)
+    streams = ([pack.compress(b"".join(logs)) + pack.flush()] if logs else []) + ([b"".join(pictures)] if pictures else [])
+    head = bytes([1, 4, 6, 0, parts, 9]) + b"".join(number(len(s)) for s in streams) + bytes([0, 7, 11, parts, 0])
+    if logs:
+        head += bytes([1, 0x23, 3, 1, 1, 5, 93]) + struct.pack("<I", 1 << 16)
+    if pictures:
+        head += bytes([1, 1, 0])
+    head += bytes([12]) + b"".join(number(sum(map(len, of))) for of in held)
+    head += bytes([0, 8, 13]) + b"".join(number(len(of)) for of in held)
+    if len(logs) + len(pictures) > parts:
+        head += bytes([9]) + b"".join(number(len(t)) for of in held for t in of[:-1])
+    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in logs + pictures) + bytes([0, 0, 5])
     names = b"\0" + "".join(n + "\0" for n in files).encode("utf-16-le")
     head += number(len(files)) + bytes([17]) + number(len(names)) + names
-    if len(held) != len(files):
+    if (none := len(files) - len(logs) - len(pictures)) != 0:
         bits = bytearray((len(files) + 7) // 8)
         for i, t in enumerate(files.values()):
             bits[i // 8] |= 0 if t else 0x80 >> i % 8
-        none = len(files) - len(held)
         head += bytes([14]) + number(len(bits)) + bytes(bits)
         head += bytes([15]) + number((none + 7) // 8) + (((1 << none) - 1) << -none % 8).to_bytes((none + 7) // 8, "big")
     head += bytes([0, 0])
-    first = struct.pack("<QQI", len(stream), len(head), zlib.crc32(head))
-    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + stream + head
+    first = struct.pack("<QQI", sum(map(len, streams)), len(head), zlib.crc32(head))
+    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + b"".join(streams) + head
 
 
 class PlayTest(unittest.TestCase):
+    def test_the_archive_that_a_test_lists_end_makes_has_its_pictures_as_they_are(self):
+        # F7 past a list's last step: the logs in one part, the pictures in another, unpacked (O281).
+        logs = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "GraceUI/graceui.log": b"GRACEUI boot\n"}
+        pictures = {"pictures/step-1.jpg": bytes(range(256)) * 9, "pictures/step-2.jpg": b"\xff\xd8two"}
+        for files in ({**logs, **pictures}, pictures, {"eldennet.log": b"one"}, {"one.jpg": b"\xff\xd8"}):
+            self.assertEqual(packed.read_7z(packed_as_eldennet_does(files)), files)
+        whole = packed_as_eldennet_does({**logs, **pictures})
+        refused = 0
+        for i in range(len(whole)):  # a byte of it changed, wherever: refused, or one that no file's bytes hang on
+            try:
+                self.assertEqual(packed.read_7z(whole[:i] + bytes([whole[i] ^ 0x55]) + whole[i + 1:]), {**logs, **pictures})
+            except ValueError:
+                refused += 1
+        self.assertGreater(refused, len(whole) - 8)
+
     def test_the_archive_that_pack_all_logs_makes_is_read_as_the_folder_is(self):
         files = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "crashes/crash-1.json": b"{}",
                  "GraceUI/graceui.log": b"GRACEUI boot\n"}
@@ -251,7 +273,7 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=stay question=27 asked=same with=0 times=1 calling=1",
                 "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=1",
                 "game_lines what=stay question=15 asked=bare times=1",
-                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900 offers=3 chose=2 on_offer=2",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900 offers=3 chose=2 on_offer=2 picked=3 picked_on_offer=2",
                 "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700 offers=2 chose=1 on_offer=0",
                 "game_lines what=said named=0 said=0 first=0 in_order=0 known_ms=0 first_ms=0 offers=0 chose=1 on_offer=0 none=late",
                 "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
@@ -283,6 +305,8 @@ class PlayTest(unittest.TestCase):
                   "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
                   "Choices that the game's own number showed: 4; the answers on offer were known for 3, and 2 of these were "
                   "one of them.",
+                  "Choices that the window's own number showed: 3; the answers on offer were known for 3, and 2 of these "
+                  "were one of them.",
                   "Talks with somebody whose body the readings didn't have: 1.",
                   "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
                   "15:bare:- (2), c27:same:0 (1).",
@@ -302,7 +326,7 @@ class PlayTest(unittest.TestCase):
                 "mute=1 asks=9-14", "own_list what=known row=31 lists=4 entries=9 held=4 flags=12 questions=1 ms=300 talk=2",
                 "own_list what=late row=32 lists=0 entries=0 held=0 flags=0 questions=0 ms=8000",
                 "wares what=tables state=ready",
-                "wares what=goods asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
+                "wares what=goods asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 bare=2 icons=20 "
                 "goods=25 weapons=8 armour=4 unknown=1 ms=400",
                 "wares what=unread asked=9 rows=0 held=0 unsure=0 nameless=0 strange=0 flagged=0 finite=0 odd=0 icons=0 ms=9",
                 "wares what=shown asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
@@ -310,6 +334,13 @@ class PlayTest(unittest.TestCase):
                 "wares what=place of=goods place=48 own=1 looked=88 rows=64 held=64 numbers=50 pictured=49",
                 "wares what=place of=weapons place=190 own=1 looked=300 rows=64 held=64 numbers=60 pictured=3",
                 "wares what=place of=weapons place=192 own=0 looked=300 rows=64 held=64 numbers=60 pictured=58",
+                "wares what=order of=goods place=32 own=1 holds=1 "
+                "rows=64 held=60 numbers=58 sorts=9 runs=11 chance=47 back=20",
+                "wares what=order of=weapons place=8 own=1 holds=0 "
+                "rows=64 held=64 numbers=3 sorts=20 runs=50 chance=55 back=9",
+                "wares what=order of=weapons place=12 own=0 holds=1 "
+                "rows=64 held=64 numbers=64 sorts=20 runs=22 chance=55 back=9",
+                "wares what=across kinds=1 rows=60 runs=7 chance=40 tools=1 upgrades=3 keys=2",
                 "said_again what=asked conv=1 reply=2 n=1", "said_again what=anew conv=1 reply=2 n=1",
                 "said_again what=left_out conv=1 reply=2 n=1", "said_again what=kept conv=1 reply=3 n=2"]
         a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
@@ -319,7 +350,14 @@ class PlayTest(unittest.TestCase):
                   "A shop's goods read 1 time, first after 0.4 s; the fullest has 38 rows (25 goods, 8 weapons, 4 armour, 1 "
                   "unknown), 21 for sale, 9 that run out, 1 without a name, 2 paid otherwise.",
                   "Against the places in the shops' table: 3 rows where the number of pieces and the flag that counts them "
-                  "don't fit together, 1 of no known kind.",
+                  "don't fit together (2 of them run out with no flag to count them), 1 of no known kind.",
+                  "The order of goods: the layout's place 32 can be sorted by, and is (60 of 64 rows have a number, 58 "
+                  "different ones; 9 sorts of things in 11 stretches, by chance 47).",
+                  "The order of weapons: the layout's place 8 can't be sorted by, so they stand as the game's table has "
+                  "them (64 of 64 rows have a number, 3 different ones; 20 sorts of things in 50 stretches, by chance 55); other "
+                  "places that could be it: 12 (20 sorts in 22 stretches, by chance 55).",
+                  "The kinds by their middle numbers: tools, keys, upgrades (7 stretches in 60 rows of 1 table, by "
+                  "chance 40).",
                   "Shops whose goods could not be read: the game's table not read (1).",
                   "Goods were looked at 1 time, for 26 s in all, with 4 turns of the tabs; at most 18 pictures and 21 "
                   "descriptions had come, 2 had no picture.",
@@ -335,6 +373,112 @@ class PlayTest(unittest.TestCase):
         self.assertIn("Blacked out by the log itself, a fault of ours: game_lines stays (2).", a)
         a = answer(PLAYED + "ELDENNET wares what=tables state=off miss=3 table=27 t=30000\n")
         self.assertIn("The game's tables of goods were refused (check 3 of table 27).", a)
+
+    def test_the_games_keys_pressed_for_the_player(self):
+        self.assertNotIn("own keys pressed", answer(PLAYED))
+        rows = ["own_answer what=begun id=1 line=1 lines=3 lit=0", "own_answer what=tap how=unread",
+                "own_answer what=over id=1 how=done taps=3 ms=410 why=done", "own_answer what=begun id=2 line=0 lines=2 lit=0",
+                "own_answer what=over id=2 how=done taps=1 ms=180 why=done", "own_answer what=begun id=3 line=1 lines=2 lit=0",
+                "own_answer what=over id=3 how=player taps=1 ms=90 why=by_hand"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("The game's own keys pressed for the player: 3 answers begun, the light moved 5 times; chosen after 410 ms in the middle and "
+                  "410 at most; how they ended: chosen, and the game said so 2, broken off: a key of the player's, "
+                  "the box closed, a fight 1.",
+                  "Taps that came to nothing: the game never read it 1."):
+            self.assertIn(s, a)
+        self.assertNotIn("chose another line", a)
+        a = answer(PLAYED + "ELDENNET own_answer what=over id=1 how=wrong taps=2 ms=300 why=by_hand t=30000\n")
+        self.assertIn("The game chose another line than the one that was lit for the player", a)
+
+    def test_the_games_own_talk_opened_for_the_player(self):
+        self.assertNotIn("opened for the player", answer(PLAYED))
+        rows = ["talk_key what=begun offered=1", "talk_key what=over how=opened ms=640 why=none", "talk_key what=begun offered=0",
+                "talk_key what=over how=not_offered ms=2010 why=none", "talk_key what=begun offered=1", "talk_key what=stopped"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        self.assertIn("The game's own talk, opened for the player from our screen: asked for 3 times; how it ended: the talk "
+                      "began 1, the game offered none with them 1, broken off: a fight, a menu, the switch 1; the slowest "
+                      "after 640 ms.", a)
+
+    def test_the_way_into_a_page_of_the_games_own_and_the_screen_beside_somebody(self):
+        rows = ["way what=asked ms=0", "way what=opened ms=640", "way what=chosen ms=5210", "way what=far ms=0",
+                "way what=asked ms=0", "way what=by_hand ms=6000",
+                "beside state=shown entries=4 talking=0 placed=90 refused=0 camera_cm=340 fov_tenths=480 looks=0",
+                "beside state=gone placed=900 refused=0 camera_cm=1210 fov_tenths=480 looks=2",
+                "beside state=shown entries=4 talking=1 placed=990 refused=0 camera_cm=820 fov_tenths=480 looks=2"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        self.assertIn("Pages of the game's own asked for from our screen or in words: 3; what became of them: left to the "
+                      "player's hand 1, the entry found on their list and chosen 1, the game offers no talk from there 1; "
+                      "from the asking to the choice 5210 ms in the middle and 5210 at most.", a)
+        self.assertIn("The screen beside somebody: shown 2 times, from 3.4 to 8.2 m off; the camera was turned with the "
+                      "right button held 2 times.", a)
+        for word in ("Pages of the game's own", "beside somebody", "turned to the player"):
+            self.assertNotIn(word, answer(PLAYED))
+
+    def test_somebody_turned_to_the_player(self):
+        over = ("turn what=over turn=%d how=%s why=%s ms=7000 back_ms=900 aims=3 far_deg=170 looks=700 writes=5 ours=600 "
+                "as_before=90 other=%d")
+        rows = ["turn what=loaded abi=2", "turn what=begun turn=0 deg=24 head_cm=168", over % (0, "back", "no_talk", 0),
+                "turn what=begun turn=1 deg=171", over % (1, "gone", "file", 2), "turn what=refused why=3 deg=40"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        self.assertIn("Somebody turned to the player: 2 times, by 24 to 171 degrees; how it ended: as they stood before 1, "
+                      "their body was gone 1; for what: the file let go by itself 1, the talk was over 1; looks that found "
+                      "a heading neither ours nor theirs: 2.", a)
+        self.assertIn("Not turned: the file refused 1 time.", a)
+
+    def test_every_word_of_the_way_and_of_the_turning_has_its_own(self):
+        root = HERE.parents[1] / "src"
+        way = (root / "en-core/src/conversation/way_in.cpp").read_text(encoding="utf-8")
+        written = set(re.findall(r'case WayNote::What::\w+: return "([a-z_]+)"', way))
+        self.assertGreater(len(written), 5)
+        self.assertEqual(written, set(play.WAYS_ENDED) | {"asked", "opened"})
+        turned = (root / "eldennet/win/turned.cpp").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'case TurnEnd::\w+: return "([a-z_]+)"', turned)), set(play.TURNS_ENDED))
+        turning = (root / "en-core/include/en/core/turning.hpp").read_text(encoding="utf-8")
+        words = set(re.findall(r'"([a-z_]+)"', re.search(r"kTurnNot\[\] = \{([^}]*)\}", turning).group(1)))
+        words |= set(re.findall(r't\.why = (?:t\.late \? )?"([a-z_]+)"', turned)) | {"body"}
+        self.assertEqual(words, set(play.TURNS_WHY))
+
+    def test_the_games_own_choices(self):
+        self.assertNotIn("Windows of choices", answer(PLAYED))
+        w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"
+        rows = [w % at for at in (("first", 3, 0, 180, "known"), ("behind", 0, 2, 220, "known"), ("back", 3, 0, 90, "left"),
+                                  ("several", 2, 2, 210, "some"), ("late", 3, 0, 0, "none"))]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("Windows of choices that the game put up: 5 (lines as a list alone 3, as a question alone 1, as both 1); which "
+                  "it was is known for 3 (the first of the talk 1, behind what was chosen 1, the one before, or one above it 1), "
+                  "after 180 ms in the middle and 220 at most.",
+                  "Not known for 2: more than one could be it 1, gone before that was known 1.",
+                  "What was chosen in them: an answer that it has 2, left without one 1, an answer, where it wasn't known which "
+                  "it is 1, nothing that was seen 1."):
+            self.assertIn(s, a)
+        self.assertNotIn("Lists of people's own", a)
+        self.assertNotIn("a wrong one was told", a)
+        self.assertNotIn("The windows' classes", a)
+        k = "own_list what=window how=first list=%d question=%d kind=%d lists=4 ms=180 chose=known"
+        rows = [k % at for at in ((3, 0, 4096), (3, 0, 4096), (2, 0, 4096), (0, 2, 4352), (0, 2, 0))]
+        self.assertIn("The windows' classes, by their place in the game's image: 4096 (a list of 2 1, a list of 3 2); 4352 (a "
+                      "question of 2 1).", answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows))))
+        self.assertNotIn("in a list's own window", a)
+        rows = [f"own_list what=window how={how} list={at} question={q} kind=4096 lists=4 ms=180 box={box} chose=known"
+                for how, at, q, box in (("behind", 2, 0, 1), ("behind", 0, 2, 1), ("first", 2, 0, 0))]
+        self.assertIn("Questions of a yes and a no in a list's own window: 1.",
+                      answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows))))
+        self.assertNotIn("shown with their answers", a)
+        rows = [w % ("only", 3, 0, 40, "other"), w % ("doubt", 3, 0, 40, "some"),
+                "game_question what=opened ok=1 id=3 n=2 ms=0", "game_question what=opened ok=0 id=4 n=3 ms=0",
+                "game_question what=neither ok=1 id=3 n=0 ms=700", "game_question what=told ok=1 id=3 n=0 ms=1400",
+                "game_question what=said ok=1 id=3 n=1 ms=0", "game_question what=asked ok=0 id=3 n=1 ms=0",
+                "game_question what=done ok=1 id=3 n=1 ms=310", "game_question what=said ok=0 id=4 n=2 ms=650",
+                "game_question what=by_hand ok=0 id=4 n=2 ms=0", "game_question what=failed ok=0 id=4 n=0 ms=9000"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("Not known for 1: a wrong one was told before 1.",
+                  "; an answer that none of the lists it could be has: 1, so a wrong one was told.",
+                  "The game's choices shown with their answers: 2, 1 of them certain enough to choose from. The player's own "
+                  "words gave an answer 2 times (1 by rule, 1 by the model) and none 1 time; the person spoke of the choice 1 "
+                  "time, and 1 time no line of theirs came.",
+                  "Choices made for the player: 1 begun, 1 came about, the slowest after 310 ms; left to the player's own "
+                  "hand: 1."):
+            self.assertIn(s, a)
 
     def test_the_reader_that_never_began(self):
         a = answer(START + "ELDENNET first_reading state=inert why=phase_a t=600\n")

@@ -64,7 +64,7 @@ enum class CallOutcome : std::uint8_t {
 };
 inline constexpr std::size_t kCallOutcomes = 9;
 inline constexpr std::size_t kCallLightIds = 3;
-inline constexpr std::size_t kCallNamesRead = 4;       // the names a row keeps, and each of their two texts' bytes
+inline constexpr std::size_t kCallNamesRead = 4;       // the names a row keeps, and the words; each of their texts' bytes
 inline constexpr std::size_t kCallNameMaxBytes = 48;
 
 // A name read for what the Tarnished typed (knowledge/aliases.toml's `names`; Lore's B87): "malania" as "malenia".
@@ -112,6 +112,9 @@ struct CallRow {
   // The names read for what was typed in the line the call answers, at most kCallNamesRead: for the page and for
   // requests.log, which hold the line itself; never for eldennet.log.
   std::vector<NameRead> names_read;
+  // The other words read for what was typed, for a slip of the fingers (Lore's B200), as many at most: for the page
+  // alone, in no log.
+  std::vector<NameRead> words_read;
   // System › Traces' two (traces.hpp): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;

@@ -338,6 +338,14 @@ TEST_CASE("fields stay within their class, and what they name exists") {
   CHECK(has_error(
       refusal(changed("vtable = { off = 0x0, ty = \"ptr\" }", "vtable = { off = 0x0, ty = \"f32\", range = [0, 1] }")),
       "layout.toml: class.Holder.fields.vtable.range", "applies only to whole-number fields"));
+  // Named values are a whole number's, or a ptr's: the places in the game's image that it may lead to.
+  const std::string vtable = "vtable = { off = 0x0, ty = \"ptr\" }";
+  CHECK(has_error(refusal(changed(vtable, "vtable = { off = 0x0, ty = \"f32\", enum = \"mode\" }")),
+                  "layout.toml: class.Holder.fields.vtable.enum", "applies only to whole-number fields, and to a ptr"));
+  CHECK(has_error(refusal(changed(vtable, "vtable = { off = 0x0, ty = \"ptr\", enum = \"other\" }")),
+                  "layout.toml: class.Holder.fields.vtable.enum", "names no enum"));
+  CHECK(load_layout(gated(), changed(vtable, "vtable = { off = 0x0, ty = \"ptr\", enum = \"mode\" }"), kNeeds,
+                    LayoutMode::Release).has_value());
   CHECK(has_error(refusal(changed("group = \"boot\"", "group = \"weather\"")),
                   "layout.toml: class.Holder.fields.when.group", "must be a read group"));
   CHECK(has_error(
@@ -532,6 +540,7 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(of->infos == std::vector<std::uint32_t>{320, 20});
   CHECK(of->words == std::vector<std::uint32_t>{324, 24});
   CHECK(of->sheet.field("icon")->off == 0x30);
+  CHECK_FALSE(of->sheet.field("order"));
   CHECK_FALSE(l->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Weapon)].has_value());
   CHECK(l->max_copy_size() >= 0xB0);
   CHECK_FALSE(l->has_leads());
@@ -541,7 +550,7 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
-                  "must be icon and, where known, group (whole numbers)"));
+                  "must be icon and, where known, group and order (whole numbers)"));
   CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
   std::string twice = goods;
   while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");

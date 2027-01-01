@@ -39,11 +39,12 @@ audience = ["kind:warrior", "kind:folk~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["arena", "colosseum", "duel"]
+lexicon = ["Colosseum"]
 src     = ["lore-note:customs.war.arenas"]
 content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
-text    = "A great round arena stands in the north of Limgrave, and there are others in the lands beyond."
+text    = "A great round arena, the Limgrave Colosseum, stands in the north of Limgrave, and there are others in the lands beyond."
 
   [[entry.part]]
   id      = "rite"
@@ -64,7 +65,7 @@ audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind
 when    = ["true"]
 spoiler = 0
 topics  = ["stance", "how to fight", "how do I fight", "learn to fight", "fight better", "beat a knight", "fight a knight", "heavy plate", "heavy blow", "strike harder", "break his guard", "break their guard"]
-see     = ["lore.customs.war.arenas", "lore.things.crafts.battle_arts"]
+see     = ["lore.things.crafts.battle_arts"]
 src     = ["lore-note:customs.war.fighting"]
 content = "base"
 drafted = "assisted"
@@ -93,7 +94,7 @@ text    = "Many quick cuts will not move someone braced in armour. A heavy strok
 
   [[entry.part]]
   id      = "unseen"
-  topics  = ["sneak", "unseen", "without being seen", "get past", "slip past", "past the soldiers", "avoid the soldiers", "avoid them", "get behind", "stab in the back", "from behind"]
+  topics  = ["sneak", "unseen", "without being seen", "get past them", "past the guards", "slip past", "past the soldiers", "avoid the soldiers", "get behind", "stab in the back", "from behind"]
   text    = "Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes unseen, and one stroke in the back does the work of many."
 
 [[entry]]
@@ -147,3 +148,17 @@ content = "base"
 drafted = "assisted"
 review  = "B194-each-in-its-own-place"
 text    = "What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it."
+
+# B224: what to do about a foe who wins every time.
+[[entry]]
+id      = "lore.customs.war.too_strong"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["too strong for me", "too hard", "too strong", "keep dying", "lose every time", "I can't beat", "I can't win", "I can't kill", "always kills me", "too weak", "get good", "I am stuck."]
+src     = ["lore-note:customs.war.too_strong"]
+content = "base"
+drafted = "assisted"
+review  = "B224-a-players-own-words"
+text    = "A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a better blade."
+

@@ -165,6 +165,14 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   lexicon = ["Godwyn", "Marika", "Godfrey"]
   text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
 
+  # B229: the name he bears since his death. Where he lies is told elsewhere, and later.
+  [[entry.part]]
+  id      = "title"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  topics  = ["prince of death", "prince of the dead"]
+  lexicon = ["Godwyn", "Prince", "Death"]
+  text    = "Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince."
+
 # B132, B136: V62 had people say that the two are of wholly different blood. Its topics are the two names side by side
 # and nothing else, and it has neither "mother" nor "father" in it: with those it came into talk of others, and its two
 # mothers with it (V65). At an equal score the lines go by id, and this one's comes before hers: whoever takes few
@@ -347,7 +355,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
 [[entry]]
 id      = "lore.figures.golden_lineage.morgott"
 about   = "morgott"
-audience = ["home:leyndell", "kind:learned~rumour"]
+audience = ["home:leyndell", "kind:learned~rumour", "faction:carian~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["morgott", "name of the king", "king's name", "who rules leyndell", "who rules the capital", "who holds the capital"]

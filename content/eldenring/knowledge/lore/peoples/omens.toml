@@ -24,7 +24,7 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   audience = ["kind:learned~rumour", "home:leyndell"]
   topics  = ["omen hunter", "omenkiller", "masked hunter", "cleaver", "horned mask", "grinning mask"]
   looks   = ["huge", "brute", "big", "mask", "masked", "grinning", "smiling", "smile", "cleavers", "blades", "choppers", "butcher", "fire", "flames", "chopping"]
-  text    = "Hunters in grim masks make a trade of killing omens."
+  text    = "Omenkillers, hunters in grim masks, make a trade of killing omens."
 
   # B19: what was done with omens born to the royal house; told as past. Level 2: who they were is level 3 and is not
   # here. It waits for the fall of the capital's king, by the flag: read beside the line on a king no one sees it

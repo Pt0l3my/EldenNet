@@ -22,6 +22,7 @@
 #include "en/core/game_lines.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
+#include "en/core/question_task.hpp"
 #include "en/core/taken_task.hpp"
 #include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
@@ -149,6 +150,9 @@ struct DialogueContext {
   // A line of the game's own talk in the person's own words (taken_task.hpp; proposal 0018 §4), in the place of blocks
   // 10 and 11 too, from prompts/dialogue/11_taken.j2. Null: none. It goes before `unasked`.
   const TakenTask* taken = nullptr;
+  // Their question of the game's, or their open list, that waits for the Tarnished's answer (question_task.hpp; O286),
+  // likewise, from prompts/dialogue/11_question.j2. Null: none. It goes before both.
+  const QuestionTask* question = nullptr;
 };
 
 struct RenderedPrompt {

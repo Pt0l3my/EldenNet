@@ -62,7 +62,7 @@ src     = ["lore-note:peoples.soldiery.helmed"]
 content = "base"
 drafted = "assisted"
 review  = "B39-what-walks-by-night"
-text    = "There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a fight is near."
+text    = "There are huge madmen who go about with the whole head locked in a great round helm, and are called pumpkin heads for it. They are quiet enough until a fight is near."
 
 # B99: the knights without a home.
 [[entry]]

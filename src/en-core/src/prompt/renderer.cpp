@@ -16,6 +16,7 @@
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
 #include "en/core/said_again.hpp"
+#include "en/core/their_turn.hpp"
 #include "en/core/talk_rows.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
@@ -355,7 +356,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["pronoun"] = pr;
   d["possessive"] = possessive;
-  const bool reply = context.unasked == nullptr && context.taken == nullptr;
+  const bool reply = context.unasked == nullptr && context.taken == nullptr && context.question == nullptr;
   const Passage* passage = reply ? context.passage : nullptr;
   const std::int64_t words_max = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
   d["words_max"] = passage != nullptr ? words_for(*passage, static_cast<std::uint16_t>(words_max)) : words_max;
@@ -463,6 +464,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
           ? 0
           : answered_before(context.recap.back(), context.history);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
+  // Whether this reply is the Tarnished's alone, since the last one offered or asked something (their_turn.hpp). Not
+  // where another sentence already says what this turn is about.
+  const auto last = std::find_if(context.history.rbegin(), context.history.rend(),
+                                 [](const Turn& t) { return t.who == Turn::Who::Persona; });
+  d["their_turn"] = reply && !context.recap.empty() && last != context.history.rend() && answered == 0 &&
+                    d["asked_deed"] == json("") && d["earnest"] != json(true) && context.passage == nullptr &&
+                    their_turn(context.recap.back(), last->text, d["persona"]["seeks"].get<std::vector<std::string>>());
   d["repeated"] = context.repeated;
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
@@ -514,21 +522,28 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   const TakenTask no_line;
   const TakenTask& t = context.taken != nullptr ? *context.taken : no_line;
   d["taken"] = {{"words", t.words}, {"again", t.again}, {"after", t.after}, {"answered", t.answered}, {"most", t.most}};
+  // And one who waits for an answer to the game's question (question_task.hpp; O286).
+  const QuestionTask no_question;
+  const QuestionTask& q = context.question != nullptr ? *context.question : no_question;
+  d["question"] = {{"list", q.list}, {"asks", q.asks}, {"answers", q.answers}, {"said", q.said}, {"most", q.most}};
   return d;
 }
 
 // Which of block 11's forms a context asks for.
-enum class TaskForm : std::uint8_t { Reply, Unasked, Taken };
+enum class TaskForm : std::uint8_t { Reply, Unasked, Taken, Question };
 TaskForm form_of(const DialogueContext& c) noexcept {
-  return c.taken != nullptr ? TaskForm::Taken : c.unasked != nullptr ? TaskForm::Unasked : TaskForm::Reply;
+  return c.question != nullptr  ? TaskForm::Question
+         : c.taken != nullptr   ? TaskForm::Taken
+         : c.unasked != nullptr ? TaskForm::Unasked
+                                : TaskForm::Reply;
 }
-constexpr std::array<std::string_view, 3> kTaskParts = {"11_task", "11_unasked", "11_taken"};
+constexpr std::array<std::string_view, 4> kTaskParts = {"11_task", "11_unasked", "11_taken", "11_question"};
 
 struct DialoguePrompt::Impl {
   explicit Impl(std::shared_ptr<const prompt::TemplateSource> source) : env(std::move(source)) {}
   prompt::Environment env;
   std::array<std::string, kBlockCount> parts;  // each block's template name
-  std::array<std::string, 3> tasks;            // by form: block 11's others, if the pack has them (NPC §7.8)
+  std::array<std::string, 4> tasks;            // by form: block 11's others, if the pack has them (NPC §7.8)
 
   // A block's messages; none for a block that renders nothing (a clause left out whole, §7.1), which en-prompt answers
   // as an error of its own, after rendering, for a prompt that it is not here. An own line renders nothing for block 10
@@ -567,8 +582,8 @@ proto::Expected<std::unique_ptr<DialoguePrompt>, PromptError> DialoguePrompt::lo
     if (!files) return proto::Unexpected{refusal(PromptRefusal::Template, "the pack has no prompts/dialogue/")};
     for (const std::string& f : *files) {
       const std::string_view base = std::string_view(f).substr(f.rfind('/') + 1);
-      // Block 11's other forms, the own-initiative task (NPC §7.8) and the game's own line (proposal 0018 §4), are
-      // parts of their own, optional.
+      // Block 11's other forms, the own-initiative task (NPC §7.8), the game's own line (proposal 0018 §4) and the wait
+      // for an answer (O286), are parts of their own, optional.
       std::size_t form = 0;
       for (std::size_t i = 1; i < kTaskParts.size(); ++i) form = base.rfind(kTaskParts[i], 0) == 0 ? i : form;
       if (form != 0) {
@@ -657,6 +672,9 @@ bool DialoguePrompt::has_unasked() const noexcept {
 }
 bool DialoguePrompt::has_taken() const noexcept {
   return !impl_->tasks[static_cast<std::size_t>(TaskForm::Taken)].empty();
+}
+bool DialoguePrompt::has_question() const noexcept {
+  return !impl_->tasks[static_cast<std::size_t>(TaskForm::Question)].empty();
 }
 
 proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const DialogueContext& context) const {
@@ -783,6 +801,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       // Block 11's other forms have caps of their own (NPC §7.8).
       const bool task = kBlocks[i].block == Block::Task;
       const std::uint32_t cap = task && form == TaskForm::Taken     ? kTakenCap
+                                : task && form == TaskForm::Question  ? kQuestionCap
                                 : task && form == TaskForm::Unasked
                                     ? kUnaskedCap + (data["unasked"]["before"].empty() ? 0 : kOpenedRoom)
                                 : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
@@ -790,7 +809,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
                                       (kBlocks[i].block == Block::Scene ? offers_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
                                       (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0) +
-                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0);
+                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0) +
+                                      (task && data["their_turn"] == json(true) ? kTheirRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

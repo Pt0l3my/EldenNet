@@ -88,16 +88,38 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
     if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
-      std::uint32_t status = 0, system = 0, modal = 0, held = 0;
+      std::uint32_t status = 0, system = 0, modal = 0, held = 0, pages = 0;
+      bool main = false;
       for (const auto& [bit, name] : names->values) {
         if (name == "status") status = bit;
         if (name == "system") system = bit;
         if (name == "modal") modal = bit;
         if (name == "held") held = bit;
         if (name == "grace") grace_menu_ = bit;
+        if (name == "main") main = true;
+        for (const std::string_view page : {"main", "page", "status", "system", "map", "grace"}) {
+          if (name == page) pages |= bit;
+        }
       }
+      if (main) menu_pages_ = pages;  // without it, none of them up says little
       if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
       if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
+    }
+  }
+  if (const FieldLayout* kind = b_.field(Fld::WindowKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(kind->enum_table)) {
+      for (const auto& [place, name] : names->values) {
+        if (name == "list") window_kinds_[0] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "question") window_kinds_[1] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "shop") window_kinds_[2] = discovery.module_base() + static_cast<std::uint64_t>(place);
+      }
+    }
+  }
+  if (const FieldLayout* offer = b_.field(Fld::OfferKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(offer->enum_table)) {
+      for (const auto& [number, name] : names->values) {
+        if (name == "talk" && number >= 0 && number < 0xFFFF'FFFF) talk_offer_ = static_cast<std::uint32_t>(number);
+      }
     }
   }
   params_.reserve(discovery.layout().params().size());
@@ -161,6 +183,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       thing.sheet = proof(of->sheet);
       thing.icon = of->sheet.field("icon");
       thing.group = of->sheet.field("group");
+      thing.order = of->sheet.field("order");
       thing.layout = &*of;
       thing.kind = of->kind;
       for (const auto* const tables : {&of->infos, &of->words}) {
@@ -1107,6 +1130,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
       const auto kinds = static_cast<std::uint32_t>(*n);
       if (name_pages_ != 0) out.ui.name_page = (kinds & name_pages_) != 0;
+      if (menu_pages_ != 0) out.ui.menu_page = (kinds & menu_pages_) != 0;
       // A grace's own menu has both as well (Lodestar's rounds), and a bit of its own beside them.
       if (talk_windows_ != 0) out.ui.talk_window = (kinds & (talk_windows_ | grace_menu_)) == talk_windows_;
     }
@@ -1133,7 +1157,9 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
-  if (talk_asked_) out.ui.talk_entry = talk_entry(gt);
+  if (talk_offer_ && out.ui.offer_kind) out.ui.offer_talk = out.ui.offer_kind == talk_offer_;
+  else out.ui.offer_talk.reset();
+  if (talk_asked_) read_choice(gt, out.ui);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
@@ -1144,15 +1170,62 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   }
 }
 
-// A lead: copies of its own, so that one that fails costs this number alone and not the menus.
-std::optional<std::uint32_t> ErBackend::talk_entry(const GameThread& gt) {
-  const FieldLayout* const row = b_.field(Fld::NpcMenu);
+// Leads all: copies of their own, so that one that fails costs its number alone and not the menus.
+void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   const auto at = d_.address(Item::Menus);
-  if (row == nullptr || !at) return std::nullopt;
-  const auto menus = reader_.copy<std::uint64_t>(gt, Group::Ui, *at);
-  if (!menus || *menus < 0x10000 || *menus % 8 != 0 || *menus >= 0x0000'8000'0000'0000ull) return std::nullopt;
-  const auto number = reader_.copy<std::uint32_t>(gt, Group::Ui, *menus + row->off);
-  return number ? std::optional(*number) : std::nullopt;
+  if (!at) return;
+  const auto object_at = [&](std::uint64_t address) -> std::optional<std::uint64_t> {
+    const auto o = reader_.copy<std::uint64_t>(gt, Group::Ui, address);
+    if (!o || *o < 0x10000 || *o % 8 != 0 || *o >= 0x0000'8000'0000'0000ull) return std::nullopt;
+    return *o;
+  };
+  const auto behind = [&](std::uint64_t object, Fld f) {
+    const FieldLayout* const at = b_.field(f);
+    return at != nullptr ? object_at(object + at->off) : std::nullopt;
+  };
+  const auto number = [&](std::uint64_t object, Fld f) -> std::optional<std::uint32_t> {
+    const FieldLayout* const at = b_.field(f);
+    if (at == nullptr) return std::nullopt;
+    const auto n = reader_.copy<std::uint32_t>(gt, Group::Ui, object + at->off);
+    return n ? std::optional(*n) : std::nullopt;
+  };
+  const auto menus = object_at(*at);
+  if (!menus) return;
+  out.talk_entry = number(*menus, Fld::NpcMenu);
+  const auto windows = behind(*menus, Fld::MenuWindows);
+  if (!windows) return;
+  out.talk_choice = number(*windows, Fld::WindowChoice);
+  // The window's pointer stays when it has gone, and what it led to may be anything by then.
+  out.talk_window_number = window_number_;
+  const auto up = number(*windows, Fld::WindowUp);
+  if (up && *up != 1) window_at_ = 0;
+  const auto window = up == 1u ? behind(*windows, Fld::WindowAt) : std::nullopt;
+  if (!window) return;
+  if (std::exchange(window_at_, *window) != *window) out.talk_window_number = ++window_number_;
+  const auto lines = [&](Fld way, Fld count, Fld lit) -> std::optional<proto::Ui::Lines> {
+    const auto of = behind(*window, way);
+    const auto all = of ? number(*of, count) : std::nullopt;
+    if (!all || *all == 0 || *all > proto::Ui::kMostLines) return std::nullopt;
+    const auto on = number(*of, lit);
+    if (!on || *on >= *all) return std::nullopt;
+    return proto::Ui::Lines{static_cast<std::uint8_t>(*all), static_cast<std::uint8_t>(*on)};
+  };
+  out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
+  out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
+  // Which of the two it is, only where the layout names the class, and the lines read are that one's alone. A shop's
+  // window is a third, and has no lines. Where no class is named for it, its place in the image is all there is to tell.
+  const FieldLayout* const kind = b_.field(Fld::WindowKind);
+  if (kind == nullptr) return;
+  const auto is = reader_.copy<std::uint64_t>(gt, Group::Ui, *window + kind->off);
+  const std::uint64_t image = d_.image().image_base;
+  if (!is || *is < image || *is - image >= d_.image().size_of_image) return;
+  out.talk_class = static_cast<std::uint32_t>(*is - image);
+  if (*is == window_kinds_[0] && out.talk_list && !out.talk_question) out.talk_kind = proto::Ui::Window::List;
+  if (*is == window_kinds_[1] && out.talk_question && !out.talk_list) out.talk_kind = proto::Ui::Window::Question;
+  if (*is == window_kinds_[2]) {
+    out.talk_list.reset();
+    out.talk_question.reset();
+  }
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
@@ -2416,6 +2489,50 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
     if (!out.heads.try_push_back(head)) break;
   }
   return {};
+}
+
+std::optional<BodyFacing> ErBackend::body_facing(const GameThread& gt, proto::ChrHandle who) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_at = b_.field(Fld::ChrParts);
+  const FieldLayout* const motion_at = b_.field(Fld::PartsMotion);
+  const FieldLayout* const turn_at = b_.field(Fld::BodyTurn);
+  if (inert_ || mode_ != ReadMode::Full || handle == nullptr || parts_at == nullptr || motion_at == nullptr ||
+      turn_at == nullptr || b_.field(Fld::Pos) == nullptr) {
+    return std::nullopt;
+  }
+  reader_.begin_tick();
+  for (std::size_t k = 0; k < seen_count_; ++k) {
+    if (seen_[k].handle != who.raw) continue;
+    bool mismatch = false;
+    const auto chr = object(gt, Group::World, Cls::Character, seen_[k].address, kRenderChr, &mismatch, false);
+    if (!chr || chr->u64(handle) != std::optional<std::uint64_t>(who.raw)) return std::nullopt;
+    const auto parts_addr = chr->ptr(parts_at);
+    const auto parts =
+        parts_addr ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false) : std::nullopt;
+    const auto motion_addr = parts ? parts->ptr(motion_at) : std::nullopt;
+    const auto motion = motion_addr
+                            ? object(gt, Group::World, Cls::Motion, *motion_addr, kRenderMotion, nullptr, false)
+                            : std::nullopt;
+    if (!motion) return std::nullopt;
+    BodyFacing f;
+    f.guard = {{{seen_[k].address + handle->off, who.raw},
+                {seen_[k].address + parts_at->off, *parts_addr},
+                {*parts_addr + motion_at->off, *motion_addr}}};
+    f.address = *motion_addr + turn_at->off;
+    for (std::size_t i = 0; i < 4; ++i) f.is[i] = motion->f32(turn_at, i).value_or(NAN);
+    for (std::size_t i = 0; i < 3; ++i) f.feet[i] = motion->f32(b_.field(Fld::Pos), i).value_or(NAN);
+    const float whole = f.is[1] * f.is[1] + f.is[3] * f.is[3];
+    if (!finite3(f.feet) || !(std::abs(f.is[0]) < 1e-3f) || !(std::abs(f.is[2]) < 1e-3f) ||
+        !(std::abs(whole - 1.0f) < 1e-3f)) {
+      return std::nullopt;
+    }
+    constexpr std::int64_t kCommonBody = 0;
+    if (chr->integer(b_.field(Fld::ChrModel)) == std::optional<std::int64_t>(kCommonBody)) {
+      if (const auto head = head_joint(gt, *chr, f.feet, f.is)) f.head_m = head->at[1] - f.feet[1];
+    }
+    return f;
+  }
+  return std::nullopt;
 }
 
 }  // namespace en::gal

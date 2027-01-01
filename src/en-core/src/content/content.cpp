@@ -390,7 +390,7 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
             if (const auto pose = read_pose(*word)) {
               row.pose = *pose;
             } else {
-              errors.add(file.path, line_of(p), "persona.npc_params: pose is ground, seat, kneels or lies");
+              errors.add(file.path, line_of(p), "persona.npc_params: pose is ground, seat, kneels, lies or free");
             }
           }
           const auto [it, fresh] = params.emplace(row.param, r.id);
@@ -747,6 +747,7 @@ std::optional<Pose> read_pose(std::string_view word) noexcept {
   if (word == "seat") return Pose::Seat;
   if (word == "kneels") return Pose::Kneels;
   if (word == "lies") return Pose::Lies;
+  if (word == "free") return Pose::Free;
   return std::nullopt;
 }
 

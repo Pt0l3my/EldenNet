@@ -1,0 +1,105 @@
+# V117: the flow of a talk, after V116 (docs/lore/reviews on docs/lore holds the plan and its bars): as shipped
+# (positive), with V116's sentence (heard), with a word more on why (will_say), with V116's sentence as the prompt's
+# last (last), and each with a gentler card for the merchant (_card).
+#   eldennet-engine eval --set tests/v117/v117.toml --jobpack <folder>
+schema = 1
+name = "v117"
+
+[arm.heard]
+overrides = "arms/heard"
+
+[arm.will_say]
+overrides = "arms/will_say"
+
+[arm.last]
+overrides = "arms/last"
+
+[arm.heard_card]
+overrides = "arms/heard_card"
+
+[arm.will_say_card]
+overrides = "arms/will_say_card"
+
+[arm.last_card]
+overrides = "arms/last_card"
+
+[[run]]
+pack = "v117-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-flow-kale.toml"
+turns = [3, 4, 5, 6]
+arms = ["positive", "heard", "will_say", "last", "heard_card", "will_say_card", "last_card"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-day-kale.toml"
+turns = [2, 3, 4]
+arms = ["positive", "heard", "will_say", "last", "heard_card", "will_say_card", "last_card"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-flow-rya.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-flow-gostoc.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "flow"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-flow-boc.toml"
+turns = [3, 4, 5]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-quiet-kale.toml"
+turns = [3]
+arms = ["positive", "heard", "will_say", "last", "heard_card", "will_say_card", "last_card"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-quiet-rya.toml"
+turns = [3]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-quiet-gostoc.toml"
+turns = [3]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4
+
+[[run]]
+pack = "v117-the-flow"
+code = "quiet"
+kind = "test_question"
+scenario = "../scenarios/talk/v117-quiet-boc.toml"
+turns = [3]
+arms = ["positive", "heard", "will_say", "last"]
+repeat = 4

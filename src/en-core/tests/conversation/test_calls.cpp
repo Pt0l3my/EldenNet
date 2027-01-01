@@ -491,6 +491,10 @@ TEST_CASE("the names read for what was typed: on the reply's row, each once, fou
   CHECK(only(calls).names_read == std::vector<proto::NameRead>{{"malania", "malenia"}, {"radan", "radahn"}});
   for (const char* typed : {"godrik", "rany", "blaid"}) calls.note(read(7, typed, "x"), 1300);
   CHECK(only(calls).names_read.size() == proto::kCallNamesRead);
+  CHECK(only(calls).words_read.empty());
+  calls.note(CallNote{CallNote::What::WordRead, 7, 1, 1, {}, {}, "mercahnt", "merchant"}, 1300);  // a slip's (B200)
+  CHECK(only(calls).words_read == std::vector<proto::NameRead>{{"mercahnt", "merchant"}});
+  CHECK(only(calls).names_read.size() == proto::kCallNamesRead);
   CHECK(only(calls).text.empty());  // never shown text
   CallRecord other;
   other.note(sent_note(7, 1, 1), 1000);

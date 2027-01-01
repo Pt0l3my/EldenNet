@@ -1,0 +1,71 @@
+# b215: asked what a book holds, somebody holds the line that tells it. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b215-books-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "b215-books-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v93_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What's in the Fire Monks' Prayerbook?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["pours out fire for as long as the prayer is kept up"]
+prompt_lacks = ["hardly a cleric knows"]
+
+[[step]]
+do = "say"
+text = "And what does Black Flame Blade do?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["black flame blade wraps a weapon in it"]
+
+[[step]]
+do = "say"
+text = "What's in the Giant's Prayerbook?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Some teachers can read an old scroll"]
+prompt_lacks = ["throws one great ball of fire"]

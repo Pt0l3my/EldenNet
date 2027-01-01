@@ -1,0 +1,54 @@
+# b227-her-road: from the plateau on Millicent speaks of Malenia, as the game has her do (sheet B227). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b227-her-road-millicent"
+persona = "millicent"
+overrides = "pilot-overrides"
+mock = "b227-her-road-millicent.mock.toml"
+
+[world]
+param = 81432
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b169_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is Malenia?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Malenia, a demigod and a swordswoman", "the path Malenia took"]
+
+[[step]]
+do = "say"
+text = "Where did the rot come from?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["in one battle between two of the demigods"]

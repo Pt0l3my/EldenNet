@@ -86,6 +86,9 @@ void put_wares(FakeWorld& w, const std::vector<Good>& goods = kGoods) {
   w.put_table(4, w.make_rows(shop_rows(goods), "SHOPS_ST"));
   auto sheet = things(0x20, 0x10, {{300, 41}, {310, 42}, {320, 43}});
   put(sheet[1].second, 0x13, std::uint8_t{9});  // the spoon is of the ninth group
+  put(sheet[0].second, 0x18, std::int32_t{2200});  // what they are put in order by; the third has none
+  put(sheet[1].second, 0x18, std::int32_t{1100});
+  put(sheet[2].second, 0x18, std::int32_t{-1});
   w.put_table(1, w.make_rows(sheet, "GOODS_ST"));
   w.put_table(2, w.make_rows(things(0x40, 0x2E, {{1000000, 60}, {1001000, 61}}), "ARMS_ST"));
   w.put_texts(11, 300, std::vector<std::u16string>{u"A whistle <?icon@2?>of tin."});
@@ -178,6 +181,13 @@ TEST_CASE("a shop's goods: the rows between its two numbers in their order, each
   CHECK(got[0].offer_flag == 0);
   CHECK(got[0].text.view() == "Tin Whistle");
   CHECK(got[2].tab == proto::WareTab::Keys);
+  CHECK(got[0].group == 0u);
+  CHECK(got[2].group == 9u);
+  CHECK(got[0].order == 2200u);
+  CHECK(got[2].order == 1100u);
+  CHECK(got[3].group == 1u);
+  CHECK_FALSE(got[3].order.has_value());  // the layout has no place for a weapon's
+  CHECK_FALSE(got[6].order.has_value());
   CHECK(got[3].tab == proto::WareTab::Shields);  // by its number
   CHECK_FALSE(got[5].tab.has_value());
   CHECK(got[1].offer_flag == 1234'001);
@@ -254,7 +264,12 @@ TEST_CASE("a kind's own rows as they stand, for a build that finds out what is w
   CHECK(got[0].bytes == 0x20);
   CHECK(got[0].raw[0x10] == std::byte{42});
   CHECK(got[0].raw[0x13] == std::byte{9});
+  CHECK(got[0].tab == proto::WareTab::Keys);
+  CHECK(got[0].group == 9u);
+  CHECK(got[0].order == 1100u);
   CHECK(got[1].row == 320);
+  CHECK(got[1].tab == proto::WareTab::Tools);
+  CHECK_FALSE(got[1].order.has_value());
   CHECK(got[2].what == What::End);
   a.first = 0;
   a.last = 0xFFFF'FFFF;
@@ -312,6 +327,8 @@ TEST_CASE("a table that isn't in its form costs the wares alone, and a kind's it
   } else {
     REQUIRE(r.io.wares_count == 5);
     CHECK_FALSE(r.io.wares[0].icon.has_value());
+    CHECK_FALSE(r.io.wares[0].order.has_value());
+    CHECK(r.io.wares[0].tab == proto::WareTab::Tools);
     CHECK(r.io.wares[0].text.view() == "Tin Whistle");
     CHECK(r.io.wares[3].icon == 61u);
   }

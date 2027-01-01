@@ -38,7 +38,8 @@ spoiler   = 1
 certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
-text      = "Prayers taught to a fellow hunter of the dead, each for its price in runes: litany of proper death and order's blade. That is all, and no scroll or prayer book is read here."
+wares     = ["litany of proper death", "litany", "proper death", "order's blade"]
+text      = "The price of a prayer here is marked beside it in runes and never named aloud. Taught to a fellow hunter of the dead are litany of proper death and order's blade. That is all, and no scroll or prayer book is read here."
 
 # ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
 

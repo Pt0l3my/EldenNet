@@ -4,12 +4,13 @@
 # would fail its check. A function the build adds must be reviewed here before the check passes.
 [kernel32.dll]
 # Ours: this process's own memory looked at, read and written (VirtualQuery, ReadProcessMemory, WriteProcessMemory, on
-# GetCurrentProcess alone), its clock, its thread, that thread's priority and the event that wakes it, its lock, and
-# whether the trials' file is there (GetModuleHandleW).
+# GetCurrentProcess alone), its clock, its thread, that thread's priority, the event that wakes it and the timer for its
+# short waits, its lock, and whether the trials' file is there (GetModuleHandleW).
 AcquireSRWLockExclusive
 CloseHandle
 CreateEventW
 CreateThread
+CreateWaitableTimerExW
 DisableThreadLibraryCalls
 GetCurrentProcess
 GetModuleHandleW
@@ -19,6 +20,7 @@ ReadProcessMemory
 ReleaseSRWLockExclusive
 SetEvent
 SetThreadPriority
+SetWaitableTimer
 VirtualQuery
 WaitForSingleObject
 WriteProcessMemory

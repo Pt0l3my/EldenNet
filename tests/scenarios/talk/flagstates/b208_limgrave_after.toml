@@ -1,0 +1,12 @@
+# v19p_limgrave, with four of the land's keepers underground beaten (B208).
+schema = 1
+state = "v19p_limgrave"
+journey = 1
+region = "limgrave"
+reached = ["limgrave"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.groveside_beastman" = true
+"boss.limgrave_mine_troll" = true
+"boss.highroad_golem" = true
+"boss.murkwater_warden" = true

@@ -96,8 +96,26 @@ themes = ["trade", "grace"]
 entries = ["lore.customs.trade.runes_as_coin", "lore.customs.trade.runes_won"]
 see = [
   "custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet",
-  "thing.glowing_skulls",
+  "thing.glowing_skulls", "custom.prices",
 ]
+opens = "start"
+
+[[record]]
+id = "custom.prices"
+kind = "custom"
+title = "What things cost"
+themes = ["trade"]
+entries = ["lore.customs.trade.prices"]
+see = ["custom.runes_as_coin", "custom.selling"]
+opens = "start"
+
+[[record]]
+id = "custom.selling"
+kind = "custom"
+title = "Selling to merchants"
+themes = ["trade"]
+entries = ["lore.customs.trade.selling"]
+see = ["custom.prices"]
 opens = "start"
 
 [[record]]
@@ -180,8 +198,29 @@ id = "custom.how_folk_fight"
 kind = "custom"
 title = "How folk fight"
 themes = ["war"]
-entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes", "lore.customs.war.flying_foes"]
-see = ["custom.great_arenas"]
+entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
+           "lore.customs.war.too_strong"]
+see = ["custom.great_arenas", "custom.how_the_great_foes_fight"]
+opens = "start"
+
+[[record]]
+id = "custom.how_the_great_foes_fight"
+kind = "custom"
+title = "How the great foes fight"
+themes = ["war", "danger"]
+entries = [
+  "lore.customs.counsel.bridge_warden",
+  "lore.customs.counsel.castle_lord",
+  "lore.customs.counsel.golden_rider",
+  "lore.customs.counsel.gate_rider",
+  "lore.customs.counsel.risen_lion",
+  "lore.customs.counsel.sorcerers",
+  "lore.customs.counsel.red_wolf",
+  "lore.customs.counsel.general",
+  "lore.customs.counsel.swamp_commander",
+  "lore.customs.counsel.night_riders",
+]
+see = ["custom.how_folk_fight"]
 opens = "start"
 
 [[record]]

@@ -126,6 +126,59 @@ std::string character(std::uint16_t number) {
 
 std::string character_model_path(std::uint16_t number) { return character(number) + ".chrbnd.dcx"; }
 
+std::string character_movements_path(std::uint16_t number, std::uint8_t place) {
+  constexpr std::string_view kFine[] = {"hi", "md", "lo"};
+  std::string out = character(number);
+  if (place > 0 && place < kSplitMovements) {
+    out += "_div";
+    two(out, static_cast<std::uint8_t>(place - 1));
+  } else if (place >= kSplitMovements) {
+    const unsigned by = (place - kSplitMovements) % (kMovementPlaces - kSplitMovements);
+    out += by < 3 ? "_a00_" : by < 6 ? "_a000_" : "_a";
+    if (by < 6) {
+      out += kFine[by % 3];
+    } else {
+      out.push_back(static_cast<char>('0' + (by - 6) % 10));
+      out += by < 16 ? "x" : "xx";
+    }
+  }
+  return out + ".anibnd.dcx";
+}
+
+namespace {
+// So many digits at the front of a name, `least` to `most` of them.
+std::optional<std::uint32_t> digits(std::string_view& rest, std::size_t least, std::size_t most) noexcept {
+  std::uint32_t out = 0;
+  std::size_t n = 0;
+  for (; n < rest.size() && digit(rest[n]); ++n) {
+    if (n == most) return std::nullopt;
+    out = out * 10 + static_cast<std::uint32_t>(rest[n] - '0');
+  }
+  if (n < least) return std::nullopt;
+  rest.remove_prefix(n);
+  return out;
+}
+}  // namespace
+
+std::optional<std::uint32_t> movement_number(std::string_view file) noexcept {
+  Walk w{without_folders(file)};
+  if (!w.take("a")) return std::nullopt;
+  const auto set = digits(w.rest, 2, 3);
+  if (!set || !w.take("_")) return std::nullopt;
+  const auto own = digits(w.rest, 4, 6);
+  if (!own || !w.take(".hkx") || !w.rest.empty()) return std::nullopt;
+  return *set * 1'000'000 + *own;
+}
+
+std::optional<std::uint32_t> movement_table_set(std::string_view file) noexcept {
+  Walk w{without_folders(file)};
+  const bool whole = w.take("c");
+  if (!whole && !w.take("a")) return std::nullopt;
+  const auto set = digits(w.rest, whole ? 4 : 2, whole ? 4 : 3);
+  if (!set || !w.take(".tae") || !w.rest.empty()) return std::nullopt;
+  return whole ? 0 : *set;
+}
+
 std::string character_images_path(std::uint16_t number, std::uint8_t place) {
   constexpr std::string_view kEndings[kPackPlaces] = {"_h", "_l", ""};
   std::string out = character(number);

@@ -574,9 +574,19 @@ see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
   "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
   "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
-  "person.dung_eater", "person.vyke",
+  "person.dung_eater", "person.vyke", "place.way_out_of_the_hold",
 ]
 opens = "part"
+
+[[record]]
+id = "place.way_out_of_the_hold"
+kind = "place"
+title = "The way out of the Hold"
+themes = ["grace", "travel"]
+regions = ["roundtable"]
+entries = ["lore.places.roundtable.way_out"]
+see = ["place.roundtable_hold"]
+opens = "start"
 
 [[record]]
 id = "place.stormhill"
@@ -677,7 +687,16 @@ kind = "place"
 title = "The Lands Between"
 themes = ["travel"]
 entries = ["lore.peoples.homelands.this_land"]
-see = ["people.land_of_reeds", "people.badlands", "people.eochaid"]
+see = ["people.land_of_reeds", "people.badlands", "people.eochaid", "place.the_way_home"]
+opens = "start"
+
+[[record]]
+id = "place.the_way_home"
+kind = "place"
+title = "The way home over the sea"
+themes = ["travel"]
+entries = ["lore.peoples.homelands.no_ship"]
+see = ["place.lands_between"]
 opens = "start"
 
 [[record]]

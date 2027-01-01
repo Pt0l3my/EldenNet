@@ -13,7 +13,7 @@ src     = ["lore-note:customs.trade.runes_as_coin"]
 content = "base"
 drafted = "assisted"
 review  = "B2-grassland"
-text    = "Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned."
+text    = "Runes are the land's coin: every price is reckoned in runes, and in nothing else."
 
   [[entry.part]]
   id      = "carried"
@@ -45,8 +45,21 @@ text    = "Trade is done at a wayside fire: the buyer comes to the seller, and n
 
   [[entry.part]]
   id      = "no_markets"
-  topics  = ["market", "markets", "war"]
+  topics  = ["market", "markets"]
   text    = "Since the war there are no markets. What is sold has been made, found or taken by its seller."
+
+# B209: asked what a thing costs, a seller made up a number (V119, V120), while the game shows the true one beside it.
+[[entry]]
+id      = "lore.customs.trade.prices"
+audience = ["kind:trader", "kind:teacher", "kind:crafter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["price", "cost", "how much for", "how much is", "how much are", "how much do you want", "how much do you ask", "how many runes", "discount", "cheaper", "too expensive", "lesson cost"]
+src     = ["lore-note:customs.trade.prices"]
+content = "base"
+drafted = "assisted"
+review  = "B209-what-it-costs"
+text    = "What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the same for every buyer, and nobody names it beforehand."
 
 # B194: what is won by felling somebody, apart from what a fallen Tarnished leaves lying (V108 mixed the two).
 [[entry]]
@@ -60,3 +73,18 @@ content = "base"
 drafted = "assisted"
 review  = "B194-each-in-its-own-place"
 text    = "A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one."
+
+# B216: every merchant buys. An entry of its own, so that it stays away when runes are spoken of.
+[[entry]]
+id      = "lore.customs.trade.selling"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sell my things", "sell my stuff", "sell something", "sell my loot", "sell this", "sell these", "sell what I", "sell my old", "sell my spare", "buys my", "buys things", "buy my things"]
+src     = ["lore-note:customs.trade.selling"]
+lexicon = []
+by_name = true
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "Merchants buy as well as sell: most of what a Tarnished can spare they take for runes."

@@ -491,43 +491,97 @@ bool clean(const json& j) {
 
 }  // namespace
 
-TEST_CASE("space: the switch for the game's own talk is on the pages of a build that does something with it (O267)") {
-  const std::string key = "features.game_talks";
-  const auto row = [&](const Described& d) {
+TEST_CASE("space: a switch is on the pages of a build that does something with it, and there alone (O261, O267, O286)") {
+  const auto row = [](const Described& d, const std::string& key) {
     const json settings = json::parse(d.settings);
     for (const json& s : settings["settings"]) {
       if (s["key"] == key) return s["help"].get<std::string>();
     }
     return std::string();
   };
-  for (const bool closed : {false, true}) {
-    CAPTURE(closed);
-    const Described none = described(closed, GameTalk::None), tries = described(closed, GameTalk::Tries),
-                    speaks = described(closed, GameTalk::Speaks);
-    CHECK(speaks.pages == std::string(closed ? off_game_pages() : space_pages()));
-    CHECK(speaks.settings == std::string(settings_description()));
-    // A build that leaves the talk alone names it nowhere, and lacks nothing else.
-    CHECK(row(none).empty());
-    CHECK(none.pages.find("game_talk") == std::string::npos);
-    CHECK_FALSE(Space(none.settings).has_setting(key));
-    json whole = json::parse(speaks.pages);
+  // The pages without one switch's row, and without a section that held nothing else.
+  const auto without = [](const std::string& pages, const std::string& key) {
+    json whole = json::parse(pages);
     std::size_t taken = 0;
     for (json& p : whole["pages"]) {
-      if (p["id"] != "settings.interface") continue;
+      if (!p.contains("sections")) continue;
       json& sections = p["sections"];
       for (std::size_t i = sections.size(); i-- > 0;) {
-        if (sections[i]["id"] == "game_talk") sections.erase(i), ++taken;
+        if (!sections[i].contains("blocks")) continue;
+        json& blocks = sections[i]["blocks"];
+        const std::size_t before = taken;
+        for (std::size_t b = blocks.size(); b-- > 0;) {
+          if (blocks[b].value("kind", "") != "settings") continue;
+          json& keys = blocks[b]["keys"];
+          for (std::size_t k = keys.size(); k-- > 0;) {
+            if (keys[k] == key) keys.erase(k), ++taken;
+          }
+          if (keys.empty()) blocks.erase(b);
+        }
+        if (taken != before && blocks.empty()) sections.erase(i);
       }
     }
     CHECK(taken == 1);
-    CHECK(json::parse(none.pages) == whole);
-    CHECK(json::parse(none.settings)["settings"].size() + 1 == json::parse(speaks.settings)["settings"].size());
-    // One that only tries says so, and what goes to the model all the same.
-    CHECK(tries.pages == speaks.pages);
-    CHECK(row(tries).find("only tries") != std::string::npos);
-    for (const Described* d : {&tries, &speaks}) {
-      CHECK(row(*d).find("go to the AI model you use for dialogue") != std::string::npos);
-      CHECK(Space(d->settings).values().at(key) == false);  // off until the player turns it on
+    return whole;
+  };
+  // What the page Acts says of the cost of what is said; `put` in its place, where given.
+  const auto cost = [](json& pages, const char* put = nullptr) {
+    for (json& p : pages["pages"]) {
+      if (p["id"] != "behaviour.acts") continue;
+      for (json& section : p["sections"]) {
+        if (section["id"] != "now") continue;
+        json& text = section["blocks"][0]["props"]["text"];
+        if (put != nullptr) text = put;
+        return text.get<std::string>();
+      }
+    }
+    return std::string();
+  };
+  const Does all{.talk = GameTalk::Speaks, .turns = true, .answers = true};
+  struct One {
+    const char* key;
+    Does lacks;
+  };
+  const One ones[] = {{"features.game_talks", {.talk = GameTalk::None, .turns = true, .answers = true}},
+                      {"features.turns", {.talk = GameTalk::Speaks, .answers = true}},
+                      {"features.game_answers", {.talk = GameTalk::Speaks, .turns = true}}};
+  for (const bool closed : {false, true}) {
+    CAPTURE(closed);
+    const Described whole = described(closed, all), none = described(closed, Does{});
+    CHECK(whole.pages == std::string(closed ? off_game_pages() : space_pages()));
+    CHECK(whole.settings == std::string(settings_description()));
+    CHECK(json::parse(none.settings)["settings"].size() + std::size(ones) ==
+          json::parse(whole.settings)["settings"].size());
+    for (const One& one : ones) {
+      const std::string key = one.key;
+      CAPTURE(key);
+      // A build that leaves the thing alone names it nowhere, and lacks nothing else.
+      const Described lacks = described(closed, one.lacks);
+      CHECK(row(lacks, key).empty());
+      CHECK(lacks.pages.find(key) == std::string::npos);
+      CHECK_FALSE(Space(lacks.settings).has_setting(key));
+      json rest = without(whole.pages, key), said = json::parse(lacks.pages);
+      // Only a build that can choose in the game for the player says what that may cost them.
+      const std::string costs = cost(said);
+      CHECK((costs.find("for good") != std::string::npos) == one.lacks.answers);
+      CHECK((costs.find("nothing you say can cost you") != std::string::npos) == !one.lacks.answers);
+      if (!one.lacks.answers) cost(rest, costs.c_str());
+      CHECK(said == rest);
+      CHECK(json::parse(lacks.settings)["settings"].size() + 1 == json::parse(whole.settings)["settings"].size());
+      CHECK(row(none, key).empty());
+      CHECK(none.pages.find(key) == std::string::npos);
+      CHECK(Space(whole.settings).values().at(key) == false);  // off until the player turns it on
+    }
+    // The one that chooses says beforehand that it doesn't ask again.
+    CHECK(row(whole, "features.game_answers").find("some choices are for good") != std::string::npos);
+    // One that only tries the game's own talk says so, and what goes to the model all the same.
+    Does tries = all;
+    tries.talk = GameTalk::Tries;
+    const Described dry = described(closed, tries);
+    CHECK(dry.pages == whole.pages);
+    CHECK(row(dry, ones[0].key).find("only tries") != std::string::npos);
+    for (const Described* d : {&dry, &whole}) {
+      CHECK(row(*d, ones[0].key).find("go to the AI model you use for dialogue") != std::string::npos);
     }
   }
 }
@@ -613,20 +667,20 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add", "search.fetch", "search.stop",
                                           "search.remove"}));
-  // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
-  // (D511), on 1.43's own things in the search at
-  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
-  // (D464), on 1.38's example in a
-  // text setting's empty field (D448), 1.37's section shown with a topic,
-  // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
-  // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
-  // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
-  // category icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263),
-  // 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's
-  // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
+  // The floor's minor, GraceUI 0.2.201's (D264: register_pages refuses a newer one): 1.45's picture of a size (D543),
+  // on 1.44's window for a row's words (D511), on 1.43's own things in the search at
+  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499),
+  // on 1.39's file for the browser (D464), on 1.38's example in a text setting's empty field (D448), 1.37's section
+  // shown with a topic, picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row
+  // and a scope (D429 to D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch
+  // that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's node
+  // image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category
+  // icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263), 1.18's
+  // filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's header
+  // switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 44);
+  CHECK(pages["minor"] == 45);
   CHECK(pages["finds"] == json{{"topic", "search.people"}, {"hint", "Search pages, settings and people"}});
   // GraceUI turns the whole space away when a page names that topic, and takes any word of a page's data for its name, a
   // field's too: the page lint looks at topics alone and passes such a space.
@@ -860,22 +914,62 @@ TEST_CASE("space: a change the config folder's files don't hold is told until th
 TEST_CASE("space: settings start at their defaults; settings.set validated at its one entry point") {
   Space s;
   REQUIRE(s.valid());
-  json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
-                {"journey.pictures", 300}, {"memory.search_model", "small"}, {"chat.width", 46}, {"chat.rows", 6},
-                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
+  json defaults{{"enabled", true},
+                {"debug.panel", false},
+                {"debug.record_sessions", false},
+                {"debug.log_level", "info"},
+                {"journey.pictures", 300},
+                {"memory.search_model", "small"},
+                {"chat.size", 100},
+                {"chat.width", 35},
+                {"chat.rows", 6},
+                {"chat.text_size", "medium"},
+                {"chat.opacity", 80},
+                {"chat.times", true},
                 {"chat.stay", false},
-                {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
-                {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
-                {"range.talk_m", 25}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
-                {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
-                {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
-                {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
+                {"pools.max_jobs_per_session", 0},
+                {"pacing.gap_s", 2.5},
+                {"pacing.group_gap_s", 8},
+                {"pacing.fight_max", 6},
+                {"pacing.idle_max", 2},
+                {"pacing.talk_max", 4},
+                {"range.talk_m", 25},
+                {"range.hear_m", 20},
+                {"range.fight_m", 40},
+                {"features.speak_up", true},
+                {"features.barks", true},
+                {"features.npc_to_npc", true},
+                {"autonomy.enabled", true},
+                {"autonomy.period_s", 120},
+                {"autonomy.with_you_s", 600},
+                {"features.chat", true},
+                {"features.callout", true},
+                {"features.at_graces", true},
+                {"features.in_doll", true},
+                {"features.in_ashes", true},
+                {"features.in_stone", true},
                 {"features.fight_lines", true},
-                {"features.game_talks", false}, {"features.offers", true}, {"offers.screen", "talk"},
-                {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
-                {"features.memory", true}, {"memory.lines", 8}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
-                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
+                {"features.game_talks", false},
+                {"features.offers", true},
+                {"offers.screen", "talk"}, {"offers.size", 100},
+                {"features.game_answers", false},
+                {"features.turns", false},
+                {"knowledge.lines", 10},
+                {"features.self_awareness", true},
+                {"features.status_awareness", true},
+                {"features.memory", true},
+                {"memory.lines", 8},
+                {"features.labels", true},
+                {"floating.size", 100},
+                {"floating.height", 0},
+                {"floating.name", false},
+                {"floating.bold", false},
+                {"voice.on", true},
+                {"voice.volume", 80},
+                {"voice.server", ""},
+                {"voice.everyone", ""},
+                {"voice.model", ""},
+                {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -895,11 +989,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 104);
+  CHECK(s.values().size() == 108);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 104);
+  CHECK(body["description"].size() == 108);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3993,8 +4087,8 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
                                  [](const json& p) { return p["id"] == "settings.interface"; });
   REQUIRE(page != pages["pages"].end());
   CHECK((*page)["actions"][0]["command"] == "chat.reset");
-  CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
-        json::array({"chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
+  CHECK((*page)["sections"][0]["blocks"][0]["keys"] == json::array({"chat.stay", "chat.size", "chat.width", "chat.rows",
+                                                                    "chat.text_size", "chat.opacity", "chat.times"}));
   CHECK((*page)["sections"][1]["blocks"][0]["keys"] ==
         json::array({"features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
@@ -4039,7 +4133,7 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   auto changes = s.take_changes();
   REQUIRE(changes.size() == 3);
   CHECK(changes[0].key == "chat.width");
-  CHECK(changes[0].value == 46);
+  CHECK(changes[0].value == 35);
   CHECK(changes[1].key == "chat.rows");
   CHECK(changes[1].value == 6);
   CHECK(changes[2].key == "chat.place");

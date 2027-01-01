@@ -1,0 +1,30 @@
+# The half-wolf shut in the gaol, with the Tarnished in the lady's service (B229; docs/lore/reviews/B229 on docs/lore).
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "b229_gaol"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid",
+           "altus", "gelmir", "volcano_manor", "leyndell", "mountaintops", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boss.radahn" = true
+"blaidd.darriwil" = true
+"blaidd.sworn" = true
+"blaidd.searching" = true
+"blaidd.festival_wait" = true
+"blaidd.after_star" = true
+"ranni.met_in_tower" = true
+"ranni.in_service" = true
+"story.star_fell" = true
+"iji.sent_by_wolf" = true
+"iji.in_service" = true
+"iji.wolf_gaoled" = true
+"blaidd.imprisoned" = true
