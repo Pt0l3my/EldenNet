@@ -61,14 +61,16 @@ TEST_CASE("checks: unknown means held; a ci: entry holds in the Eval realm only"
   CHECK(c->record("2.7.2.1-jp").build.empty());
 }
 
-TEST_CASE("checks: the shipped record for 2.7.2.0 WW holds S3's talk observer and nothing else yet") {
+TEST_CASE("checks: the shipped record for 2.7.2.0 WW holds S3's talk observer, S1's invader and nothing else yet") {
   const Identity id = loaded(builtin_content());
   const Checks& c = id.checks();
   REQUIRE(c.size() == 1);
   CHECK(c.record("2.7.2.0-ww").build == "2.7.2.0-ww");
   CHECK(c.passed("2.7.2.0-ww", "s3.observer", Realm::Game));
+  CHECK(c.passed("2.7.2.0-ww", "s1.invader", Realm::Game));
+  CHECK(c.record("2.7.2.0-ww").invader_chr_types == std::vector<std::uint8_t>{20, 21});
   for (const char* check : {"s3.detector.card:godrick_soldier", "s7.npc_last_hit_by", "s7.team_pairs", "s7.turned",
-                            "conceal.crouching", "conceal.invisible", "s1.invader", "s1.spirit_summon", "s8.status.poison"}) {
+                            "conceal.crouching", "conceal.invisible", "s1.spirit_summon", "s8.status.poison"}) {
     CAPTURE(check);
     CHECK_FALSE(c.passed("2.7.2.0-ww", check, Realm::Game));
     CHECK_FALSE(c.passed("2.7.2.0-ww", check, Realm::Eval));

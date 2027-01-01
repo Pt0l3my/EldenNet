@@ -394,7 +394,7 @@ struct Chr {
   // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
   std::optional<bool> off;
   // Not among those the game lists as near: found by its handle, since a great foe's bar, the talk or the set of the
-  // summoned names it (Engine's K767). It may stand anywhere, and may have fallen.
+  // summoned names it (Engine's K767), or since it invades (K1491). It may stand anywhere, and may have fallen.
   bool followed = false;
   // Called to the great foe's fight under way, by the reader's own sign for it: a helper called there may keep an
   // ordinary type all along, and then only the team tells (Lodestar's round 53). `is_called` asks for either.

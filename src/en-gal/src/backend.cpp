@@ -483,6 +483,8 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     seen_count_ = 0;
     kept_n_ = 0;
     called_ = Called{};
+    invading_ = Called{};
+    invaders_n_ = 0;
   }
   if (mode_ == ReadMode::Full) {
     if (!in_world_ || again_) {
@@ -511,6 +513,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (mode_ == ReadMode::Full && ok(Group::World)) {
     const std::size_t near = seen_count_;
     read_followed(gt, out);
+    read_invaders(gt, out);
     keep_missed(gt, out, near);
   }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
