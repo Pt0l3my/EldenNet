@@ -755,9 +755,15 @@ void rebuild_near(std::uint32_t how = 0) {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+      const bool apart = index + 1 == options().near_apart;
+      const std::vector<std::uint32_t>& invader = options().near_left;
+      if (apart && !invader.empty()) {
+        npc->a.chr_type = static_cast<std::int32_t>(invader[0]);
+        npc->a.team = static_cast<std::uint8_t>(invader[1]);
+      }
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
       const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
-                                                    index + 1 == options().near_apart);
+                                                    (apart && (invader.empty() || w.world_s < static_cast<float>(invader[2]))));
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }

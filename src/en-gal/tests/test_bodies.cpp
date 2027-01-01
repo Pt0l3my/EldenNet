@@ -584,6 +584,7 @@ TEST_CASE("bodies: a job's look asks for each by its handle, through a lead as w
                                                            1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1,     1, 200, 200});
   CHECK(watch.found().bodies_near == std::vector<std::uint32_t>{0, 0, 0, 0, 0, 0, 0, 0, 24, 0});
   CHECK(watch.found().bodies_looks == 3);
+  CHECK(watch.found().bodies_sets == std::vector<std::uint32_t>{0});  // one character, of the place's own set
   CHECK(watch.found().bodies_odd == 2);
   CHECK(watch.found().bodies_most_us == 60);
 }
@@ -695,6 +696,14 @@ TEST_CASE("bodies: a job finds those of the rows it names, and of an invader's t
   CHECK(std::count_if(seen.ones.begin(), seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n),
                       [&](const BodySeen& o) { return o.handle == small; }) == 1);
   CHECK(of(first) == nullptr);
+  // Whom the player's lock names is asked for too, near or not.
+  alone->lock_on = first;
+  looks(1);
+  REQUIRE(of(first) != nullptr);
+  CHECK(of(first)->how == BodySeen::kLocked);
+  CHECK(of(first)->near_too);
+  CHECK(of(first)->state == BodySeen::kFound);
+  alone->lock_on = 0;
   // Once met they are asked for by the handle: one whose type goes is told on, and one who has gone as nobody.
   r.stands(1, 6, true, 5);
   looks(1);

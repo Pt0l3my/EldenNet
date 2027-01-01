@@ -327,6 +327,9 @@ struct Options {
   // near_apart: the near list never has this one of the characters (from 1; 0: nobody), as the game's own never had the
   // great foe of the open field (round 53). With sets, so that the character is found by its handle.
   std::uint32_t near_apart = 0;
+  // near_left (type, team, back): that one is an invader's double: of this type and team throughout, and in the near list
+  // from the world's second `back` on, as the one seen was only once it had been sent home (round 71).
+  std::vector<std::uint32_t> near_left;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it

@@ -654,6 +654,7 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
       if (set_of(sought_.foe) != set_of(it->handle)) sought_.next = 0;
       sought_.foe = it->handle;
     }
+    if (alone.lock_on != 0) ask(alone.lock_on, BodySeen::kLocked);
     for (std::size_t i = 0; i < sought_.n; ++i) ask(sought_.who[i], BodySeen::kSought);
     if (sought_.foe != 0 && reader_.copies_left() >= kFollowCopies) look_for_the_called(gt, sought_);
     // And whoever of them stands in one of the small sets, each look anew.

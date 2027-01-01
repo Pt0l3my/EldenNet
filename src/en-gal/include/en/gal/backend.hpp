@@ -277,8 +277,10 @@ class ErBackend final : public proto::GameBackend {
     std::optional<std::uint32_t> name_units;
     // The main player's lock (the twenty-third round), where the layout binds it: whether the field was read,
     // whether it reads a handle (neither nothing nor all ones), and, in a call that reads the near characters'
-    // fields, whether that handle is one of theirs. The handle itself is not given.
+    // fields, whether that handle is one of theirs. The handle itself (0: none)
+    // is for bodies_look alone: the caller tells it to nobody.
     bool lock_read = false, lock_set = false, lock_near = false;
+    std::uint64_t lock_on = 0;
     // The count of loading screens and the main player's ride state (the twenty-fourth round), each as read
     // where the layout binds it: leads, for the caller to count and to see change, and to tell no value of.
     std::optional<std::uint32_t> load_counter;

@@ -105,8 +105,10 @@ struct LayoutNearLead {
 struct BodySeen {
   // kBar: while the bar is up, and from then on by the same handle. kCalledElsewhere: called, and of another block than
   // the fight's place. kSought: of a row that the job names ([seek] bodies_of), or of an invader's
-  // type, in whatever set it stands.
-  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4, kCalledElsewhere = 5, kSought = 6 };
+  // type, in whatever set it stands. kLocked: whom the player's lock names, where the job names rows.
+  enum How : std::uint8_t {
+    kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4, kCalledElsewhere = 5, kSought = 6, kLocked = 7
+  };
   enum State : std::uint8_t {
     kUnread = 0,   // the table places no sets, or a copy was refused
     kNoSet = 1,    // the set its handle names is not there, or is another place's by now
@@ -130,7 +132,7 @@ struct BodySeen {
 };
 
 struct BodiesSeen {
-  static constexpr std::size_t kMost = 4 + 16 + 16 + 16, kNearAsked = 8;
+  static constexpr std::size_t kMost = 4 + 16 + 16 + 16 + 1, kNearAsked = 8;
   std::array<BodySeen, kMost> ones{};
   std::size_t n = 0;
   // The eight nearest, each asked for by its handle as well: how many ended in each state, those of a place with a set
@@ -323,7 +325,8 @@ class StoresWatch {
 // how it came to be asked for (BodySeen::How), the state, 1 where the near list has it too, its kind, its entity's
 // number, its type and its team (all ones: not read), its dead bit, its health, whether it is switched on (as in
 // `leads`), the looks, and milliseconds of the first and the last of them. `bodies_near`: BodiesSeen::of_near, summed
-// over the looks. `bodies_odd`: slots of a fight's place whose body did not carry the slot's own handle.
+// over the looks. `bodies_odd`: slots of a fight's place whose body did not carry the slot's own handle. `bodies_sets`: by
+// character, as `bodies` counts them, the number of the set that its handle names.
 struct LayoutFound {
   std::uint32_t looks = 0;
   std::vector<std::uint32_t> looks_by;
@@ -331,6 +334,7 @@ struct LayoutFound {
   std::uint32_t felled_looks = 0, felled_more = 0, leads_looks = 0, leads_more = 0;
   std::vector<std::uint32_t> bodies, bodies_near;
   std::uint32_t bodies_looks = 0, bodies_more = 0, bodies_odd = 0;
+  std::vector<std::uint32_t> bodies_sets;
   std::uint64_t bodies_most_us = 0;  // the longest of its looks
   std::uint64_t took_us = 0, most_us = 0;
 };

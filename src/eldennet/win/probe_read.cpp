@@ -1529,9 +1529,15 @@ class Body final : public en::gal::TaskBody {
         // And those that the job's look found and the near list leaves out (round 71: an invader).
         for (std::size_t i = 0; i < bodies_seen_.n && near_n < nears.size(); ++i) {
           const en::gal::BodySeen& one = bodies_seen_.ones[i];
-          if (one.how != en::gal::BodySeen::kSought || one.near_too || one.at == 0) continue;
+          const bool after = one.how == en::gal::BodySeen::kSought || one.how == en::gal::BodySeen::kLocked;
+          const auto told = nears.begin() + static_cast<std::ptrdiff_t>(near_n);
+          if (!after || one.near_too || one.at == 0 ||
+              std::any_of(nears.begin(), told, [&](const auto& o) { return o.handle == one.handle; })) {
+            continue;
+          }
           nears[near_n++] = {one.handle, one.at, one.entity, one.kind, one.distance,
-                             static_cast<std::uint8_t>(8u | (one.dead ? 2u : 0u) | (named(one.kind) ? 16u : 0u))};
+                             static_cast<std::uint8_t>(8u | (one.dead ? 2u : 0u) |
+                                                       (named(one.kind) || one.how == en::gal::BodySeen::kLocked ? 16u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
