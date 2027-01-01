@@ -2023,3 +2023,47 @@ TEST_CASE("B232: a bare question, a he and a named land keep to what the talk is
   CHECK(has(told(w, {"What does a rune buy?"}, {}), "wages"));
   CHECK_FALSE(has(told(w, {"Who runs the place?"}, {}), "wages"));
 }
+
+TEST_CASE("B233: a name made of everyday words is read whole in the lines before as well") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("coin", "\"rune\", \"runes\"");
+        add("great", "\"great rune\", \"shard of the ring\"");
+        add("fire", "\"giants' fire\", \"bowl of fire\"");
+        add("hearth", "\"flame\", \"hearth\"");
+        add("town", "\"market\", \"mayor\", \"well house\", \"tavern\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, std::vector<std::string> player) {
+    Moment m;
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const auto has = [](const std::string& got, const std::string& id) { return got.find(id) != std::string::npos; };
+  const UnitsWorld w = world("whole_names = [\"great rune\", \"flame of ruin\"]\n"
+                             "[[alias]]\nsays = [\"flame of ruin\"]\ntopic = \"giants' fire\"\n");
+  CHECK(has(told(w, {"What is a Great Rune?", "Who made them?"}), "great=2"));
+  CHECK_FALSE(has(told(w, {"What is a Great Rune?", "Who made them?"}), "coin"));
+  CHECK(has(told(w, {"Is a Great Rune worth many runes?", "Who made them?"}), "coin=2"));
+  CHECK(has(told(world(""), {"What is a Great Rune?", "Who made them?"}), "coin=2"));
+  // Of the lines that the newest one names, what it says itself goes before what was said earlier.
+  const std::string both =
+      told(w, {"Where are the market, the mayor and the well house?", "Has the tavern a hearth, and a flame in it?"});
+  REQUIRE(has(both, "town=10"));
+  REQUIRE(has(both, "hearth=8"));
+  CHECK(both.find("hearth=") < both.find("town="));
+  // An alias that is such a name finds what it stands for, and its words nothing else.
+  CHECK(has(told(w, {"What is the Flame of Ruin?"}), "fire"));
+  CHECK_FALSE(has(told(w, {"What is the Flame of Ruin?"}), "hearth"));
+}

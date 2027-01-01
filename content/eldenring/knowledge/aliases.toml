@@ -7,7 +7,8 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
+  "where are we", "where am I", "this village", "this castle", "this town", "this hall", "this house",
+  "wrong with this land", "safe ahead",
   "lies ahead", "what is ahead", "safe here", "am I safe", "any danger", "danger here", "dangerous here",
   "who lives here", "anyone live here", "anybody live here", "who lives in this land",
   "still live here", "people live here", "anybody living here", "anyone living here", "nobody lives here",
@@ -428,7 +429,8 @@ says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "w
 topic = "trade"
 
 [[alias]]
-says  = ["troops", "guards", "knights"]
+says  = ["troops", "knights", "the guards", "these guards", "those guards", "any guards", "your guards",
+         "guards here", "guards there", "many guards", "guards and", "are guards", "who guards the", "who guards this"]
 topic = "soldiers"
 
 [[alias]]
