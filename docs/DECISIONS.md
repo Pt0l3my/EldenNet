@@ -7185,6 +7185,13 @@ NPC menu." So the screen is to show what the player has to sell, as it shows wha
 names and pictures, how many, and what each brings. That is a reading of the player's own goods, by the same rules: in
 memory alone, and in a log or a record as counts and nothing else. What of it is sold is O286's.
 
+*Note (2027-01-01, two things found in the same round).* An entry chosen as the first thing of a talk, with no chat box
+open, was kept word for word in the journey's database and in the requests' file, against "in memory alone", in
+prealpha.23 to 25; and so was an entry whose talk ended before its answer, once the player typed on behind it. Both
+files are on the player's own PC. From prealpha.26 on an entry's words are known as the game's before its line is taken.
+And where the player has a voice of their own, an entry they choose is said aloud with it, so its words go to their own
+speech server as every line of theirs does; that stays, for the choice is their line.
+
 ## O286
 
 **May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Decided by the owner: the choice too, at once*
