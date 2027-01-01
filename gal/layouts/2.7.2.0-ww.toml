@@ -817,7 +817,7 @@ screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "co
 #   window.kind     which class of window it is, told by where in the game's image its first word leads (round 71;
 #                   enum.talk_window). A question inside a talk can come in the list's window, at the foot of the screen,
 #                   with the list's class and its lines; round 66's came in one of its own, whose class was not written
-#                   down. So until that one is named here, two lines in a list's window may be either.
+#                   down. EldenNet's log has each window's class as a number, so the next one seen in play names it.
 #   window.list     a list's lines: how many there are, and which is lit, from 0 at the top. It goes round.
 #   window.question a question's answers, the same way. It does not go round.
 [class.windows]

@@ -84,6 +84,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
   open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, {}};
   open_->note.list = ui.talk_list ? ui.talk_list->count : 0;
   open_->note.question = ui.talk_question ? ui.talk_question->count : 0;
+  open_->note.kind = ui.talk_class.value_or(0);
   open_->note.how = "late";
   now_ = Question{};
   now_->body = *body_;
@@ -158,11 +159,17 @@ void OpenQuestion::lists(const std::vector<TalkList>& lists, bool whole, std::ui
   find(now_ms);
 }
 
+// The lines on the screen that are its own, if it is what stands there; none where it can't be.
+std::optional<Ui::Lines> OpenQuestion::lines_for(const TalkList& l) const {
+  const bool in_list = open_->kind ? *open_->kind == Ui::Window::List : !l.box || !open_->question;
+  if (in_list) return l.box && apart_ ? std::nullopt : open_->list;
+  return l.box ? open_->question : std::nullopt;
+}
+
 // Whether the lines on the screen can be those of the list: those that hold are never more, and all it has never fewer.
 bool OpenQuestion::fits(const TalkList& l) const {
-  const auto& lines = l.box ? open_->question : open_->list;
+  const std::optional<Ui::Lines> lines = lines_for(l);
   if (!lines || l.rows.empty()) return false;
-  if (open_->kind && (*open_->kind == Ui::Window::Question) != l.box) return false;
   if (l.box) return lines->count == l.rows.size();
   return lines->count >= held(l) && lines->count <= l.rows.size();
 }
@@ -250,12 +257,13 @@ void OpenQuestion::find(std::uint64_t now_ms) {
     n.how = "several";
     return;
   }
-  const std::size_t lines = l.box ? open_->question->count : open_->list->count;
+  const std::size_t lines = lines_for(l)->count;
   const bool every = lines == l.rows.size();
   if (!every && lines != held(l)) {
     n.how = "unsure";
     return;
   }
+  if (l.box && open_->kind == Ui::Window::Question) apart_ = true;
   now_->list = !l.box;
   now_->says = l.words;
   for (const TalkList::Row& r : l.rows) {

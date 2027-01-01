@@ -428,6 +428,17 @@ def windows(run):
             ms = sorted(number(f, "ms") for f in told)
             s += f" ({counts(told, 'how', WINDOWS)}), after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most"
         said.append(s + ".")
+        # Each class by its place in the game's image: one that the build's layout doesn't name yet is named from here.
+        classes = {}
+        for f in seen:
+            if number(f, "kind"):
+                at = classes.setdefault(number(f, "kind"), {})
+                lines = " and ".join(f"{w} of {number(f, k)}" for k, w in (("list", "a list"), ("question", "a question"))
+                                     if number(f, k))
+                at[lines] = at.get(lines, 0) + 1
+        if classes:
+            said.append("The windows' classes, by their place in the game's image: " + "; ".join(
+                f"{k} (" + ", ".join(f"{w} {c}" for w, c in sorted(at.items())) + ")" for k, at in sorted(classes.items())) + ".")
         if len(told) < len(seen):
             said.append(f"Not known for {len(seen) - len(told)}: {counts(seen, 'how', UNTOLD)}.")
         wrong = sum(f.get("chose") == "other" for f in seen)

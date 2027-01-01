@@ -369,6 +369,11 @@ class PlayTest(unittest.TestCase):
             self.assertIn(s, a)
         self.assertNotIn("Lists of people's own", a)
         self.assertNotIn("a wrong one was told", a)
+        self.assertNotIn("The windows' classes", a)
+        k = "own_list what=window how=first list=%d question=%d kind=%d lists=4 ms=180 chose=known"
+        rows = [k % at for at in ((3, 0, 4096), (3, 0, 4096), (2, 0, 4096), (0, 2, 4352), (0, 2, 0))]
+        self.assertIn("The windows' classes, by their place in the game's image: 4096 (a list of 2 1, a list of 3 2); 4352 (a "
+                      "question of 2 1).", answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows))))
         self.assertNotIn("shown with their answers", a)
         rows = [w % ("only", 3, 0, 40, "other"), w % ("doubt", 3, 0, 40, "some"),
                 "game_question what=opened ok=1 id=3 n=2 ms=0", "game_question what=opened ok=0 id=4 n=3 ms=0",

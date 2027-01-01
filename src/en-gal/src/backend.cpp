@@ -1195,17 +1195,15 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   };
   out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
   out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
-  // Which of the two it is, only where the layout names the class, and the lines read are that one's alone. While no class
-  // of a question's is named, two lines in a list's window may be one: a question has come there (round 71), and one that
-  // the script asks with a text alone has two answers, always. A shop's window is a third, and has no lines.
+  // Which of the two it is, only where the layout names the class, and the lines read are that one's alone. A shop's
+  // window is a third, and has no lines. Where no class is named for it, its place in the image is all there is to tell.
   const FieldLayout* const kind = b_.field(Fld::WindowKind);
-  if (kind == nullptr || std::ranges::all_of(window_kinds_, [](std::uint64_t k) { return k == 0; })) return;
+  if (kind == nullptr) return;
   const auto is = reader_.copy<std::uint64_t>(gt, Group::Ui, *window + kind->off);
-  if (!is || *is == 0) return;
-  if (*is == window_kinds_[0] && out.talk_list && !out.talk_question &&
-      (window_kinds_[1] != 0 || out.talk_list->count != 2)) {
-    out.talk_kind = proto::Ui::Window::List;
-  }
+  const std::uint64_t image = d_.image().image_base;
+  if (!is || *is < image || *is - image >= d_.image().size_of_image) return;
+  out.talk_class = static_cast<std::uint32_t>(*is - image);
+  if (*is == window_kinds_[0] && out.talk_list && !out.talk_question) out.talk_kind = proto::Ui::Window::List;
   if (*is == window_kinds_[1] && out.talk_question && !out.talk_list) out.talk_kind = proto::Ui::Window::Question;
   if (*is == window_kinds_[2]) {
     out.talk_list.reset();

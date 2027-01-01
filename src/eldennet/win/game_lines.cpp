@@ -276,7 +276,7 @@ void look_question(Talk& t, Shell& s, const en::proto::WorldSnapshot* snapshot,
   if (auto news = t.open.news()) t.question = std::move(news);
   for (const OpenQuestion::Note& n : t.open.notes()) {
     log(Line("own_list").word("what", "window").word("how", n.how).num("list", n.list).num("question", n.question)
-            .num("lists", n.lists).num("ms", n.ms).word("chose", n.chose));
+            .num("kind", n.kind).num("lists", n.lists).num("ms", n.ms).word("chose", n.chose));
   }
 }
 
