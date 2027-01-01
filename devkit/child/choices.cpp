@@ -59,8 +59,9 @@ class Filling {
       else if (under_ == messages::kMostUnder) left_out();
       else to.under.push_back({place_[other], *its}), ++under_;
     }
+    if (!to.first && to.under.empty()) return left_out();
     for (const TalkChoices::Row& r : list.rows) add(to, r);
-    if (to.rows.empty() || (!to.first && to.under.empty())) return left_out();
+    if (to.rows.empty()) return left_out();
     if (to.says) to.words = words(*to.says, std::any_of(to.rows.begin(), to.rows.end(), [](const auto& r) { return r.sure; }));
     place_.back() = static_cast<std::uint32_t>(out_.lists.size());
     out_.lists.push_back(std::move(to));
