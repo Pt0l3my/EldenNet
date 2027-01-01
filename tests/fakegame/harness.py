@@ -6389,6 +6389,87 @@ for name, check, sounds, more, env in (
          what="The game's own lines hidden while the person says them (O267): " + " ".join(check.__doc__.split()))
 
 
+# Somebody turned to the player by the file that writes (O261): in a build with EN_HAND, whose eldennet.dll takes the
+# nearest one from the environment between two milliseconds of the world, as if a talk with them stood open. The fake
+# game's third character stands with their back to the player and is drawn by the heading that stands in their body
+# (--turns); it says itself how far they are drawn turned.
+TURN_ON = "schema = 2\n[features]\nturns = true\n"
+
+
+def install_turn(writer):
+    def then(paths):
+        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        if writer:
+            shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+    return then
+
+
+def turn_lines(r, failures):
+    """Our log's lines of it by their word, and the game's: the ways drawn. No place in memory is told."""
+    said = r.events("ELDENNET", "turn")
+    for e in said:
+        print("the turn: %s" % " ".join("%s=%s" % kv for kv in e.items()))
+        need(all(re.fullmatch(r"[a-z_]+|\d{1,6}", v) for k, v in e.items() if k not in ("_rest", "t")), "a line: %s" % e, failures)
+    by = {}
+    for e in said:
+        by.setdefault(e.get("what"), []).append(e)
+    off = [int(e["off"]) for e in r.events("FAKEGAME", "faces")]
+    print("the body as drawn: %s" % off)
+    return by, off
+
+
+def check_turn_whole(r):
+    """Turned to the player, who then walks round them, and given back once the talk is over."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    need(len(off) > 6 and max(map(abs, off)) >= 165 and off[-1] == 0, "the ways drawn: %s" % off, failures)
+    if not failures:
+        begun, over = by["begun"][0], by["over"][0]
+        need(150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and 600 <= int(over["back_ms"]) <= 2_600 and
+             6_000 <= int(over["ms"]) <= 9_500 and int(over["ours"]) > 1_000, "the turn: %s" % over, failures)
+    return failures
+
+
+def check_turn_missing(r):
+    """Without the file that writes one warning says so, and nobody turns."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(list(by) == ["missing"] and len(by["missing"]) == 1 and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_turn_off(r):
+    """With the switch off the file isn't even loaded."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(not by and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_turn_left(r):
+    """The world is left while they are turned: their body goes, and nothing is written where it stood."""
+    failures = check_en_ready("world")(r)
+    by, off = turn_lines(r, failures)
+    need(len(by.get("loaded", [])) == 1 and "refused" not in by and by.get("over", []) and
+         by["over"][0]["how"] == "gone" and len(by["begun"]) - len(by["over"]) in (0, 1), "the lines: %s" % by, failures)
+    return failures
+
+
+for name, check, writer, settings, span, more in (
+        ("turn", check_turn_whole, True, TURN_ON, "3000,9000", []),
+        ("turn-missing", check_turn_missing, False, TURN_ON, "3000,9000", []),
+        ("turn-off", check_turn_off, True, "schema = 2\n", "3000,9000", []),
+        ("turn-left", check_turn_left, True, TURN_ON, "3000,60000", ["--reload-at", "1200", "--move-mode", "poison"])):
+    case("launcher-eldennet-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--calm", "--turns", "1", "--near-life", "1,3,0,0", "--walk-turn", "1", *more, frames=1800),
+         program="{launcher}", needs=EN_PROBE_NEEDS + ("eldennet_hand", "hand_writer"), toolchains=("clang-cl",), timeout=180,
+         env=dict(EN_ENV, ELDENNET_TEST_TURN=span),
+         prepare=install_eldennet(settings, probe=True, then=install_turn(writer)), check=check,
+         what="Somebody turned to the player (O261): " + " ".join(check.__doc__.split()))
+
+
 # A merchant's goods read beside the talk (O285): the fake game's own shop (--shop), its tables proved, the goods for sale
 # picked by its flags and stocks, their words out of its texts, and their pictures out of an invented game by the devkit's
 # reader. The log has counts alone: no name, no word of any of it.

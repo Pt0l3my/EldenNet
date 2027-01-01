@@ -8,8 +8,11 @@
 // - An order that T6 doesn't give again within a second is over, and so is everything out of the world.
 //
 // Where a body stands in memory is told to that file and to nobody else. The log has words, counts, angles and times.
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
+#include <cwchar>
 #include <string>
 #include <utility>
 
@@ -151,6 +154,28 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   }
 }
 
+#if EN_HAND
+// The tests' DLL alone: ELDENNET_TEST_TURN=FROM,OVER in the environment names the nearest one between these two
+// milliseconds of the world, as a talk with them would (the fake game can hold no talk of ours without GraceUI).
+void tests_order(const en::proto::WorldSnapshot& now, en::core::TurnOrder& order) {
+  static const std::array<std::uint32_t, 2> span = [] {
+    wchar_t text[32];
+    const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_TURN", text, 32);
+    if (n == 0 || n >= 32) return std::array<std::uint32_t, 2>{};
+    wchar_t* rest = nullptr;
+    const auto from = static_cast<std::uint32_t>(std::wcstoul(text, &rest, 10));
+    return std::array{from, *rest == L',' ? static_cast<std::uint32_t>(std::wcstoul(rest + 1, nullptr, 10)) : 0u};
+  }();
+  static const std::uint64_t first = now.mono_ms;
+  if (span[1] == 0) return;
+  const std::uint64_t ms = now.mono_ms - first;
+  const auto nearest = std::min_element(now.chars.begin(), now.chars.end(),
+                                        [](const auto& a, const auto& b) { return a.dist_m < b.dist_m; });
+  order = {};
+  if (ms >= span[0] && ms < span[1] && nearest != now.chars.end()) order.body = nearest->handle;
+}
+#endif
+
 }  // namespace
 
 void turn_want(const en::core::TurnOrder& order) noexcept {
@@ -166,6 +191,9 @@ void turn_tick(const Shell& s, const en::core::Core& core, const en::proto::Worl
     if (!on) t->want_now.order = {};
     t->want_now.self.reset();
     if (on) t->want_now.self = snapshot->player->pos;
+#if EN_HAND
+    if (on) tests_order(*snapshot, t->want_now.order);
+#endif
     t->wants.publish(t->want_now);
     for (News n; t->news.try_pop(n);) write(n);
     if (t->api.stopped() != 0 && !std::exchange(t->stopped, true)) {
