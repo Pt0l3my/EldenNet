@@ -13,7 +13,7 @@ what = "Somebody turns to you, a merchant who listens, and his own list and good
 [[step]]
 title = "Your test character, and the switch"
 where = "Limgrave, the grace The First Step, with a character you made for tests. Then the menu, F5: Behaviour, Conversation."
-do = "Load the test character and go to The First Step. In the menu turn on People turn to you while you talk, and close the menu."
+do = "Load the test character and go to The First Step. In the menu turn on People turn to you while you talk, and close the menu. From now on EldenNet sets which way a person's body faces in the running game, and nothing else of it. The worst we expect is a crash. The way out: turn the switch off; if he should stay turned away, load the character again."
 should = "The switch is gold and says On. Nothing else changes yet."
 button = "It is on"
 minutes = 1
@@ -21,7 +21,7 @@ minutes = 1
 [[step]]
 title = "White Mask Varre turns to you"
 where = "White Mask Varre stands a few steps from the grace The First Step, in white, with a mask."
-do = "Stand at his SIDE, three steps away. Press B and say good day to him. Then walk slowly once right round him while he talks. Say something more if he has finished."
+do = "Stand at his SIDE, three steps away. Press B and say good day to him. Then walk slowly round him while he talks. Where the stones behind him are in your way, go back and round the other side. Say something more if he has finished."
 should = "His whole body turns to you within about two seconds, and again each time you have gone a good way round. His feet slide; that is known. Write into the note whether his HEAD looks at you as well."
 button = "He turned"
 minutes = 2
@@ -37,8 +37,8 @@ minutes = 1
 [[step]]
 title = "Talk, stop and talk again at once"
 where = "Beside White Mask Varre, at the grace The First Step."
-do = "Stand at his side. Press B and say something. When he has turned, press B, Escape and B again, quickly one after another, so that he is still turning back. Then say something more."
-should = "He turns to you again, this time too."
+do = "Stand at his side. Press B and say something. When he has turned, press B, Escape and B again, quickly one after another, so that he is still turning back. Stay at his side and say something more."
+should = "He first finishes turning back, then turns to you again. That may take four seconds from your last key."
 button = "Again"
 minutes = 1
 
@@ -85,7 +85,7 @@ minutes = 1
 [[step]]
 title = "His list in the chat box"
 where = "Beside Merchant Kale, at the grace Church of Elleh."
-do = "Press B. Over your line stand the entries of his own list. Take a picture with F9. Click one that is not his goods and hear him. Then press Escape, use the GAME'S OWN talk key and hold his list against what you saw."
+do = "Press B. Over your line stand the entries of his own list. Take a picture with F9. Click one that is not his goods and hear him, if there is one. Then press Escape, use the GAME'S OWN talk key and hold his list against what you saw."
 should = "He answers that entry in his own words. The game's list has the same entries. If it has more or fewer, write which into the note."
 button = "The same entries"
 minutes = 2
@@ -109,7 +109,7 @@ minutes = 2
 [[step]]
 title = "The game's own talk, only read"
 where = "The menu, F5: Settings, Interface. Then Merchant Kale, at the grace Church of Elleh."
-do = "Turn on EldenNet speaks the game's talks and close the menu. Talk to him with the GAME'S OWN talk key, choose an entry that makes him speak and hear him out. Leave the list, do the same once more, then turn the switch off again."
+do = "Turn on EldenNet speaks the game's talks and close the menu. Talk to him with the GAME'S OWN talk key, choose an entry that makes him speak and hear him out. If none is left, leave his list and hear his parting words. Do the same once more, then turn the switch off again."
 should = "All is as ever: his own voice, his own words, his list and his shop. EldenNet only reads along this time."
 button = "Twice, and off again"
 minutes = 2
