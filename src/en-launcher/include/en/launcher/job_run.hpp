@@ -42,6 +42,12 @@ struct JobRun {
 [[nodiscard]] proto::Expected<JobRun, std::string> make_job_run(const std::filesystem::path& probe,
                                                                 const CheckedJob& checked);
 
+// EldenNet's log puts itself aside under this name once it is past its size, and begins anew (one older file is kept).
+inline constexpr std::string_view kOlderLog = "eldennet.1.log";
+// The logs of the run whose folder that is, oldest first, by their names in `logs`: the two, and the one put aside where
+// it was written to since the run began (the file's copy in its folder tells when). One of a day before is not this run's.
+[[nodiscard]] std::vector<std::string> run_logs(const std::filesystem::path& logs, const std::filesystem::path& folder);
+
 // job-runs.json written anew from what lies in `job-<id>`: each run's files by our own names, with their sizes and
 // hashes, its pictures by their count, and anything else by its count alone; and how the run ended, by its own two logs:
 // the game's exit code, and the last line that EldenNet wrote (Engine's K478). False: it could not be written.
