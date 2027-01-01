@@ -3419,6 +3419,8 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   is still to be seen, in a package with the mend of y1.219.
 - **Later (2026-12-28, Lodestar 74, a lead):** the menus' memory has a second place for the number of what was chosen, and it serves a list and a question inside a talk alike: 1 at his shop's entry, 0 at leaving, 2 at the second answer of a
   question, twice. The scripts agree as far as en-0110 goes: a choice from a list is held against 1 in 161 of 161 scripts, against 2 in 131 and against 0 in 10; a question in a box against 1 in 15 of 42, against 2 in one.
+- **Later (2027-01-01, K1464 and K1466, the owner's round with prealpha.24; FACT for that round):** `own_list` says the same as the screen. Six entries were read, five of them sure, and five lines stood there, all eight times.
+  The sixth hangs on a question that the reader can't answer, and with five lines on the screen it wasn't there. Until `feat/support` 05adde23f that one entry kept the whole list from being chosen from (O286); it doesn't any more.
 
 ### y1.221 The mend brings the talks to the key, and most of them back to it without a line (en-0124)
 
