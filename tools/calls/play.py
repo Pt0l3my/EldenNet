@@ -412,6 +412,15 @@ def offered(run):
                 f"{number(f, 'place')} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches, by chance "
                 f"{number(f, 'chance')})" for f in others)
         said.append(s + ".")
+    # Bytes that are the same for goods which stand together in that order, the game's thin lines LIKELY among them.
+    aparts = {}
+    for f in wares:
+        if f.get("what") == "apart":
+            aparts.setdefault((f.get("of", "?"), number(f, "by")), {})[number(f, "place")] = f
+    for (kind, by), rows in aparts.items():
+        said.append(f"Within {kind}, in order by place {by}, things that stand together share a byte at: " + ", ".join(
+            f"{place} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches of {number(f, 'rows')} rows, by chance "
+            f"{number(f, 'chance')})" for place, f in rows.items()) + ".")
     for f in wares:
         if f.get("what") == "across":
             counts = ("what", "kinds", "rows", "runs", "chance", "t", "ms")

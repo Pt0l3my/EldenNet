@@ -341,6 +341,8 @@ class PlayTest(unittest.TestCase):
                 "wares what=order of=weapons place=12 own=0 holds=1 "
                 "rows=64 held=64 numbers=64 sorts=20 runs=22 chance=55 back=9",
                 "wares what=across kinds=1 rows=60 runs=7 chance=40 tools=1 upgrades=3 keys=2",
+                "wares what=apart of=goods by=32 place=62 rows=60 sorts=9 runs=9 chance=47",
+                "wares what=apart of=goods by=32 place=114 rows=60 sorts=14 runs=15 chance=52",
                 "said_again what=asked conv=1 reply=2 n=1", "said_again what=anew conv=1 reply=2 n=1",
                 "said_again what=left_out conv=1 reply=2 n=1", "said_again what=kept conv=1 reply=3 n=2"]
         a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
@@ -356,6 +358,8 @@ class PlayTest(unittest.TestCase):
                   "The order of weapons: the layout's place 8 can't be sorted by, so they stand as the game's table has "
                   "them (64 of 64 rows have a number, 3 different ones; 20 sorts of things in 50 stretches, by chance 55); other "
                   "places that could be it: 12 (20 sorts in 22 stretches, by chance 55).",
+                  "Within goods, in order by place 32, things that stand together share a byte at: 62 (9 sorts in 9 stretches "
+                  "of 60 rows, by chance 47), 114 (14 sorts in 15 stretches of 60 rows, by chance 52).",
                   "The kinds by their middle numbers: tools, keys, upgrades (7 stretches in 60 rows of 1 table, by "
                   "chance 40).",
                   "Shops whose goods could not be read: the game's table not read (1).",
