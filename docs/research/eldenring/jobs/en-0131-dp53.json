@@ -1,0 +1,96 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0131-dp53",
+ "title": "What calls each invader, and what ends the invasion (DP53)",
+ "about": "Reads your game's own scripts for the 14 characters who invade: what sets or clears the numbers by which one comes, goes and stays beaten, and what is checked before. It tells until when each can still come, for Lodestar's next test and for EldenNet. The answers are numbers: no text and no name leaves your PC. It needs the game closed and takes a few seconds.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "read_asks",
+   "as": "t_dp53",
+   "flags": [
+    3625,
+    3626,
+    11100180,
+    11102180,
+    11102181,
+    13000180,
+    13002180,
+    13002181,
+    13002182,
+    16000180,
+    16002180,
+    16002181,
+    16002182,
+    1033440180,
+    1033442180,
+    1033442181,
+    1033442182,
+    1037490180,
+    1037492180,
+    1037492181,
+    1037492182,
+    1038540410,
+    1038542410,
+    1038542411,
+    1039520180,
+    1039522180,
+    1039522181,
+    1039522182,
+    1042390180,
+    1042392180,
+    1042392181,
+    1042392182,
+    1043372715,
+    1043372716,
+    1043372717,
+    1043372718,
+    1043379262,
+    1045520180,
+    1045522180,
+    1045522181,
+    1045522182,
+    1046400180,
+    1046402180,
+    1046402181,
+    1046402182,
+    1048380180,
+    1048382180,
+    1048382181,
+    1048382182,
+    1048560180,
+    1048562180,
+    1048562181,
+    1048562182,
+    1051530180,
+    1051532180,
+    1051532181,
+    1051532182
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0131-dp53",
+   "tables": [
+    "t_dp53"
+   ],
+   "columns": {
+    "t_dp53": [
+     "map",
+     "event",
+     "step",
+     "flag",
+     "sets",
+     "flags",
+     "ways",
+     "asked",
+     "set",
+     "clear"
+    ]
+   },
+   "notes": [
+    "event_asks"
+   ]
+  }
+ ]
+}
