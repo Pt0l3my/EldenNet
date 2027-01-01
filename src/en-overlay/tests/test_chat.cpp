@@ -1081,7 +1081,7 @@ TEST_CASE("chat: the mouse chooses on the screen beside somebody, and the keys s
   show(m);
   CHECK_FALSE(s.g.panels.at(sf.beside_panel()).shown);
   CHECK_FALSE(s.g.holding);
-  s.g.press("menu");
+  s.g.press("their-menu");
   (void)s.poll();
   show(m);
   CHECK(s.g.panels.at(sf.beside_panel()).shown);
@@ -1146,7 +1146,7 @@ TEST_CASE(
 
   // Written and left with Escape: back to the screen, with the mouse alone.
   s.g.type("And the ferry");
-  s.g.key(VK_ESCAPE);
+  s.g.key(VK_ESCAPE, true);
   const auto shut = find<proto::UiEvent::Close>(s.poll());
   REQUIRE(shut);
   CHECK(shut->draft == "And the ferry");
