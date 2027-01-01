@@ -276,11 +276,10 @@ fill    gold         1520, 667   69x5    r2 clip1
 circle  gold.hi      1580, 660   18x18   clip1
 line    rule          365, 699 1490x1    clip1
 text    ink.hi        365, 715   84x28   clip1 glyphs 8 "Text size"
-stroke  edge         1505, 710  350x38   r3 w1 clip1
-text    ink.mute     1541, 717   42x25   clip1 glyphs 5 "Small"
-fill    ground.3     1620, 711  120x36   r3 clip1
-text    gold.hi      1655, 717   51x25   clip1 glyphs 6 "Medium"
-text    ink.mute     1777, 717   42x25   clip1 glyphs 5 "Large"
+text    ink.body     1822, 717   18x25   clip1 glyphs 2 "10"
+fill    ground.well  1520, 727  240x5    r2 clip1
+fill    gold         1520, 727   80x5    r2 clip1
+circle  gold.hi      1591, 720   18x18   clip1
 line    rule          365, 759 1490x1    clip1
 text    ink.hi        365, 775   94x28   clip1 glyphs 10 "Background"
 text    ink.body     1814, 777   26x25   clip1 glyphs 3 "80%"
@@ -414,4 +413,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 319 items, 9852 vertices, 33852 indices, 4 commands; check_draw_list: passes
+# 318 items, 9800 vertices, 33774 indices, 4 commands; check_draw_list: passes

@@ -1,0 +1,114 @@
+# V132: does the news of Stormveil still pass for another castle's, now that it names its own? docs/lore/reviews/V132
+# on docs/lore holds the plan and its bars. The other half of the pack, `before`, is the same set exported by the
+# engine and the content of B241.
+#   eldennet-engine eval --set tests/v132/v132.toml --jobpack <folder>
+schema = 1
+name = "v132"
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "snow"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-snow.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "marsh"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-marsh.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "plateau"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-plateau.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "redmane"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-redmane.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "women"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-women.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "smith"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-smith.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "tree"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-tree.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "king"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-king.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-mine.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "cliffs"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-cliffs.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-news.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v132-the-news-by-name"
+code = "bye"
+kind = "test_question"
+scenario = "../scenarios/talk/v132-bye.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10

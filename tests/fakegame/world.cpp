@@ -1310,6 +1310,23 @@ void world_create_singletons() {
       std::memcpy(sheet + 0x420, &counts[1], 4);
     }
   }
+  if (options().wide_sheet && options().shop && options().sack_s != 0) {  // --sack
+    constexpr std::uint32_t kRoom = 300, kGoods = 4u << 28;
+    constexpr std::array<std::uint32_t, 3> kHas[] = {{3, kGoods | 2100, 3},  {4, kGoods | 2101, 1},   {7, kGoods | 2102, 1},
+                                                     {8, 1100000, 1},        {20, kGoods | 2103, 12}, {21, kGoods | 2104, 2},
+                                                     {22, kGoods | 2105, 1}, {180, kGoods | 2106, 1}, {299, kGoods | 2107, 1}};
+    auto* const sack = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+    std::memset(sack, 0, std::size_t{24} * kRoom);
+    for (const auto& [place, thing, many] : kHas) {
+      const std::uint32_t entry[3] = {0x8080'0100u + place, thing, many};
+      std::memcpy(sack + 24 * std::size_t{place}, entry, sizeof entry);
+    }
+    auto* const sheet = reinterpret_cast<std::uint8_t*>(hero);
+    const std::uint32_t counts[2] = {kRoom, static_cast<std::uint32_t>(std::size(kHas))};
+    std::memcpy(sheet + 0x414, &counts[0], 4);
+    std::memcpy(sheet + 0x418, &sack, sizeof sack);
+    std::memcpy(sheet + 0x420, &counts[1], 4);
+  }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -1662,6 +1679,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
           const std::uint32_t left = k == 0 ? 10 : 5;
           std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
+        }
+      }
+      // --sack: the first of its goods is gone.
+      if (t.sack_s != 0 && t.shop && t.wide_sheet && crossed(t.sack_s)) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto* const sheet = reinterpret_cast<std::uint8_t*>(ledger->f.hero);
+          std::uint8_t* sack = nullptr;
+          std::memcpy(&sack, sheet + 0x418, sizeof sack);
+          std::memset(sack + 24 * 3, 0, 24);
+          std::uint32_t used = 0;
+          std::memcpy(&used, sheet + 0x420, 4);
+          --used;
+          std::memcpy(sheet + 0x420, &used, 4);
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.

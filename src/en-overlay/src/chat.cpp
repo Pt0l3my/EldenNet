@@ -906,12 +906,14 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
     const float want_w = right ? sx - from_rect_.left : from_rect_.left + from_rect_.width - sx;
     const float want_h = bottom ? sy - from_rect_.top : from_rect_.top + from_rect_.height - sy;
     surfaces::BoxStyle next = style_;
-    const surfaces::Display on = surfaces::at_size(display_, style_);
-    const float whole = on.width * static_cast<float>(next.size_pct) / 100.0f;  // what a width of 100 would be
+    surfaces::BoxStyle low = style_;  // with the fewest rows no box is held back by the screen's height
+    low.rows = surfaces::kBoxRowsRange.lo;
+    const float whole = display_.width * static_cast<float>(next.size_pct) / 100.0f;  // what a width of 100 would be
     const float pct = whole > 0 ? std::max(0.0f, want_w) / whole * 100.0f : static_cast<float>(next.width_pct);
     next.width_pct = std::clamp(static_cast<std::uint32_t>(std::lround(pct)), surfaces::kBoxWidthPct.lo,
                                 surfaces::kBoxWidthPct.hi);
-    next.rows = surfaces::rows_for(on, want_h, next.text);
+    next.rows = surfaces::rows_for(surfaces::at_size(display_, low), want_h, next.text);
+    const surfaces::Display on = surfaces::at_size(display_, next);
     const surfaces::BoxRect size = surfaces::box_rect(on, next);
     surfaces::BoxRect r;
     r.width = size.width;

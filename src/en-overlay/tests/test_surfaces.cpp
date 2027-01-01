@@ -1765,6 +1765,32 @@ TEST_CASE("surfaces: the box's size: letters, rows and width together, within th
   CHECK(homed(twice).size_pct == 100);
 }
 
+TEST_CASE("surfaces: no size, number of rows and size of the letters together make a box taller than the screen") {
+  for (const auto& [width, height] : {std::pair{1920.0f, 1080.0f}, std::pair{1280.0f, 800.0f}, std::pair{3840.0f, 2160.0f},
+                                      std::pair{3440.0f, 1440.0f}}) {
+    Display d = kHd;
+    d.width = width;
+    d.height = height;
+    d.content_scale = height / 1080.0f;
+    for (std::uint32_t size = kBoxSizePct.lo; size <= kBoxSizePct.hi; size += 25) {
+      for (std::uint32_t text = kBoxText.lo; text <= kBoxText.hi; ++text) {
+        float before = 0;
+        for (std::uint32_t rows = kBoxRowsRange.lo; rows <= kBoxRowsRange.hi; ++rows) {
+          BoxStyle st;
+          st.size_pct = size;
+          st.text = text;
+          st.rows = rows;
+          const BoxRect r = box_rect(at_size(d, st), st);
+          REQUIRE(r.top >= 0);
+          REQUIRE(r.top + r.height <= height + 1.0f);
+          REQUIRE(r.height >= before);  // more rows never make it smaller
+          before = r.height - 1.0f;
+        }
+      }
+    }
+  }
+}
+
 TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centre line, fractions, and where it snaps") {
   const BoxStyle home;
   const BoxRect at_first = box_rect(kHd, home);

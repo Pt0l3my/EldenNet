@@ -92,8 +92,8 @@ whole_names = [
   "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
   "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
   "secret medallion", "haligtree medallion", "grand lift of rold",
-  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh", "castle in caelid",
-  "castle on the coast", "castle on the peninsula",
+  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh",
+  "castle on the coast", "castle on the peninsula", "smith by the lake", "tree in the snow",
 ]
 
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
@@ -359,7 +359,7 @@ says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "cr
 topic = "boggart"
 
 [[alias]]
-says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor", "smith by the lake", "smith in liurnia"]
 topic = "iji"
 
 [[alias]]
@@ -601,7 +601,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell"]
 topic = "who rules leyndell"
 
 [[alias]]
@@ -951,7 +951,7 @@ says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"
 topic = "molten rock"
 
 [[alias]]
-says  = ["another great tree", "second great tree", "are there two trees"]
+says  = ["another great tree", "second great tree", "are there two trees", "tree in the snow"]
 topic = "haligtree"
 
 [[alias]]
@@ -1067,7 +1067,7 @@ says  = ["the best thing you have", "that could help me", "what you brought", "r
 topic = "goods in stock"
 
 [[alias]]
-says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave", "ruled limgrave", "ruled over limgrave"]
 topic = "lord of stormveil"
 
 [[alias]]
