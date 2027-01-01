@@ -53,6 +53,9 @@ struct Out {
   void f32(float v) { raw(&v, 4); }
 };
 
+// The forms that tell which entry is lit, and not where the marker stands.
+constexpr bool of_entry(std::uint8_t form) { return form == Seek::kKey || form == Seek::kRow || form == Seek::kRowAt; }
+
 // The turn from one direction to another, in degrees, 0 to 180.
 float apart(float a, float b) {
   const float d = std::fabs(a - b);
@@ -284,12 +287,20 @@ struct TurnSeek::Impl {
   struct Noted {
     std::uint32_t node = 0;
     std::uint16_t offset = 0;
-    std::uint32_t key = 0;
+    std::uint32_t key = 0;  // or the row that a pointer leads to
+    std::uint8_t form = kKey;
   };
   std::vector<Noted> noted;
   std::uint32_t noted_more = 0, noted_step = 0, noted_told = 0;
   std::size_t noted_next = 0;
   std::map<std::uint32_t, std::uint32_t> noted_of;  // told of each object
+
+  // The player's own things: as they were told last, by row; the rows in use at any time; and where the list stands.
+  std::vector<BagThing> bag;
+  std::vector<std::uint8_t> row_used;
+  std::uint64_t bag_at = 0, bag_end = 0, bag_due_us = 0;
+  std::uint32_t bag_step = 0, bag_count = 0, bag_known = 0;
+  bool bag_told = false;
 
   // A place's search: where the two numbers were met, by address (an object's end is another's beginning, so one may be
   // met more than once), then what holds them; and the first word of each of `holders`, as it was first told.
@@ -353,7 +364,7 @@ struct TurnSeek::Impl {
     table_shift = 64 - std::countr_zero(table.size());
     f.by_depth.assign(kDepth + 1, 0);
     out.raw("ENTRN\0\0\1", 8);
-    out.u32(by_marks() ? (o.shops ? 6 : o.keys ? 5 : 2) : by_place() ? 3 : o.after.from != 0 ? 4 : 1);
+    out.u32(by_marks() ? (o.own ? 7 : o.shops ? 6 : o.keys ? 5 : 2) : by_place() ? 3 : o.after.from != 0 ? 4 : 1);
     out.u32(16);
     f.by_marks = by_marks();
     if (by_place()) make_quick();
@@ -399,7 +410,8 @@ struct TurnSeek::Impl {
   }
 
   // An address an object may stand at. A number with nothing behind it reads as a low one.
-  [[nodiscard]] bool may_stand(std::uint64_t a) const { return plausible(a) && a >= o.lowest && !in_image(a); }
+  [[nodiscard]] bool may_stand(std::uint64_t a) const { return plausible(a) && a >= o.lowest && !in_image(a) && !in_bag(a); }
+  [[nodiscard]] bool in_bag(std::uint64_t a) const { return a >= bag_at && a < bag_end; }
   [[nodiscard]] bool in_image(std::uint64_t a) const { return a >= o.image_base && a - o.image_base < o.image_size; }
   // Whether this look has had its share of time: the clock is asked at the seventh read and eight reads later each time,
   // however many a caller makes between two questions. Once it has, it stays so until the next look.
@@ -821,22 +833,130 @@ struct TurnSeek::Impl {
     return {from, to};
   }
 
+  // What the player carries, as it is now: what changed since it was told last, and the numbers it is known by, with those
+  // of a thing that has gone meanwhile.
+  void carry(const BagSeen& now) {
+    rows_in = true;
+    bag_at = now.at;
+    bag_step = now.step;
+    bag_end = now.at + std::uint64_t{now.rooms} * now.step;
+    std::vector<BagThing> changed;
+    bool other = !bag_told;  // a number that was not known before
+    auto was = bag.begin();
+    const auto gone = [&](const BagThing& one) { changed.push_back({one.row, 0, 0, 0, false}); };
+    for (const BagThing& one : now.things) {  // (both by row)
+      for (; was != bag.end() && was->row < one.row; ++was) gone(*was);
+      const bool there = was != bag.end() && was->row == one.row;
+      if (!there || *was != one) changed.push_back(one);
+      other = other || !there || was->handle != one.handle || was->thing != one.thing;
+      if (there) ++was;
+    }
+    for (; was != bag.end(); ++was) gone(*was);
+    const std::uint32_t known = (now.whole ? 1u : 0u) | (now.worn_known ? 2u : 0u);
+    if (changed.empty() && bag_told && now.used == bag_count && known == bag_known) return;
+    bag = now.things;
+    bag_count = now.used;
+    bag_known = known;
+    bag_told = true;
+    out.u8(15);
+    out.u32(now.used);
+    out.u8(known);
+    out.u16(static_cast<std::uint32_t>(changed.size()));
+    for (const BagThing& one : changed) {
+      out.u16(one.row);
+      out.u32(one.handle);
+      out.u32(one.thing);
+      out.u32(one.many);
+      out.u8(one.worn ? 1 : 0);
+    }
+    if (!other) return;
+    row_used.resize(std::max<std::size_t>(row_used.size(), now.rooms), 0);
+    std::vector<Row> all = rows;
+    for (const BagThing& one : bag) {
+      if (one.row < row_used.size()) row_used[one.row] = 1;
+      all.push_back({one.handle, one.thing});
+    }
+    std::sort(all.begin(), all.end(), [](const Row& a, const Row& b) { return std::tuple(a.row, a.thing) < std::tuple(b.row, b.thing); });
+    all.erase(std::unique(all.begin(), all.end()), all.end());
+    know(std::move(all));
+  }
+  // The row a pointer to its first byte leads to, whose thing is there or was.
+  [[nodiscard]] std::optional<std::uint32_t> row_at(std::uint64_t word) const {
+    if (!in_bag(word) || (word - bag_at) % bag_step != 0) return std::nullopt;
+    const auto row = static_cast<std::uint32_t>((word - bag_at) / bag_step);
+    return row < row_used.size() && row_used[row] != 0 ? std::optional(row) : std::nullopt;
+  }
+  // key_of, and of the player's own things the handles and the numbers that have the highest bit, which no letter has.
+  [[nodiscard]] std::optional<std::uint32_t> entry_of(std::uint32_t v, bool two) const {
+    if (o.own && v >> 31 != 0 && v != 0xFFFF'FFFFu) return rows_of(v).empty() ? std::nullopt : std::optional(v);
+    return key_of(v, two);
+  }
+  // marked, with what the player's own things let through beside it.
+  [[nodiscard]] std::optional<double> entry(std::uint64_t word, std::uint32_t offset, std::uint8_t form, std::uint64_t base) const {
+    const auto v = static_cast<std::uint32_t>(word >> (offset * 8));
+    if (form == kRow) return v < row_used.size() && row_used[v] != 0 ? std::optional<double>(v) : std::nullopt;
+    if (form == kRowAt) {
+      const auto row = row_at(word);
+      return word == 0 ? std::optional(-1.0) : row ? std::optional<double>(*row) : std::nullopt;
+    }
+    if (form != kKey || v >> 31 == 0 || v == 0xFFFF'FFFFu) return marked(word, offset, form, base);
+    const auto key = entry_of(v, base == 1);
+    return key ? std::optional<double>(*key) : std::nullopt;
+  }
+
   // The places of an object that hold one of those numbers.
   void note(std::uint32_t k, std::span<const std::byte> bytes) {
+    const auto keep = [&](std::size_t w, std::uint32_t v, std::uint8_t form) {
+      if (noted.size() < kMaxNoted) noted.push_back({k, static_cast<std::uint16_t>(w), v, form});
+      else ++noted_more;
+    };
     for (std::size_t w = 0; w + 4 <= bytes.size(); w += 4) {
+      if (in_bag(nodes[k].at + w)) break;  // (an object just before the list, read past its end)
       std::uint32_t v = 0;
       std::memcpy(&v, bytes.data() + w, 4);
-      if ((may_be[sign_of(v) / 64] >> (sign_of(v) % 64) & 1) == 0 || rows_of(v).empty()) continue;
-      if (noted.size() < kMaxNoted) noted.push_back({k, static_cast<std::uint16_t>(w), v});
-      else ++noted_more;
+      if (w % 8 == 0 && w + 8 <= bytes.size() && bag_end != 0) {
+        if (const auto row = row_at(word64(bytes, w))) {
+          keep(w, *row, kRowAt);
+          w += 4;
+          continue;
+        }
+      }
+      if ((may_be[sign_of(v) / 64] >> (sign_of(v) % 64) & 1) != 0 && !rows_of(v).empty()) keep(w, v, kKey);
     }
+  }
+
+  // Of the player's own things every place counts; told is how many of them were met.
+  void judge_own() {
+    std::erase_if(noted, [&](const Noted& x) { return x.form == kKey && !entry_of(x.key, true); });
+    std::set<std::uint32_t> met;
+    for (const BagThing& one : bag) {
+      if (std::ranges::any_of(noted, [&](const Noted& x) {
+            return x.form == kRowAt ? x.key == one.row : x.key == one.handle || x.key == one.thing;
+          })) {
+        met.insert(one.row);
+      }
+    }
+    out.u8(14);
+    out.u32(0);
+    out.u32(0);
+    out.u16(static_cast<std::uint32_t>(met.size()));
+    out.u16(0);
+    out.u32(static_cast<std::uint32_t>(bag.size()));
+    out.u32(static_cast<std::uint32_t>(noted.size()) + noted_more);
+    nearest_first();
+  }
+  void nearest_first() {
+    std::stable_sort(noted.begin(), noted.end(),
+                     [&](const Noted& a, const Noted& b) { return nodes[a.node].depth < nodes[b.node].depth; });
   }
 
   // Which merchant's rows they are, told, with his of the noted places left.
   void judge_noted() {
     std::erase_if(noted, [&](const Noted& x) {
-      return (halves(nodes[x.node], x.offset & ~7u) >> (x.offset % 8 / 4) & 1) == 0;
+      const std::uint8_t quiet = halves(nodes[x.node], x.offset & ~7u);
+      return x.form == kRowAt ? quiet != 3 : (quiet >> (x.offset % 8 / 4) & 1) == 0;
     });
+    if (o.own) return judge_own();
     std::vector<std::uint8_t> met(rows.size(), 0);
     for (const Noted& x : noted) {
       for (const auto& [key, i] : rows_of(x.key)) met[i] = 1;
@@ -874,8 +994,7 @@ struct TurnSeek::Impl {
                return one.second >= his.first && one.second <= his.last;
              });
     });
-    std::stable_sort(noted.begin(), noted.end(),
-                     [&](const Noted& a, const Noted& b) { return nodes[a.node].depth < nodes[b.node].depth; });
+    nearest_first();
   }
 
   // Those places among the numbers, each as an entry that never changed, where it still reads the same and is no half of
@@ -910,16 +1029,17 @@ struct TurnSeek::Impl {
       const std::uint64_t to = stands;
       std::array<std::byte, 8> now{};
       const bool same = to != 0 && read(gt, reader, to + at8, now) &&
-                        static_cast<std::uint32_t>(word64(now, 0) >> (x.offset % 8 * 8)) == x.key;
-      const bool half = same && (leads(gt, reader, was) || leads(gt, reader, word64(now, 0)));
+                        (x.form == kRowAt ? row_at(word64(now, 0)) == x.key
+                                          : static_cast<std::uint32_t>(word64(now, 0) >> (x.offset % 8 * 8)) == x.key);
+      const bool half = same && x.form == kKey && (leads(gt, reader, was) || leads(gt, reader, word64(now, 0)));
       if (reader.spent()) return false;
       if (!same || half) continue;
       Number n;
       n.node = x.node;
       n.offset = x.offset;
-      n.form = kKey;
+      n.form = x.form;
       n.rank = 2;
-      n.base = key_of(x.key) ? 0 : 1;
+      n.base = x.form != kKey || entry_of(x.key, false) ? 0 : 1;
       numbers.push_back(n);
       if (have.emplace(x.node, at8).second) {
         kept_entries.push_back({x.node, static_cast<std::uint16_t>(at8), 3, 3, false, {was, was, was}});
@@ -1139,19 +1259,24 @@ struct TurnSeek::Impl {
       numbers.push_back(n);
       return true;
     };
+    const auto own = [&](std::uint32_t offset, std::uint8_t form, bool two) {
+      Number n;
+      n.node = e.node;
+      n.offset = static_cast<std::uint16_t>(e.offset + offset);
+      n.form = form;
+      n.way = e.way;
+      n.rank = 1;
+      n.base = two ? 1 : 0;
+      numbers.push_back(n);
+    };
+    if (o.own && e.quiet == 3 && goes_by_entry(read, 0, kRowAt, false)) return own(0, kRowAt, false);
     if (e.quiet == 3 && (found(0, kPointer) || found(0, kF64))) return;
     for (std::uint32_t h = 0; h < 2; ++h) {
       if ((e.halves >> h & 1) == 0 || found(h * 4, kF32) || found(h * 4, kI32)) continue;
-      if (const bool two = o.keys && plain_beside(read, h * 4); o.keys && goes_by_key(read, h * 4, two)) {
+      const bool two = o.keys && plain_beside(read, h * 4), row = o.own && goes_by_entry(read, h * 4, kRow, false);
+      if (row || (o.keys && goes_by_entry(read, h * 4, kKey, two))) {
         if (std::any_of(read.begin(), read.end(), [&](std::uint64_t word) { return leads(gt, reader, word); })) continue;
-        Number n;
-        n.node = e.node;
-        n.offset = static_cast<std::uint16_t>(e.offset + h * 4);
-        n.form = kKey;
-        n.way = e.way;
-        n.rank = 1;
-        n.base = two ? 1 : 0;
-        numbers.push_back(n);
+        own(h * 4, row ? kRow : kKey, !row && two);
         continue;
       }
       for (std::uint32_t b = 0; b < 4; ++b) (void)found(h * 4 + b, kU8);
@@ -1167,11 +1292,11 @@ struct TurnSeek::Impl {
   }
 
   // Whether each line has a number of its own here, and a line that came twice the same one both times.
-  [[nodiscard]] bool goes_by_key(const std::array<std::uint64_t, 4>& read, std::uint32_t offset, bool two) const {
+  [[nodiscard]] bool goes_by_entry(const std::array<std::uint64_t, 4>& read, std::uint32_t offset, std::uint8_t form, bool two) const {
     std::array<double, 4> v{};
     for (std::size_t i = 0; i < 4; ++i) {
-      const auto one = marked(read[i], offset, kKey, two ? 1 : 0);
-      if (!one || *one <= 0) return false;
+      const auto one = entry(read[i], offset, form, two ? 1 : 0);
+      if (!one || *one < (form == kKey ? 1 : 0)) return false;
       v[i] = *one;
       for (std::size_t j = 0; j < i; ++j) {
         if ((v[i] == v[j]) != (o.marker.at[i] == o.marker.at[j])) return false;
@@ -1194,7 +1319,7 @@ struct TurnSeek::Impl {
 
   // Which of the entries' own numbers stands there, told the first time it is met.
   void meet(const proto::GameThread& gt, GuardedReader& reader, const Number& n, std::uint64_t word) {
-    const auto v = n.form == kKey ? marked(word, n.offset % 8, kKey, n.base) : std::nullopt;
+    const auto v = n.form == kKey ? entry(word, n.offset % 8, kKey, n.base) : std::nullopt;
     if (!v || *v <= 0 || keys.size() >= kMaxKeysMet) return;
     const auto key = static_cast<std::uint32_t>(*v);
     if (std::find(keys.begin(), keys.end(), key) != keys.end() || leads(gt, reader, word)) return;
@@ -1370,7 +1495,7 @@ struct TurnSeek::Impl {
     }
     if (!begun) {
       if (pass == 0 ? heading < 0 || still < kStillLooks : pass == 1 ? false : !wanted()) return;
-      if (pass == 0 && o.shops && !rows_in && now_us < rows_by_us) return;
+      if (pass == 0 && (o.shops || o.own) && !rows_in && now_us < rows_by_us) return;
       begin_pass();
     }
     if (pass == 1 && now_us < wait_us) return;
@@ -1392,7 +1517,7 @@ struct TurnSeek::Impl {
         return true;
       });
     }
-    if (!done || (pass == 4 && o.shops && !second && !take_noted(gt, reader))) return;
+    if (!done || (pass == 4 && (o.shops || o.own) && !second && !take_noted(gt, reader))) return;
     // The second copy comes a while after, and goes by the first one's heading: the view must not have moved meanwhile.
     const float was = pass_heading;
     end_pass(gt, reader);
@@ -1468,7 +1593,7 @@ struct TurnSeek::Impl {
     std::uint32_t places = 0, more = 0;
     std::map<std::uint32_t, std::uint32_t> by_object;
     std::erase_if(ranked, [&](const auto& one) {
-      if (one.second.form != kKey) return false;
+      if (!of_entry(one.second.form)) return false;
       const std::uint32_t of_one = one.second.rank == 2 ? kMaxKeysOne + kMaxStillOne : kMaxKeysOne;
       const bool room = places < kMaxKeys && by_object[one.second.node] < of_one;
       if (room) ++by_object[one.second.node];
@@ -1586,12 +1711,12 @@ struct TurnSeek::Impl {
   // What a followed number reads now, as the file tells it.
   [[nodiscard]] std::optional<double> value(const Number& n, std::uint64_t word) const {
     if (n.form == kKey) {
-      const auto v = marked(word, n.offset % 8, kKey, n.base);
+      const auto v = entry(word, n.offset % 8, kKey, n.base);
       if (!v || *v <= 0) return v;
       const auto it = std::find(keys.begin(), keys.end(), static_cast<std::uint32_t>(*v));
       return it != keys.end() ? std::optional<double>(it - keys.begin() + 1) : std::nullopt;
     }
-    return by_marks() ? marked(word, n.offset % 8, n.form, n.base) : number(word, n.offset % 8, n.form);
+    return by_marks() ? entry(word, n.offset % 8, n.form, n.base) : number(word, n.offset % 8, n.form);
   }
 
   // The objects on the ways to a marker's numbers, those nearest the root first, so that each one's parent has been found
@@ -1881,6 +2006,15 @@ void TurnSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
 bool TurnSeek::wants_rows() const noexcept { return impl_->o.shops && !impl_->rows_in; }
 
 void TurnSeek::rows(std::vector<Row> of) { impl_->know(std::move(of)); }
+
+bool TurnSeek::wants_bag(std::uint64_t now_us) const noexcept { return impl_->o.own && now_us >= impl_->bag_due_us; }
+
+void TurnSeek::carried(const BagSeen* of, std::uint64_t now_us) {
+  impl_->bag_due_us = now_us + kBagEveryUs;
+  if (of == nullptr || of->step == 0 || of->rooms > BagSeen::kMost) return;
+  const std::lock_guard lock(impl_->mutex);
+  impl_->carry(*of);
+}
 
 std::uint32_t TurnSeek::stage() const noexcept {
   return impl_->o.stage_from + impl_->reached.load(std::memory_order_acquire);

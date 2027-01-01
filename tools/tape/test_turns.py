@@ -223,6 +223,65 @@ class Shop(unittest.TestCase):
                 turns.File(data)
 
 
+def bag(used, known, *things):
+    return struct.pack("<BIBH", 15, used, known, len(things)) + b"".join(struct.pack("<HIIIB", *one) for one in things)
+
+
+class Own(unittest.TestCase):
+    """The same list on a page of the player's own things: the second and the third are two of one weapon."""
+    BAG = bag(4, 3, (7, 0x80800031, 3000000, 1, 1), (12, 0xB0000834, 0x40000834, 14, 0), (41, 0x80800032, 3000000, 1, 0),
+              (150, 0x90800033, 0x10002710, 1, 0))
+
+    def file(self, extra=b"", of=None, seen=None, schema=7):
+        out = turns.MAGIC + struct.pack("<II", schema, 16) + (self.BAG if of is None else of) + look(0, 1.0, marks=2) + WAYS
+        for k, line in enumerate((1.0, 2.0, 3.0, 1.0)):
+            out += look(k * 100, line, k + 1, k + 2) + (shop(0, 0, 3, 0, 4, 9) if seen is None else seen) * (k == 3) + one_pass(k + 1, line)
+        out += b"".join(key(k + 1, v) for k, v in enumerate((0x90800033, 0x80800032, 0x80800031, 3000000)))
+        out += number(9, 0x80, 10, read=(150, 41, 7, 150)) + number(9, 0x88, 8, read=(1, 2, 3, 1)) + number(9, 0x8C, 9, read=(150, 41, 7, 150))
+        out += number(4, 0x20, 10, read=(12, 12, 12, 12)) + number(4, 0x28, 8, read=(4, 4, 4, 4))
+        return out + look(500, 1.0, 5, 6) + moves([(0, 12.0), (1, 0.0), (2, 12.0)]) + extra
+
+    def test_a_file(self):
+        f = turns.File(self.file(look(600, 1.0, 5, 7) + bag(3, 1, (7, 0x80800031, 3000000, 1, 0), (12, 0, 0, 0, 0)) +
+                                 bag(4, 3, (3, 0xC0800040, 0x80002710, 1, 0)) + key(5, 0xC0800040) + moves([(0, 3.0), (1, 5.0), (0, -1.0)])))
+        self.assertEqual(sorted(f.things), [3, 7, 41, 150])
+        self.assertEqual([b[:5] for b in f.bags], [(0, 0, 4, True, True), (600, 7, 3, True, False), (600, 7, 4, True, True)])
+        self.assertEqual(f.bags[1][5][1], (12, (0xB0000834, 0x40000834, 14, False), None))
+        self.assertEqual([f.key_is(v) for v in (0x80800032, 3000000, 0xB0000834, 4100525)],
+                         [" (the handle of row 41)", " (the number of rows 7 41)", " (once the handle or number of row 12)", ""])
+
+    def test_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            path.write_bytes(self.file(bag(4, 3, (12, 0xB0000834, 0x40000834, 13, 0))))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(turns.main(["turns.py", "marker", str(path)]), 0)
+            for words in ("4 rows in use: 2 weapons, 1 armour, 0 talismans, 1 goods, 0 ashes; 1 worn",
+                          "press 6, 0.5 s: 4 rows in use; row 12 14 before, of goods, 13",
+                          "3 of the 4 rows are named by the page where it stands still; 9 places",
+                          "the lit row: node 9, menus 0x1218 0x40 +0x80 row's ptr: 150(armour) 41(weapons) 7(weapons, worn) 150(armour); "
+                          "then 6:12(goods)",
+                          "the lit row: node 9, menus 0x1218 0x40 +0x8C row: 150(armour)", "a row that stands still: node 4, ",
+                          "+0x88 key: 2424307763 (the handle of row 150) 2155872306 (the handle of row 41)",
+                          "a good's number that stands still: node 4, menus 0x1218 +0x28 key: 3000000 (the number of rows 7 41)"):
+                with self.subTest(words=words):
+                    self.assertIn(words, out.getvalue())
+
+    def test_what_it_does_not_allow(self):
+        for what, data in [
+                ("a record of no kind", keyed(self.BAG, 6, Shop.HIS)),
+                ("an entry's own number", self.file(key(5, 0x80800033))),  # a handle that the list never had
+                ("a move", self.file(moves([(2, 13.0)]))), ("a move", self.file(moves([(2, -1.0)]))),  # a row that is free; no pointer
+                ("a number that turned", self.file(number(9, 0xA0, 9, read=(7, 7, 7, 7)))),  # a small number that stands still
+                ("the player's rows met", self.file(seen=shop(7, 41, 3, 0, 4))), ("the player's rows met", self.file(seen=shop(0, 0, 5, 0, 4))),
+                ("a number that turned", self.file(seen=b"")),
+                *(("a row of what the player carries", self.file(bag(4, 3, one))) for one in (
+                    (12, 0xB0000834, 0x40000834, 14, 0), (12, 0xB0000834, 0, 0, 0), (13, 0, 0, 0, 0), (5000, 1, 1, 1, 0), (13, 1, 1, 1, 2))),
+                ("what the player carries", self.file(bag(5000, 3))), ("what the player carries", self.file(bag(4, 4)))]:
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
+
+
 class Marker(unittest.TestCase):
     def test_a_file(self):
         f = turns.File(marked())
@@ -362,7 +421,7 @@ class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 7, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 8, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),

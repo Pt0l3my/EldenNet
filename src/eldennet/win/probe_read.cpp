@@ -560,6 +560,7 @@ class Body final : public en::gal::TaskBody {
     // The numbers that turn with the view (the compass, O280; Engine's K1214): ten looks a second, each within its time.
     if (auto* turns = turns_.load(std::memory_order_acquire); turns != nullptr && turns->due(quiet_.now_us())) {
       if (turns->wants_rows()) shops_rows(gt, *turns);
+      if (turns->wants_bag(quiet_.now_us())) own_things(gt, *turns);
       quiet_.asks().across_now(true);
       turns->step(gt, reader_, quiet_.now_us());
       quiet_.asks().across_now(false);
@@ -1133,6 +1134,13 @@ class Body final : public en::gal::TaskBody {
     std::vector<en::gal::ErBackend::ShopRow>().swap(shop_rows_);
     turns.rows(std::move(rows));
   }
+  // What the player carries, for a search that asks for it, by EldenNet's own reader: whole, once a second.
+  void own_things(const en::proto::GameThread& gt, lodestar::TurnSeek& turns) {
+    auto* const backend = backend_.load(std::memory_order_acquire);
+    if (backend == nullptr || !backend_bound_) return;
+    const bool read = backend->bag_look(gt, bag_);
+    turns.carried(read ? &bag_ : nullptr, quiet_.now_us());
+  }
   void set_turns(lodestar::TurnSeek* turns) noexcept { turns_.store(turns, std::memory_order_release); }
   void set_words(lodestar::WordsProof* words) noexcept { words_.store(words, std::memory_order_release); }
 #if EN_TRIAL
@@ -1305,6 +1313,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::PointsSeek*> points_{nullptr};
   std::atomic<lodestar::TurnSeek*> turns_{nullptr};
   std::vector<en::gal::ErBackend::ShopRow> shop_rows_;  // as far as they are read, for a search that wants them
+  en::gal::BagSeen bag_;                                // likewise what the player carries, as it was read last
   std::atomic<lodestar::WordsProof*> words_{nullptr};
 #if EN_TRIAL
   std::atomic<Trials*> trials_{nullptr};
@@ -3257,6 +3266,7 @@ class Round {
           }
         }
         o.shops = job_->markers[which].shops && o.way_n != 0;
+        o.own = job_->markers[which].own && o.way_n != 0;
         way = o.way_n != 0 || !job_->markers[which].window;
         o.stage_from = static_cast<std::uint32_t>(which) * en::gal::job::kTurnStages;
       } else {

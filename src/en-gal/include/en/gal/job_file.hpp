@@ -210,6 +210,7 @@ struct JobFile {
     bool keys = false;       // the entries' own numbers too: a shop's row, a thing's (TurnSeek's Options::keys)
     bool window = false;     // the walk begins at the window a talk opened, by the layout's way to it (Options::way)
     bool shops = false;      // and the numbers that stand still and are a shop's row or its thing (Options::shops); with keys
+    bool own = false;        // or in place of those what the player carries (Options::own): it needs the owner's word
     friend bool operator==(const Marker&, const Marker&) = default;
   };
   std::vector<Marker> markers;

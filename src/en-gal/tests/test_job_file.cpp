@@ -361,6 +361,14 @@ TEST_CASE("job file: searches for a marker one after another: each has its own f
   for (const char* const one : {"keys = true\nshops = true\n", "window = true\nshops = true\n"}) {
     says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n" + std::string(one), "looks", "seek.marker[1].shops: needs keys and window");
   }
+  // Or the player's own things in place of the shops': they stand behind the character's sheet, so it needs the word.
+  const std::string mine = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nwindow = true\nown = true\n";
+  const auto things = read_job(text(mine, "marker:5"), {.allow_sheet = true});
+  REQUIRE_MESSAGE(things, refusal(text(mine, "marker:5"), {.allow_sheet = true}));
+  CHECK(things->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true, true, false, true}});
+  says(mine, "looks", "seek.marker[1].own: needs the owner's word: the start file does not carry --allow-sheet");
+  says(mine + "shops = true\n", "looks", "seek.marker[1].own: is not for a search with shops");
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nown = true\n", "looks", "seek.marker[1].own: needs keys and window");
   says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nwindow = true\n", "looks",
        "seek.marker.window: is not for a switch's search beside turns");
   says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nkeys = true\n", "looks",
