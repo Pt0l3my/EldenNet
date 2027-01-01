@@ -1061,6 +1061,12 @@ keeps its lines for two turns.
 equals the one that holds more of the question's own words goes first: words of four letters and more, in the line's
 text or its topics, without those any question has. They choose nothing and give no point.
 
+*Since 2026-12-28 (engine 59b8d4d57 and ed2d07bb9, Lore's B208; V116 to V119):* `npc_last` counts only where the newest
+line hangs on it: it points there ("How far is it?"), asks for more or for what they want or meant, or is no more than
+three words. In small talk the speaker's own last words brought back what they had just spoken of, and they spoke of
+nothing else. And what the newest line names, or the moment is about, goes before what only the lines before it found,
+then by score: after three questions on one land the line that answers the fourth had no place.
+
 - **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
   rule, `rank` standing for `priority`, inside the shared room (§12.6). The cue's own line takes one of the room.
 - **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on
@@ -1103,6 +1109,23 @@ text or its topics, without those any question has. They choose nothing and give
   that hold it; the words of a text must come to 0.8, and with looks among them to 1.0. Once the newest line has found
   somebody, nobody else comes by their looks. Three looks or more take even the last place of a full turn. A name of
   `aliases.toml` is refused among them (KN20), and another entry's search word is a warning.
+- **Found by its name alone (since 2026-12-28; Lore's sheet B213; WHY§2145):** a library text with `by_name = true`
+  counts for nothing in that search by the question's own words: neither do its words find it there, nor do they make
+  a word common. It is for many lines of one mould, such as what each prayer and art that is taught does; its search
+  words find it as any others do.
+- **What stands in every land (since 2027-01-01; Lore's sheet B220, WHY§2164):** `every_land` lists bare words of things
+  that every land has, as a gate or a bridge. Alone, such a word finds no place of another land than the one the two
+  stand in; `every_land_but` names the regions where it goes on finding them, for they have no such thing of their own.
+  A word of which one alone is known far and wide is not listed.
+- **Names made of everyday words (since 2027-01-01; Lore's sheet B228, WHY§2171):** `whole_names` lists up to 64 names
+  that are read whole whoever is asked: such a name finds a line that holds it as a name, or none, and never a line by
+  a word inside it.
+- **Manners of speaking (since 2027-01-01; Lore's sheet B222, WHY§2166):** `idioms` lists phrases whose words, just as
+  they stand there, find nothing: "I can't bear it" asks after no bear. Only what nobody would say of the thing itself;
+  a question in earnest is never set aside by a rule.
+- **Told of their own life (since 2027-01-01; Lore's sheet B225, WHY§2168):** in a sentence with a phrase of `own_life`
+  ("my mother", "back home") only the names find anything, unless the sentence asks or says what is wanted; after a
+  phrase of `own_thing` the next two words find nothing.
 - **A name left out (since 2026-12-27; Lore's sheet V91; WHY§2073):** most texts on people say what a stranger sees
   of them and give no name. Such a text may hold `named`. Once the Tarnished has said that name in this talk, the line
   ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
@@ -1111,6 +1134,11 @@ text or its topics, without those any question has. They choose nothing and give
   A version of a text may hold `left = true` beside `named`: the line ends with "That was <name>, who is there no
   longer." then (Lore's sheets B182 and V114: with the shorter "<name> is there no longer." the smaller model made two
   people of one in 5 of 56 replies). Without a `named` it is refused.
+- **What somebody sells (since 2026-12-28; Lore's sheet B212; WHY§2146):** a character's own `known` segment may hold
+  `wares`, 1 to 24 names of at most 32 characters for what the list in it sells or teaches ("telescope"). One of them in
+  the newest line finds the list with 4 points and puts it first, as a search word there does. Older lines and the
+  character's own last reply don't count, so a list goes when the talk does. A name that is a search word of the same
+  segment already is refused.
 - **A name nobody knows (since 2026-12-27; Lore's sheets B182 and B183; WHY§2086 to §2088):** where the newest line
   asks after a name that nothing in the content holds, up to two such names stand last among the subjects the speaker
   knows nothing of. `everyday` in `words.toml` lists the words that make no name of a line: common English words, and

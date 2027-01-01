@@ -6321,6 +6321,45 @@ doesn't cover, and what comes back to the owner: a call of the game's own code o
 (O65), and the turn in EldenNet itself, which is shown to them with its risks first, as the decision says. Whether it
 is in the Beta depends on what the trial shows.
 
+*Later (2026-12-28, the owner).* The trials of two packages showed it: one place of sixteen bytes in the body's moving
+part, written alone, turns the whole of a standing person to the Tarnished in about two seconds, in a talk of theirs as
+well; it follows a player who walks round them, the game writes nothing there meanwhile, and let go they stand as
+before. No call of the game's code and no hook. Told this, and that somebody may turn late, snap back or be left facing
+another way until the area loads anew, and asked "May EldenNet itself turn a standing person to you while you talk to
+them?" (yes was recommended): "Add turning people". So the turn goes into EldenNet itself, as they were told of it:
+while a talk of ours with somebody is open, and let go at its end; only one who stands at peace, never one who sits or
+lies, nor in a fight or a scene; behind a switch of its own; and first on a character made for tests, where a line of the
+game's and a talk's end while somebody is held are looked at too. Not covered: any other place in the game's memory, a
+call or a hook, the head alone, anybody seated.
+
+*Later the same day (the owner).* "though NPCs that are sitting or leaning against something should be left alone, unless
+they have a good reason to turn". So one who leans is left alone as one who sits is. How high a head stands tells who
+sits, but not who leans: so only somebody known to stand free is turned, and whoever isn't known to is left as they are.
+A good reason is an exception given to one person or one moment, by hand; there is none at first.
+
+*Later the same day (Lodestar's round 68, relayed).* The one who was turned kept up with a player who walked round him,
+without stutter, but his feet slid. Asked whether that is good enough, the owner chose "Look for real steps". So the
+game's own turning steps are looked for, by reading alone, and nothing of them is tried without a question of its own;
+the owner allowed the look through the game's files too ("Allow turning steps", DP66). The first version slides.
+
+*Note (2026-12-28).* No number of the game's tells who sits or leans: Merchant Kalé sits with the number that others stand
+with. So who stands free is a list, a body's row each, added to by hand once somebody has been seen standing; a head
+that stands too low over the feet, or a pose of rest by number, is a no on top.
+
+*Note (2027-01-01).* The first writing of it kept whoever had been turned as they stood after the talk, for as long as the
+Tarnished was near and had them in view. Engine Support's reading found that past the yes ("let go at its end"), before
+any package had it. It is out: the turn ends with the talk, by the slide back, and a fight or a filmed scene that begins
+meanwhile gives them back at once (WHY§2148).
+
+*Later (2027-01-01, the owner's notes on prealpha.24, the first package with it).* "I think the NPCs should only turn when
+they speak to me, not when the player uses chatbox."; "when the NPC voluntarily speaks to me, they don't turn."; "it works,
+but as soon as I bring up chatbox, the NPC will turn (before even entering anything). whilst the NPC speaks to me it keeps
+turning towards me."; "both the head and the body tracke the player, separately." So the turn begins with the person's own
+first words, on the screen or aloud, and no more with the chat box; it goes on as before until the talk ends. And a line
+to the Tarnished that nobody asked for turns its speaker too, and lets go about four seconds after it is off. All else
+stands: the same place in memory alone, only who stands free and at peace, and the switch, which now says People turn
+to you when they speak.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -6971,6 +7010,13 @@ game may switch it straight back on and nothing is seen; the compass may stay hi
 the packages on turning people and on a merchant's list. It does not cover moving the compass, any other part of the
 HUD, a call or a hook, nor the change in EldenNet itself: each is a question of its own.
 
+*Note (2027-01-01).* The setting isn't built for now. Three packages looked for a way: the switch is set by the game
+again in every frame, and a 0 from outside came too late in 598 of 598 tries (round 70); what draws the compass is found, but no
+way to it was the same in two rounds (round 71), so a write could hit something else. What is left is a hook, which this
+yes doesn't cover (see the note above), or a second compass of GraceUI's own beside the game's, which isn't what was
+asked for. Should a later reading package find a way that is the same each time, this entry holds as it was decided.
+docs/ops/spikes/2026-12-25-first-writes.md §10.9, §11.6.
+
 ## O281
 
 **Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
@@ -7173,3 +7219,64 @@ does not answer within 10-15 seconds, then prompt the NPC to explain there is a 
 in the chat box as ever, and after 12 seconds of silence before an open question the person says in their own words that
 there is something to choose, and what. Settled by us: they say it once a question, and the time stands still while the
 player types.
+
+*Note (2027-01-01).* What was to be seen first has been seen (package 77, round 71): with the chat box open and arrows
+and letters typed into it, the lit line of the game's list was the same in all 2,263 looks. So every road by which the
+list hears a key is one that the filter covers. The mouse does move the lit line, and a list, a shop and the menus each
+have a kind that can be read; a question can come in the list's own window. Which keys are up, down and choose isn't told
+by any file, so the first step of the package that chooses is a move down and back up, with nothing chosen.
+
+*Note (2027-01-01, the owner after their round with prealpha.23).* Buying and selling from the floating screen are asked
+for: "I couldn't find the buy button, and could not access sell menu", and in the round's notes "I had no runes with this
+character so I wanted to sell some, so I can buy something, but I couldn't because I am locked out." So they are covered
+from now on, by this entry's own road and no other: single keys through GraceUI's filter, in the game's own windows, with
+no write, no call and no hook, tried on a character made for tests, with what can go wrong told beforehand. A fourth key
+comes with it, the one the game itself shows for talking. First, a button leads into the game's own page, where the player
+buys or sells by hand (prealpha.25). Then, once a reading package has shown what the shop has lit and how its box for the
+number of pieces reads, "Buy" on our screen does the whole purchase, behind a switch of its own. Proposal 0024 §10.
+
+## O287
+
+**May the sentence against repeated offers go in, though it missed its bar by one?** · *2026-12-28 · Decided by the owner: yes*
+
+**Question.** Somebody who wants a thing back, or has goods to sell, brought it up again in every reply, whatever was
+said to them. Lore held sentences against it in four rounds (V116 to V119). The one that did best tells the speaker, for
+the one reply after they have offered or asked something, that this is said and that the reply is the Tarnished's. With
+it and a merchant's new notes together he pressed his goods in none of 24 replies, and every line that hung on the offer
+was still answered; but with one of the two models it lost one answer more than the bar written beforehand allows. By
+the plan that closed the matter, so it went to the owner. **Options:** let it in all the same, or keep it out.
+
+**Decision.** It goes in.
+
+**Owner's words.** To Lore, 2026-12-28: "Let it in"
+
+**What it changes.** One sentence stands right before "Answer as" in a dialogue prompt's last block, for the one reply
+after the speaker's own last one offered or asked something: "You have already said what you offer or ask of them. This
+reply is theirs: speak of what they just said, and of nothing else." It isn't lent where the newest line asks for the
+offer, for a price or for what the speaker wants, nor where another sentence already says what the turn is about (a line
+put again, a deed asked for, a line of the game's to be told, a life in danger). The bar stays as it was written. The
+first talks with the built thing are read for what the test left open: that nobody holds an offer back when asked.
+
+**Follows from.** docs/lore/reviews/V119-the-flow-last-round.md; WHY§2120, WHY§2149; NPC §7.3.
+
+## O288
+
+**May the sessions go on without asking?** · *2027-01-01 · Decided by the owner: yes*
+
+**Question.** None was put. The sessions had wound down and begun to ask before small steps.
+
+**Decision.** The sessions decide, go ahead and tell the owner afterwards.
+
+**Owner's words.** To each session, 2027-01-01: "carry on and don't stop for messaging other agents", and right after:
+"what I meant is to keep communicating with other agents as before, but don't ask for my permission for messaging other
+agents. actually don't ask for permission for anything."
+
+**What it changes.** What a design leaves open is settled by the session that owns it, with its reasons written here or
+in the log, and told to the owner in plain words; they can turn it back at any time. Entries marked Open are for what
+only the owner can know or want. **What it doesn't change,** as the sessions read it: whatever the owner has ruled out
+stays ruled out, the privacy and safety sweep comes before everything that leaves, and a bound the owner set isn't moved
+by this sentence. A step past such a bound (another place written in the game's memory, a hook, a call of its code,
+buying, the game's own window or lines hidden) is left undone, or is built behind a switch of its own that is off, with
+what can go wrong said beside it, so that turning it on is theirs.
+
+**Follows from.** The working rules of `CLAUDE.md`; O86, O261, O268, O286.

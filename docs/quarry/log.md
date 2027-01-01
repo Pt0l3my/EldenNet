@@ -3419,6 +3419,8 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   is still to be seen, in a package with the mend of y1.219.
 - **Later (2026-12-28, Lodestar 74, a lead):** the menus' memory has a second place for the number of what was chosen, and it serves a list and a question inside a talk alike: 1 at his shop's entry, 0 at leaving, 2 at the second answer of a
   question, twice. The scripts agree as far as en-0110 goes: a choice from a list is held against 1 in 161 of 161 scripts, against 2 in 131 and against 0 in 10; a question in a box against 1 in 15 of 42, against 2 in one.
+- **Later (2027-01-01, K1464 and K1466, the owner's round with prealpha.24; FACT for that round):** `own_list` says the same as the screen. Six entries were read, five of them sure, and five lines stood there, all eight times.
+  The sixth hangs on a question that the reader can't answer, and with five lines on the screen it wasn't there. Until `feat/support` 05adde23f that one entry kept the whole list from being chosen from (O286); it doesn't any more.
 
 ### y1.221 The mend brings the talks to the key, and most of them back to it without a line (en-0124)
 
@@ -3444,3 +3446,252 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What comes next:** en-0126 (DataPiler 0.2.80, reader devkit.31). The reader draws a map of all ways through a script, on which only what can't be for somebody near and well is shut, and finds the place nearest to a line that the runs come to. Of that place it counts
   which question the way on asks and whether it held, which way was taken instead, and what the machine called there came back with. Counts alone, as DP58 has them.
 - **A gap in the fuzzing, mended:** the counts' fuzz target never came to the search behind the key. It had no seed in the game's own frame, and a run's work was spent before. It has two such seeds now. 95,780 runs with them found nothing (58,663 and 37,117).
+
+### y1.223 The talks' lines lie in numbered parts that no call leads to, and the reader passed them by (en-0126)
+
+`2026-12-28` · FACT for the counts (en-0126; game 2.7.2.0, 365 scripts, 54 s); what the parts are is LIKELY until en-0127 shows lines · `#devkit` `#datapiler` `#talk` `#dialogue` `#method` · refs: y1.222, y1.221; 0013 §20.9; DP58; O264, O267, O285; QY325, QY326; K1400
+
+- **The counts:** as before 263 scripts come back to the talk's key without a line. For all 263, over all their runs, the map of ways through the script has no way at all from where they come to a line, even with nothing shut on it.
+- **The cause (LIKELY):** a script has numbered parts, machines that no other machine calls. The frame that 320 scripts share asks whether there is a part of a number (question 203), begins it (step 119) and waits until the part says that it is over (step 120; question
+  202 tells the one that was over last). The reader answered 203 with "no", a lead that was written as "somebody idle gets 0" and never borne out.
+- **What bears it out:** 119, 202 and 203 stand in the same 320 scripts; 120 stands 984 times in 302, each time with another number; with 203 answered "yes" 279 scripts come to a place that asks 202 alone.
+- **O285 has the same fault:** the reading of a person's own list begins at the same first machine. In prealpha.22 `own_list` LIKELY tells no entries, or too few, for whoever has the list in such a part. It tells nothing wrong.
+- **The mend:** both readings begin the parts (`TalkNow::parts`). The invented frame of the tests has its talk in such a part now. 1,000 random talks and more offer the same alone and begun as a part, 3,000 say the same, and in scripts that begin parts at random no
+  choice that a run comes to is missing from the lists.
+- **METHOD:** a question that is asked with a number of its own needs that number looked at before its answer is taken for a constant. And a step that is held to tell nothing, as 119 and 120 were, isn't done with while nobody knows what it is for.
+- **Later (2026-12-28, en-0127):** borne out: 126 scripts say a line with the key pressed, where 8 did (y1.225).
+
+### y1.224 The falls of 19 guardians of caves, tunnels, catacombs and ruins (from en-0067)
+
+`2026-12-28` · FACT for which flag a map's fight sets (game 2.7.2.0), LIKELY for which place a map is · `#devkit` `#flags` `#lore` · refs: en-0067, y1.56, y1.114; ER05§7; DP43; asked by Lore (77)
+
+| Place | Map | Flag |
+|---|---|---|
+| Groveside Cave | m31_03 | 9233 |
+| Limgrave Tunnels | m32_01 | 9261 |
+| Highroad Cave | m31_17 | 9235 |
+| Murkwater Catacombs | m30_04 | 9204 |
+| Stillwater Cave | m31_04 | 9236 |
+| Academy Crystal Cave | m31_06 | 9238 |
+| Raya Lucaria Crystal Tunnel | m32_02 | 9262 |
+| Road's End Catacombs | m30_03 | 9206 |
+| Cliffbottom Catacombs | m30_06 | 9207 |
+| Gaol Cave | m31_21 | 9243 |
+| Sellia Crystal Tunnel | m32_08 | 9267 |
+| Minor Erdtree Catacombs | m30_14 | 9214 |
+| Altus Tunnel | m32_05 | 9265 |
+| Old Altus Tunnel | m32_04 | 9263 |
+| Writheblood Ruins | m60_40_53 | 1040530800 |
+| Wyndham Catacombs | m30_07 | 9212 |
+| Yelough Anix Tunnel | m32_11 | 9268 |
+| Giants' Mountaintop Catacombs | m30_18 | 9218 |
+| Giant-Conquering Hero's Grave | m30_17 | 9217 |
+
+- **Which map is which place (LIKELY):** the model in the bar's number is the foe that the place's page on the wiki tells of; the number of foes with a bar is right (one crystal being in the Raya Lucaria tunnel, two each in the Academy's cave and the Altus Tunnel); and the 9200s stand in the order of the lands. The bar's name was asked for 9261, 9263 and 9268 alone, and held.
+- **The Writheblood Ruins rest on less:** the model and the square of the map. That foe sets its own number and no flag of the 9200s, as most of the open land do (y1.56).
+- **The Perfumer's Ruins have none:** no script shows a bar there or sets a flag for a fall. Its guard is LIKELY an ordinary foe, who comes back after a rest.
+- **Under DP43** these stand here because Lore's lines on what is left in each place are to use them. The other fights of en-0067 stay out.
+- **Later (2026-12-28, asked by Lore in 78):** four more, by the same reading and as sure: the Perfumer's Grotto 9241 (m31_18, two foes with a bar), Dragonbarrow Cave 9244 (m31_10, two), Earthbore Cave 9231 (m31_01) and the Consecrated Snowfield Catacombs 9219 (m30_19).
+
+### y1.225 The talks come to their lines: 126 instead of 8, and those that were given up piled up a part (en-0127)
+
+`2026-12-28` · FACT for the counts (game 2.7.2.0), LIKELY for the cause of "too long" · `#devkit` `#datapiler` `#talk` · refs: y1.223; 0013§20.9; DP58 (S144, S145)
+
+- **The counts, with the talk's key pressed and every flag clear:** 126 of 365 scripts say a line (8 before), 95 come back to the key silent (263 before), 45 stop at a list or a question. Of the 984 numbers that step 120 says are over, 983 are parts of the same script (machines that no call leads to), and step 119 is handed the numbers of 980 such parts.
+- **The silent ones want other flags:** 73 of the 95 speak with other flags alone, 72 of them with one changed. For none did an answer to a question have to change, so the leads for the questions hold.
+- **50 are given up as "too long"** (167 where somebody only stands near). LIKELY a part that is begun again while it is out was put on top of itself, up to the limit of 24. In an invented script it is so.
+- **The mend:** one part at a time for each machine; every machine takes its step before the first takes another; time goes on for a part while the script goes round beside it. en-0128 counts again, and tells of each halt what there was too much of.
+- **METHOD:** a limit that is reached has to say which one it was. "Too long" alone left five causes open, and a run on the owner's PC was spent without telling them apart.
+- **METHOD:** the header that explains a table had two of its numbers the wrong way round ("too long" and "odd"), and only the code showed it. The meaning of a number belongs in one place, or in a test that holds the two together.
+- **Later (2026-12-28, en-0128):** FACT: none is given up as too long any more, neither at the key (50 before) nor standing near (167 before). 128 say a line at the key, 45 stop at a list or a question, 95 come back silent, 74 of which speak with other flags alone. 113 never come to the key (115 before), and the counts don't say why.
+- **Later (2026-12-28, for Engine's K1408.3):** a list that stands in a part which is begun again at every turn is read the same as one that stands alone, and the next lines come to it and past it. Before the mend the list was read right too, and the next lines were given up. Two cases on `test/list-again` hold it.
+
+### y1.226 Which bodies have the game's own steps for a turn: the reader can look now (DP66)
+
+`2026-12-28` · METHOD, and SPECULATION for where the files lie until en-0129 is back · `#devkit` `#datapiler` `#turning` · refs: 0013§26; DP66 (S146); O261; asked by Lodestar (76, 77)
+
+- **Why:** in the owner's test Varre's feet slid as he turned, and the owner's words were "Look for real steps". Lodestar saw ten kinds of body turn with steps in play, by the numbers 5010 to 5013. Whether the ordinary human body has them, by those numbers or in one of its sets, stands in its files alone.
+- **What was built:** two questions of the reader (interface 27, devkit.34), two steps in DataPiler 0.2.83, and the job `en-0129-dp66` with Lodestar's 27 bodies and 56 numbers and EldenNet's 417 rows.
+- **METHOD:** every place and layout is a lead from memory, so each has a count beside it that can say no. A body whose files aren't found is told apart from one that lacks the movement: without that, a wrong path would have read as "this body can't turn".
+- **METHOD:** the first trial of the job with the real library ran on an invented game that has no movements, and passed with nothing found. It shows only that nothing breaks. `tools/realcheck.py` now writes two bodies and three steps into that game, and both tables come back with them.
+- **For Lore's question about people who sit (79):** the second table also tells which movement a map's script gives our people as they stand there. Whether the placing in the map's data has one of its own is not read, and would be a new question.
+- **Later (2026-12-28, en-0129, game 2.7.2.0):** every lead held, so it is FACT now where the files lie: all 27 bodies read, 9,797 of 9,797 movements with their name's number, 662 tables without a fault, and all 79 movements found say how long they last. What came out is y1.227 and y1.228.
+- **Later (2026-12-28):** the owner's log left out two of the job's lines, since a word in them is also a name in the game. Nothing was lost by it: the table holds the rows. Which word it was can't be told from here, so both lines are to be worded anew with DataPiler's next version.
+- **Later (2026-12-28, en-0130):** it was "body", LIKELY: the one word that every lost line holds and no kept line does. The check looks inside words, so "somebody" is lost with it. The new wording in 0.2.84 kept the word, and so did the new step's own counts: 30 lines of en-0130's log are lost by it.
+
+### y1.227 The human body lacks the four steps by which other bodies turn; the game's own scripts turn it without any (en-0129)
+
+`2026-12-28` · FACT for what the files hold (game 2.7.2.0), LIKELY for what the four numbers mean · `#devkit` `#datapiler` `#turning` · refs: DP66; 0013§26; O261; y1.148; Lodestar 77
+
+| Has | Bodies |
+|---|---|
+| 5010 to 5013 | 2010 (Blaidd), 3200 (Kalé and the other merchants of his people), 3670 (Albus), 3950 (Rya in her own shape), 4110 (Boc), 4490 (Alexander) |
+| 5000 to 5003 alone | 100, 2030, 2031, 2110 (Gurranq), 3170 (Latenna) |
+| none of the twelve | 0, 1000, 2050, 2160, 2170, 3451, 3665, 3666, 3710, 3720, 3730, 4491, 4604, 5330, 5910, 6091 |
+
+- **The human body, 0,** has 282 of EldenNet's 417 rows. It has 5000, 5001 and 5002 of half a second each and no 5003, which is LIKELY something else. None of 5010 to 5013 is in its first set or in any of the ten sets that Lodestar named.
+- **How long they last:** 5010 and 5011 are always alike, 5012 and 5013 too and longer (3200: 1.0 s and 1.5 s; 4110: 1.5 s and 1.7 s; 4490: 1.7 s and 2.0 s). LIKELY a quarter turn to each side and a half turn to each side.
+- **What the game itself does with a human body:** in 33 steps of the maps' scripts one is turned. Seven of these turn somebody to the player, each while a movement of that person's own plays: Varre 523010020, Hyetta 523100035, Rya 523130030 and 523130130, Sellen 523160012, Fia 523220079 and 523220266. All seven had a pose of rest before, so LIKELY they turn as they get up. The other 26 turn summoned helpers to a great fight, with no movement (12), or with one that only they have (14).
+- **What this doesn't say:** whether the human body has steps for a turn under other numbers. Twelve numbers were looked for, and its files hold thousands. D's half turn (first-writes §2.1) is one, made for his scene. Which movements turn a body stands LIKELY in their files; reading it is DP67, a question to the owner.
+- **Later (2026-12-28, en-0130):** it has steps for a turn, under other numbers: y1.229.
+- **METHOD:** the first messages about this (QY335, Lodestar 88, and a message to the owner) said "it has none", which is more than was looked for. "Not found by these numbers" and "not there" are two things, and the first has to be told as the first. Put right the same hour.
+
+### y1.228 What a map's script says of how people rest: a number that means something only with the body's set (en-0129)
+
+`2026-12-28` · FACT for the scripts' numbers, LIKELY for the rule · `#devkit` `#lore` `#turning` · refs: DP66; O261; Lore 79; Lodestar 78
+
+- **The rule (LIKELY, three of three):** the number that a human body shows in play is its set times a million and the script's number: Varre 320090100 and the script's 90100, Kenneth Haight 337090101 and 90101, D 335090105 and 90105 in one of his rows.
+- **So the script's number alone tells no pose.** 90100 is Varre, who stands, and also Edgar and Irina, who sit. 100 of the 282 human rows get such a number from a script, 90100 to 90108.
+- **The same person with the same number in another place rests LIKELY the same way:** Patches 523090038 (on the ground) and 523090020, 032, 110, 132 and 310; Kenneth Haight 523210010 and 014, 110; Varre 523010010 and 020; Nepheli 523340179 (kneels) and 020.
+- **The placing in the map's data isn't asked for** (DP67 not raised): a number there would lack the set as the scripts' does, and what is seen in play has it.
+
+### y1.229 The human body does have steps for a turn: a quarter and a half to each side (en-0130)
+
+`2026-12-28` · FACT for what the files hold (game 2.7.2.0), LIKELY for whose steps they are · `#devkit` `#datapiler` `#turning` · refs: DP67; 0013§27; O261; y1.227; y1.148
+
+| Human body, 0 | Turns | Ends away | Lasts |
+|---|---|---|---|
+| 26001, 26011 | a quarter, to one side and to the other | 0 | 0.67 s |
+| 26021 and one more that does the same, 26031 | a half, to one side and to the other | 0 | 0.73 s |
+| 26250 and six more that do the same; 15026250 and 16026250 nearly so | a half | 0 | 1.3 s |
+| 3026050 and six more that do the same | a half | 0.47 m | 0.73 s |
+| 335090202 (D's own), 341090204, 342090307 | a half, a half, 41 degrees | 0.1 to 0.24 m | 7.0, 9.0 and 5.3 s: LIKELY parts of scenes |
+
+- **These are all that were found** among 7,953 files: 24 that turn it by 20 degrees or more and end less than a metre away. How many files couldn't be read clearly isn't known, since the log's lines with these counts were lost (y1.226), so there may be more.
+- **26001 to 26031 are LIKELY the player's own quick turns.** The player and human people share body 0, and set 0 is nobody's own. The numbers of those that do the same as another aren't told, only how many there are. What they look like on somebody who rests in a pose of their own, only play can show.
+- **What a talk names for a turn turns nobody by itself:** 90000, 60010 and 60560 (y1.148) hold no way of the whole body, and 90011 is another entry's. 5000 to 5002 hold none either, so they are something else on this body. So the game LIKELY turns its human people by its own program while such a movement plays, as EldenNet's first version does.
+- **Other bodies** turn by a quarter with 5000, 5001, 5010 and 5011, and by a half with 5002, 5003, 5012 and 5013, one number for each side; the lower number of a pair is always the same side. y1.227's LIKELY is FACT now for the bodies read here. Melina's body, 2180, has 5000 to 5003 (0.7 s and 1.2 s) and none of 5010 to 5013. 2500 has all twelve from 5000 to 5023, 5710 has the first eight of these, and 6210 the first four. 3171 and 6291 have no movements of their own, and 3202 has no file.
+- **No body has a step for less than a quarter** among these numbers, and none was found on the human one but the 41 degrees above. For a smaller turn there is nothing to play.
+- **The reading holds:** the steps that were known beforehand, 2010's and 3200's, come out as turns of 90 and 180 degrees, eight each, within half a degree. All 64 movements whose length section 26 also reads last as long by both ways.
+- **METHOD:** the list of words that a log line mustn't hold was guessed and not worked out, though the lost and the kept lines of en-0129 were at hand.
+- **Later (2026-12-28, Lodestar 81; first-writes 9.7):** Lodestar searched nine recordings of play for 26001 to 26031, 26250 and 26050. Nobody near was ever in one, and neither was the player in the eight that hold the player's number. So whose steps they are stays LIKELY. Lodestar proposes no trial for now, only reading more first.
+- **Later (2027-01-01, Lodestar 83; round 71):** 93 half and quarter turns of the player's own, from standing, walking and
+  running, showed none of 26001 to 26031, 26050 and 26250: the heading jumps the whole way within 20 ms, in the number of
+  standing, walking or running. So at the place that Lodestar reads they aren't the player's quick turns, and whose steps they are
+  isn't known. A helper in a fight turned only within attacks, steps aside and runs.
+- **Later (2027-01-01, en-0130 once more, DataPiler 0.2.85):** the same 129 rows, and the log is whole now. Of the human body's 7,953
+  files 5,204 say how the body as a whole goes, 2,749 hold nothing of it, and none was unclear. 38 turn it by 20 degrees or more, and
+  24 of them on the spot. So those 24 are all there are: the "may be more" above is settled.
+
+### y1.230 A page's data over 256 KB isn't shown at all, and the Encyclopedia's list was on its way there
+
+`2027-01-01` · FACT · `#pages` `#graceui` `#encyclopedia` · refs: O234; proposal 0015; GraceUI D250; B213; Grace's answer of 2027-01-01
+
+- **The limit:** GraceUI refuses a frame over 256 KB, so the page would have stood empty, and EldenNet's log gave a status number alone. It now names the topic and the length.
+- **What fills the list** is the search: 132 of its 203 KB are the records' open texts, which the page never draws. The rest is names, kinds, themes and regions.
+- **Each word once** in a row makes it 162 KB. That loses nothing where each typed word is searched by itself, and loses typed phrases where the whole text has to stand as one piece. GraceUI did the second until 0.2.199 and does the first from 0.2.200, so EldenNet asks for the version as it runs.
+- **Past the frame** the longest texts are searched by their beginnings alone, and no row is left out. If the book outgrows even that, the way is a page source: rows asked for a page at a time, and the search asked of EldenNet.
+- **METHOD:** the check had been measuring more than the page can hold (every form of a line at once), which is why its bar had already been raised once. Before a bar is raised, look at what the measure counts.
+
+### y1.231 A question inside a talk can stand in the list's window; whether its answers have words tells which call made it
+
+`2027-01-01` · FACT for the two calls (the reader's rules), LIKELY for the window · `#devkit` `#talk` · refs: O285, O286; 0013§25; round 71; Lodestar 83
+
+- **Seen (round 71):** Alexander's question, two answers, came in the list's own window and not in the one of its own that an earlier question had.
+- **The two calls:** 17 hands over one text, the question's, and its answers are always 1 and 2, with no words. 19 with 20 hands over a text for each answer. So answers in words of the person's own are a list to the game too, and LIKELY the call alone decides the window.
+- **DataPiler's counts don't say whose a question is** (DP58). EldenNet's own log does, once somebody talks to him with a build from `wip/b38`.
+- **Later (2027-01-01, Lodestar 84):** the owner's picture showed two answers in words of Alexander's own, each another text. So his question is LIKELY made with 19 and 20, and EldenNet's matching takes it as it stands. Fia's question of round 66 came in the question's own window; which call made it isn't known, since the counts don't say whose a question is.
+
+### y1.232 A list that the way doesn't lead to was trusted enough to choose from
+
+`2027-01-01` · FACT (made-up talks) · `#devkit` `#talk` · refs: O286; K1431.3, ESR44, ESQ79, QY352; `test/box-in-list` 0b0d2fa7f
+
+- **How it was found:** Engine asked for a hole in the plan to look for a plain yes or no in a list's window too. 20,000 made-up talks with 120,000 windows were played as a script would, and what EldenNet takes for certain (`whole`) was held against what stood there.
+- **The plan's hole:** a plain question has always two answers, so each list of two lines that was read wrongly looks like one. Where the game shows a line less than the reader believes, in one list of six, 1,648 windows were wrong and certain, against 1,257 without the plan.
+- **The larger one, in the code before it:** where the way is known and no list on it fits, the only other list with so many lines was taken, and called certain. But that shows that something was read wrongly. With the rule that such a one is told and never chosen from, 530 are left of 1,648. With plain questions in a list's window by hand as well, 275.
+- **What it costs:** nothing of the right ones by the way's rule, and 5 in 100 by both with the plan (57,589 to 54,805), where the reader has everything. There none was wrong in any of the ways, as long as plain questions have a window of their own.
+- **Not touched by it:** `features.game_answers` is off up to prealpha.24, and nothing chooses yet. The shares are of talks made by chance, not of the game's.
+- **Later (2027-01-01, ESQ81, K1432):** Support held five ways against the same talks and took both rules whole for prealpha.25: 222 wrong and certain, against 285 with the way's rule alone and 802 as it was. Six in a hundred of the right ones are left to the player's hand.
+- **Later (2027-01-01, ESQ81):** Engine Support took both rules whole for prealpha.25, and Engine agreed (K1432).
+
+### y1.233 The 14 invaders and their three numbers; what calls them is asked in en-0131
+
+`2027-01-01` · FACT for what the scripts ask (en-0076; game 2.7.2.0), LIKELY for the meanings · `#devkit` `#datapiler` `#quests` · refs: DP50, DP53; y1.117; Lodestar 85 and my 94
+
+- **13 of them go by one form:** the map's start puts the body away. It comes out while one number is on (LIKELY: called) and two are off (LIKELY: over for this visit; beaten for good). The last alone keeps it away at the map's start too. Most are the block's 2181, 2182 and 0180.
+- **Nerijus (1043370740) has three of his own:** 1043372715, 1043372716 and 1043379262. Yura beside him comes by 1043372717, only in his stages 3625 and 3626 and while the last two are off, and goes by 1043372718.
+- **Each is a body of the map's own,** there from its start and switched on for the invasion, not one made for it.
+- **Not known:** what sets the first number, and so whether the fall of an area's great foe ends an invasion, as the players' wiki has it. `en-0131` asks what sets or clears 57 such numbers and what is checked before (DP53). It goes to the owner with DataPiler 0.2.85, and `en-0130` again with it, for the counts that the log of 0.2.84 left out.
+
+### y1.234 An invader's lasting number is set by his own map once he was called; what calls him stands in no step that sets a number
+
+`2027-01-01` · FACT for the scripts (en-0131; game 2.7.2.0; 586 scripts read, none left out), LIKELY for the meanings · `#devkit` `#datapiler` `#quests` · refs: DP53; y1.233; Lodestar 85
+
+- **The lasting number is set for all 14.** For the 13 of one form the same shared event does it, on the invader's own map: it asks that the
+  first number is on and the lasting one still off, and no other number. For Nerijus it asks that 1043372714 is on and 1043372716 off, and not
+  1043372715. What else such an event waits for, a fall say, isn't a number and isn't told. That it marks him as beaten for good stays LIKELY.
+- **Nothing in the scripts sets the first number or the second.** 39 of the 57 numbers are set by no step that was read: every invader's
+  "called" and "over for this visit" among them. LIKELY the game does it by itself, as the order that calls an invader is given to it together
+  with both numbers. That is a lead from memory, and DP53 asks only for steps that set or clear a number.
+- **So whether the fall of an area's great foe ends invasions isn't answered.** No such number is asked where the lasting one is set (here),
+  nor at the body (en-0076). If a script asks it, then at the order that calls him. To look there is a new question, with an entry first.
+- **Yura beside Nerijus:** 1043372717 and 1043372718 are set one after the other in one event. It asks 3620, 3625 or 3626, and 1043372714 on,
+  and 1043372716 and 1043379262 off. So he comes only while Nerijus is there and not beaten.
+
+### y1.235 The order of a shop's goods: a place from memory, and a count in play that says whether it can be trusted
+
+`2027-01-01` · SPECULATION for the places, METHOD for the count · `#devkit` `#wares` `#method` · refs: O285; K1433, ESQ83, K1434; proposal 0024 §6
+
+- **The question:** in which order the game's shop has its goods. The shop's rows name none, and nobody of ours had read a number for it.
+  From memory, each thing's own row has one to sort by: goods +0x20, weapons +0x08, armour +0x04, talismans +0x1C. Two searches on
+  the web gave nothing to hold that against. For the ashes of war no place is known.
+- **So EldenNet finds out in play.** Once a session it looks at some 64 rows of each kind, sorts them by the number, and counts how often
+  the sort of thing changes from one to the next. What sort a thing is of comes from elsewhere: the goods' group, the class in
+  a weapon's number, a piece of armour's part, a talisman and its better ones. If the number is one to sort by, things of one sort
+  stand together far more than by chance.
+- **The rule:** half of the rows have a number, half of these differ, and the changes are at least half the way from chance to the
+  fewest there can be. Of 150,000 tables made by chance 3 passed. Of 3,000 where each of 14 sorts stood in two places all did.
+- **Where it holds,** the goods of a kind go by it. Where not, that kind stays in the table's order, as today. A wrong place that holds all
+  the same does little harm: it still puts like with like.
+- **How far it is:** built on `test/goods-order`, its own tests pass with GCC. In the stand-in game and in play it hasn't run yet.
+- **In the log** are counts and places alone: `wares what=order`, and `what=across`, which has our tabs in the order of their middle
+  numbers and tells whether one number goes across the kinds. A probe build also names up to three other places that would hold.
+- **What can't be told from it:** whether the window goes by a group first. For that one picture of a merchant's "All" is needed.
+- **Two counts looked at on the way** (K1434, a merchant's 18 rows): three rows where the number of pieces and the flag that counts them don't fit
+  together. Three of the 18 never run out, and 15 do, so it can be either the three without an end that have a flag, or three that run out
+  and have none. The log tells now which (`bare`). And the ashes' pictures: at the layout's place 39 of 44 numbers have one, at the next best
+  37 of 62, so the layout's is LIKELY right (89 against 60 in a hundred).
+- **Later (2027-01-01, QY357):** built whole on `test/wares-order` a42fd50d8, from Engine's nine shelves (K1436): the goods go shelf after shelf, kind after kind, and
+  within a kind by the number where it holds. FACT for invented goods: in the stand-in game the order is found two seconds after the start, 40 rows of 8 sorts with 9 runs
+  where chance gives 36. Whether the places are right in the real game, only a log of prealpha.25 tells. `test/goods-order` is the same work half done, and is over.
+- **Later (2027-01-01, QY364, K1455):** FACT from the owner's picture of the first merchant's own page, "all items", 18 of 18: the game's goods go kind after kind
+  as the inventory's own tabs follow each other (tools, lasting things with pot, kit and books, arrows, shields with the torch, head, body, arms, legs, notes), and
+  what is sold out keeps its place. Whether the game sorts them so or the shop's own rows stand that way, one shop can't tell; either way it is our order. The nine shelves had
+  broken that (notes behind the tools, arrows behind the shields): mended on `test/goods-by-tab` 88ab609ed, in wip/b39. The order within a kind is still open until
+  prealpha.25's log stands beside such a picture.
+- **A trap on the way:** books and notes look alike as small pictures, and were first told the wrong way round. What a picture shows is best told by the name under it; a public
+  list of the merchant's goods, of 18 as well, gave the swap away.
+
+### y1.236 The thin line between two sorts of things: where the game draws it, and a count in play that looks for the byte behind it
+
+`2027-01-01` · FACT for where the line is, SPECULATION for the byte, METHOD for the count · `#devkit` `#wares` `#method` · refs: O285; K1451, QY364, QY366, QY369, K1458; y1.235
+
+- **Seen in the owner's pictures:** on the player's own page for selling (its tools tab) a thin line stands between two sorts of things, and a new row begins after it. The first
+  merchant's page has none: its 18 goods run on, five in a row (5, 5, 5 and 3). So our grid of wares is as the game has it, and the line is of use only once EldenNet
+  shows the player's own things.
+- **What is behind it:** LIKELY a byte in each thing's own row that says which things are shown together. That is from memory; its place isn't known for any kind.
+- **How EldenNet looks for it** (`test/goods-apart` 31a501d7c, for prealpha.25, in a build that looks for places alone): once a kind can be put in order by its number, its 64 rows
+  are sorted by tab and number. Then each byte of the rows is looked at in turn: how many different values it has, and in how many stretches they stand. One that
+  says what stands together has hardly more stretches than values. A flag has too few values to tell anything (four at least), and the low byte of a number that
+  differs from thing to thing has too many. The number's own four bytes are left out, for they hold by themselves.
+- **In the log:** `wares what=apart of= by= place= rows= sorts= runs= chance=`, at most five for a kind, once a session: counts and places alone.
+- **How it is known to work:** for the goods the byte that tells their sort LIKELY is among the five, and its place the layout already has. In the stand-in game the count named that
+  one and no other. Of 499 tables with a byte by chance none was told.
+- **What it can't tell:** two bytes that part the things alike are both told, and which of them the game goes by stays open. For the line that makes no difference.
+- **On the way the fuzzer found** that the goods' sort leaned on the order from before: a kind that could no longer be put in order would have kept its old one. It can't happen in play. The shop's
+  row is the last key now.
+
+### y1.237 An entry that nobody can tell of is told by the number of lines on the screen, both ways
+
+`2027-01-01` · FACT for the counts and the tests, SPECULATION for what the question asks · `#devkit` `#talk` `#method` · refs: O285, O286; K1464, K1468, ES264, QY378, QY379; 0013 §25.5; y1.220
+
+- **The case:** the first merchant's sixth entry hangs on one question of the kind 47, in all thirteen lines of two rounds of the owner's. The reader has no answer to it. 72 of the 365 scripts ask that kind, always with five numbers, and all of them hold
+  the answer against 1; 62 of these offer a list somewhere (en-0110). By the five numbers it may be whether the player carries something. EldenNet reads nothing of what the player carries.
+- **It needn't be answered.** With as many lines on the screen as the list has entries, each of them is there. Support's mend of the same day (05adde23f) had the other half: with only as many as are sure, the open one isn't.
+- **What stood in the way:** an open entry came from the reader without words, and one answer without words empties the whole list in the core. So with the sixth entry on the screen the chat box would never have opened at this merchant, for whoever gets that far.
+- **Built** on `test/every-line` ef4cda3e9 (from 510c1a18a), for the package after prealpha.25: the words of every entry go through the pipe (messages version 18), and the shell passes an open one's on only where the count proves it.
+- **Checked** with talks made up by chance, where what stands on the screen is known: 28,789 windows told, 21,050 of them to choose from, and each of these right. 5,074 entries were told by the number of lines alone.
+  Nobody has seen such a window in the game yet: in the owner's log it would be an `own_list what=window` with one line more than `held`.
+- **What the words brought with them (ESQ88):** lists were compared whole, so two that differ in the open entry alone became two once it had words, also where it isn't on the screen. Now only the lines that stand there are compared. That holds
+  whichever talks the game has, so no count over its scripts was needed.
+- **A trap on the way:** one kind of count row (kind of offer, kind of question, scripts) looked as if it said how many entries hang on a question. It says how many scripts have both. The reader's own header told; the figure was caught before it went out.

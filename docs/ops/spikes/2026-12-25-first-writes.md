@@ -600,6 +600,116 @@ animation of the game's with the turn in it, asked for by a number. Both are new
   moves, the same looks before each write, and `turn_all` is not needed. Bodies that keep the copies (beasts, and
   whoever else) are a question for later: whether theirs follow is not known.
 
+### 9.6 What round 68 showed (package 74 V2, 2026-12-28)
+
+- **FACT: he can be turned after a player who walks,** all the way round and more than once, by +0x50 alone: 22.9 s, 24
+  aims. He stayed about 40° behind. That is our plan's doing, not the game's: it aims anew only when the player is 30°
+  off, and it looks four or five times a second.
+
+- **FACT: he can be turned while he speaks,** and the game writes nothing at the place then either (703 looks). Within
+  two seconds he faced the player and stayed so, and the talk took as long as it always does.
+
+- **Not shown: a whole talk.** Our program let go after 3.1 s, for a fault of its own: one look that missed him (LIKELY;
+  the probe's log of the round says how that is known). Whether a new line or the talk's end moves the heading is open.
+  It is no reason for a round of its own: it can ride with the next package that writes beside a person, with the
+  owner's yes to that package.
+
+- **His feet slide** (seen by the owner). The place holds a heading and nothing of the legs, so no pace of ours makes him
+  step. The one turn with steps that we know, D's, is an animation of his own with the half turn built in (2.1). To have
+  one played is a call of the game's code, a question of its own (O65).
+
+- **To have less of it** (a proposal): the head follows by itself to about 60° each side while he is spoken to. So the
+  body need turn only when the player leaves that reach, and only as far as brings them back into it, not after each 30°
+  as in this trial. While nobody talks to him, not at all.
+
+- **For EldenNet itself:** a reading in which the person is missing must not end the turn. Its snapshot keeps somebody
+  for 300 ms; whoever holds a turn needs at least two of its own readings.
+
+### 9.7 Real steps (the owner, 2026-12-28, about 08:12 UTC: "Look for real steps")
+
+Asked after round 68: little sliding, or a search for real steps. The yes is for a search by reading only. Anything
+that would try a way in the game is a new question to them. (Turning in EldenNet itself, as it slides now, was allowed
+on the same morning: "Add turning people", asked by Engine, K1404.)
+
+**What the tapes we hold say** (seven of them, by the animation's number and the heading at every look):
+
+- **The game has a general set of turns on the spot** (FACT for the bodies seen): 5010 and 5011, about a quarter round,
+  one each way (median 67 and 76 degrees, 1.5 s both); 5012 and 5013, about a half (132 and 118 degrees, 2.0 and
+  2.1 s). 79 starts in eleven kinds of body, foes and beasts: 4050, 4060, 4070, 4100, 4352, 4361, 4362, 4600, 4630,
+  6010, 6060. Bodies that go on four or two feet have the same numbers, so they are LIKELY the game's own numbering for
+  all. (Told to Engine, Quarry and the owner at first as 76 and ten: the reader had kept an old number where a slot had
+  gone to somebody else.)
+- **Of people built like the Tarnished none was seen to turn** on these tapes. Whether they have the four is not
+  known.
+- **An attack has a wish of its own, a turn has none that we hold.** Part 16's +0xF4 is empty (all ones), takes an
+  animation's number for a moment, and that animation begins up to 0.55 s later: 27 seen, 15 of them followed by it,
+  all attacks. None of the 134 starts of a turn (5000 to 5021) came through it (LIKELY: the place holds a foe's next
+  attack).
+- **No wanted heading either**: over 57 turns no word of any part stood out as the new heading, or the angle still to
+  go, before the body went there (the best fitted in 3 turns of 4 or 5). The tape leaves out words that never rest.
+- A script's own animations (sitting, lying, D's half turn) weren't seen in any word before they began. A wish that
+  stands for one frame falls between two looks 40 to 130 ms apart, so this rules out little.
+
+**Who stands free can't be told by the animation's number** (Engine's K1405, after the owner's "though NPCs that are
+sitting or leaning against something should be left alone, unless they have a good reason to turn"). Kale sits at 0. The
+people who aren't at 0 rest in a number of their own, of nine digits, none in 700 to 799, whether they stand (Varre, D,
+Kenneth Haight) or not. Proposed in 494: a list by row, given by hand, with those three at first; beside it the head's
+height over the feet for the common body (round 57: 1.43 to 1.54 m standing, 0.82 crouched, 0.65 seated), which catches
+one who sits but not one who leans.
+
+**What the game's files say** (Quarry's job en-0129, 87 and 88; the owner's "Allow turning steps", 2026-12-28; FACT for
+the files):
+
+- **The human body, model 0, has none of 5010 to 5013**, in its first set or in the ten sets of our people. That is 75
+  of our named people, Varre among them. It has 5000, 5001 and 5002, half a second each, and no 5003. On other bodies
+  5000 to 5002 were seen while a body turned, so what they are here is open.
+- **Six bodies of our people have the four**: 2010 (Blaidd), 3200 (Kale and the other merchants), 3670, 3950, 4110 (Boc)
+  and 4490 (Alexander); a quarter in 1.0 to 1.7 s and a half in 1.5 to 2.0 s, 3670 far slower.
+- **The maps' scripts turn a human body in 33 steps.** 26 are helpers at a great fight. Seven turn somebody to the
+  player while a movement of that person's own plays, all out of a pose of rest, LIKELY as they get up. No step of a
+  turn is named in any.
+
+**And the wider look** (en-0130, Quarry 92; the owner's "Allow wider look", the same day; read from the files, with
+2010 and 3200, whose steps were known, as its check): **the human body has steps for a turn after all, under numbers of
+its own.**
+
+| Number | Turn, on the spot | Length |
+| --- | --- | --- |
+| 26001, 26011 | a quarter, to one side and to the other | 0.67 s |
+| 26021, 26031 | a half, to one side and to the other | 0.73 s |
+| 26250 | a half | 1.3 s |
+
+- LIKELY the first four are the Tarnished's own quick turns, since people share that body. Which side each goes to isn't
+  known. For less than a quarter nothing was found, on any body read. The human body holds 7,953 movements, and how many
+  of them couldn't be read isn't known yet, so there may be more.
+- **How they look on somebody who rests in a pose of their own isn't known**, nor whether that person finds back to it.
+- What a talk names when it has somebody turn holds no turn, so there the game LIKELY turns the body by its own program,
+  as our first version does.
+- In nine recordings searched for these numbers (rounds 49, 51, 52, 63 and 64) nobody near was ever in one of them,
+  nor the player in the eight that hold the player's own number.
+
+**How the game has a movement begin** (the same recordings; round 52's didn't read this place). The place that asks for
+a foe's next attack (part 16, +0xF4, empty at rest) asked 104 times, on eight kinds of body. In 65 of them the body's
+own number became the one asked for within a second, in 57 within half a second. Beside attacks it asked for steps aside
+(6002, 6003) and others (9910, 9920, 20020, 20021, 90010). On people it is there and was empty in every look, 35 minutes
+in all, the helpers at Radahn's fight included: **no human body was seen to ask by it.** So whether it moves a person is
+open.
+
+**What is left to read**, with a later reading package and no round of its own:
+
+1. The player's own quick turn: which of the numbers shows, and to which side. It also shows the owner the very steps.
+2. A human foe or helper in a fight, at every look and never given up: the heading, the number, and whether +0xF4 asks.
+
+**Then a trial, if the owner wants it:** one number written once into that place, on one person of a character made for
+tests. That is a question of its own (O261), put with what could go wrong: they may stay in the plain stance until they
+are loaded anew. Until then the turn stays a turn of the body with as little sliding as can be (9.6).
+
+**What round 71 showed (package 77, 2027-01-01).** The player's own turns go the whole way within one look, in the
+number of standing, walking or running: none of the human body's turning steps came up in 93 turns. A helper of the
+common body (Yura) turned only while an attack, a step aside or a run played, for 62 s. The invader was hardly ever in
+the near list, so how an invader turns is not known. So no number is known that could be written to have a person turn
+with real steps, and nothing is proposed. The heading stays the way, with sliding feet.
+
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
 The yes, at O280 ("Allow compass changes") and typed to Lodestar for this package: the switch of the game's compass is
@@ -681,3 +791,113 @@ If a holder is found, its place can be tried in a package of its own, which is a
 is, the place is not kept as those two numbers behind these objects, and the setting may need another way.
 
 With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check.
+
+### 10.8 Played once (round 69, 2026-12-28): nothing was written
+
+The End key was taken for struck before the first change, so all three were refused, and nothing told the tester. The
+questions of 10.6 are all still open. The search of 10.7 met its room's end with one object in five looked into: no
+holder among those says nothing of the others. The round's record is in `docs/ops/probes/2026-11-22-l5.md`. The same
+package may be played again under the same yes.
+
+### 10.9 Played again (round 70, 2026-12-28): the switch can't be held from outside
+
+| Question of 10.6 | Answer |
+|---|---|
+| Does the game write the byte at each frame? | yes: 598 times in 9.97 s; the first came 9.7 to 16.7 ms after ours |
+| Does the compass go by this byte alone? | not told: it never went. What draws it LIKELY takes the byte in the same turn in which the game writes it |
+| Is it enough to hold it from outside? | no: held for nine tenths of the time, it changed nothing in the picture |
+| Does anything else go with it? Does a menu set it right? | not told, and no longer needed |
+
+This closes the first road of the owner's wish. The next is reading alone: the drawn object behind the compass, and the
+functions that write and read the switch. Any further write, and any hook, is a new question to the owner.
+
+*Later, 2027-01-01:* the owner wrote "actually don't ask for permission for anything". A package that writes is no
+longer put as a question first: its message and its sheet say what it changes and what can go wrong, and they choose
+whether to play it. The bounds of O280 and of §2 stand as they are.
+
+## 11. The compass moved by what is drawn (a plan, 2027-01-01; closed by round 71, see 11.6)
+
+What O280 covers is the compass's place and whether it shows. The switch is closed to us from outside (10.9), so both are
+to come from one thing: the numbers that say where the compass is drawn. Moved by X and Y, it stands elsewhere; moved
+far out of the picture, it is away.
+
+### 11.1 Which numbers, and when one counts as a target
+
+Package 77's second job tells which objects go with the compass being shown and away, four times over, and round 65's
+file tells which go with its heading. A number is tried only when all of this holds:
+
+1. Its object is reached from the HUD's static by a way that was the same in two rounds at least.
+2. It rests while nothing moves, and the game does not set it in every frame (or the trial's count says how often).
+3. It is a place, not an outline worked out from one: the four outlines of round 65 follow what is drawn, so a write
+   there would move nothing. LIKELY, not proven.
+4. Its object belongs to the compass alone: its first word and its way are not shared with another part of the HUD.
+
+If no number passes, there is no trial. Then what is left is a hook at the function that sets the switch (O65, a spike
+of its own) or a compass of our own drawn by GraceUI with the game's own left as it is, which needs the HUD at Off.
+
+### 11.2 How it is written (`src/en-ledger`, shift.hpp; built and tested on 2027-01-01, in no package)
+
+- One or two numbers, each by a step, in a write each. Before every write the whole way is looked at again, pointer by
+  pointer, with the object's class at its end; where one leads elsewhere, nothing more is written.
+- The game's own number set again gets the step again and is counted; ours moved on by the game stays; at the end the
+  game's own number stands there, never one that was remembered from before it moved.
+- It goes back at the step's end, for the End key, a danger, a loading screen, our own silence for two seconds, and
+  after 12 s in any case. The object is part of what is drawn and stands in no save.
+
+### 11.3 The trial's steps (about four minutes, no fight, a test character, the saves copied first)
+
+1. At The First Step, HUD at On. Then 200 to the right and 100 down for ten seconds: does the compass move, whole, with
+   its marks? Does anything else move with it?
+2. As ever: is it back at its place?
+3. The same once more while the view is turned: do the marks still point the right way?
+4. Far out of the picture for ten seconds: is it away? Then the map, opened and closed within it.
+5. As ever; F7.
+
+### 11.4 What can go wrong
+
+The compass may not move, or only a part of it; another part of the HUD may move with it; it may stand wrong until the
+map is opened or the character is loaded again; at worst the game crashes. Nothing of it can reach a save.
+
+### 11.5 What it gives EldenNet
+
+If the game sets the number once, EldenNet writes it once after each loading and each menu, and X and Y of GraceUI's page
+are the step. If the game sets it in every frame before it draws, a write from outside comes too late, as with the
+switch; then it is 11.1's last paragraph. The writing in EldenNet itself is Engine's (K1212).
+
+### 11.6 What round 71 showed: no target, so no such trial (2027-01-01)
+
+What draws the compass was found (a node with its place, its strengths and its outlines), but no way to it is the same
+in rounds 65 and 71, so 11.1's first rule isn't met. To search for it anew at each start would take a budget of its own
+and could hit a second node with the same content, which was there too. The plan of 11.2 to 11.5 is not played. The
+ledger's shifter stays, unused.
+
+What is left is 11.1's last paragraph, and both halves of it are useful:
+
+1. **Away and back: a hook at the function that sets the switch in each frame** (section 12; O65: a spike first, and a
+   hook is Engine's and the owner's to decide). That function isn't known yet.
+2. **X and Y: a compass drawn by GraceUI** from the heading at HUD +0x1074, which is a proven reading, with the game's
+   own away by 1. What it still needs is the marks: LIKELY from +0x10B8 on, a flag and an angle in degrees each, 0x48
+   apart; to be read in a package that only reads. Grace's and Engine's to say whether they want it so.
+
+## 12. The compass's switch, set in the game's own frame (a plan, 2027-01-01; nothing of it is built)
+
+Why: the game writes the switch in every frame, and a 0 from another thread comes too late (10.9). A 0 written by the
+game's own thread, right after the game's own write, can't come late, if the drawing reads the switch after it.
+
+1. **Find the function, by reading only.** The survey of round 71 looked for the offset 0x1070 and found no writer. Two
+   more questions to the same survey: which function the piece at 0x7779DB (the heading's write) belongs to, and which
+   functions write one byte at 0x38 of an object whose address is taken at +0x1038 of the HUD's. Both are places,
+   lengths and counts, as K1415 allows; whether the second is a step too far is asked of Engine.
+2. **Watch only.** A hook at that function which calls the game's own and writes nothing: how often in a frame it runs, on
+   which thread, and what the switch is before and after it. This tells whether the switch is set inside it. It changes
+   the first bytes of one function in the running game's memory; no file and no save.
+3. **Then the 0**, for ten seconds, by the trial's rules: own 0 after the game's write, the game's own again at the end, at
+   the End key, in danger, at a loading screen and when our own side falls silent.
+
+**What can go wrong**: the game can crash at the moment the hook goes in or comes out, or later in that frame's work; the
+compass may still be drawn, if the drawing reads the switch inside that same function. The hook is never put on one
+that GraceUI hooks, and isn't taken out while the game's thread may stand in it: it is switched to doing nothing, and
+stays so until the game ends. Stages 2 and 3 go into packages of their own, each told in its message and on its sheet.
+
+**What decides it**: if stage 1 finds no function, or stage 2 shows the switch set elsewhere, this way is closed, and what
+is left is a compass of GraceUI's own (11.6, 2).

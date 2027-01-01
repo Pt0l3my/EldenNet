@@ -89,3 +89,11 @@ link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_
 
 15 library units by these links (8 as fact, 7 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## Later: the fruit by its name (B230, 2027-01-01)
+
+- [W, the page on Hyetta] She asks for Shabriri grapes by that name at the first meeting, and for a fingerprint grape
+  at Bellum Church. Both names stand in her notes now, where "the fruit" stood. What the grapes are stands there only
+  from the stage on where she has been told, as before.
+- She never learnt whose name they bear: nothing on Shabriri is in her notes, and she is told that she doesn't know.
+- V126 asks whether the name leads the models to tell what the grapes are. If it does, it goes out again.

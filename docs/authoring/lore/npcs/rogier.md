@@ -128,3 +128,9 @@ questions when the file lands.
 **Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/rogier.toml`, reviewed on
 `docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
 for the stage track.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] At the Hold, after Godrick's fall, he gives his own rapier, since he can no longer use it. His line waits
+  for the stage `mark_sought`, after it.
+- The segment `gave` is found only when the newest line speaks of the gift.

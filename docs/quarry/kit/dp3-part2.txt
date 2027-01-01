@@ -1,0 +1,20 @@
+test_jobs_check.py
+test_jobs_preview.py
+test_launcher_src.py
+test_link.py
+test_link_static.py
+test_list_talks.py
+test_lock.py
+test_log_templates.py
+test_logbook.py
+test_logpack.py
+test_manifest_tool.py
+test_masking.py
+test_no_game.py
+test_overview.py
+test_page.py
+test_page_update.py
+test_paths.py
+test_probe_exe.py
+test_ps1.py
+test_movements.py test_turnings.py

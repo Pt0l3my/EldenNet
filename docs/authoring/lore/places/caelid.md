@@ -135,6 +135,9 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the land's other lines, from the start.
+- **Second wordings (B208, 2026-12-28):** Once its keeper is beaten, the line on the Gaol Cave and on the Sellia
+  Crystal Tunnel says so (`boss.gaol_duellist`, `boss.sellia_star_beast`). The imp's seal of the Gaol Cave is left out
+  then: whoever beat the duellist has opened it.
 - **Leaves out:** the tunnel by the highway (told already) and the chest that leads to the Sellia Crystal Tunnel.
 - **Later (B159, 2026-12-26):** [WIKI s0] the page of the Gael Tunnel lists plain and somber smithing stones, and
   miners at work: both are told, with "still".
@@ -153,6 +156,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the land's other lines, from the start.
+- **Second wordings (B208, 2026-12-28):** Once the two stone cats are beaten (`boss.lesser_tree_cats`), the line on
+  the Minor Erdtree Catacombs says so.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**

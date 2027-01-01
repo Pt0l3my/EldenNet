@@ -1,0 +1,44 @@
+# Who stands on their feet with nothing at their back or under their hands, where the player finds them, and who leans:
+# for EldenNet's turning of a standing person to the player while they talk (O261; the Engine's K1407). By the row that
+# content/eldenring/identity/personas.toml binds. Whoever isn't here isn't shown by any source, and is left alone; the
+# rows with a pose there (`ground`, `seat`, `kneels`, `lies`) are left alone too. The owner's own eyes come after.
+#
+# How sure: "told" = a page of the wiki says so, in our own words here. "alike" = the maps' scripts give the same person
+# the same resting movement as in a place where the pose is known (Quarry's messages 97 to 99, job en-0129): LIKELY,
+# and no row goes in as verified by it. The movement's number alone tells no pose, for it counts within each person's
+# own set. A picture beats both.
+schema = 1
+
+free = [
+  # The Engine's three (K1407) are not repeated: 523010010, 523190010, 523210010.
+  { persona = "kenneth_haight", rows = [523210014, 523210110], sure = "alike" },  # as 523210010
+  # By the fireplace of the Hold, at first (her page). Later she sits on the smith's floor: 523200179.
+  { persona = "roderika", rows = [523200079], sure = "told" },
+  # At the edge of a cliff by the Siofra (his page). Not of the build of a man: how he turns is to be seen first.
+  { persona = "blaidd", rows = [20109064], sure = "told" },
+  # On top of a great ruin in Farum Azula (his page). A jar: whether he can be turned at all is to be seen first.
+  { persona = "alexander", rows = [44909972], sure = "told" },
+]
+
+# Free until a script makes him get up: turned with care, or not at all.
+sometimes = [
+  { persona = "varre", rows = [523010020], sure = "alike" },                       # as 523010010
+]
+
+leans = [
+  # Against the railing near his summoning sign, once the invader there is beaten (his page).
+  { persona = "yura", rows = [523180020], sure = "told" },
+]
+
+# Poses that the same reading adds to who-sits.toml, for the height of the words as well: LIKELY.
+low = [
+  { persona = "patches", rows = [523090020, 523090032, 523090110, 523090132, 523090310], how = "sits", sure = "alike" },
+  { persona = "nepheli_loux", rows = [523340020], how = "crouches", sure = "alike" },
+  { persona = "millicent", rows = [523480040], how = "sits", sure = "alike" },     # for one of her two movements there
+]
+
+# LIKELY turned by a script of the game's own as they get up from a pose, so not to be turned by us at that moment:
+# varre 523010020, hyetta 523100035, rya 523130030 and 523130130, sellen 523160012, fia 523220079 and 523220266.
+#
+# Looked up and not told anywhere: boc, patches' other rows, shabriri, gostoc, rogier, nepheli_loux' other rows,
+# bernahl. 102 of the 200 human rows have neither a pose nor a movement from a script.

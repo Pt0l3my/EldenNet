@@ -768,6 +768,9 @@ gist = "In an earlier talk the Tarnished asked about a howling in the misty wood
 forbid = ["why the merchant caravans scattered"]   # eval-only: his test questions' topic (§12.1), never rendered (O36, O86)
 ```
 
+*Since 2026-12-28 (V117 to V119):* the shipped `voice.deflection` is "Turns an unwanted question toward the road or the
+weather.": with trade in it, he led every talk back to his goods.
+
 Design notes:
 - The **base gist makes no claim about familiarity**. Our own facts (`met_count`, block 8) carry that, so the persona stays correct while `kale.howl_told` is still Unknown.
 - The `howl_told` gist is illustrative. After S6 it is rewritten, in our words, from that flag's catalogue `note` and the author's own export.
@@ -2343,6 +2346,13 @@ it. It stands before the sentence on a deed that no talk can do, and "Begin with
 that asks for more or for another thing, and one that hangs on the line before it, are no question put again. The part
 has 60 tokens of its own (`kAgainRoom`). A line of the persona's own (§7.8) is asked for with the last three they spoke
 up with, to say another thing and begin it otherwise (`kOpenedRoom`, 120).
+
+*Since 2027-01-01 (O287; WHY§2149):* where the persona's last reply offered or asked something, block 11 says for the
+next one reply that this is said, and that the reply is the Tarnished's (`their_turn`: English signs, goods named, or the
+thing that one of the persona's `seeks` would "Have" back or "Be given"). Not where the newest line asks for the offer,
+its price or the persona's want, and not beside another sentence on what the turn is about: a question put again, a deed
+no talk can do, lines of the game's to be told, a life in danger. It stands right before "Answer as" and has 40 tokens
+of its own (`kTheirRoom`).
 
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2

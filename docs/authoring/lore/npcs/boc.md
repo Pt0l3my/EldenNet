@@ -65,3 +65,9 @@ stood here: "and asks little for it" was cut from his craft (nothing holds it); 
 own tie holds that his kind mocked him for his needle; the road and its soldiers moved from what he has seen to
 what he has heard, and the night riders joined them; the cellars of the roadside ruins were dropped. Eighteen
 library units: nine as fact, nine as rumour.
+
+## The lands along the way (B221, 2027-01-01)
+
+Once he follows the Tarnished from rest to rest, he knows by name the lands that they have both been in: Caelid, the
+Altus Plateau, the capital and the mountaintops, as he knew the lake country before. The ties open with
+`since('attendant') && reached('x')`.

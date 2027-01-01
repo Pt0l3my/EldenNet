@@ -44,3 +44,10 @@ Tarnished speak of it before its later changes; who sits there by name is each c
   - After the burning of the Erdtree, that alone (level 2).
 - **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
 - **Who would know it, and from when:** whoever lives there (the Hold); others by hearsay. From the start.
+
+### way_out: where a road goes, asked at the Hold (B216)
+
+- **Held to be so:** [W] the Hold is reached and left by grace alone, and grace takes a Tarnished only to a site that
+  they have touched.
+- **Who would know it, and from when:** whoever lives there or belongs to it. From the start, and after the burning.
+- **Lexicon:** Roundtable, Hold.

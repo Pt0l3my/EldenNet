@@ -1683,6 +1683,28 @@ they call a machine and switch the talk's camera, and set no flag. So a step beh
 - **How to read it:** where the way on wants the called machine to come back with one number and it came back with another, the misreading is in what that machine does. Where a machine further out took the run away, its question's lead is wrong. Where the way on was never
   looked at, the reader stops too early there. Where the count doesn't settle it, the order of the shared part's steps would: that is a new question to the owner.
 
+*Counted a seventh time (2026-12-28, `en-0126`): the lines lie in parts that no call leads to.* In all 263 scripts the map with nothing shut on it has no way at all from where the runs come to a line. So what is missing isn't a condition: it is a way that the reader
+doesn't know.
+
+- **What it is (LIKELY):** a script may have numbered parts: machines that no other machine calls. The shared frame is handed a part's number. It asks whether the script has that part (question 203), begins it by its number (step 119), and waits until the part says that
+  it is over (step 120, and question 202 for the one that was over last). The reader had an answer of its own for 203, "no", and so every talk passed its content by.
+- **What bears it out:** step 119 and both questions stand in the same 320 scripts, once each. Step 120 stands 984 times in 302 scripts, each time with another number. With 203 answered "yes", 279 scripts went on to a place that asks 202 and nothing else.
+- **The mend:** `TalkNow::parts` names the two steps and the two questions. A run lets a part go on beside the state that began it, and drops it with a machine further out. The map leads into the parts. The reading of what a list offers (O285) goes through them as well: it
+  had the same fault, and would have found no entries, or too few, for whoever has the list in such a part.
+- **What the next count shows** (`en-0127`; DataPiler's S144): how many scripts say a line behind the key now. Of the numbers that a step is given it also tells how many are those of a part of the same script: LIKELY all of step 120's, and some of step 119's.
+
+*Counted an eighth time (2026-12-28, `en-0127`): it was the parts, and the lines come.* With the key pressed and every flag clear 126 scripts say a line, where 8 did. 95 come back to the key silent, where 263 did.
+
+- **The parts are borne out (FACT for the counts):** of the 984 numbers that step 120 says are over, 983 are those of a machine of the same script that no call leads to, and step 119 is handed the numbers of 980 such machines.
+- **The 95 that stay silent** LIKELY just want other flags: 73 say a line with other flags alone, 72 of them with a single one changed, and no answer had to be changed for any. So the leads for the questions hold. In play the flags are the true ones.
+- **At a list or a question** 45 scripts stop, 35 of them after a line. Behind 29 of the 96 answers a line is said.
+- **What is still wrong:** 50 scripts stop as "too long" with the key pressed, and 167 where somebody only stands near. LIKELY the parts pile up: one that is begun again while it is still out was put on top of itself, until the limit of 24 machines. An invented script does just that, and
+  the work that the count took fits it.
+- **The mend:** a machine has one part out at a time. The same one goes on where it is, another comes in the place of the first, and one that has said that it is over begins anew. A part goes on when a machine called beside it comes back, and is dropped with the one that began it. Every machine that is out takes its step before the
+  first takes another, and time goes on for a part while the script goes round beside it. That a part is never put on top of itself is a lead, as how a script runs is: no count told how the game does it.
+- **What the next count does** (`en-0128`; DataPiler's S145): it tells of a run that is too long what there was too much of: steps, lines, machines out at once, work or answers offered.
+- **Counted (2026-12-28, `en-0128`, 0.2.82):** none is given up as too long any more, at the key or standing near. At the key 252 of 365 scripts come to it; 128 say a line, 45 stop at a list or a question (36 of them after a line) and 95 come back silent, 74 of which speak with other flags alone. 113 never come to the key, and the counts don't say why.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
@@ -2136,10 +2158,11 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 
 - **Asked** as for the next lines (§20.11): a talk by its number, or a body by its map; the flags as they stand; and what is known that is no flag. Asked twice: the first answer says in `needs` which flags count, the second has them.
 - **Lists,** 16 at most, of two kinds: the list one gets on talking to somebody, and the box with a question inside a talk, whose answers are always 1 and 2. Each says whether it may come up `first`, before anything was chosen, or else behind which answers of which lists (`under`).
+- **Its `mark`** (version 17, asked for by Engine Support in ESQ71): the same number for a list at every reading of the same script, so that it is found again when others have come or gone with the flags. It is made of the machine's number, which of its states puts the list up, and the numbers that the script itself hands that machine. A number that hangs on a flag or an answer isn't in it. Two entries with one mark are the same list behind different answers. It goes through the pipe alone, into no log and no file.
 - **Rows,** 80 at most on all of them: the answer's number, its text's number, whether it is `sure`, and what it `leads` to first: somebody's lines, a further list, the same as leaving without a choice, something else that the game is asked for, or nothing.
-- **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet shows no such row.
+- **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet tells nobody of such a row, unless the screen proves it (§25.5).
 - **What a row opens:** the calls behind it with a first and a last number, LIKELY the rows of a shop's goods, with the call's own number (22 is LIKELY for buying, 46 for selling).
-- **Words** only of sure rows and of boxes that have a sure answer, from the menus' tables 33, 366 and 466, the first that has a text for the number. If those texts can't be read, the whole question fails: rows without words would look as if they had none.
+- **Words** of every row and every box that has a text (since version 18; before, only where something was sure: §25.5), from the menus' tables 33, 366 and 466, the first that has a text for the number. If those texts can't be read, the whole question fails: rows without words would look as if they had none.
 
 ### 25.2 How the script is gone through
 
@@ -2164,3 +2187,87 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 - **Against the other way of running a talk:** 8,000 scripts made up by chance stand in the tests. Wherever `next_lines` comes to a choice, its answers have to be among the sure rows; behind each answer, those of the next choice too; and an answer that lines follow may not be told to lead to nothing. That found five faults that no example of mine had shown. Of 100,000 further ones 11 still differ, each time by a row that is missing, not told as sure, or told to lead to nothing.
 - **Against itself,** for a row too many, which that comparison can't show: 2,000 of these scripts with three flags unknown, and then with each of the eight ways these may turn out. What was sure has to stay sure, and nothing may come up that wasn't told of. That found three more faults, all of them rows called sure that weren't, or left out where a way back alone leads there (y1.216).
 - Faults put in on purpose (y1.215, y1.216), the sanitizers, and a fuzz target (`dk_choices`).
+
+### 25.5 An open entry, and the number of lines on the screen (2027-01-01, `test/every-line`, messages version 18)
+
+0024's rule is that a row is told only when all that is asked on its way is known and holds now, so that neither the prompt nor our screen tells of a row that the game doesn't show. The game's own window tells the same of a row that the script leaves open:
+
+- **As many lines as the list has entries:** each of them stands there, the open one too. It is then as sure as the rest.
+- **Only as many as are sure:** the open one isn't there.
+- **Anything between:** with two open entries or more nobody can tell which one it is. Nothing is told.
+- **Never** where the reader left something out (`more`), where the window's kind wasn't read, or where another list or a yes or no could stand there. Then the open entry is counted, and has no words.
+
+For that the reader's process gives the words of such a row as well, and those of a question whose way there is open. They are held in the DLL's memory. `open_question.cpp` passes them on to the chat box and the model only in the first of these cases. They stand in no log and no file, as before, and the offers made without a window (`own_list`'s sure entries) still know the sure ones alone.
+
+## 26. Which movements a body has, and where a script has it play one (DataPiler's DP66; 2026-12-28, `test/turning-steps`, interface 27)
+
+The owner allowed it on 2026-12-28: "Allow turning steps". EldenNet turns somebody who is spoken to towards the player, and in the owner's test a person's feet slid. The game has movements for turning on the spot. This section tells how the reader finds out which bodies have them, and whether the game's own scripts use them.
+
+### 26.1 What is asked, and what comes back
+
+- **`en_dk_movements`** takes a character's number (the one in its model's name) and up to 64 movements by their numbers: the set times a million, and the number in the set. For each it tells whether the body has a file of its own for it, what the body's tables say of it (nothing; it stands for itself; it moves as another does; it is another; not clear), and how long it lasts, by its own file or by the other's.
+- **`en_dk_plays`** takes a map, bodies and movements by their numbers, and tells each step of the map's event script that has one of these bodies play a movement or turn to somebody: event, kind of step, movement and target.
+- **What is not told:** which other movements a body has, and anything of how one looks. Of all else in the files there are counts.
+
+### 26.2 What is read: leads, and what bears them out
+
+Where the files lie and how they are laid out I know from memory and from what is commonly known of such games, not from another tool's code. Each lead has a count beside it that says whether it holds:
+
+| Lead | Borne out when |
+|---|---|
+| A body's movements lie in one binder of its own, in up to a hundred parts, or in parts by their sets | `binders`, `split`, `by_set`: most of the bodies asked about have at least one |
+| A movement's file is named by set and number, and its number in the binder is a thousand millions more than these | `agree` is near `files` (0 where the binders give no numbers) |
+| A table has an entry for each movement that can be played, in rising order, and says whether it takes another's | `tables_amiss` is 0, and `entries` is no less than the files |
+| How long one lasts stands in seven numbers that check one another: the pictures, the blocks, the most pictures in a block, how long a block lasts, one over that, and how long a picture stands | `silent` is far below `looked` |
+| Step 18 of the scripts' bank 2003 has a body play a movement; step 14 of bank 2004 turns one body to another and may name a movement | The movements in these steps are ones that bodies have; and a step of any other kind that holds a body and a movement asked about is told too |
+
+- **Nothing is unpacked further.** How long a movement lasts is found by those seven numbers alone, wherever they stand in its file. Two different answers in one file are none.
+- **A movement in two places:** the binder that every body has is read first, then the parts. The first that says how long it lasts is kept.
+- **Not seen:** what the game's own program or a talk script has somebody play. The talk scripts' turns were asked for by DP60.
+
+### 26.3 How it was tested
+
+- Invented binders, tables and scripts for each rule; the library as a whole on an invented game; DataPiler's two steps with the real library on another.
+- 24 faults put in on purpose. Three went by unseen at first: which of two faults is told, a block's length held against its pictures, and the body 0. Each has its case now.
+- The address and undefined-behaviour sanitizers, and a fuzz target each (`dk_movements`; `dk_script` now looks for played movements too), 90 seconds without a fault.
+- On the game's own files (2026-12-28, `en-0129`, game 2.7.2.0): every lead of 26.2 held. 27 of 27 bodies read in 0.6 s, from 54 binders, 16 of them a part and 11 by sets; `agree` is `files` (9,797); no table amiss of 662, with 17,527 entries; `silent` is 0 of 79. Of the scripts, 586 were read, and no step of another kind holds one of our people and a movement asked about. What it says of people is y1.227 and y1.228.
+
+## 27. Which movements turn a body on the spot, whatever their numbers (DataPiler's DP67; 2026-12-28, `test/turning-steps`, interface 28)
+
+The owner allowed it on 2026-12-28: "Allow wider look". Section 26 looks for numbers that are named beforehand, and the body of an ordinary human has none of the four by which others turn. This section finds a body's turning movements by what they do.
+
+### 27.1 What is asked, and what comes back
+
+- **`en_dk_turnings`** takes a character's number and up to 64 movements by their numbers, or none. It tells, for each of these whatever it does, and for every other movement of the body that turns it on the spot: how far it turns the body and to which side, how far from its beginning it ends, and how long it lasts.
+- **On the spot** means a turn of 20 degrees or more that ends less than a metre away. Of all others there are counts alone; the turning ones are also counted by their side and by how far they turn, in four steps.
+- **What is not told:** how the limbs move, the way between the beginning and the end, and which other movements there are.
+
+### 27.2 What is read: leads, and what bears them out
+
+These too are known from memory and from what is public about the format. No tool's code was read for them.
+
+| Lead | Borne out when |
+|---|---|
+| A movement's file is a box of boxes, each with its size and four letters; two are read, the data and the list of what stands where in it | `other` is next to 0 |
+| In the data stands the way of the whole body: two axes (upright and ahead), how many seconds it lasts, and the number of an item with its moments | `read` is more than next to nothing, `unclear` next to 0; the bodies that are known to have steps for a turn have one here |
+| It lasts as long as the curves of the limbs, whose length section 26 reads on its own | `agree` is near `read` |
+| A moment is four numbers: where the body stands, and how far it is turned | The four numbers by which 2010 and 3200 turn come out as turns that differ in side or size |
+
+- **A way is known by its look,** not by a table of the file's kinds: those may stand in a file of their own. Two ways in one file that differ are none.
+- **A turn past the back** is followed from moment to moment, never more than half round at a time. So 90 degrees across the back are 90, not 270.
+- **Which side is which** the numbers don't say. The known bodies' turns or a look in play does.
+- **Only a movement's own file is read.** One that takes another's is told by section 26.
+- **Not seen:** a turn that the game makes by its own program while a movement without a way plays.
+
+### 27.3 How it was tested
+
+- Invented files for each rule, and for each way in which one can be spoilt; every shorter piece of a good file; the library as a whole on an invented game.
+- 33 faults put in on purpose. Three went by unseen at first: the height left out of the distance, a file that is packed for itself, and which of two faults is told. Each has its case now.
+- The address and undefined-behaviour sanitizers, and the fuzz target of section 26 (`dk_movements`), which now reads its input as a way as well.
+- On the game's own files: `en-0130`, below.
+
+### 27.4 What the game's files said (en-0130, 2026-12-28, game 2.7.2.0)
+
+- **The leads hold,** as far as they were seen: 93 movements of 12 bodies came out as clear ways, all 64 that section 26 also reads last as long by both readings, and the steps for a turn that were known beforehand (2010, 3200) come out as 90 and 180 degrees.
+- **Not seen:** `other`, `unclear`, `read` and `agree` of each body. These lines of the log were left out for a word in them that is also a name in the game (y1.226). DataPiler's next version words them anew.
+- **What came out** is y1.229: the human body has steps for a quarter and a half turn to each side.

@@ -26,7 +26,7 @@ smith is named or placed here.
 - **Who would know it, and from when:** anyone who carries arms, from the start; those who teach them, as their
   trade.
 - **Versions:** none.
-- **Leaves out:** the game's name for the thing that carries an art (it stands among the search words only); what
+- **Leaves out:** what
   is needed to set one; any art by name; who teaches where (questlines: bernahl, rogier).
 - **Test questions:** none that spoil.
 - **Lexicon:** none.
@@ -96,3 +96,12 @@ smith is named or placed here.
 - **Rests on:** the wiki on Frostbite and Hemorrhage, and the remedies (B174); read again on 2026-12-27.
 - **Who would know it:** `kind:warrior`, `kind:soldier`, `kind:hunter`, `kind:crafter`, `kind:tarnished`,
   `kind:trader~rumour`. The sheet is B103.
+
+### deathblight: the ill that kills outright (B216)
+
+- **Held to be so:** [WIKI] it gathers in whoever is exposed to it, and once the measure is full they die at once,
+  whatever strength they had left. Basilisks and wormfaces breathe it.
+- **Leaves out:** the remedy, and the weapons and prayers that carry it.
+- **Who would know it, and from when:** whoever fights, hunts, makes remedies or hunts the dead; traders by hearsay.
+  From the start.
+- **Lexicon:** none.

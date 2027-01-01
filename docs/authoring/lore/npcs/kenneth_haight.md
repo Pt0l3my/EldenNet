@@ -116,3 +116,9 @@ questions when the file lands.
 **Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/kenneth_haight.toml`, reviewed on
 `docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
 for the stage track.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] With his fort won back he rewards the Tarnished with the Erdsteel Dagger. He calls small things handsome,
+  and the line keeps to his view.
+- The segment `gave` is found only when the newest line speaks of the gift.

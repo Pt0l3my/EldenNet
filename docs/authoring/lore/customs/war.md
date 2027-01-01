@@ -71,3 +71,12 @@ lord's matter.
 - **Held to be so:** nothing new: a part of great_foes until V108 showed the two told as one.
 - **Who would know it, and from when:** as for fighting. From the start.
 - **Lexicon:** none.
+
+### too_strong: a foe who wins every time (B224)
+
+- **Held to be so:**
+  - [seen] Nearly every great foe of the first lands can be left for later, and the Tarnished grows stronger by the
+    runes won elsewhere and by a better blade.
+- **Leaves out:** which way to go instead: each land's own lines say what lies near.
+- **Who would know it, and from when:** everybody. From the start.
+- **Lexicon:** none.

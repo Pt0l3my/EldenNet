@@ -15,6 +15,8 @@ segment of his own file.
 - **Leaves out:** what runes are fragments of, and what a maiden does with them (powers: ring_and_runes).
 - **Test questions:** where runes come from; why they give strength.
 - **Lexicon:** none.
+- **Later (B209, 2026-12-28):** the line no longer says that a trader names a price: a seller who is told so names
+  one, and it is made up. Every price is reckoned in runes.
 
 ### wayside: trading by the road
 - **Held to be so:**
@@ -33,4 +35,30 @@ segment of his own file.
   Great foes carry many.
 - **Leaves out:** the Great Runes, told on their own.
 - **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.
+
+### prices: what a thing costs (B209)
+
+Taken out after V121 and back after V122 (2026-12-28), for it holds only together with the sentence on prices at the
+head of each seller's own list.
+
+- **Held to be so:** [ours] In the game each thing for sale, each lesson and each work at an anvil shows its price in
+  runes before it is taken, the same for every buyer. Nobody says a price aloud beforehand.
+
+- **Who would know it, and from when:** whoever sells, teaches or works for pay, from the start: by their kind, and
+  three by a tie of their own (Thops, D, Gostoc).
+
+- **Leaves out:** the prices themselves, which stand in the player's own game; that strengthening a weapon takes
+  stones as well, which the line on smithing tells.
+
+- **Lexicon:** none.
+
+### selling: what a merchant takes (B216)
+
+- **Held to be so:** [WIKI] a merchant buys from the Tarnished as well, for runes: goods and materials that they no
+  longer need. Not everything can be sold, so the line says "most of".
+- **Leaves out:** what each thing brings, and what nobody takes.
+- **Who would know it, and from when:** everybody, from the start.
+- **Found by:** its own questions alone. It stood first beside "Runes as coin", and came with every question about the
+  Great Runes.
 - **Lexicon:** none.

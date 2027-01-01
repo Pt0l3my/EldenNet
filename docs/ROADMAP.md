@@ -3664,7 +3664,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
-- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
+- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [done]
   - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
   - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
     setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner
@@ -3690,6 +3690,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-28, WHY§2121): the owner's round passed in all nine steps, with the bigger model fetched and in use.
     A memory was written over by another matter under its number, twice: an id stays with its matter now (engine
     wip/b36).
+    Later (2027-01-01): on `main` since 2026-12-28 with that mended, and in every package since. The third pack for the
+    owner's models is still with them; what it shows is a number to set, no part of its own.
 
 ### S12.2 GraceUI 0.3
 
@@ -3807,6 +3809,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (engine wip/b36).
     That morning (engine d07cf79f3): with the owner in 0.1.0-prealpha.22, with GraceUI 0.2.196, in nine steps; 43 cases
     ran on the packed files. Left: what they find.
+    Later (2026-12-28, engine f071c51a6): 0.1.0-prealpha.23, with GraceUI 0.2.197, is with the owner and takes the place
+    of prealpha.22; 47 cases ran on the packed files.
 
 ## S13 v0.4 War cries
 
@@ -4240,7 +4244,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
-- w The one spoken to turns to the Tarnished and is attentive while the talk lasts
+- w The one spoken to turns to the Tarnished and is attentive while the talk lasts [active]
   - refs: O261, O41, O65
   - gives: the owner's wish of 2026-12-25. First a spike, by a test package of its own on a character of no quest: the
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
@@ -4254,6 +4258,27 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, Lodestar 468): the reading is done already: in round 56 the game's own order to face somebody
     turned nobody. What is left is the body's heading, turned in small steps; the feet will LIKELY not step, and the
     owner judges it by eye.
+    Later (2026-12-28, O261's later note): the heading turns the whole body, also in a talk, and lets go cleanly (rounds
+    67 and 68). The owner: "Add turning people". Next is EldenNet's own turn: a writer for this one place, the core's
+    word on whom and when, a switch, and the first test build with it.
+    Whoever sits or leans is left alone "unless they have a good reason to turn" (the owner, the same day): only those
+    known to stand free are turned, so who does is to be found out first.
+    Later (2026-12-28, engine wip/b38): written as far as the file that turns them: the core says who and until when,
+    four people are known to stand free, a low head is a no of its own, and a switch stands on the pages of a build that
+    can do it. Not run yet. Human bodies have steps for a quarter and a half turn of their own (Quarry's en-0130); the
+    first version slides, and a trial with steps would be a question of its own.
+    Later (2027-01-01, engine wip/b38): read against O261 before its first run, and mended: the turn ends with the talk, a
+    fight or a scene gives them back at once, and a talk opened again turns them again (WHY§2148).
+    Later the same day: seen whole in the stand-in game, on a test package's files (WHY§2150); first in play with
+    prealpha.24, on a character made for tests.
+    That noon (engine 3f1ec22b5, WHY§2158): 0.1.0-prealpha.24, with GraceUI 0.2.199, is with the owner. What it
+    is to show: whether they turn and turn back, whether the head follows, and that the game's own talk in between ends
+    cleanly.
+    Its round, the same day: nine turns, all given back, none refused, and the head follows of itself. Two things come
+    of it (engine wip/b39, for prealpha.25): they turn when they speak, a line nobody asked for included, and no more when
+    the chat box opens (O261's note of that day); and the game no longer waits for the file that turns them, which had
+    cost it a frame in ten (WHY§2161).
+    That evening (engine f450245ce): both are with the owner in 0.1.0-prealpha.25, with GraceUI 0.2.202.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5656,12 +5681,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Payloads carries the session's figures, and on GraceUI 0.2.158 a reaction has its wait beside its switch, Home is
     in two columns and a conversation is a transcript. On GraceUI 0.2.159 Playthrough is Named NPCs' first tab, there
     only for somebody met on the journey chosen (WHY§1680, WHY§1681).
-- j The game's own compass: shown or hidden, and moved to where the player wants it [next]
+- j The game's own compass: shown or hidden, and moved to where the player wants it [idea]
   - refs: O280, O101, PAGES§4.6
   - gives: the owner's wish of 2026-12-27, with their yes to EldenNet's writing these two values and nothing else.
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
+    Since 2027-01-01 it rests: the switch can't be held from outside, and no way to the compass's place is the same in
+    two rounds (packages 75 and 77). It is taken up again only if a reading finds one; a hook isn't covered by O280.
 - k A person's menu beside them in the world, and its rows in the prompt [active]
   - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
   - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
@@ -5702,6 +5729,30 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     three keys that GraceUI's filter answers for. The answers stay in the chat box, and after twelve seconds of silence
     the person says that there is a choice to be made. Next: a question's answers in the chat box and matched to what is
     said; then the key, once package 76 shows that the game's list listens there.
+    Later that day (engine f071c51a6, WHY§2144): prealpha.22 stopped short in most talks when it read a person's list,
+    so prealpha.23 with that mended takes its place with the owner. 480 replies show that people name what stands on
+    their list once it is in the prompt; an entry that no line of ours covers is still denied or made up in part.
+    On 2027-01-01 (WHY§2151, WHY§2152): the key is built and answers every window in the stand-in game by the player's own
+    words, behind a switch of its own and in no package. Package 77 showed that the list hears by one of the two roads
+    that GraceUI covers, and what a list's window and a shop's are told by. Next: the first package that chooses, which
+    begins with a step down and up again and nothing chosen.
+    2027-01-01, the owner's round with prealpha.23: lists, goods, prices and pictures were read and shown, and eight
+    wishes came back (0024 §10): the key as a toggle, named in the hint; a screen of a fixed size in the world; the
+    camera while it or the chat box is open; sizes to set, three quarters of today's at first; buying and selling;
+    fewer kinds; nothing over the game's own menu. All of it goes into prealpha.25, buying and selling in two stages
+    (O286's note).
+    That noon (WHY§2157; engine wip/b39 6dee1a2b0): all eight are written, on GraceUI 0.2.201. A thing's "Buy in the
+    shop" and "Sell" open the game's own page by the game's own keys; a merchant's goods go by the game's own number,
+    where a count in play says that it is one to sort by. Its Windows round runs; then the package, on a character made
+    for tests.
+    That afternoon (WHY§2175, WHY§2176): the whole way from a thing's "Buy in the shop" to the game's own page stands as
+    cases in the stand-in game, answered as the owner's build does, and the key to talk is pressed for the player where
+    the game's list isn't open yet. The cases and the owner's log showed four faults, mended before the package: one left
+    every merchant with an entry of unknown state to the player's own hand.
+    That evening (engine f450245ce, WHY§2177): 0.1.0-prealpha.25 is with the owner, with GraceUI 0.2.202, in thirteen
+    steps on a character made for tests: the first package that presses a key of the game's, behind two switches that are
+    off. 128 cases with GraceUI and 60 on the packed files passed. What it is to show: whether the tap moves the line in
+    the game's own list, whether the right page opens, and that nothing is pressed after the player's own key.
 
 ### S15.2 GraceUI 0.6
 

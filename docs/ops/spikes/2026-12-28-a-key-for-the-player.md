@@ -23,6 +23,8 @@ So a press can be checked before and after it, and that is what this plan rests 
 Three actions and no other: one line up, one line down, choose. Never the key that goes back, never the talk key, and
 nothing on a page of goods, where the key that chooses would buy.
 
+*Later (2027-01-01):* the talk key too, once, for one thing alone: §10. The rest stands.
+
 It has to be the key as the player has set it. Where the game keeps the player's own keys is not found yet. Until it
 is, a trial can only use the game's default layout, and its sheet asks the tester whether they have changed theirs.
 
@@ -57,6 +59,9 @@ the order in which the script puts them on the list, those alone that hold now. 
 is LIKELY; the round with prealpha.22 holds the two against each other.
 
 A question of which one answer is unsure is never answered by us, even where the wanted one is sure (K1393).
+
+The owner's word of 2026-12-28 (O286): the light is moved and the choice made for the player, in one go and with no
+second yes. So the five points below are one answer. A trial still takes them one after another (section 8).
 
 1. **Take hold.** The window is up, of the expected kind, and nothing is chosen. The player holds no key.
 2. **Go to the line,** one press at a time, always the straight way and never round the end. A press is held for three
@@ -116,10 +121,10 @@ A package of its own, offline, with a character made for tests, the saves copied
 step above two minutes. Each part only if the one before went well:
 
 1. A merchant's list: down one line and up again. Nothing is chosen.
-2. The same list: to the line that leaves, and choose it.
-3. A question that comes back: its harmless answer.
-4. The tester presses keys on purpose while ours move the line, ten times. Each time ours has to stop, and nothing may
+2. The tester presses keys on purpose while ours move the line, ten times. Each time ours has to stop, and nothing may
    be chosen.
+3. The same list: to the line that leaves, and choose it.
+4. A question that comes back: its harmless answer.
 
 ## 9. What is needed first, and whose it is
 
@@ -131,3 +136,59 @@ step above two minutes. Each part only if the one before went well:
 | Whether GraceUI's filter can answer "this key is held", for how long, and with what limit of its own | Grace |
 | The player's own keys: where the game keeps them | Lodestar, later; not needed for a trial with the default layout |
 | The owner's yes to the way, and then to the package | Engine asks |
+
+## 10. The talk key, once (2027-01-01)
+
+The owner, after playing prealpha.23: "I couldn't find the buy button, and could not access sell menu." A button on our
+screen leads to the game's own page: the game's talk with that person is opened by its own key, their list comes as it
+always does, and the line is chosen in it as in §4. What is bought or sold on that page is the player's own press.
+
+**When it is pressed.** All of this at once, on a look at the game no more than 150 ms old; otherwise not at all:
+
+- the game itself offers a talk, by the number that the build's table names for one. The same key lifts an item, opens a
+  door and rests at a grace, and those offers have other numbers. A build whose table names none presses nothing;
+- the offer is on the screen, and is with the very person whose entry was pressed;
+- no window of a talk is up;
+- our own screen holds the player's keys, and is still the one on which the button was pressed.
+
+**Once.** Whatever comes of it, it isn't pressed again for the same wish. If the offer doesn't stand within two seconds,
+or the game does nothing with the key, a line of ours says which key and which entry to take by hand.
+
+**How we know that it worked.** The offer goes and the person speaks, or a window of a talk comes up. That somebody
+speaks is not enough: what people call out by themselves leaves the offer where it is (round 34).
+
+**What could go wrong, in plain words.**
+
+- The game's offer changes within that tenth of a second, and the key does what the new offer says: an item is picked up,
+  a door is opened. At a grace the player would rest, which brings the enemies back.
+- The person begins with something else than their list, such as words that belong to a quest. The talk is then the
+  player's, as if they had pressed the key themselves, and nothing is chosen in it.
+- The player has another key for talking. Then the key that we press does whatever they have put on it. Until the game's
+  own settings can be read, this works for the default keys alone, and the page and the sheet of steps have to say so.
+
+**Built** behind the same switch as the choosing, off at first and only in a build that has it; tried on 20,000 made-up
+courses, and in the stand-in game once the button is there. What is missing: the number of a talk's offer (Lodestar) and
+the button (Engine).
+
+*Later (2027-01-01, Lodestar).* The number of a talk's offer is **7000**, in all 204 stretches of it in the 22 recordings
+that are still there, each with its words on the screen and the character at hand ([WHY§2155](../../REASONING.md)). It is
+in the build's table now. Once the offer stood for 0.09 s alone and then went for four seconds, with the player standing
+still, so the key waits for two looks in a row that have it, a tenth of a second apart. No recording holds the player's
+keys, so that the talk's number always means a talk is not yet shown: package 78 lets the tester press the key once under
+each of two offers, beside one person and an item at their feet.
+
+*Later (2027-01-01, Grace).* GraceUI 0.2.201 has an action of its own for this key. The player allows it by its name, so
+whoever has allowed the three before is asked again; its page says which keys EldenNet would press. While the player
+turns the camera with the right button held, no key is pressed at all.
+
+**The camera turned in between** (the owner's fourth point on prealpha.23, GraceUI's D540). The mouse moves the lit line of
+a list as well, and GraceUI takes no tap meanwhile. So an answer waits, for 15 seconds at most, and then begins anew from
+wherever the light is. The look at the list has to be from after the turn's end, which EldenNet hears of a moment late:
+the first wake that hears of it still counts as turned ([WHY§2156](../../REASONING.md)). A choice that is pressed already
+is followed to its end, and is never pressed twice.
+
+**A box opened with the pad** leaves the mouse to the game, and somebody may have a mouse button for talking. There
+GraceUI holds the mouse back as well, for 150 ms and to the end of the key. The same goes for the choice in a list, with
+one thing more: the mouse moves the light, so the choice waits for a look at the list that is newer than the holding
+back. EldenNet looks ten times a second, five while the PC is slow, so the holding back begins at most 110 ms before the
+next look is due.

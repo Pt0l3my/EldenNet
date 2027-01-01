@@ -50,6 +50,12 @@ The giants' war is `peoples/giants`'.
   fallen and the snowfield reached (O207). The entry is `places.mountaintops.hidden_field`, its part `#town`.
 - **Versions:** none: the town stays empty, and "sealed against the way beyond" is told of the town, not of the
   seal's state.
+- **Later (B231, 2027-01-01):** [W, the page on Latenna] The second medallion has two halves too, as the first lift's
+  has, and the name of the Haligtree. So its two names are read whole, and aren't taken for the first.
+- **Second wordings (B208, 2026-12-28):** Once what is at the bottom of the Yelough Anix Tunnel is beaten
+  (`boss.astel_dark`), the line says so.
+- **Second wordings (B208, later on 2026-12-28):** the Consecrated Snowfield Catacombs too, once the warden of the
+  graves is beaten (`boss.snowfield_tomb_warden`; Quarry, message 97).
 - **Leaves out:** where the token's halves are and who keeps them; how the seal is broken and what hunts there;
   where the way beyond leads (the tree's own lines); the gate of light to the palace of blood.
 - **Test questions:** how to reach it; what lies past the town.
@@ -75,6 +81,8 @@ The giants' war is `peoples/giants`'.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** the mountains' own people; the learned as rumour, from the start.
+- **Second wordings (B208, 2026-12-28):** Once its keeper is beaten, the line on the Giants' Mountaintop Catacombs and
+  on the Giant-Conquering Hero's Grave says so (`boss.giants_tomb_rot`, `boss.giant_queller`).
 - **Leaves out:** what the snails call up at the end, and who is held in the gaol by name (his own entry says it).
 - **Later (B159, 2026-12-26):** the miners of the Yelough Anix Tunnel "still" dig, as at the other mines (V81).
 - **Later (B160, 2026-12-26):** [WIKI s3] the page of the Yelough Anix Tunnel lists both kinds of smithing stone, and
@@ -93,6 +101,13 @@ Each place's own page:
 The derelict in the south is left out: it is the end of Latenna's road.
 - **Second wordings (B176, 2026-12-27):** `contender`, of level 2, once `flag('boss.vyke')` holds. Whoever was there is
   told of as gone. Neither who did it nor that anyone did is said.
+
+**B218 (2027-01-01), two more parts of `hidden_field`,** behind the same door. From the wiki's page on the snowfield:
+
+- [WIKI s3] `animals`: wolves, bears, deer and great crabs live there.
+- [WIKI s3] `peril`: archers on great wolves, who shoot from far off; by night two Night's Cavalry beside a carriage.
+  The line says "riders in black" and doesn't name the archers' people, since Latenna is one of them.
+- **Who would know it:** as the field itself. Latenna set out from there and has both by a tie.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

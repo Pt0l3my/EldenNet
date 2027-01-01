@@ -172,6 +172,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   left out.
 - **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
   from the start.
+- **Second wordings (B208, 2026-12-28):** Once its keeper is beaten, the line on Groveside Cave, on the Limgrave
+  Tunnels and on Highroad Cave says so (`boss.groveside_beastman`, `boss.limgrave_mine_troll`, `boss.highroad_golem`).
 - **Leaves out:** the robbers' cave by the river and the shore's cave (told already), Mistwood's ruins, and the chests
   that carry one off.
 - **Later (B159, 2026-12-26):** [WIKI s0] the page of the Limgrave Tunnels lists plain and somber smithing stones, and
@@ -196,6 +198,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   from the start.
 - **Versions (2026-12-27, B180):** the Stormhill Evergaol has a second wording once its captive has fallen
   (`boss.stormhill_prisoner`): the knight is in it no more, and it is empty.
+- **Second wordings (B208, 2026-12-28):** Once the warden of the graves is beaten (`boss.murkwater_warden`), the line
+  on the Murkwater Catacombs says so.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

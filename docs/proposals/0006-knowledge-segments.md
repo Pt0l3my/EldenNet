@@ -84,6 +84,9 @@ the need, criteria that read what an NPC remembers.
 - **Caps:** at most 8 parts to an entry, 4 versions to a part and 4 criteria to a list, each criterion at most 400
   characters (MEM §6.5).
 
+*Later (2026-12-28; MEM §5.4):* keys that came after this proposal: an entry's `named`, `near`, `looks`, `by_name` and
+`subjects`, and a character's own segment's `wares`. What each does stands in MEM §5.4 and in Lore's sheets named there.
+
 ### 3.3 Example: one part, three versions
 
 ```toml

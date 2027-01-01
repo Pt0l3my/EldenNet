@@ -202,6 +202,8 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.game_talks` | EldenNet speaks the game's talks (O267), off at first; on the pages of a build that does something with them, and there alone | Settings › Interface until Voice › Text and subtitles is built | — | Next moment |
 | `features.offers` | What you can ask of them (O285): the entries of a person's own list in their prompt and as buttons in the chat box, on at first | Settings › Interface, under A person's own menu | | Next moment |
 | `offers.screen` | Beside them in the world: when a person's entries stand on a screen beside them (0024 §4): whenever a talk is on offer, in a talk or with its key held, with its key held alone, never | Settings › Interface, under A person's own menu | | Next moment |
+| `features.game_answers` | Answer the game's lists and questions in your own words (O286), off at first; on the pages of a build that can choose, and there alone. Its help says that nobody asks again and that some choices are for good | Settings › Interface, under A person's own menu | | Next moment |
+| `features.turns` | People turn to you when they speak (O261), off at first; on the pages of a build that can turn somebody, and there alone | Behaviour › Conversation | | Next moment |
 | `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
 | `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |
@@ -1166,7 +1168,9 @@ Reactions, its limits on Pacing, its switch on Speaking up. What follows stands 
 
 **Acts** (`behaviour.acts`; a later-version statement). NPC acts and gestures (fleeing, healing, giving, gestures) are
 a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never writes to the game. The `actions` and
-`gestures` allowances show locked on NPC types. No controls.
+`gestures` allowances show locked on NPC types. No controls. What it says of the cost of a word depends on the build
+(2027-01-01, O286): where nothing said can choose in the game, that nothing you say can cost you an item, a quest or a
+character; in a build that can choose, that a choice made by your words can.
 
 #### 4.6.7 System
 

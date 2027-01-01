@@ -59,3 +59,8 @@ B50 (2026-12-23): the daily life of the land, as far as the reference tells of a
 - **Leaves out:** the Roundtable Hold, which is no inn.
 - **Who would know it, and from when:** everybody, from the start.
 - **Lexicon:** none.
+
+**Later (2027-01-01, B216), `inns#towns`** [W, the pages on the lands]: of the towns and villages that the wiki names,
+Summonwater, the Academy Gate Town and the village of the albinaurics lie in ruins or under water, and Sellia and Ordina
+are empty of townsfolk. Living folk are left in a few: the jars' village, the windmill village, the capital. So
+"few", and "most".

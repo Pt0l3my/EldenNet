@@ -1,5 +1,7 @@
 # Lodestar's status, 23 November 2026 (fourteen read-only rounds run, the fourteenth spoilt by GraceUI's presence; its rerun built; the far fields built; the characters manager's places in the layout as leads; the save's slot not yet found)
 
+**The newest status is [LODESTAR-2026-12-28.md](LODESTAR-2026-12-28.md); below, the rules for a sitting still hold.**
+
 For the next sitting of the Lodestar session, or a new session that takes it over. Read [HANDOVER.md](HANDOVER.md)
 first; this file adds only where Lodestar's own work stands.
 
