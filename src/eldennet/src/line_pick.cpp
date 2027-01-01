@@ -30,11 +30,12 @@ std::optional<core::ChoiceEnd> told(PickEnd e) noexcept {
   return core::ChoiceEnd::ByHand;
 }
 
-bool LinePick::begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now) {
+bool LinePick::begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now, bool moving) {
   if (want_ || spoiled_ || lines == 0 || lines > kPickLines || wanted.index >= lines) return false;
   want_ = wanted;
   lines_ = lines;
-  since_ = over_at_ = now;
+  since_ = now;
+  over_at_ = now + (moving ? kPickSettleMs : 0);
   asked_ = Tap::None;
   chose_ = moved_ = false;
   to_ = taps_ = 0;
@@ -65,7 +66,8 @@ LinePick::Out LinePick::step(const In& in) {
         moved_ = in.tapped == Tapped::Given && asked_ != Tap::Choose;
         if (asked_ == Tap::Choose) chose_ = true;  // an unread one too: it isn't pressed twice
         asked_ = Tap::None;
-        over_at_ = in.now;
+        // One that is said never to have arrived: should it have, the light is given the time to show it.
+        over_at_ = in.now + (in.tapped == Tapped::Unread && !chose_ ? kPickSettleMs : 0);
         break;
       case Tapped::Later: asked_ = Tap::None; break;
       case Tapped::Player:

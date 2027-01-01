@@ -12,6 +12,9 @@
 //   chosen in this run of the game: where the wanted line is lit already, the light goes one line away and back first.
 //   So it is known that the game hears the taps, and that the lit line read is the one on the screen. A window with one
 //   line has nothing to choose wrongly, and nowhere to go.
+// - **A light that may have moved unseen is given a moment.** The game shows it a frame or two later than it moved. So
+//   after the camera was turned, and after a tap that is said never to have arrived, only a look from `kPickSettleMs`
+//   later tells where it is. Else the line would be chosen that the light is just leaving.
 // - **Straight there, never round.** A list goes round at its ends and a question doesn't, so neither is asked to.
 // - **Chosen once.** After the choice's tap was taken nothing more is pressed, whatever comes. The number that the
 //   game gives for what was chosen must be the wanted one; another one means that what is known of this window is
@@ -29,6 +32,7 @@ namespace en::shell {
 inline constexpr std::uint64_t kPickMs = 5'000;       // from the first step to the choice's tap
 inline constexpr std::uint64_t kPickLookMs = 1'200;   // for the light to stand where a tap sent it: two slow snapshots
 inline constexpr std::uint64_t kPickFreshMs = 150;    // how old the look may be on which a tap is asked for
+inline constexpr std::uint64_t kPickSettleMs = 100;   // the light may show where it is so much later than it moved
 inline constexpr std::uint64_t kPickChosenMs = 2'000; // for the game to say what was chosen
 inline constexpr std::uint32_t kPickSpareTaps = 2;    // beyond the lines there are to go, for taps that never arrived
 inline constexpr std::uint32_t kPickLines = 16;       // no list of the game's is longer
@@ -74,7 +78,8 @@ enum class PickEnd : std::uint8_t {
 class LinePick {
  public:
   // Nothing while one is under way, or after one that went wrong.
-  bool begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now);
+  // `moving`: the light may have been moved until now, so only a look from a moment later tells where it is.
+  bool begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now, bool moving = false);
 
   struct In {
     std::uint64_t now = 0;
