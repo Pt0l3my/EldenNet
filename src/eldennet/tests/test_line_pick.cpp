@@ -297,6 +297,14 @@ TEST_CASE("the line picked: what can't be, and a stop") {
   CHECK(p.step({6, std::nullopt, true, Tapped::Nothing}).end == std::nullopt);
 }
 
+TEST_CASE("the line picked: a place told of a window with other lines than it has now is no place in it") {
+  LinePick p;
+  CHECK_FALSE(p.begin({3, 1, 12, 4}, 5, 1'000));  // one more has come since, perhaps above it
+  CHECK_FALSE(p.begin({3, 1, 12, 4}, 3, 1'000));
+  CHECK_FALSE(p.busy());
+  CHECK(p.begin({3, 1, 12, 4}, 4, 1'000));
+}
+
 TEST_CASE("the line picked: random windows, taps that fail and a player in between: never a line that wasn't meant") {
   std::mt19937 rng(286);
   const auto some = [&](std::uint32_t n) { return static_cast<std::uint32_t>(rng() % n); };
