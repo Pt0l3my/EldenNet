@@ -319,18 +319,44 @@ Face Face::edge() const noexcept {
   Face f = *this;
   f.glyphs = edges;
   f.edges = {};
+  f.smaller = {};  // they are soft, and lose nothing when they are drawn small
   return f;
 }
 
+Face Face::with_smaller(std::size_t i, const GraceUiGlyphTable& table) const noexcept {
+  Face f = *this;
+  const Face small = of(table);
+  if (i < kCuts && small.usable() && small.atlas == atlas && small.generation == generation &&
+      small.pixel_height < pixel_height) {
+    f.smaller[i] = Cut{small.pixel_height, small.glyphs};
+  }
+  return f;
+}
+
+Face::Cut Face::nearest(float px) const noexcept {
+  Cut best{pixel_height, glyphs};
+  const auto off = [px](float baked) { return px > baked ? px / baked : baked / px; };
+  if (!(px > 0)) return best;
+  for (const Cut& c : smaller) {
+    if (!c.glyphs.empty() && c.pixel_height > 0 && off(c.pixel_height) < off(best.pixel_height)) best = c;
+  }
+  return best;
+}
+
+namespace {
+
+const GraceUiGlyph* glyph_of(std::span<const GraceUiGlyph> glyphs, char32_t c) noexcept {
+  const auto it = std::lower_bound(glyphs.begin(), glyphs.end(), c,
+                                   [](const GraceUiGlyph& g, char32_t v) { return g.code_point < v; });
+  return it != glyphs.end() && it->code_point == c ? &*it : nullptr;
+}
+
+}  // namespace
+
 const GraceUiGlyph* Face::find(char32_t cp) const noexcept {
-  const auto at = [&](char32_t c) -> const GraceUiGlyph* {
-    const auto it = std::lower_bound(glyphs.begin(), glyphs.end(), c,
-                                     [](const GraceUiGlyph& g, char32_t v) { return g.code_point < v; });
-    return it != glyphs.end() && it->code_point == c ? &*it : nullptr;
-  };
-  if (const GraceUiGlyph* g = at(cp)) return g;
-  if (const GraceUiGlyph* g = at(0xFFFD)) return g;
-  return at(U'?');
+  if (const GraceUiGlyph* g = glyph_of(glyphs, cp)) return g;
+  if (const GraceUiGlyph* g = glyph_of(glyphs, 0xFFFD)) return g;
+  return glyph_of(glyphs, U'?');
 }
 
 const GraceUiPair* Face::pair(char32_t first, char32_t second) const noexcept {
@@ -759,17 +785,22 @@ void Painter::diamond(float cx, float cy, float r, std::uint32_t colour) {
 float Painter::text(const Face& face, float px, float x, float y, std::u32string_view s, std::uint32_t colour,
                     float tracking) {
   if (!face.usable()) return x;
-  const float scale = px / face.pixel_height;
-  return x + walk(face, px, tracking, s, [&](const GraceUiGlyph& g, float pen) {
-    if (!(g.x1 > g.x0) || !(g.y1 > g.y0)) return;
-    const std::size_t before = vertices_.size();
-    const float at = x + pen;
-    quad(face.atlas, at + g.x0 * scale, y + g.y0 * scale, at + g.x1 * scale, y + g.y1 * scale, g.u0, g.v0, g.u1, g.v1,
-         colour);
-    if (vertices_.size() == before) return;
-    ++glyphs_;
-    generation_ = face.generation;
-  });
+  const Face::Cut cut = face.nearest(px);
+  return x + walk(face, px, tracking, s, [&](const GraceUiGlyph& whole, float pen) {
+           // The cut's own glyph, or the face's where the cut hasn't it.
+           const GraceUiGlyph* small =
+               cut.glyphs.data() != face.glyphs.data() ? glyph_of(cut.glyphs, whole.code_point) : nullptr;
+           const GraceUiGlyph& g = small != nullptr ? *small : whole;
+           const float scale = px / (small != nullptr ? cut.pixel_height : face.pixel_height);
+           if (!(g.x1 > g.x0) || !(g.y1 > g.y0)) return;
+           const std::size_t before = vertices_.size();
+           const float at = x + pen;
+           quad(face.atlas, at + g.x0 * scale, y + g.y0 * scale, at + g.x1 * scale, y + g.y1 * scale, g.u0, g.v0, g.u1,
+                g.v1, colour);
+           if (vertices_.size() == before) return;
+           ++glyphs_;
+           generation_ = face.generation;
+         });
 }
 
 GraceUiDrawList Painter::view() const noexcept {
