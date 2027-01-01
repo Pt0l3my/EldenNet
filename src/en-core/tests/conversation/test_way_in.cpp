@@ -538,6 +538,53 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     CHECK(r.last.ui.chat.view == proto::BoxView::Open);
     CHECK(r.last.ui.chat.draft == "And the ferry?");
   }
+  // An entry clicked beside the box while half a line stands in it: the box goes with the click (`leaves`), or as the
+  // game's own talk comes, and answers with what was in it.
+  SUBCASE("half a line in the box as an entry beside it is clicked stands in the next box") {
+    for (const char* entry : {"Buy lamps", "Sell"}) {
+      for (const bool leaves : {true, false}) {
+        CAPTURE(entry);
+        CAPTURE(leaves);
+        Stall r(true, "2.7.2.0-ww");  // whose own talk is told, so that our box lets go as it begins
+        r.box();
+        REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+        const proto::UiEvent half{proto::UiEvent::Close{proto::CloseReason::Shut, "And the fer", {}}};
+        (void)r.event(proto::UiEvent{proto::UiEvent::Submit{entry, {}, leaves}});
+        bool shut = false;
+        const auto goes = [&] {
+          if (shut || r.last.ui.chat.view == proto::BoxView::Open) return;
+          (void)r.event(half);
+          shut = true;
+        };
+        goes();
+        r.look(200);
+        goes();
+        if (std::string_view(entry) == "Sell") {
+          r.offer = false;
+          r.line = 41;  // their own first words: our box lets go here, and another stands with their list later
+          r.look(200);
+          goes();
+          CHECK(shut);
+          r.talk_opens();
+          CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+          (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
+          r.window = false;
+          (void)r.feed(CoreInput{CoreInput::Question{}});
+          r.offer = true;
+          r.look(6'000);
+        }
+        if (!shut) {
+          CHECK_FALSE(leaves);  // the box is still there, with what stands in it
+          continue;
+        }
+        (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+        r.look(200);
+        REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+        CHECK(r.last.ui.chat.draft == "And the fer");
+        CHECK(r.kept.size() <= 1);
+      }
+    }
+  }
   // An entry is no draft: in the box it would be joined with what the player types, and be known as the game's no more.
   SUBCASE("one that waited for their answer as the talk ended is gone with it") {
     for (const bool boxed : {false, true}) {
