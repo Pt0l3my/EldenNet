@@ -112,6 +112,12 @@ surfaces::Display display_of(float width, float height, float content_scale) {
   return d;
 }
 
+// Where the box stands on it: drawn at the size that its settings say, of which 100 is three quarters (kBoxAtFirst).
+GraceUiPanelDesc box_on(const surfaces::Display& d, const surfaces::BoxStyle& style = {}) {
+  return surfaces::box_panel(surfaces::at_size(d, style), style);
+}
+constexpr int kBoxGap = 6;  // 8 px at that size: between the box and the portrait, and around the portrait in its place
+
 // A connected overlay with its surfaces, warmed up, its display known, the box opened by the talk key.
 struct Session {
   fake::Grace g;
@@ -694,7 +700,7 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   CHECK(picture()->shown);
   const GraceUiPanelDesc box = s.g.holder()->desc;
   CHECK(picture()->desc.height == box.height);
-  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + 8));
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + kBoxGap));
   CHECK((picture()->desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
   // Its strength rises over 240 ms, then no list more is sent while nothing changes.
   for (int i = 0; i < 4; ++i) {
@@ -720,7 +726,7 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   s.now += 100;
   (void)s.show(m);
   CHECK(left_of(picture()->desc) + picture()->desc.width ==
-        doctest::Approx(1920 - s.g.holder()->desc.width - 8));
+        doctest::Approx(1920 - s.g.holder()->desc.width - kBoxGap));
   // Closed by the game's danger: gone with the box in the same show, and not back before new words.
   s.now += 100;
   (void)s.show(proto::UiModel{});
@@ -1062,7 +1068,8 @@ TEST_CASE("chat: with the box gone as the line is sent, the portrait stands besi
   show(m, 4);
   REQUIRE(up());
   CHECK(picture()->desc.y == s.g.holder()->desc.y);
-  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(s.g.holder()->desc) + s.g.holder()->desc.width + 8));
+  CHECK(left_of(picture()->desc) ==
+        doctest::Approx(left_of(s.g.holder()->desc) + s.g.holder()->desc.width + kBoxGap));
   // Closed with no words up: at once.
   m.chat.view = proto::BoxView::Closed;
   show(m);
@@ -1117,7 +1124,7 @@ TEST_CASE("chat: the portrait the model names is asked of GraceUI once for each 
   // Asked once with the box, at the side the box gives it, and never each frame.
   REQUIRE(g.shown.size() == 1);
   CHECK(g.shown[0].first == "j2.p.lantern_keeper");
-  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - 8);
+  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - kBoxGap);
   show(m);
   show(m);
   CHECK(g.shown.size() == 1);
@@ -2113,10 +2120,10 @@ TEST_CASE("chat: one set of panels for the session, moved in place at each displ
       CHECK(s.g.holder_panel == box);
       const surfaces::Display at =
           display_of(static_cast<float>(d.width), static_cast<float>(d.height), d.content_scale);
-      CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+      CHECK(same_bounds(s.g.panels.at(box).desc, box_on(at)));
       for (const auto& [id, p] : s.g.panels) {  // the lower third above the box (proposal 0012 §3.1)
         if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
-          CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at))));
+          CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), box_on(at))));
         }
       }
     }
@@ -2187,7 +2194,7 @@ TEST_CASE("chat: the box's settings changed while it holds: moved in place, draw
   const std::uint32_t calls = s.g.bounds_calls;
   const std::uint32_t lists = s.g.panels.at(box).lists;
   const surfaces::Display at = display_of(1920, 1080, 1.0f);
-  REQUIRE(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+  REQUIRE(same_bounds(s.g.panels.at(box).desc, box_on(at)));
   // The same settings again move nothing.
   s.o->surfaces()->style(surfaces::BoxStyle{});
   s.now += 50;
@@ -2212,11 +2219,11 @@ TEST_CASE("chat: the box's settings changed while it holds: moved in place, draw
   CHECK(s.g.panels.size() == made);
   CHECK(s.g.holding);
   CHECK(s.g.holder_panel == box);
-  CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at, st)));
+  CHECK(same_bounds(s.g.panels.at(box).desc, box_on(at, st)));
   CHECK(s.g.panels.at(box).desc.width == doctest::Approx(1344));
   for (const auto& [id, p] : s.g.panels) {
     if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
-      CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at, st))));
+      CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), box_on(at, st))));
     }
   }
   CHECK(s.g.panels.at(box).lists > lists);  // drawn again for its new size
@@ -2254,7 +2261,7 @@ TEST_CASE("chat: without panel-bounds, the box's settings wait for the next disp
   REQUIRE(s.g.panels.size() == 6);
   const surfaces::Display at = display_of(2560, 1440, 1.333f);
   bool found = false;
-  for (const auto& [id, p] : s.g.panels) found = found || same_bounds(p.desc, surfaces::box_panel(at, st));
+  for (const auto& [id, p] : s.g.panels) found = found || same_bounds(p.desc, box_on(at, st));
   CHECK(found);
   CHECK(s.g.bounds_calls == 0);
 }
@@ -2988,21 +2995,21 @@ TEST_CASE("chat: the box resized from a corner, the opposite one staying; Reset 
   CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
   const std::uint64_t lists = s.g.panels.at(s.g.holder_panel).lists;
   s.g.button(3.0f, 3.0f, true);
-  s.g.pointer(3.0f - 200.0f, 3.0f - 3 * 28.0f);  // wider by about a tenth of the screen, three rows higher
+  s.g.pointer(3.0f - 200.0f, 3.0f - 3 * 21.0f);  // wider by about a tenth of the screen, three rows higher
   (void)s.poll();
   REQUIRE(redraw(s, open_box()).empty());
   const GraceUiPanelDesc grown = box_desc(s);
   CHECK(grown.width > first.width + 150.0f);
-  CHECK(grown.height == doctest::Approx(first.height + 3 * 28.0f));
+  CHECK(grown.height == doctest::Approx(first.height + 3 * 21.0f));
   CHECK(std::floor((1920.0f - grown.width) * 0.5f) + grown.x + grown.width == doctest::Approx(right).epsilon(0.002));
   CHECK(grown.y == 0);  // still on the bottom edge
   CHECK(s.g.panels.at(s.g.holder_panel).lists > lists);  // a new size, a new list
-  s.g.button(-197.0f, -81.0f, false);
+  s.g.button(-197.0f, -60.0f, false);
   (void)s.poll();
   const auto kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
   CHECK(kept->rows == 9);
-  CHECK(kept->width_pct == 56);
+  CHECK(kept->width_pct == 45);
   CHECK(kept->attach_y == surfaces::AttachY::Bottom);
   // Away from home: Reset shows at the input row's right end, and a click on it brings the box back.
   REQUIRE(redraw(s, open_box()).empty());
@@ -3478,7 +3485,7 @@ TEST_CASE("chat: the sheet's last line opens its settings' page in GraceUI's men
   (void)s.poll();
   REQUIRE(s.o->surfaces()->sheet_open());
   REQUIRE(redraw(s, open_box()).empty());
-  CHECK(s.o->surfaces()->sheet_hits().count == 11);  // the steps, the rows and the link
+  CHECK(s.o->surfaces()->sheet_hits().count == 13);  // the steps, the rows and the link
   // Not now (danger, loading, the game's menu): nothing changes, the sheet open and the box holding.
   s.g.open_page_answer = GRACEUI_INPUT_NOT_NOW;
   CHECK_FALSE(find<proto::UiEvent::Close>(click_link(s)).has_value());
@@ -3522,7 +3529,7 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     s.open();
     REQUIRE(redraw(s, open_box()).empty());
     pad_press(s, 0x8000);  // Y
-    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // down past Place and size
+    for (std::size_t i = 0; i < surfaces::kSheetRows; ++i) pad_press(s, 0x0002);  // down past Place and size
     CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetRows);
     REQUIRE(redraw(s, open_box()).empty());  // its ring drawn
     pad_press(s, 0x0008);                    // a step on the link does nothing
@@ -3549,7 +3556,7 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     REQUIRE(redraw(s, open_box()).empty());
     CHECK(s.o->surfaces()->sheet_hits().count == 12);
     CHECK_FALSE(s.o->surfaces()->sheet_hits().find(surfaces::HitKind::SheetLink, 0).has_value());
-    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // six rows: round to Width
+    for (std::size_t i = 0; i < surfaces::kSheetRows; ++i) pad_press(s, 0x0002);  // round to Width
     CHECK(s.o->surfaces()->sheet_focus() == 0);
     CHECK(s.g.open_page_calls == 0);
     CHECK(s.g.holding);
