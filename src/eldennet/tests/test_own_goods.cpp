@@ -116,6 +116,7 @@ struct Sack {
     for (const std::uint64_t end = now + ms; now < end;) step();
   }
   void open() {
+    own.valued({true, true, true, true, true}, now);
     own.open(now);
     w.open_own("", now);
     w.show(true, now);
@@ -284,6 +285,27 @@ TEST_CASE("own goods: tables that can't be read yet, and a question that nobody 
   s.tell(before);
   s.run(500);
   CHECK(s.last().at("rows").empty());
+}
+
+TEST_CASE("own goods: nothing is said about selling of a kind whose sums aren't known to be ones") {
+  Sack s;
+  s.add(tool(1), {.name = "Tin whistle", .sell = 1'250});
+  s.add(tool(2), {.name = "Borrowed spade", .sell = -1});
+  s.add({ItemKind::Weapon, 2'000'000}, {.name = "Bread knife", .tab = WareTab::Melee, .sell = -1});
+  s.open();
+  s.run(300);
+  CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle"});
+  s.own.valued({false, true, true, true, true}, s.now);
+  s.run(300);
+  CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle", "Borrowed spade"});
+  CHECK_FALSE(s.last().at("rows")[0].contains("value"));
+  CHECK(s.last().at("rows")[0].at("facts")[0].at("value") == "not known");
+  // That stays so for the next time too.
+  s.own.close();
+  s.own.open(s.now);
+  s.own.carried(s.all, s.now);
+  s.run(300);
+  CHECK(s.notes.back().unsummed == 2);
 }
 
 TEST_CASE("own goods: an answer about another thing than was asked for is taken for none") {

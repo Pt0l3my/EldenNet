@@ -6,7 +6,8 @@
 //   thing once however many of it there are, and kept until the goods are put away.
 // - **Told as it comes in**, many at a time: what is read already stands there, and the rest follows.
 // - **What can't be known isn't there**: a thing with no name, and one that the tables can't be read for. What can't be
-//   sold isn't either. One whose sum isn't known stands there without one.
+//   sold isn't either. One whose sum isn't known stands there without one; and whether a sum is one is known of its kind
+//   only once the game's tables were looked through for it (WaresOrder::valued).
 //
 // Pure; T6's. Names are the game's: in memory alone, and never in a log, which has counts.
 #include <cstdint>
@@ -61,6 +62,8 @@ class OwnGoods {
 
   // All that the player has, each time that it is read: what it said before no longer holds.
   void carried(std::vector<Carried> all, std::uint64_t now_ms);
+  // The kinds whose things have their sum where it is looked for; of the others nothing is said about selling.
+  void valued(const Wares::Kinds& kinds, std::uint64_t now_ms);
   // One question at a time for the game's thread, each given out once.
   [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
   void told(const proto::WaresTold& told, std::uint64_t now_ms);
@@ -85,6 +88,7 @@ class OwnGoods {
   std::uint64_t since_ms_ = 0;
   std::vector<Carried> all_;
   std::vector<Known> known_;  // in the order of their wares
+  Wares::Kinds valued_{};
   std::uint32_t ref_ = kOwnRefs;
   std::optional<proto::WaresAsk> ask_, asked_;
   std::uint64_t asked_ms_ = 0;

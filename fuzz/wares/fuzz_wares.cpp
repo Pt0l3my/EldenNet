@@ -202,6 +202,7 @@ class Shop {
       case 14: {  // which kinds can be put in order
         const std::uint32_t is = in.byte();
         for (std::size_t k = 0; k < kinds_.size(); ++k) kinds_[k] = (is >> k & 1) != 0;
+        o_.valued(kinds_, now_);
         if (!w_.shown()) ordered_ = kinds_;
         w_.ordered(kinds_);
         break;
@@ -366,7 +367,8 @@ class Shop {
           fail("another thing than the player has");
         }
         const WaresTold t = table(c.ware, 0);
-        if (t.sell && (*t.sell < 0 || (g.price >= 0 && g.price != *t.sell))) fail("one that can't be sold, or not for that");
+        if (g.price >= 0 && !kinds_[static_cast<std::size_t>(c.ware.kind)]) fail("a sum of a kind that has none");
+        if (t.sell && ((*t.sell < 0 && kinds_[static_cast<std::size_t>(c.ware.kind)]) || (g.price >= 0 && g.price != *t.sell))) fail("one that can't be sold, or not for that");
         if (g.price >= 0 && (!t.sell || g.level != 0)) fail("a sum that nobody knows");
         continue;
       }

@@ -29,8 +29,16 @@ void OwnGoods::open(std::uint64_t now_ms) {
 
 void OwnGoods::close() {
   const std::uint32_t ref = ref_;
+  const Wares::Kinds valued = valued_;
   *this = {};
   ref_ = ref;  // what is still under way answers nobody
+  valued_ = valued;
+}
+
+void OwnGoods::valued(const Wares::Kinds& kinds, std::uint64_t now_ms) {
+  if (kinds == valued_) return;
+  valued_ = kinds;
+  if (listed_) make_news(now_ms);
 }
 
 const OwnGoods::Known* OwnGoods::known(const WareThing& ware) const {
@@ -128,11 +136,12 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       ++open;
       continue;
     }
+    const std::optional<std::int32_t> sell = valued_[static_cast<std::size_t>(c.ware.kind)] ? k->sell : std::nullopt;
     if (!k->read) {
       ++n.unread;
     } else if (k->good.name.empty()) {
       ++n.nameless;
-    } else if (k->sell && *k->sell < 0) {
+    } else if (sell && *sell < 0) {
       ++n.kept;
     } else if (!ones.insert(c.one).second) {
       ++n.twice;
@@ -143,7 +152,7 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       g.many = c.many;
       g.worn = c.worn;
       // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
-      g.price = k->sell && g.level == 0 ? *k->sell : -1;
+      g.price = sell && g.level == 0 ? *sell : -1;
       n.unsummed += g.price < 0 ? 1 : 0;
       n.worn += g.worn ? 1 : 0;
       n.stronger += g.level != 0 ? 1 : 0;
