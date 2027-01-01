@@ -19,15 +19,16 @@
 #include <cstdint>
 
 #include "en/ledger/ledger.hpp"
+#include "en/ledger/rows_post.hpp"
 #include "en/ledger/turn.hpp"
 
 namespace en::hand {
 
-inline constexpr std::uint32_t kAbi = 3;
+inline constexpr std::uint32_t kAbi = 4;
 
-// Every call of the tables may be made from any thread. Those of `lines` wait for the file's own look at what it holds,
-// which takes milliseconds in the running game; those of `turn`, and the three for all kinds in a file without `lines`,
-// wait for nothing (en-ledger's TurnPost).
+// Every call of the tables may be made from any thread, and waits for nothing: it leaves an order, or takes a copy of
+// what came of one. The file's own thread alone looks at the game's memory and writes, which takes milliseconds in the
+// running game (en-ledger's RowsPost and TurnPost).
 struct Lines {
   // For a log: counts, and never which rows or numbers.
   struct Told {
@@ -38,11 +39,11 @@ struct Lines {
   std::uint32_t size = sizeof(Lines);
   const char* mark = nullptr;
   std::uint32_t (*give)(std::uint32_t longest, std::uint32_t shorter) noexcept = nullptr;  // once; 1 when taken
-  std::int32_t (*hold)(const ledger::RowPlace* row, std::uint32_t sound) noexcept = nullptr;  // its number, or a No
-  std::int32_t (*exchange)(std::int32_t id, std::uint32_t sound) noexcept = nullptr;          // 0, or a No
+  // Its number at once, or a No where no row can be taken on: how it stands with the row, `row` tells.
+  std::int32_t (*hold)(const ledger::RowPlace* row, std::uint32_t sound) noexcept = nullptr;
+  std::int32_t (*change)(std::int32_t id, std::uint32_t sound) noexcept = nullptr;  // another of the sounds: 0, or a No
   void (*let_go)(std::int32_t id) noexcept = nullptr;
-  void (*let_go_all)() noexcept = nullptr;
-  std::uint32_t (*stands)(std::int32_t id) noexcept = nullptr;
+  std::uint32_t (*row)(std::int32_t id, ledger::RowNow* out) noexcept = nullptr;  // 1 while it is asked for or held
   std::uint32_t (*told)(Told* out) noexcept = nullptr;
 };
 

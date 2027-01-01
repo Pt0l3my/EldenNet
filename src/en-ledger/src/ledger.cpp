@@ -25,6 +25,28 @@ bool Ledger::guarded(const Ask& ask) noexcept {
   return true;
 }
 
+bool Ledger::read_plain(const Ask& ask, std::uint64_t& value, std::uint64_t now_us) noexcept {
+  const std::uint32_t size = size_of(ask.place);
+  const bool known = rules_.plain_us != 0 && ask.address >= plain_from_ && ask.address + size <= plain_to_ &&
+                     now_us - std::min(now_us, plain_at_us_) < rules_.plain_us;
+  if (!known) {
+    std::uint64_t from = 0, to = 0;
+    if (!memory_.plain_around(ask.address, size, from, to)) return false;
+    plain_from_ = from;
+    plain_to_ = to;
+    plain_at_us_ = now_us;
+  }
+  if (memory_.read(ask.address, size, value)) return true;
+  plain_to_ = 0;
+  return false;
+}
+
+bool Ledger::write(const Ask& ask, std::uint64_t value) noexcept {
+  if (memory_.write(ask.address, size_of(ask.place), value)) return true;
+  plain_to_ = 0;
+  return false;
+}
+
 bool Ledger::give(const Mutes& mutes) noexcept {
   if (stopped_ || taken_ != 0 || mutes_.longest != 0) return false;
   if (mutes.longest == 0 || mutes.longest > kMostSound || mutes.shorter > kMostSound) return false;
@@ -69,11 +91,10 @@ std::int32_t Ledger::open(const Ask& ask, std::uint64_t now_us) noexcept {
     if (ask.place == Place::Look && s.ask.place == Place::Look) return no(No::Full);
   }
   if (!guarded(ask)) return no(No::Unguarded);
-  if (!memory_.plain(ask.address, size)) return no(No::NotPlain);
   std::uint64_t v = 0;
-  if (!memory_.read(ask.address, size, v)) return no(No::NotPlain);
+  if (!read_plain(ask, v, now_us)) return no(No::NotPlain);
   if (v != ask.rest) return no(No::NotAtRest);
-  if (!memory_.write(ask.address, size, ask.ours)) return no(No::Failed);
+  if (!write(ask, ask.ours)) return no(No::Failed);
   Slot& s = *free;
   const auto at = static_cast<std::int32_t>(&s - slots_.data());
   constexpr auto kAll = static_cast<std::int32_t>(kSlots);
@@ -125,9 +146,8 @@ std::int32_t Ledger::exchange(std::int32_t id, std::uint64_t ours, std::uint64_t
     return no(No::Unknown);
   }
   if (ours == s->ask.ours) return 0;
-  const std::uint32_t size = size_of(s->ask.place);
   std::uint64_t v = 0;
-  if (!guarded(s->ask) || !memory_.plain(s->ask.address, size) || !memory_.read(s->ask.address, size, v)) {
+  if (!guarded(s->ask) || !read_plain(s->ask, v, now_us)) {
     end(*s, End::Gone, now_us);
     return no(No::Unguarded);
   }
@@ -135,7 +155,7 @@ std::int32_t Ledger::exchange(std::int32_t id, std::uint64_t ours, std::uint64_t
     end(*s, v == s->ask.rest ? End::Rest : End::Taken, now_us);
     return no(No::NotAtRest);
   }
-  if (!memory_.write(s->ask.address, size, ours)) return no(No::Failed);
+  if (!write(s->ask, ours)) return no(No::Failed);
   s->ask.ours = ours;
   ++s->told.writes;
   heard_us_ = now_us;
@@ -153,12 +173,12 @@ void Ledger::end(Slot& s, End how, std::uint64_t now_us) noexcept {
 void Ledger::put_back(Slot& s, std::uint64_t now_us) noexcept {
   const std::uint32_t size = size_of(s.ask.place);
   std::uint64_t v = 0;
-  if (!guarded(s.ask) || !memory_.plain(s.ask.address, size) || !memory_.read(s.ask.address, size, v)) {
+  if (!guarded(s.ask) || !read_plain(s.ask, v, now_us)) {
     return end(s, End::Gone, now_us);
   }
   if (v == s.ask.rest) return end(s, End::Rest, now_us);
   if (v != s.ask.ours) return end(s, End::Taken, now_us);
-  if (!memory_.write(s.ask.address, size, s.ask.rest) || !memory_.read(s.ask.address, size, v)) {
+  if (!write(s.ask, s.ask.rest) || !memory_.read(s.ask.address, size, v)) {
     return end(s, End::Gone, now_us);
   }
   end(s, v == s.ask.rest ? End::Back : End::Taken, now_us);
@@ -176,12 +196,11 @@ void Ledger::let_go(Slot& s, std::uint64_t now_us, bool now) noexcept {
 }
 
 void Ledger::look_at(Slot& s, std::uint64_t now_us) noexcept {
-  const std::uint32_t size = size_of(s.ask.place);
   const bool look = s.ask.place == Place::Look;
   if (!look && now_us - s.seen_us < rules_.row_every_us) return;
   s.seen_us = now_us;
   std::uint64_t v = 0;
-  if (!guarded(s.ask) || !memory_.plain(s.ask.address, size) || !memory_.read(s.ask.address, size, v)) {
+  if (!guarded(s.ask) || !read_plain(s.ask, v, now_us)) {
     return end(s, End::Gone, now_us);
   }
   ++s.told.looks;
@@ -193,7 +212,7 @@ void Ledger::look_at(Slot& s, std::uint64_t now_us) noexcept {
   ++s.told.emptied;
   // Only a look is named again: the game empties it by itself. A row that is as it was has been put back by the game.
   if (!look || s.told.end == End::Leaving) return end(s, End::Rest, now_us);
-  if (!memory_.write(s.ask.address, size, s.ask.ours)) return end(s, End::Gone, now_us);
+  if (!write(s.ask, s.ask.ours)) return end(s, End::Gone, now_us);
   ++s.told.writes;
 }
 

@@ -1,7 +1,7 @@
 // The game's own lines hidden while EldenNet says them (O267; proposal 0018 §9; hand.hpp): only in the eldennet.dll of
 // a build with EN_HAND. The core names the lines and for how long (Outputs::hide_lines, on T6); en-shell's Hushed, on
-// the thread that reads the game, makes orders of them, a row at a time; and eldennet-hand.dll alone writes, looks at
-// each place again before it does, and puts everything back a second after nobody has called.
+// the thread that reads the game, makes orders of them, a row at a time; and eldennet-hand.dll alone writes, on a thread
+// of its own, looks at each place again before it does, and puts everything back a second after nobody has called.
 //
 // - The file is loaded when the switch is first on in a world, and never before: with it off, nothing here runs.
 // - The two silent sounds are asked of the devkit's reader once, then: those of the bank that is loaded everywhere,
@@ -58,9 +58,13 @@ class Rows final : public en::shell::RowHand {
                                      number(row->text), number(row->voice), number(row->text_f), number(row->voice_f)};
     return lines_.hold(&place, sound);
   }
-  bool change(std::int32_t id, std::uint32_t sound) noexcept override { return lines_.exchange(id, sound) == 0; }
+  void change(std::int32_t id, std::uint32_t sound) noexcept override { (void)lines_.change(id, sound); }
   void let_go(std::int32_t id) noexcept override { lines_.let_go(id); }
-  bool stands(std::int32_t id) noexcept override { return lines_.stands(id) != 0; }
+  Now now(std::int32_t id) noexcept override {
+    en::ledger::RowNow is;
+    if (lines_.row(id, &is) == 0) return {};
+    return {is.at == en::ledger::RowNow::At::Held ? Now::At::Held : Now::At::Asked, is.sound, is.busy != 0};
+  }
   void heard() noexcept override { api_.heard(); }
   bool stopped() noexcept override { return api_.stopped() != 0; }
 

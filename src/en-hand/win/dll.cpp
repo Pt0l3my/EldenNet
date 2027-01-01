@@ -31,14 +31,9 @@ constinit State* g_state = nullptr;
   for (;;) {
     DWORD wait = INFINITE;  // with nothing held there is nothing to look at
     for (std::size_t i = 0; i < g_state->count; ++i) {
-      const Kind& kind = g_state->kinds[i];
-      if (kind.work != nullptr) {
-        wait = std::min(wait, kind.work(g_state->shared.now_us()));
-      } else {
-        const Held lock(g_state->shared);
-        wait = std::min(wait, kind.tick(g_state->shared.now_us()));
-      }
+      wait = std::min(wait, g_state->kinds[i].work(g_state->shared.now_us()));
     }
+    if (wait == 0) continue;
     LARGE_INTEGER in{};
     in.QuadPart = -10'000 * static_cast<LONGLONG>(wait);  // in steps of 100 ns
     if (wait < 10 && timer != nullptr && SetWaitableTimer(timer, &in, 0, nullptr, nullptr, FALSE) != 0) {
