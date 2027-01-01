@@ -80,7 +80,7 @@ expect = ["marker:5"]
 
 [[step]]
 do = "Talk to her again until she asks once more"
-detail = "When the answers are up again, light the SECOND one. Count to three, and press Pause. If she doesn't ask again: press F10 instead of Pause, type NOT AGAIN, Enter."
+detail = "When the answers are up again, light the SECOND one. Count to three, and press Pause. If she doesn't ask again: press End instead of Pause, type NOT AGAIN, Enter."
 button = "She asks again, second lit"
 expect = ["looks"]
 

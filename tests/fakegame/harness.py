@@ -903,7 +903,7 @@ def check_steps(result):
     launcher that can take pictures takes none, not even its test, and says why."""
     failures = any_line(result, "LAUNCHER", "steps", ok=1, id="play-harness", steps=5)
     failures += any_line(result, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
-    failures += any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(result, "LAUNCHER", "answers", on=1, file=1, end=0)
     failures += any_line(result, "LAUNCHER", "task", n=2, of=6, by="test", mark=1, answer="wrong")
     failures += any_line(result, "LAUNCHER", "task", n=4, of=6, by="test", mark=1, answer="skipped")
     failures += any_line(result, "LAUNCHER", "mark", n=4)
@@ -1027,7 +1027,7 @@ def check_steps_beside(result):
     stop the game: the panel says so and has nothing to answer, and no folder is made for it."""
     good, bad = result.runs
     failures = any_line(good, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
-    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1, end=0)
     need(len(steps_answers(result)) >= 1, "no answers' file", failures)
     failures += any_line(bad, "LAUNCHER", "steps", ok=0) + any_line(bad, "LAUNCHER", "tasks", count=1, panel=1)
     failures += said(bad, "EldenNet steps: ", "The list of steps can't be read")
@@ -21902,7 +21902,7 @@ def check_own_answers(result):
     a skipped one leaves its mark like any other and is never asked about, though the round did not gather it; a picture of
     the tester's own is taken; each answer has its line in the job's folder, which the runs' list names."""
     folder = job_home(result.paths)
-    failures = any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures = any_line(result, "LAUNCHER", "answers", on=1, file=1, end=1)
     failures += any_line(result, "LAUNCHER", "task", n=3, by="test", mark=1, answer="wrong")
     failures += any_line(result, "LAUNCHER", "task", n=7, by="test", mark=1, answer="skipped")
     failures += any_line(result, "LAUNCHER", "note", open=1, step=3, about=3)

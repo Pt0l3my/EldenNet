@@ -111,7 +111,7 @@ std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<Tas
   const bool asks = std::ranges::any_of(
       rows, [](const TaskRow& r) { return r.state == TaskState::Now && r.kind == TaskKind::Do; });
   if (keys.answers && asks) {
-    out.push_back({More::Wrong, keys.wrong_key ? "Went wrong (F10)" : "Went wrong"});
+    out.push_back({More::Wrong, !keys.wrong_key ? "Went wrong" : keys.wrong_end ? "Went wrong (End)" : "Went wrong (F10)"});
     out.push_back({More::Skip, keys.skip_key ? "Skip (F8)" : "Skip"});
   }
   if (keys.picture) out.push_back({More::Picture, keys.picture_key ? "Picture (F9)" : "Picture"});
@@ -182,7 +182,7 @@ proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view
     }
     v.rows.push_back(std::move(row));
   }
-  if (theirs && more.wrong_key) v.keys.emplace_back("Went wrong: F10");
+  if (theirs && more.wrong_key) v.keys.emplace_back(more.wrong_end ? "Went wrong: End" : "Went wrong: F10");
   if (theirs && more.skip_key) v.keys.emplace_back("Skip: F8");
   if (more.picture && more.picture_key) v.keys.emplace_back("Picture: F9");
   if (more.packs && more.pack_key && at_end(rows)) {

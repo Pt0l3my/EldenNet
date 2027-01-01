@@ -137,8 +137,9 @@ The steps
    moment. Write no name of a person or an account in it.
    The game reads none of the keys you type into it, as package 55 showed.
 
-   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause. The row ends as with Pause, and the box
-   opens about it: say what happened, or press Escape to go on without words.
+   A STEP THAT WENT OTHERWISE than its row says: press End instead of Pause, the one on the number block or the other.
+   The row ends as with Pause, and the box opens about it: say what happened, or press Escape to go on without words.
+   (It was F10 until now. In a job that changes something in the game it still is, for End stops those.)
 
    A STEP YOU CANNOT DO: press F8. The rest still counts, and the list does not ask about it.
 
@@ -146,7 +147,7 @@ The steps
 
    When a row says "Not gathered", the list asks what happened: what was on the screen, and what you did. Answer with
    Scroll Lock, at that moment or some steps later, or not at all, and go on with the next row. The box opens by itself
-   only after F10.
+   only after End.
 
    For notes the game must run in a window or borderless window: in exclusive full screen it may minimise when the box
    takes the keyboard.
@@ -281,9 +282,10 @@ What it never does
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The launcher holds six keys while the job runs, Pause, Scroll Lock, F7, F8, F9 and F10, and gives them back when the
-    game ends. F7 packs the files of this job on your PC and sends them nowhere. The note box takes the keyboard only
-    while it is open.
+    The launcher holds six keys while the job runs, Pause, Scroll Lock, F7, F8, F9 and End (with the number block's 1,
+    which is End there), and gives them back when the game ends. While you write a note, End and the 1 are yours. F7
+    packs the files of this job on your PC and sends them nowhere. The note box takes the keyboard only while it is
+    open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
     or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
