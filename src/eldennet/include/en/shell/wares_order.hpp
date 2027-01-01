@@ -114,8 +114,8 @@ class WaresOrder {
   struct Numbered {
     std::uint32_t number = 0, sort = 0, row = 0;
   };
-  // Runs, sorts and what chance would give, of numbered things.
-  static void count(std::vector<Numbered>& of, Note& out);
+  // Runs, sorts and what chance would give, of numbered things. Given back: the pairs of one sort, each counted both ways.
+  static std::uint64_t count(std::vector<Numbered>& of, Note& out);
   [[nodiscard]] Note look(std::uint32_t place, bool own) const;
   [[nodiscard]] Worth look_worth(std::uint32_t place, bool own) const;
   void gather_order();

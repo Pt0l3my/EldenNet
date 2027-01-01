@@ -2,6 +2,7 @@
 #include "en/shell/wares_order.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <limits>
 #include <tuple>
@@ -38,6 +39,16 @@ bool together(std::uint32_t sorts, std::uint32_t runs, std::uint32_t chance) {
   return sorts >= 2 && chance >= sorts + 16 && (runs - sorts) * 2 <= chance - sorts && chance >= runs + 12;
 }
 
+// Where nearly every thing is a sort of its own, as of the talismans, of which some have better ones: chance has as many
+// stretches as there are things, and the few that belong together say it. All of them stand side by side, and by chance
+// that many would less than once in ten million times (Chernoff's bound for what comes seldom). Seen in play on
+// 2027-01-01: 79 talismans of 73 sorts in 73 stretches, LIKELY six pairs of two, for only every second row was looked at.
+bool side_by_side(std::uint32_t held, std::uint32_t sorts, std::uint32_t runs, std::uint64_t pairs) {
+  if (sorts < 2 || runs != sorts || held - runs < 4 || pairs == 0) return false;
+  const double seen = held - runs, by_chance = static_cast<double>(pairs) / held;
+  return seen > by_chance && seen * std::log(seen / by_chance) - seen + by_chance >= 16.2;
+}
+
 }  // namespace
 
 void WaresOrder::told(const WaresTold& told) {
@@ -55,7 +66,7 @@ void WaresOrder::told(const WaresTold& told) {
   now_ = Now::Begin;
 }
 
-void WaresOrder::count(std::vector<Numbered>& of, Note& out) {
+std::uint64_t WaresOrder::count(std::vector<Numbered>& of, Note& out) {
   // Things of one number stand by their sort, so that what they have in common breaks no stretch.
   std::ranges::sort(of, {}, [](const Numbered& n) { return std::tuple(n.number, n.sort, n.row); });
   out.held = static_cast<std::uint32_t>(of.size());
@@ -76,6 +87,7 @@ void WaresOrder::count(std::vector<Numbered>& of, Note& out) {
   }
   // Two that stand side by side by chance are of one sort as often as any two.
   if (!of.empty()) out.chance = static_cast<std::uint32_t>(of.size() - pairs / of.size());
+  return pairs;
 }
 
 WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
@@ -89,8 +101,9 @@ WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
     const auto number = own ? r.order : number_at(r.bytes, place);
     if (number && r.group) of.push_back({*number, *r.group, r.row});
   }
-  count(of, n);
-  n.holds = n.rows >= kOrderLeast && n.held * 2 >= n.rows && n.numbers * 2 >= n.held && together(n.sorts, n.runs, n.chance);
+  const std::uint64_t pairs = count(of, n);
+  n.holds = n.rows >= kOrderLeast && n.held * 2 >= n.rows && n.numbers * 2 >= n.held &&
+            (together(n.sorts, n.runs, n.chance) || side_by_side(n.held, n.sorts, n.runs, pairs));
   return n;
 }
 
@@ -191,7 +204,7 @@ void WaresOrder::apart(std::uint32_t by, std::size_t bytes) {
     with.clear();
     for (const Stands& s : of) with.push_back({s.at, std::to_integer<std::uint32_t>(s.row->bytes[place]), s.row->row});
     Note n;
-    count(with, n);
+    (void)count(with, n);
     if (n.sorts < kApartLeast || n.chance < n.sorts + 16 || (n.runs - n.sorts) * 8 > n.chance - n.sorts) continue;
     found.push_back({static_cast<ItemKind>(kind_), by, place, n.held, n.sorts, n.runs, n.chance});
   }
@@ -204,7 +217,7 @@ void WaresOrder::finish() {
   if (kinds_ == 0) return;
   Across a;
   Note n;
-  count(all_, n);
+  (void)count(all_, n);
   a.kinds = kinds_;
   a.rows = n.held;
   a.runs = n.runs;
