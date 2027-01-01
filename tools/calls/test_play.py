@@ -45,7 +45,8 @@ def answer(text, i=-1):
 
 
 def packed_as_eldennet_does(files):
-    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
+    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, the pictures behind it as they are,
+    and a plain header last."""
     def number(n):
         if n < 0x80:
             return bytes([n])
@@ -53,29 +54,50 @@ def packed_as_eldennet_does(files):
 
     lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": 1 << 16, "lc": 3, "lp": 0, "pb": 2}
     pack = lzma.LZMACompressor(lzma.FORMAT_RAW, filters=[lzma1])
-    held = {n: t for n, t in files.items() if t}
-    whole = b"".join(held.values())
-    stream = pack.compress(whole) + pack.flush()
-    head = bytes([1, 4, 6, 0, 1, 9]) + number(len(stream)) + bytes([0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5, 93])
-    head += struct.pack("<I", 1 << 16) + bytes([12]) + number(len(whole)) + bytes([0, 8, 13]) + number(len(held))
-    if len(held) > 1:
-        head += bytes([9]) + b"".join(number(len(t)) for t in list(held.values())[:-1])
-    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in held.values()) + bytes([0, 0, 5])
+    logs = [t for n, t in files.items() if t and not n.endswith(".jpg")]
+    pictures = [t for n, t in files.items() if t and n.endswith(".jpg")]
+    held = [of for of in (logs, pictures) if of]
+    parts = len(held)
+    streams = ([pack.compress(b"".join(logs)) + pack.flush()] if logs else []) + ([b"".join(pictures)] if pictures else [])
+    head = bytes([1, 4, 6, 0, parts, 9]) + b"".join(number(len(s)) for s in streams) + bytes([0, 7, 11, parts, 0])
+    if logs:
+        head += bytes([1, 0x23, 3, 1, 1, 5, 93]) + struct.pack("<I", 1 << 16)
+    if pictures:
+        head += bytes([1, 1, 0])
+    head += bytes([12]) + b"".join(number(sum(map(len, of))) for of in held)
+    head += bytes([0, 8, 13]) + b"".join(number(len(of)) for of in held)
+    if len(logs) + len(pictures) > parts:
+        head += bytes([9]) + b"".join(number(len(t)) for of in held for t in of[:-1])
+    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in logs + pictures) + bytes([0, 0, 5])
     names = b"\0" + "".join(n + "\0" for n in files).encode("utf-16-le")
     head += number(len(files)) + bytes([17]) + number(len(names)) + names
-    if len(held) != len(files):
+    if (none := len(files) - len(logs) - len(pictures)) != 0:
         bits = bytearray((len(files) + 7) // 8)
         for i, t in enumerate(files.values()):
             bits[i // 8] |= 0 if t else 0x80 >> i % 8
-        none = len(files) - len(held)
         head += bytes([14]) + number(len(bits)) + bytes(bits)
         head += bytes([15]) + number((none + 7) // 8) + (((1 << none) - 1) << -none % 8).to_bytes((none + 7) // 8, "big")
     head += bytes([0, 0])
-    first = struct.pack("<QQI", len(stream), len(head), zlib.crc32(head))
-    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + stream + head
+    first = struct.pack("<QQI", sum(map(len, streams)), len(head), zlib.crc32(head))
+    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + b"".join(streams) + head
 
 
 class PlayTest(unittest.TestCase):
+    def test_the_archive_that_a_test_lists_end_makes_has_its_pictures_as_they_are(self):
+        # F7 past a list's last step: the logs in one part, the pictures in another, unpacked (O281).
+        logs = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "GraceUI/graceui.log": b"GRACEUI boot\n"}
+        pictures = {"pictures/step-1.jpg": bytes(range(256)) * 9, "pictures/step-2.jpg": b"\xff\xd8two"}
+        for files in ({**logs, **pictures}, pictures, {"eldennet.log": b"one"}, {"one.jpg": b"\xff\xd8"}):
+            self.assertEqual(packed.read_7z(packed_as_eldennet_does(files)), files)
+        whole = packed_as_eldennet_does({**logs, **pictures})
+        refused = 0
+        for i in range(len(whole)):  # a byte of it changed, wherever: refused, or one that no file's bytes hang on
+            try:
+                self.assertEqual(packed.read_7z(whole[:i] + bytes([whole[i] ^ 0x55]) + whole[i + 1:]), {**logs, **pictures})
+            except ValueError:
+                refused += 1
+        self.assertGreater(refused, len(whole) - 8)
+
     def test_the_archive_that_pack_all_logs_makes_is_read_as_the_folder_is(self):
         files = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "crashes/crash-1.json": b"{}",
                  "GraceUI/graceui.log": b"GRACEUI boot\n"}

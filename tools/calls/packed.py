@@ -1,8 +1,9 @@
 """EldenNet's logs wherever they stand: its `logs` folder, a copy of it, one file, or the `.7z` that System › Logs'
-Pack all logs makes (O258), read without unpacking it to the disk.
+Pack all logs makes (O258), or F7 at a test list's end, read without unpacking it to the disk.
 
-The archive is read as src/en-logs/src/archive.cpp writes it, one LZMA stream behind a plain header, by 7-Zip's own
-description of the format; any other `.7z` is refused with a word, never guessed at.
+The archive is read as src/en-logs/src/archive.cpp writes it: one LZMA stream with the logs, one with the pictures as
+they are, either or both, and a plain header behind them, by 7-Zip's own description of the format. Any other `.7z` is
+refused with a word, never guessed at.
 """
 import lzma
 import pathlib
@@ -11,6 +12,7 @@ import zlib
 
 SIGNATURE = b"7z\xbc\xaf\x27\x1c\x00\x04"
 MOST = 1 << 30  # bytes unpacked: past it no archive of logs is meant
+STRANGE = "not packed by EldenNet: unpack it and give the folder"
 
 
 def read_7z(whole):
@@ -49,23 +51,43 @@ def _read(whole):
 
     def expect(*ids):
         if tuple(take(len(ids))) != ids:
-            raise ValueError("not packed by EldenNet: unpack it and give the folder")
+            raise ValueError(STRANGE)
 
-    expect(1, 4, 6, 0, 1, 9)
-    packed = number()
-    expect(0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5)
-    properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+    expect(1, 4, 6, 0)
+    parts = number()
+    if parts not in (1, 2):
+        raise ValueError(STRANGE)
+    expect(9)
+    packed = [number() for _ in range(parts)]
+    expect(0, 7, 11, parts, 0)
+    coders = []  # of each part: how its LZMA is to be read, or None where it lies as it is
+    for _ in range(parts):
+        expect(1)
+        if (named := take(1)[0]) == 0x23:
+            expect(3, 1, 1, 5)
+            properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+            coders.append({"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
+                           "pb": properties // 45})
+        elif named == 1:
+            expect(0)
+            coders.append(None)
+        else:
+            raise ValueError(STRANGE)
     expect(12)
-    unpacked = number()
-    if unpacked > MOST:
-        raise ValueError("the archive says it holds %d bytes" % unpacked)
+    unpacked = [number() for _ in range(parts)]
+    if sum(unpacked) > MOST:
+        raise ValueError("the archive says it holds %d bytes" % sum(unpacked))
     expect(0, 8, 13)
-    streams = number()
-    sizes = []
-    if streams > 1:
+    held = [number() for _ in range(parts)]  # how many files lie in each part
+    streams = sum(held)
+    if streams > len(head):
+        raise ValueError("the archive's header ends early")
+    if streams > parts:
         expect(9)
-        sizes = [number() for _ in range(streams - 1)]
-    sizes.append(unpacked - sum(sizes))
+    sizes = []
+    for n, whole_part in zip(held, unpacked):  # the last one's of each is the rest
+        of = [number() for _ in range(n - 1)]
+        sizes += of + [whole_part - sum(of)]
     expect(10, 1)
     crcs = struct.unpack("<%dI" % streams, take(4 * streams))
     expect(0, 0, 5)
@@ -79,9 +101,15 @@ def _read(whole):
             empty = [bool(body[i // 8] & 0x80 >> i % 8) for i in range(count)]
     if len(names) != count or empty.count(False) != streams:
         raise ValueError("%d names and %d streams for %d files" % (len(names), streams, count))
-    lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
-             "pb": properties // 45}
-    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed], unpacked)
+    body, start = b"", 32
+    for coder, size, most in zip(coders, packed, unpacked):
+        part = whole[start:start + size]
+        if coder is not None:
+            part = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[coder]).decompress(part, most)
+        if len(part) != most:
+            raise ValueError("a part of the archive is not whole")
+        body += part
+        start += size
     out, from_ = {}, 0
     left = list(zip(sizes, crcs))
     for name, none in zip(names, empty):
