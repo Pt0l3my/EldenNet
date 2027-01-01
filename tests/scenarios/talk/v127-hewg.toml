@@ -1,0 +1,67 @@
+# hewg: a short question after a few others (docs/lore/reviews/V127 on docs/lore). Our own scenario, invented data
+# and replies; the last turn is the one that is measured.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v127-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "v127-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v35_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You work all day, don't you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "You never stop?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "For whom?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0

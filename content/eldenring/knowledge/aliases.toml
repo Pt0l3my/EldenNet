@@ -7,7 +7,8 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
+  "where are we", "where am I", "this village", "this castle", "this town", "this hall", "this house",
+  "wrong with this land", "safe ahead",
   "lies ahead", "what is ahead", "safe here", "am I safe", "any danger", "danger here", "dangerous here",
   "who lives here", "anyone live here", "anybody live here", "who lives in this land",
   "still live here", "people live here", "anybody living here", "anyone living here", "nobody lives here",
@@ -47,7 +48,7 @@ self_words = [
   "companion", "miss", "alone", "lonely", "trust", "what are you", "human", "creature", "being are you",
   "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear", "wearing",
   "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover", "you pray", "you praying",
-  "your prayers",
+  "your prayers", "orphan", "adopted", "childhood", "you were young", "were you raised",
 ]
 # The same words where they mean something else, set aside first; and what makes a question about somebody else than the
 # one it is put to ("What do you make of me?").
@@ -71,7 +72,8 @@ back = [
   "it", "its", "he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs", "that one", "this one",
   "these ones", "find one", "about that", "about this", "is that", "was that", "does that", "did that", "why that",
   "do that", "know that", "of that", "like that", "lives there", "live there", "been there", "go there", "get there",
-  "what else", "tell me more", "say more", "go on", "and then", "what then", "how so",
+  "what else", "tell me more", "say more", "go on", "and then", "what then", "how so", "do you mean",
+  "who says", "says who",
 ]
 
 # Kinds of place whose names are read whole (Lore's sheet B155): "the Old Altus Tunnel" doesn't name the Altus Tunnel,
@@ -136,6 +138,8 @@ idioms = [
   "luck ran out", "heals all wounds",
   "oh my god", "my god", "oh god", "good god", "thank god", "thank the gods", "god knows", "gods know",
   "the gods know", "by the gods", "for god's sake", "swear to god", "god forbid", "gods forbid",
+  "gave the order", "give the order", "gave that order", "gave orders", "on whose order", "on whose orders",
+  "in order to",
 ]
 
 # What the Tarnished tells of their own life asks for nothing of the land (B225): "My mother was a tailor" had the
@@ -252,8 +256,8 @@ topic = "erdtree"
 
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
-         "what war", "happened to this land", "happened to the land", "happened to this world", "war that broke",
-         "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
 topic = "shattering"
 
 [[alias]]
@@ -425,7 +429,8 @@ says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "w
 topic = "trade"
 
 [[alias]]
-says  = ["troops", "guards", "knights"]
+says  = ["troops", "knights", "the guards", "these guards", "those guards", "any guards", "your guards",
+         "guards here", "guards there", "many guards", "guards and", "are guards", "who guards the", "who guards this"]
 topic = "soldiers"
 
 [[alias]]

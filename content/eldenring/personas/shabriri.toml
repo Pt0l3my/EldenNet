@@ -79,6 +79,12 @@ news = "close"                      # O30: code only, never rendered
 ground = []                         # no country of his own
 kinds  = []                         # and no kind: what he is, his own lines say
 
+[[belongs.tie]]                     # the ruins he stands by, and the fire in sight of them (B232); the land's other
+to      = "lore.places.mountaintops.snows#zamor"       # lines would push out the flame's at his name
+
+[[belongs.tie]]
+to      = "lore.places.mountaintops.snows#forge"
+
 [[belongs.tie]]                     # the flame he speaks for, from inside (tracks.md §26)
 to      = "lore.powers.frenzy.yellow_madness"
 when    = ["since('taken')"]

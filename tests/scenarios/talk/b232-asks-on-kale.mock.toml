@@ -1,0 +1,28 @@
+# The replies of b232-asks-on-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "There is little I can add to that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will find out soon enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is how it stands with me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Few would ask as much."
+first_token_ms = 600
+chunk_ms = 40

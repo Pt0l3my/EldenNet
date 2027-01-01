@@ -1,0 +1,69 @@
+# b232: a short question keeps to what was just spoken of (sheet B232). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b232-asks-on-jerren"
+persona = "jerren"
+overrides = "pilot-overrides"
+mock = "b232-asks-on-jerren.mock.toml"
+
+[world]
+param = 81438
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v93_caelid"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How strong was the general?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Radahn"]
+
+[[step]]
+do = "say"
+text = "Against whom?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Radahn"]
+
+[[step]]
+do = "say"
+text = "What was the battle like?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Neither won"]
