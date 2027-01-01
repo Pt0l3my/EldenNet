@@ -6351,6 +6351,15 @@ Tarnished was near and had them in view. Engine Support's reading found that pas
 any package had it. It is out: the turn ends with the talk, by the slide back, and a fight or a filmed scene that begins
 meanwhile gives them back at once (WHY§2148).
 
+*Later (2027-01-01, the owner's notes on prealpha.24, the first package with it).* "I think the NPCs should only turn when
+they speak to me, not when the player uses chatbox."; "when the NPC voluntarily speaks to me, they don't turn."; "it works,
+but as soon as I bring up chatbox, the NPC will turn (before even entering anything). whilst the NPC speaks to me it keeps
+turning towards me."; "both the head and the body tracke the player, separately." So the turn begins with the person's own
+first words, on the screen or aloud, and no more with the chat box; it goes on as before until the talk ends. And a line
+to the Tarnished that nobody asked for turns its speaker too, and lets go about four seconds after it is off. All else
+stands: the same place in memory alone, only who stands free and at peace, and the switch, which now says People turn
+to you when they speak.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.

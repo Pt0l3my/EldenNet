@@ -4272,6 +4272,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     That noon (engine 3f1ec22b5, WHY§2158): 0.1.0-prealpha.24, with GraceUI 0.2.199, is with the owner. What it
     is to show: whether they turn and turn back, whether the head follows, and that the game's own talk in between ends
     cleanly.
+    Its round, the same day: nine turns, all given back, none refused, and the head follows of itself. Two things come
+    of it (engine wip/b39, for prealpha.25): they turn when they speak, a line nobody asked for included, and no more when
+    the chat box opens (O261's note of that day); and the game no longer waits for the file that turns them, which had
+    cost it a frame in ten (WHY§2161).
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the

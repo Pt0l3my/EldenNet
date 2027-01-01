@@ -2176,6 +2176,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2158 | 2027-01-01 | A stand-in that sets a place twice in a frame makes a fault that the game doesn't have | METHOD | `#testing` `#engine` |
 | 2159 | 2027-01-01 | A file that no build names passes every suite, for its tests don't run either | METHOD | `#testing` `#engine` |
 | 2160 | 2027-01-01 | Where a player allows something is said by the name of the place, not as a question that will come | FACT | `#graceui` `#docs` |
+| 2161 | 2027-01-01 | A lock that the game's frame meets is held for a copy alone; a look at a place and a write take milliseconds | LIKELY | `#engine` `#performance` `#memory-writes` |
 
 ## Entries
 
@@ -31026,3 +31027,19 @@ still names the person or the place.
 - It came out when the sheet for the owner was written, by looking each sentence up in the other repository's code. A
   sentence on what another program does is checked against that program, like a number.
 - The steps have the switch as a step of its own now, with the words that stand in that row.
+
+### 2161. A lock that the game's frame meets is held for a copy alone; a look at a place and a write take milliseconds
+
+`2027-01-01` · LIKELY · `#engine` `#performance` `#memory-writes` · refs: O261, O268, ARCH§8, WHY§2148, WHY§2158
+
+- prealpha.24's round: with somebody turned the game drew about one frame in ten less, and the reader's step on the
+  game's thread took 0.6 ms in the middle, 14 ms at its hundredth, 24.5 ms at most, against 16, 79 and 249 µs before.
+  The file that writes went through its look and its write under one lock, as each call from the game's thread did.
+- What takes the time, by the file's own counts over nine turns (79,000 looks, 20,000 writes; a look every 3.9 ms where
+  one in ten wrote, every 5.9 ms where all did): the system's question whether a place is the game's plain data, 2 to 3 ms,
+  for it is answered for the whole stretch of memory around it; and a write through the system, some 2 ms more.
+- The mend: the two sides leave each other orders and the outcome under a lock held for a copy; the looks and writes
+  are the file's own thread's, under none. The system is asked four times a second; the guards and the heading are
+  still read before every write. Trials keep their rule, and so their cost: a trial's numbers of frames are not play's.
+- Nobody noticed in the round, nor did the stand-in game, whose memory is small. What a call costs in the running game
+  is known from the running game alone: here the log's line on what the reader's step cost told it, read after each round.
