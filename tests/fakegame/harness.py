@@ -8155,7 +8155,7 @@ case("launcher-eldennet-graceui-talk-portrait-goes", LGAME + ["--dll", "{eldenne
 
 
 # The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
-VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,72"
+VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,130"
 
 case("launcher-eldennet-graceui-talk-visit", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-flag", "%d,15" % VISIT_FLAG,
@@ -8204,9 +8204,10 @@ case("launcher-eldennet-graceui-talk-after-fight", LGAME + ["--dll", "{eldennetd
 BARK_HIT = 1500
 BARK_REPORTS = "1440,1530,1560,1620,1700,1920"
 # The feed on the frame (960 by 540, a content scale of 0.5): from 0.03 W (29 px), its bottom at 0.70 H (378 px), its
-# lines EB Garamond at 10 px: the line's ink, #E8E2D0, within 72 a channel; the name's gold, #C8B27A, within 60 (the
-# ink is 86 from it in blue, the fake game's ground (16, 40, 32) far from both).
-BARK_INK_PROBE = "24,340,330,384,232,226,208,72"
+# lines EB Garamond at 10 px, in its smaller face: the line's ink, #E8E2D0, within 85 a channel, as far as it can go
+# before the gold counts as well; the name's gold, #C8B27A, within 60 (the ink is 86 from it in blue, the fake game's
+# ground (16, 40, 32) far from both).
+BARK_INK_PROBE = "24,340,330,384,232,226,208,85"
 BARK_GOLD_PROBE = "24,340,330,384,200,178,122,60"
 BARK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false }\n'
 BARK_GAME = ("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", str(BARK_HIT), "--grace-report", BARK_REPORTS,
@@ -11570,8 +11571,8 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
 # The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: in a
-# talk the list stands beside them without a key, turned to the player, while the box has the keyboard; closed, it goes
-# with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
+# talk the list stands beside them without a key, turned to the player, while the box has the keyboard and the screen the
+# pointer alone (held 2); closed, it goes with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
 # gone, and it stands again once that is closed.
 BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:n"
 BESIDE_MENU = "1900,1960"
@@ -11589,7 +11590,7 @@ def check_beside(r):
     need(sorted(seen, key=int) == list(talk + by_key), "a screen beside them at frames %s" % sorted(seen, key=int),
          failures)
     for frame, e in seen.items():
-        need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"),
              "the screen at %s: %s" % (frame, e), failures)
     # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
     # fades: by the key and in the talk it is there to be read in one of the pictures at least.
