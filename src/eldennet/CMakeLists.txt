@@ -52,6 +52,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/own_goods.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/sale.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_census.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_order.cpp
@@ -100,6 +101,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_own_goods.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sale.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_grid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_census.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_order.cpp
