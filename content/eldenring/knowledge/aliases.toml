@@ -124,13 +124,14 @@ idioms = [
   "dead wrong", "dead end", "over my dead body",
   "the rest of", "tell me the rest", "all the rest", "rest assured", "no rest for the wicked", "rest my case",
   "rest my hopes",
-  "face the music", "same song", "over the moon", "you're a star", "guiding star", "the moon and the stars",
+  "face the music", "same song", "over the moon", "you're a star", "guiding star",
   "feel like a ghost", "you've seen a ghost", "butterflies in my stomach",
-  "water under the bridge", "cross that bridge when", "burn your bridges", "burn my bridges", "burned my bridges",
+  "water under the bridge", "cross that bridge when i", "cross that bridge when we",
+  "burn your bridges", "burn my bridges", "burned my bridges",
   "burnt my bridges",
   "skin and bones", "bone to pick", "to the bone", "in my bones", "an arm and a leg", "cost me an arm and a leg",
   "cost you an arm and a leg", "a price to pay", "hard bargain", "trade places with", "money doesn't grow on trees",
-  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup", "castle in the air",
+  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup",
   "castles in the air", "got carried away", "get carried away", "towers over me", "towers over us", "tower over me",
   "tower over us",
   "hungry for more", "out of the woods yet", "bury the hatchet", "buried in work", "dig my own grave",
@@ -145,7 +146,8 @@ idioms = [
 
 # What the Tarnished tells of their own life asks for nothing of the land (B225): "My mother was a tailor" had the
 # sewing demi-humans come up, and "I had a dog" the strays of Limgrave. In a sentence with a phrase of `own_life` only
-# the names find anything, unless it asks; after one of `own_thing` the next two words find nothing.
+# the names find anything, unless it asks; after one of `own_thing` the next two words find nothing. Where the question
+# after it means what was told ("I grew up on tales of dragons. Are there any left?"), it is found after all (B239).
 own_life = [
   "my mother", "my mum", "my mom", "my father", "my dad", "my parents", "my brother", "my sister", "my wife",
   "my husband", "my son", "my daughter", "my children", "my child", "my kid", "my uncle", "my aunt", "my cousin",
