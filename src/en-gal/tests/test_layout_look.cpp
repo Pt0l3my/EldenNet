@@ -284,6 +284,136 @@ lit = { off = 0xC, ty = "u32", group = "ui" }
   CHECK(r.one("windows.window") == V{V::kRead, V::kThere, 1});
 }
 
+TEST_CASE("layout look: a shop's page, its lit cell and its kinds, in a shop's window alone; and the box that asks how many") {
+  const char* const popup = "popup = { off = 0x10, ty = \"ptr\", group = \"ui\" }";
+  Rig r({{popup, std::string(popup) + ", windows = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }, "
+                                      "amounts = { off = 0x48, ty = \"ptr\", far = true, group = \"ui\" }"},
+         {"[class.popup]", R"([enum.talk_window]
+values = { 4656 = "list", 17760 = "shop" }
+
+[class.windows]
+copy_size = 0x10
+status = "lead"
+[class.windows.fields]
+window = { off = 0x8, ty = "ptr", group = "ui" }
+up = { off = 0x20, ty = "u32", far = true, group = "ui" }
+
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
+kinds = { off = 0x60, ty = "ptr", far = true, group = "ui" }
+goods = { off = 0xB0, ty = "ptr", far = true, group = "ui" }
+
+[class.window_goods]
+copy_size = 0x10
+status = "lead"
+[class.window_goods.fields]
+cells = { off = 0x8, ty = "ptr", group = "ui" }
+
+[class.goods_cells]
+copy_size = 0x20
+status = "lead"
+[class.goods_cells.fields]
+lit = { off = 0x10, ty = "i32", group = "ui" }
+columns = { off = 0x14, ty = "i32", group = "ui" }
+rows = { off = 0x18, ty = "i32", group = "ui" }
+
+[class.window_kinds]
+copy_size = 0x8
+status = "lead"
+[class.window_kinds.fields]
+row = { off = 0x0, ty = "ptr", group = "ui" }
+
+[class.kinds_row]
+copy_size = 0x10
+status = "lead"
+[class.kinds_row.fields]
+lit = { off = 0x8, ty = "i32", group = "ui" }
+count = { off = 0xC, ty = "i32", group = "ui" }
+
+[class.amount_desk]
+copy_size = 0x8
+status = "lead"
+[class.amount_desk.fields]
+box = { off = 0x30, ty = "ptr", far = true, group = "ui" }
+
+[class.amount_box]
+copy_size = 0x8
+status = "lead"
+[class.amount_box.fields]
+amount = { off = 0x0, ty = "ptr", group = "ui" }
+
+[class.amount]
+copy_size = 0x20
+status = "lead"
+[class.amount.fields]
+most = { off = 0x10, ty = "i32", group = "ui" }
+number = { off = 0x14, ty = "i32", group = "ui" }
+least = { off = 0x18, ty = "i32", group = "ui" }
+step = { off = 0x1C, ty = "i32", group = "ui" }
+
+[class.popup])"}},
+        {}, LayoutMode::Dev);
+  FakeWorld& w = r.w;
+  const std::vector<LayoutAsk> page{ask("goods_cells.lit"), ask("goods_cells.columns"), ask("goods_cells.rows"),
+                                    ask("kinds_row.lit"), ask("kinds_row.count")};
+  const std::vector<LayoutAsk> box{ask("amount.number"), ask("amount.least"), ask("amount.most"), ask("amount.step")};
+  const auto all = [](std::size_t n, std::uint8_t s) { return std::vector<V>(n, state(s)); };
+  const std::uint64_t windows = w.mem.alloc(0x40), menus = w.mem.alloc(0x50), window = w.mem.alloc(0x100);
+  for (std::uint64_t at = 0; at < 0x20; at += 8) {
+    w.mem.put<std::uint64_t>(menus + at, w.mem.get<std::uint64_t>(w.instance("menus") + at));
+  }
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  CHECK(r.look(page) == all(5, V::kAway));
+  CHECK(r.look(box) == all(4, V::kAway));
+  // A shop's page of five in a row, with its eighth cell lit, the second of six kinds.
+  const std::uint64_t goods = w.mem.alloc(0x10), cells = w.mem.alloc(0x40), kinds = w.mem.alloc(0x10), row = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(menus + 0x40, windows);
+  w.mem.put<std::uint64_t>(windows + 0x8, window);
+  w.mem.put<std::uint32_t>(windows + 0x20, 1);
+  w.mem.put<std::uint64_t>(window, w.base + 17760);
+  w.mem.put<std::uint64_t>(window + 0x60, kinds);
+  w.mem.put<std::uint64_t>(window + 0xB0, goods);
+  w.mem.put<std::uint64_t>(goods + 0x8, cells);
+  w.mem.put<std::uint64_t>(kinds, row);
+  w.mem.put<std::int32_t>(cells + 0x10, 7);
+  w.mem.put<std::int32_t>(cells + 0x14, 5);
+  w.mem.put<std::int32_t>(cells + 0x18, 4);
+  w.mem.put<std::int32_t>(row + 0x8, 1);
+  w.mem.put<std::int32_t>(row + 0xC, 6);
+  CHECK(r.look(page) == std::vector<V>{number(7), number(5), number(4), number(1), number(6)});
+  // None lit is told as it stands; a number that can be no cell isn't told.
+  w.mem.put<std::int32_t>(cells + 0x10, -1);
+  w.mem.put<std::int32_t>(row + 0x8, 10'000);
+  CHECK(r.look(page) == std::vector<V>{number(static_cast<std::uint64_t>(std::int64_t{-1})), number(5), number(4),
+                                       state(V::kFailed), number(6)});
+  w.mem.put<std::int32_t>(row + 0x8, 9'999);
+  CHECK(r.look(page)[3] == number(9'999));
+  // The same bytes in a list's window, and in one of no kind the table knows, are nobody's.
+  for (const std::uint64_t other : {std::uint64_t{4656}, std::uint64_t{4912}}) {
+    w.mem.put<std::uint64_t>(window, w.base + other);
+    CHECK(r.look(page) == all(5, V::kAway));
+  }
+  w.mem.put<std::uint64_t>(window, w.base + 17760);
+  w.mem.put<std::uint32_t>(windows + 0x20, 0);
+  CHECK(r.look(page) == all(5, V::kAway));
+  // The box, whatever window stands under it.
+  const std::uint64_t desk = w.mem.alloc(0x40), held = w.mem.alloc(0x10), amount = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(menus + 0x48, desk);
+  CHECK(r.look(box) == all(4, V::kAway));
+  w.mem.put<std::uint64_t>(desk + 0x30, held);
+  w.mem.put<std::uint64_t>(held, amount);
+  w.mem.put<std::int32_t>(amount + 0x10, 99);
+  w.mem.put<std::int32_t>(amount + 0x14, 3);
+  w.mem.put<std::int32_t>(amount + 0x18, 1);
+  w.mem.put<std::int32_t>(amount + 0x1C, 10);
+  CHECK(r.look(box) == std::vector<V>{number(3), number(1), number(99), number(10)});
+  w.mem.put<std::int32_t>(amount + 0x14, 0x0041'0052);
+  CHECK(r.look(box) == std::vector<V>{state(V::kFailed), number(1), number(99), number(10)});
+}
+
 TEST_CASE("layout look: a wide number a table calls no handle is told by whom it names all the same") {
   Rig r({{"last_hit_by = { off = 0x28, ty = \"handle\"", "last_hit_by = { off = 0x28, ty = \"u64\""}});
   FakeWorld& w = r.w;

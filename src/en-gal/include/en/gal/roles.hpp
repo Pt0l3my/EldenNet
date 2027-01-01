@@ -76,8 +76,9 @@ enum class Cls : std::uint8_t {
   Figure, FigurePose, FigureRig,
   Turn, TurnCopies,
   Windows, Window, WindowList, WindowQuestion,
+  WindowGoods, GoodsCells, WindowKinds, KindsRow, AmountDesk, AmountBox, Amount,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::WindowQuestion) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Amount) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -144,8 +145,12 @@ enum class Fld : std::uint8_t {
   // tapes; roles.cpp).
   MenuWindows, WindowUp, WindowAt, WindowChoice, WindowKind, WindowListAt, WindowQuestionAt, ListCount, ListLit,
   QuestionCount, QuestionLit,
+  // A shop's page: the lit place and how many stand in a row; the kind of things shown; and the box that asks how many
+  // (rounds 73 and 74; roles.cpp).
+  WindowGoodsAt, GoodsCellsAt, GoodsLit, GoodsColumns, GoodsRows, WindowKindsAt, KindsRowAt, KindsLit, KindsCount,
+  MenuAmounts, AmountBoxAt, AmountAt, AmountMost, AmountNumber, AmountLeast, AmountStep,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::QuestionLit) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::AmountStep) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

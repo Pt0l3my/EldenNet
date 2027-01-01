@@ -31,6 +31,9 @@ struct Reached {
   ObjView view;
 };
 
+// More than any page has cells, and than the box that asks how many takes.
+constexpr std::uint64_t kMostPieces = 9'999;
+
 [[nodiscard]] bool plausible(std::uint64_t a) noexcept {
   return a >= 0x10000 && a % 8 == 0 && a < 0x0000'8000'0000'0000ull;
 }
@@ -123,6 +126,24 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       }
       case Cls::WindowList: behind(r, self(self, Cls::Window), Fld::WindowListAt, c, kWindowList); return r;
       case Cls::WindowQuestion: behind(r, self(self, Cls::Window), Fld::WindowQuestionAt, c, kWindowQuestion); return r;
+      case Cls::WindowGoods:
+      case Cls::WindowKinds: {
+        // Another window has something else there: they are followed only where the window is a shop's by its kind.
+        const Reached& of = self(self, Cls::Window);
+        if (of.state == LayoutValue::kRead &&
+            (window_kinds_[2] == 0 || of.view.ptr(b_.field(Fld::WindowKind)) != std::optional(window_kinds_[2]))) {
+          r.state = LayoutValue::kAway;
+          return r;
+        }
+        if (c == Cls::WindowGoods) behind(r, of, Fld::WindowGoodsAt, c, kWindowGoods);
+        else behind(r, of, Fld::WindowKindsAt, c, kWindowKinds);
+        return r;
+      }
+      case Cls::GoodsCells: behind(r, self(self, Cls::WindowGoods), Fld::GoodsCellsAt, c, kGoodsCells); return r;
+      case Cls::KindsRow: behind(r, self(self, Cls::WindowKinds), Fld::KindsRowAt, c, kKindsRow); return r;
+      case Cls::AmountDesk: behind(r, self(self, Cls::Menus), Fld::MenuAmounts, c, kAmountDesk); return r;
+      case Cls::AmountBox: behind(r, self(self, Cls::AmountDesk), Fld::AmountBoxAt, c, kAmountBox); return r;
+      case Cls::Amount: behind(r, self(self, Cls::AmountBox), Fld::AmountAt, c, kAmount); return r;
       case Cls::View: behind(r, self(self, Cls::Camera), Fld::View, c, kView); return r;
       case Cls::TalkRecord: behind(r, self(self, Cls::TalkWorld), Fld::TalkRecordPtr, c, kTalkRecord); return r;
       default: break;
@@ -223,6 +244,11 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       // count of lines and no line is not told.
       if ((c == Cls::WindowList || c == Cls::WindowQuestion) && v.state == LayoutValue::kRead &&
           v.value > proto::Ui::kMostLines) {
+        v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
+      }
+      // Nor a place, a count or a number of pieces that is none: what stands there may be another thing by then.
+      if ((c == Cls::GoodsCells || c == Cls::KindsRow || c == Cls::Amount) && v.state == LayoutValue::kRead &&
+          v.value > kMostPieces && v.value != ~std::uint64_t{0}) {
         v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
       }
       continue;

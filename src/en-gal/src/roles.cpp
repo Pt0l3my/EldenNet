@@ -43,7 +43,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
-    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question"};
+    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question",
+    "window_goods", "goods_cells", "window_kinds", "kinds_row", "amount_desk", "amount_box", "amount"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -287,6 +288,26 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::WindowList, "lit", Kind::Int, kUi, true},
     {Cls::WindowQuestion, "count", Kind::Int, kUi, true},
     {Cls::WindowQuestion, "lit", Kind::Int, kUi, true},
+    // A shop's page (rounds 73 and 74), for a build that looks: in the window, where it is a shop's, the cells of the
+    // goods (which is lit, from 0 and by rows, the empty cells of a row that isn't full counted; how many stand in a row,
+    // how many rows are seen) and the row of kinds over them (which is shown, and how many there are). Behind the menus'
+    // object the box that asks how many pieces: the number in it, the least and the most, and what the larger step adds.
+    {Cls::Window, "goods", Kind::Ptr, kUi, true},
+    {Cls::WindowGoods, "cells", Kind::Ptr, kUi, true},
+    {Cls::GoodsCells, "lit", Kind::Int, kUi, true},
+    {Cls::GoodsCells, "columns", Kind::Int, kUi, true},
+    {Cls::GoodsCells, "rows", Kind::Int, kUi, true},
+    {Cls::Window, "kinds", Kind::Ptr, kUi, true},
+    {Cls::WindowKinds, "row", Kind::Ptr, kUi, true},
+    {Cls::KindsRow, "lit", Kind::Int, kUi, true},
+    {Cls::KindsRow, "count", Kind::Int, kUi, true},
+    {Cls::Menus, "amounts", Kind::Ptr, kUi, true},
+    {Cls::AmountDesk, "box", Kind::Ptr, kUi, true},
+    {Cls::AmountBox, "amount", Kind::Ptr, kUi, true},
+    {Cls::Amount, "most", Kind::Int, kUi, true},
+    {Cls::Amount, "number", Kind::Int, kUi, true},
+    {Cls::Amount, "least", Kind::Int, kUi, true},
+    {Cls::Amount, "step", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

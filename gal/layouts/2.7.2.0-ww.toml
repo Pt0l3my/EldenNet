@@ -799,8 +799,9 @@ subtitle_event = { off = 0x93, ty = "u8", group = "ui", status = "confirmed" }
 # not to be proposed again unread.
 menu_up = { off = 0xA8, ty = "u32", group = "ui" }
 npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
-# The way to the window a talk opens (round 66's tapes, below).
+# The way to the window a talk opens (round 66's tapes, below), and to the box that asks how many pieces (round 73's).
 windows = { off = 0x80, ty = "ptr", group = "ui" }
+amounts = { off = 0x88, ty = "ptr", group = "ui" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
@@ -835,6 +836,8 @@ status = "lead"
 kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
 question = { off = 0x6B8, ty = "ptr", far = true, group = "ui" }
 list = { off = 0xB00, ty = "ptr", far = true, group = "ui" }
+kinds = { off = 0xC80, ty = "ptr", far = true, group = "ui" }
+goods = { off = 0xFC8, ty = "ptr", far = true, group = "ui" }
 
 [class.window_list]
 copy_size = 0x48
@@ -849,6 +852,64 @@ status = "lead"
 [class.window_question.fields]
 count = { off = 0x18, ty = "u32", group = "ui" }
 lit = { off = 0x1C, ty = "u32", group = "ui" }
+
+# LEADS all, from rounds 73 and 74 (one merchant, with what he sells and what he buys), each from the tester's presses on
+# one page: a shop's page, buying and selling alike (the same class of window; the menus' npc_menu tells the two apart).
+# Jobs alone read them. The page's own are followed only where window.kind says "shop".
+#   goods_cells.lit      which cell is lit, from 0, by rows. It counts cells and no things: where a group of things
+#                        begins a row of its own, the empty cells before it count too. Told on the selling page alone.
+#   goods_cells.columns  five on both pages: LIKELY how many stand in a row; and rows, five, how many rows are seen.
+#   kinds_row.lit        which kind of things is shown, from 0, in the row of small pictures over the page; count, five on
+#                        the selling page, how many kinds there are.
+#   amount.number        the number in the box that asks how many pieces; least 1, and it opens with 1 on both pages.
+#   amount.most, step    LIKELY the most it takes, and what the larger step adds (10).
+[class.window_goods]
+copy_size = 0xC0
+status = "lead"
+[class.window_goods.fields]
+cells = { off = 0xB8, ty = "ptr", group = "ui" }
+
+[class.goods_cells]
+copy_size = 0x90
+status = "lead"
+[class.goods_cells.fields]
+lit = { off = 0x84, ty = "i32", group = "ui" }
+columns = { off = 0x88, ty = "i32", group = "ui" }
+rows = { off = 0x8C, ty = "i32", group = "ui" }
+
+[class.window_kinds]
+copy_size = 0xC8
+status = "lead"
+[class.window_kinds.fields]
+row = { off = 0xC0, ty = "ptr", group = "ui" }
+
+[class.kinds_row]
+copy_size = 0xCC
+status = "lead"
+[class.kinds_row.fields]
+lit = { off = 0xC4, ty = "i32", group = "ui" }
+count = { off = 0xC8, ty = "i32", group = "ui" }
+
+[class.amount_desk]
+copy_size = 0x8
+status = "lead"
+[class.amount_desk.fields]
+box = { off = 0xA20, ty = "ptr", far = true, group = "ui" }
+
+[class.amount_box]
+copy_size = 0x8
+status = "lead"
+[class.amount_box.fields]
+amount = { off = 0x0, ty = "ptr", group = "ui" }
+
+[class.amount]
+copy_size = 0x4C
+status = "lead"
+[class.amount.fields]
+most = { off = 0x3C, ty = "i32", group = "ui" }
+number = { off = 0x40, ty = "i32", group = "ui" }
+least = { off = 0x44, ty = "i32", group = "ui" }
+step = { off = 0x48, ty = "i32", group = "ui" }
 
 # The HUD's state, as the menus' plans read it (the catalogue's hud.hud_state is the same number, below; CONFIRMED by
 # round 39 on each screen it met): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
