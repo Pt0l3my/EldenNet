@@ -225,7 +225,8 @@ after the other, must say the same before any choice; and a number that isn't ou
 4. **The keys held back, one more look, and the choice,** as in §4. The look asks the rule above.
 5. **The box for the number.** If one comes, it has to say 1, and it is accepted so: the first version buys one piece
    for each press of "Buy". If it says anything else, or another window comes, stop.
-6. **A yes or no,** if the game asks one: the line that says yes, by §4. Whether one comes, package 78 tells.
+6. **A yes or no,** if the game asks one: it is the player's to answer, and ours ends there (Grace, Engine). With the one
+   good that was bought so far none came (round 73).
 7. **It is done** when the runes held have fallen by the price, and by nothing else, within two seconds. No key is
    pressed again for the same wish, whatever is seen.
 8. **Out again:** one press of the key that goes back closes the page, and the list stands. It is pressed only on a look
