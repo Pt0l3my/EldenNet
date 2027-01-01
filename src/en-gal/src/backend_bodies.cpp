@@ -2,9 +2,10 @@
 // matter all the same, as one called to a fight, a great foe from the blow that fells it on, and one whose voice comes
 // from afar. A handle says where its body stands ([chr_sets] of the build's table): the number of a set of the
 // characters' manager, and a slot in it; in the open field's set, a pair of the manager's own list. A snapshot follows
-// the talk's speaker, the holders of the great foes' bars, those on the set of the summoned and those called to a great
-// foe's fight, each only where nobody near carries it. Guarded copies only, few, and only while the reading's budget has room for them; a copy that is
-// refused gives nothing and charges no group; and a body is told only where it carries that very handle.
+// the talk's speaker, the holders of the great foes' bars, those on the set of the summoned, those called to a great
+// foe's fight and those who invade, each only where nobody near carries it. Guarded copies only, few, and only while
+// the reading's budget has room for them. What is refused gives nothing and charges no group; and a body is told only
+// where it carries that very handle.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -37,6 +38,8 @@ constexpr bool plausible(std::uint64_t a) { return a >= kLowestAddress && a < kA
 constexpr std::uint32_t kFollowCopies = 24;
 // And those kept for a text or a row that the core waits for, which is read once the frame's parts are.
 constexpr std::uint32_t kKeptForTexts = 64;
+// A look for those who invade: the number of pairs, the halving of the most, the pairs, and sixteen bodies.
+constexpr std::uint32_t kInvaderCopies = 32;
 constexpr std::uint32_t kInvaderType = 9;  // read of one invader after the invasion (round 71): a lead
 constexpr std::size_t kSummonedLooked = 16;  // of the set of the summoned: more than this many at once was never seen
 
@@ -303,6 +306,9 @@ bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t han
   if (how == Follow::kWasCalled) ch.called = still_there(ch);
   if (how == Follow::kMissed) {
     if (ch.off == true || !(ch.dist_m <= (throttled_ ? opts_.throttled_within_m : opts_.keep_within_m))) return false;
+  } else if (how == Follow::kInvader) {
+    // Sent home a moment ago is told still, as the near list has them back a look later; switched off is gone.
+    if (!(invades(ch.kind) || ch.kind == kTypeSentHome) || c->bit(b_.field(Fld::ChrSwitchedOn)) != true) return false;
   } else if (how != Follow::kAnyone && !proto::is_called(ch)) {
     return false;  // gone home: whoever this is, nobody asked
   }
@@ -381,15 +387,15 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
     fight.next = 0;
     fight.quiet = fight.met ? 0 : static_cast<std::uint8_t>(std::min(fight.quiet + 1, 100));
     fight.met = false;
-    fight.all = fight.wide && !fight.all;
+    fight.all = (fight.wide || fight.invaders) && !fight.all;
     fight.again_ms = now_ms() + kSearchAgainMs;
   };
   // Whoever stands where the set says `handle_is` stands: its own handle first, and only then whether it is called.
   const auto body = [&](std::uint64_t at, auto handle_is) {
     const auto kind = stands_at(gt, at, fight.wide);
     if (!kind || !handle_is(kind->handle)) {
-      ++odd_slots_;
-    } else if (fight.rows_n == 0 ? kind->called : sought(fight, *kind)) {
+      odd_slots_ += fight.invaders ? 0 : 1;  // (a look that goes on all the while would only count its own passes)
+    } else if (fight.invaders ? invades(kind->type) : fight.rows_n == 0 ? kind->called : sought(fight, *kind)) {
       const bool other = fight.rows_n != 0 && !names(fight, kind->kind);
       if (other && fight.others >= fight.most() / 2) return;
       const std::size_t before = fight.n;
@@ -525,6 +531,73 @@ void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
       sys_.now_us() - reading_since_us_ < kSearchWithinUs) {
     look_for_the_called(gt, called_);
   }
+}
+
+bool ErBackend::invades(std::int64_t type) const noexcept {
+  const auto& sets = d_.layout().chr_sets();
+  return sets && std::ranges::any_of(sets->invaders, [&](std::uint8_t t) { return t == type; });
+}
+
+void ErBackend::read_invaders(const GameThread& gt, proto::WorldSnapshot& out) {
+  const auto& sets = d_.layout().chr_sets();
+  if (!sets || sets->status != LayoutStatus::Confirmed || sets->invaders.empty() || !call_told(false) || !out.player ||
+      manager_at() == 0) {
+    return;
+  }
+  const std::uint64_t now = now_ms();
+  const auto take = [&](std::uint64_t handle) {
+    const auto end = invaders_.begin() + static_cast<std::ptrdiff_t>(invaders_n_);
+    if (invaders_n_ == invaders_.size() || handle == out.player->handle.raw ||
+        std::any_of(invaders_.begin(), end, [&](const Invader& one) { return one.handle == handle; })) {
+      return;
+    }
+    invaders_[invaders_n_++] = Invader{handle, now};
+  };
+  // Whom the near list has all the same needs no looking for, and is held when it loses them.
+  for (const proto::Chr& c : out.chars) {
+    if (invades(c.kind) && c.off != true) take(c.handle.raw);
+  }
+  for (std::size_t i = 0; i < invading_.n; ++i) take(invading_.who[i]);  // found by the last look
+  invading_.n = 0;
+  invading_.invaders = true;
+  const auto told = [&](std::uint64_t handle) {
+    return std::ranges::find(out.chars, handle, [](const proto::Chr& c) { return c.handle.raw; });
+  };
+  std::size_t kept = 0;
+  for (std::size_t i = 0; i < invaders_n_; ++i) {
+    Invader one = invaders_[i];
+    bool unread = false;
+    if (told(one.handle) == out.chars.end()) {
+      const BodyAt body = short_of(kFollowCopies + kKeptForTexts) ? BodyAt{} : body_at(gt, one.handle);
+      unread = body.state == BodyAt::kUnread;
+      if (body.state == BodyAt::kFound) (void)follow(gt, body.at, one.handle, out, Follow::kInvader);
+    }
+    const auto there = told(one.handle);
+    const bool still = there != out.chars.end() && invades(there->kind);
+    if (still) one.seen_ms = now;
+    if (still || unread || (there != out.chars.end() && now < one.seen_ms + kNearKeptMs)) invaders_[kept++] = one;
+  }
+  invaders_n_ = kept;
+  // The search comes last, as the one for the called does.
+  if (invaders_n_ == invaders_.size() || short_of(kInvaderCopies + kKeptForTexts) ||
+      sys_.now_us() - reading_since_us_ >= kSearchWithinUs) {
+    return;
+  }
+  const std::uint32_t field = sets->first + sets->count;
+  // (One of the small sets is at no place.)
+  const auto near = std::ranges::find_if(out.chars, [&](const proto::Chr& c) {
+    const std::uint32_t set = set_of(c.handle.raw);
+    return !c.followed && is_handle(c.handle.raw) && (set < sets->first || set == field);
+  });
+  const std::uint64_t here = std::uint64_t{out.player->block.packed} << 32 | std::uint64_t{field} << kHandleSlotBits;
+  const std::uint64_t from = near != out.chars.end() ? near->handle.raw : here;
+  const bool moved = set_of(invading_.foe) != set_of(from) ||
+                     (set_of(from) != field && invading_.foe >> 32 != from >> 32);
+  if (invading_.foe == 0 || moved || (invading_.next == 0 && !invading_.all)) {
+    if (moved) invading_.next = 0;
+    invading_.foe = from;
+  }
+  look_for_the_called(gt, invading_);
 }
 
 void ErBackend::seek_bodies(std::span<const std::uint32_t> rows) noexcept {

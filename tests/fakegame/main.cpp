@@ -478,6 +478,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--summons-apart") o.summons_apart = true;
     else if (n == L"--near-apart") ok = p.number(o.near_apart);
     else if (n == L"--near-left") ok = p.numbers(o.near_left) && o.near_left.size() == 3 && o.near_left[1] < 256;
+    else if (n == L"--near-visit") {
+      const std::vector<std::uint32_t>& v = o.near_visit;
+      ok = p.numbers(o.near_visit) && v.size() == 3 && 0 < v[0] && v[0] < v[1] && v[1] < v[2];
+    }
     else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
@@ -849,6 +853,7 @@ void print_usage() {
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
       "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO  --near-left TYPE,TEAM,S",
+      "  --near-visit FROM,FALLS,BACK",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
       "  --quick-turns T,T[,T,T...]",

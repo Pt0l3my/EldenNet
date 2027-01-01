@@ -751,7 +751,8 @@ class ErBackend final : public proto::GameBackend {
   // Adds the body to the snapshot, with its mark, where it carries that handle. kCalled: and is called to a fight;
   // kWasCalled: and was, until the fight ended, and still stands there. kMissed: one of those near whom the list left
   // out of this reading (keep_missed), told as the list would have.
-  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed };
+  // kInvader: and invades, living or just felled.
+  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed, kInvader };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
               Follow how = Follow::kAnyone);
   // Of those near a reading tells no more than so many.
@@ -788,10 +789,24 @@ class ErBackend final : public proto::GameBackend {
     // invader's type (round 71's lead), of whom it meets half as many as it has room for.
     std::array<std::uint32_t, 8> rows{};
     std::size_t rows_n = 0, others = 0;
-    [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
-    [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
+    bool invaders = false;  // a snapshot's look for those who invade, in place of those called (read_invaders)
+    [[nodiscard]] std::size_t most() const noexcept {
+      return invaders ? kInvadersMost : wide ? 2 * kCalledMost : kCalledMost;
+    }
+    [[nodiscard]] std::uint32_t a_look() const noexcept {
+      return wide ? 4 * kSlotsALook : invaders ? 2 * kSlotsALook : kSlotsALook;
+    }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
+  // Those who invade: the near list leaves each out from the moment they come until they are sent home, for some four
+  // seconds after their fall as well (round 72, three of three), while their handle stays the same before, during and
+  // after. So a snapshot looks at sixteen bodies more of the place that the nearest stands in, or the player, first
+  // those of that block and every second pass all of the open field; and whoever is switched on and of a type of the
+  // table's (ChrSets::invaders) is told from then on, kInvadersMost at once, for as long as both hold and for
+  // kNearKeptMs more, in which the near list has them back.
+  static constexpr std::size_t kInvadersMost = 4;
+  void read_invaders(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  [[nodiscard]] bool invades(std::int64_t type) const noexcept;
   static void meet(Called& fight, std::uint64_t handle) noexcept;
   // A body's own handle, and whether it is called to a fight, by one copy; nothing where it is refused. `leads`: by
   // fields that the table doesn't call confirmed too, as a job's look may.
@@ -1029,6 +1044,12 @@ class ErBackend final : public proto::GameBackend {
   std::size_t kept_n_ = 0;
   std::uint64_t near_kept_ = 0;
   Called called_, asked_, sought_;  // the snapshot's, a job's look's, and the same look's for the rows that it names
+  Called invading_;                 // the snapshot's look for those who invade, and those it has met
+  struct Invader {
+    std::uint64_t handle = 0, seen_ms = 0;  // and when they were last seen to invade
+  };
+  std::array<Invader, kInvadersMost> invaders_{};
+  std::size_t invaders_n_ = 0;
   // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
   struct PairHint {
     std::uint64_t handle = 0;

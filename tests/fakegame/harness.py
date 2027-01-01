@@ -2287,6 +2287,48 @@ case("launcher-eldennet-followed", LGAME + ["--dll", "{eldennetdll}", "--console
      check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_followed(r),
      what="characters the game's near list leaves out, followed by their handles: the fallen foe, one on the set of the "
           "summoned and one called to the fight stand in the snapshots, marked, each once (K767.2, K771)")
+
+
+def check_invader(r):
+    """The recording's snapshots of one who invades (--near-visit): nobody while the body is switched off, then told in
+    every snapshot and once in each, from the coming past the fall to the going home, by one and the same handle;
+    followed for as long as the near list hasn't them, and of the type the game gives them."""
+    failures = []
+    files = [f for f in en_recordings(r) if f.endswith(".jsonl")]
+    need(len(files) == 1, "%d recordings" % len(files), failures)
+    told = []  # of each snapshot with a player: what it has of them
+    for path in files:
+        with open(path, encoding="utf-8") as f:
+            snaps = [d for d in (json.loads(l) for l in f if l.strip()) if d["k"] == "snap"]
+        told += [[c for c in d["chars"] if c["param"] == 81100] for d in snaps if d.get("chars")]
+    need(all(len(t) < 2 for t in told), "they stand twice in a snapshot", failures)
+    first = next((n for n, t in enumerate(told) if t), len(told))
+    seen = told[first:]
+    need(first >= 50 and len(seen) >= 200, "%d snapshots before them and %d with them" % (first, len(seen)), failures)
+    gaps = [n for n, t in enumerate(seen) if not t]
+    need(len(gaps) == 0, "missing in %d snapshots after their coming: %s" % (len(gaps), gaps[:5]), failures)
+    them = [t[0] for t in seen if t]
+    need(len({c["handle"] for c in them}) == 1, "they went by %d handles" % len({c["handle"] for c in them}), failures)
+    stages = []
+    for c in them:
+        stage = (c["kind"], bool(c["dead"]), bool(c.get("followed")))
+        if not stages or stages[-1] != stage:
+            stages.append(stage)
+    print("before them %d, with them %d, stages %s" % (first, len(seen), stages))
+    # (The fifth of a second between the going home and the near list may fall between two snapshots.)
+    need([s for s in stages if s != (9, True, True)] == [(21, False, True), (21, True, True), (9, True, False)],
+         "the stages: %s" % stages, failures)
+    return failures
+
+
+case("launcher-eldennet-invader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--sets", "2", "--actors", "8", "--near-apart", "1", "--near-visit", "10,24,28", "--press-pause-at", "300",
+          frames=2400),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
+     prepare=install_eldennet(EN_RECORD, gal_change=chr_sets_confirmed),
+     check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_invader(r),
+     what="one who invades, whom the game's near list never has: told from the coming on, past the fall, until they "
+          "are back at home, once a snapshot and by one handle (K1491, round 72)")
 case("launcher-eldennet-late", LGAME + ["--dll", "{eldennetdll}", "--console", "--inject-at", "title",
                                         "--title-wait", "1"] + game("--stay-title", frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
@@ -17170,6 +17212,7 @@ pairs = 0x2B0
 pairs_len = 0x2A0
 most = 64
 summoned = 0x71
+invaders = [20, 21]
 status = "lead"
 '''
 

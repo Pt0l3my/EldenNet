@@ -825,6 +825,22 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.parts = parts;
 }
 
+// --near-visit: the body of one who invades, as it is at this second of the world.
+void visit(FG::ActorFields& a) {
+  const std::vector<std::uint32_t>& at = options().near_visit;
+  const auto past = [&](std::size_t i) { return state().world_s >= static_cast<float>(at[i]); };
+  const std::int32_t type = past(2) ? 9 : past(0) ? 21 : 5;
+  if (a.chr_type != type) status("near_visit type=%d", type);
+  a.chr_type = type;
+  a.team = type == 21 ? 16 : 27;
+  const auto on = static_cast<std::uint8_t>(1u << FG::kActorOnBit);
+  a.flags = static_cast<std::uint8_t>(past(0) ? a.flags | on : a.flags & ~on);
+  if (past(1)) {
+    a.parts->vitals->hp = 0;
+    a.flags = static_cast<std::uint8_t>(a.flags | (1u << FG::kActorDeadBit));
+  }
+}
+
 // `how`: --near-list's (program.hpp); 0, the list as the game leaves it.
 void rebuild_near(std::uint32_t how = 0) {
   WorldState& w = state();
@@ -849,9 +865,14 @@ void rebuild_near(std::uint32_t how = 0) {
         npc->a.chr_type = static_cast<std::int32_t>(invader[0]);
         npc->a.team = static_cast<std::uint8_t>(invader[1]);
       }
+      const bool visits = apart && !options().near_visit.empty();
+      if (visits) visit(npc->a);
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
-      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
-                                                    (apart && (invader.empty() || w.world_s < static_cast<float>(invader[2]))));
+      const auto before = [&](const std::vector<std::uint32_t>& who, float later) {
+        return who.empty() || w.world_s < static_cast<float>(who[2]) + later;
+      };
+      const bool away = apart && (visits ? before(options().near_visit, 0.2f) : before(invader, 0.0f));
+      const bool left_out = options().sets != 0 && (index == 6 || (fallen && !options().bar_span.empty()) || away);
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }
