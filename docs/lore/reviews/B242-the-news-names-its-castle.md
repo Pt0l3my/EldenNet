@@ -60,10 +60,10 @@ such questions are asked, they find nothing.
 
 ## Measured
 
-Of 13,450 questions two wordings change, in eight tries: "Where is Godrick?" and "How do I beat Godrick?" gain the line
-on Limgrave's lord and lose one on the queen's children. Nothing changes in any of 1,700 more tries on the later lands and in
-small talk. Of twelve questions on castles only the one on Caelid changes, and of the fifty on things asked for with
-their place only the two above.
+Of 13,450 questions two wordings change, in eight tries: "Where is Godrick?" and "How do I beat Godrick?" gain the
+line on Limgrave's lord and lose one on the queen's children. Nothing changes in any of 1,700 more tries on the later
+lands and in small talk. Of twelve questions on castles only the one on Caelid changes, and of the fifty on things
+asked for with their place only the two above.
 
 Twenty-five questions of what must stay, five speakers each: names read whole beside the thing itself ("Is the tree in
 the snow an Erdtree?", "Who is the smith by the lake, and who is the smith at the Hold?"). Against B241 four of them
