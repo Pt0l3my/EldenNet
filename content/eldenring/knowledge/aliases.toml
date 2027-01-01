@@ -48,6 +48,7 @@ self_words = [
   "companion", "miss", "alone", "lonely", "trust", "what are you", "human", "creature", "being are you",
   "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear", "wearing",
   "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover", "you pray", "you praying",
+  "you ever pray", "you still pray",
   "your prayers", "orphan", "adopted", "childhood", "you were young", "were you raised",
 ]
 # The same words where they mean something else, set aside first; and what makes a question about somebody else than the

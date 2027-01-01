@@ -839,8 +839,8 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.fort_haight
@@ -901,7 +901,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.animals
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -1301,7 +1301,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
 
 == boggart @ late_on
 = as @ fresh

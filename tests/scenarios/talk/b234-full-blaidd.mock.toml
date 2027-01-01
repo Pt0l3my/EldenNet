@@ -1,0 +1,33 @@
+# The replies of b234-full-blaidd.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A way down to the city under the stars. My lady needs something that's hidden there, and every road I've tried has ended in a wall or a dead man."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A treasure that fell with a star, or so her people say. I don't ask what she wants it for. She'd tell me if it were any use to my sword arm."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "With my life, which was hers from the start. We were children together. She's the only one who never looked at me and saw a beast first."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Teeth, mostly. I don't mind it. It saves time in a quarrel. But it gets dull, drinking alone because the tavern has emptied itself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An old giant who makes my swords, and a sorcerer whom I wouldn't trust with a dead rat. You'll meet them both if you go by the manor."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think about that. Ask me again when the fire is lit."
+first_token_ms = 600
+chunk_ms = 40

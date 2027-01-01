@@ -811,8 +811,8 @@ known topic rumour s0 text lore.places.limgrave.east_woods#ruins
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.church
@@ -1772,6 +1772,12 @@ known topic fact s0 text lore.history.age_of_the_tree.before_the_war
 known topic fact s0 text lore.history.age_of_the_tree.plenty
     Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
     It was soon over, and now all one can do is ask.
+known topic fact s0 text lore.history.age_of_the_tree.storm_king
+    Long before Godrick, Stormveil had a king of its own. War-hawks served him, and the storm about its walls was
+    fiercer in his day than it is now.
+known topic fact s0 text lore.history.age_of_the_tree.storm_king#storm_lord
+    In the wars for Marika's order Godfrey fought one called the Storm Lord, and fought him alone. Whether that was the
+    old king of Stormveil, no tale tells.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -1902,7 +1908,7 @@ known topic fact s0 text lore.powers.fingers.two_fingers
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
     Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
 known topic fact s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
     A Tarnished with no maiden is called maidenless, is counted unlucky, and is mocked for it.
 known topic fact s0 text lore.powers.gods.greater_will
@@ -3228,7 +3234,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
 
 == gideon_ofnir @ late_on
 = as @ fresh

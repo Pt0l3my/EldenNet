@@ -76,3 +76,25 @@ content = "base"
 drafted = "assisted"
 review  = "B207-what-a-newcomer-asks"
 text    = "Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water. It was soon over, and now all one can do is ask."
+
+# B236: who held Stormveil before the one everybody knows, and whom Godfrey fought alone. That the two were one is a
+# guess, and is told as one.
+[[entry]]
+id      = "lore.history.age_of_the_tree.storm_king"
+audience = ["home:stormveil", "faction:castle_garrison", "kind:learned", "home:limgrave~rumour", "kind:warrior~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stormveil before godrick", "castle before godrick", "king of stormveil", "old king of stormveil", "storm king", "king of the storm"]
+src     = ["lore-note:history.age_of_the_tree.storm_king"]
+lexicon = ["Godrick", "Stormveil"]
+content = "base"
+drafted = "assisted"
+review  = "B236-names-nobody-knows"
+text    = "Long before Godrick, Stormveil had a king of its own. War-hawks served him, and the storm about its walls was fiercer in his day than it is now."
+
+  [[entry.part]]
+  id      = "storm_lord"
+  audience = ["kind:learned", "kind:warrior~rumour", "kind:tarnished~rumour"]
+  topics  = ["storm lord", "lord of storms", "lord of the storm", "lord of the storms"]
+  lexicon = ["Godfrey", "Marika", "Storm", "Lord", "Stormveil"]
+  text    = "In the wars for Marika's order Godfrey fought one called the Storm Lord, and fought him alone. Whether that was the old king of Stormveil, no tale tells."

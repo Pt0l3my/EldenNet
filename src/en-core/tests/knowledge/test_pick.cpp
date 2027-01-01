@@ -2015,6 +2015,10 @@ TEST_CASE("B232: a bare question, a he and a named land keep to what the talk is
     CHECK_FALSE(has(told(w, {other}, {"bread"}, of_him), "bread"));
   }
   CHECK(has(told(w, {"Here?"}, {"bread"}, of_him), "bread=3"));
+  // However the question is written.
+  for (const char* asks : {"Why??", "why?!", "Against whom...?", "Well... why?"}) {
+    CHECK(has(told(w, {asks}, {"bread"}), "bread=3"));
+  }
   // "He" is somebody: what was told of bread doesn't stay for him.
   CHECK(has(told(w, {"Is it good?"}, {"bread", "baker"}), "bread=3"));
   CHECK_FALSE(has(told(w, {"Is he good?"}, {"bread", "baker"}), "bread"));
@@ -2030,6 +2034,85 @@ TEST_CASE("B232: a bare question, a he and a named land keep to what the talk is
   // "Runs" is no plural of "rune".
   CHECK(has(told(w, {"What does a rune buy?"}, {}), "wages"));
   CHECK_FALSE(has(told(w, {"Who runs the place?"}, {}), "wages"));
+}
+
+TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) f.text = "schema = 1\nback = [\"it\", \"he\"]\n";
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      const auto add = [&f](const std::string& id) {
+        f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  "topics = [\"" + id + "\", \"the " + id + "\"]\ntext = \"Told of it.\"\n";
+      };
+      add("dog");
+      add("well");
+      add("bread");
+    }
+  });
+  const auto told = [&](const std::string& reply, const std::string& asks) {
+    Moment m;
+    m.player = {"Good day.", asks};
+    m.reply = reply;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const auto has = [](const std::string& got, const std::string& id) { return got.find(id) != std::string::npos; };
+  // What a thing is only compared with is not what is spoken of.
+  CHECK(has(told("They keep a dog by the well.", "Is it old?"), "dog"));
+  CHECK(has(told("They keep a dog by the well.", "Is it old?"), "well"));
+  for (const char* likened : {"It barks like a dog by the well.", "Louder than any old dog, by the well.",
+                              "It sleeps like an old dog. It lies by the well."}) {
+    CHECK_FALSE(has(told(likened, "Is it old?"), "dog"));
+    CHECK(has(told(likened, "Is it old?"), "well"));
+  }
+  CHECK(has(told("I'd like a dog, and some bread.", "Would it bite?"), "dog"));
+  CHECK(has(told("Nothing smells like the bread here.", "Is it fresh?"), "bread"));
+  // Three words that ask about the speaker hang on nothing they said; a request does, and so does "And you?".
+  for (const char* of_them : {"Who taught you?", "Are you hungry?", "Where's your home?"}) {
+    CHECK_FALSE(has(told("I bake bread.", of_them), "bread"));
+  }
+  for (const char* hangs : {"Can you help?", "Would you?", "How so?"}) {
+    CHECK(has(told("I bake bread.", hangs), "bread"));
+  }
+}
+
+TEST_CASE("B235: a line that turns to something else leaves what was spoken of before") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) f.text = "schema = 1\nback = [\"it\", \"he\"]\n";
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      const auto add = [&f](const std::string& id, const std::string& topic, const std::string& text) {
+        f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  "topics = [\"" + topic + "\", \"the " + topic + "\"]\ntext = \"" + text + "\"\n";
+      };
+      add("dog", "dog", "An old hound guards the yard.");
+      add("bread", "bread", "Loaves are baked at dawn.");
+      add("scraps", "dog", "The bread that is left over goes to the hound.");
+    }
+  });
+  const auto told = [&](const std::string& asks) {
+    Moment m;
+    m.player = {"Do they keep a dog?", asks};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const auto has = [](const std::string& got, const std::string& id) { return got.find(id) != std::string::npos; };
+  for (const char* turns : {"Who bakes the bread every morning?", "And the bread?", "And who bakes the bread?",
+                            "What about bread?", "How about the bread?"}) {
+    CHECK_MESSAGE(has(told(turns), "bread"), turns);
+    CHECK_FALSE_MESSAGE(has(told(turns), "dog"), turns);
+    CHECK_MESSAGE(has(told(turns), "scraps"), turns);  // what speaks of the new thing as well stays
+  }
+  // What points back, is cut short or names nothing that is known asks on.
+  for (const char* asks_on : {"Is it as fond of bread as I am?", "Does he bring them any bread?", "Bread for whom?",
+                              "And that bread?", "Who bakes the bread over there?", "What does the mayor say?"}) {
+    CHECK_MESSAGE(has(told(asks_on), "dog"), asks_on);
+  }
 }
 
 TEST_CASE("B233: a name made of everyday words is read whole in the lines before as well") {

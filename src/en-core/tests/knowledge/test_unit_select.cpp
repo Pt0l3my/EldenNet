@@ -158,8 +158,13 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
       // Two words of an older line come to as much as one of the newest; what the newest names goes first (B208).
       {"older lines count half",
        "fresh",
-       {{"What of the bridge guard?", "And the stranger?"}},
+       {{"What of the bridge guard?", "And that stranger?"}},
        kPost + " " + kStranger + "=4 " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2"},
+      // A line that points at nothing has turned to something else, and leaves them (B235).
+      {"a line that turns away leaves the older ones",
+       "fresh",
+       {{"What of the bridge guard?", "And the stranger?"}},
+       kPost + " " + kStranger + "=4"},
       {"only the two lines before the newest",
        "fresh",
        {{"What of the bridge?", "Fine weather.", "Truly.", "And the stranger?"}},

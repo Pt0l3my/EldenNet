@@ -37,7 +37,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   [[entry.part]]
   id      = "lord"
   audience = ["kind:learned~rumour", "kind:warrior~rumour", "kind:soldier~rumour"]
-  topics  = ["who beat the giants", "godfrey's war", "who led the giants' war"]
+  topics  = ["who beat the giants", "godfrey's war", "who led the giants' war", "won the war against the giants", "war against the giants"]
   lexicon = ["Godfrey"]
   text    = "The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader."
   inside  = "The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people fought in it on his side."

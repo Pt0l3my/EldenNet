@@ -427,8 +427,8 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 v0 lore.places.limgrave.talk#now
@@ -455,7 +455,7 @@ known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 known topic rumour s0 text lore.places.weeping_peninsula.animals
     The sheep and tortoises of the Weeping Peninsula are harmless, but its wolves and great bats are not.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who
     worship them.
@@ -488,9 +488,15 @@ known topic fact s0 text lore.figures.by_name.moongrum
 known topic fact s0 text lore.figures.by_name.miriam
     Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
     of the lake.
+known topic fact s1 text lore.figures.carian.pidia
+    Pidia is a timid servant who minds the puppets at the manor of the lake's royal house, and sells odds and ends from
+    a storeroom high up in it.
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic fact s0 v0 lore.figures.dragons.adula#seen
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
 known topic fact s0 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
@@ -845,7 +851,7 @@ known topic rumour s0 text lore.powers.frenzy.yellow_madness
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
 
 == ranni @ late_on
 = as @ fresh
@@ -863,6 +869,7 @@ known topic rumour s0 text lore.powers.frenzy.yellow_madness
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
+- known topic fact s0 v0 lore.figures.dragons.adula#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -898,6 +905,9 @@ known topic rumour s0 text lore.powers.frenzy.yellow_madness
     The talk by the lake, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
 
 == ranni @ midway
 = as @ fresh
@@ -938,6 +948,8 @@ known topic rumour s0 text lore.powers.frenzy.yellow_madness
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic fact s2 text lore.figures.dragons.adula#sworn
+    Adula preyed on sorcerers until you beat it. It swore itself to you then, and has kept to that.
 + known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s0 text lore.history.shattering.sieges
