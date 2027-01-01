@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <iterator>
 #include <nlohmann/json.hpp>
 #include <numbers>
 
@@ -134,6 +135,18 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   return p;
 }
 
+std::uint32_t front_of(const proto::RenderFeed& feed, Front& out) noexcept {
+  static_assert(proto::kFigureRods <= GRACEUI_FRONT_MAX);
+  std::uint32_t n = 0;
+  for (const proto::Rod& r : feed.figure) {
+    GraceUiCapsule& c = out[n++];
+    std::copy(r.a.begin(), r.a.end(), std::begin(c.a));
+    std::copy(r.b.begin(), r.b.end(), std::begin(c.b));
+    c.radius = r.radius;
+  }
+  return n;
+}
+
 void Stand::through(Put put, GraceUiConsumer me) noexcept {
   me_ = me;
   put_.store(put, std::memory_order_release);
@@ -142,8 +155,12 @@ void Stand::through(Put put, GraceUiConsumer me) noexcept {
 bool Stand::put(const proto::RenderFeed& feed, const Who& w) noexcept {
   const Put to = put_.load(std::memory_order_acquire);
   if (to == nullptr) return false;
-  const std::optional<GraceUiPlace> p = place_of(feed, w);
+  std::optional<GraceUiPlace> p = place_of(feed, w);
   if (!p) return false;
+  Front front{};  // GraceUI copies them before the call returns
+  p->front_count = front_of(feed, front);
+  p->front = p->front_count != 0 ? front.data() : nullptr;
+  p->front_size = sizeof(GraceUiCapsule);
   const float far_m = std::hypot(p->beside[0] - p->camera[0], p->beside[1] - p->camera[1], p->beside[2] - p->camera[2]);
   if (far_m < 1000.0f) cm_.store(static_cast<std::uint32_t>(far_m * 100.0f), std::memory_order_relaxed);
   if (p->fov_y > 0.0f && p->fov_y < 4.0f) {
