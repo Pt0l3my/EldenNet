@@ -21795,11 +21795,25 @@ def check_trial_alone(result):
 
 
 TRIAL_NEAR = ["--prompt", "--prompt-spans", "2,60"]
+# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
+TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 for _name, _more in (("emptied", ["--look-emptied"]), ("left", [])):
     _check = check_trial_look(bool(_more))
     case("launcher-eldennet-trial-look-" + _name, trial_args(TRIAL_LOOK, *TRIAL_NEAR, *_more),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_LOOK), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
+
+
+# The talk is offered at the press alone (its first and its third span; the second one is nobody's). While the look goes on,
+# the person stands a step and a half off, and the list of who is near is caught every two seconds with no distance in it.
+NEAR_NO_DISTANCE = ",".join("%d,%d,3" % (f, f + 20) for f in range(300, 2700, 120))
+case("launcher-eldennet-trial-look-no-distance",
+     trial_args(TRIAL_LOOK, "--prompt", "--prompt-spans", "2,5,1,1,12,15", "--near-list", NEAR_NO_DISTANCE,
+                *TURN_NEAR, "--turns", "1"),
+     program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+     prepare=install_trial(TRIAL_LOOK), check=check_trial_look(False),
+     what="a trial (O268): a person who stands on the list with no distance for a moment, and is offered no talk then, is not "
+          "let go as one who went too far")
 
 
 def job_trial_look(result, d, foes, pictured, folder):
@@ -21811,8 +21825,6 @@ def job_trial_look(result, d, foes, pictured, folder):
 # How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
 TURN_FIRST, TURN_OWN, TURN_LAST, TURN_BARE = "1", "2", "3", "4"
 TURN_MISSED = ",".join("%d,%d,2" % (f, f + 20) for f in range(300, 6000, 120))
-# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
-TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
 
 SWITCH_COLUMNS = ("span", "end", "open_ms", "leaving_ms", "looks", "writes", "held", "rested", "covered", "first_us")
