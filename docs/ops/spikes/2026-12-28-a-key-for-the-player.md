@@ -297,8 +297,12 @@ each of these is a lead until EldenNet's own reader has read it:
   things than we know of, and is left alone.
 - **The lit good's place** has a lead since round 74, behind the window's own object. It counts empty places too, where a
   group of goods begins a row of its own. The owner's picture of a merchant's page shows no such row (proposal 0024 §10),
-  so this is LIKELY the page for selling; package 79 tells. Where a page has empty places, the steps here don't fit yet:
-  they take the things to stand without a gap.
+  and Lodestar has looked again: the empty places were on the page for selling, and the page for buying had its 18 goods in
+  four rows with only the last one short. So the steps here, which take the things to stand without a gap, fit the page
+  for buying. Selling in one go would need the rows.
+- **A page with a single thing** gives nothing to see the light move by. Nothing is bought there until another page has
+  shown in the same run of the game that the light goes where it is sent, and our screen says so in words of its own.
+  In Quarry's 100,000 made-up shops, 1 to 40 goods each, 97 of 100 were bought so, and never a wrong good.
 - **Its number was not found.** Package 79 looks for it beside that place, and tells the shop's row from the thing. Until
   then "Buy" leads into the game's page.
 - **Selling** goes the same way: the box opens with 1, one press of OK ends it, and no question follows.

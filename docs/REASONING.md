@@ -2209,6 +2209,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2191 | 2027-01-01 | A direction counted from a named land still misleads whoever stands beyond it | FACT | `#lore` `#knowledge` |
 | 2192 | 2027-01-01 | A name that is not known must lead nowhere | FACT | `#lore` `#knowledge` |
 | 2193 | 2027-01-01 | Every character asked about every title shows what a prompt wrongly denies | METHOD | `#lore` `#measuring` |
+| 2194 | 2027-01-01 | One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot | FACT | `#reader` `#gal` |
 
 ## Entries
 
@@ -31434,3 +31435,20 @@ docs/proposals/0018-the-games-talk-taken-over.md
 
 - 44 characters by 401 titles, 17,644 questions, no model, 19 seconds. Held against whom each one's own files name, it
   found a lady who was told that she knew nothing of a man who had served her, and of a creature sworn to her.
+
+### 2194. One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot
+
+`2027-01-01` · FACT · `#reader` `#gal` · refs: O286, WHY§2186
+
+- Before a line of the game's own list is chosen for the player, three things are held against what the screen shows:
+  which list it is, by its number of lines; where the light stands; that it went where it was sent. Each of them was
+  taken from the first look that had it. Quarry's made-up players showed what comes of that when the game shows a thing
+  a moment late: another line is chosen, with a light 17 to 120 ms late after a turn of the camera, or with a window
+  seen before its last line. Nobody has seen the game do either. The mends wait 100 ms after the light may have moved,
+  and take a window's lines as they are now (test/late-light, test/late-lines).
+- The second mend let "fewer lines than before" count on the second look only, and its test passed. In the program it
+  was no protection: the engine's thread wakes several times between two snapshots, about ten of which come a second,
+  and looks at the same one each time. The test's step had moved the clock and the snapshot together. Now a look counts
+  by the snapshot's own time, and the test wakes five times on one snapshot.
+- So whatever waits for a second look compares the snapshot's time, never the clock or a count of calls. LineTaps and
+  the steps for buying do; OpenQuestion didn't.
