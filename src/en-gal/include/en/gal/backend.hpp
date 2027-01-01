@@ -69,6 +69,12 @@ using JointCounts = std::array<std::uint64_t, kJointLooks>;
 inline constexpr std::array<const char*, 7> kJointSeen = {"row_a",   "row_b", "row_c",   "lean",
                                                           "neck_mm", "up_mm", "aside_mm"};
 using JointSeen = std::array<std::int32_t, kJointSeen.size()>;
+// And how a look for the Tarnished's own outline ended (figure_now): whole; no table where the layout says; a row that
+// is no place; a part that isn't as long as it can be; and a joint far from where they stand.
+enum class FigureLook : std::uint8_t { Good, NoTable, NoPlace, Length, Far };
+inline constexpr std::size_t kFigureLooks = 5;
+using FigureCounts = std::array<std::uint64_t, kFigureLooks>;
+[[nodiscard]] const char* to_string(FigureLook l) noexcept;  // "good", "no_table", "no_place", "length", "far"
 
 struct BackendOptions {
   ReadBudget budget;
@@ -195,6 +201,7 @@ class ErBackend final : public proto::GameBackend {
   // The looks for the place of somebody's head, by how each ended (JointLook), one look a frame for everybody asked for.
   [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
   [[nodiscard]] const JointSeen& joint_seen() const noexcept { return joint_seen_; }
+  [[nodiscard]] const FigureCounts& figure_looks() const noexcept { return figure_looks_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -833,6 +840,12 @@ class ErBackend final : public proto::GameBackend {
   };
   std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet,
                                    const std::array<float, 4>& turn);
+  [[nodiscard]] bool joints_told(bool own_axes) const noexcept;
+  std::optional<std::uint64_t> joint_table(const proto::GameThread& gt, std::optional<std::uint64_t> figure,
+                                           bool own_axes);
+  // The Tarnished's own outline into `out` (RenderFeed::figure), whose body is a `model` and stands at `feet`.
+  void figure_now(const proto::GameThread& gt, std::int64_t model, const std::array<float, 3>& feet,
+                  proto::RenderFeed& out);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
@@ -1061,6 +1074,8 @@ class ErBackend final : public proto::GameBackend {
   std::uint64_t odd_slots_ = 0;
   JointCounts joint_looks_{};
   JointSeen joint_seen_{};
+  FigureCounts figure_looks_{};
+  bool figure_wanted_ = false;  // SetTracked::figure
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.

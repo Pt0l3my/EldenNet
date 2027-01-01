@@ -29,6 +29,15 @@ struct Head {
   friend constexpr bool operator==(const Head&, const Head&) = default;
 };
 
+// One part of somebody's outline: a rod with round ends, in the world's metres.
+struct Rod {
+  std::array<float, 3> a{}, b{};
+  float radius = 0;
+
+  friend constexpr bool operator==(const Rod&, const Rod&) = default;
+};
+inline constexpr std::size_t kFigureRods = 16;
+
 struct RenderFeed {
   std::uint64_t seq = 0;
   std::uint64_t qpc_us = 0;
@@ -39,6 +48,9 @@ struct RenderFeed {
   std::array<float, 3> self{};  // the Tarnished's own feet, this frame's: what a screen in the world turns to
   bool self_ok = false;
   FixedVector<Head, 8> heads;
+  // The Tarnished's own outline, for what stands behind them in the world: whole and always in one order, or empty.
+  // Only while SetTracked::figure asks for it.
+  FixedVector<Rod, kFigureRods> figure;
 
   friend constexpr bool operator==(const RenderFeed&, const RenderFeed&) = default;
 };
@@ -48,6 +60,8 @@ static_assert(std::is_trivially_copyable_v<RenderFeed>, "the render feed travels
 // JSON forms (game_json.cpp), as the snapshot's.
 void to_json(nlohmann::json& j, const Head& v);
 void from_json(const nlohmann::json& j, Head& v);
+void to_json(nlohmann::json& j, const Rod& v);
+void from_json(const nlohmann::json& j, Rod& v);
 void to_json(nlohmann::json& j, const RenderFeed& v);
 void from_json(const nlohmann::json& j, RenderFeed& v);
 
