@@ -70,6 +70,10 @@ class Compare(unittest.TestCase):
         with self.assertRaises(reproduce.Refused):
             reproduce.options("0.1.0", False, "dry")
 
+    def test_no_build_answers_the_games_lists(self):
+        for probe in (False, True):
+            self.assertIn("-DEN_ANSWERS=OFF", reproduce.options("0.1.0-prealpha.9" if probe else "0.1.0", probe))
+
     def test_the_file_that_changes_the_game_is_made_only_where_it_is_asked_for(self):
         self.assertIn("-DEN_HAND_PLAY=", reproduce.options("0.1.0-prealpha.9", True))
         self.assertNotIn("eldennet-hand-play", reproduce.targets(True))

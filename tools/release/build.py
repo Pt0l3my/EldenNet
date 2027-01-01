@@ -69,6 +69,11 @@ HAND = "eldennet-hand.dll"
 HAND_KIND = re.compile(rb"eldennet-hand kind: ([a-z]+)\0")
 HAND_MAY = {"turn"}
 HAND_AT = ("src", "en-hand", "play", HAND)
+# The DLL that answers the game's own lists for the player, by taps of the game's keys (O286; EN_ANSWERS), by the name of
+# its lines in the log. No package has it before it was seen in play that the game's list takes its keys that way; the
+# first one that has it is a test package, told of beforehand.
+ANSWERS = b"own_answer"
+ANSWERS_MAY = False
 
 
 def _spikepkg():
@@ -116,6 +121,8 @@ def check_tree(cache, kind):
         raise Refused("EN_HAND_PLAY must be empty: %s goes with test builds alone" % HAND)
     if not hand_kinds(cache) <= HAND_MAY:
         raise Refused("EN_HAND_PLAY names %s, and no package may change that" % sorted(hand_kinds(cache) - HAND_MAY))
+    if cache.get("EN_ANSWERS", "OFF") == "ON" and (kind == "player" or not ANSWERS_MAY):
+        raise Refused("EN_ANSWERS must be off: no package answers the game's lists yet (O286)")
     return label
 
 
@@ -155,6 +162,8 @@ def check_program(name, data, label, kind, kinds=frozenset()):
     if knows("eldennet-hand") != bool(kinds):
         raise Refused("eldennet.dll %s the file that changes numbers in the game, and this package has %s" % (
             ("doesn't know", "it") if kinds else ("knows", "none")))
+    if ANSWERS in data and (kind == "player" or not ANSWERS_MAY):
+        raise Refused("eldennet.dll answers the game's own lists by keys (O286)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
     check_says_who(name, data)

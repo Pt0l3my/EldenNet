@@ -338,6 +338,21 @@ class PlayTest(unittest.TestCase):
         a = answer(PLAYED + "ELDENNET wares what=tables state=off miss=3 table=27 t=30000\n")
         self.assertIn("The game's tables of goods were refused (check 3 of table 27).", a)
 
+    def test_the_games_keys_pressed_for_the_player(self):
+        self.assertNotIn("own keys pressed", answer(PLAYED))
+        rows = ["own_answer what=begun id=1 line=1 lines=3 lit=0", "own_answer what=tap how=unread",
+                "own_answer what=over id=1 how=done taps=3 ms=410 why=done", "own_answer what=begun id=2 line=0 lines=2 lit=0",
+                "own_answer what=over id=2 how=done taps=1 ms=180 why=done", "own_answer what=begun id=3 line=1 lines=2 lit=0",
+                "own_answer what=over id=3 how=player taps=1 ms=90 why=by_hand"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("The game's own keys pressed for the player: 3 answers begun, 5 taps; chosen after 410 ms in the middle and "
+                  "410 at most; how they ended: chosen, and the game said so 2, the player pressed something 1.",
+                  "Taps that came to nothing: the game never read it 1."):
+            self.assertIn(s, a)
+        self.assertNotIn("chose another line", a)
+        a = answer(PLAYED + "ELDENNET own_answer what=over id=1 how=wrong taps=2 ms=300 why=by_hand t=30000\n")
+        self.assertIn("The game chose another line than the one that was lit for the player", a)
+
     def test_the_games_own_choices(self):
         self.assertNotIn("Windows of choices", answer(PLAYED))
         w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"

@@ -325,6 +325,14 @@ class Package(unittest.TestCase):
         self.eldennet("player", "0.1.0", EN_HAND_PLAY="turn")
         self.refused("EN_HAND_PLAY must be empty")
 
+    def test_the_keys_that_answer_the_games_lists(self):
+        """In no package before the game's list was seen to take its keys that way (O286), and never in a player's."""
+        for kind, label in (("play", "0.1.0-prealpha.3"), ("player", "0.1.0")):
+            self.eldennet(kind, label, dll=build.SPECIAL_BUILD if kind == "play" else b"", EN_ANSWERS="ON")
+            self.refused("EN_ANSWERS must be off", kind)
+            self.eldennet(kind, label, dll=(build.SPECIAL_BUILD if kind == "play" else b"") + build.ANSWERS)
+            self.refused("answers the game's own lists by keys", kind)
+
     def test_the_wrong_graceui(self):
         self.graceui(version="0.2.1")
         self.refused("pinned to %s" % VERSION)

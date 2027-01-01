@@ -87,12 +87,12 @@ def say_commit(commit, place=PLACE):
 
 def options(label, probe, talk="off", hand=""):
     """What the build is told. A release never follows the game's own talk by itself (EN_GAME_TALK, O267), and changes no
-    number in the game (EN_HAND_PLAY)."""
+    number in the game (EN_HAND_PLAY); nor does any build answer the game's lists yet (EN_ANSWERS, O286)."""
     if talk != "off" and not probe:
         raise Refused("--talk is a test build's alone")
     if hand and not probe:
         raise Refused("--hand is a test build's alone")
-    return ["-DEN_HAND=" + ("ON" if hand else "OFF"), "-DEN_HAND_PLAY=" + hand,
+    return ["-DEN_HAND=" + ("ON" if hand else "OFF"), "-DEN_HAND_PLAY=" + hand, "-DEN_ANSWERS=OFF",
             "-DEN_WITH_CURL=OFF", "-DEN_BUILD_TESTS=OFF", "-DEN_PROBE=" + ("ON" if probe else "OFF"),
             "-DEN_GAME_TALK=" + talk, "-DEN_VERSION_LABEL=" + label]
 

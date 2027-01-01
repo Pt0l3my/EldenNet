@@ -39,7 +39,7 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
-    "answer_held", "own_list", "wares", "said_again", "game_question",
+    "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -397,6 +397,11 @@ WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen",
            "only": "no other has so many lines"}
 UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
           "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
+# How an answer given by the game's own keys ended, and what became of a tap that didn't arrive.
+KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went first", "changed": "it was another window "
+              "by then", "lost": "the light didn't go where it was sent", "player": "the player pressed something",
+              "refused": "the player hasn't allowed it in GraceUI", "late": "out of time", "wrong": "another line was chosen"}
+TAPS_LOST = {"unread": "the game never read it", "player": "the player pressed a key first", "stopped": "GraceUI stopped it"}
 
 
 def windows(run):
@@ -441,6 +446,20 @@ def windows(run):
             said.append(f"Choices made for the player: {n('asked')} begun, {len(done)} came about" +
                         (f", the slowest after {done[-1]} ms" if done else "") +
                         f"; left to the player's own hand: {n('by_hand')}.")
+
+    keys = [f for k, f, _ in run if k == "own_answer"]
+    over = [f for f in keys if f.get("what") == "over"]
+    if keys:
+        taps, ms = [number(f, "taps") for f in over], sorted(number(f, "ms") for f in over if f.get("how") == "done")
+        s = (f"The game's own keys pressed for the player: {sum(f.get('what') == 'begun' for f in keys)} answers begun, "
+             f"{sum(taps)} taps" + (f"; chosen after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""))
+        said.append(s + "; how they ended: " + (counts(over, "how", KEYS_ENDED) or "none did") + ".")
+        lost = counts([f for f in keys if f.get("what") == "tap"], "how", TAPS_LOST)
+        if lost:
+            said.append(f"Taps that came to nothing: {lost}.")
+        if any(f.get("how") == "wrong" for f in over):
+            said.append("The game chose another line than the one that was lit for the player: what is known of its window "
+                        "is wrong, and no more was pressed until the next start.")
     return said
 
 
