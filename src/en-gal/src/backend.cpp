@@ -184,6 +184,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       thing.icon = of->sheet.field("icon");
       thing.group = of->sheet.field("group");
       thing.order = of->sheet.field("order");
+      thing.sell = of->sheet.field("sell");
       thing.layout = &*of;
       thing.kind = of->kind;
       for (const auto* const tables : {&of->infos, &of->words}) {

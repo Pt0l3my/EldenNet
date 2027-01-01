@@ -779,6 +779,7 @@ FG::TableVaultImp* make_table_vault() {
       // The stall's own stand in the table's order; the others are of six groups, and the last group comes first.
       row->group = static_cast<std::uint8_t>(i == 2 ? 12 : i < 8 ? 0 : 20 + i % 6);
       row->order = static_cast<std::int32_t>(i < 8 ? 1 + i : 1000 * (6 - i % 6) + i);
+      row->sell = std::array{10, 20, -1, 10, 0, 50, 5, 10}[i % 8];
     }
     put(FG::kGoodsSlot, goods);
   }
