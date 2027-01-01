@@ -741,7 +741,7 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
     CHECK(r.problems[0].where.rfind("floating.", 0) == 0);
     CHECK(r.settings.floating == FloatingSettings{});
   }
-  const auto edited = edit_settings("[chat]\nwidth = 30\n",
+  const auto edited = edit_settings("[chat]\nsize = 100\nwidth = 30\n",
                                     {SettingsEdit{"floating.size", false, false, {}, true, 125.0},
                                      SettingsEdit{"floating.height", false, false, {}, true, 0.3},
                                      SettingsEdit{"floating.name", false, true, {}, false, 0},
@@ -811,7 +811,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
     if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
   }
   CHECK(edits.size() == 6);
-  const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
+  const auto edited = edit_settings("[chat]\nsize = 100\nwidth = 30\n", edits, false);
   REQUIRE(edited.ok);
   CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
   VoiceSettings by_edits;
@@ -849,7 +849,8 @@ TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no
     CHECK(parse_settings(bad, false).refused);
   }
   const EditedSettings e =
-      edit_settings("schema = 2\n[chat]\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}}, false);
+      edit_settings("schema = 2\n[chat]\nsize = 100\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}},
+                    false);
   REQUIRE(e.ok);
   const LoadedSettings back = parse_settings(e.text, false);
   CHECK(back.settings.setup_done);

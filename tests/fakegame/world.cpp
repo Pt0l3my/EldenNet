@@ -924,17 +924,19 @@ void turn_body(FG::Actor& actor, std::uint32_t how, std::uint64_t frame) {
   float* const pos = parts->motion->pos;
   pos[0] = 100.0f, pos[1] = 12.0f, pos[2] = 200.0f;
   const auto put = [](float (&to)[4], const std::array<float, 4>& is) { std::copy(is.begin(), is.end(), to); };
+  const bool follows = whose == part && (how == 1 || how == 4);
   if (whose != part) {
     whose = part;
     drawn = last = kRest;
     told = 0;
     put(part->turns[1], kRest);
-  } else if (how == 1 || how == 4) {
+  } else if (follows) {
     std::copy_n(parts->motion->turns[0], 4, drawn.begin());
   } else if (how == 3 && !std::equal(last.begin(), last.end(), part->turns[1])) {
     std::copy_n(part->turns[1], 4, drawn.begin());
   }
-  put(parts->motion->turns[0], drawn);
+  // Not written back where it was just read: one who turned them meanwhile would find the way of a moment ago.
+  if (!follows) put(parts->motion->turns[0], drawn);
   put(parts->motion->turns[1], how == 1 || how == 4 ? last : drawn);
   constexpr std::array<float, 4> kNone{};
   put(part->turns[0], how == 4 ? kNone : drawn);
@@ -2215,6 +2217,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell
     // between the two writings took it for one (the call-out's box shut by itself, once in a full check).
     if (o.foe_ahead != 0 && i + 1 == o.foe_actor && w.world_s > 0.0f) continue;
+    // And the one whom turn_body places: a look between the two found them ten metres off, and let go of them.
+    if (o.turns != 0 && i == 2) continue;
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
