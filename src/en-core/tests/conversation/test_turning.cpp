@@ -15,7 +15,7 @@ const proto::ChrHandle kGuide{0x500}, kOther{0x600};
 struct Road {
   Turning turning;
   std::optional<proto::ChrHandle> partner;
-  bool free = true, may = true, calm = true;
+  bool spoke = true, free = true, may = true, calm = true;
   proto::Chr guide, other;
   bool listed = true;
 
@@ -30,9 +30,9 @@ struct Road {
     proto::WorldSnapshot s;
     (void)s.chars.try_push_back(other);
     if (listed) (void)s.chars.try_push_back(guide);
-    return turning.step({&s, partner, free, may, calm});
+    return turning.step({&s, partner, spoke, free, may, calm});
   }
-  TurnOrder between() { return turning.step({nullptr, partner, free, may, calm}); }  // a step without a look
+  TurnOrder between() { return turning.step({nullptr, partner, spoke, free, may, calm}); }  // a step without a look
   TurnOrder looks(int n) {
     for (int i = 1; i < n; ++i) look();
     return look();
@@ -62,6 +62,19 @@ TEST_CASE("turning: the one talked with, who stands free, for as long as the tal
   sits.free = false;  // sits, leans, or nobody knows
   sits.partner = kGuide;
   CHECK(sits.looks(5) == kNobody);
+}
+
+TEST_CASE(
+    "turning: nobody turns to a box that opens: they do with their first words, and stay so while the talk lasts") {
+  Road r;
+  r.partner = kGuide;
+  r.spoke = false;
+  CHECK(r.looks(100) == kNobody);
+  r.spoke = true;
+  CHECK(r.between() == kNobody);
+  CHECK(r.look() == kFaces);
+  r.spoke = false;  // whoever spoke last counts where one begins, and for nothing else
+  CHECK(r.looks(100) == kFaces);
 }
 
 TEST_CASE("turning: nobody who is far, down, asleep, called, switched off, or resting in a pose") {

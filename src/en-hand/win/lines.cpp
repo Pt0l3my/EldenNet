@@ -72,7 +72,7 @@ Kind open_lines(Shared& shared, Api& api) noexcept {
   g_shared = &shared;
   g_rows = new (room) ledger::HeldRows{shared.memory};
   api.lines = &kLines;
-  return {&tick, &heard, &stop, &stopped};
+  return {&tick, nullptr, &heard, &stop, &stopped};
 }
 
 }  // namespace en::hand

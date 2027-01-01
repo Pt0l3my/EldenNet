@@ -1,9 +1,11 @@
-// The person one talks with turned to the player (O261, the owner's "Add turning people"): only in the eldennet.dll of a
-// build with EN_HAND_TURN. The core names who, and until when (Outputs::turn, on T6); en-shell's Facing, on the thread
-// that reads the game, makes of it which way and when anew, from where the two stand (en-gal's body_facing); and
+// The person one talks with turned to the player (O261, the owner's "Add turning people"): only in the eldennet.dll of
+// a build with EN_HAND_TURN. The core names who, and until when (Outputs::turn, on T6); en-shell's Facing, on the
+// thread that reads the game, makes of it which way and when anew, from where the two stand (en-gal's body_facing); and
 // eldennet-hand.dll alone writes, looks at the place again before each step, and gives them back two seconds after
 // nobody has called.
 //
+// - That thread is the game's own frame, so nothing it calls may wait: the file takes an order and looks at the place
+//   by itself. Until 2027-01-01 the frame waited for those looks, up to 24 ms twenty times a second.
 // - The file is loaded when the switch is first on in a world, and never before: with it off, nothing here runs.
 // - An order that T6 doesn't give again within a second is over, and so is everything out of the world.
 //
@@ -63,6 +65,7 @@ struct Turned {
   Want want;
   std::uint64_t want_us = 0, looked_us = 0;
   std::int32_t held = -1;  // the turn under way
+  std::optional<News> begun;  // asked for, and not yet looked at by the file
   bool late = false;       // the order ran out
   const char* why = "file";  // what ended it: the file by itself, unless one of ours did
 
@@ -122,10 +125,20 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   if (in.order.body) body = backend.body_facing(gt, *in.order.body);
   if (body) in.body = Facing::In::Body{body->feet, body->is, body->head_m};
   in.open = t.turn.open_now() != 0;
-  if (t.held >= 0 && !in.open) {
+  if (t.held >= 0 && (t.begun || !in.open)) {
     News over{.id = t.held, .over = true, .why = t.why};
-    if (t.turn.told(t.held, &over.told) != 0) (void)t.news.try_push(over);
-    t.held = -1;
+    const std::int32_t no = t.turn.refused(t.held);           // the file's own look spoke against it
+    const bool known = t.turn.told(t.held, &over.told) != 0;  // or it is under way, or over
+    if (t.begun && (known || no != 0)) {
+      if (no != 0) t.begun->id = no;
+      (void)t.news.try_push(*t.begun);
+      t.begun.reset();
+    }
+    if (!in.open) {
+      if (known) (void)t.news.try_push(over);
+      t.begun.reset();
+      t.held = -1;
+    }
   }
   const FacingAsk ask = t.facing.step(in);
   if (ask.what == FacingAsk::What::Back || ask.what == FacingAsk::What::BackNow) {
@@ -153,11 +166,13 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
       if (body->head_m && *body->head_m > 0) {
         begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
       }
-      (void)t.news.try_push(begun);
-      if (begun.id >= 0) {
-        t.held = begun.id;
-        t.why = "file";
+      if (begun.id < 0) {
+        (void)t.news.try_push(begun);
+        break;
       }
+      t.begun = begun;
+      t.held = begun.id;
+      t.why = "file";
       break;
     }
   }

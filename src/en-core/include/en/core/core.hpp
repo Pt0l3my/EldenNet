@@ -689,7 +689,7 @@ class Core {
                  const proto::LlmEvent* own_llm, Outputs& out);
   void run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
   void follow_game_talk(Mono at);
-  void run_turning(bool fresh, Outputs& out);
+  void run_turning(Mono at, bool fresh, Outputs& out);
   void run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui, const proto::LlmEvent* llm,
                     Outputs& out);
   [[nodiscard]] std::optional<TakenPerson> taken_person(proto::ChrHandle who) const;
@@ -864,6 +864,7 @@ class Core {
   TalkWatch rows_watch_;   // with whom a talk of the game's runs, for the list and the question
   proto::ChrHandle game_talk_with_;  // nobody: none runs
   Turning turning_;                  // whom the game's body is turned for (O261)
+  std::optional<std::pair<proto::ChrHandle, Mono>> told_us_;  // who spoke to the Tarnished last, and until when
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   std::string beside_;                 // the name on the screen beside them

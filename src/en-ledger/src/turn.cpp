@@ -50,10 +50,13 @@ bool Turner::guarded(const TurnAsk& ask) noexcept {
   return true;
 }
 
-bool Turner::read_all(const TurnAsk& ask, Found& found) noexcept {
+bool Turner::read_all(const TurnAsk& ask, Found& found, std::uint64_t now_us, bool anew) noexcept {
+  const bool asks = anew || rules_.plain_us == 0 || now_us - std::min(now_us, plain_at_us_) >= rules_.plain_us;
   for (std::uint32_t i = 0; i < ask.copies; ++i) {
-    if (!memory_.plain(ask.address[i], sizeof(Heading)) || !memory_.read_heading(ask.address[i], found[i])) return false;
+    if (asks && !memory_.plain(ask.address[i], sizeof(Heading))) return false;
+    if (!memory_.read_heading(ask.address[i], found[i])) return false;
   }
+  if (asks) plain_at_us_ = now_us;
   return true;
 }
 
@@ -75,7 +78,7 @@ std::int32_t Turner::open(const TurnAsk& ask, std::uint64_t now_us) noexcept {
   if (open_now() || (rules_.most != 0 && taken_ >= rules_.most)) return no(No::Full);
   if (!guarded(ask)) return no(No::Unguarded);
   Found found;
-  if (!read_all(ask, found)) return no(No::NotPlain);
+  if (!read_all(ask, found, now_us, true)) return no(No::NotPlain);
   const float way = way_of(ask.rest[0]);
   for (std::uint32_t i = 0; i < ask.copies; ++i) {
     if (!same_bits(found[i], ask.rest[i]) || !near_to(found[i], way, kAlike)) return no(No::NotAtRest);
@@ -118,7 +121,7 @@ void Turner::step(std::uint64_t dt_us) noexcept {
 // What stood there goes back, wherever ours still stands and it is still theirs.
 void Turner::let_go(TurnEnd how, std::uint64_t now_us) noexcept {
   Found found;
-  if (!guarded(ask_) || !read_all(ask_, found)) {
+  if (!guarded(ask_) || !read_all(ask_, found, now_us)) {
     how = TurnEnd::Gone;
   } else {
     for (std::uint32_t i = 0; i < ask_.copies; ++i) {
@@ -155,7 +158,7 @@ void Turner::tick(std::uint64_t now_us) noexcept {
   if (at_->end == TurnEnd::Open && over) back(false, now_us);
   if (at_->end == TurnEnd::Leaving && now_us - leaving_us_ > rules_.leave_us) return let_go(TurnEnd::Back, now_us);
   Found found;
-  if (!guarded(ask_) || !read_all(ask_, found)) return let_go(TurnEnd::Gone, now_us);
+  if (!guarded(ask_) || !read_all(ask_, found, now_us)) return let_go(TurnEnd::Gone, now_us);
   ++at_->looks;
   for (std::uint32_t i = 0; i < ask_.copies; ++i) {
     if (!upright(found[i])) return let_go(TurnEnd::Gone, now_us);

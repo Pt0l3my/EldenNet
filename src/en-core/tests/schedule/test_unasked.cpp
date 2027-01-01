@@ -26,6 +26,7 @@ constexpr std::uint8_t kFriend = 1;             // a team that is no foe's
 constexpr std::uint32_t kJar = 44909000;        // alexander, in the hole he calls from
 constexpr std::uint32_t kTree = 41109010;       // boc, a bush by the road
 constexpr std::uint32_t kSorcerer = 523250000;  // rogier
+constexpr std::uint32_t kStands = 523200079;    // roderika, whose body of this row stands free
 
 struct Meeting {
   Core core;
@@ -40,11 +41,13 @@ struct Meeting {
   std::uint32_t loads = 7;
   std::size_t asked = 0;   // the model calls sent
   std::string words;       // the newest one's
+  std::optional<proto::ChrHandle> turned;  // whom the newest step turns to the Tarnished
   std::vector<proto::RequestId> open;
   proto::PageId shown{};
 
   void feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
+    turned = o.turn.body;
     asked += o.requests.size();
     for (const proto::LlmRequest& r : o.requests) {
       open.push_back(r.id);
@@ -155,6 +158,29 @@ struct Meeting {
 };
 
 }  // namespace
+
+TEST_CASE("unasked: who speaks first turns to the Tarnished for it, and not before; and a little after, no more") {
+  Meeting s;
+  Behaviour b;
+  b.features.turns = true;
+  s.core.set_behaviour(b);
+  s.start();
+  s.row = kStands;
+  Mono begun = 0, over = 0;
+  for (const Mono end = s.t + 60'000; s.t < end && over == 0;) {
+    s.run(250);
+    if (begun == 0 && s.turned) {
+      begun = s.t;
+      CHECK(s.asked > 0);  // it is for the line, not for being near
+      CHECK(s.shown != proto::PageId{});
+    }
+    if (begun != 0 && !s.turned) over = s.t;
+  }
+  CHECK(begun != 0);
+  CHECK(over >= begun + 4'000);
+  CHECK(over <= begun + 20'000);
+  CHECK_FALSE(s.talking());
+}
 
 TEST_CASE("unasked: one who calls out while the Tarnished talks with them: the talk goes on after the call") {
   Meeting s;

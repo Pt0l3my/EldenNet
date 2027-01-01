@@ -522,6 +522,7 @@ void Core::take_content(ContentParts parts) {
   question_.clear();
   way_.clear();
   turning_ = {};
+  told_us_.reset();
   callout_.clear();
   heard_.clear();
   deeds_.clear();
@@ -758,6 +759,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           question_.clear();
           way_.clear();
           turning_ = {};
+          told_us_.reset();
           rows_watch_.clear();
           game_talk_with_ = {};
           callout_.clear();
@@ -1100,7 +1102,6 @@ Outputs Core::step(CoreInput input, Mono now) {
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
-  run_turning(snapshot != nullptr, out);
   if (was == Phase::InWorld && state_.phase == Phase::Title) {
     // Out of the world with no loading screen between: a talk ended just above, and its end is in the file, with the
     // stage it was held at, before the file closes and the flags are forgotten. The game shows one, so a talk ends a
@@ -1132,6 +1133,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     visits_.leave();
     out.ui.barks.clear();
   }
+  run_turning(at, snapshot != nullptr, out);  // after whoever may speak on this step
   hear(at, out);
   track_barks(out);
   if (!contain(Part::Memories, at, out, [&] { run_memory(at, out); })) let_go_memories(at, out);
@@ -1726,7 +1728,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   show_visit(out);
   show_own_portrait(out);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
-  for (const OwnSaid& s : b.own.said) own_said(s, out);
+  for (const OwnSaid& s : b.own.said) {
+    own_said(s, out);
+    if (s.to_tarnished) told_us_.emplace(s.speaker, at);
+  }
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
   if (!b.own.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
@@ -1957,6 +1962,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   changes_after_talk(out);  // the talk they waited for has just ended, its last lines written above
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  if (const auto* shown = ui != nullptr ? std::get_if<proto::UiEvent::PageShown>(&ui->event) : nullptr;
+      shown != nullptr && out.ui.page && out.ui.page->id == shown->page && conversation_.body().raw != 0) {
+    told_us_.emplace(conversation_.body(), at);
+  }
   want_rows(out);
   ask_goods(ui);
   person_menu(out);
@@ -2098,13 +2107,18 @@ Pose Core::pose_of(const proto::Chr& c) const {
   return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
 }
 
-void Core::run_turning(bool fresh, Outputs& out) {
+void Core::run_turning(Mono at, bool fresh, Outputs& out) {
   Turning::In in;
   if (fresh && last_) in.fresh = last_.get();
   const proto::ConvState talk = conversation_.state();
   if (talk != proto::ConvState::Closed && talk != proto::ConvState::Ending && conversation_.body().raw != 0) {
     in.partner = conversation_.body();
   }
+  if (told_us_ && out.ui.page && out.ui.page->kind == proto::PageKind::Speech) told_us_->second = at;  // still said
+  if (told_us_ && in.partner != told_us_->first && at >= told_us_->second + kTurnSaidMs) told_us_.reset();
+  if (!in.partner && told_us_)
+    in.partner = told_us_->first;  // who spoke up by themselves, or has just had the last word
+  in.spoke = told_us_ && in.partner == told_us_->first;
   in.calm = !conversation_.danger() && !scene_.on();
   in.may = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && game_talk_with_.raw == 0;
   // A line of the game's own from the one who is turned, whoever began it: its talk may turn them itself.

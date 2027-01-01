@@ -1,6 +1,7 @@
 // Somebody turned to the Tarnished, from the talk to the heading in memory (O261): the core's order (Turning), the
-// shell's rule (Facing) and the writer (en-ledger's Turner, by play's rules) together, each at the pace of its own thread,
-// over one body of the test's own. The steps between them are turned.cpp's: what is asked of the writer, and when.
+// shell's rule (Facing) and the writer (en-ledger's, by play's rules, behind its post) together, each at the pace of
+// its own thread, over one body of the test's own. The steps between them are turned.cpp's: what is asked of the
+// writer, and when.
 #include <doctest.h>
 
 #include <algorithm>
@@ -12,7 +13,7 @@
 #include <random>
 
 #include "en/core/turning.hpp"
-#include "en/ledger/turn.hpp"
+#include "en/ledger/turn_post.hpp"
 #include "en/shell/facing.hpp"
 
 using namespace en;
@@ -24,6 +25,7 @@ namespace {
 
 constexpr std::uint64_t kHandleAt = 0x100008, kLeadAt = 0x110068, kPart = 0x120000, kPlace = kPart + 0x50;
 constexpr std::uint64_t kLookMs = 50, kOrderMs = 1'000, kSnapshotMs = 250;  // turned.cpp's two, and the reader's pace
+constexpr std::uint64_t kStepMs = 6;  // the writer's: its wait, and what a write takes
 const proto::ChrHandle kGuide{0x500};
 
 bool same(const Heading& a, const Heading& b) {
@@ -53,7 +55,8 @@ struct Body final : ledger::Memory {
 
 struct World {
   Body body;
-  ledger::Turner turner{body, ledger::kPlayTurn};
+  ledger::TurnPost turner;
+  ledger::TurnWork writer{body, ledger::kPlayTurn};
   core::Turning turning;
   Facing facing;
   // What the world is, for a test to change.
@@ -86,7 +89,7 @@ struct World {
     guide.handle = kGuide;
     guide.dist_m = at_m;
     (void)s.chars.try_push_back(guide);
-    want = turning.step({&s, talks ? std::optional(kGuide) : std::nullopt, free, may, calm});
+    want = turning.step({&s, talks ? std::optional(kGuide) : std::nullopt, talks, free, may, calm});
     want_ms = ms;
   }
   void look() {  // the reading thread's
@@ -102,8 +105,8 @@ struct World {
     switch (a.what) {
       case What::Nothing: break;
       case What::Aim: turner.aim(a.to); break;
-      case What::Back: turner.back(false, ms * 1'000); break;
-      case What::BackNow: turner.back(true, ms * 1'000); break;
+      case What::Back: turner.back(false); break;
+      case What::BackNow: turner.back(true); break;
       case What::Open: {
         ledger::TurnAsk ask;
         ask.guards = 2;
@@ -113,7 +116,7 @@ struct World {
         ask.address[0] = kPlace;
         ask.rest[0] = body.now;
         ask.to = a.to;
-        held = turner.open(ask, ms * 1'000);
+        held = turner.open(ask);
         ++(held >= 0 ? opens : refused);
         break;
       }
@@ -124,7 +127,7 @@ struct World {
       ++ms;
       if (ms % kSnapshotMs == 0) core_step();
       if (reads && ms % 10 == 0) look();
-      turner.tick(ms * 1'000);
+      if (ms % kStepMs == 0) turner.give(writer.step(turner.take(), ms * 1'000));
     }
   }
 };

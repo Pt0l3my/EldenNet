@@ -3,7 +3,8 @@
 # under the game's own menus; the camera turns with the right mouse button held; the kinds of goods are few and in order;
 # and "Buy in the shop" and Sell lead into the game's own pages (O286 as widened on 2027-01-01): EldenNet presses the
 # game's talk key once and chooses the entry, through GraceUI's filter, which the player allows first. What is bought or
-# sold there is the player's own press. On a character made for tests, and what can go wrong is told beforehand. In a
+# sold there is the player's own press. And by their notes on prealpha.24, people turn when they speak, not when the
+# chat box opens (O261), and the game stays smooth meanwhile. On a character made for tests, and what can go wrong is told beforehand. In a
 # copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
 # more than two minutes. ASCII alone.
 schema = 1
@@ -89,6 +90,22 @@ do = "Press B, click Sell, and walk away from him at once."
 should = "Nothing opens, or the game's list stands there and you leave it as ever. Nothing is pressed later on. Write into the note what came."
 button = "Nothing later"
 minutes = 1
+
+[[step]]
+title = "He turns when he speaks"
+where = "Limgrave, beside White Mask Varre, a few steps from the grace The First Step. First the menu, F5: Behaviour, Conversation."
+do = "Turn on People turn to you when they speak, and close the menu. Stand a little to his side, press B, and wait a moment. Then send him a line, and walk slowly round him while he answers and after it."
+should = "The chat box alone does not turn him. With his first words he turns to you, body and head, and follows you as you go round. The picture stays as smooth as before he turned; write if it does not."
+button = "With his first words"
+minutes = 2
+
+[[step]]
+title = "And when he begins"
+where = "Beside White Mask Varre, a few steps from the grace The First Step, with the chat box closed."
+do = "Let him turn back first. Then stay near him, to his side, and say nothing, for up to two minutes, until he says something to you by himself. If he says nothing in that time, go on."
+should = "He turns to you as he speaks, and turns back a few seconds after his line."
+button = "He turned for it"
+minutes = 2
 
 [[step]]
 title = "How large you want them"

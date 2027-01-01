@@ -32,7 +32,7 @@ TurnOrder Turning::step(const In& in) {
   if (in.fresh == nullptr) return {body_, false};
   const proto::Chr* const c = find(*in.fresh, *in.partner);
   if (!body_) {
-    if (in.free && c != nullptr && fit(*c) && c->dist_m <= kTurnBeginM) body_ = in.partner;
+    if (in.spoke && in.free && c != nullptr && fit(*c) && c->dist_m <= kTurnBeginM) body_ = in.partner;
     return {body_, false};
   }
   if (c == nullptr) {

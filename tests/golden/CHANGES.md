@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2027-01-01 `tests/pages/golden/behaviour.conversation-1920x1080.txt`: People turn to you when they speak, in place of
+  while you talk, and its help (the owner's notes on prealpha.24, O261).
 - 2027-01-01 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt` and the browser's
   text of the closed game: the two size settings with their small pictures (0024 §10), 108 settings in the report, and
   the chat box's width of 35 at first, for a box of three quarters; drawn by GraceUI 0.2.201.

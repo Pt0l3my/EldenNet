@@ -1,16 +1,20 @@
 #pragma once
-// Whom the game's body is turned for (O261): the one the Tarnished talks with turns to them, as long as the talk lasts.
-// This says who and until when; which way, how fast and by which place in the game is the shell's (its `facing`), and
-// the writing is done by a file of its own. A person is turned only where nothing speaks against it:
+// Whom the game's body is turned for (O261): the one who speaks to the Tarnished turns to them. This says who and until
+// when; which way, how fast and by which place in the game is the shell's (its `facing`), and the writing is done by a
+// file of its own. A person is turned only where nothing speaks against it:
 //
-// - **Only who is known to stand free** (`pose = "free"` of their body's row, identity/personas.toml). Who sits, leans or
-//   lies is left alone (the owner, 2026-12-28), and so is everybody of whom it isn't known: no number of the game's tells
-//   who leans.
-// - **Only at peace**: a talk of ours with them is open, the Tarnished is near, and there is no fight, no filmed scene
-//   and no talk of the game's own.
+// - **Only who is known to stand free** (`pose = "free"` of their body's row, identity/personas.toml). Who sits, leans
+// or
+//   lies is left alone (the owner, 2026-12-28), and so is everybody of whom it isn't known: no number of the game's
+//   tells who leans.
+// - **Only once they speak** (the owner, 2027-01-01: "NPCs should only turn when they speak to me, not when the player
+//   uses chatbox"): from the first page of theirs in a talk of ours, until the talk ends; and for a line to the
+//   Tarnished that nobody asked for, until a little after it is over. A box that opens turns nobody.
+// - **Only at peace**: the Tarnished is near, and there is no fight, no filmed scene and no talk of the game's own.
 // - **One look without them ends nothing**: the list of who is near was missing somebody in 12 of 659 looks, while the
 //   game filled it.
-// - **The talk's end is the turn's**: they are given back with it, by the slide of the feet that turned them. A fight or a
+// - **The end of it is the turn's**: they are given back with it, by the slide of the feet that turned them. A fight or
+// a
 //   scene that begins while somebody is turned, or on their way back, gives them back at once: in one write, and then
 //   nothing more is written.
 //
@@ -18,16 +22,18 @@
 #include <cstdint>
 #include <optional>
 
+#include "en/core/gate.hpp"
 #include "en/proto/snapshot.hpp"
 
 namespace en::core {
 
 inline constexpr float kTurnBeginM = 5.0f;     // the Tarnished stands so near when it begins
 inline constexpr float kTurnLeaveM = 8.0f;     // and is let go of beyond this
+inline constexpr Mono kTurnSaidMs = 4'000;     // after the last of a line nobody asked for, or of a talk, is off
 inline constexpr std::uint32_t kTurnMisses = 2;  // snapshots without them, one after another, before they count as gone
 
-// Why nobody is to be turned, for the log: the switch, the world or a talk of the game's own; a fight or a scene; no talk
-// of ours; another one's; not among who is near any more; no body to turn now; gone too far off.
+// Why nobody is to be turned, for the log: the switch, the world or a talk of the game's own; a fight or a scene;
+// nobody speaks to the Tarnished; another one's; not among who is near any more; no body to turn now; gone too far off.
 enum class TurnNot : std::uint8_t { None, MayNot, Danger, NoTalk, Another, Missing, Unfit, Far };
 inline constexpr const char* kTurnNot[] = {"none", "may_not", "danger", "no_talk", "another", "missing", "unfit", "far"};
 
@@ -44,7 +50,8 @@ class Turning {
  public:
   struct In {
     const proto::WorldSnapshot* fresh = nullptr;  // a new one; else null
-    std::optional<proto::ChrHandle> partner;      // whom a talk of ours is open with
+    std::optional<proto::ChrHandle> partner;      // whom a talk of ours is open with, or who spoke up just now
+    bool spoke = false;                           // and has said something of ours to the Tarnished in it
     bool free = false;                            // their body is known to stand free
     bool may = false;                             // switched on, in the world, and no talk of the game's own
     bool calm = false;                            // no fight and no filmed scene

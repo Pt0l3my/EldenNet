@@ -1176,14 +1176,14 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
-# Who is spoken to turns to the player (O261). On the pages of a build that can turn somebody, and there alone (Does).
+# Who speaks to the player turns to them (O261). On the pages of a build that can turn somebody, and there alone (Does).
 [[setting]]
 key = "features.turns"
 type = "bool"
 default = false
-label = "People turn to you while you talk"
-help = "Someone who stands free turns their body to you as you walk round them. EldenNet sets which way they face in the running game, and nothing else of it, and lets go after the talk. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once."
-synonyms = ["turn", "face", "facing", "body", "attentive", "look at me", "features"]
+label = "People turn to you when they speak"
+help = "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them until the talk is over. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once."
+synonyms = ["turn", "face", "facing", "body", "attentive", "look at me", "while you talk", "features"]
 home = "behaviour.conversation"
 effect = "now"
 availability = "live"

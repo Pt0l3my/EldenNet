@@ -30,10 +30,13 @@ constinit State* g_state = nullptr;
   const HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
   for (;;) {
     DWORD wait = INFINITE;  // with nothing held there is nothing to look at
-    {
-      const Held lock(g_state->shared);
-      for (std::size_t i = 0; i < g_state->count; ++i) {
-        wait = std::min(wait, g_state->kinds[i].tick(g_state->shared.now_us()));
+    for (std::size_t i = 0; i < g_state->count; ++i) {
+      const Kind& kind = g_state->kinds[i];
+      if (kind.work != nullptr) {
+        wait = std::min(wait, kind.work(g_state->shared.now_us()));
+      } else {
+        const Held lock(g_state->shared);
+        wait = std::min(wait, kind.tick(g_state->shared.now_us()));
       }
     }
     LARGE_INTEGER in{};

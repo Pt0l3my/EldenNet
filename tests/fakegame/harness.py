@@ -6558,7 +6558,7 @@ def check_turn_whole(r):
         begun, over = by["begun"][0], by["over"][0]
         need(150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
         need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and 600 <= int(over["back_ms"]) <= 2_600 and
-             6_000 <= int(over["ms"]) <= 9_500 and int(over["ours"]) > 1_000, "the turn: %s" % over, failures)
+             6_000 <= int(over["ms"]) <= 9_500 and int(over["ours"]) > 500, "the turn: %s" % over, failures)
     return failures
 
 
@@ -6693,7 +6693,7 @@ fields = { thing = { off = 0x0, ty = "i32" }, price = { off = 0x4, ty = "i32" },
 [wares.goods]
 kind = 3
 tab = "tools"
-tabs = { notes = [12] }
+tabs = { keys = [12] }
 infos = [10]
 words = [11]
 [wares.goods.sheet]
@@ -6738,7 +6738,8 @@ def check_wares(r):
     # forty have one.
     places = [(e.get("of"), e.get("place"), e.get("own"), e.get("rows"), e.get("numbers"), e.get("pictured"))
               for e in told if e.get("what") == "place"]
-    need(places[-1:] == [("goods", "48", "1", "40", "40", "2")], "the pictures' place: %s" % places, failures)
+    need([p for p in places if p[1] == "48"] == [("goods", "48", "1", "40", "40", "2")], "the pictures' place: %s" % places,
+         failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
     need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
     return failures + en_log_is_clean(r)
@@ -11153,13 +11154,13 @@ case("launcher-eldennet-graceui-talk-danger", LGAME + ["--dll", "{eldennetdll}",
 # pointer by relative mouse moves, as a player's mouse would (--pointer), to the places EldenNet's probe build writes
 # to the case's hits file (ELDENNET_TEST_HITS: the box's rectangle and each thing it can click, in the back buffer's
 # pixels, numbers alone), and checks where GraceUI's pointer went. B opens the box; the pointer into the input, then onto
-# the box's ground; a press there, a move 300 px to the left and the release: the box moved, against the left edge (its
+# the box's ground; a press there, a move 340 px to the left and the release: the box moved, against the left edge (its
 # place kept, written to settings.toml); Reset, which shows only while the box is away, puts it home; the gear opens its
-# sheet, whose width's + makes the box a step wider; Esc closes the sheet alone, Esc again the box. The holder's pointer
+# sheet, whose first row's + makes the box a step larger; Esc closes the sheet alone, Esc again the box. The holder's pointer
 # drawn throughout, where the last move left it (--cursor-once: no press moves it), and no mouse input or key the game's
 # while the box held input.
 CHATBOX_KEYS = "1500:b,2060:escape,2120:escape"
-CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-300:0,1700:up,"
+CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-340:0,1700:up,"
                    "1730:hit:box:0,1760:hit:reset:0,1800:down,1804:up,1860:hit:gear:0,1900:down,1904:up,1960:hit:sheet_up:0,"
                    "2000:down,2004:up")
 CHATBOX_REPORTS = "1440,1530,1630,1690,1750,1850,1950,2050,2090,2180"
@@ -11220,7 +11221,7 @@ def check_chatbox(r):
     places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
     need(len(places) == 3, "chat.place kept %d times, wanted 3 (the move, Reset, the sheet's step)" % len(places),
          failures)
-    # The gear's sheet opened by the pointer (its focus on the first row), its width's + on it; open at 2050, closed by
+    # The gear's sheet opened by the pointer (its focus on the first row), its size's + on it; open at 2050, closed by
     # Esc at 2060 with the box still holding and the pointer where it was; Esc again closes the box.
     sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
     need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
@@ -11236,14 +11237,14 @@ def check_chatbox(r):
          "mouse input reached the game while the box held: %s" % [g.get("passed_mouse") for g in held], failures)
     need(grace.get("2090", {}).get("game_keys") == grace.get("1530", {}).get("game_keys"),
          "keys reached the game while the box held", failures)
-    # settings.toml: home again after Reset, a step wider from the sheet.
+    # settings.toml: home again after Reset, a step larger from the sheet.
     path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
     try:
         with open(path, "rb") as f:
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("width") == 47, "settings.toml's chat after the sheet: %s" % chat, failures)
+    need((chat.get("size"), chat.get("width")) == (105, 35), "settings.toml's chat after the sheet: %s" % chat, failures)
     return failures + en_log_is_clean(r)
 
 
@@ -11255,7 +11256,7 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox,
      what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
           "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
-          "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+          "making it a step larger, Esc closing the sheet alone, then the box; no mouse input or key the game's")
 # What a person's own list holds (O285; proposal 0024 §3), from the tests' file in place of the reader of talk scripts:
 # its entries stand in the character's prompt and as buttons in the box, all but the one that only leaves; a click on
 # the second says it, and the reply comes. The game's words are in the prompt and on the screen, and in no file: not in

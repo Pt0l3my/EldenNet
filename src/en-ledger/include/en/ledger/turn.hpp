@@ -27,6 +27,10 @@ struct TurnRules {
   std::uint64_t most_us = 0;    // until it turns back by itself; 0: it doesn't, it waits for the caller's word
   std::uint64_t leave_us = 0;   // for the way back, before it is cut short
   std::uint64_t silent_us = 0;  // of the caller
+  // How long the system's word stands that a heading lies in the game's plain data; 0: it is asked at every look. The
+  // question took some 3 ms in the running game (2027-01-01), for it is answered by walking the whole stretch of
+  // memory. The guards and the heading itself are looked at every time.
+  std::uint64_t plain_us = 0;
 };
 // The trials': a half turn in two seconds.
 inline constexpr TurnRules kTrialTurn{.most_speed = 2.0943951f,  // 120 degrees
@@ -43,7 +47,8 @@ inline constexpr TurnRules kPlayTurn{.most_speed = kTrialTurn.most_speed,
                                      .most = 0,
                                      .most_us = 0,
                                      .leave_us = kTrialTurn.leave_us,
-                                     .silent_us = kTrialTurn.silent_us};
+                                     .silent_us = kTrialTurn.silent_us,
+                                     .plain_us = 250'000};
 
 // The way a heading looks, in radians: twice the angle of its two numbers. Not brought into one round, so that a
 // heading made from it has the signs of the one it came from.
@@ -115,7 +120,7 @@ class Turner {
  private:
   using Found = std::array<Heading, TurnAsk::kCopies>;
   [[nodiscard]] bool guarded(const TurnAsk& ask) noexcept;
-  [[nodiscard]] bool read_all(const TurnAsk& ask, Found& found) noexcept;
+  [[nodiscard]] bool read_all(const TurnAsk& ask, Found& found, std::uint64_t now_us, bool anew = false) noexcept;
   void let_go(TurnEnd how, std::uint64_t now_us) noexcept;
   void step(std::uint64_t dt_us) noexcept;
 
@@ -125,7 +130,7 @@ class Turner {
   TurnTold* at_ = nullptr;  // the one under way, or the last
   TurnAsk ask_;
   float rest_way_ = 0, way_ = 0, goal_ = 0, speed_ = 0;
-  std::uint64_t since_us_ = 0, last_us_ = 0, leaving_us_ = 0, heard_us_ = 0;
+  std::uint64_t since_us_ = 0, last_us_ = 0, leaving_us_ = 0, heard_us_ = 0, plain_at_us_ = 0;
   std::uint32_t taken_ = 0;
   bool stopped_ = false;
 };

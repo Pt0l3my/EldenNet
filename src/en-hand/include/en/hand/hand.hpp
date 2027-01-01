@@ -23,9 +23,11 @@
 
 namespace en::hand {
 
-inline constexpr std::uint32_t kAbi = 2;
+inline constexpr std::uint32_t kAbi = 3;
 
-// Every call of the tables is short and may be made from any thread.
+// Every call of the tables may be made from any thread. Those of `lines` wait for the file's own look at what it holds,
+// which takes milliseconds in the running game; those of `turn`, and the three for all kinds in a file without `lines`,
+// wait for nothing (en-ledger's TurnPost).
 struct Lines {
   // For a log: counts, and never which rows or numbers.
   struct Told {
@@ -48,7 +50,9 @@ struct Lines {
 struct Turn {
   std::uint32_t size = sizeof(Turn);
   const char* mark = nullptr;
-  std::int32_t (*open)(const ledger::TurnAsk* ask) noexcept = nullptr;  // its number, or a No
+  // Its number at once, or a No where one is held still; what the file's own look says against it, `refused` tells.
+  std::int32_t (*open)(const ledger::TurnAsk* ask) noexcept = nullptr;
+  std::int32_t (*refused)(std::int32_t id) noexcept = nullptr;          // the No it got, or 0
   void (*aim)(float to) noexcept = nullptr;                             // another way wanted
   void (*back)(std::uint32_t now) noexcept = nullptr;                   // softly, or in one write
   std::uint32_t (*open_now)() noexcept = nullptr;                       // one is held, on its way back too

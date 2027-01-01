@@ -37,10 +37,13 @@ class Held {
   Shared& shared_;
 };
 
-// Called under the lock, all four.
+// Called under the lock, all but `work`.
 struct Kind {
-  // Its look at what it holds: in how many ms the next one is due, and INFINITE while it holds nothing.
+  // Its look at what it holds: in how many ms the next one is due, and INFINITE while it holds nothing. `work` in place
+  // of `tick` where the caller's frame is not to wait for it: under no lock, which it takes itself for what the two
+  // sides share, and never while it looks at the game's memory.
   DWORD (*tick)(std::uint64_t now_us) noexcept = nullptr;
+  DWORD (*work)(std::uint64_t now_us) noexcept = nullptr;
   void (*heard)(std::uint64_t now_us) noexcept = nullptr;
   void (*stop)(std::uint64_t now_us) noexcept = nullptr;
   bool (*stopped)() noexcept = nullptr;

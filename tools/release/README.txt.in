@@ -38,8 +38,8 @@ costs a few answers.
 {{/dry}}
 {{#turn}}
 ONE THING IN THE GAME CHANGES, once you turn it on: F5, Behaviour,
-Conversation, "People turn to you while you talk". While you talk with someone
-who stands free, EldenNet then writes into the running game which way their
+Conversation, "People turn to you when they speak". When someone who stands
+free speaks to you, EldenNet then writes into the running game which way their
 body faces, and gives it back when the talk ends, or at once when a fight
 begins. Nothing else is written. Play this with a character made for tests. If
 the game stops or someone stands wrong: turn it off, load the game again, and
@@ -49,8 +49,8 @@ tell us.
 {{#answers}}
 WHAT YOU SAY CAN CHOOSE IN THE GAME, once you turn it on: F5, Settings,
 Interface, "Answer the game's lists and questions in your own words". GraceUI
-asks you to allow EldenNet those keys first. When someone's list or question
-waits for you, say in the chat box what you want: EldenNet lights the line that
+passes on no such key until you allow it too: F5, GraceUI, Installed mods, The
+game's lists, EldenNet's row. When someone's list or question waits for you, say in the chat box what you want: EldenNet lights the line that
 fits and chooses it, as if you had pressed the keys yourself. It doesn't ask
 again, and it can take you wrong. Some choices are for good: they can cost you
 an item, a quest or a character. So play this with a character made for tests.
