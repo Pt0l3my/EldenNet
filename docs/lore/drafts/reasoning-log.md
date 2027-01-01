@@ -49,3 +49,31 @@ speakers. With a list of such phrases, whose words are set aside before the sear
 that the list had never seen it took the stray lines from 22 to 21. A rule was looked for and none found that would
 leave questions in earnest alone ("something like a wolf"). So the list holds the commonest, and a new one is a line of
 content.
+
+**2027-01-01 · FACT · A table of a player's own words helps with questions it has never seen.**
+`#lore #knowledge #data` refs: docs/lore/reviews/B224-a-players-own-words.md.
+
+"Level up", "boss", "HP", "loot" and "fast travel" found nothing, though the library has the line for nearly each of
+them under the land's own name: 60 of 90 such questions, put to 14 speakers, found nothing with anybody. With a table
+that leads each word to its line 12 are left, all but a few of them on purpose. On 50 fresh questions that the table had
+not seen, 20 found nothing before it and 9 after. So it carries over, as the list of turns of phrase did not (22 to
+21): a player's words are few and come again. A bare word did harm again ("teleport" and "potion" came into talk of
+other things), and only the comparison over all usual turns showed it.
+
+**2027-01-01 · FACT · What a player tells of themselves asks for nothing of the land.**
+`#lore #knowledge #prompt` refs: docs/lore/reviews/B225-what-they-tell-of-themselves.md.
+
+Single everyday words on library lines ("tailor", "dog", "servants", "death") brought the land into a talk about the
+player's own life: 57 of 84 such sentences found a line with somebody. A rule on sentences, by cue phrases ("my mother",
+"back home"), keeps only the names in them, and leaves alone whatever asks or says what is wanted. On fresh sentences it
+took 23 of 50 down to 12, and 17 of 40 to 13. Over the 21,740 usual turns 160 changed, nearly all for the better. So a
+cue for the kind of sentence carries over in part, better than a list of turns of phrase (B222), less well than a table
+of a player's words (B224).
+
+**2027-01-01 · METHOD · A prompt read whole before the test shows what the search figures hide.**
+`#lore #knowledge #prompt` refs: docs/lore/reviews/B226-four-links-fewer.md, V125.
+
+The search had been counted right for the question on growing stronger, since it found its line. The built prompt showed
+three more beside it, on a silver heart that makes a person anew, brought by a cross-link that was there for one word.
+So the count of questions that find their line says nothing of what comes along. A list of the linked entries that come
+along most often, over 542 questions and 14 speakers, found four links to drop among the 45 pairs that came up most.

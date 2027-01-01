@@ -92,3 +92,8 @@ questions when the file lands.
 - **She counts as one of the house of Caria** from the start (`[[belongs.also]]`): a daughter of its queen. With it
   she has the lines on its knights and teachers by name, and what a house of that rank knows of the land.
 - **Without** the line on Seluvis that speaks of "the same lady's service": that lady is she.
+
+## As the doll (B223, 2027-01-01)
+
+From her first answer as the doll she travels with the Tarnished and sees what they see. So she counts among the
+common folk from that stage on (`kind = "folk"`, `since('doll')`), and not before it.

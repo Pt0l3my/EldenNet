@@ -166,3 +166,11 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
 - **Who would know it:** `kind:traveller`, `kind:tarnished`, `kind:warrior`, `kind:soldier`, `kind:learned`,
   `kind:folk~rumour`. The sheet is B85.
+
+### false_walls: walls that are none
+- **Held to be so:**
+  - [WIKI] In many tombs and in some halls a stretch of wall is only a likeness. A blow makes it vanish, and a way or a
+    room lies behind it.
+- **Rests on:** the wiki on Illusory Walls; read on 2027-01-01.
+- **Leaves out:** where such walls are, and the few that other means lay bare.
+- **Who would know it:** `kind:tarnished`, `kind:robber`, `kind:traveller~rumour`. The sheet is B224.
