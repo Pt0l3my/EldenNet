@@ -187,25 +187,30 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   }
   out.bodies = seek.boolean("bodies", false).value_or(false);
   if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
+  // A list of npc rows, 1 to `most` of them, none named twice.
+  const auto rows = [&](const char* key, std::size_t most, std::vector<std::uint32_t>& into) {
+    const toml::array* const of = seek.array(key, false);
+    if (of == nullptr) return false;
+    const std::string where = seek.where(key);
+    if (of->empty() || of->size() > most) errors.add(where, "must be 1 to " + std::to_string(most) + " npc rows");
+    for (std::size_t i = 0; i < of->size() && i < most; ++i) {
+      const std::string one = toml_read::indexed(where, i);
+      const auto n = toml_read::integer_of(*of->get(i), one, errors, 1, 4'294'967'294);
+      if (!n) continue;
+      const auto row = static_cast<std::uint32_t>(*n);
+      if (std::find(into.begin(), into.end(), row) != into.end()) errors.add(one, "is named twice");
+      else into.push_back(row);
+    }
+    return true;
+  };
+  if (rows("bodies_of", kMaxBodiesOf, out.bodies_of) && !out.bodies) errors.add(seek.where("bodies_of"), "needs bodies");
   out.points = seek.boolean("points", false).value_or(false);
   if (const auto from = seek.integer("points_from", false, 8, 0xFF8)) {
     if (*from % 8 != 0) errors.add(seek.where("points_from"), "must be a multiple of 8");
     if (!out.points) errors.add(seek.where("points_from"), "needs points");
     out.points_from = static_cast<std::uint32_t>(*from);
   }
-  if (const toml::array* const of = seek.array("points_of", false)) {
-    const std::string where = seek.where("points_of");
-    if (!out.points) errors.add(where, "needs points");
-    if (of->empty() || of->size() > kMaxPointsOf) errors.add(where, "must be 1 to " + std::to_string(kMaxPointsOf) + " npc rows");
-    for (std::size_t i = 0; i < of->size() && i < kMaxPointsOf; ++i) {
-      const std::string one = toml_read::indexed(where, i);
-      const auto n = toml_read::integer_of(*of->get(i), one, errors, 1, 4'294'967'294);
-      if (!n) continue;
-      const auto row = static_cast<std::uint32_t>(*n);
-      if (std::find(out.points_of.begin(), out.points_of.end(), row) != out.points_of.end()) errors.add(one, "is named twice");
-      else out.points_of.push_back(row);
-    }
-  }
+  if (rows("points_of", kMaxPointsOf, out.points_of) && !out.points) errors.add(seek.where("points_of"), "needs points");
   out.turns = seek.boolean("turns", false).value_or(false);
   if (const toml::array* const place = seek.array("place", false)) {
     const std::string where = seek.where("place");

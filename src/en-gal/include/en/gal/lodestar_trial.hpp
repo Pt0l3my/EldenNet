@@ -1182,6 +1182,7 @@ class TapeSeek {
   static constexpr std::size_t kMaxRoots = 512, kMaxTargets = 16384, kLateReserve = 4096, kMaxParts = 32,
                                kMaxNear = 128, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256, kNearSlots = 4,
                                kNearFirst = 2, kHandSlot = kNearSlots, kSlots = kNearSlots + 1;
+  static constexpr float kNamedWithin = 100.0f;  // metres
   static constexpr std::uint32_t kSpans = 16, kMaxSpan = 0x4000, kLeastSpan = 0x40, kChildSpan = 0x800, kNoise = 200,
                                  kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 2;
   // The thirtieth round's (Engine's ruling K81, WHY§1146). A word that the text rule would take out is spared where
@@ -1255,7 +1256,8 @@ class TapeSeek {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
     float distance = -1.0f;      // the near list's (negative: none)
-    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57)
+    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57); 8: the near list
+                                   // leaves it out; 16: the job names its row, and it is seated first within kNamedWithin
     friend bool operator==(const Near&, const Near&) = default;
   };
   struct Keep {

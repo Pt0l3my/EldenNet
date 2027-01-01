@@ -884,6 +884,10 @@ class Body final : public en::gal::TaskBody {
         }
         // And the characters that a job asks for by their handles, near or not (package 61).
         if (leads_watch != nullptr && leads_watch->wants_bodies()) {
+          if (const auto* rows = bodies_of_.load(std::memory_order_acquire); rows != nullptr && !bodies_sought_) {
+            backend->seek_bodies(*rows);
+            bodies_sought_ = true;
+          }
           const std::uint64_t bodies_began = quiet_.now_us();
           backend->bodies_look(gt, alone, bodies_seen_);
           leads_watch->bodies(frame.qpc_now_us, bodies_seen_, backend->odd_slots(), quiet_.now_us() - bodies_began);
@@ -1120,6 +1124,8 @@ class Body final : public en::gal::TaskBody {
   void set_trials(Trials* trials) noexcept { trials_.store(trials, std::memory_order_release); }
 #endif
   void set_layout_watch(lodestar::LayoutWatch* watch) noexcept { layout_watch_.store(watch, std::memory_order_release); }
+  // The npc rows that the job's look goes after; the list lives for the process, and the layout watch is set after it.
+  void set_bodies_of(const std::vector<std::uint32_t>& rows) noexcept { bodies_of_.store(&rows, std::memory_order_release); }
   // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
   // T2 only ever tries): kinds never seen are left out.
   [[nodiscard]] lodestar::SummonsFound summons_read() const {
@@ -1293,6 +1299,8 @@ class Body final : public en::gal::TaskBody {
   std::array<en::gal::LayoutFelled, en::gal::ErBackend::WorldAlone::kNearOnes> layout_felled_{};
   std::array<en::gal::LayoutNearLead, en::gal::ErBackend::WorldAlone::kNearOnes> layout_leads_{};
   en::gal::BodiesSeen bodies_seen_;
+  std::atomic<const std::vector<std::uint32_t>*> bodies_of_{nullptr};  // the npc rows that the job names, for good
+  bool bodies_sought_ = false;  // the backend has them
   std::size_t layout_near_n_ = 0;
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
@@ -1307,6 +1315,12 @@ class Body final : public en::gal::TaskBody {
   en::proto::WorldSnapshot snapshot_;  // the backend's, of which only the flags are filled
   bool backend_bound_ = false;
   std::uint64_t backend_at_us_ = 0;
+
+  // Whether the job names this npc row ([seek] bodies_of).
+  [[nodiscard]] bool named(std::uint32_t row) const noexcept {
+    const auto* rows = bodies_of_.load(std::memory_order_acquire);
+    return rows != nullptr && std::find(rows->begin(), rows->end(), row) != rows->end();
+  }
 
   // One frame of the world reader, counted by the marks so far. Nothing is allocated here: the lists were sized
   // when the body was made. The position stays on this thread: only whether it moved is kept.
@@ -1510,7 +1524,14 @@ class Body final : public en::gal::TaskBody {
           const auto& one = a.near_ones[i];
           nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance,
                              static_cast<std::uint8_t>((one.on_screen ? 1u : 0u) | (one.dead ? 2u : 0u) |
-                                                       (one.summoned ? 4u : 0u))};
+                                                       (one.summoned ? 4u : 0u) | (named(one.param) ? 16u : 0u))};
+        }
+        // And those that the job's look found and the near list leaves out (round 71: an invader).
+        for (std::size_t i = 0; i < bodies_seen_.n && near_n < nears.size(); ++i) {
+          const en::gal::BodySeen& one = bodies_seen_.ones[i];
+          if (one.how != en::gal::BodySeen::kSought || one.near_too || one.at == 0) continue;
+          nears[near_n++] = {one.handle, one.at, one.entity, one.kind, one.distance,
+                             static_cast<std::uint8_t>(8u | (one.dead ? 2u : 0u) | (named(one.kind) ? 16u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
@@ -4413,9 +4434,10 @@ class Round {
         }
         layout_watch_ = new lodestar::LayoutWatch(job_->fields, en::shell::job_late_ms(*job_), job_->bodies);  // for the process
         for (std::uint32_t m = 0; m < marks_seen_; ++m) layout_watch_->mark();
+        if (!job_->bodies_of.empty()) body_->set_bodies_of(job_->bodies_of);
         body_->set_layout_watch(layout_watch_);
         log(Line("read").word("stage", "job_fields").num("fields", job_->fields.size()).num("placed", placed)
-                .num("marks", marks_seen_).flag("bodies", job_->bodies)
+                .num("marks", marks_seen_).flag("bodies", job_->bodies).num("bodies_of", job_->bodies_of.size())
                 .flag("sets", discovery_->layout().chr_sets().has_value()));
       }
       body_->set_backend(backend_);

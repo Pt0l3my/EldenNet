@@ -104,8 +104,9 @@ struct LayoutNearLead {
 // and is written nowhere.
 struct BodySeen {
   // kBar: while the bar is up, and from then on by the same handle. kCalledElsewhere: called, and of another block than
-  // the fight's place.
-  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4, kCalledElsewhere = 5 };
+  // the fight's place. kSought: of a row that the job names ([seek] bodies_of), or of an invader's
+  // type, in whatever set it stands.
+  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4, kCalledElsewhere = 5, kSought = 6 };
   enum State : std::uint8_t {
     kUnread = 0,   // the table places no sets, or a copy was refused
     kNoSet = 1,    // the set its handle names is not there, or is another place's by now
@@ -122,10 +123,14 @@ struct BodySeen {
   bool dead = false;
   std::uint8_t health = 3;
   std::optional<bool> switched_on = std::nullopt;  // as the table has it, lead or not
+  // For the recording alone, which follows whoever the near list leaves out; the tally tells neither. kFound: where
+  // the body stands in memory, and how far it is from the player, in metres (negative: not told).
+  std::uint64_t at = 0;
+  float distance = -1.0f;
 };
 
 struct BodiesSeen {
-  static constexpr std::size_t kMost = 4 + 16 + 16, kNearAsked = 8;
+  static constexpr std::size_t kMost = 4 + 16 + 16 + 16, kNearAsked = 8;
   std::array<BodySeen, kMost> ones{};
   std::size_t n = 0;
   // The eight nearest, each asked for by its handle as well: how many ended in each state, those of a place with a set

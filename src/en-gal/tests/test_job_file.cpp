@@ -165,6 +165,16 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   CHECK(of->points_of == std::vector<std::uint32_t>{41'109'010, 44'900'008});
 }
 
+TEST_CASE("job file: whose bodies the job's look goes after, in every set the game keeps") {
+  std::string from(std::ranges::find(kAllJobs, std::string_view("p64-head-v2"), &JobText::name)->text);
+  CHECK(read_job(from, kBothWords)->bodies_of.empty());
+  from.replace(from.find("bodies = true\n"), 14, "bodies = true\nbodies_of = [543430010, 533181010]\n");
+  const auto job = read_job(from, kBothWords);
+  REQUIRE_MESSAGE(job, refusal(from, kBothWords));
+  CHECK(job->bodies);
+  CHECK(job->bodies_of == std::vector<std::uint32_t>{543'430'010, 533'181'010});
+}
+
 TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
   std::uint32_t seen = 0;
   for (const auto& [name, text] : kAllJobs) {
@@ -471,6 +481,11 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
+      {"[[watch]]", "[seek]\nbodies_of = [543430010]\n[[watch]]", "seek.bodies_of: needs bodies"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\"]\nbodies = true\nbodies_of = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]",
+       "seek.bodies_of: must be 1 to 8 npc rows"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\"]\nbodies = true\nbodies_of = [7, 7]\n[[watch]]",
+       "seek.bodies_of[1]: is named twice"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
       {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
       {"[[watch]]", "[seek]\npoints_of = [41109010]\n[[watch]]", "seek.points_of: needs points"},

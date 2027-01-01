@@ -143,6 +143,7 @@ inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part
 inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
 inline constexpr std::int64_t kMaxNameEntry = 4095;
 inline constexpr std::size_t kMaxUses = 8;         // places in [seek] uses
+inline constexpr std::size_t kMaxBodiesOf = 8;    // npc rows in [seek] bodies_of (Called::rows in backend.hpp)
 inline constexpr std::size_t kMaxPointsOf = 32;    // npc rows in [seek] points_of: one person has up to fifteen, by place and time
 inline constexpr std::size_t kMaxFlags = 512;     // event flags of a job's own, all its [seek] flags ranges together
 inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
@@ -170,6 +171,9 @@ struct JobFile {
   // [seek] bodies: the characters that a great foe's bar, the talk or the set of the summoned names, and whoever is called
   // to a fight, asked for by their handles through the build's [chr_sets], near or not. It needs fields.
   bool bodies = false;
+  // [seek] bodies_of: the npc rows whose bodies are looked for as well, in every set the game keeps, whether the near list
+  // has them or not; and whoever is of an invader's type. It needs `bodies`. The tape follows a named one within 100 m.
+  std::vector<std::uint32_t> bodies_of;
   // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;

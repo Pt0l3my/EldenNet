@@ -8,6 +8,7 @@
 #include <atomic>
 #include <bitset>
 #include <cstring>
+#include <limits>
 #include <mutex>
 #include <unordered_map>
 
@@ -1223,6 +1224,13 @@ struct TapeSeek::Impl {
   // to had none and so no slot; WHY§1160), and the list's own order has those first. One that has a slot keeps it
   // while it is still told and among the kNearSlots + kNearFirst nearest; the kNearFirst nearest always have one; a
   // free slot takes the nearest that has none.
+  static bool first(const Near& n) noexcept {
+    return (n.flags & 4u) != 0 || ((n.flags & 16u) != 0 && far_of(n) < kNamedWithin);
+  }
+  // (One that the near list leaves out has no distance of the list's: a negative one of it is not told, never nearest.)
+  static float far_of(const Near& n) noexcept {
+    return (n.flags & 8u) != 0 && n.distance < 0.0f ? std::numeric_limits<float>::max() : n.distance;
+  }
   void seat() {
     std::array<std::uint16_t, kMaxNear> order{};
     std::size_t n = 0;
@@ -1231,8 +1239,8 @@ struct TapeSeek::Impl {
     }
     std::stable_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(n),
                      [&](std::uint16_t a, std::uint16_t b) {
-                       const bool one = (nears[a].flags & 4u) != 0, other = (nears[b].flags & 4u) != 0;
-                       return one != other ? one : nears[a].distance < nears[b].distance;
+                       const bool one = first(nears[a]), other = first(nears[b]);
+                       return one != other ? one : far_of(nears[a]) < far_of(nears[b]);
                      });
     const std::size_t keep = std::min<std::size_t>(n, kNearSlots + kNearFirst);
     std::array<bool, kMaxNear> seated{};
