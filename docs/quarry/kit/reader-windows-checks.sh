@@ -1,0 +1,5 @@
+S=/tmp/claude-0/s/938000856885/scratchpad; cd /home/user/en-quarry; unset TMPDIR DISPLAY; export WINEDEBUG=-all
+(cd build-cl/devkit && WINEPREFIX=$S/lane-q0 timeout 900 /usr/lib/wine/wine64 en_devkit_tests.exe > $S/logs/dk35-tests.out 2>&1; echo "exit $?" >> $S/logs/dk35-tests.out) &
+(WINEPREFIX=$S/lane-q1 python3 -I devkit/tests/library_test.py --library build-cl/devkit/en-dk-tested.dll --checker build-cl/devkit/en_devkit_library_check.exe --work $S/tc/lib/ww35 --wine /usr/lib/wine/wine64 --oodle $PWD/build-cl/devkit/standin/oo2core_6_win64.dll --only-checker > $S/logs/dk35-lib.out 2>&1; echo "exit $?" >> $S/logs/dk35-lib.out) &
+(WINEPREFIX=$S/lane-q2 timeout 900 python3 -I devkit/tests/child_test.py --child build-cl/devkit/eldennet-devkit.exe --work $S/tc/sp/w35 --wine /usr/lib/wine/wine64 --oodle $PWD/build-cl/devkit/standin/oo2core_6_win64.dll > $S/logs/dk35-child.out 2>&1; echo "exit $?" >> $S/logs/dk35-child.out) &
+wait; tail -n 2 $S/logs/dk35-tests.out $S/logs/dk35-lib.out $S/logs/dk35-child.out > $S/logs/dk35-wine.out; echo "exit 0" >> $S/logs/dk35-wine.out
