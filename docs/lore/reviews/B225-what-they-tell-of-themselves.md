@@ -65,7 +65,7 @@ land.
   two test talks (`b225-own-life`, `b225-the-tree`). 1,315 of 1,315 core tests, all 1,375 test talks, and the lint as
   above in B224.
 
-- The time of the search, measured anew on 2027-01-01 on a quiet machine with the content of B231 (the first figures came
-  from a busy one, before the rule was finished): 3,500 turns, of which 1,265 are picked otherwise because of the rule,
-  six runs each, with the loading of the content. Without the rule's two lists 5.0 to 6.4 s, with them 4.7 to 6.1 s. So
-  the rule costs no time that could be told, and a turn takes under 2 ms.
+- The time of the search, measured anew on 2027-01-01 on a quiet machine with the content of B231 (the first figures
+  came from a busy one, before the rule was finished): 3,500 turns, of which 1,265 are picked otherwise because of the
+  rule, six runs each, with the loading of the content. Without the rule's two lists 5.0 to 6.4 s, with them 4.7 to
+  6.1 s. So the rule costs no time that could be told, and a turn takes under 2 ms.
