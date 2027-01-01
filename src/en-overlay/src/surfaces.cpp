@@ -786,6 +786,20 @@ GraceUiDrawList Painter::view() const noexcept {
   return l;
 }
 
+BoxButton box_button(float u) noexcept {
+  constexpr float kUnits = 16.0f;   // a sign's side
+  constexpr float kFramed = 22.0f;  // the least side on which a frame leaves two pixels round the sign
+  constexpr float kBare = 18.0f;    // without one: the sign, and a pixel on each side to point at
+  BoxButton b;
+  b.side = std::round(kBoxButtonPx * u);
+  b.unit = std::max(1.0f, std::round(u));
+  if (b.side >= kFramed) return b;
+  b.framed = false;
+  b.side = std::max(1.0f, std::min(kBare, std::floor(kInputRowPx * u)));  // never higher than its row
+  b.unit = std::min(1.0f, b.side / kUnits);
+  return b;
+}
+
 // ---- The surfaces ----
 
 void paint_page(Painter& p, const Faces& f, const Display& d, const proto::PageView& page, float alpha) {
@@ -1418,11 +1432,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   float text_x1 = fx1;
   if (input) {
     // The gear (§3.6): a disc with eight teeth and a hole, of a round rectangle, rectangles and diamonds.
-    const float bw = std::round(kBoxButtonPx * u);
+    const BoxButton button = box_button(u);
+    const float bw = button.side;
     const float gx0 = fx1 - bw;
     const float gy0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
-    p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
-    const float q = std::max(1.0f, std::round(u));
+    if (button.framed) p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
+    const float q = button.unit;
     const float cx = std::round((gx0 + fx1) * 0.5f);
     const float cy = std::round(gy0 + bw * 0.5f);
     p.rect(cx - 1.5f * q, cy - 7.0f * q, cx + 1.5f * q, cy + 7.0f * q, kNameGold);
@@ -1436,21 +1451,27 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     text_x1 = gx0 - std::round(kBoxButtonGapPx * s);
   }
   if (input && !at_home(st)) {
-    const float bw = std::round(kBoxButtonPx * u);
+    const BoxButton button = box_button(u);
+    const float bw = button.side;
     const float gap_b = std::round(kBoxButtonGapPx * s);
     const float bx1 = fx1 - bw - gap_b;
     const float bx0 = bx1 - bw;
     const float by0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
     const float by1 = by0 + bw;
-    p.edge(bx0, by0, bx1, by1, hair, kNameGold);
-    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps.
-    const float q = std::max(1.0f, std::round(u));
+    if (button.framed) p.edge(bx0, by0, bx1, by1, hair, kNameGold);
+    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps. Each
+    // edge on a whole pixel, and none thinner than one.
+    const float q = button.unit;
     const float mx = std::round((bx0 + bx1) * 0.5f - 8.0f * q);
     const float my = std::round((by0 + by1) * 0.5f - 8.0f * q);
     const auto at = [&](float a0, float b0, float a1, float b1) {
-      p.rect(mx + a0 * q, my + b0 * q, mx + a1 * q, my + b1 * q, kNameGold);
+      const float x = std::round(a0 * q);
+      const float y = std::round(b0 * q);
+      p.rect(mx + x, my + y, mx + std::max(x + 1.0f, std::round(a1 * q)), my + std::max(y + 1.0f, std::round(b1 * q)),
+             kNameGold);
     };
-    p.edge(mx, my, mx + 16.0f * q, my + 16.0f * q, q, kNameGold);
+    const float mark = std::round(16.0f * q);
+    p.edge(mx, my, mx + mark, my + mark, std::max(1.0f, q), kNameGold);
     at(3, 11, 13, 13);
     at(7, 3, 9, 7);
     at(5, 7, 11, 8);

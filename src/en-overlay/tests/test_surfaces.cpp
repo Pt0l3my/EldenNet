@@ -578,6 +578,51 @@ proto::HistoryLine said(proto::HistoryLine::Who who, std::string speaker, std::s
 
 }  // namespace
 
+TEST_CASE(
+    "surfaces: the input row's two buttons at every size: in their row, side by side, the sign inside its button") {
+  // At 32 px and above as proposal 0012 §3.3 has them; 18 px with no frame where a frame would leave the sign no room.
+  CHECK(box_button(1.0f).side == 32.0f);
+  CHECK(box_button(1.0f).framed);
+  CHECK(box_button(2.0f).unit == 2.0f);
+  CHECK(box_button(0.75f).side == 24.0f);
+  CHECK(box_button(0.75f).framed);
+  CHECK_FALSE(box_button(0.42f).framed);
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A"};
+  BoxStyle away;
+  away.attach_x = AttachX::Left;
+  float scroll = 0;
+  HistoryView view;
+  for (int i = 25; i <= 300; i += 5) {
+    const float u = static_cast<float>(i) / 100.0f;
+    CAPTURE(u);
+    const BoxButton b = box_button(u);
+    CHECK(b.side >= 1.0f);
+    CHECK(b.side <= kInputRowPx * u);
+    CHECK(b.side == std::round(b.side));
+    CHECK(16.0f * b.unit + (b.framed ? 6.0f : 0.0f) <= b.side);
+    const Display d{1920.0f * u, 1080.0f * u, u, 1.0f};
+    const GraceUiPanelDesc panel = box_panel(d, away);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    HitMap hits;
+    (void)paint_box(p, f, d, away, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, &hits);
+    std::string why;
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    const Hit gear = *hits.find(HitKind::Gear);
+    const Hit reset = *hits.find(HitKind::Reset);
+    const Hit input = *hits.find(HitKind::Input);
+    CHECK(gear.x1 - gear.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 - reset.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 < gear.x0);
+    CHECK(input.x1 < reset.x0);
+  }
+}
+
 TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiBold, the words; the session's rule") {
   // Proposal 0012 §3.2. The strip view alone, so only the rows draw glyphs.
   using Who = proto::HistoryLine::Who;

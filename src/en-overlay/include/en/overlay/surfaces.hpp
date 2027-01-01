@@ -509,6 +509,15 @@ struct Addressed {
 inline constexpr float kAskPx = 15.0f;
 inline constexpr std::size_t kAskRowsShare = 2;
 inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
+// How such a button is drawn at a size of the box (`u`, its text's scale): its side, the size of the sign's unit (each
+// is 16 units wide), and whether the frame stands round it. A small box's row has no room for a sign and a frame both:
+// the sign has the button for itself there, and is made smaller only where the row itself is lower than the sign.
+struct BoxButton {
+  float side = 0;
+  float unit = 1;
+  bool framed = true;
+};
+[[nodiscard]] BoxButton box_button(float u) noexcept;
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
 inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)
