@@ -36,6 +36,7 @@ class HeldBack {
   static constexpr std::uint64_t kHeldMs = 140;     // asked for a little before GraceUI lets go
   static constexpr std::uint64_t kAgainMs = 700;    // from one to the next: GraceUI gives none within half a second
   static constexpr std::uint64_t kDueMs = 110;      // the next look has to come within so much of its beginning
+  static constexpr std::uint64_t kSettleMs = 50;    // and no sooner, for the light shows a little later than it moved
 
   using Ask = std::function<Tapped()>;  // GraceUI's word, at once
 
