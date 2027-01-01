@@ -679,6 +679,8 @@ struct Holds {
 
 // The goods behind an entry of that list, while it holds; of the first that leads to any without one. For no log.
 [[nodiscard]] std::optional<en::shell::ShopRows> rows_shop(std::optional<std::int64_t> entry = std::nullopt) noexcept;
+// Whether that entry, or any without one, opens the page on which the player sells, while it holds.
+[[nodiscard]] bool rows_sell(std::optional<std::int64_t> entry = std::nullopt) noexcept;
 
 // The devkit's reader beside the game, which these two keep, for the pictures of a merchant's goods; null while none is.
 [[nodiscard]] en::shell::TalkScripts* talk_reader() noexcept;
@@ -686,7 +688,8 @@ struct Holds {
 // ---- A merchant's goods, to look at (wares.cpp; O285, proposal 0024 §6) ----
 // All of T6. A shop is opened by the two numbers that the game's own script would open it with: the first on the list of
 // the person at hand, whose goods are read from then on, or the one whose goods the player asked to see, which is shown
-// too (PersonMenu::open). It is closed when that list goes. It only shows.
+// too (PersonMenu::open). It is closed when that list goes. It only shows. Where the one at hand buys from the player, the
+// player's own goods are read ahead likewise, and stand in the shop's place when they asked to see them (own_goods.hpp).
 void wares_turn(std::string_view tab) noexcept;  // to another of its tabs
 // What is new for the screen beside them: the pictures first (none in it: take those before away), then the grid's body
 // ("": there is none any more).

@@ -122,6 +122,8 @@ class RowsReading {
   // The goods behind an entry of the person wanted, while the entries told hold; none where it leads elsewhere. Without
   // an entry: of the first that leads to any.
   [[nodiscard]] std::optional<ShopRows> shop_of(std::optional<std::int64_t> entry = std::nullopt) const;
+  // Whether this entry of theirs, or any, opens the page on which the player sells.
+  [[nodiscard]] bool sells(std::optional<std::int64_t> entry = std::nullopt) const;
   // All the talk's lists while they are known, and since when no flag they hang on has changed: by the last look that
   // was made, or up to now where they hang on none.
   struct Lists {
@@ -162,6 +164,7 @@ class RowsReading {
   std::vector<std::pair<std::uint32_t, bool>> flags_;  // as the entries were asked for
   std::vector<std::pair<std::uint32_t, bool>> seen_;   // by a look
   std::vector<ShopRows> shops_;                        // of the entries the core holds
+  std::vector<std::int64_t> sells_;                    // likewise
   std::vector<TalkList> lists_;
   bool whole_ = false;
   std::uint64_t flags_ms_ = 0;  // since when the flags of the step under way are read

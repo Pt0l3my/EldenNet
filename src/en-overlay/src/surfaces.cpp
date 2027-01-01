@@ -113,7 +113,11 @@ BoxStyle clamped(BoxStyle s) noexcept {
 }
 
 Display at_size(Display d, const BoxStyle& style) noexcept {
-  d.content_scale *= kBoxAtFirst * static_cast<float>(clamped(style).size_pct) / 100.0f;
+  const BoxStyle st = clamped(style);
+  d.content_scale *= kBoxAtFirst * static_cast<float>(st.size_pct) / 100.0f;
+  // Large letters, many rows and a large box together would be taller than the screen, the line to type on below it.
+  const float tall = box_height(st.rows, text_scale(st.text));
+  if (d.known() && tall * d.content_scale > d.height) d.content_scale = d.height / tall;
   return d;
 }
 

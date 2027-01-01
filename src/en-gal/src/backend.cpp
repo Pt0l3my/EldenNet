@@ -175,6 +175,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const auto proof = [](const ParamLayout& p) { return ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0}; };
     // (Given whole: clang 18 takes the two for types that can't be made from nothing, asked while the class was open.)
     WareTables& t = wares_.emplace(WareTables{});
+    if (wares->own) own_.reserve(WaresLayout::kOwnMost);
     t.shop = proof(wares->shop);
     for (const auto& [name, field] : {std::pair{"thing", &t.thing}, std::pair{"kind", &t.kind}, std::pair{"price", &t.price},
                                       std::pair{"coin", &t.coin}, std::pair{"amount", &t.amount}, std::pair{"set", &t.set},

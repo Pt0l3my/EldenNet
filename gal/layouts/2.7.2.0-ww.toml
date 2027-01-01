@@ -1474,6 +1474,23 @@ type_mark = 0x590F3C29
 status = "lead"
 fields = { icon = { off = 0x4, ty = "u16", status = "lead" }, group = { off = 0x7, ty = "u8", status = "lead" }, order = { off = 0x24, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
+# WHAT THE PLAYER CARRIES (O285's note of 2027-01-01: read to show them what they have to sell, in memory alone): a list
+# behind player_data, offsets from the sheet. Rounds 44 to 47 (Lodestar): `len` held 2,688 in every one; the next list
+# begins where so many entries of 24 bytes end; as many of its places had a thing as `used` counts; the kinds' four bits and
+# the numbers under them answered in the game's own tables; and two goods used up by one each went down by one. Key things
+# have a list of their own, which is not read. A LEAD, for `one` alone: that an entry's first word stays the same for as long
+# as they have the thing, and is no other's. It is believed only whole (en-gal's own_things.cpp).
+[wares.own]
+list = 0x418
+len = 0x414
+used = 0x420
+step = 24
+one = 0x0
+thing = 0x4
+many = 0x8
+kinds = [4, 0, 1, 2, 8]
+status = "lead"
+
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
 # lower half holds the set's number (eight bits from bit 20 on) and, below it, the slot; its upper half the block. Sets

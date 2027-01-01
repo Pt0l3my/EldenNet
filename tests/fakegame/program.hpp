@@ -259,6 +259,10 @@ struct Options {
   // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
+  // --sack S (with wide_sheet and shop): the sheet holds the same list, of 300 places: eight of the shop's goods with gaps
+  // between them, one of which has no name, and the weapon of its right hand. At the world's second S the first of the
+  // goods is gone: sold, or used up.
+  std::uint32_t sack_s = 0;
   // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
   // with it: how the weapons are held.
   std::vector<std::uint32_t> hands;
