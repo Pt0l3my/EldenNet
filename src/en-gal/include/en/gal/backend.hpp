@@ -578,6 +578,8 @@ class ErBackend final : public proto::GameBackend {
   // Where the layout has the number of a thing's picture in its row, by its kind; none of a kind it doesn't know. Of any
   // thread: the layout stays as it was read.
   [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_icons() const noexcept;
+  // And where it has the number that they are put in order by.
+  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_orders() const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
@@ -1115,7 +1117,7 @@ class ErBackend final : public proto::GameBackend {
   struct WareTables {
     struct Thing {
       ParamProof sheet;
-      const FieldLayout *icon = nullptr, *group = nullptr;
+      const FieldLayout *icon = nullptr, *group = nullptr, *order = nullptr;
       const WaresLayout::Thing* layout = nullptr;
       std::uint32_t kind = 0;
       std::vector<TextProof> texts;  // the tables of its words, short and long

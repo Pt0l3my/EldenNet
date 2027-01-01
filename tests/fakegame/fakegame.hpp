@@ -881,7 +881,9 @@ struct ShopRow {             // 0x34 bytes
 };
 static_assert(sizeof(ShopRow) == 0x34);
 struct GoodsRow {            // 0x40 bytes
-  std::uint8_t spare[0x30];
+  std::uint8_t spare[0x20];
+  std::int32_t order;        // 0x20: what the goods are put in order by
+  std::uint8_t spare3[12];
   std::uint16_t icon;        // 0x30
   std::uint8_t spare1[12];
   std::uint8_t group;        // 0x3E
