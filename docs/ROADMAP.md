@@ -5766,6 +5766,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is chosen only as what the game itself says is lit, by its own number and by two looks, one piece, and not before the
     light was shown to go to a good and back. It waits for two readings of the game's shop and for three more presses of
     GraceUI's, and it will be a switch of its own, off.
+    The same night (rounds 73 and 74): one press of OK in the box for the number buys, and no question follows. The
+    box can be read; the lit good's own number was not found yet, and package 79 looks for it at the window itself.
 
 ### S15.2 GraceUI 0.6
 
