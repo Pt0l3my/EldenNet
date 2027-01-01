@@ -3680,3 +3680,16 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What it can't tell:** two bytes that part the things alike are both told, and which of them the game goes by stays open. For the line that makes no difference.
 - **On the way the fuzzer found** that the goods' sort leaned on the order from before: a kind that could no longer be put in order would have kept its old one. It can't happen in play. The shop's
   row is the last key now.
+
+### y1.237 An entry that nobody can tell of is told by the number of lines on the screen, both ways
+
+`2027-01-01` · FACT for the counts and the tests, SPECULATION for what the question asks · `#devkit` `#talk` `#method` · refs: O285, O286; K1464, K1468, ES264, QY378, QY379; 0013 §25.5; y1.220
+
+- **The case:** the first merchant's sixth entry hangs on one question of the kind 47, in all thirteen lines of two rounds of the owner's. The reader has no answer to it. 72 of the 365 scripts ask that kind, always with five numbers, and all of them hold
+  the answer against 1; 62 of these offer a list somewhere (en-0110). By the five numbers it may be whether the player carries something. EldenNet reads nothing of what the player carries.
+- **It needn't be answered.** With as many lines on the screen as the list has entries, each of them is there. Support's mend of the same day (05adde23f) had the other half: with only as many as are sure, the open one isn't.
+- **What stood in the way:** an open entry came from the reader without words, and one answer without words empties the whole list in the core. So with the sixth entry on the screen the chat box would never have opened at this merchant, for whoever gets that far.
+- **Built** on `test/every-line` 88256f1b6 (from 510c1a18a), for the package after prealpha.25: the words of every entry go through the pipe (messages version 18), and the shell passes an open one's on only where the count proves it.
+- **Checked** with talks made up by chance, where what stands on the screen is known: 28,789 windows told, 21,050 of them to choose from, and each of these right. 5,074 entries were told by the number of lines alone.
+  Nobody has seen such a window in the game yet: in the owner's log it would be an `own_list what=window` with one line more than `held`.
+- **A trap on the way:** one kind of count row (kind of offer, kind of question, scripts) looked as if it said how many entries hang on a question. It says how many scripts have both. The reader's own header told; the figure was caught before it went out.
