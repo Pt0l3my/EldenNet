@@ -2170,6 +2170,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2152 | 2027-01-01 | What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading | FACT | `#engine` `#game-ui` `#method` |
 | 2153 | 2027-01-01 | Under Wine, exit code 0 is no proof that a program ended well | METHOD | `#testing` `#build` |
 | 2154 | 2027-01-01 | A moment that is held for us is begun when what we wait for is due, not when we want it | METHOD | `#engine` `#game-ui` `#graceui` |
+| 2155 | 2027-01-01 | The offer to talk has the number 7000, and can stand for less than a tenth of a second | FACT | `#game-ui` `#engine` `#testing` |
 
 ## Entries
 
@@ -30931,3 +30932,20 @@ still names the person or the place.
   and GraceUI refuses a mod whose list is longer: then nothing of ours is drawn at all. It reads the names for the words
   on its Installed mods page and for the keys that the player allows, and for nothing else, so two small ones go unsaid
   now. A test keeps 20 bytes free.
+
+### 2155. The offer to talk has the number 7000, and can stand for less than a tenth of a second
+
+`2027-01-01` · FACT · `#game-ui` `#engine` `#testing` · refs: Lodestar 47, O286, WHY§1157, `docs/ops/spikes/2026-12-28-a-key-for-the-player.md` §10
+
+- Lodestar read the 22 recordings that are still there anew. The kind of act offered is 7000 in 204 stretches, all of them
+  with words on the screen and a character at hand. 1810 and 1800 (37 stretches, no character at hand) are LIKELY a
+  grace's. 7030 came once, and is LIKELY the one of a body that can only be looked at. 0 stands with no words on the
+  screen; all ones between offers.
+- Three times 7000 and 0 followed each other with nothing between, beside one person in the open: once 7000 for 0.09 s,
+  then 0 for 4.2 s, the player standing still. So one look that has the offer doesn't say that it will be there when a key
+  arrives. EldenNet's own press of the talk key asks for two looks in a row, and for the number, the words on the screen
+  and the right person in the newer one.
+- Not known: whether the key ever did something else while 7000 stood. The recordings hold no keys. Package 78 asks.
+- METHOD, from the same day: a test's stand-in that passes on only the fields of the kinds it knows turns a new kind into
+  an empty one. The test of a tap's end read zeros on Windows, where alone it runs, and the fault was the stand-in
+  GraceUI's. A stand-in's branch for "anything else" should hand over the whole.

@@ -170,6 +170,13 @@ speaks is not enough: what people call out by themselves leaves the offer where 
 courses, and in the stand-in game once the button is there. What is missing: the number of a talk's offer (Lodestar) and
 the button (Engine).
 
+*Later (2027-01-01, Lodestar).* The number of a talk's offer is **7000**, in all 204 stretches of it in the 22 recordings
+that are still there, each with its words on the screen and the character at hand ([WHY§2155](../../REASONING.md)). It is
+in the build's table now. Once the offer stood for 0.09 s alone and then went for four seconds, with the player standing
+still, so the key waits for two looks in a row that have it, a tenth of a second apart. No recording holds the player's
+keys, so that the talk's number always means a talk is not yet shown: package 78 lets the tester press the key once under
+each of two offers, beside one person and an item at their feet.
+
 *Later (2027-01-01, Grace).* GraceUI 0.2.201 has an action of its own for this key. The player allows it by its name, so
 whoever has allowed the three before is asked again; its page says which keys EldenNet would press. While the player
 turns the camera with the right button held, no key is pressed at all.
