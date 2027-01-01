@@ -1482,6 +1482,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

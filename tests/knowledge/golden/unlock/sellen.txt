@@ -2081,6 +2081,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
++ known topic rumour s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 

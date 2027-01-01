@@ -24,7 +24,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
-  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands", "to the snowy mountains", "to the snow", "to the mountains", "to the mountaintops", "up the mountains"]
+  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "grand lift of rold", "forbidden lands", "to the snowy mountains", "to the snow", "to the mountains", "to the mountaintops", "up the mountains"]
   near    = ["this road", "lift", "do I leave", "out of here", "leave this land", "beyond this", "further on", "beyond here"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
@@ -88,7 +88,7 @@ subjects = ["region:snowfield"]
 audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3
-topics  = ["consecrated snowfield", "hidden snowfield", "snowfield", "inner consecrated snowfield", "secret medallion"]
+topics  = ["consecrated snowfield", "hidden snowfield", "snowfield", "inner consecrated snowfield", "secret medallion", "haligtree medallion"]
 near    = ["snow", "snowing", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:places.mountaintops.hidden_field"]

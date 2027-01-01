@@ -86,6 +86,7 @@ whole_names = [
   "wizened finger", "twin maidens", "tree sentinel", "tree spirit", "erdtree avatar",
   "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
   "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
+  "secret medallion", "haligtree medallion", "grand lift of rold",
 ]
 
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
@@ -1174,7 +1175,7 @@ says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
 topic = "castle sol"
 
 [[alias]]
-says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out"]
+says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out", "flame of ruin"]
 topic = "giants' flame"
 
 [[alias]]

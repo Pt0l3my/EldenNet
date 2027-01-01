@@ -103,6 +103,10 @@ to   = "lore.places.mountaintops.hidden_field#animals"
 to   = "lore.places.mountaintops.hidden_field#peril"
 [[belongs.tie]]
 to   = "lore.places.haligtree.tree#base"
+[[belongs.tie]]                     # the other lift and its medallion: not beside her own (B231)
+to     = "lore.places.liurnia.lift"
+when   = ["during('in_the_shack')"]
+inside = true
 [[belongs.tie]]
 to   = "lore.peoples.homelands.this_land#lie"
 when = ["since('trusting') && reached('limgrave')"]

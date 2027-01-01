@@ -9,8 +9,8 @@
 
 == hyetta @ fresh
 self - - s0 text fruit
-    The fruit you know only by touch and taste, small and soft like a berry; when you eat one, the light you follow
-    seems nearer.
+    Shabriri grapes you know only by touch and taste, small, soft and sweet, and whose name they bear you never learnt;
+    when you eat one, the light you follow seems nearer.
 known asked fact s0 text me_kept
     Asked where you come from, or who your people are, you say that you would sooner speak of the light.
 known topic fact s0 text lore.beasts.bears.bears
@@ -597,8 +597,8 @@ known topic rumour s0 text lore.customs.law.gaols
 known topic rumour s0 text lore.customs.law.gaols#prisoner
     Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic rumour s0 text lore.customs.oaths.signs#messages
-    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
-    comes after, and some are a cruel joke.
+    Tarnished leave words on the ground for one another, written with a wizened finger. Some are a help to whoever comes
+    after, and some are a cruel joke.
 known topic rumour s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
@@ -1628,13 +1628,13 @@ known topic rumour s0 text lore.things.wayside.false_walls
 - known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic rumour s0 v0 lore.places.liurnia.tombs#royal_grave
 + self - - s1 text told
-    This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can
+    This Tarnished has told you what the grapes are: human eyes. It sickened you. Then you took it as the reason you can
     follow the light, and as the price of becoming a maiden of the Fingers.
 + self - - s3 text at_the_door
     You wait before a door far beneath the capital. Beyond it are the Three Fingers, whose flame you are to serve as
     maiden. Whoever goes in to them must first lay aside all they wear.
 + known topic fact s1 text met_first
-    You first met this Tarnished by the cliffs above Liurnia's lake, and asked them for a certain fruit.
+    You first met this Tarnished by the cliffs above Liurnia's lake, and asked them for Shabriri grapes.
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
