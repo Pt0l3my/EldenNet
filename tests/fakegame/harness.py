@@ -1752,6 +1752,10 @@ def of_version(data, change):
     was = data[at:end].decode("utf-16-le")
     now = change(was)
     assert len(now) == len(was), (was, now)
+    # What the launcher takes for a version of ours (eldennet_install.cpp's kWords); another label is a developer's own, and
+    # no release can be newer or older than that.
+    assert now == was or re.fullmatch(r"\d+\.\d+\.\d+(-(spike|lodestar|prealpha|alpha|beta|rc)\.\d+)?", was), (
+        "this case needs a build with a release's label: cmake -DEN_VERSION_LABEL=0.1.0-prealpha.1, not %s" % was)
     return data[:at] + now.encode("utf-16-le") + data[end:], now
 
 
