@@ -47,9 +47,9 @@ const std::vector<GraceUiGlyph>& glyphs_of(std::uint32_t face, float px) {
       x.y0 = 2;
       x.x1 = px / 2.0f - 1;
       x.y1 = px - 2;
-      x.u0 = 0.0f;
+      x.u0 = 0.1f * static_cast<float>(face >> 28 & 3u);  // a smaller cut's stand elsewhere in the atlas
       x.v0 = 0.0f;
-      x.u1 = 0.01f;
+      x.u1 = x.u0 + 0.01f;
       x.v1 = 0.01f;
     }
     g.push_back(x);
@@ -418,7 +418,9 @@ GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* desc, uin
   GraceUiFaceDesc in{};
   const GraceUiFaceDesc* face = read_in(desc, kFace10, in) ? &in : nullptr;
   if (face == nullptr || id == nullptr || face->data == nullptr || face->data_length < 4 || face->pixel_height < 6 ||
-      face->pixel_height > 128 || (face->flags & ~(GRACEUI_FACE_SCALED | (granted("face-edges") ? GRACEUI_FACE_EDGE : 0u))) != 0) {
+      face->pixel_height > 128 ||
+      (face->flags & ~(GRACEUI_FACE_SCALED | (granted("face-edges") ? GRACEUI_FACE_EDGE : 0u) |
+                       (granted("face-sizes") ? GRACEUI_FACE_SMALLER : 0u))) != 0) {
     return GRACEUI_REFUSED;
   }
   if (g.faces.size() >= (g.id == "eldennet" ? GRACEUI_FACES_ELDENNET : GRACEUI_FACES_PER_MOD)) return GRACEUI_FULL;
@@ -436,12 +438,20 @@ GraceUiStatus glyph_table(GraceUiConsumer me, uint32_t face, GraceUiGlyphTable* 
   GraceUiGlyphTable* table = &t;
   if (!g.warmed) return GRACEUI_NOT_READY;
   float px = 15.0f;  // the notices' face
-  if (const std::uint32_t of = face & 0x7FFF'FFFFu; of != face) {  // GRACEUI_FACE_EDGES_OF
-    if (of < kFirstModFace || of - kFirstModFace >= g.faces.size() || !g.edges_fit ||
-        (g.faces[of - kFirstModFace].flags & GRACEUI_FACE_EDGE) == 0) {
+  constexpr std::array<float, 4> kShares = {1.0f, 0.71f, 0.5f, 0.35f};
+  const std::uint32_t step = face >> 28;
+  if (const std::uint32_t of = face & 0x0FFF'FFFFu; step >= 1 && step <= 3) {  // GRACEUI_FACE_SMALLER_OF
+    if (of < kFirstModFace || of - kFirstModFace >= g.faces.size() || !g.sizes_fit ||
+        (g.faces[of - kFirstModFace].flags & GRACEUI_FACE_SMALLER) == 0) {
       return GRACEUI_REFUSED;
     }
-    px = static_cast<float>(g.faces[of - kFirstModFace].pixel_height);
+    px = std::round(static_cast<float>(g.faces[of - kFirstModFace].pixel_height) * kShares[step]);
+  } else if (const std::uint32_t edge_of = face & 0x7FFF'FFFFu; edge_of != face) {  // GRACEUI_FACE_EDGES_OF
+    if (edge_of < kFirstModFace || edge_of - kFirstModFace >= g.faces.size() || !g.edges_fit ||
+        (g.faces[edge_of - kFirstModFace].flags & GRACEUI_FACE_EDGE) == 0) {
+      return GRACEUI_REFUSED;
+    }
+    px = static_cast<float>(g.faces[edge_of - kFirstModFace].pixel_height);
   } else if (face != kNoticeFace) {
     if (face < kFirstModFace || face - kFirstModFace >= g.faces.size()) return GRACEUI_REFUSED;
     px = static_cast<float>(g.faces[face - kFirstModFace].pixel_height);  // baked at a content scale of 1
@@ -554,6 +564,14 @@ GraceUiStatus submit(GraceUiConsumer me, uint64_t panel, const GraceUiDrawList* 
   ++it->second.lists;
   it->second.last_vertices = list->vertex_count;
   it->second.last_commands = list->command_count;
+  it->second.last_u = 0;
+  for (std::uint32_t c = 0; c < list->command_count; ++c) {
+    const GraceUiDrawCommand& command = list->commands[c];
+    if (command.texture != kAtlas) continue;
+    for (std::uint32_t v = 0; v < command.vertex_count; ++v) {
+      it->second.last_u = std::max(it->second.last_u, list->vertices[command.vertex_offset + v].u);
+    }
+  }
   return GRACEUI_OK;
 }
 

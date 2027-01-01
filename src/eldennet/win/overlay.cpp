@@ -1042,9 +1042,17 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o == nullptr) return;  // headless: nothing can be drawn this session (ARCH §10.3)
     if (options.surfaces) {
       const en::overlay::SurfacesReport& sr = r.surfaces;
-      log(Line("surfaces").word("state", sr.state).num("faces", sr.faces).num("edges", sr.edges).num("face_status", sr.face_status)
-              .flag("fonts", sr.files != 0).flag("italic", sr.italic).word("talk", sr.talk)
-              .word("chord", sr.chord).flag("wake", sr.wake),
+      log(Line("surfaces")
+              .word("state", sr.state)
+              .num("faces", sr.faces)
+              .num("edges", sr.edges)
+              .num("sizes", sr.sizes)
+              .num("face_status", sr.face_status)
+              .flag("fonts", sr.files != 0)
+              .flag("italic", sr.italic)
+              .word("talk", sr.talk)
+              .word("chord", sr.chord)
+              .flag("wake", sr.wake),
           std::string_view(sr.state) == "ready" ? LogLevel::Info : LogLevel::Warn);
       // The faces chosen for the session (O134), by their files' names: the serif's, or Plain text's with GraceUI's
       // Plain text on at connect; "graceui" where GraceUI's notices' face stands in.

@@ -313,6 +313,7 @@ bool Surfaces::make_look(const Fonts& fonts, const GraceUiConnectAnswer& answer,
   report.plain_cap = s->plain_cap_;
   report.type = s->type_;
   s->edges_ = api.has_cap(GRACEUI_CAP_FACE_EDGES);
+  s->sizes_ = api.has_cap(GRACEUI_CAP_FACE_SIZES);
   std::string_view last_file;
   std::string bytes;  // the last file read: Plain text's Noto Sans Regular serves the text and the ui
   for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -339,11 +340,16 @@ bool Surfaces::make_look(const Fonts& fonts, const GraceUiConnectAnswer& answer,
     const bool edge = s->edges_ && (f.role == surfaces::Role::Text || f.role == surfaces::Role::Name ||
                                     f.role == surfaces::Role::Large || f.role == surfaces::Role::Bold ||
                                     f.role == surfaces::Role::BoldLarge);
-    d.flags = GRACEUI_FACE_SCALED | (edge ? GRACEUI_FACE_EDGE : 0u);
+    // What the chat box is written in is baked smaller too (D548): at the box's least size its words are drawn at a
+    // third of what these faces are baked at, where a letter would lose whole strokes.
+    const bool sizes = s->sizes_ && (f.role == surfaces::Role::Text || f.role == surfaces::Role::Ui ||
+                                     f.role == surfaces::Role::Italic || f.role == surfaces::Role::Label);
+    d.flags = GRACEUI_FACE_SCALED | (edge ? GRACEUI_FACE_EDGE : 0u) | (sizes ? GRACEUI_FACE_SMALLER : 0u);
     report.face_status = api.register_face(me, d, id);
     if (report.face_status == GRACEUI_OK && id != 0) {
       ++report.faces;
       if (edge) ++report.edges;
+      if (sizes) ++report.sizes;
     } else {
       id = 0;
     }
@@ -1841,6 +1847,19 @@ bool Surfaces::faces() {
   faces_.large = own(large_face_);
   faces_.bold = own(bold_face_);
   faces_.bold_large = own(bold_large_face_);
+  // Each face's smaller cuts: refused where the atlas had no room for them, and the face itself is drawn smaller then.
+  const auto with_sizes = [&](std::uint32_t id, surfaces::Face& face) {
+    static_assert(surfaces::Face::kCuts == 3, "GraceUI bakes three smaller sizes of a face (D548)");
+    if (!sizes_ || id == 0 || face.id != id) return;
+    for (std::uint32_t i = 0; i < surfaces::Face::kCuts; ++i) {
+      GraceUiGlyphTable t{};
+      if (api_.glyph_table(me_, GRACEUI_FACE_SMALLER_OF(id, i + 1), t) == GRACEUI_OK) face = face.with_smaller(i, t);
+    }
+  };
+  with_sizes(text_face_, faces_.text);
+  with_sizes(ui_face_, faces_.ui);
+  with_sizes(italic_face_, faces_.italic);
+  with_sizes(label_face_, faces_.label);
   with_edges(text_face_, faces_.text);
   with_edges(name_face_, faces_.name);
   with_edges(large_face_, faces_.large);

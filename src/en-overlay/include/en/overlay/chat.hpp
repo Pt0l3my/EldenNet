@@ -108,6 +108,7 @@ struct SurfacesReport {
   const char* state = "off";  // "ready", "no_caps", "texture", "hotkey"
   std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 5)
   std::uint32_t edges = 0;    // those of them asked for with a soft edge (GraceUI 0.2.181 on)
+  std::uint32_t sizes = 0;    // and in smaller sizes too (GraceUI 0.2.203 on)
   bool italic = false;        // the italic among them (GraceUI's folder has it from 0.2.36)
   GraceUiStatus face_status = GRACEUI_NOT_YET;  // the last register_face's answer (too_late after GraceUI's warm-up)
   std::uint32_t files = 0;    // font files read, of those the type names (one file serves two roles in Plain text)
@@ -388,6 +389,7 @@ class Surfaces {
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
   bool edges_ = false;  // GraceUI bakes soft edges (its cap "face-edges")
+  bool sizes_ = false;  // and a face in smaller sizes too (its cap "face-sizes")
   bool plain_now_ = false;
   std::uint32_t plain_changes_ = 0;
   std::uint32_t talk_ = 0;

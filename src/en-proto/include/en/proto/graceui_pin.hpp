@@ -18,8 +18,8 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // top (`finds`, D508, protocol 1.43), the people; 0.2.185's window to choose a custom voice from with a character's id
 // (`choices_from`, `chosen` and `key` on an action; O277), and the file's own name with each file of a drop zone
 // (`file_name`; D501 to D504, protocol 1.41); 0.2.184's chosen character's id with a form, several files one after
-// another (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with a
-// file, which the browser saves
+// another (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with
+// a file, which the browser saves
 // (`download_commands`, D464, protocol 1.39), for System › Logs' Pack all logs; 0.2.166's `example` of a text setting,
 // faint while its field is empty, for AI › Models and servers' five model names (D448, protocol 1.38); 0.2.165's
 // section there only while a topic has something for it (`shown_with`), a picker on another's row (`with`) and an
@@ -181,12 +181,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // beside somebody that is as large as they are from afar too, the camera turned with the right button held, a list's
 // button, the tap that begins the game's own talk, each behind its cap, and a size's picture beside its slider, with
 // which the floor moves; and at 0.2.202 (ce48a2c) for what a reading of it mended (D546), the screen beside somebody
-// under a steep camera first of all: the headers and the floor stay; GraceUI's desktop of windows (0.2.129, G46, ABI
-// 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22 but the pages is used only behind
-// its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the
-// Tarnished's lines are drawn upright.
+// under a steep camera first of all: the headers and the floor stay; and at 0.2.203 (3a9b9b6, its branch's head, before
+// it is on main) for ABI 1.31's faces baked smaller too (D548, cap "face-sizes"), for the chat box's small words, and a
+// line between sorts of goods (D547), not taken yet: the headers move, the floor stays; GraceUI's desktop of windows
+// (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22 but the pages is
+// used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file:
+// without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 201};
-inline constexpr std::string_view kCommit = "ce48a2c";  // GraceUI's main (D169 to D546), GraceUI 0.2.202
+inline constexpr std::string_view kCommit = "3a9b9b6";  // GraceUI's fix/after-202 (D169 to D548), GraceUI 0.2.203
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
