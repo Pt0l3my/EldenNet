@@ -113,7 +113,7 @@ expect = ["field:11"]
 
 [[step]]
 do = "Sell this ONE"
-detail = "Press the key that chooses, until one is sold. Count to three, and press Pause with the page still open."
+detail = "The box is still up, and says 1. Press the key that chooses ONCE. If the game asks once more, press it once more. One is sold, and your runes go up. Press nothing else on the page: count to three, and press Pause with the page still open."
 button = "I sold one"
 expect = ["field:15"]
 

@@ -62,7 +62,6 @@ struct File {
     std::uint32_t first = 0, last = 0;
     std::uint16_t met = 0, beside = 0;
     std::uint32_t rows = 0, places = 0;
-    friend bool operator==(const Shop&, const Shop&) = default;
   };
   std::vector<Shop> shops;
   struct Bag {
