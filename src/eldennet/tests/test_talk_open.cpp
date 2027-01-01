@@ -151,6 +151,26 @@ TEST_CASE("talk open: what they call out by themselves is no talk, and no hindra
   CHECK(w.step() == OpenEnd::Opened);
 }
 
+TEST_CASE("talk open: a call of theirs while the offer is away for a moment is no talk, and the key is pressed after it") {
+  World w;
+  w.ui.talk_speaker = kWho;
+  w.no_offer();
+  CHECK_FALSE(w.step());
+  CHECK_FALSE(w.step(100));
+  w.offer(kTalk, kWho);
+  CHECK_FALSE(w.step());
+  CHECK(w.taps == 0);
+  CHECK_FALSE(w.step());
+  CHECK(w.taps == 1);
+
+  World own;  // one that runs by itself is found all the same, and no key is pressed
+  own.ui.talk_speaker = kWho;
+  own.no_offer();
+  CHECK_FALSE(own.run(kOpenGoneMs));
+  CHECK(own.step() == OpenEnd::Opened);
+  CHECK(own.taps == 0);
+}
+
 TEST_CASE("talk open: once, whatever becomes of it") {
   World w;  // the game did nothing with it
   CHECK_FALSE(w.step());
