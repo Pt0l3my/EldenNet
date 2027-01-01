@@ -69,8 +69,8 @@ minutes = 1
 
 [[step]]
 title = "Buy in the shop"
-where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen. You need 100 runes or so; sell something first, two steps on, if you have none."
-do = "Click a thing once, look at its words, and press Buy in the shop. Then take your hands off the keys for three seconds. When the game's own shop is open, buy one cheap thing there yourself."
+where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen. You need 100 runes or so; sell something first, in the next step, if you have none."
+do = "Click a thing once, look at its words, and press Buy in the shop. Then take your hands off the keys until the game's own shop is open, half a minute at most, and buy one cheap thing there yourself."
 should = "The game's talk opens, its entry for buying is chosen for you, and the game's own shop stands open. EldenNet buys nothing by itself."
 button = "The shop opened"
 minutes = 2
@@ -78,7 +78,7 @@ minutes = 2
 [[step]]
 title = "Sell"
 where = "Beside Merchant Kale, at the grace Church of Elleh, with the game's shop and list closed."
-do = "Press B and click Sell among his entries, or say that you want to sell him something. Take your hands off the keys for three seconds. When the game's own page is open, sell one thing you do not need."
+do = "Press B and click Sell among his entries, or say that you want to sell him something. Take your hands off the keys until the game's own page is open, half a minute at most, and sell one thing you do not need."
 should = "The game's own page for selling opens. He may say a word to it; he does not talk about his goods instead."
 button = "I could sell"
 minutes = 2
