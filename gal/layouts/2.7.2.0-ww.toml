@@ -1389,7 +1389,10 @@ type_mark = 0xA1DEC29E
 status = "lead"
 # `order`, here and below: what the game's own windows LIKELY sort by. Its places are leads from memory; EldenNet counts in
 # play whether what stands there can be one (eldennet's wares_order.hpp), and goes by it only where it can.
-fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" } }
+# `sell`, here and below: what LIKELY a merchant gives for one, in runes, and below 0 where nobody takes it. Leads from
+# memory too: whether the place can hold such sums is counted in play by the same, and that no good of a shop sells for more
+# than it costs (wares.hpp). That it is the sum given, only a sale shows.
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" }, sell = { off = 0x14, ty = "i32", status = "lead" } }
 
 [wares.weapons]
 kind = 0
@@ -1404,7 +1407,7 @@ rows = 3636
 row_size = 664
 type_mark = 0xAD399C3C
 status = "lead"
-fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.armour]
 kind = 1
@@ -1419,7 +1422,7 @@ rows = 838
 row_size = 416
 type_mark = 0xFD38AB66
 status = "lead"
-fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.talismans]
 kind = 2
@@ -1433,9 +1436,10 @@ rows = 157
 row_size = 96
 type_mark = 0x20122D66
 status = "lead"
-fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" }, sell = { off = 0x18, ty = "i32", status = "lead" } }
 
-# The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
+# The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one. Its other
+# three are from memory like the others', and less sure: the sort it stands with, its place in the order, and its sum.
 [wares.ashes]
 kind = 4
 tab = "war_ashes"
@@ -1447,7 +1451,7 @@ rows = 242
 row_size = 96
 type_mark = 0x590F3C29
 status = "lead"
-fields = { icon = { off = 0x4, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0x4, ty = "u16", status = "lead" }, group = { off = 0x7, ty = "u8", status = "lead" }, order = { off = 0x24, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's

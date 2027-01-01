@@ -2,6 +2,7 @@
 #include "en/shell/wares_order.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <limits>
 #include <tuple>
 #include <utility>
@@ -21,6 +22,13 @@ std::optional<std::uint32_t> number_at(const std::vector<std::byte>& bytes, std:
   return n == 0 || n > 0x7FFF'FFFF ? std::nullopt : std::optional(n);
 }
 
+std::optional<std::int32_t> sum_at(const std::vector<std::byte>& bytes, std::size_t at) {
+  if (at + 4 > bytes.size()) return std::nullopt;
+  std::int32_t n = 0;
+  std::memcpy(&n, bytes.data() + at, sizeof n);
+  return n;
+}
+
 constexpr std::uint32_t kApartLeast = 4;  // different bytes, or it is no more than a flag
 
 // At least half the way from what chance gives to each sort in one stretch, for a sort may stand in two or three places;
@@ -35,12 +43,13 @@ bool together(std::uint32_t sorts, std::uint32_t runs, std::uint32_t chance) {
 void WaresOrder::told(const WaresTold& told) {
   if (now_ != Now::Rows || told.ref != ref_) return;
   if (told.what == WaresTold::What::Raw && told.got == WaresTold::Got::Read) {
-    Row r{told.row, told.order, told.group, told.tab, {}};
+    Row r{told.row, told.order, told.group, told.tab, told.sell, {}};
     if (search_) r.bytes.assign(told.raw.begin(), told.raw.begin() + static_cast<std::ptrdiff_t>(told.bytes));
     rows_.push_back(std::move(r));
   }
   if (told.what != WaresTold::What::End) return;
-  gather();
+  if (worths_[kind_]) gather_worth();
+  if (places_[kind_]) gather_order();
   rows_.clear();
   ++kind_;
   now_ = Now::Begin;
@@ -85,7 +94,50 @@ WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
   return n;
 }
 
-void WaresOrder::gather() {
+WaresOrder::Worth WaresOrder::look_worth(std::uint32_t place, bool own) const {
+  Worth w;
+  w.thing = static_cast<ItemKind>(kind_);
+  w.place = place;
+  w.own = own;
+  w.rows = static_cast<std::uint32_t>(rows_.size());
+  std::vector<std::int32_t> sums;
+  for (const Row& r : rows_) {
+    const auto sum = own ? r.sell : sum_at(r.bytes, place);
+    if (!sum || *sum < -1 || *sum > kWorthMost) {
+      ++w.odd;
+    } else if (*sum <= 0) {
+      ++(*sum == 0 ? w.zero : w.none);
+    } else {
+      sums.push_back(*sum);
+      if (*sum % 10 == 0) ++w.round;
+    }
+  }
+  w.some = static_cast<std::uint32_t>(sums.size());
+  std::ranges::sort(sums);
+  w.sums = static_cast<std::uint32_t>(std::ranges::unique(sums).begin() - sums.begin());
+  w.holds = w.rows >= kOrderLeast && w.odd == 0 && w.some * 4 >= w.rows && w.sums >= 2 && w.sums * 2 <= w.some &&
+            w.round * 4 >= w.some * 3;
+  return w;
+}
+
+void WaresOrder::gather_worth() {
+  const std::uint32_t at = *worths_[kind_];
+  worth_notes_.push_back(look_worth(at, true));
+  if (worth_notes_.back().holds) valued_.push_back(static_cast<ItemKind>(kind_));
+  if (!search_ || rows_.empty()) return;
+  std::size_t bytes = rows_.front().bytes.size();
+  for (const Row& r : rows_) bytes = std::min(bytes, r.bytes.size());
+  std::vector<Worth> others;
+  for (std::uint32_t place = 0; place + 4 <= bytes; place += 4) {
+    if (place == at) continue;
+    if (Worth w = look_worth(place, false); w.holds) others.push_back(w);
+  }
+  std::ranges::stable_sort(others, {}, [](const Worth& w) { return std::tuple(w.some - w.round, ~w.sums); });
+  if (others.size() > kWorthTold) others.resize(kWorthTold);
+  worth_notes_.insert(worth_notes_.end(), others.begin(), others.end());
+}
+
+void WaresOrder::gather_order() {
   const std::uint32_t at = *places_[kind_];
   notes_.push_back(look(at, true));
   const bool held = notes_.back().holds;
@@ -172,7 +224,7 @@ void WaresOrder::finish() {
 
 bool WaresOrder::step() {
   if (now_ != Now::Begin) return now_ == Now::Over;
-  while (kind_ < places_.size() && !places_[kind_]) ++kind_;
+  while (kind_ < places_.size() && !places_[kind_] && !worths_[kind_]) ++kind_;
   if (kind_ == places_.size()) {
     finish();
     now_ = Now::Over;

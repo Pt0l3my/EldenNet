@@ -94,6 +94,9 @@ class Wares {
     // out, and those of either sort where the flag that counts them is there without a number or the other way about.
     std::uint32_t flagged = 0, finite = 0, odd = 0;
     std::uint32_t bare = 0;             // of the odd ones, those that run out with no flag to count them
+    // Likewise for what a thing sells for: the rows whose thing has a sum, and of those paid for in runes the ones where it is
+    // more than the thing costs, which would give runes without end.
+    std::uint32_t sells = 0, dear = 0;
     std::uint32_t things[6]{};          // of each kind (proto::ItemKind), and of none that is known
     std::uint32_t words = 0, pictures = 0, blank = 0;  // of "shown": come so far; and numbers that no picture has
     std::uint32_t turns = 0;            // likewise: how often the player went to another tab

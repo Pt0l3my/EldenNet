@@ -48,7 +48,8 @@ void write(const Wares::Note& n) {
   Line l("wares");
   l.word("what", n.what).num("asked", n.asked).num("rows", n.rows).num("held", n.held)
       .num("unsure", n.unsure).num("nameless", n.nameless).num("strange", n.strange).num("flagged", n.flagged)
-      .num("finite", n.finite).num("odd", n.odd).num("bare", n.bare).num("icons", n.icons);
+      .num("finite", n.finite).num("odd", n.odd).num("bare", n.bare).num("icons", n.icons).num("sells", n.sells)
+      .num("dear", n.dear);
   for (std::size_t k = 0; k < std::size(n.things); ++k) {
     constexpr std::string_view kNames[] = {"goods", "weapons", "armour", "talismans", "ashes", "unknown"};
     static_assert(std::size(kNames) == std::size(Wares::Note{}.things));
@@ -95,6 +96,12 @@ void write(const WaresOrder::Note& n) {
   log(l);
 }
 
+void write(const WaresOrder::Worth& w) {
+  log(Line("wares").word("what", "worth").word("of", kKinds[static_cast<std::size_t>(w.thing)]).num("place", w.place)
+          .flag("own", w.own).flag("holds", w.holds).num("rows", w.rows).num("none", w.none).num("zero", w.zero)
+          .num("some", w.some).num("odd", w.odd).num("sums", w.sums).num("round", w.round));
+}
+
 void write(const WaresOrder::Apart& a) {
   log(Line("wares").word("what", "apart").word("of", kKinds[static_cast<std::size_t>(a.thing)]).num("by", a.by)
           .num("place", a.place).num("rows", a.rows).num("sorts", a.sorts).num("runs", a.runs).num("chance", a.chance));
@@ -116,13 +123,15 @@ void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
   if (g_order == nullptr) {
     const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
     if (task == nullptr) return;
-    g_order = new WaresOrder(task->backend().ware_orders(), kSearch);
+    const auto& backend = task->backend();
+    g_order = new WaresOrder(backend.ware_places("order"), kSearch, backend.ware_places("sell"));
   }
   for (const en::proto::WaresTold& t : tolds) g_order->told(t);
   if (s.wares_asks.size() != 0) return;  // a shop's question goes first
   g_order_over = g_order->step();
   if (auto a = g_order->ask()) (void)s.wares_asks.try_push(*a);
   for (const en::proto::ItemKind k : g_order->held()) g_ordered[static_cast<std::size_t>(k)] = true;
+  for (const auto& w : g_order->worths()) write(w);
   for (const auto& n : g_order->notes()) write(n);
   for (const auto& a : g_order->aparts()) write(a);
   if (const auto a = g_order->across()) write(*a);
@@ -155,7 +164,7 @@ void census_step(Shell& s, en::shell::TalkScripts& reader, const std::vector<en:
   if (!c.census) {
     const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
     if (task == nullptr) return;
-    c.census.emplace(task->backend().ware_icons());
+    c.census.emplace(task->backend().ware_places("icon"));
   }
   c.over = c.census->step();
   if (auto a = c.census->ask()) (void)s.wares_asks.try_push(*a);
