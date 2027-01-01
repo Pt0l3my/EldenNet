@@ -52,6 +52,9 @@ Click an entry that opens a trader's wares, and that screen shows the goods: the
 are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
 the game's own page. With **Beside them in the world** on Never, no goods are shown.
 
+Click an entry to sell something, or ask whether they would buy from you, and the screen shows what you have instead:
+how many of each, what one brings where EldenNet can tell, and what you use now. Nothing is sold there either.
+
 | While the goods show | Key | Pad |
 |---|---|---|
 | Look at another of the goods | The arrows, or the mouse | D-pad |
@@ -66,7 +69,8 @@ pressed the game's keys yourself. It doesn't ask again, and some choices are for
 and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
 
 The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
-and an entry such as selling opens its page when you click it or ask for it. There you buy and sell as ever.
+and your own have **Sell in the shop**. Any other entry that has a page in the game opens it when you click it or ask
+for it. There you buy and sell as ever.
 
 Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**. Nothing is ever pressed
 on a page of goods.

@@ -144,9 +144,10 @@ inline constexpr std::size_t kOwnTold = kWareRow / kOwnBytes;
 // Put behind those there; false: no room for another.
 inline bool put_own(WaresTold& to, const OwnThing& thing) noexcept {
   if (to.bytes + kOwnBytes > to.raw.size()) return false;
-  const std::uint32_t words[3] = {static_cast<std::uint32_t>(thing.ware.kind) << 28 | (thing.ware.number & 0x0FFF'FFFFu),
-                                  thing.one,
-                                  std::min(thing.many, kOwnMany) | (!thing.worn ? 0u : *thing.worn ? 2u : 1u) << 30};
+  const std::uint32_t many = thing.many < kOwnMany ? thing.many : kOwnMany;
+  const std::uint32_t worn = !thing.worn ? 0u : *thing.worn ? 2u : 1u;
+  const std::uint32_t words[3] = {
+      static_cast<std::uint32_t>(thing.ware.kind) << 28 | (thing.ware.number & 0x0FFF'FFFFu), thing.one, many | worn << 30};
   std::memcpy(to.raw.data() + to.bytes, words, kOwnBytes);
   to.bytes += kOwnBytes;
   return true;
