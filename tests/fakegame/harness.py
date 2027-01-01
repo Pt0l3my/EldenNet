@@ -6241,14 +6241,14 @@ case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}
 # The same windows answered by what the player says (O286's other half; "answer"): only in a build with EN_ANSWERS, as
 # the tests' DLL is. The fake game reads its keyboard as a game does, and its windows take their keys from there; each
 # answer typed is found by rule, its line lit and chosen by GraceUI's taps (ABI 1.29), and the next window comes. What
-# the player types reaches the game in no window. "in-list": the question of a yes and a no stands in the list's window, as
-# one was seen in play (round 71). "unallowed": a player who hasn't let EldenNet answer on GraceUI's page, as it is at
+# the player types reaches the game in no window. "in-list": the question of a yes and a no stands in the list's window,
+# where none was ever seen: it is told, and the choice is the player's, by hand. "unallowed": a player who hasn't let EldenNet answer on GraceUI's page, as it is at
 # first: nothing is pressed, and each window waits for the player's own key.
-ANSWERS = {  # what is said; the line each gives, from 1, and its number; the windows, and the numbers of their lines
+ANSWERS = {  # what is said; the line each gives, from 1, and its number (none: by hand); the windows, their lines' numbers
     "answer": (["Ask after the ford", "Yes", "By the stones", "Leave"], [(2, 2), (1, 1), (2, 5), (3, 9)],
                "1,3,0,26,38,2,2,0,27,39,1,2,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,1,2,9"),
-    "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), (2, 2), (3, 9)],
-                       "1,3,0,26,38,1,2,0,27,39,1,3,0,28,40", "1,2,9,1,2,1,2,9"),
+    "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), None, (3, 9)],
+                       "1,3,0,26,38,1,2,0,27,39,1,3,0,40,52", "1,2,9,1,2,1,2,9"),
     "answer-unallowed": (["Ask after the ford"] * 2, None,  # the same list twice, eight seconds each
                          "1,3,0,26,34,1,3,0,27,35", "1,2,9,1,2,9")}
 WINDOW_CLASSES = ("PhraseBook", "LobbyWarden")  # where a list's and a question's first word leads in the fake game
@@ -6306,10 +6306,12 @@ def check_talk_answer(name):
         need(all(e["others"] == "0" for e in ended), "a key of the player's reached the game: %s" % ended, failures)
         over = [(e.get("how"), e.get("taps")) for e in ours if e.get("what") == "over"]
         if chosen:
-            need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] == [("chosen",) + line for line in chosen],
-                 "what was chosen: %s" % ended, failures)
-            need(moves == [line - 1 for line, _ in chosen], "the light's moves: %s" % moves, failures)
-            need(over == [("done", str(line - 1)) for line, _ in chosen], "our answers: %s" % over, failures)
+            need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] ==
+                 [("chosen",) + line if line else ("left", 1, 0) for line in chosen], "what was chosen: %s" % ended, failures)
+            need(moves == [line[0] - 1 if line else 0 for line in chosen], "the light's moves: %s" % moves, failures)
+            need(over == [("done", str(line[0] - 1)) for line in chosen if line], "our answers: %s" % over, failures)
+            by_hand = [e for e in r.events("ELDENNET", "game_question") if e.get("what") == "by_hand"]
+            need(len(by_hand) == chosen.count(None), "left to the player: %s" % by_hand, failures)
         else:
             need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
                  "what was chosen: %s" % ended, failures)
@@ -6324,7 +6326,7 @@ def check_talk_answer(name):
 
 for name, what in (
         ("answer", "each line lit and chosen by GraceUI's taps, one window after the other"),
-        ("answer-in-list", "a question of a yes and a no in the list's own window, told apart by the talk's script"),
+        ("answer-in-list", "a question of a yes and a no in the list's own window is told, and left to the player's hand"),
         ("answer-unallowed", "a player who hasn't allowed it has nothing pressed for them")):
     says, chosen, windows, keys = ANSWERS[name]
     case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +

@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -111,17 +112,6 @@ struct Game {
     return out;
   }
   // How each window since the last call was found, and what was chosen in it.
-  // A question of a yes and a no was seen in a window of its own before, so none is looked for in a list's.
-  void apart() {
-    up(Lines{3, 0});
-    choose(2);
-    s.ui.talk_kind = proto::Ui::Window::Question;
-    up({}, Lines{2, 0});
-    choose(1);
-    s.ui.talk_kind.reset();
-    CHECK(notes() == std::vector<std::string>{"first known", "behind known"});
-    offer(kKeeper);
-  }
   std::vector<std::string> notes() {
     std::vector<std::string> out;
     for (const OpenQuestion::Note& n : q.notes()) out.push_back(std::string(n.how) + " " + std::string(n.chose));
@@ -220,7 +210,6 @@ TEST_CASE("open question: the lines that hold are as many as those on the screen
 
 TEST_CASE("open question: after a choice that nobody saw it is told only where no other list has so many lines") {
   Game g;
-  g.apart();
   g.up(Lines{3, 0});
   g.choose(2, false);
   g.up({}, Lines{2, 0});  // at the very next look: what was chosen before is gone
@@ -257,7 +246,6 @@ TEST_CASE("open question: after a choice that nobody saw it is told only where n
 
 TEST_CASE("open question: windows that went by unseen, or before anybody asked, leave the way unknown") {
   Game g;
-  g.apart();
   g.up(Lines{3, 0});
   g.choose(1);
   g.lists.push_back(list_of({{6, "A", true}, {7, "B", true}, {8, "C", true}}, {{0, 2}}));
@@ -413,91 +401,9 @@ TEST_CASE("open question: both kinds' places hold something, and the kind, once 
   CHECK_FALSE(g.q.now()->list);
 }
 
-TEST_CASE("open question: one of a yes and a no in the list's window is counted by that window's lines") {
-  Game g;
-  g.s.ui.talk_kind = proto::Ui::Window::List;
-  g.s.ui.talk_class = 4096;
-  g.up(Lines{3, 0});
-  CHECK(g.words() == kMain);
-  CHECK(g.q.now()->list);
-  g.choose(2);
-  g.up(Lines{2, 0});
-  REQUIRE(g.known());
-  CHECK(g.words() == Words{"", ""});
-  CHECK(g.q.now()->says == "Shall I light the way over?");
-  CHECK_FALSE(g.q.now()->list);  // what it asks is a yes or a no, whatever its window
-  CHECK(g.q.now()->whole);
-  g.choose(1);
-  g.up(Lines{2, 0});
-  CHECK(g.words() == kWays);
-  CHECK(g.q.now()->list);
-  CHECK_FALSE(g.q.now()->whole);  // the question before could stand there again
-  g.choose(4);
-  CHECK(g.notes() == std::vector<std::string>{"first known", "behind known", "behind known"});
-  // Its window's kind not read: the same, but never to be chosen from. The list of two isn't taken for it.
-  g.s.ui.talk_kind.reset();
-  g.offer(kKeeper);
-  g.up(Lines{3, 0});
-  g.choose(2);
-  g.up(Lines{2, 0});
-  CHECK(g.words() == Words{"", ""});
-  CHECK_FALSE(g.q.now()->whole);
-  g.choose(1);
-  CHECK(g.notes() == std::vector<std::string>{"first known", "behind known"});
-  // Once one has been seen in a window of its own, it is no more looked for in a list's, in any talk.
-  const auto as = [&](proto::Ui::Window kind, std::optional<Lines> list, std::optional<Lines> question = {}) {
-    g.s.ui.talk_kind = kind;
-    g.up(list, question);
-  };
-  using Kind = proto::Ui::Window;
-  g.offer(kKeeper);
-  as(Kind::List, Lines{3, 0});
-  g.choose(2);
-  as(Kind::Question, {}, Lines{2, 0});
-  CHECK(g.q.now()->whole);
-  g.choose(1);
-  for (int i = 0; i < 2; ++i) {
-    as(Kind::List, Lines{2, 0});
-    CHECK(g.words() == kWays);
-    CHECK(g.q.now()->whole);
-    g.choose(4);
-    g.q.want(std::nullopt);
-    g.q.want(kKeeper);
-    g.offer(kKeeper);
-    as(Kind::List, Lines{3, 0});
-    g.choose(2);
-    as(Kind::Question, {}, Lines{2, 0});
-    g.choose(1);
-  }
-}
-
-TEST_CASE("open question: where a list of two or a question could stand in the list's window, neither is told") {
-  Game g;
-  g.s.ui.talk_kind = proto::Ui::Window::List;
-  g.lists[2].under = {{0, 2}};  // both behind the same answer
-  g.up(Lines{3, 0});
-  g.choose(2);
-  g.up(Lines{2, 0});
-  CHECK_FALSE(g.known());
-  g.choose(1);
-  CHECK(g.notes() == std::vector<std::string>{"first known", "several known"});
-  // Nor where the way isn't known, by its lines alone.
-  g.lists[2].under = {{1, 1}};
-  g.offer(kKeeper);
-  g.up(Lines{3, 0});
-  g.choose(1, false);
-  for (const auto kind : {std::optional(proto::Ui::Window::List), std::optional<proto::Ui::Window>()}) {
-    g.s.ui.talk_kind = kind;
-    g.up(Lines{2, 0});
-    CHECK_FALSE(g.known());
-    g.choose(4, false);
-  }
-}
-
 TEST_CASE("open question: one list that stands among them for each way there is one, and what comes next may lie behind "
           "either") {
   Game g;
-  g.apart();
   TalkList twin = g.lists[2];
   twin.mark = g.lists[2].mark = 7;
   twin.under = {{0, 1}};
@@ -590,4 +496,177 @@ TEST_CASE("open question: lists read anew with other flags are the same ones, by
     CHECK(g.words() == Words{"Take it", "Leave it"});
     CHECK(g.notes() == std::vector<std::string>{"first known", "behind known", "behind known", "back known"});
   }
+}
+
+TEST_CASE("open question: a list of two lines that the reader knows otherwise isn't taken for a yes or no") {
+  Game g;
+  g.lists.pop_back();  // the list of three, and the question behind its second entry
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  // The first window has two lines: one of the three isn't there, for a reason that the reader doesn't know.
+  g.up(Lines{2, 0});
+  CHECK_FALSE(g.known());
+  CHECK_FALSE((g.q.now() && g.q.now()->whole));
+  g.choose(2);
+  CHECK(g.notes() == std::vector<std::string>{"none some"});
+}
+
+TEST_CASE("open question: each window's class is noted as it was read, known or not") {
+  Game g;
+  g.s.ui.talk_class = 4096;
+  g.up(Lines{3, 0});
+  g.choose(2);
+  g.s.ui.talk_class.reset();
+  g.up({}, Lines{2, 0});
+  g.choose(1);
+  const auto notes = g.q.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].kind == 4096);
+  CHECK(notes[1].kind == 0);
+}
+
+TEST_CASE("open question: a question of yes or no in a list's window is told by the way there, and never chosen from") {
+  Game g;
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.up(Lines{3, 0});
+  g.choose(2);
+  g.up(Lines{2, 0});
+  REQUIRE(g.known());
+  CHECK_FALSE(g.q.now()->list);
+  CHECK(g.q.now()->says == "Shall I light the way over?");
+  CHECK_FALSE(g.q.now()->whole);
+  g.choose(1);
+  CHECK(g.notes() == std::vector<std::string>{"first known", "behind known"});
+  // And what comes behind it is the list's own again. It isn't whole: the yes or no could stand there too.
+  g.up(Lines{2, 0});
+  CHECK(g.words() == kWays);
+  CHECK_FALSE(g.q.now()->whole);
+}
+
+TEST_CASE("open question: a list of two and a yes or no behind the same answer: in a list's window it is the list, by hand") {
+  Game g;
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.lists[2].under = {{0, 2}};
+  g.up(Lines{3, 0});
+  g.choose(2);
+  g.up(Lines{2, 0});
+  CHECK(g.words() == kWays);
+  CHECK_FALSE(g.q.now()->whole);
+  g.choose(4);
+  CHECK(g.notes() == std::vector<std::string>{"first known", "behind known"});
+  // In a question's own window it is the yes or no.
+  g.offer(kKeeper);
+  g.up(Lines{3, 0});
+  g.choose(2);
+  g.s.ui.talk_kind = proto::Ui::Window::Question;
+  g.up({}, Lines{2, 0});
+  REQUIRE(g.known());
+  CHECK_FALSE(g.q.now()->list);
+  CHECK(g.q.now()->whole);
+}
+
+TEST_CASE("open question: a list of two lines may be chosen from where no yes or no of the talk can stand") {
+  for (const bool boxed : {false, true}) {
+    CAPTURE(boxed);
+    Game g;
+    g.s.ui.talk_kind = proto::Ui::Window::List;
+    if (!boxed) {
+      g.lists.erase(g.lists.begin() + 1);
+      g.lists[1].under = {{0, 2}};
+    }
+    g.up(Lines{3, 0});
+    g.choose(0, false);  // what was chosen isn't known: any of the talk's may follow
+    g.up(Lines{2, 0});
+    CHECK(g.words() == kWays);
+    CHECK(g.q.now()->whole == !boxed);
+  }
+}
+
+TEST_CASE("open question: one that can't stand there by the way is told, and never chosen from") {
+  Game g;
+  g.lists.erase(g.lists.begin() + 1);
+  g.lists[1].under = {{0, 2}};
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  // The talk begins with a list of three, and the window has two lines: as many as the one behind its second entry.
+  g.up(Lines{2, 0});
+  CHECK(g.words() == kWays);
+  CHECK_FALSE(g.q.now()->whole);
+  g.choose(4);
+  CHECK(g.notes() == std::vector<std::string>{"only known"});
+}
+
+// Talks made up by chance and played as a script would: what stands there is known here, and what is told is held against
+// it. Each yes or no comes in its own window, in a list's, or now this way and now that.
+TEST_CASE("open question: random talks: what may be chosen from is what stands there") {
+  long told = 0, whole = 0, boxes = 0;
+  for (unsigned seed = 0; seed < 6000; ++seed) {
+    CAPTURE(seed);
+    std::mt19937 r(seed);
+    const auto n = [&](std::size_t k) { return static_cast<std::size_t>(r() % k); };
+    Game g;
+    g.lists.clear();
+    const std::size_t many = 1 + n(6);
+    for (std::size_t i = 0; i < many; ++i) {
+      TalkList l;
+      l.mark = static_cast<std::uint32_t>(i + 1);
+      l.first = i == 0;
+      l.box = i > 0 && n(3) == 0;
+      if (l.box) l.words = "Question " + std::to_string(i);
+      for (std::size_t k = 0, rows = l.box ? 2 : 2 + n(4); k < rows; ++k) {
+        l.rows.push_back({static_cast<std::int64_t>(k + 1), l.box ? "" : std::to_string(i) + "." + std::to_string(k),
+                          l.box || n(6) != 0});
+      }
+      if (i > 0) {
+        const std::size_t u = n(i);
+        TalkList::Under under;
+        under.list = static_cast<decltype(under.list)>(u);
+        under.answer = static_cast<std::int64_t>(1 + n(g.lists[u].rows.size()));
+        l.under.push_back(under);
+      }
+      g.lists.push_back(std::move(l));
+    }
+    const std::vector<TalkList> all = g.lists;
+    if (many > 1 && n(4) == 0) g.lists.pop_back(), g.whole = false;
+    const std::size_t way = seed % 3;
+    g.offer(kKeeper);
+    std::size_t at = 0;
+    for (int w = 0; w < 6; ++w) {
+      const TalkList& t = all[at];
+      std::vector<const TalkList::Row*> shown;
+      for (const TalkList::Row& x : t.rows) {
+        if (x.sure || n(2) == 0) shown.push_back(&x);
+      }
+      if (shown.empty()) shown.push_back(&t.rows[0]);
+      const Lines lines{static_cast<std::uint8_t>(shown.size()), 0};
+      const bool list = !t.box || way == 1 || (way == 2 && n(2) == 0);
+      g.s.ui.talk_kind = list ? proto::Ui::Window::List : proto::Ui::Window::Question;
+      if (list) g.up(lines); else g.up({}, lines);
+      const bool known = g.known();
+      bool right = known && g.q.now()->list == !t.box && g.q.now()->says == t.words && g.words().size() == shown.size();
+      for (std::size_t k = 0; right && k < shown.size(); ++k) {
+        right = g.q.now()->answers[k].number == shown[k]->answer && g.words()[k] == shown[k]->words;
+      }
+      const bool may = known && g.q.now()->whole;
+      told += known, whole += may, boxes += right && t.box && list;
+      if (may) CHECK(right);
+      if (t.box && list) CHECK_FALSE(may);
+      if (known && way == 0 && g.whole) CHECK(right);
+      const std::int64_t answer = shown[n(shown.size())]->answer;
+      g.choose(static_cast<std::uint32_t>(answer), n(8) != 0);
+      g.step();
+      std::vector<std::size_t> next;
+      for (std::size_t i = 0; i < all.size(); ++i) {
+        for (const TalkList::Under& u : all[i].under) {
+          if (u.list == at && u.answer == answer) next.push_back(i);
+        }
+      }
+      if (!next.empty()) {
+        at = next[n(next.size())];
+      } else {  // the same again, or one that it lay behind; no yes or no comes back
+        for (std::size_t up = n(3); at != 0 && (up > 0 || all[at].box); up -= up > 0) at = all[at].under[0].list;
+      }
+    }
+  }
+  CHECK(told > 24'000);
+  CHECK(whole > 10'000);
+  CHECK(boxes > 500);
 }

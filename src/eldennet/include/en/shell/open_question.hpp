@@ -8,12 +8,14 @@
 //   up behind it, or, once the words are said or the goods put away, that same list or one it lay behind.
 // - **Or because no other can be it.** Where the way isn't known, since a choice went by unseen or the talk had begun
 //   before it was read, it is told if of all the talk's lists one alone has so many lines.
-// - **A question may come in the list's window** (round 71). One whose answers have words is a list to the script as well;
-//   one of a yes and a no is counted by that window's lines where none are read at a question's own place, until one has
-//   been seen in a window of its own.
 // - **What isn't certain isn't told.** The lines that hold must be as many as those on the screen, by flags read since the
 //   window came up; where two lists would do, or a line hangs on something nobody knows, the question has no answers. A
 //   choice that none of its answers has shows that the wrong list was told: then nothing more is, until the talk is over.
+// - **A yes or no may come in a list's window.** Nobody has seen one there (round 71's question there had words of its own
+//   for answers). So it is told if the way leads to it and to no list that fits, and while one can stand there nothing may
+//   be chosen from, a list of two lines neither.
+// - **The way leads elsewhere:** the only list with so many lines is told, for the player to choose by hand, and no more:
+//   something of the talk is otherwise than it was read.
 // - **The talk is over** when the game offers one anew.
 //
 // Pure. The words are the game's: in memory alone.
@@ -49,6 +51,7 @@ class OpenQuestion {
     std::uint32_t kind = 0;                // Ui::talk_class as it came up, 0: not read
     std::uint32_t lists = 0;               // the talk's
     std::uint32_t ms = 0;                  // until it was told
+    bool box = false;                      // a yes or no was told: with `list` and no `question`, one in a list's window
     // What was chosen: "none" was seen, "left"; an answer of a list that it could be, "known", or of none of them,
     // "other"; "some", where it wasn't known which it is.
     std::string_view chose;
@@ -89,8 +92,8 @@ class OpenQuestion {
   void find(std::uint64_t now_ms);
   void close(std::optional<std::uint32_t> choice);
   std::string_view chose(std::uint32_t choice);
-  [[nodiscard]] std::optional<proto::Ui::Lines> lines_for(const TalkList& l) const;
   [[nodiscard]] bool fits(const TalkList& l) const;
+  [[nodiscard]] bool in_list(const TalkList& l) const;
   [[nodiscard]] Places above(Places lists) const;
   [[nodiscard]] bool one(std::size_t a, std::size_t b) const;
   [[nodiscard]] Places again(const Places& was, const std::vector<TalkList>& in) const;
@@ -105,7 +108,6 @@ class OpenQuestion {
   std::optional<std::uint32_t> number_;    // of the last window seen, whosever
   bool pending_ = false;                   // the last window has gone, and its number is still to come
   bool doubt_ = false;
-  bool apart_ = false;  // one of a yes and a no has a window of its own in this game: for good, whoever talks
   std::optional<Question> now_;
   Question told_;  // by news()
   std::vector<Note> notes_;

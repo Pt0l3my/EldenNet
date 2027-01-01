@@ -439,6 +439,10 @@ def windows(run):
         if classes:
             said.append("The windows' classes, by their place in the game's image: " + "; ".join(
                 f"{k} (" + ", ".join(f"{w} {c}" for w, c in sorted(at.items())) + ")" for k, at in sorted(classes.items())) + ".")
+        # Nobody has seen one in play: the first is news, and until then none may be chosen from (open_question.hpp).
+        boxed = sum(f.get("box") == "1" and bool(number(f, "list")) and not number(f, "question") for f in told)
+        if boxed:
+            said.append(f"Questions of a yes and a no in a list's own window: {boxed}.")
         if len(told) < len(seen):
             said.append(f"Not known for {len(seen) - len(told)}: {counts(seen, 'how', UNTOLD)}.")
         wrong = sum(f.get("chose") == "other" for f in seen)
