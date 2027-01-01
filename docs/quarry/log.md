@@ -3515,6 +3515,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **For Lore's question about people who sit (79):** the second table also tells which movement a map's script gives our people as they stand there. Whether the placing in the map's data has one of its own is not read, and would be a new question.
 - **Later (2026-12-28, en-0129, game 2.7.2.0):** every lead held, so it is FACT now where the files lie: all 27 bodies read, 9,797 of 9,797 movements with their name's number, 662 tables without a fault, and all 79 movements found say how long they last. What came out is y1.227 and y1.228.
 - **Later (2026-12-28):** the owner's log left out two of the job's lines, since a word in them is also a name in the game. Nothing was lost by it: the table holds the rows. Which word it was can't be told from here, so both lines are to be worded anew with DataPiler's next version.
+- **Later (2026-12-28, en-0130):** it was "body", LIKELY: the one word that every lost line holds and no kept line does. The check looks inside words, so "somebody" is lost with it. The new wording in 0.2.84 kept the word, and so did the new step's own counts: 30 lines of en-0130's log are lost by it.
 
 ### y1.227 The human body lacks the four steps by which other bodies turn; the game's own scripts turn it without any (en-0129)
 
@@ -3530,6 +3531,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **How long they last:** 5010 and 5011 are always alike, 5012 and 5013 too and longer (3200: 1.0 s and 1.5 s; 4110: 1.5 s and 1.7 s; 4490: 1.7 s and 2.0 s). LIKELY a quarter turn to each side and a half turn to each side.
 - **What the game itself does with a human body:** in 33 steps of the maps' scripts one is turned. Seven of these turn somebody to the player, each while a movement of that person's own plays: Varre 523010020, Hyetta 523100035, Rya 523130030 and 523130130, Sellen 523160012, Fia 523220079 and 523220266. All seven had a pose of rest before, so LIKELY they turn as they get up. The other 26 turn summoned helpers to a great fight, with no movement (12), or with one that only they have (14).
 - **What this doesn't say:** whether the human body has steps for a turn under other numbers. Twelve numbers were looked for, and its files hold thousands. D's half turn (first-writes §2.1) is one, made for his scene. Which movements turn a body stands LIKELY in their files; reading it is DP67, a question to the owner.
+- **Later (2026-12-28, en-0130):** it has steps for a turn, under other numbers: y1.229.
 - **METHOD:** the first messages about this (QY335, Lodestar 88, and a message to the owner) said "it has none", which is more than was looked for. "Not found by these numbers" and "not there" are two things, and the first has to be told as the first. Put right the same hour.
 
 ### y1.228 What a map's script says of how people rest: a number that means something only with the body's set (en-0129)
@@ -3540,3 +3542,24 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **So the script's number alone tells no pose.** 90100 is Varre, who stands, and also Edgar and Irina, who sit. 100 of the 282 human rows get such a number from a script, 90100 to 90108.
 - **The same person with the same number in another place rests LIKELY the same way:** Patches 523090038 (on the ground) and 523090020, 032, 110, 132 and 310; Kenneth Haight 523210010 and 014, 110; Varre 523010010 and 020; Nepheli 523340179 (kneels) and 020.
 - **The placing in the map's data isn't asked for** (DP67 not raised): a number there would lack the set as the scripts' does, and what is seen in play has it.
+
+### y1.229 The human body does have steps for a turn: a quarter and a half to each side (en-0130)
+
+`2026-12-28` · FACT for what the files hold (game 2.7.2.0), LIKELY for whose steps they are · `#devkit` `#datapiler` `#turning` · refs: DP67; 0013§27; O261; y1.227; y1.148
+
+| Human body, 0 | Turns | Ends away | Lasts |
+|---|---|---|---|
+| 26001, 26011 | a quarter, to one side and to the other | 0 | 0.67 s |
+| 26021 and one more that does the same, 26031 | a half, to one side and to the other | 0 | 0.73 s |
+| 26250 and six more that do the same; 15026250 and 16026250 nearly so | a half | 0 | 1.3 s |
+| 3026050 and six more that do the same | a half | 0.47 m | 0.73 s |
+| 335090202 (D's own), 341090204, 342090307 | a half, a half, 41 degrees | 0.1 to 0.24 m | 7.0, 9.0 and 5.3 s: LIKELY parts of scenes |
+
+- **These are all that were found** among 7,953 files: 24 that turn it by 20 degrees or more and end less than a metre away. How many files couldn't be read clearly isn't known, since the log's lines with these counts were lost (y1.226), so there may be more.
+- **26001 to 26031 are LIKELY the player's own quick turns.** The player and human people share body 0, and set 0 is nobody's own. The numbers of those that do the same as another aren't told, only how many there are. What they look like on somebody who rests in a pose of their own, only play can show.
+- **What a talk names for a turn turns nobody by itself:** 90000, 60010 and 60560 (y1.148) hold no way of the whole body, and 90011 is another entry's. 5000 to 5002 hold none either, so they are something else on this body. So the game LIKELY turns its human people by its own program while such a movement plays, as EldenNet's first version does.
+- **Other bodies** turn by a quarter with 5000, 5001, 5010 and 5011, and by a half with 5002, 5003, 5012 and 5013, one number for each side; the lower number of a pair is always the same side. y1.227's LIKELY is FACT now for the bodies read here. Melina's body, 2180, has 5000 to 5003 (0.7 s and 1.2 s) and none of 5010 to 5013. 2500 has all twelve from 5000 to 5023, 5710 has the first eight of these, and 6210 the first four. 3171 and 6291 have no movements of their own, and 3202 has no file.
+- **No body has a step for less than a quarter** among these numbers, and none was found on the human one but the 41 degrees above. For a smaller turn there is nothing to play.
+- **The reading holds:** the steps that were known beforehand, 2010's and 3200's, come out as turns of 90 and 180 degrees, eight each, within half a degree. All 64 movements whose length section 26 also reads last as long by both ways.
+- **METHOD:** the list of words that a log line mustn't hold was guessed and not worked out, though the lost and the kept lines of en-0129 were at hand.
+- **Later (2026-12-28, Lodestar 81; first-writes 9.7):** Lodestar searched nine recordings of play for 26001 to 26031, 26250 and 26050. Nobody near was ever in one, and neither was the player in the eight that hold the player's number. So whose steps they are stays LIKELY. Lodestar proposes no trial for now, only reading more first.

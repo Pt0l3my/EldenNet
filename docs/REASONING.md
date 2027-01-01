@@ -2162,6 +2162,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2144 | 2026-12-28 | What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied | FACT | `#conversation` `#prompt` `#measure` |
 | 2145 | 2026-12-28 | Many lines of one mould make everyday words common, and other lines are lost | METHOD | `#lore` `#search` `#data` |
 | 2146 | 2026-12-28 | What somebody sells finds their list by its own name, and only in the newest line | DECIDED | `#lore` `#search` `#trade` |
+| 2147 | 2026-12-28 | One plain sentence on what a thing does ends what is made up about it, with both models | FACT | `#lore` `#prompt` `#data` |
+| 2148 | 2027-01-01 | Parts that each pass their tests can still fail together: a turn that never began again | FACT | `#engine` `#turn` `#method` |
+| 2149 | 2027-01-01 | Whether a reply offered or asked something is told by its words and by the thing that is wanted | METHOD | `#prompt` `#dialogue` |
+| 2150 | 2027-01-01 | Somebody turned in a whole talk of ours, on the files of a test package | FACT | `#game` `#testing` `#release` |
 
 ## Entries
 
@@ -30726,6 +30730,10 @@ still names the person or the place.
   list, 23 of 24 replies kept to it, over two models. Where it named one (arrows, a torch, a healing prayer), the
   model recalled the seller's list, and 16 of 24 replies named a made-up price all the same. So a rule about the
   things of a list belongs in the list. V122 tries that.
+- Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
+  list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
+  its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
+  things of a list goes before the list, as a sentence of its own.
 
 ### 2142. The game's window doesn't say which list of a talk it is; the lines, the choice before and the script's order do
 
@@ -30755,11 +30763,6 @@ still names the person or the place.
 - Of the fourteen it finds eleven, two of them only since the invented talks go back further up and since "certain" is
   held to its rows. Two can't lead to a wrong list, only to none. The last, a talk of which a list was left out first and
   not later, is so rare that it has a test of its own.
-
-- Later (2026-12-28, V122, `docs/lore/reviews/V122-names-and-prices.md`): the rule was put into the list. Behind the
-  list, in the same sentence, it left 22 of 48 made-up prices, against 36 of 48 without; at its head, as a sentence of
-  its own, 1 of 48. The two wordings differ a little too: only the second says "never named aloud". So a rule about the
-  things of a list goes before the list, as a sentence of its own.
 
 ### 2144. What a person's own list does to their talk, over 480 replies: it is named when asked for, and still denied
 
@@ -30802,3 +30805,57 @@ still names the person or the place.
   two more turns, and the character's own last words would have brought it again: selling at every turn, which had
   just been cured. So they are a key of their own that reads the newest line alone. Names that are everyday words as
   well (a sword, a kick) stand there only with a word before them that makes them the thing.
+
+### 2147. One plain sentence on what a thing does ends what is made up about it, with both models
+
+`2026-12-28` · FACT · `#lore` `#prompt` `#data` · refs: V123 (`docs/lore/reviews/V123-lessons-and-wares.md`), WHY§2146
+
+- A teacher's list named the lessons and said nothing of what they do. Asked, both models filled the gap from the sound
+  of the name: 17 of 96 replies clearly right, 36 clearly wrong. With one line a lesson, found by its name, 96 of 96
+  were right and none took a neighbour's working, though up to five neighbours stood beside it. So a list of names in a
+  prompt invites invention, and each name on it wants a line of its own that is found when it is asked for. What stays:
+  the smaller model puts a price on a thing that it offers unasked, though it keeps to the rule when it is asked for the
+  price. (Lore's.)
+
+### 2148. Parts that each pass their tests can still fail together: a turn that never began again
+
+`2027-01-01` · FACT · `#engine` `#turn` `#method` · refs: O261, `src/eldennet/src/facing.cpp`, `src/en-core/src/conversation/turning.cpp`
+
+- Turning a person was three parts, each with its own tests: who and until when (the core), which way (the shell) and
+  the writing (a file of its own). Joined, one fault stood open: a talk opened again with the same person while they were
+  still sliding back was taken for the old one, and they weren't turned for the whole of it. Quarry found it with a test
+  that runs the three together, each at the pace of its own thread; Support found it the same hour by reading. Each
+  part's tests had set the next part's answer by hand, always at once.
+- Support's reading also found a step past the owner's yes: after the talk they stayed turned for as long as the
+  Tarnished was near and had them in view, where O261 says "let go at its end". It had gone in as a comfort, since the
+  way back is a slide that one sees. It is out: the order goes with the talk, and a fight or a filmed scene gives them
+  back in one write, on the way back too.
+
+### 2149. Whether a reply offered or asked something is told by its words and by the thing that is wanted
+
+`2027-01-01` · METHOD · `#prompt` `#dialogue` · refs: O287, `src/en-core/src/conversation/their_turn.cpp`, WHY§2129
+
+- The sentence of O287 is lent only after an offer or an ask, so a rule has to tell one. It goes by signs in the words
+  ("should you need", "would you fetch", "looking to buy"), by two kinds of goods named in one reply, and by the thing
+  the persona would have back or be given: its own `seeks` that begin "Have" or "Be given", up to the first "from" or
+  "to". All the words of a `seeks` were far too many: "word", "work", "hunt" and "light" stand in everybody's talk.
+- Held against 4,649 test replies: it takes 93 of the 111 in the talks that press a want, none of the 44 in those that
+  don't, and 57 of the 4,490 in all other talks. What it misses is answered as before.
+- For Lore: what a person wants back is found by the word that stands in `seeks`. Somebody who says "needle" where the
+  notes say "sewing things" is missed.
+
+### 2150. Somebody turned in a whole talk of ours, on the files of a test package
+
+`2027-01-01` · FACT · `#game` `#testing` `#release` · refs: O261, WHY§2148, `tests/fakegame/harness.py`, `tools/release/README.txt.in`
+
+- In the stand-in game, with GraceUI and the files as a test package holds them: B pressed a metre and a half behind
+  somebody who stands free turns them by 180 degrees, they follow the walk round them in nine aims, and stand as
+  before 1.0 s after Escape. Nobody else wrote the place meanwhile. With the switch on and nothing known of how they
+  stand, the file is loaded and nothing is written. A blow on the player gives them back in one write, from over 100
+  degrees away.
+- Engine and Quarry each ran cases on a build of their own: the core's order, the shell's rule and the writer joined
+  over one body (`test_turn_whole.cpp`), and the DLL with the file there, missing, switched off, and with the body
+  gone.
+- The stand-in's body does what we think the game does. Whether the head follows, whether the feet look right, and
+  what a line of the game's does to somebody who is held turned, only the game shows: prealpha.24's first steps.
+- A test package that can write says so in its README, in a part that stands only where that file is in the package.

@@ -6346,6 +6346,11 @@ the owner allowed the look through the game's files too ("Allow turning steps", 
 with. So who stands free is a list, a body's row each, added to by hand once somebody has been seen standing; a head
 that stands too low over the feet, or a pose of rest by number, is a no on top.
 
+*Note (2027-01-01).* The first writing of it kept whoever had been turned as they stood after the talk, for as long as the
+Tarnished was near and had them in view. Engine Support's reading found that past the yes ("let go at its end"), before
+any package had it. It is out: the turn ends with the talk, by the slide back, and a fight or a filmed scene that begins
+meanwhile gives them back at once (WHY§2148).
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -7198,3 +7203,49 @@ does not answer within 10-15 seconds, then prompt the NPC to explain there is a 
 in the chat box as ever, and after 12 seconds of silence before an open question the person says in their own words that
 there is something to choose, and what. Settled by us: they say it once a question, and the time stands still while the
 player types.
+
+## O287
+
+**May the sentence against repeated offers go in, though it missed its bar by one?** · *2026-12-28 · Decided by the owner: yes*
+
+**Question.** Somebody who wants a thing back, or has goods to sell, brought it up again in every reply, whatever was
+said to them. Lore held sentences against it in four rounds (V116 to V119). The one that did best tells the speaker, for
+the one reply after they have offered or asked something, that this is said and that the reply is the Tarnished's. With
+it and a merchant's new notes together he pressed his goods in none of 24 replies, and every line that hung on the offer
+was still answered; but with one of the two models it lost one answer more than the bar written beforehand allows. By
+the plan that closed the matter, so it went to the owner. **Options:** let it in all the same, or keep it out.
+
+**Decision.** It goes in.
+
+**Owner's words.** To Lore, 2026-12-28: "Let it in"
+
+**What it changes.** One sentence stands right before "Answer as" in a dialogue prompt's last block, for the one reply
+after the speaker's own last one offered or asked something: "You have already said what you offer or ask of them. This
+reply is theirs: speak of what they just said, and of nothing else." It isn't lent where the newest line asks for the
+offer, for a price or for what the speaker wants, nor where another sentence already says what the turn is about (a line
+put again, a deed asked for, a line of the game's to be told, a life in danger). The bar stays as it was written. The
+first talks with the built thing are read for what the test left open: that nobody holds an offer back when asked.
+
+**Follows from.** docs/lore/reviews/V119-the-flow-last-round.md; WHY§2120, WHY§2149; NPC §7.3.
+
+## O288
+
+**May the sessions go on without asking?** · *2027-01-01 · Decided by the owner: yes*
+
+**Question.** None was put. The sessions had wound down and begun to ask before small steps.
+
+**Decision.** The sessions decide, go ahead and tell the owner afterwards.
+
+**Owner's words.** To each session, 2027-01-01: "carry on and don't stop for messaging other agents", and right after:
+"what I meant is to keep communicating with other agents as before, but don't ask for my permission for messaging other
+agents. actually don't ask for permission for anything."
+
+**What it changes.** What a design leaves open is settled by the session that owns it, with its reasons written here or
+in the log, and told to the owner in plain words; they can turn it back at any time. Entries marked Open are for what
+only the owner can know or want. **What it doesn't change,** as the sessions read it: whatever the owner has ruled out
+stays ruled out, the privacy and safety sweep comes before everything that leaves, and a bound the owner set isn't moved
+by this sentence. A step past such a bound (another place written in the game's memory, a hook, a call of its code,
+buying, the game's own window or lines hidden) is left undone, or is built behind a switch of its own that is off, with
+what can go wrong said beside it, so that turning it on is theirs.
+
+**Follows from.** The working rules of `CLAUDE.md`; O86, O261, O268, O286.

@@ -301,7 +301,7 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
   Init reads only the executable image: section bytes, and static slots compared with null. It never follows a static
   into a heap object. This is the one documented exception to "game memory only on the game thread", and it ends when
   the task is registered.
-- **R2 No writes, no calls.** No game memory is written and no game function is called after `register_task`. Before it, the only game-code calls are `register_task` itself and the init-only singleton-name getter fallback (§4.2). Text, params and flags are read from memory (§4.5). The one call into third-party code is the S4-gated Steam floating keyboard (`steam_api64.dll`, never game code; §8.1).
+- **R2 No writes, no calls.** No game memory is written and no game function is called after `register_task`. Before it, the only game-code calls are `register_task` itself and the init-only singleton-name getter fallback (§4.2). Text, params and flags are read from memory (§4.5). The one call into third-party code is the S4-gated Steam floating keyboard (`steam_api64.dll`, never game code; §8.1). *2027-01-01, O261:* one exception, by the owner's yes of 2026-12-28, in test packages alone until it is seen to work in the game: while a talk of ours with somebody who stands free is open, the way their body faces is written, by a file of its own (`eldennet-hand.dll`) behind a switch that is off; a player's package is refused with it. No function of the game is called for it and nothing is hooked.
   *2026-11-28 (GraceUI D276):* GraceUI 0.2.69 opens that keyboard for the input holder's field (`pad_keyboard`), so the
   chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it. Built
   so on 2026-12-24 (NPC §5.6; WHY§1786): EldenNet calls nothing of Steam's.
@@ -437,7 +437,7 @@ If S0-A fails, the owner chooses among the options in §17 K2. Neutralising Arxa
 
 ### 3.6 Save separation
 
-v1 never writes game memory, flags or the `.sl2` (R2). The decision (O6) is therefore: no save redirection, rotating launcher backups, and warnings in both the launcher and the wizard never to take a save played offline with mods online (ER02 §2.2). A `CreateFileW`-family redirect hook would be allowed (it is a system DLL that GraceUI does not hook), with EldenNet's own hook library and the owner's approval of the hook (O65, R12). It is deferred to v1.x behind a spike, because it could collide with ERSC's `.co2` handling and a player's me3 `savefile` (J1 #27, J2 §2 #4). A launcher file swap is rejected: it is crash-unsafe and races Steam Cloud.
+v1 never writes game memory, flags or the `.sl2` (R2; O261's one exception is the way somebody's body faces). The decision (O6) is therefore: no save redirection, rotating launcher backups, and warnings in both the launcher and the wizard never to take a save played offline with mods online (ER02 §2.2). A `CreateFileW`-family redirect hook would be allowed (it is a system DLL that GraceUI does not hook), with EldenNet's own hook library and the owner's approval of the hook (O65, R12). It is deferred to v1.x behind a spike, because it could collide with ERSC's `.co2` handling and a player's me3 `savefile` (J1 #27, J2 §2 #4). A launcher file swap is rejected: it is crash-unsafe and races Steam Cloud.
 
 ---
 
@@ -3013,4 +3013,6 @@ table.
 | [O284](../DECISIONS.md#o284) | May EldenNet carry a small search model? | Yes: BGE-small (MIT, about 34 MB) inside the download; SkyrimNet's Bekko a25m (MIT) as a choice, fetched when it is picked | Decided 2026-12-27; proposal 0023 |
 | [O285](../DECISIONS.md#o285) | May EldenNet's reader hand out which rows a person's menu can hold? | (a) Yes, a row told only when all that is asked on its way holds now | Decided 2026-12-27; proposal 0024 |
 | [O286](../DECISIONS.md#o286) | May EldenNet answer the game's own list or question for the player? | (b) Yes: the line that matches the player's words is lit and chosen, by GraceUI's filter; buying and the game's window left out | Decided 2026-12-28; proposal 0024 |
+| [O287](../DECISIONS.md#o287) | May the sentence against repeated offers go in, though it missed its bar by one? | Yes: for the one reply after an offer or an ask | Decided 2026-12-28; V119 |
+| [O288](../DECISIONS.md#o288) | May the sessions go on without asking? | Yes: they decide, go ahead and tell afterwards; the owner's bounds stay | Decided 2027-01-01 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

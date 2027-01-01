@@ -2253,4 +2253,10 @@ These too are known from memory and from what is public about the format. No too
 - Invented files for each rule, and for each way in which one can be spoilt; every shorter piece of a good file; the library as a whole on an invented game.
 - 33 faults put in on purpose. Three went by unseen at first: the height left out of the distance, a file that is packed for itself, and which of two faults is told. Each has its case now.
 - The address and undefined-behaviour sanitizers, and the fuzz target of section 26 (`dk_movements`), which now reads its input as a way as well.
-- On the game's own files: not yet. `en-0130` is the first run.
+- On the game's own files: `en-0130`, below.
+
+### 27.4 What the game's files said (en-0130, 2026-12-28, game 2.7.2.0)
+
+- **The leads hold,** as far as they were seen: 93 movements of 12 bodies came out as clear ways, all 64 that section 26 also reads last as long by both readings, and the steps for a turn that were known beforehand (2010, 3200) come out as 90 and 180 degrees.
+- **Not seen:** `other`, `unclear`, `read` and `agree` of each body. These lines of the log were left out for a word in them that is also a name in the game (y1.226). DataPiler's next version words them anew.
+- **What came out** is y1.229: the human body has steps for a quarter and a half turn to each side.
