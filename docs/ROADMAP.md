@@ -3781,7 +3781,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     prompts of later talks carried what one had kept; in the last two, 22 prompts carried the last lines of an earlier
     talk; and with an older save loaded, the two rows written after it went. C11 and C14 were asked again on 2026-12-25,
     for the Recall line now shipped (WHY§1870). Done.
-- b Forget's confirmation and backup; the spoiler goldens for memories and journeys [active]
+- b Forget's confirmation and backup; the spoiler goldens for memories and journeys [done]
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
     spoiler goldens over two journeys after NG+; checked in game at the exit.
@@ -3794,7 +3794,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the command named the character by different words, and no test had sent what the page sends. Mended, and every
     button and form of the pages is pressed by a test now. Left: the press in the next package.
     Later the same day (engine 6059aba0): the press is a step of 0.1.0-prealpha.20, which the owner has.
-- c Each memory by itself: to read, to edit, to delete [active]
+    Closed on 2027-01-01: the owner pressed it in that round and it was as it should be.
+- c Each memory by itself: to read, to edit, to delete [done]
   - refs: O282, MEM§9.5, PAGES§4.6.5
   - gives: the owner's wish of 2026-12-27: whatever a character remembers in a row of its own, opened by a press, and
     Edit and Delete for that one alone. The store, the core, the page and the two commands are written (WHY§2085;
@@ -3811,6 +3812,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     ran on the packed files. Left: what they find.
     Later (2026-12-28, engine f071c51a6): 0.1.0-prealpha.23, with GraceUI 0.2.197, is with the owner and takes the place
     of prealpha.22; 47 cases ran on the packed files.
+    Closed on 2027-01-01: the owner's round with it passed, Matters and Edit right after a talk among its steps.
 
 ## S13 v0.4 War cries
 
@@ -4115,7 +4117,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
     Merged with x, which built it on 2026-12-25.
-- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [active]
+- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [done]
   - refs: O257, NPC§10.3, WHY§1900, WHY§1901, WHY§1902, WHY§1903
   - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice. Built the
     same day (engine eca8bfff) after the owner's play of 0.1.0-play.7, where the labels were faded and choppy: the place
@@ -4150,6 +4152,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their joints. For the package after prealpha.19. Left: the owner's look at those two.
     Later the same day (engine 6059aba0): both are in 0.1.0-prealpha.20, which the owner has. Three more bodies wait for
     what they see (Lodestar's offer).
+    Closed on 2027-01-01: the owner's round passed for the giant smith, and every round since ran beside the merchant
+    with nothing to say against the words' place. A row for another body comes when somebody's words stand wrong; what
+    shows through a wall is v.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
