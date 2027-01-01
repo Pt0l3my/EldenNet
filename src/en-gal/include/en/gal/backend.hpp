@@ -457,8 +457,8 @@ class ErBackend final : public proto::GameBackend {
   // those of a bare place too.
   GearSeen gear_look(const proto::GameThread& gt);
   // The goods of the list in the player's sheet, by the place the job's file gives: read by such a job alone. (Play reads
-  // the list by the layout's [wares.own], only to show the player what they have to sell: O285's note of 2027-01-01.) `sheet`: gear_look's. False: a read was refused, or a list behind a pointer
-  // has none there.
+  // the list by the layout's [wares.own], only to show the player what they have to sell: O285's note of 2027-01-01.)
+  // `sheet`: gear_look's. False: a read was refused, or a list behind a pointer has none there.
   bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
   // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).
@@ -589,6 +589,8 @@ class ErBackend final : public proto::GameBackend {
   // Where the layout has a field of a thing's row (WaresLayout's: "icon", "order", "sell"), by its kind; none of a kind it
   // doesn't know. Of any thread: the layout stays as it was read.
   [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_places(std::string_view field) const noexcept;
+  // Whether it knows where the player's own goods stand. Of any thread, likewise.
+  [[nodiscard]] bool knows_own() const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);

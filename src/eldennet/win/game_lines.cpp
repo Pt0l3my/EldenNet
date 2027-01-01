@@ -281,6 +281,11 @@ void look_question(Talk& t, Shell& s, const en::proto::WorldSnapshot* snapshot,
   }
 }
 
+// Whether what the player has to sell can be read in this build of the game.
+bool knows_own(const Shell& s) {
+  return s.task_set.load(std::memory_order_acquire) && s.task != nullptr && s.task->backend().knows_own();
+}
+
 // What the person's own list holds, as the core wants it.
 std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::WorldSnapshot* snapshot, bool on,
                                                    std::uint64_t now) {
@@ -311,6 +316,11 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
   for (TalkScripts::HeardRows& h : t.scripts.take_rows()) t.rows.found(h.ref, std::move(h.rows), now);
   put_asks(t.rows, s);
   std::optional<en::core::CoreInput::Rows> rows = t.rows.rows();
+  if (rows && !knows_own(s)) {  // to sell something is the game's own page's alone, then
+    for (en::core::TalkRow& r : rows->rows.rows) {
+      if (r.leads == en::core::TalkRow::Leads::Sell) r.leads = en::core::TalkRow::Leads::Other;
+    }
+  }
   for (const RowsReading::Note& n : t.rows.notes()) {
     Line l("own_list");
     l.word("what", n.what).num("row", t.rows_whose.row).num("lists", n.lists).num("entries", n.all)
@@ -379,19 +389,6 @@ std::vector<ShopRows> shops_from(const std::wstring& path, std::uint32_t row) {
       if (const auto g = e.find("goods"); g != e.end()) {
         out.push_back({e.at("entry").get<std::int64_t>(), g->at(0).get<std::uint32_t>(), g->at(1).get<std::uint32_t>()});
       }
-    }
-  }
-  return out;
-}
-
-// And those that open the page for selling: "sells": true.
-std::vector<std::int64_t> sells_from(const std::wstring& path, std::uint32_t row) {
-  std::vector<std::int64_t> out;
-  const nlohmann::json all = json_of(path);
-  for (const nlohmann::json& p : all.at("people")) {
-    if (p.at("row").get<std::uint32_t>() != row) continue;
-    for (const nlohmann::json& e : p.at("entries")) {
-      if (e.value("sells", false)) out.push_back(e.at("entry").get<std::int64_t>());
     }
   }
   return out;
@@ -542,7 +539,10 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
       if (!out) return;
       g_talk->rows_asked = false;
       g_talk->test_shops = shops_from(path, row);
-      g_talk->test_sells = sells_from(path, row);
+      g_talk->test_sells.clear();
+      for (const en::core::TalkRow& r : out->rows.rows) {
+        if (r.leads == en::core::TalkRow::Leads::Sell) g_talk->test_sells.push_back(r.entry);
+      }
       g_talk->test_lists = lists_from(path, row);
       log(Line("own_list").word("what", "known").num("row", row).num("held", out->rows.rows.size()));
       return;

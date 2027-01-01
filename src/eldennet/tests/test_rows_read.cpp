@@ -29,6 +29,7 @@ struct World {
   std::set<std::uint32_t> set;
   bool reader = true;  // it answers
   bool game = true;    // its flags can be read
+  bool buys = false;   // the keeper buys too
   std::uint64_t now = 1000;
   std::uint32_t questions = 0;
   std::uint32_t flags = 0;  // read
@@ -49,7 +50,7 @@ struct World {
     out.every = lists;
     out.rows.push_back({1, "See the lamps", Leads::Shop});
     out.shops.push_back({1, 100, 120});
-    out.sells = {3};
+    if (buys) out.rows.push_back({4, "Part with something", Leads::Sell});
     if (!flag(7001)) {
       out.needs.push_back(7001);
     } else if (*flag(7001)) {
@@ -159,12 +160,13 @@ TEST_CASE("rows: a list that asks for another flag each time is told after so ma
 
 TEST_CASE("rows: the goods behind an entry are known as long as the entries that were told") {
   World w;
+  w.buys = true;
   w.r.want(kBody, kKeeper, w.now);
   CHECK_FALSE(w.r.shop_of());
   CHECK_FALSE(w.r.sells());
   w.run();
   CHECK(w.r.sells());
-  CHECK(w.r.sells(3));
+  CHECK(w.r.sells(4));
   CHECK_FALSE(w.r.sells(1));
   CHECK(w.r.shop_of(1) == ShopRows{1, 100, 120});
   CHECK(w.r.shop_of() == ShopRows{1, 100, 120});
@@ -179,7 +181,7 @@ TEST_CASE("rows: the goods behind an entry are known as long as the entries that
   CHECK(w.r.shop_of(1));
   w.r.want(kBody2, kOther, w.now);
   CHECK_FALSE(w.r.shop_of());
-  CHECK_FALSE(w.r.sells(3));
+  CHECK_FALSE(w.r.sells(4));
   w.run();
   CHECK(w.r.shop_of(1));
   w.r.want(std::nullopt, {}, w.now);

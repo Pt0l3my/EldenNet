@@ -141,7 +141,10 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   known_ = true;
   failed_ = 0;
   shops_ = std::move(found->shops);
-  sells_ = std::move(found->sells);
+  sells_.clear();
+  for (const core::TalkRow& row : found->rows) {
+    if (row.leads == core::TalkRow::Leads::Sell) sells_.push_back(row.entry);
+  }
   lists_ = std::move(found->every);
   whole_ = !found->more && n.left == 0;
   as_of_ms_ = flags_ms_;

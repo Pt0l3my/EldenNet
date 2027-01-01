@@ -3,6 +3,8 @@
 // test's own. Every number is invented.
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -433,8 +435,9 @@ TEST_CASE("talk scripts: goods to buy are those of a shop that opens for sure, a
         std::pair(Leads::Shop, std::vector<ShopRows>{{1, 7, 7}}));
 }
 
-TEST_CASE("talk scripts: the entry that opens the page for selling is known, where it opens for sure and sells nothing itself") {
-  const auto told = [](std::vector<msg::ChoicesFound::Opens> opens, bool sure = true) {
+TEST_CASE("talk scripts: an entry leads to what the player has to sell where it opens that page for sure, and sells nothing") {
+  using Leads = en::core::TalkRow::Leads;
+  const auto told = [](std::vector<msg::ChoicesFound::Opens> opens, bool sure = true) -> std::optional<Leads> {
     Rig r;
     r.opened();
     r.scripts.ask(rows_question());
@@ -449,14 +452,16 @@ TEST_CASE("talk scripts: the entry that opens the page for selling is known, whe
     auto heard = r.scripts.take_rows();
     REQUIRE(heard.size() == 1);
     REQUIRE(heard[0].rows);
-    return heard[0].rows->sells;
+    const auto& rows = heard[0].rows->rows;
+    const auto at = std::ranges::find(rows, 2, &en::core::TalkRow::entry);
+    return at == rows.end() ? std::nullopt : std::optional(at->leads);
   };
-  CHECK(told({{46, -1, -1, true}}) == std::vector<std::int64_t>{2});
-  CHECK(told({{46, -1, -1, true}}, false).empty());  // an entry that isn't told
-  CHECK(told({{46, -1, -1, false}}).empty());
-  CHECK(told({{111, -1, -1, true}}).empty());
-  CHECK(told({{46, -1, -1, true}, {22, 7, 8, true}}).empty());  // it leads to goods to buy
-  CHECK(told({}).empty());
+  CHECK(told({{46, -1, -1, true}}) == Leads::Sell);
+  CHECK_FALSE(told({{46, -1, -1, true}}, false));  // an entry that isn't told
+  CHECK(told({{46, -1, -1, false}}) == Leads::Other);
+  CHECK(told({{111, -1, -1, true}}) == Leads::Other);
+  CHECK(told({{46, -1, -1, true}, {22, 7, 8, true}}) == Leads::Shop);  // it leads to goods to buy
+  CHECK(told({}) == Leads::Other);
 }
 
 TEST_CASE("talk scripts: the lines go before a list, and each answer to its own asker") {

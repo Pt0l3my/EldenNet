@@ -151,7 +151,7 @@ core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
     case From::List: return To::Talk;
     case From::Leaves:
     case From::Nothing: return To::Leave;  // the talk ends there: nothing to offer
-    case From::Calls: return goods_of(row) ? To::Shop : To::Other;
+    case From::Calls: return goods_of(row) ? To::Shop : sells(row) ? To::Sell : To::Other;
     case From::Unknown: break;
   }
   return To::Unknown;
@@ -191,8 +191,6 @@ RowsFound rows_of(msg::ChoicesFound& f) {
       out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
       if (const auto goods = goods_of(row); goods && out.rows.back().leads == core::TalkRow::Leads::Shop) {
         out.shops.push_back(*goods);
-      } else if (sells(row)) {
-        out.sells.push_back(row.answer);
       }
     }
     if (!out.rows.empty()) break;

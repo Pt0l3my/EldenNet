@@ -84,7 +84,6 @@ struct TalkList {
 struct RowsFound {
   std::vector<core::TalkRow> rows;   // that hold, in the script's order
   std::vector<ShopRows> shops;       // of them, one for each that leads to goods to buy
-  std::vector<std::int64_t> sells;   // and those that open the page on which the player sells
   std::uint32_t lists = 0;           // that the talk has, further ones and questions among them
   std::uint32_t all = 0;             // the entries of the one it begins with, held or not
   std::uint32_t mute = 0;            // of them, those that hold but came without words

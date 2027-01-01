@@ -42,6 +42,11 @@ std::uint32_t word_at(std::span<const std::byte> bytes, std::size_t at) noexcept
 
 }  // namespace
 
+bool ErBackend::knows_own() const noexcept {
+  const auto& wares = d_.layout().wares();
+  return wares && wares->own.has_value();
+}
+
 // The places from wares_at_ on. `whole`: the last one was read, and the list is what its head says.
 OwnMiss ErBackend::own_places(const GameThread& gt, bool& whole) {
   const WaresLayout::Own& of = *d_.layout().wares()->own;
