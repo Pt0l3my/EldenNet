@@ -2070,11 +2070,22 @@ TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
   }
   CHECK(has(told("I'd like a dog, and some bread.", "Would it bite?"), "dog"));
   CHECK(has(told("Nothing smells like the bread here.", "Is it fresh?"), "bread"));
+  // What a thing looks like, or is the worst of, is what is spoken of (Engine Support's finding, B238).
+  for (const char* itself : {"It looked like a dog to me.", "Sounds like a dog.", "That smells like an old dog.",
+                             "It was something like a dog.", "Nothing here is worse than an old dog.",
+                             "He is louder than the dog."}) {
+    CHECK_MESSAGE(has(told(itself, "Is it old?"), "dog"), itself);
+  }
+  for (const char* likened : {"Nothing stirs. He snores louder than a dog.", "The gate looks like a dog."}) {
+    CHECK_FALSE_MESSAGE(has(told(likened, "Is it old?"), "dog"), likened);
+  }
   // Three words that ask about the speaker hang on nothing they said; a request does, and so does "And you?".
   for (const char* of_them : {"Who taught you?", "Are you hungry?", "Where's your home?"}) {
     CHECK_FALSE(has(told("I bake bread.", of_them), "bread"));
   }
-  for (const char* hangs : {"Can you help?", "Would you?", "How so?"}) {
+  // And what leaves its matter out means what they said (B238).
+  for (const char* hangs : {"Can you help?", "Would you?", "How so?", "Why would you?", "How could you?",
+                            "Are you certain?", "Do you remember?", "Have you any?"}) {
     CHECK(has(told("I bake bread.", hangs), "bread"));
   }
 }

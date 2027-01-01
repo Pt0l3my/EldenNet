@@ -1,0 +1,33 @@
+# The replies of b238-left-out-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I have seen one from far off. That was near enough for me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He is, and he sleeps badly."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It sounded like a troll, up on the hill."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "From behind, and then by running."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The dragon out on the lake, if you ask me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As certain as I am of sunrise."
+first_token_ms = 600
+chunk_ms = 40
