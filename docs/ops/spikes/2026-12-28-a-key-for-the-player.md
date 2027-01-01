@@ -280,3 +280,15 @@ and whatever ends one press early ends them all. So neither a fault of EldenNet'
 shop in 20,000 random courses, in which no other good was ever chosen and no key was pressed twice. Quarry read it and
 found five cases more; with looks taken while the light moves, the courses found the one of "Seen twice" (WHY§2186). It
 is called by nothing yet. What the page shows, and the presses, come to it once they can be read and made.
+
+**What package 78 told of it** (2027-01-01, Lodestar's round 73, one merchant, one sitting: leads, until EldenNet's own
+reader has read them).
+
+- The page has five things in a row; to the right of the fifth comes the first of the next row. Opened anew, the first
+  thing is lit, never the last one.
+- The box for the number opens with 1, its OK lit. That it is up shows in the menus' kinds, and its number can be read.
+  A way through the same place leads elsewhere once the box is gone, so the number counts only while the box is up.
+- One press of OK bought, and no yes or no came after it. So one piece takes two choices, the good and OK. Step 6 stays
+  for a good that asks all the same, and there the player answers.
+- **The lit good's own number was not found**, neither its place. The search had filled its room before it came to the
+  page's own grid. It goes again in package 79, from the window's own object. Until then "Buy" stays the way in.

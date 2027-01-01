@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-27
+- updated: 2027-01-01
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -5766,6 +5766,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is chosen only as what the game itself says is lit, by its own number and by two looks, one piece, and not before the
     light was shown to go to a good and back. It waits for two readings of the game's shop and for three more presses of
     GraceUI's, and it will be a switch of its own, off.
+    The same night (Lodestar's round 73): the box for the number can be read, and one press of its OK buys, with no yes
+    or no after it. The lit good's own number wasn't found yet; a better search for it goes into the next package.
 
 ### S15.2 GraceUI 0.6
 
