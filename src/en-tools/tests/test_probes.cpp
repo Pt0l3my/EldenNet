@@ -461,7 +461,7 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
     }
     // The proved claim as known, the summary line telling it from the rest, and the candid voice line: the arm's
     // alone; the shipped wording's claim heading in the shipped prompts alone.
-    CHECK((user.find("- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land "
+    CHECK((user.find("- The Tarnished killed the one who ruled Stormveil Castle; what you know of the land "
                      "bears it out.") != std::string::npos) == arm);
     CHECK((user.find("What they told you and the land has not borne out is their word alone.") != std::string::npos) ==
           arm);

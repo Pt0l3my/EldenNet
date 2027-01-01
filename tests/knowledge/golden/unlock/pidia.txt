@@ -805,8 +805,8 @@ known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 known topic rumour s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 known topic rumour s0 text lore.places.altus.plateau#lux

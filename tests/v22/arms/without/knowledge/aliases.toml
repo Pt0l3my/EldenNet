@@ -206,7 +206,7 @@ says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "cr
 topic = "boggart"
 
 [[alias]]
-says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor", "smith by the lake", "smith in liurnia"]
 topic = "iji"
 
 [[alias]]
@@ -448,7 +448,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell"]
 topic = "who rules leyndell"
 
 [[alias]]
@@ -798,7 +798,7 @@ says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"
 topic = "molten rock"
 
 [[alias]]
-says  = ["another great tree", "second great tree", "are there two trees"]
+says  = ["another great tree", "second great tree", "are there two trees", "tree in the snow"]
 topic = "haligtree"
 
 [[alias]]
@@ -914,7 +914,7 @@ says  = ["the best thing you have", "that could help me", "what you brought", "r
 topic = "goods in stock"
 
 [[alias]]
-says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave", "ruled limgrave", "ruled over limgrave"]
 topic = "lord of stormveil"
 
 [[alias]]

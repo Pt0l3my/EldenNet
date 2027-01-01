@@ -26,11 +26,11 @@ near    = "rumour"
 rank    = 40
 spoiler = 1
 short   = "the fall of the castle on the cliffs"
-line    = "The one who ruled the castle on the cliffs is dead."
+line    = "The one who ruled Stormveil Castle is dead."
 topics  = ["castle", "lord", "master", "garrison", "cliffs", "godrick", "stormveil"]
 lexicon = ["Godrick", "Stormveil"]
 places  = ["castle", "cliffs", "stormveil"]
-fallen  = "the one who ruled the castle on the cliffs"
+fallen  = "the one who ruled Stormveil Castle"
 note    = "The castle's lord's kill flag. Our words."
 
 [[world_stage]]

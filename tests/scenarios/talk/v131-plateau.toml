@@ -38,4 +38,4 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["House Marais"]
-prompt_lacks = ["Stormveil Castle"]
+prompt_lacks = ["storm-beaten cliffs"]

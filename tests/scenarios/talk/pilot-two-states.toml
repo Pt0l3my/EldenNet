@@ -74,7 +74,7 @@ npc_lines = 2
 failures = 0
 prompt_has = [
   "In the land, you know: Something came down out of the sky and shook the land. Nobody on the road can say what it means.",
-  "In the land, you have heard: Travellers off the castle road say the one who ruled the castle on the cliffs is dead,",
+  "In the land, you have heard: Travellers off the castle road say the one who ruled Stormveil Castle is dead,",
   "and the road north lies open. The red general who held the eastern wastes is dead at last.",
 ]
 prompt_lacks = ["The great tree", "queen", "Tied to your road"]

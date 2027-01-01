@@ -1082,13 +1082,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1121,7 +1121,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1129,7 +1129,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1183,7 +1183,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1191,7 +1191,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1242,7 +1242,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -1252,7 +1252,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1290,13 +1290,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1351,7 +1351,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -1361,7 +1361,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1425,13 +1425,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1484,7 +1484,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
@@ -1496,7 +1496,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
@@ -1554,13 +1554,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1650,7 +1650,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s3 text new_court
     The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s3 text stock_price
     The price of a thing here is marked beside it in runes and never named aloud.
 + known topic fact s3 text stock_at_court
@@ -1690,7 +1690,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s0 v1 lore.places.limgrave.caves#groveside
@@ -1834,13 +1834,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
