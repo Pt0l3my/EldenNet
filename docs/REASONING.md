@@ -30843,6 +30843,10 @@ still names the person or the place.
   don't, and 57 of the 4,490 in all other talks. What it misses is answered as before.
 - For Lore: what a person wants back is found by the word that stands in `seeks`. Somebody who says "needle" where the
   notes say "sewing things" is missed.
+- Later (2027-01-01): held against 68 exchanges out of the owner's own rounds, read on this machine alone. The rule lent
+  the sentence in 7; six more had an offer worded otherwise ("should they need", "no need of my", "you'll need a",
+  "gladly mend your"). Four signs were added (engine wip/b39), and it is 13 now. Not one of the 4,649 test replies holds
+  such a wording, so they say nothing of false alarms by these four: only the next rounds do.
 
 ### 2150. Somebody turned in a whole talk of ours, on the files of a test package
 
