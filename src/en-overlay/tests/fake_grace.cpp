@@ -1005,6 +1005,22 @@ GraceUiStatus wake_event(GraceUiConsumer me, void** event) {
   return GRACEUI_OK;
 }
 
+// ABI 1.29's (D530): one tap of one key for the game's own list, of a mod that names the cap among its own.
+GraceUiStatus tap_list(GraceUiConsumer me, const GraceUiListTap* tap, GraceUiTapAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (tap == nullptr || answer == nullptr || tap->size < sizeof(GraceUiListTap) || answer->size < sizeof(GraceUiTapAnswer) ||
+      tap->action < GRACEUI_TAP_UP || tap->action > GRACEUI_TAP_CHOOSE || tap->key == 0 || tap->key > 0xFE ||
+      tap->reserved != 0) {
+    return GRACEUI_REFUSED;
+  }
+  g.taps.emplace_back(tap->action, tap->key);
+  answer->answer = (" " + g.mod_caps + " ").find(" list-taps ") == std::string::npos
+                       ? std::uint32_t{GRACEUI_TAP_NOT_ALLOWED} : g.tap_answer;
+  answer->ticket = answer->answer == GRACEUI_TAP_TAKEN ? g.next_ticket++ : 0;
+  return GRACEUI_OK;
+}
+
 // ABI 1.17's (D369): a capture of the frame under a key of 1 to 64 of a-z, 0-9, '.', '_' and '-', answered at once.
 bool picture_key(const char* key, std::uint64_t length) {
   if (key == nullptr || length < 1 || length > 64) return false;
@@ -1236,6 +1252,7 @@ Grace::Grace() {
   table.set_panel_list = &set_panel_list;
   table.set_list_pictures = &set_list_pictures;
   table.capture = &capture;
+  table.tap_list = &tap_list;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;
@@ -1465,6 +1482,13 @@ void Grace::go_inactive() {
 void Grace::set_plain_text(bool on) {
   plain_text = on ? 1u : 0u;
   display();
+}
+
+void Grace::tapped(std::uint64_t ticket, std::uint32_t end) {
+  GraceUiEvent e = event_of(GRACEUI_EVENT_TAP);
+  e.ticket = ticket;
+  e.tap_end = end;
+  queue(*this, e);
 }
 
 void Grace::captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width, std::uint32_t height) {

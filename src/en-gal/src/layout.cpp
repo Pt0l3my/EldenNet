@@ -390,7 +390,10 @@ std::optional<FieldLayout> read_field(const toml::table& t, std::string name, co
       out.to = *to;
     }
     if (const auto table = f.text("enum", false)) {
-      if (ok && !domain_of(out.type) && !bits_domain) errors.add(f.where("enum"), "applies only to whole-number fields");
+      // A ptr's values are places in the game's image, from its start: what an object's first word leads to tells its class.
+      if (ok && !domain_of(out.type) && !bits_domain && out.type != FieldType::Ptr) {
+        errors.add(f.where("enum"), "applies only to whole-number fields, and to a ptr into the game's image");
+      }
       out.enum_table = *table;
     }
     if (const auto table = f.text("bits", false)) {

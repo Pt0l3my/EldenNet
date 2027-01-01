@@ -338,6 +338,14 @@ TEST_CASE("fields stay within their class, and what they name exists") {
   CHECK(has_error(
       refusal(changed("vtable = { off = 0x0, ty = \"ptr\" }", "vtable = { off = 0x0, ty = \"f32\", range = [0, 1] }")),
       "layout.toml: class.Holder.fields.vtable.range", "applies only to whole-number fields"));
+  // Named values are a whole number's, or a ptr's: the places in the game's image that it may lead to.
+  const std::string vtable = "vtable = { off = 0x0, ty = \"ptr\" }";
+  CHECK(has_error(refusal(changed(vtable, "vtable = { off = 0x0, ty = \"f32\", enum = \"mode\" }")),
+                  "layout.toml: class.Holder.fields.vtable.enum", "applies only to whole-number fields, and to a ptr"));
+  CHECK(has_error(refusal(changed(vtable, "vtable = { off = 0x0, ty = \"ptr\", enum = \"other\" }")),
+                  "layout.toml: class.Holder.fields.vtable.enum", "names no enum"));
+  CHECK(load_layout(gated(), changed(vtable, "vtable = { off = 0x0, ty = \"ptr\", enum = \"mode\" }"), kNeeds,
+                    LayoutMode::Release).has_value());
   CHECK(has_error(refusal(changed("group = \"boot\"", "group = \"weather\"")),
                   "layout.toml: class.Holder.fields.when.group", "must be a read group"));
   CHECK(has_error(

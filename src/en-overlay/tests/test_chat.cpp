@@ -169,10 +169,12 @@ TEST_CASE("chat: with everything on in the game, what EldenNet says it uses stil
   Options o = options();
   o.view = true;
   o.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  o.does.answers = true;
   auto all = connect(g, o, r);
   REQUIRE(all != nullptr);
   CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
-  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release"}) {
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release",
+                          "list-taps"}) {
     CAPTURE(std::string(cap));
     CHECK(g.mod_caps.find(cap) != std::string::npos);
   }

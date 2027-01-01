@@ -38,6 +38,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/line_pick.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/line_taps.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/facing.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
@@ -69,6 +70,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
@@ -219,11 +221,23 @@ endif()
 # game's lines, EN_HAND_TURN people turned to the player (O261), which with EN_HAND_PLAY=turn is the probe build's too.
 if(EN_HAND)
   en_dll(eldennet_hand en_gal_game_probe ON)
-  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/turned.cpp)
-  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1 EN_HAND_TURN=1)
+  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/turned.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/win/line_taps.cpp)
+  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1 EN_HAND_TURN=1 EN_ANSWERS=1)
   target_link_libraries(eldennet_hand PRIVATE en_hand_loader)
   set_target_properties(eldennet_hand PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand)
+endif()
+# The game's own list answered for the player by taps of its keys (O286; win/line_taps.cpp): in the tests' build above,
+# and in the probe build only with this, until it is seen in play which keys the game's list takes. Without it nothing
+# of it is there: no switch on the pages, and EldenNet doesn't ask GraceUI for the allowance.
+option(EN_ANSWERS "The probe build lights and chooses the player's spoken answer in the game's own list (O286)" OFF)
+if(EN_ANSWERS AND NOT (EN_BUILD_TESTS OR EN_PROBE))
+  message(FATAL_ERROR "EN_ANSWERS is the probe build's: it needs EN_PROBE")
+endif()
+if(EN_ANSWERS)
+  target_sources(eldennet_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/line_taps.cpp)
+  target_compile_definitions(eldennet_probe PRIVATE EN_ANSWERS=1)
 endif()
 if("turn" IN_LIST EN_HAND_PLAY)
   target_sources(eldennet_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/turned.cpp)

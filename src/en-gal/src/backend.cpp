@@ -100,6 +100,14 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
+  if (const FieldLayout* kind = b_.field(Fld::WindowKind)) {
+    if (const EnumTable* names = discovery.layout().find_enum(kind->enum_table)) {
+      for (const auto& [place, name] : names->values) {
+        if (name == "list") window_kinds_[0] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "question") window_kinds_[1] = discovery.module_base() + static_cast<std::uint64_t>(place);
+      }
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -1185,6 +1193,13 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   };
   out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
   out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
+  // Which of the two it is, only where the layout names the class; a shop's window is a third, and neither's.
+  const FieldLayout* const kind = b_.field(Fld::WindowKind);
+  if (kind == nullptr || (window_kinds_[0] == 0 && window_kinds_[1] == 0)) return;
+  const auto is = reader_.copy<std::uint64_t>(gt, Group::Ui, *window + kind->off);
+  if (!is || *is == 0) return;
+  if (*is == window_kinds_[0]) out.talk_kind = proto::Ui::Window::List;
+  if (*is == window_kinds_[1]) out.talk_kind = proto::Ui::Window::Question;
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {

@@ -3073,6 +3073,7 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
             "window = { off = 0x10, ty = \"ptr\", group = \"ui\" }\nup = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
             "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n";
   layout += "\n[class.window]\ncopy_size = 0x8\nstatus = \"confirmed\"\n[class.window.fields]\n"
+            "kind = { off = 0x0, ty = \"ptr\", group = \"ui\", enum = \"talk_window\" }\n"
             "question = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n"
             "list = { off = 0x80, ty = \"ptr\", far = true, group = \"ui\" }\n";
   for (const char* const of : {"window_list", "window_question"}) {
@@ -3082,6 +3083,8 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   }
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
             "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
+  // A window's class, by the place in the image that its first word leads to; a shop's is neither kind's.
+  layout += "\n[enum.talk_window]\nvalues = { 4096 = \"list\", 4352 = \"question\", 4608 = \"shop\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -3236,6 +3239,23 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   put(list, 3, 0);
   CHECK(told() == Told(Lines{3, 0}, std::nullopt));
   CHECK(snap.ui.talk_window_number == 3);
+  // And which kind it is, by the place in the image that its first word leads to, and by that alone.
+  using Kind = en::proto::Ui::Window;
+  const auto kind = [&](std::uint64_t word) {
+    w.mem.put<std::uint64_t>(next, word);
+    CHECK(entry(98) == Entry(98));
+    return snap.ui.talk_kind;
+  };
+  const std::uint64_t image = d->module_base();
+  CHECK(kind(image + 4096) == Kind::List);
+  CHECK(kind(image + 4352) == Kind::Question);
+  CHECK(kind(image + 4608) == std::nullopt);
+  CHECK(kind(4096) == std::nullopt);
+  CHECK(kind(image) == std::nullopt);
+  CHECK(snap.ui.talk_list == Lines{3, 0});
+  CHECK(kind(image + 4096) == Kind::List);
+  w.mem.put<std::uint32_t>(windows + 0x58, 0);  // gone: of no kind, though its pointer stays
+  CHECK(kind(image + 4096) == std::nullopt);
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

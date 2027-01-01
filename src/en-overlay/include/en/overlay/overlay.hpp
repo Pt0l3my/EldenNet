@@ -200,6 +200,12 @@ class Overlay {
       std::uint32_t height = 0;
     };
     std::vector<Captured> captured;
+    // The taps in the game's own list that are over (O286; GRACEUI_EVENT_TAP), in order.
+    struct Tapped {
+      std::uint64_t ticket = 0;
+      std::uint32_t end = 0;  // GRACEUI_TAP_END_*
+    };
+    std::vector<Tapped> tapped;
     // How the portrait asked for beside the box went (GRACEUI_PICTURE_*, D434), the newest, where one was told.
     std::optional<std::uint32_t> portrait;
   };
@@ -241,6 +247,11 @@ class Overlay {
   // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
   // time either changes, and lets it go with the box; a step takes how it went.
   [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
+  // One tap of one key for the game's own list or question (O286; D530, ABI 1.29, its cap "list-taps", which EldenNet
+  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, `key` the Windows
+  // virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
+  // GRACEUI_NOT_YET where GraceUI takes none. T6 alone calls it. Which line is lit, and in what, is the caller's to know.
+  GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept;
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;
@@ -270,6 +281,7 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   GraceUiStatus answer_file(const FileAnswer& a) noexcept;
+  bool taps_ = false;        // named the cap "list-taps", so the player finds the mod on the page that allows it
   bool caps_files_ = false;  // has_cap("files") and the table covers answer_file (D464)
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)

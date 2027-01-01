@@ -218,7 +218,8 @@ struct Ui {
   // The lines of the window that a talk has up, a list's entries or a question's answers, and which of them is lit, from
   // 0 (leads, round 66). The two kinds keep theirs in places of their own, so each is told by itself, and only where what
   // stands there can be one: a window of the other kind may have anything there. Empty while none is up, and as
-  // talk_entry is. No recording carries them, nor the kind, which no build reads yet.
+  // talk_entry is. No recording carries them, nor the kind, which is told only where the build's layout names the
+  // classes of the two (`window.kind`'s enum): no released build's does yet.
   struct Lines {
     std::uint8_t count = 0;
     std::uint8_t lit = 0;

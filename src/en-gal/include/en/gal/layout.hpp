@@ -70,7 +70,7 @@ struct FieldLayout {
   std::uint8_t shift = 0;                                      // a bits field's lowest bit in its word
   std::uint8_t width = 0;                                      // a bits field's number of bits, 1 to 32
   std::string to;                                              // a pointer's class
-  std::string enum_table;                                      // a whole-number field's enum table
+  std::string enum_table;                                      // a whole-number field's enum table, or a ptr's
   std::string bits_table;                                      // or, for a set of bits, its table of bits' names
   std::string elem;                                            // an array's element class
   std::uint32_t len = 0;                                       // an array's length, utf16[n]'s n
