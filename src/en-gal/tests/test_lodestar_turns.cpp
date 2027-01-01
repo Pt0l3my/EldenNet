@@ -58,6 +58,13 @@ struct File {
   };
   std::vector<Place> places;
   std::vector<Number> turned;  // of a file with a switch: the view's, once the switch's search has begun
+  struct Shop {
+    std::uint32_t first = 0, last = 0;
+    std::uint16_t met = 0, beside = 0;
+    std::uint32_t rows = 0, places = 0;
+    friend bool operator==(const Shop&, const Shop&) = default;
+  };
+  std::vector<Shop> shops;
   std::vector<std::uint32_t> keys;  // the entries' own numbers, in the order they were met
   std::uint32_t keys_more = 0;
   std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0, stills = 0;
@@ -184,7 +191,7 @@ struct File {
           still.clear();
           break;
         case 13: {
-          CHECK(schema == 5);
+          CHECK((schema == 5 || schema == 6));
           const std::uint16_t which = u16();
           const std::uint32_t key = u32();
           if (which == 0) {
@@ -196,6 +203,11 @@ struct File {
           }
           break;
         }
+        case 14:
+          CHECK(schema == 6);
+          CHECK(shops.empty());
+          shops.push_back({u32(), u32(), u16(), u16(), u32(), u32()});
+          break;
         default:
           FAIL("a record of no kind");
       }
@@ -320,7 +332,7 @@ struct Menu {
   en::proto::GameThread gt = en::proto::GameThread::issue();
   std::uint64_t now = 5'000'000, menus = 0, window = 0, control = 0, rows = 0;
   int line = 0;  // 0: no list
-  std::uint32_t ticks = 0;
+  std::uint32_t ticks = 0, most = 0;  // the looks, and the most copies one of them made
   Seek::Options o;
 
   explicit Menu(std::array<std::uint8_t, 4> at = {1, 2, 3, 1}) : reader(*w.sys, ReadBudget{1u << 20, 1u << 30}) {
@@ -384,6 +396,7 @@ struct Menu {
       REQUIRE(seek.due(now));
       reader.begin_tick();
       seek.step(gt, reader, now);
+      most = std::max(most, reader.copies());
       now += Seek::kEveryUs;
     }
   }
@@ -1280,6 +1293,400 @@ TEST_CASE("the marker of a list: an entry's own number behind the pointer that g
   CHECK(std::count_if(file.numbers.begin(), file.numbers.end(), [](const File::Number& n) { return n.form == Seek::kKey; }) == Seek::kMaxKeysOne + 1);
   CHECK(file.keys_more == 512 - Seek::kMaxKeysOne);
   CHECK(file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl}) != nullptr);
+}
+
+TEST_CASE("the marker of a list: two letters may be an entry's number where another line has a plain one beside them") {
+  Menu g;
+  g.o.keys = true;
+  constexpr std::array<std::uint32_t, 3> kBeside{1700, 0x3A5C, 0x4F21}, kAlone{0x3A5C, 0x4F21, 0x6162},
+      kGreat{50'000'000, 0x3A5C, 0x4F21}, kFour{1700, 0x3A5C, 0x6162'6364};
+  const auto lit = [&](int to) {
+    g.mark(to);
+    const auto n = static_cast<std::size_t>(to - 1);
+    g.w.mem.put<std::uint32_t>(g.control + 0x80, kBeside.at(n));
+    g.w.mem.put<std::uint32_t>(g.control + 0x84, kAlone.at(n));
+    g.w.mem.put<std::uint32_t>(g.control + 0x88, kGreat.at(n));
+    g.w.mem.put<std::uint32_t>(g.control + 0x8C, kFour.at(n));
+  };
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 5);
+  g.open();
+  for (const std::uint8_t to : g.o.marker.at) {
+    lit(to);
+    g.look(seek, 3);
+    seek.mark();
+    g.look(seek, seek.stage() == 0 ? 60 : 20);
+  }
+  REQUIRE(seek.stage() == 4);
+  lit(2);
+  g.look(seek, 3);
+  const File file(seek.drain());
+  const File::Number* one = file.at(Seek::kKey, 0x80, {0, Menu::kWindow, Menu::kControl});
+  REQUIRE(one != nullptr);
+  CHECK(one->read == std::array<float, 4>{1, 2, 3, 1});
+  CHECK(one->at.back().second == 2);  // the letters' own later too
+  CHECK(file.keys == std::vector<std::uint32_t>{1700, 0x3A5C, 0x4F21});
+  CHECK(std::ranges::count_if(file.numbers, [](const File::Number& n) { return n.form == Seek::kKey; }) == 1);
+}
+
+TEST_CASE("the marker of a list: the walk may begin at one window, which then has the room before all else") {
+  Menu g;
+  // Behind the menus' object, ahead of the window's own pointer, a crowd that fills the room.
+  const std::uint64_t crowd = g.w.mem.alloc(0x800);
+  for (std::uint32_t w = 0; w < 0x800; w += 8) g.w.mem.put<std::uint64_t>(crowd + w, g.w.mem.alloc(0x40));
+  g.w.mem.put<std::uint64_t>(g.menus + 0x20, crowd);
+  g.o.objects = 64;
+  for (const bool way : {false, true}) {
+    CAPTURE(way);
+    Seek::Options o = g.o;
+    if (way) {
+      o.way = {Menu::kWindow};
+      o.way_n = 1;
+    }
+    Seek seek(o);
+    seek.mark();
+    g.look(seek, 5);
+    seek.mark();  // the press came, and the window is late
+    g.look(seek, 60);
+    CHECK(seek.stage() == (way ? 0 : 1));
+    if (!way) continue;
+    CHECK(seek.found().walked.empty());
+    g.open();
+    g.look(seek, 60);
+    CHECK(seek.stage() == 1);
+    REQUIRE(seek.found().walked.size() >= 4);
+    CHECK(seek.found().walked[0] < 10);  // the menus' object and the window's own
+    CHECK(seek.found().walked[3] != Seek::kFull);
+    for (const int to : {2, 3, 1}) {
+      g.mark(to);
+      g.look(seek, 3);
+      seek.mark();
+      g.look(seek, 20);
+    }
+    CHECK(seek.stage() == 4);
+    g.close();
+    g.look(seek, 3);
+    g.open();
+    g.mark(4);
+    g.look(seek, 3);
+    const File file(seek.drain());
+    const File::Number* index = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl});
+    REQUIRE(index != nullptr);
+    CHECK(index->read == std::array<float, 4>{0, 1, 2, 0});
+    CHECK(index->at.back().second == 3);  // found by its way in the window that opened anew
+    for (const auto& [node, of] : file.ways) CHECK((file.base(node) + of.front().second * 8 != 0x20 || of.front().first != 0));
+  }
+}
+
+TEST_CASE("the marker of a list: what lies behind the one window has all the room there is") {
+  Menu g;
+  g.o.objects = 64;
+  g.o.way = {Menu::kWindow};
+  g.o.way_n = 1;
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 5);
+  g.open();
+  for (std::uint32_t w = 0; w < 6; ++w) {  // six with eight behind each: the entries come after three quarters of the room
+    const std::uint64_t one = g.w.mem.alloc(0x40);
+    g.w.mem.put<std::uint64_t>(g.window + 8 * w, one);
+    for (std::uint32_t k = 0; k < 8; ++k) g.w.mem.put<std::uint64_t>(one + 8 * k, g.w.mem.alloc(0x40));
+  }
+  g.look(seek, 3);
+  seek.mark();
+  g.look(seek, 60);
+  CHECK(seek.stage() == 1);
+  REQUIRE(seek.found().walked.size() >= 4);
+  CHECK(seek.found().walked[0] > 2 + 6 + 48);
+  CHECK(seek.found().walked[3] != Seek::kFull);
+}
+
+// A shop's page: each good an entry of its own that stands still, with its row's number and its thing's.
+struct Shop : Menu {
+  static constexpr std::uint32_t kFirst = 4'100'525, kList = 0x50;
+  std::vector<Seek::Row> table;  // ours, and two others': one with a few of the same things, one with its own
+  std::uint64_t list = 0;
+  static std::uint32_t thing(std::uint32_t i) { return i % 3 == 0 ? 0x4000'0600 + 50 * i : i % 3 == 1 ? 1'000'000 + 10'000 * i : 0x1000'2710 + 100 * i; }
+  Shop() {
+    o.keys = o.shops = true;
+    o.way = {kWindow};
+    o.way_n = 1;
+    for (std::uint32_t i = 0; i < 12; ++i) table.push_back({kFirst + i, thing(i)});
+    for (std::uint32_t i = 0; i < 12; ++i) table.push_back({kFirst + 200 + i, i < 3 ? thing(i) : 0x4000'4000 + i});
+    for (std::uint32_t i = 0; i < 12; ++i) table.push_back({kFirst + 400 + i, 0x4000'5000 + i});
+  }
+  // Nine goods; the table has twelve, and the rest are not offered yet.
+  void fill(std::uint32_t from = 0, std::uint32_t n = 9) {
+    list = w.mem.alloc(0x200);
+    w.mem.put<std::uint64_t>(control + kList, list);
+    for (std::uint32_t i = 0; i < n; ++i) {
+      w.mem.put<std::uint32_t>(list + 0x20 * i, table[from + i].row);
+      w.mem.put<std::uint32_t>(list + 0x20 * i + 4, 1);
+      w.mem.put<std::uint32_t>(list + 0x20 * i + 0x10, table[from + i].thing);
+      w.mem.put<std::uint32_t>(list + 0x20 * i + 0x14, 40 + i);  // a price
+    }
+  }
+  // `lit`: after each press. `wait`: ten looks after the first of them, and once more when its copies are made.
+  void run(Seek& seek, const std::function<void(int)>& lit = {}, const std::function<void(bool)>& wait = {}) {
+    seek.mark();
+    look(seek, 5);
+    open();
+    fill();
+    for (const std::uint8_t to : o.marker.at) {
+      mark(to);
+      if (lit) lit(to);
+      look(seek, 3);
+      seek.mark();
+      const bool copies = seek.stage() == 0;
+      if (copies && wait) {
+        look(seek, 10);
+        wait(true);
+      }
+      look(seek, copies ? 60 : 20);
+      if (copies && wait) wait(false);
+    }
+  }
+};
+
+TEST_CASE("the marker of a shop: the goods' own numbers that stand still, by the merchant's rows and the things they sell") {
+  Shop g;
+  // What is no good's: a number of the process's addresses whose lower half is a row's; one that stood still and is
+  // another at the end; one that stirred while the page stood still; a row of somebody else's shop; and all the rows of
+  // one in an object that the image itself points to as well, which is not the window's.
+  const std::uint64_t world = g.w.mem.alloc(0x100);
+  g.w.mem.put<std::uint64_t>(g.w.at("st_talk_world"), world);
+  for (std::uint32_t i = 0; i < 12; ++i) g.w.mem.put<std::uint32_t>(world + 8 * i, Shop::kFirst + 400 + i);
+  const std::uint32_t from = std::min(g.rva("st_speech_b"), g.rva("st_talk_world")) & ~7u;
+  g.o.data = {{from, std::max(g.rva("st_speech_b"), g.rva("st_talk_world")) + 8 - from}};
+  int pressed = 0;
+  const auto stir = [&](bool first) { g.w.mem.put<std::uint32_t>(g.control + 0xC0, Shop::kFirst + (first ? 7 : 6)); };
+  const auto lit = [&](int to) {
+    if (++pressed == 1) stir(false);
+    g.w.mem.put<std::uint64_t>(g.control + 0xC8, world);
+    g.w.mem.put<std::uint64_t>(g.control + 0x90, 0x0000'7FF6'0000'0000ull + Shop::kFirst + 3);
+    g.w.mem.put<std::uint64_t>(g.control + 0x98, (g.control & ~std::uint64_t{0xFFFF'FFFF}) + Shop::kFirst + 4);
+    g.w.mem.put<std::uint64_t>(g.control + 0xB8, g.w.base + 0x600);  // and one of the image's own: the first thing's
+    g.w.mem.put<std::uint32_t>(g.control + 0xA0, pressed < 4 ? Shop::kFirst + 5 : 0);
+    g.w.mem.put<std::uint32_t>(g.control + 0xA8, Shop::kFirst + 411);
+    g.w.mem.put<std::uint32_t>(g.control + 0xB0, Shop::kFirst + static_cast<std::uint32_t>(to) - 1);  // the lit one's
+  };
+  Seek seek(g.o);
+  CHECK(seek.wants_rows());
+  // The table is read meanwhile: the first copy waits for it.
+  const auto wait = [&](bool first) {
+    if (!first) return stir(false);
+    CHECK(seek.wants_rows());
+    seek.rows(g.table);
+    CHECK_FALSE(seek.wants_rows());
+    g.look(seek, 8);
+    stir(true);
+  };
+  g.run(seek, lit, wait);
+  REQUIRE(seek.stage() == 4);
+  REQUIRE(seek.found().walked.size() == 12);
+  CHECK(seek.found().walked[8] >= 1);
+  g.look(seek, 3);
+  const File file(seek.drain());
+  CHECK(file.schema == 6);
+  REQUIRE(file.shops.size() == 1);
+  CHECK(file.shops[0].first == Shop::kFirst);
+  CHECK(file.shops[0].last == Shop::kFirst + 8);
+  CHECK(file.shops[0].met == 9);
+  CHECK(file.shops[0].beside == 3);  // the things that the second sells too
+  CHECK(file.shops[0].rows == 36);
+  const auto told = [&](float one) { return one > 0 ? file.keys.at(static_cast<std::size_t>(one) - 1) : 0u; };
+  const std::vector<std::uint32_t> list{0, Menu::kWindow, Menu::kControl, Shop::kList}, control{0, Menu::kWindow, Menu::kControl};
+  for (std::uint32_t i = 0; i < 9; ++i) {
+    CAPTURE(i);
+    const File::Number* row = file.at(Seek::kKey, 0x20 * i, list);
+    const File::Number* thing = file.at(Seek::kKey, 0x20 * i + 0x10, list);
+    REQUIRE(row != nullptr);
+    REQUIRE(thing != nullptr);
+    for (const float one : row->read) CHECK(told(one) == Shop::kFirst + i);
+    for (const float one : thing->read) CHECK(told(one) == Shop::thing(i));
+  }
+  const File::Number* lit_row = file.at(Seek::kKey, 0xB0, control);
+  REQUIRE(lit_row != nullptr);
+  CHECK(told(lit_row->read[1]) == Shop::kFirst + 1);
+  CHECK(std::ranges::count_if(file.numbers, [](const File::Number& n) { return n.form == Seek::kKey; }) == 19);
+}
+
+TEST_CASE("the marker of a shop: no merchant is told from a few rows, from two alike or without the table, and the search goes on") {
+  for (const int how : {0, 1, 2, 3}) {
+    CAPTURE(how);
+    Shop g;
+    Seek seek(g.o);
+    if (how < 2) seek.rows(g.table);
+    if (how == 2) seek.rows({});
+    seek.mark();
+    g.look(seek, 5);
+    g.open();
+    if (how == 0) g.fill(5, 3);
+    else g.fill(0, 12);
+    if (how == 1) {  // as many of another's
+      const std::uint64_t other = g.w.mem.alloc(0x40);
+      for (std::uint32_t i = 0; i < 12; ++i) g.w.mem.put<std::uint32_t>(other + 4 * i, Shop::kFirst + 400 + i);
+      g.w.mem.put<std::uint64_t>(g.control + 0x58, other);
+    }
+    for (const std::uint8_t to : g.o.marker.at) {
+      g.mark(to);
+      g.look(seek, 3);
+      seek.mark();
+      g.look(seek, seek.stage() == 0 ? how == 3 ? 160 : 60 : 20);  // (without an answer the first copy waits ten seconds)
+    }
+    CHECK(seek.stage() == 4);
+    const File file(seek.drain());
+    REQUIRE(file.shops.size() == 1);
+    CHECK(file.shops[0].first == 0);
+    CHECK(file.shops[0].last == 0);
+    CHECK(file.shops[0].met == (how == 0 ? 3 : how == 1 ? 12 : 0));
+    CHECK(file.shops[0].beside == (how == 1 ? 12 : 0));
+    CHECK(file.shops[0].rows == (how < 2 ? 36 : 0));
+    CHECK(std::ranges::none_of(file.numbers, [](const File::Number& n) { return n.form == Seek::kKey; }));
+    CHECK(file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl}) != nullptr);
+  }
+}
+
+TEST_CASE("the marker of a shop: rows by small numbers, a page made anew at each press, and a crowd of the same numbers") {
+  const auto told = [](const File& file, const std::vector<std::uint32_t>& way) {
+    std::size_t n = 0;
+    for (const File::Number& one : file.numbers) n += one.form == Seek::kKey && file.way(one.node) == way ? 1 : 0;
+    return n;
+  };
+  const std::vector<std::uint32_t> list{0, Menu::kWindow, Menu::kControl, Shop::kList};
+  {  // numbers that would read as two letters, were they not rows of his
+    Shop g;
+    for (Seek::Row& one : g.table) one.row -= Shop::kFirst - 0x4141;
+    Seek seek(g.o);
+    seek.rows(g.table);
+    g.run(seek);
+    const File file(seek.drain());
+    REQUIRE(file.shops.size() == 1);
+    CHECK(file.shops[0].first == 0x4141);
+    REQUIRE(file.at(Seek::kKey, 0x20, list) != nullptr);
+    for (const float one : file.at(Seek::kKey, 0x20, list)->read) {
+      REQUIRE(one > 0);
+      CHECK(file.keys.at(static_cast<std::size_t>(one) - 1) == 0x4142);
+    }
+    CHECK(told(file, list) == 18);
+  }
+  {  // the same goods in another place after each press, the last one too
+    Shop g;
+    Seek seek(g.o);
+    seek.rows(g.table);
+    int pressed = 0;
+    g.run(seek, [&](int) {
+      if (++pressed == 1) return;
+      for (std::uint32_t at = 0; at < 0x200; at += 4) g.w.mem.put<std::uint32_t>(g.list + at, 0);
+      g.fill();
+    });
+    CHECK(told(File(seek.drain()), list) == 18);
+  }
+  {  // an object nearer the window that is full of them: it has its share and no more, and a look its share of reads
+    Shop g;
+    Seek seek(g.o);
+    seek.rows(g.table);
+    const std::uint64_t crowd = g.w.mem.alloc(0x800);
+    for (std::uint32_t i = 0; i < 0x200; ++i) g.w.mem.put<std::uint32_t>(crowd + 4 * i, Shop::kFirst + i % 9);
+    int pressed = 0;
+    g.run(seek, [&](int) {
+      if (++pressed == 1) g.w.mem.put<std::uint64_t>(g.window + 0x8, crowd);
+    });
+    const File file(seek.drain());
+    CHECK(told(file, {0, Menu::kWindow, 0x8}) == Seek::kMaxStillOne);
+    CHECK(told(file, list) == 18);
+  }
+  {  // and with a clock no look goes through all of them at once
+    Shop g;
+    const std::uint64_t crowd = g.w.mem.alloc(0x800);
+    for (std::uint32_t i = 0; i < 0x200; ++i) g.w.mem.put<std::uint32_t>(crowd + 4 * i, Shop::kFirst + i % 9);
+    std::uint64_t clock = 0;
+    g.o.look_us = 0;
+    g.o.clock = [](void* self) { return *static_cast<std::uint64_t*>(self) += 10; };  // eight reads a look
+    g.o.clock_self = &clock;
+    Seek seek(g.o);
+    seek.rows(g.table);
+    seek.mark();
+    g.look(seek, 5);
+    g.open();
+    g.fill();
+    g.w.mem.put<std::uint64_t>(g.window + 0x8, crowd);
+    for (const std::uint8_t to : g.o.marker.at) {
+      g.mark(to);
+      g.look(seek, 3);
+      seek.mark();
+      g.look(seek, 200);
+    }
+    CHECK(seek.stage() == 5);
+    CHECK(told(File(seek.drain()), list) == 18);
+    CHECK(g.most <= 72);  // (what follows afterwards takes up to 64, an object each)
+  }
+}
+
+TEST_CASE("the marker of a shop: a reader with little to give takes several looks for it, and tells the same") {
+  std::vector<std::size_t> told;
+  for (const std::size_t copies : {std::size_t{1} << 20, std::size_t{24}}) {
+    Shop g;
+    GuardedReader slow(*g.w.sys, ReadBudget{static_cast<std::uint32_t>(copies), 1u << 30});
+    Seek seek(g.o);
+    seek.rows(g.table);
+    const auto look = [&](int n) {
+      for (int i = 0; i < n; ++i) {
+        slow.begin_tick();
+        seek.step(g.gt, slow, g.now);
+        g.now += Seek::kEveryUs;
+      }
+    };
+    seek.mark();
+    look(5);
+    g.open();
+    g.fill();
+    for (const std::uint8_t to : g.o.marker.at) {
+      g.mark(to);
+      look(3);
+      seek.mark();
+      look(200);
+    }
+    CHECK(seek.stage() == 4);
+    const File file(seek.drain());
+    REQUIRE(file.shops.size() == 1);
+    CHECK(file.shops[0].met == 9);
+    told.push_back(static_cast<std::size_t>(std::ranges::count_if(file.numbers, [](const File::Number& n) { return n.form == Seek::kKey; })));
+  }
+  CHECK(told == std::vector<std::size_t>{18, 18});
+}
+
+TEST_CASE("the marker of a list: an object full of small numbers tells no more of them than the record has room for") {
+  for (const bool odd : {false, true}) {
+    CAPTURE(odd);
+    Menu g;
+    Seek seek(g.o);
+    const auto full = [&] {
+      for (std::uint32_t w = 0x100; w < 0x1000; w += 4) g.w.mem.put<std::uint32_t>(g.control + w, 1 + w % 5);
+    };
+    seek.mark();
+    g.look(seek, 5);
+    g.open();
+    g.control = g.w.mem.alloc(0x1000);
+    g.w.mem.put<std::uint64_t>(g.window + Menu::kControl, g.control);
+    g.w.mem.put<std::uint64_t>(g.control + Menu::kRows, g.rows);
+    full();
+    if (odd) g.w.mem.put<std::uint32_t>(g.control + 0x14, 7);  // one beside nothing: an odd number of them before the pairs
+    for (const std::uint8_t to : g.o.marker.at) {
+      g.mark(to);
+      g.look(seek, 3);
+      seek.mark();
+      g.look(seek, seek.stage() == 0 ? 60 : 20);
+    }
+    REQUIRE(seek.stage() == 4);
+    g.look(seek, 2);
+    const File file(seek.drain());
+    const std::uint32_t node = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl})->node;
+    REQUIRE_FALSE(file.stands.at(node).empty());
+    CHECK(file.stands.at(node).front().size() <= Seek::kMostStands);
+    CHECK(file.stands.at(node).front().size() >= Seek::kMostStands - 1);
+  }
 }
 
 TEST_CASE("the marker of a list: a question with two answers is enough") {

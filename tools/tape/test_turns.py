@@ -135,11 +135,15 @@ def key(which, v):
     return struct.pack("<BHI", 13, which, v)
 
 
-def keyed(extra=b""):
+def shop(first, last, met, beside=0, rows=1296, places=40):
+    return struct.pack("<BIIHHII", 14, first, last, met, beside, rows, places)
+
+
+def keyed(extra=b"", schema=5, of=b""):
     """The same list of a shop's goods, with each good's own number: a row's at +0x80, a thing's at +0x84."""
-    out = turns.MAGIC + struct.pack("<II", 5, 16) + look(0, 1.0, marks=2) + WAYS
+    out = turns.MAGIC + struct.pack("<II", schema, 16) + look(0, 1.0, marks=2) + WAYS
     for k, line in enumerate((1.0, 2.0, 3.0, 1.0)):
-        out += look(k * 100, line, k + 1, k + 2) + one_pass(k + 1, line)
+        out += look(k * 100, line, k + 1, k + 2) + of * (k == 3) + one_pass(k + 1, line)
     out += key(0, 3) + b"".join(key(k + 1, v) for k, v in enumerate((4100525, 4100526, 4100527, 0x400006A4, 50000000, 0x200003E8)))
     out += number(9, 0x40, 1, read=(0, 1, 2, 0)) + number(9, 0x80, 8, read=(1, 2, 3, 1)) + number(9, 0x84, 8, 1, read=(4, 5, 6, 4))
     return out + look(500, 1.0, 5, 6) + key(7, 4100530) + moves([(1, 7.0), (2, 0.0)]) + look(600, 1.0, 5, 7) + moves([(1, -1.0)]) + extra
@@ -166,7 +170,7 @@ class Keys(unittest.TestCase):
         for what, data in (
                 [("an entry's own number", keyed(key(8, v))) for v in (
                     591, 4100525, 0x80001000, 0x30000000, 0x40100000, 0x08000000, *(struct.unpack("<I", raw)[0] for raw in (
-                        b"WALK", b"Wa\0\0", "Wa".encode("utf-16-le"), "\u0416\u0430".encode("utf-16-le"))))] +
+                        b"WALK", b"Wal\0", "Wa".encode("utf-16-le"), "\u0416\u0430".encode("utf-16-le"))))] +
                 [("an entry's own number", keyed(key(9, 4100531))), ("how many more places", keyed(key(0, 1))),
                  ("a move", keyed(moves([(1, 8.0)]))), ("a move", keyed(moves([(1, 1.5)]))),
                  ("an entry's own number", keyed(number(9, 0x88, 8, read=(1, 2, 0, 1)))),
@@ -176,6 +180,47 @@ class Keys(unittest.TestCase):
             with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
                 turns.File(data)
         self.assertEqual(len(turns.File(keyed(key(8, 0x400FFFFF))).keys), 8)
+        self.assertEqual(len(turns.File(keyed(key(8, struct.unpack("<I", b"Wa\0\0")[0]))).keys), 8)  # (beside a plain one)
+
+
+class Shop(unittest.TestCase):
+    HIS = shop(4100525, 4100542, 18, 2)
+    STILL = number(9, 0xA0, 8, read=(2, 2, 2, 2)) + number(9, 0xB0, 8, read=(4, 4, 4, 4))
+
+    def test_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            path.write_bytes(keyed(self.STILL + moves([(3, 2.0), (4, -1.0)]), 6, self.HIS))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(turns.main(["turns.py", "marker", str(path)]), 0)
+            for words in ("rows 4100525 to 4100542, 18 met, 2 of another stretch, of 1296 in the table; 40 places held",
+                          "key: 4100525 (row) 4100526 (row) 4100527 (row) 4100525 (row); then 6:4100530 (row) 7:-1",
+                          "key (by its way): 1073743524 (thing) 50000000 (thing)",
+                          "a good's number that stands still: node 9, menus 0x1218 0x40 +0xA0 key: 4100526 (row) 4100526 (row)",
+                          "+0xB0 key: 1073743524 (thing) 1073743524 (thing) 1073743524 (thing) 1073743524 (thing); then 7:-1"):
+                self.assertIn(words, out.getvalue())
+            # No merchant told: his rows are not named, and no number is called one.
+            path.write_bytes(keyed(b"", 6, shop(0, 0, 3, 1)))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(turns.main(["turns.py", "marker", str(path)]), 0)
+            self.assertIn("rows 0 to 0, 3 met, 1 of another", out.getvalue())
+            self.assertNotIn("(row)", out.getvalue())
+
+    def test_what_it_does_not_allow(self):
+        many = b"".join(number(9, 0x100 + 4 * k, 8, read=(2, 2, 2, 2)) for k in range(78))
+        self.assertEqual(len(turns.File(keyed(many, 6, self.HIS)).numbers), 81)  # two of the lit one's, and 78
+        for what, data in (
+                [("a shop's rows", keyed(b"", 6, one)) for one in (
+                    shop(0, 0, 18, 2), shop(4100525, 4100542, 3), shop(4100525, 4100542, 18, 10), shop(4100525, 4100625, 18),
+                    shop(4100542, 4100525, 18), shop(4100525, 4100530, 18), shop(4100525, 4100542, 18, 2, 19),
+                    shop(4100525, 4100542, 18, 2, 1296, 0), shop(0, 0, 2, 3))] +
+                [("a record of no kind", keyed(b"", 5, self.HIS)), ("a record of no kind", keyed(b"", 6, self.HIS * 2)),
+                 ("a number that turned", keyed(self.STILL)), ("a number that turned", keyed(self.STILL, 6)),
+                 ("a number that turned", keyed(self.STILL, 6, shop(0, 0, 3))),
+                 ("a number that turned", keyed(number(9, 0xA0, 1, read=(2, 2, 2, 2)), 6, self.HIS)),
+                 ("an entry's own number", keyed(many + number(9, 0x80 + 0x100, 8, read=(2, 2, 2, 2)) * 2, 6, self.HIS))]):
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
 
 
 class Marker(unittest.TestCase):
@@ -220,7 +265,7 @@ class Marker(unittest.TestCase):
                 ("what stands", start + stands(4, [(0x50, 0, 0)])), ("what stands", start + stands(4, [(0x54, 1, 64)])),
                 ("what stands", start + stands(4, [(0x50, 1, 0x4008)])), ("what stands", start + stands(4, [(0x50, 1, 0)])),
                 ("what stands", start + stands(4, [(0x50, 2, 1)])), ("an object that stands", start + stands(77, [(0x50, 0, 1)])),
-                ("an object that stands", start + stands(4, [(0x50, 0, 1)] * 257)),
+                ("an object that stands", start + stands(4, [(0x50, 0, 1)] * 258)),
                 ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stands(4, [(0x50, 0, 1)])),
                 ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stirs(4, [(0x50, 0, 1)]))):
             with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
@@ -317,7 +362,7 @@ class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 6, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 7, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),
