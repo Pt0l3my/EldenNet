@@ -420,9 +420,98 @@ TEST_CASE("own list: read once when the goods are opened, and again and again on
   REQUIRE(a.list.list() == std::vector<Carried>{});
   CHECK_FALSE(a.list.note());  // read as before: nothing new for the log
   CHECK_FALSE(a.tick(kWaresLookMs - 1));
+  a.list.open(a.now);  // as every step does, and it is open
+  CHECK_FALSE(a.tick());
   CHECK(a.tick(1));
   a.list.close();
   CHECK_FALSE(a.tick(60'000));
+}
+
+TEST_CASE("own list: an answer that comes too late, in part or whole, is nobody's") {
+  Asked a;
+  a.list.open(a.now);
+  const auto one = a.tick();
+  REQUIRE(one);
+  const auto before = Asked::things(70);
+  a.parts(one->ref, before);  // and no end of it
+  const auto two = a.tick(kWaresLateMs);
+  REQUIRE(two);
+  a.end(one->ref, before.size());
+  CHECK_FALSE(a.list.list());
+  const auto all = Asked::things(12);
+  a.parts(two->ref, all);
+  a.end(two->ref, all.size());
+  CHECK(a.list.list() == all);
+  // Put away with a question on its way, and opened again.
+  a.list.shown(true);
+  const auto three = a.tick(kWaresLookMs);
+  REQUIRE(three);
+  a.list.close();
+  a.list.open(a.now);
+  const auto four = a.tick();
+  REQUIRE(four);
+  a.parts(three->ref, before);
+  a.end(three->ref, before.size());
+  CHECK_FALSE(a.list.list());
+  a.parts(four->ref, all);
+  a.end(four->ref, all.size());
+  CHECK(a.list.list() == all);
+}
+
+TEST_CASE("own list: the very first answer, come after the goods were put away and opened anew, is nobody's") {
+  Asked a;
+  a.list.open(a.now);
+  const auto one = a.tick();
+  REQUIRE(one);
+  a.list.close();
+  a.list.open(a.now);
+  const auto two = a.tick();
+  REQUIRE(two);
+  CHECK(two->ref != one->ref);
+  a.end(one->ref, 0);
+  CHECK_FALSE(a.list.list());
+}
+
+TEST_CASE("own list: one part twice and another never is no list, though the count is right") {
+  Asked a;
+  a.list.open(a.now);
+  const auto ask = a.tick();
+  REQUIRE(ask);
+  const std::size_t part = proto::kOwnTold;
+  const auto all = Asked::things(static_cast<std::uint32_t>(3 * part));
+  for (const std::size_t at : {std::size_t{0}, std::size_t{0}, 2 * part}) {
+    WaresTold t;
+    t.what = WaresTold::What::Own;
+    t.ref = ask->ref;
+    t.got = WaresTold::Got::Read;
+    t.row = static_cast<std::uint32_t>(at);
+    for (std::size_t i = at; i < at + part; ++i) REQUIRE(proto::put_own(t, all[i]));
+    a.list.told(t, a.now);
+  }
+  a.end(ask->ref, all.size());
+  CHECK_FALSE(a.list.list());
+  CHECK(a.list.unread());
+}
+
+TEST_CASE("own goods: a list that can't be read is said on the screen, once, and never of a shop") {
+  Sack s;
+  s.w.open_own({}, s.now);
+  s.w.show(true, s.now);
+  s.w.tick(s.now);
+  (void)s.w.body();
+  (void)s.w.notes();
+  s.w.own_unread(s.now);
+  s.w.tick(s.now);
+  const auto body = s.w.body();
+  REQUIRE(body);
+  CHECK(json::parse(*body).at("empty") == "The goods can't be read.");
+  REQUIRE(s.w.notes().size() == 1);
+  s.w.own_unread(s.now);
+  CHECK(s.w.notes().empty());
+  s.w.open(100, 120, "Lamp keeper", s.now);
+  (void)s.w.notes();
+  s.w.own_unread(s.now);
+  CHECK(s.w.notes().empty());
 }
 
 TEST_CASE("own list: one that lacks a part is none, and is asked for again") {

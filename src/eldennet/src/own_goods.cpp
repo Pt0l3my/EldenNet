@@ -62,7 +62,6 @@ void OwnList::tick(std::uint64_t now_ms) {
   if (asked_) {
     if (now_ms - asked_ms_ < kWaresLateMs) return;
     asked_ = false;  // nobody answered: a title, a loading
-    next_ms_ = now_ms;
   }
   // Read once, it is looked at again only while it is to be seen.
   if (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read)) return;
