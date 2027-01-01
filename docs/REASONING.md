@@ -2169,6 +2169,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2151 | 2027-01-01 | A choice that was broken off has to be over for good, not only while its box is away | METHOD | `#engine` `#game-ui` `#safety` |
 | 2152 | 2027-01-01 | What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading | FACT | `#engine` `#game-ui` `#method` |
 | 2153 | 2027-01-01 | Under Wine, exit code 0 is no proof that a program ended well | METHOD | `#testing` `#build` |
+| 2154 | 2027-01-01 | A moment that is held for us is begun when what we wait for is due, not when we want it | METHOD | `#engine` `#game-ui` `#graceui` |
 
 ## Entries
 
@@ -30915,3 +30916,18 @@ still names the person or the place.
   stand-in game's `end`. A suite's run is judged by doctest's `Status: SUCCESS!`, not by its code.
 - Whether an earlier run passed so can't be told: the output of a run that passes isn't kept. Most cases ask for the
   game's `end` or for what stands near it, and the suites were read by their last line.
+
+### 2154. A moment that is held for us is begun when what we wait for is due, not when we want it
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#graceui` · refs: O286, GraceUI D530, `docs/ops/spikes/2026-12-28-a-key-for-the-player.md` §10
+
+- A choice in the game's list needs one look at the lit line while nothing of the player's can reach the game. In a box
+  opened with the pad the mouse still does, so GraceUI holds it back: for 150 ms, not longer for asking again, and with
+  half a second's rest before the next.
+- Asked for as soon as the choice is wanted, that fails each time where looks come 200 ms apart: the choice is wanted
+  just after a look, and the next one comes when GraceUI has let go. It would have shown on a slow PC alone, as a choice
+  that never comes. Begun at most 110 ms before the next look is due, it holds for every distance up to 240 ms.
+- FACT: what a mod names to GraceUI may be 256 bytes long. EldenNet's list would have had 255 with the talk key's name,
+  and GraceUI refuses a mod whose list is longer: then nothing of ours is drawn at all. It reads the names for the words
+  on its Installed mods page and for the keys that the player allows, and for nothing else, so two small ones go unsaid
+  now. A test keeps 20 bytes free.

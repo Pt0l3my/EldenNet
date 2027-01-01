@@ -167,5 +167,15 @@ speaks is not enough: what people call out by themselves leaves the offer where 
   own settings can be read, this works for the default keys alone, and the page and the sheet of steps have to say so.
 
 **Built** behind the same switch as the choosing, off at first and only in a build that has it; tried on 20,000 made-up
-courses, and in the stand-in game once the button is there. What is missing: the number of a talk's offer (Lodestar), an
-action of its own in GraceUI's filter (Grace), and the button (Engine).
+courses, and in the stand-in game once the button is there. What is missing: the number of a talk's offer (Lodestar) and
+the button (Engine).
+
+*Later (2027-01-01, Grace).* GraceUI 0.2.201 has an action of its own for this key. The player allows it by its name, so
+whoever has allowed the three before is asked again; its page says which keys EldenNet would press. While the player
+turns the camera with the right button held, no key is pressed at all.
+
+**A box opened with the pad** leaves the mouse to the game, and somebody may have a mouse button for talking. There
+GraceUI holds the mouse back as well, for 150 ms and to the end of the key. The same goes for the choice in a list, with
+one thing more: the mouse moves the light, so the choice waits for a look at the list that is newer than the holding
+back. EldenNet looks ten times a second, five while the PC is slow, so the holding back begins at most 110 ms before the
+next look is due.
