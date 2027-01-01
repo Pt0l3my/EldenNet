@@ -80,6 +80,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
       close(chosen);
     } else if (up) {
       open_->seen_ms = now_ms;
+      seen_as(ui, now_ms);
     } else if (now_ms - open_->seen_ms >= kGoneMs) {
       close(std::nullopt);
       pending_ = true;
@@ -98,7 +99,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
     before_ = Before{};
     return;
   }
-  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, {}};
+  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, {}};
   open_->note.list = ui.talk_list ? ui.talk_list->count : 0;
   open_->note.question = ui.talk_question ? ui.talk_question->count : 0;
   open_->note.kind = ui.talk_class.value_or(0);
@@ -107,6 +108,37 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
   now_->body = *body_;
   now_->id = number;
   now_->list = ui.talk_kind ? *ui.talk_kind == Ui::Window::List : ui.talk_list.has_value();
+}
+
+// The window that is up, at a later look. One with more lines than before is another thing to find, and so is one whose
+// kind can be read only now. Fewer are believed on the second look that has them: a window that is just going may lose its
+// lines before its choice is read, and what was told of it says which that was. A look that reads none says nothing.
+void OpenQuestion::seen_as(const Ui& ui, std::uint64_t now_ms) {
+  const auto other = [&](Ui::Window kind, const std::optional<Ui::Lines>& now, const std::optional<Ui::Lines>& was) {
+    if (!now || (open_->kind && *open_->kind != kind)) return false;
+    return !was || now->count > was->count || (now->count < was->count && now->count == open_->fewer);
+  };
+  const auto fewer = [&](const std::optional<Ui::Lines>& now, const std::optional<Ui::Lines>& was) {
+    return now && was && now->count < was->count ? now->count : std::uint8_t{0};
+  };
+  const bool kind = ui.talk_kind && !open_->kind;
+  const bool anew = other(Ui::Window::List, ui.talk_list, open_->list) ||
+                    other(Ui::Window::Question, ui.talk_question, open_->question);
+  open_->fewer = std::max(fewer(ui.talk_list, open_->list), fewer(ui.talk_question, open_->question));
+  if (!kind && !anew) return;
+  if (ui.talk_list) open_->list = ui.talk_list;
+  if (ui.talk_question) open_->question = ui.talk_question;
+  if (kind) open_->kind = ui.talk_kind;
+  open_->fewer = 0;
+  open_->note.list = open_->list ? open_->list->count : 0;
+  open_->note.question = open_->question ? open_->question->count : 0;
+  open_->note.kind = ui.talk_class.value_or(open_->note.kind);
+  open_->note.box = false;
+  now_->says.clear();
+  now_->answers.clear();
+  now_->whole = false;
+  now_->list = open_->kind ? *open_->kind == Ui::Window::List : open_->list.has_value();
+  if (open_->fresh) find(now_ms);
 }
 
 std::optional<OpenQuestion::Question> OpenQuestion::news() {

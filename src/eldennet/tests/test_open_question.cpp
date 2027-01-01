@@ -683,13 +683,75 @@ TEST_CASE("open question: a question that hangs on something unknown, once it st
   }
 }
 
+TEST_CASE("open question: lines that come after the window's first look are told as they are then, and none before") {
+  Game g;
+  // Four entries hold, and a fifth in the middle hangs on something unknown: with four lines it isn't there.
+  g.lists = {list_of({{1, "See the lamps", true}, {2, "Ask after the ford", true}, {3, "The ferry", false},
+                      {4, "The bridge", true}, {9, "Leave", true}})};
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.up(Lines{4, 0});
+  REQUIRE(g.words() == Words{"See the lamps", "Ask after the ford", "The bridge", "Leave"});
+  CHECK(g.q.now()->whole);
+  (void)g.q.news();
+  g.s.ui.talk_list = Lines{5, 0};
+  g.step();
+  CHECK(g.words() == Words{"See the lamps", "Ask after the ford", "The ferry", "The bridge", "Leave"});
+  CHECK(g.q.now()->whole);
+  CHECK(g.q.news().has_value());  // the core hears of it
+  CHECK_FALSE(g.q.waits());
+  g.choose(4);
+  CHECK(g.notes() == std::vector<std::string>{"first known"});
+}
+
+TEST_CASE("open question: fewer lines than before are believed on the second look, for a window that goes may lose them") {
+  Game g;
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.up(Lines{3, 0});
+  REQUIRE(g.words() == kMain);
+  g.s.ui.talk_list = Lines{1, 0};
+  g.step();
+  CHECK(g.words() == kMain);
+  g.choose(2);
+  CHECK(g.notes() == std::vector<std::string>{"first known"});
+  // The way goes on from there.
+  g.s.ui.talk_kind = proto::Ui::Window::Question;
+  g.up({}, Lines{2, 0});
+  CHECK(g.q.now()->says == "Shall I light the way over?");
+
+  Game h;
+  h.lists = {list_of({{1, "See the lamps", true}, {2, "The ferry", false}, {9, "Leave", true}})};
+  h.s.ui.talk_kind = proto::Ui::Window::List;
+  h.up(Lines{3, 0});
+  REQUIRE(h.words().size() == 3);
+  h.s.ui.talk_list = Lines{2, 0};
+  h.step();
+  CHECK(h.words().size() == 3);
+  h.step();
+  CHECK(h.words() == Words{"See the lamps", "Leave"});
+  h.s.ui.talk_list.reset();  // a look that reads nothing
+  h.s.ui.talk_question = Lines{2, 0};
+  h.step();
+  CHECK(h.words() == Words{"See the lamps", "Leave"});
+}
+
+TEST_CASE("open question: a kind that can be read only at a later look makes it one to choose from") {
+  Game g;
+  g.up(Lines{3, 0});
+  REQUIRE(g.words() == kMain);
+  CHECK_FALSE(g.q.now()->whole);
+  g.s.ui.talk_kind = proto::Ui::Window::List;
+  g.step();
+  CHECK(g.words() == kMain);
+  CHECK(g.q.now()->whole);
+}
+
 // Talks made up by chance and played as a script would: what stands there is known here, and what is told is held against
 // it. Each yes or no comes in its own window, in a list's, or now this way and now that.
 TEST_CASE("open question: random talks: what may be chosen from is what stands there") {
-  long told = 0, whole = 0, boxes = 0, unsure = 0, by_count = 0;
+  long told = 0, whole = 0, boxes = 0, unsure = 0, by_count = 0, late = 0;
   for (unsigned seed = 0; seed < 6000; ++seed) {
     CAPTURE(seed);
-    std::mt19937 r(seed);
+    std::mt19937 r(seed), of_late(seed + 1);
     const auto n = [&](std::size_t k) { return static_cast<std::size_t>(r() % k); };
     Game g;
     g.lists.clear();
@@ -728,7 +790,19 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
       const Lines lines{static_cast<std::uint8_t>(shown.size()), 0};
       const bool list = !t.box || way == 1 || (way == 2 && n(2) == 0);
       g.s.ui.talk_kind = list ? proto::Ui::Window::List : proto::Ui::Window::Question;
-      if (list) g.up(lines); else g.up({}, lines);
+      // Now and then the window is seen before all of its lines are there, by one look or by a few.
+      if (lines.count > 1 && of_late() % 4 == 0) {
+        const Lines so_far{static_cast<std::uint8_t>(1 + of_late() % (lines.count - 1)), 0};
+        const int looks = static_cast<int>(1 + of_late() % 4);
+        if (list) g.up(so_far, {}, looks); else g.up({}, so_far, looks);
+        (list ? g.s.ui.talk_list : g.s.ui.talk_question) = lines;
+        g.steps(3);
+        ++late;
+      } else if (list) {
+        g.up(lines);
+      } else {
+        g.up({}, lines);
+      }
       const bool known = g.known();
       bool right = known && g.q.now()->list == !t.box && g.q.now()->says == t.words && g.words().size() == shown.size();
       for (std::size_t k = 0; right && k < shown.size(); ++k) {
@@ -764,5 +838,6 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
   CHECK(boxes > 500);
   CHECK(unsure > 100);      // on the screen, and told without words
   CHECK(by_count > 1'000);  // told by the number of lines alone
+  CHECK(late > 5'000);      // windows seen before all of their lines were there
   MESSAGE("told ", told, ", whole ", whole, ", unsure ", unsure, ", by the number of lines ", by_count);
 }

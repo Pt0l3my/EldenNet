@@ -11,6 +11,8 @@
 // - **What isn't certain isn't told.** The lines that hold must be as many as those on the screen, by flags read since the
 //   window came up; where two lists would do, or a line hangs on something nobody knows, the question has no answers. A
 //   choice that none of its answers has shows that the wrong list was told: then nothing more is, until the talk is over.
+// - **As many as stand there now.** Should the window be seen before all its lines are there, or before its kind can be
+//   read, what was told of it is taken back and looked for again.
 // - **A yes or no may come in a list's window.** Nobody has seen one there (round 71's question there had words of its own
 //   for answers). So it is told if the way leads to it and to no list that fits, and while one can stand there nothing may
 //   be chosen from, a list of two lines neither.
@@ -82,6 +84,7 @@ class OpenQuestion {
     Places at;
     bool sure = false;   // that it is one of `at`
     bool fresh = false;  // the lists were read since it came up
+    std::uint8_t fewer = 0;  // the lines of the last look, where they were fewer than before; 0: they weren't
     Note note;
   };
   struct Before {  // the window before this one, in the same talk
@@ -91,6 +94,7 @@ class OpenQuestion {
   };
 
   void find(std::uint64_t now_ms);
+  void seen_as(const proto::Ui& ui, std::uint64_t now_ms);
   void close(std::optional<std::uint32_t> choice);
   std::string_view chose(std::uint32_t choice);
   [[nodiscard]] bool fits(const TalkList& l) const;
