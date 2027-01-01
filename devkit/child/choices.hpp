@@ -10,7 +10,7 @@
 
 namespace en::dk::child {
 
-// The words of a text of the menus: asked for the sure rows alone, and for the boxes that have one.
+// The words of a text of the menus: asked for each row and each box that has one.
 using MenuWords = std::function<std::optional<std::string>(std::int32_t)>;
 
 [[nodiscard]] messages::ChoicesFound choices_of(const Talk& talk, std::uint32_t number, const messages::Choices& question,

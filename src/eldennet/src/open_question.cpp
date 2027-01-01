@@ -13,8 +13,24 @@ std::size_t held(const TalkList& l) {
   return static_cast<std::size_t>(std::ranges::count_if(l.rows, &TalkList::Row::sure));
 }
 
-// The same on the screen, whatever they lie behind: one list may stand among all of them once for each way there.
+// The same in all but what they lie behind: one list may stand among all of them once for each way there.
 bool alike(const TalkList& a, const TalkList& b) { return a.box == b.box && a.words == b.words && a.rows == b.rows; }
+
+// The entries that stand on the screen with so many lines: with as many as there are, all of them, and with as many as
+// hold, those. None with any other number: nobody can tell which of the open ones are there.
+std::vector<const TalkList::Row*> standing(const TalkList& l, std::size_t lines) {
+  const bool every = lines == l.rows.size();
+  std::vector<const TalkList::Row*> out;
+  if (!every && lines != held(l)) return out;
+  for (const TalkList::Row& r : l.rows) {
+    if (every || r.sure) out.push_back(&r);
+  }
+  return out;
+}
+
+bool same_line(const TalkList::Row* a, const TalkList::Row* b) {
+  return a->answer == b->answer && a->words == b->words && a->leads == b->leads;
+}
 
 }  // namespace
 
@@ -265,26 +281,32 @@ void OpenQuestion::find(std::uint64_t now_ms) {
     n.how = "none";
     return;
   }
+  // Lists that differ in an entry alone which isn't on the screen, or only in what was known of one that is, are the same.
   const TalkList& l = lists_[way.front()];
-  const auto same = [&](std::size_t i) { return alike(l, lists_[i]); };
+  const auto shown = [&](std::size_t i) {
+    return standing(lists_[i], lists_[i].box && !boxed(i) ? open_->question->count : open_->list->count);
+  };
+  const std::vector<const TalkList::Row*> lines = shown(way.front());
+  const auto same = [&](std::size_t i) {
+    return lists_[i].box == l.box && lists_[i].words == l.words && std::ranges::equal(shown(i), lines, same_line);
+  };
   if (!std::ranges::all_of(way, same)) {
     n.how = "several";
     return;
   }
-  const std::size_t lines = l.box && !boxed(way.front()) ? open_->question->count : open_->list->count;
-  const bool every = lines == l.rows.size();
-  if (!every && lines != held(l)) {
+  if (lines.empty()) {
     n.how = "unsure";
     return;
   }
   now_->list = !l.box;
-  now_->says = l.words;
-  for (const TalkList::Row& r : l.rows) {
-    if (every || r.sure) now_->answers.push_back({r.answer, r.words, r.leads, r.sure});
+  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same);
+  // The number of lines tells of an entry that nobody can tell of otherwise: with as many as there are entries it stands
+  // there, with only as many as hold it doesn't. Its words are told only where that is certain, and a question's own too.
+  if (now_->whole || held(l) != 0) now_->says = l.words;
+  for (const TalkList::Row* r : lines) {
+    const bool sure = r->sure || now_->whole;
+    now_->answers.push_back({r->answer, sure ? r->words : std::string(), r->leads, sure});
   }
-  // As many lines as hold: an entry that nobody can tell of isn't among them, and takes nothing from the others.
-  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same) &&
-                std::ranges::all_of(now_->answers, &Answer::sure);
   n.box = l.box;
 }
 

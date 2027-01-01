@@ -38,9 +38,10 @@ class OpenQuestion {
   static constexpr std::uint64_t kGoneMs = 300;  // a look or two that read no lines are no window gone
 
   // Its id is Ui::talk_window_number. Its answers are as many as the lines on the screen, in their order, or none: it
-  // isn't known which it is. One that isn't sure holds by the number of lines alone, and has no words. Whole is certain
-  // enough to choose from: the window's kind was read, no other list can stand there, the reader left nothing out, and
-  // each of the lines is sure. An entry that nobody can tell of is none of them where there are only as many as hold.
+  // isn't known which it is. Whole is certain enough to choose from: the window's kind was read, no other list can stand
+  // there, and the reader left nothing out. Then the number of lines tells of an entry that nobody can tell of otherwise,
+  // and it is as sure as the rest: it stands there with as many lines as there are entries, and not with only as many as
+  // hold. In one that isn't whole it isn't sure, and has no words.
   using Question = core::GameQuestion;
   using Answer = core::GameAnswer;
   // For the log, one for each window: numbers and fixed words.

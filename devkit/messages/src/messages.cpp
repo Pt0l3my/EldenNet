@@ -404,7 +404,7 @@ ChoicesFound choices_of(Fields& f, std::string_view body, std::optional<Broken>&
     r.text = f.perhaps(&one[2]);
     if (!one[3].is_boolean()) return f.wrong(Broken::Fields);
     r.sure = one[3].get<bool>();
-    r.words = words(one[4], r.sure && r.text);
+    r.words = words(one[4], r.text.has_value());
     r.leads = f.one_of<ChoicesFound::Leads>(&one[5], kLeads);
     rows.emplace_back(list, a.lists[list].rows.size());
     a.lists[list].rows.push_back(std::move(r));
@@ -424,7 +424,6 @@ ChoicesFound choices_of(Fields& f, std::string_view body, std::optional<Broken>&
   a.more = f.flag("more");
   for (const auto& l : a.lists) {
     if (l.rows.empty() || (!l.first && l.under.empty())) f.wrong(Broken::Range);
-    if (!l.words.empty() && std::none_of(l.rows.begin(), l.rows.end(), [](const auto& r) { return r.sure; })) f.wrong(Broken::Range);
   }
   if ((a.talk != 0) != (a.of == LinesFound::Of::Talk)) f.wrong(Broken::Range);
   if (a.talk == 0 && (!a.lists.empty() || !a.needs.empty() || a.more)) f.wrong(Broken::Range);

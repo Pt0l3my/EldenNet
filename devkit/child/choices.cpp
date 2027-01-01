@@ -59,10 +59,10 @@ class Filling {
       else if (under_ == messages::kMostUnder) left_out();
       else to.under.push_back({place_[other], *its}), ++under_;
     }
+    if (!to.first && to.under.empty()) return left_out();
     for (const TalkChoices::Row& r : list.rows) add(to, r);
-    if (to.rows.empty() || (!to.first && to.under.empty())) return left_out();
-    const bool sure = std::any_of(to.rows.begin(), to.rows.end(), [](const auto& r) { return r.sure; });
-    if (to.says && sure) to.words = words(*to.says);
+    if (to.rows.empty()) return left_out();
+    if (to.says) to.words = words(*to.says, std::any_of(to.rows.begin(), to.rows.end(), [](const auto& r) { return r.sure; }));
     place_.back() = static_cast<std::uint32_t>(out_.lists.size());
     out_.lists.push_back(std::move(to));
   }
@@ -90,14 +90,16 @@ class Filling {
       if (!kind || !first || !last || opens_ == messages::kMostOpens) left_out();
       else row.opens.push_back({*kind, *first, *last, o.sure}), ++opens_;
     }
-    if (row.sure && row.text) row.words = words(*row.text);
+    if (row.text) row.words = words(*row.text, row.sure);
     to.rows.push_back(std::move(row));
   }
 
-  std::string words(std::int32_t text) {
+  // Words that don't fit are missed where they are certain to be needed.
+  std::string words(std::int32_t text, bool sure = true) {
     auto out = words_(text).value_or("");
-    if (out.size() > messages::kMostRowWords) return left_out(), std::string();
-    return out;
+    if (out.size() <= messages::kMostRowWords) return out;
+    if (sure) left_out();
+    return {};
   }
 
   ChoicesFound& out_;
