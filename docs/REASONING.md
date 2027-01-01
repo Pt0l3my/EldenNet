@@ -2166,6 +2166,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2148 | 2027-01-01 | Parts that each pass their tests can still fail together: a turn that never began again | FACT | `#engine` `#turn` `#method` |
 | 2149 | 2027-01-01 | Whether a reply offered or asked something is told by its words and by the thing that is wanted | METHOD | `#prompt` `#dialogue` |
 | 2150 | 2027-01-01 | Somebody turned in a whole talk of ours, on the files of a test package | FACT | `#game` `#testing` `#release` |
+| 2151 | 2027-01-01 | A choice that was broken off has to be over for good, not only while its box is away | METHOD | `#engine` `#game-ui` `#safety` |
+| 2152 | 2027-01-01 | What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading | FACT | `#engine` `#game-ui` `#method` |
+| 2153 | 2027-01-01 | Under Wine, exit code 0 is no proof that a program ended well | METHOD | `#testing` `#build` |
 
 ## Entries
 
@@ -30863,3 +30866,52 @@ still names the person or the place.
 - The stand-in's body does what we think the game does. Whether the head follows, whether the feet look right, and
   what a line of the game's does to somebody who is held turned, only the game shows: prealpha.24's first steps.
 - A test package that can write says so in its README, in a part that stands only where that file is in the package.
+
+### 2151. A choice that was broken off has to be over for good, not only while its box is away
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#safety` · refs: O286, 0024§9, WHY§2136
+
+- The plan for the taps has a table of all that must stop one. Held against the code, line by line, each had its stop;
+  one of them could end again. A fight shuts the box in which the answer was said, and the core forgets the choice. The
+  part that taps only waited for a box of ours that holds the player's keys, for up to five seconds. A box opened anew
+  within that time would have let it go on, and choose what was said before the fight.
+- The answer is now tied to the box it was said in: once that one has gone, it is over, and nobody's later box brings it
+  back. Only a choice whose tap was already taken is followed to what the game says of it.
+- Each stop had a test, and none of them had a stop that passes. Where something waits on a condition, the test worth
+  writing is the one in which the condition goes and comes back.
+- FACT, from the first run against the stand-in game: nothing was pressed at all. A box of ours that opens by itself
+  leaves the mouse to the game, the part that taps waits until keyboard, mouse and pad are all held, and so it waited out
+  its five seconds each time. Each part had passed its own tests; the wait between them had none. The question's box now
+  takes the mouse, and gives it back in the step in which the question ends.
+
+### 2152. What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading
+
+`2027-01-01` · FACT · `#engine` `#game-ui` `#method` · refs: O286, WHY§2095, 0024§9, docs/ops/probes/2026-11-22-l5.md (Lodestar's round 71)
+
+- The number of the entry chosen last in a person's list stood on into the next person's talk: 99, for leaving a
+  trader's list, all through a question of somebody else's. EldenNet took such a number for a talk that still goes on,
+  for as long as the player stayed near. After a visit to a trader nobody else would have turned to the player, and
+  their list would have been read on. It counts now only in the talk in which it was chosen, and for ten seconds at most
+  once no menu is over the game.
+- A question inside a talk came in the list's own window, with the list's class. I took it for one of a plain yes and no
+  and built a rule for those there. The owner's picture says otherwise: its answers had words of their own, and then it
+  is a list to the script too. So no plain one has been seen in a list's window yet.
+- Quarry played 20,000 made-up talks against the code, with the truth known. The larger hole was another one: where the
+  way there is known and no list on it fits, the only other list with as many lines was taken for certain. That the way
+  leads elsewhere is itself the sign that something was read wrongly. It is told now, and never chosen from.
+- Each rule had fitted every talk seen until then, one trader's and one question. What a place or a number means was
+  read off one person; the second person is the test, and made-up ones by the thousand are another. So each new round is
+  read for what it says against a rule that already stands, not only for what it was sent out to find.
+
+### 2153. Under Wine, exit code 0 is no proof that a program ended well
+
+`2027-01-01` · METHOD · `#testing` `#build` · refs: WHY§210, `tests/fakegame/harness.py`, `BUILD.md`
+
+- Grace's finding, tried here with a program that dies in each way on order (Wine 9.0). A fault of its own gives a code:
+  an access violation 5, `abort` 3, a trap 29, the stack's end 1, `TerminateProcess` the low byte. A signal that ends it
+  outside its own code gives 0, as SIGSEGV and SIGILL from outside do; SIGKILL and SIGTERM give 137 and 143.
+- So a death in a graphics driver or in the C library beneath Wine passes for a good end, and the launcher reports the
+  game's the same way, as `kind=clean`. The harness asks for the last line of both now: the launcher's `finish` and the
+  stand-in game's `end`. A suite's run is judged by doctest's `Status: SUCCESS!`, not by its code.
+- Whether an earlier run passed so can't be told: the output of a run that passes isn't kept. Most cases ask for the
+  game's `end` or for what stands near it, and the suites were read by their last line.
