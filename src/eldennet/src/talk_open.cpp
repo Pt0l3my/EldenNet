@@ -1,5 +1,7 @@
 #include "en/shell/talk_open.hpp"
 
+#include <algorithm>
+
 namespace en::shell {
 
 using proto::Ui;
@@ -31,6 +33,7 @@ void TalkOpen::want(proto::ChrHandle who, std::uint64_t now) noexcept {
   at_ = At::Waiting;
   since_ = now;
   first_ = true;
+  looked_ = offered_ = 0;
 }
 
 TalkOpen::Out TalkOpen::ended(OpenEnd e) noexcept {
@@ -51,6 +54,13 @@ TalkOpen::Out TalkOpen::step(const In& in) noexcept {
     window_ = ui->talk_window_number;
     first_ = false;
   }
+  const bool offers = ui != nullptr && offered(*ui);
+  if (!offers) {
+    offered_ = 0;
+  } else if (in.at > looked_ && offered_ == 0) {
+    offered_ = in.at;
+  }
+  looked_ = std::max(looked_, in.at);
   // Under way: the offer has gone and they speak, or a window of a talk has come up since. The player's own key may have
   // done it.
   const bool speak = ui != nullptr && ui->talk_speaker == who_ && !ui->offer_kind && !ui->offer_shown.value_or(false);
@@ -77,9 +87,9 @@ TalkOpen::Out TalkOpen::step(const In& in) noexcept {
     return late ? ended(OpenEnd::Unheard) : Out{};
   }
   if (!in.stands) return ended(OpenEnd::Player);
-  const bool offers = ui != nullptr && offered(*ui);
   if (in.now > since_ + kOpenAskMs) return ended(offers ? OpenEnd::Refused : OpenEnd::NotOffered);
-  return {offers && in.ours && in.now <= in.at + kOpenFreshMs && in.tapped != Tapped::Later, std::nullopt};
+  const bool twice = offered_ != 0 && in.at > offered_;
+  return {twice && in.ours && in.now <= in.at + kOpenFreshMs && in.tapped != Tapped::Later, std::nullopt};
 }
 
 }  // namespace en::shell
