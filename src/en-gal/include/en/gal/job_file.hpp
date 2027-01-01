@@ -207,6 +207,7 @@ struct JobFile {
   struct Marker {
     std::uint32_t from = 0;  // 0: none
     std::array<std::uint8_t, 4> at{};
+    bool keys = false;       // the entries' own numbers too: a shop's row, a thing's (TurnSeek's Options::keys)
     friend bool operator==(const Marker&, const Marker&) = default;
   };
   std::vector<Marker> markers;

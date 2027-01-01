@@ -1579,6 +1579,15 @@ class PointsSeek {
 // stands still while the list is up (Engine's K1348). Of a pointer only how far it moved is told, never where it stands;
 // of the other numbers none that could be letters.
 //
+// THE ENTRIES' OWN NUMBERS (Options::keys; the thing that is lit in a shop: Engine Support's ESL34, Engine's K1484): the same
+// search keeps whole numbers from kLeastKey on too, where each of the lines has a number of its own and the line that came
+// twice the same one both times. What a row of a table or a thing may be numbered is let through and nothing else (key_of):
+// no two letters side by side, no letters with a text's end behind them, no fraction; and no half of an address: where the
+// eight bytes that hold it lead into memory of the process it is left out (leads). kMaxKeys places at most, those nearest the
+// root, and kMaxKeysOne of one object, so that a table beside the list doesn't fill the room. The file tells each such number
+// once, in the order they are met (record 13); in the numbers' own records stands which of them it is, from 1, nought where
+// nothing stands there, and -1 for all ones.
+//
 // A PLACE ON THE SCREEN (Options::place; the compass's own, which round 65 told and whose holder it did not find; Engine's
 // K1367): the walk alone, with room for four times as many objects and no turning. In every object met it looks for the
 // two numbers within kPlaceApart bytes of each other, in either order: in pixels and in twentieths, as single and as
@@ -1596,7 +1605,7 @@ class PointsSeek {
 // are 6 to 10. A press before its line's pass was done, or another HUD's object, ends it (`missed`).
 //
 // The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
-// whose headings are lines; 3: a place's; 4: the view's with a switch afterwards), u32 the head's size (16). Then records, each a u8 type and its payload:
+// whose headings are lines; 3: a place's; 4: the view's with a switch afterwards; 5: a marker's with the entries' own numbers), u32 the head's size (16). Then records, each a u8 type and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
 //   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
 //              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
@@ -1619,6 +1628,8 @@ class PointsSeek {
 //  12 again    nothing: the switch's search begins. What follows is as in a marker's file, and the numbers are counted
 //              from 0 anew; a number's form may be kBit (the bit's number and one, less than nought while it is clear)
 //              or kThere (1 a pointer is there, 0 none)
+//  13 key      u16 which (from 1, one after another), u32 an entry's own number. Which 0: how many more places held such
+//              numbers than are told.
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1629,6 +1640,9 @@ class TurnSeek {
                                  kStepReads = 2048, kStillLooks = 8, kNotRead = 0xFFFF'FFFFu;
   static constexpr std::uint32_t kLines = 4, kMostLine = 16, kSmall = 32, kMaxStirs = 200;  // of a marker's search
   static constexpr std::size_t kMaxMarkerHolders = 1024;
+  // Of the entries' own numbers: the least (past a letter of two bytes), the places told, those of one object, and the
+  // different numbers told.
+  static constexpr std::uint32_t kLeastKey = 592, kMaxKeys = 256, kMaxKeysOne = 16, kMaxKeysMet = 1024;
   static constexpr std::size_t kMaxPlaces = 64, kMaxObjectsPlace = std::size_t{1} << 20;  // of a place's search
   static constexpr std::uint32_t kPlaceApart = 64;
   static constexpr std::uint64_t kPlaceAfterUs = 2'000'000;
@@ -1639,7 +1653,8 @@ class TurnSeek {
   static constexpr double kStillLeast = 0.05, kStillMost = 1e5;
   static constexpr std::int32_t kMostWhole = 1'000'000;
   enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3, kU8 = 4, kPointer = 5,  // the last two: a marker's
-                             kBit = 6, kThere = 7 };                                        // and a switch's
+                             kBit = 6, kThere = 7,                                          // and a switch's
+                             kKey = 8 };                                                    // and a list's own numbers
   // What a word of an object on the way to a marker reads: four bytes each below kSmall; a share, 0 to 1; neither (it is
   // not told); or its object is gone.
   enum Stir : std::uint8_t { kBytes = 0, kShare = 1, kOther = 2, kNone = 3 };
@@ -1667,6 +1682,7 @@ class TurnSeek {
     };
     Marker marker;
     Marker after;  // the switch's four presses after the view's search: from, and the lines 1 and 2 in turn (0: none)
+    bool keys = false;  // of a marker's search: the entries' own numbers too (below)
     std::uint32_t stage_from = 0;  // the stages of the searches before this one, which stage() counts too
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet

@@ -131,6 +131,53 @@ def marked():
     return out + look(800, 1.0, 5, 8) + moves([(0, turns.GONE)]) + stirs(4, [(0, 3, 0)])
 
 
+def key(which, v):
+    return struct.pack("<BHI", 13, which, v)
+
+
+def keyed(extra=b""):
+    """The same list of a shop's goods, with each good's own number: a row's at +0x80, a thing's at +0x84."""
+    out = turns.MAGIC + struct.pack("<II", 5, 16) + look(0, 1.0, marks=2) + WAYS
+    for k, line in enumerate((1.0, 2.0, 3.0, 1.0)):
+        out += look(k * 100, line, k + 1, k + 2) + one_pass(k + 1, line)
+    out += key(0, 3) + b"".join(key(k + 1, v) for k, v in enumerate((4100525, 4100526, 4100527, 0x400006A4, 50000000, 0x200003E8)))
+    out += number(9, 0x40, 1, read=(0, 1, 2, 0)) + number(9, 0x80, 8, read=(1, 2, 3, 1)) + number(9, 0x84, 8, 1, read=(4, 5, 6, 4))
+    return out + look(500, 1.0, 5, 6) + key(7, 4100530) + moves([(1, 7.0), (2, 0.0)]) + look(600, 1.0, 5, 7) + moves([(1, -1.0)]) + extra
+
+
+class Keys(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(keyed())
+        self.assertEqual((len(f.keys), f.keys[6], f.keys_more), (7, 4100530, 3))
+        self.assertEqual((f.numbers[1].values, f.lines), ([7.0, -1.0], True))
+
+    def test_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            path.write_bytes(keyed())
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(turns.main(["turns.py", "marker", str(path)]), 0)
+            for words in ("an entry's own number: node 9, menus 0x1218 0x40 +0x80 key: 4100525 4100526 4100527 4100525; then 6:4100530 7:-1",
+                          "node 9, menus 0x1218 0x40 +0x84 key (by its way): 1073743524 50000000 536871912 1073743524; then 6:0",
+                          "3 more places", "by one a line: node 9"):
+                self.assertIn(words, out.getvalue())
+
+    def test_what_it_does_not_allow(self):
+        for what, data in (
+                [("an entry's own number", keyed(key(8, v))) for v in (
+                    591, 4100525, 0x80001000, 0x30000000, 0x40100000, 0x08000000, *(struct.unpack("<I", raw)[0] for raw in (
+                        b"WALK", b"Wa\0\0", "Wa".encode("utf-16-le"), "\u0416\u0430".encode("utf-16-le"))))] +
+                [("an entry's own number", keyed(key(9, 4100531))), ("how many more places", keyed(key(0, 1))),
+                 ("a move", keyed(moves([(1, 8.0)]))), ("a move", keyed(moves([(1, 1.5)]))),
+                 ("an entry's own number", keyed(number(9, 0x88, 8, read=(1, 2, 0, 1)))),
+                 ("an entry's own number", keyed(b"".join(number(9, 0x88 + 4 * k, 8, read=(1, 2, 3, 1)) for k in range(15)))),
+                 ("a number's place", marked() + number(9, 0x80, 8, read=(1, 2, 3, 1))),
+                 ("a record of no kind", marked() + key(1, 4100525))]):
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
+        self.assertEqual(len(turns.File(keyed(key(8, 0x400FFFFF))).keys), 8)
+
+
 class Marker(unittest.TestCase):
     def test_a_file(self):
         f = turns.File(marked())
@@ -270,7 +317,7 @@ class Refuses(unittest.TestCase):
     def test_what_the_format_does_not_allow(self):
         text = struct.unpack("<f", b"WALK")[0]
         for what, data in (
-                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 5, 16)),
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 6, 16)),
                 ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
                 ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
                 ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),

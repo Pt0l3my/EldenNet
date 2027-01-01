@@ -336,6 +336,14 @@ TEST_CASE("job file: searches for a marker one after another: each has its own f
     const std::string r = refusal(text(seek, last));
     CHECK_MESSAGE(r.find(why) != std::string::npos, r);
   };
+  // The entries' own numbers are asked for search by search.
+  const std::string keys = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\n[[seek.marker]]\nfrom = 6\nat = [1, 2, 1, 2]\n";
+  const auto own = read_job(text(keys, "marker:10"));
+  REQUIRE_MESSAGE(own, refusal(text(keys, "marker:10")));
+  CHECK(own->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true}, {6, {1, 2, 1, 2}, false}});
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = 1\n", "looks", "seek.marker[1].keys");
+  says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nkeys = true\n", "looks",
+       "seek.marker.keys: is not for a switch's search beside turns");
   says(two, "marker:11", "asks for a marker's search that the job does not have");
   says(two, "marker:21", "must be looks, line");
   says(two, "marker:010", "must be looks, line");

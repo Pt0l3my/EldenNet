@@ -3229,6 +3229,7 @@ class Round {
         o.roots = {desk, 0};
         o.root_spans = {o.root_spans[1], 0};
         o.marker = {job_->markers[which].from, job_->markers[which].at};
+        o.keys = job_->markers[which].keys;
         o.stage_from = static_cast<std::uint32_t>(which) * en::gal::job::kTurnStages;
       } else {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};

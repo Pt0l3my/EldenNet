@@ -33,7 +33,8 @@ against each other.
                                                  at a later telling, by the press before it
 
 Of a marker's file the headings are the lines it stood on, and the root is the menus' object alone. A pointer is told by how
-far it had moved, in bytes; no address stands in the file, and no number that could be letters.
+far it had moved, in bytes; no address stands in the file, and no number that could be letters. Schema 5 is a marker's file
+that holds the entries' own numbers as well (a shop's row, a thing's): each is told once, and `marker` prints them first.
 
 A `way` is the root (0 the HUD's object, 1 the menus') and the words' offsets (in bytes) from it to the object, then the
 number's own offset in it. A root's own object is told in parts of 2 KB; an offset in it is counted from its beginning.
@@ -45,13 +46,14 @@ import struct
 import sys
 
 MAGIC = b"ENTRN\x00\x00\x01"
-(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS, STANDS, PLACE, AGAIN) = range(1, 13)
+(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS, STANDS, PLACE, AGAIN, KEYS_TOLD) = range(1, 14)
 ROOT = 0xFFFFFFFF
 GONE = -1e30
 STAGES, DEPTH, SPAN, HOLDER, FOLLOWED = 5, 12, 0x1000, 0x200, 8192
 ROOTS, PART, PARTS = 2, 0x800, 32
-FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr", "bit", "there")  # from the fifth: a marker's; the last two: a switch's
-SIZES = (4, 4, 8, 2, 1, 8, 1, 8)
+FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr", "bit", "there", "key")  # from the fifth: a marker's; then two: a switch's;
+SIZES = (4, 4, 8, 2, 1, 8, 1, 8, 4)  # the last: an entry's own number, told by which of the file's `keys` it is, from 1
+KEY, LEAST_KEY, KEYS, KEYS_ONE, KEYS_MET = 8, 592, 256, 16, 1024
 LINES, SMALL, APART = 16, 32, 0x100000
 BYTES, SHARE, OTHER, NONE = range(4)
 PLACES, NEAR = 64, 64  # of a place's search: the objects told, and how far its two numbers stand apart at most
@@ -83,10 +85,11 @@ class File:
         self.need(data[:8] == MAGIC and len(data) >= 16, "the head")
         self.at = 8
         self.schema, size = self.take("<II")
-        self.need(self.schema in (1, 2, 3, 4) and size == 16, "the schema")
-        self.lines = self.schema == 2  # the headings are lines: a marker's, and a switch's once its search has begun
+        self.need(self.schema in (1, 2, 3, 4, 5) and size == 16, "the schema")
+        self.keys, self.keys_more = [], 0  # of a marker's with the entries' own numbers: these, as they were met
+        self.lines = self.schema in (2, 5)  # the headings are lines: a marker's, and a switch's once its search has begun
         self.before = None  # of a file with a switch, then: the view's (numbers, still, passes)
-        self.roots = ("hud", "menus") if self.schema != 2 else ("menus", "-")
+        self.roots = ("hud", "menus") if not self.lines else ("menus", "-")
         self.ms, self.heading = 0, -1.0
         while self.at < len(data):
             self.record()
@@ -129,7 +132,8 @@ class File:
         elif kind == NUMBER and self.schema != 3:
             node, offset, form, way = self.take("<IHBB")
             read = self.take("<4f")
-            self.need(form in ((0, 1, 2, 3) if not self.lines else (0, 1, 2, 3, 4, 5) if self.schema == 2 else (0, 1, 4, 5, 6, 7)) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
+            forms = (0, 1, 2, 3) if not self.lines else {2: (0, 1, 2, 3, 4, 5), 5: (0, 1, 2, 3, 4, 5, KEY)}.get(self.schema, (0, 1, 4, 5, 6, 7))
+            self.need(form in forms and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
                       offset + SIZES[form] <= SPAN and len(self.numbers) < FOLLOWED, "a number's place")
             # (Told by its bytes: round 66 had one that went from 0 to minus 0, which are the same in Python.)
             # (And a double's may differ in digits that are not kept here: round 71 had two such.)
@@ -137,6 +141,9 @@ class File:
             turned = form == 2 or (len(set(read[:3])) >= (3 if not self.lines else 1) and others > 1)
             self.need(all(self.could_be(v, form) for v in read) and turned and
                       (self.before is None or read[:2] == read[2:]), "a number that turned")
+            if form == KEY:
+                of = [n.node for n in self.numbers if n.form == KEY]
+                self.need(min(read) > 0 and len(of) < KEYS and of.count(node) < KEYS_ONE, "an entry's own number")
             self.numbers.append(Number(node, offset, form, bool(way), read))
         elif kind == HEADING:
             self.a_heading()
@@ -199,6 +206,14 @@ class File:
         elif kind == AGAIN and self.schema == 4 and self.before is None:
             self.before = (self.numbers, self.still, self.passes)
             self.numbers, self.still, self.passes, self.lines = [], {}, [], True
+        elif kind == KEYS_TOLD and self.schema == 5:
+            which, v = self.take("<HI")
+            if which == 0:
+                self.need(self.keys_more == 0 and v > 0, "how many more places")
+                self.keys_more = v
+            else:
+                self.need(which == len(self.keys) + 1 <= KEYS_MET and is_key(v) and v not in self.keys, "an entry's own number")
+                self.keys.append(v)
         else:
             self.need(False, "a record of no kind")
 
@@ -208,6 +223,8 @@ class File:
                 return abs(v) in range(1, 9)
             if form == 7:
                 return v in (0, 1)
+            if form == KEY:
+                return v == int(v) and -1 <= v <= len(self.keys)
             if form in (1, 4):
                 return v == int(v) and -1 <= v < SMALL
             if form == 5:
@@ -236,6 +253,13 @@ class File:
             words.append(self.base(parent) + word * 8)
             node = parent
         raise TurnsError("a way without an end")
+
+
+def is_key(v):
+    """Whether it may be told as an entry's own number: a table's row, or a thing with its kind in the four highest bits."""
+    kind, rest, units = v >> 28, v & 0xFFFFFFF, struct.unpack("<2H", struct.pack("<I", v))
+    return v >= LEAST_KEY and kind in (0, 1, 2, 4) and rest < (1 << 20 if kind == 4 else 1 << 27) and not (
+        all(0x20 <= u < 0x600 for u in units)) and not letters(struct.pack("<I", v).rstrip(b"\0"))
 
 
 def letters(raw):
@@ -272,7 +296,14 @@ def marker(file, node=None):
         return
     print("%d numbers went with the marker; objects that stir: %s" % (
         len(file.numbers), " ".join("%d(%d)" % (k, len(v)) for k, v in sorted(file.stirs.items()))))
-    for k, n in sorted(((rank(file, n), n) for n in file.numbers), key=lambda x: (x[0], len(file.way(x[1].node)), said(file, x[1]))):
+    for n in sorted((n for n in file.numbers if n.form == KEY), key=lambda n: (len(file.way(n.node)), said(file, n))):
+        key = lambda v: "gone" if v is None else "%d" % (file.keys[int(v) - 1] if v > 0 else v)
+        print("  an entry's own number: node %d, %s: %s; then %s" % (
+            n.node, said(file, n), " ".join(map(key, n.read)),
+            " ".join("%d:%s" % (m, key(v)) for m, v in list(zip(n.marks, n.values))[:24])))
+    if file.keys_more:
+        print("  (%d more places held such numbers)" % file.keys_more)
+    for k, n in sorted(((rank(file, n), n) for n in file.numbers if n.form != KEY), key=lambda x: (x[0], len(file.way(x[1].node)), said(file, x[1]))):
         by = {}
         for m, v in zip(n.marks, n.values):
             by.setdefault(m, []).append("gone" if v is None else "%g" % v)
@@ -379,7 +410,7 @@ def main(argv):
                 which, ms / 1000, heading, objects, refused, go_on, more, moved))
         return 0
     if argv[1] == "marker":
-        if file.schema != 2:
+        if file.schema not in (2, 5):
             print("turns: not a marker's file")
             return 1
         marker(file, int(argv[3], 0) if len(argv) == 4 else None)

@@ -58,6 +58,8 @@ struct File {
   };
   std::vector<Place> places;
   std::vector<Number> turned;  // of a file with a switch: the view's, once the switch's search has begun
+  std::vector<std::uint32_t> keys;  // the entries' own numbers, in the order they were met
+  std::uint32_t keys_more = 0;
   std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0, stills = 0;
 
   explicit File(const std::vector<std::byte>& b) {
@@ -181,6 +183,19 @@ struct File {
           passes.clear();
           still.clear();
           break;
+        case 13: {
+          CHECK(schema == 5);
+          const std::uint16_t which = u16();
+          const std::uint32_t key = u32();
+          if (which == 0) {
+            CHECK(keys_more == 0);
+            keys_more = key;
+          } else {
+            keys.push_back(key);
+            CHECK(which == keys.size());
+          }
+          break;
+        }
         default:
           FAIL("a record of no kind");
       }
@@ -1154,6 +1169,117 @@ TEST_CASE("the marker of a list: no letter that goes with the lines is told, in 
   for (const auto& told : file.stands.at(file.ways.at(index->node).front().first)) {
     for (const File::Stir& one : told) CHECK(one.offset < 0x80);
   }
+}
+
+TEST_CASE("the marker of a list: each entry's own number, and nothing that only looks like one") {
+  Menu g;
+  g.o.keys = true;
+  constexpr std::array<std::uint32_t, 5> kShopRows{4'100'525, 4'100'526, 4'100'527, 4'100'530, 4'100'540};
+  // Where the rows stand: among the process's other objects, and by themselves. Both lower halves would do as numbers.
+  const std::uint64_t entries = 0x0000'7FF4'0112'3450, far = 0x0000'7FF9'0112'3450;
+  for (const std::uint64_t at : {entries, far}) g.w.mem.map(at, std::vector<std::byte>(0x200));
+  constexpr std::array<std::uint32_t, 5> kThings{0x4000'06A4, 50'000'000, 0x4000'2070, 0x2000'03E8, 1'000'000};
+  // What goes with the lines as well and is none: two letters of two bytes, here of two alphabets; four letters, and two
+  // with the text's end; a fraction; the lower half of an address; a number too great for any thing; a small one.
+  const auto lit = [&](int to) {
+    g.mark(to);
+    const auto n = static_cast<std::uint32_t>(to - 1);
+    g.w.mem.put<std::uint32_t>(g.control + 0x80, kShopRows[n]);
+    g.w.mem.put<std::uint32_t>(g.control + 0x84, kThings[n]);
+    g.w.mem.put<std::uint32_t>(g.control + 0x88, 0x0061'0041 + 3 * n * n);
+    g.w.mem.put<std::uint32_t>(g.control + 0x8C, 0x0430'0410 + 3 * n * n);
+    g.w.mem.put<std::uint32_t>(g.control + 0x90, 0x2061'6263 + 5 * n * n);
+    g.w.mem.put<std::uint32_t>(g.control + 0x94, 0x0000'6263 + 5 * n * n);
+    g.w.mem.put<float>(g.control + 0x98, 100.0f + 7.0f * static_cast<float>(n * n));
+    g.w.mem.put<std::uint64_t>(g.control + 0xA0, 0x0000'7FF6'1200'0000 + std::uint64_t{0x1230} * n * n);
+    g.w.mem.put<std::uint64_t>(g.control + 0xB8, entries + std::uint64_t{52} * n);  // to the lit good's row, which no eight divides
+    g.w.mem.put<std::uint64_t>(g.control + 0xC0, far + 4 + std::uint64_t{56} * n);  // to one far from all others, between two eights
+    g.w.mem.put<std::uint64_t>(g.control + 0xC8, entries + 0x0010'0000 + std::uint64_t{52} * n * n);  // near them, and nothing is there
+    g.w.mem.put<std::uint32_t>(g.control + 0xA8, 0x8000'1000 + 3 * n * n);
+    g.w.mem.put<std::uint32_t>(g.control + 0xAC, 200 + 3 * n * n);
+    g.w.mem.put<std::uint32_t>(g.control + 0xB0, n == 1 ? 4'100'600 : 4'100'700);  // the same on two of the lines
+  };
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 5);
+  g.open();
+  for (const std::uint8_t to : g.o.marker.at) {
+    lit(to);
+    g.look(seek, 3);
+    seek.mark();
+    g.look(seek, to == 1 && seek.stage() == 0 ? 60 : 20);
+  }
+  REQUIRE(seek.stage() == 4);
+  for (const int to : {2, 4, 5, 1}) {
+    lit(to);
+    g.look(seek, 3);
+  }
+  g.w.mem.put<std::uint32_t>(g.control + 0x80, 0xFFFF'FFFF);  // nothing is lit
+  g.w.mem.put<std::uint32_t>(g.control + 0x84, 0);
+  g.look(seek, 3);
+  const File file(seek.drain());
+  CHECK(file.schema == 5);
+  const std::vector<std::uint32_t> control{0, Menu::kWindow, Menu::kControl};
+  const auto told = [&](const File::Number& n) {
+    std::vector<std::int64_t> v;
+    for (const float one : n.read) v.push_back(one > 0 ? file.keys.at(static_cast<std::size_t>(one) - 1) : static_cast<std::int64_t>(one));
+    for (const auto& [line, one] : n.at) v.push_back(one > 0 ? file.keys.at(static_cast<std::size_t>(one) - 1) : static_cast<std::int64_t>(one));
+    return v;
+  };
+  std::vector<std::uint32_t> places;
+  for (const File::Number& n : file.numbers) {
+    if (n.form == Seek::kKey) places.push_back(n.offset);
+  }
+  CHECK(places == std::vector<std::uint32_t>{0x80, 0x84});
+  const File::Number* row = file.at(Seek::kKey, 0x80, control);
+  const File::Number* thing = file.at(Seek::kKey, 0x84, control);
+  REQUIRE(row != nullptr);
+  REQUIRE(thing != nullptr);
+  const auto r = [&](std::size_t i) { return std::int64_t{kShopRows[i]}; };
+  const auto k = [&](std::size_t i) { return std::int64_t{kThings[i]}; };
+  CHECK(told(*row) == std::vector<std::int64_t>{r(0), r(1), r(2), r(0), r(0), r(1), r(3), r(4), r(0), -1});
+  CHECK(told(*thing) == std::vector<std::int64_t>{k(0), k(1), k(2), k(0), k(0), k(1), k(3), k(4), k(0), 0});
+  CHECK(file.keys.size() == 10);  // each once
+  CHECK(file.keys_more == 0);
+  CHECK(file.at(Seek::kI32, 0x40, control) != nullptr);  // and the line as before
+}
+
+TEST_CASE("the marker of a list: an entry's own number behind the pointer that goes along, and no more places than there is room for") {
+  Menu g;
+  g.o.keys = true;
+  // Each entry an object of its own, with its number; and a great table that holds another number for each line in every word.
+  std::array<std::uint64_t, 3> entries{};
+  for (std::size_t i = 0; i < entries.size(); ++i) {
+    entries[i] = g.w.mem.alloc(0x80);
+    g.w.mem.put<std::uint32_t>(entries[i] + 0x24, static_cast<std::uint32_t>(4'100'525 + i));
+  }
+  const std::uint64_t table = g.w.mem.alloc(0x800);
+  const auto lit = [&](int to) {
+    g.mark(to);
+    const auto n = static_cast<std::uint32_t>(to - 1);
+    g.w.mem.put<std::uint64_t>(g.control + 0xC0, entries[n]);
+    g.w.mem.put<std::uint64_t>(g.control + 0xC8, table);
+    for (std::uint32_t w = 0; w < 0x800; w += 4) g.w.mem.put<std::uint32_t>(table + w, 1'900'000 + w + 100'003 * n);
+  };
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 5);
+  g.open();
+  for (const std::uint8_t to : g.o.marker.at) {
+    lit(to);
+    g.look(seek, 3);
+    seek.mark();
+    g.look(seek, seek.stage() == 0 ? 60 : 20);
+  }
+  REQUIRE(seek.stage() == 4);
+  const File file(seek.drain());
+  const File::Number* own = file.at(Seek::kKey, 0x24, {0, Menu::kWindow, Menu::kControl, 0xC0});
+  REQUIRE(own != nullptr);
+  CHECK(own->way);
+  CHECK(file.keys.at(static_cast<std::size_t>(own->read[2]) - 1) == 4'100'527);
+  CHECK(std::count_if(file.numbers.begin(), file.numbers.end(), [](const File::Number& n) { return n.form == Seek::kKey; }) == Seek::kMaxKeysOne + 1);
+  CHECK(file.keys_more == 512 - Seek::kMaxKeysOne);
+  CHECK(file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl}) != nullptr);
 }
 
 TEST_CASE("the marker of a list: a question with two answers is enough") {
