@@ -636,6 +636,35 @@ TEST_CASE("open question: a list with one entry that hangs on something unknown"
   }
 }
 
+// Two lists behind the same answer that differ in their open entry alone. Where it isn't on the screen they are the same,
+// and where it is nobody can tell which of the two it is. In the other order of lists too.
+TEST_CASE("open question: two lists that differ only in an entry that hangs on something unknown") {
+  for (const bool first : {false, true}) {
+    for (const std::uint8_t lines : {std::uint8_t{3}, std::uint8_t{4}}) {
+      for (const bool open : {false, true}) {  // whether the other list has an open entry at all
+        CAPTURE(first);
+        CAPTURE(lines);
+        CAPTURE(open);
+        Game g;
+        g.s.ui.talk_kind = proto::Ui::Window::List;
+        TalkList a = list_of({{1, "Ford", true}, {2, "Bell", true}, {3, "Show the map", false}, {9, "Leave", true}});
+        TalkList b = list_of({{1, "Ford", true}, {2, "Bell", true}, {4, "Show the lamp", false}, {9, "Leave", true}});
+        if (!open) b.rows.erase(b.rows.begin() + 2);
+        a.first = b.first = true;
+        g.lists = first ? std::vector{b, a} : std::vector{a, b};
+        g.offer(kKeeper);
+        g.up(Lines{lines, 0});
+        // With four lines it can't be the one of three.
+        const bool told = lines == 3 || !open;
+        CHECK(g.known() == told);
+        if (!told) continue;
+        CHECK(g.q.now()->whole);
+        CHECK(g.words() == (lines == 3 ? Words{"Ford", "Bell", "Leave"} : Words{"Ford", "Bell", "Show the map", "Leave"}));
+      }
+    }
+  }
+}
+
 // What a yes or no is about, where nobody knows whether it holds: it stands there, so its words are right.
 TEST_CASE("open question: a question that hangs on something unknown, once it stands there") {
   for (const bool kind : {false, true}) {
