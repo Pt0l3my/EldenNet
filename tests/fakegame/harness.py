@@ -19154,13 +19154,14 @@ def check_job_run(result, folder, text, gathered):
     return failures
 
 
-def check_read_job(file, more, gathered=None):
+def check_read_job(file, more, gathered=None, also=()):
     """A focused job, run with its start file's own arguments from a folder laid out as the package's: read by the
     launcher and again by the DLL, from the copy in the run's folder; its tasks, marks and answers; its report (clean
     by lint), its tape (none for a job that watches nothing), its pictures and its logs in the job's own folder and
     nothing of it in the probe's; a moment for each press, with a picture of it where the system page was not up; and
     the contact sheet by the start file's own second command. `more`: the job's own checks. `gathered`: how each mark
-    is answered, where this game makes the job end otherwise than JOB_GATHERED has it."""
+    is answered, where this game makes the job end otherwise than JOB_GATHERED has it. `also`: what else the job's folder
+    holds."""
     want_gathered = gathered or JOB_GATHERED[file]
     def check(result):
         text, sha, parsed = PACKAGE.read_job(file)
@@ -19194,7 +19195,7 @@ def check_read_job(file, more, gathered=None):
         if not os.path.exists(report):
             return failures + ["no report in the job's folder: %s" % (os.listdir(folder) if os.path.isdir(folder) else "none")]
         want_files = {"job.toml", "answers.jsonl", "job-runs.json", "lodestar-found.json", "lodestar-table.toml", "eldennet.log",
-                      "launcher.log", "shots"}
+                      "launcher.log", "shots", *also}
         taped = bool(parsed.get("watch"))
         if taped:
             want_files.add("lodestar-tape.bin")
@@ -20646,6 +20647,47 @@ for number, job in enumerate(READ_JOBS, 1):
              number, job, " ".join(more.__doc__.split())))
 
 
+# The log of a probe build is put aside past this size (logger.cpp's kRotateBytes).
+LONG_LOG = 8 << 20
+
+
+def long_log(paths):
+    """EldenNet's log as long days left it: a few bytes more, and it is put aside."""
+    line = b"[2026-12-28 21:00:00.000] ELDENNET earlier t=1\r\n"
+    logs = os.path.join(paths["appdata"], "EldenNet", "logs")
+    os.makedirs(logs, exist_ok=True)
+    with open(os.path.join(logs, "eldennet.log"), "wb") as f:
+        f.write(line * ((LONG_LOG - 64) // len(line)))
+
+
+def job_long_log(result, d, foes, pictured, folder):
+    """EldenNet's log is put aside while the job runs: the job's folder holds both parts, the launcher says so, and the
+    job's own checks are what they are without that."""
+    failures = JOB_CASES["p59-margit"][3](result, d, foes, pictured, folder)
+    for name in ("eldennet.1.log", "eldennet.log"):
+        failures += any_line(result, "LAUNCHER", "read", job_log=name, kept=1)
+    if not os.path.exists(os.path.join(folder, "eldennet.1.log")):
+        return failures + ["the part put aside is not in the job's folder"]
+    with open(os.path.join(folder, "eldennet.1.log"), encoding="utf-8") as f:
+        older = f.read().splitlines()
+    need(len(older) > 1000 and " earlier " in older[0] and " part=start " in "".join(older[-40:]),
+         "the part put aside: %d lines" % len(older), failures)
+    with open(os.path.join(folder, "eldennet.log"), encoding="utf-8") as f:
+        need(" part=goes_on " in f.readline(), "the log that goes on has no such first line", failures)
+    return failures
+
+
+case("launcher-eldennet-read-long-log",
+     LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+     start_file_line("p59-margit", "eldennet-launcher.exe") + ["--read-pace-s", JOB_CASES["p59-margit"][0]] + PACE_MS +
+     game(*JOB_GAME, *JOB_CASES["p59-margit"][1], "--close-window-at", str(JOB_CASES["p59-margit"][2]),
+          frames=JOB_CASES["p59-margit"][2] + 120),
+     program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), timeout=300, cwd="{case}", env=EN_ENV,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal,
+                              then=lambda paths: (with_job_file("p59-margit")(paths), long_log(paths))),
+     check=check_read_job("p59-margit", job_long_log, also=("eldennet.1.log",)), what=" ".join(job_long_log.__doc__.split()))
+
+
 def check_job_in_picture(r):
     """A focused job with GraceUI installed, as on a player's PC: EldenNet connects for the list of steps alone, the list
     stands in the game's picture and never in a window beside it, every press is counted, and GraceUI opens no port for
@@ -21468,11 +21510,25 @@ def check_trial_alone(result):
 
 
 TRIAL_NEAR = ["--prompt", "--prompt-spans", "2,60"]
+# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
+TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 for _name, _more in (("emptied", ["--look-emptied"]), ("left", [])):
     _check = check_trial_look(bool(_more))
     case("launcher-eldennet-trial-look-" + _name, trial_args(TRIAL_LOOK, *TRIAL_NEAR, *_more),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_LOOK), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
+
+
+# The talk is offered at the press alone (its first and its third span; the second one is nobody's). While the look goes on,
+# the person stands a step and a half off, and the list of who is near is caught every two seconds with no distance in it.
+NEAR_NO_DISTANCE = ",".join("%d,%d,3" % (f, f + 20) for f in range(300, 2700, 120))
+case("launcher-eldennet-trial-look-no-distance",
+     trial_args(TRIAL_LOOK, "--prompt", "--prompt-spans", "2,5,1,1,12,15", "--near-list", NEAR_NO_DISTANCE,
+                *TURN_NEAR, "--turns", "1"),
+     program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+     prepare=install_trial(TRIAL_LOOK), check=check_trial_look(False),
+     what="a trial (O268): a person who stands on the list with no distance for a moment, and is offered no talk then, is not "
+          "let go as one who went too far")
 
 
 def job_trial_look(result, d, foes, pictured, folder):
@@ -21484,8 +21540,6 @@ def job_trial_look(result, d, foes, pictured, folder):
 # How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
 TURN_FIRST, TURN_OWN, TURN_LAST, TURN_BARE = "1", "2", "3", "4"
 TURN_MISSED = ",".join("%d,%d,2" % (f, f + 20) for f in range(300, 6000, 120))
-# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
-TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
 
 SWITCH_COLUMNS = ("span", "end", "open_ms", "leaving_ms", "looks", "writes", "held", "rested", "covered", "first_us")
