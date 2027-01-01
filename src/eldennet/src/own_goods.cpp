@@ -232,7 +232,7 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       ++n.unread;
     } else if (k->good.name.empty()) {
       ++n.nameless;
-    } else if (sell && *sell < 0) {
+    } else if (sell.value_or(0) < 0) {
       ++n.kept;
     } else if (!ones.insert(c.one).second) {
       ++n.twice;
