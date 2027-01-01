@@ -58,6 +58,11 @@ review  = "B214-what-the-wares-are-for"
   ]
   text    = "The false light of grace that some traders sell can be set down anywhere. It gives no rest, and its ray points just anywhere."
 
+  [[entry.part]]
+  id      = "old_notes"
+  topics  = ["old notes", "old notes for", "old notes say", "notes you sell", "an old note", "these notes"]
+  text    = "The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look."
+
 # What makers of arrows and stones buy, and what nobody needs.
 [[entry]]
 id      = "lore.things.wares.for_makers"

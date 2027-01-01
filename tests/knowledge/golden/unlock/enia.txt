@@ -24,6 +24,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
@@ -66,6 +68,11 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
+known topic fact s0 text lore.customs.war.too_strong
+    A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
+    better blade.
 known topic fact s0 text lore.figures.golden_lineage.marika
     The Elden Ring had a queen for its bearer, and her name is Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -88,12 +95,17 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
@@ -112,6 +124,8 @@ known topic fact s0 text lore.places.roundtable.hold#errand
 known topic fact s0 v0 lore.places.roundtable.talk#now
     The talk at the Roundtable Hold is, as ever, of who has gone out after a Great Rune, and who has not been seen
     since.
+known topic fact s0 text lore.places.roundtable.way_out
+    No road leads out of the Roundtable Hold: a Tarnished goes out by grace, to a place where they have rested before.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -189,6 +203,12 @@ known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.powers.writings.books_of_the_fingers#two_fingers
+    The Two Fingers' prayer book holds two prayers that help friends close by as well as the one who prays. Lord's heal
+    mends even grave wounds. Lord's aid cures poison, and eases what would bring on bleeding or sleep.
+known topic fact s0 text lore.powers.writings.books_of_the_fingers#assassins
+    The assassin's prayer book holds two prayers. Assassin's approach makes footsteps silent, and a fall lighter.
+    Darkness spreads a dark veil, and whoever it touches loses sight of the one who prays for a while.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -212,6 +232,8 @@ known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
     Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
 known topic fact s0 text lore.things.wares.for_the_road#signs_herb
     The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
 known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
     Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
 known topic fact s0 text lore.things.wares.for_makers#ruin_bits

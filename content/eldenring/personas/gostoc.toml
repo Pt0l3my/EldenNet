@@ -47,7 +47,7 @@ claims = "Says he is a lowly servant of the castle, and no more than that. Asked
 seeks = [
   "Keep a stranger trusting him",
   "Look after himself, whoever rules the castle",
-  "Have this stranger take the side way in that he offers",
+  "Have this stranger take the side way by the hole in the wall",
 ]
 ties = []
 allegiance = "the castle and whoever rules it, by the telling: a lowly servant"

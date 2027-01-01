@@ -14,7 +14,8 @@ here = [
   "no one lives here", "there to see here", "worth seeing here", "worth finding here", "can I find here",
   "interesting around", "interesting nearby", "interesting here", "what is nearby", "what is near here",
   "used to be here", "what was here before", "kind of place", "so quiet here", "went on here", "went wrong here",
-  "what is it like here", "like living here", "tell me about here", "about where we are", "about the area",
+  "what is it like here", "like living here", "happened to this place", "used to live here", "survive here",
+  "tell me about here", "about where we are", "about the area",
   "about this area", "about these lands", "owns this land",
   "advice", "any tips", "should I know before", "I should know before", "I should know.",
 ]
@@ -78,6 +79,80 @@ back = [
 # the line doesn't speak of such places at large as well ("many tombs like the Unsightly Catacombs").
 whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "gaol", "grotto", "ruins"]
 
+# What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
+# "the gate", Ranni doesn't speak of Limgrave's. Not so in the regions of `every_land_but`: the Hold has no such thing
+# of its own, and Stormhill is the north of Limgrave. "Castle" isn't among them: where no castle stands, it is
+# Stormveil they mean.
+every_land = [
+  "gate", "bridge", "fort", "tower", "church", "shack", "hut", "village", "town", "city", "camp", "soldiers",
+  "road", "hill", "cliff", "woods", "forest", "river", "gorge", "lake", "shore", "beach", "coast", "tide",
+  "boat", "carriage", "wagon", "wolf", "howl", "howling", "beast", "troll", "ogre", "robber", "robbed", "shelter",
+  "inn", "food", "storm", "gale", "windy", "north", "south", "east", "west", "north-east", "north-west",
+]
+every_land_but = ["roundtable", "stormhill"]
+
+# Manners of speaking (B222). Their words, just as they stand here, find nothing: "I can't bear it" asks after no bear,
+# and "an old friend of mine" after no mine. Only what nobody would say of the thing itself: "Do you fear death?" and
+# "Is that castle yours?" are asked in earnest.
+idioms = [
+  "of mine", "is mine", "be mine", "was mine", "all mine", "in general", "the general idea",
+  "can't bear", "cannot bear", "cant bear", "couldn't bear", "hard to bear", "come to bear", "torment to bear",
+  "bear it any", "bear this any", "bear with me", "bear in mind", "bear the thought", "bear no grudge",
+  "bear a grudge",
+  "don't jar me", "jar me", "blood run cold", "blood boil", "in cold blood",
+  "sleeping dogs", "cats and dogs", "dog's life", "dog tired", "lucky dog", "work like a dog", "worked like a dog",
+  "smell a rat", "hungry as a wolf", "wolf in sheep's clothing", "cry wolf", "cried wolf", "i'm a lone wolf",
+  "strong as a bear", "snore like a bear", "rat's nest", "let the dogs out", "black sheep of", "eat like a bird",
+  "little bird told", "two birds with one stone", "early bird", "free as a bird", "hold your horses",
+  "could eat a horse", "frog in my throat",
+  "pale as death", "scared to death", "bored to death", "worried to death", "worried me to death",
+  "frightened to death", "scared me to death", "tired to death", "sick to death", "look like death",
+  "looks like death", "death of me", "matter of life and death", "matter of life or death", "dead tired",
+  "dead wrong", "dead end", "over my dead body",
+  "the rest of", "tell me the rest", "all the rest", "rest assured", "no rest for the wicked", "rest my case",
+  "rest my hopes",
+  "face the music", "same song", "over the moon", "you're a star", "guiding star", "the moon and the stars",
+  "feel like a ghost", "you've seen a ghost", "butterflies in my stomach",
+  "water under the bridge", "cross that bridge when", "burn your bridges", "burn my bridges", "burned my bridges",
+  "burnt my bridges",
+  "skin and bones", "bone to pick", "to the bone", "in my bones", "an arm and a leg", "cost me an arm and a leg",
+  "cost you an arm and a leg", "a price to pay", "hard bargain", "trade places with", "money doesn't grow on trees",
+  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup", "castle in the air",
+  "castles in the air", "got carried away", "get carried away", "towers over me", "towers over us", "tower over me",
+  "tower over us",
+  "hungry for more", "out of the woods yet", "bury the hatchet", "buried in work", "dig my own grave",
+  "dug my own grave", "silent as the grave", "grave mistake", "in my grave", "old as the hills",
+  "how the wind blows", "way the wind blows", "hit the road", "prisoner of habit", "luck has run out",
+  "luck ran out", "heals all wounds",
+  "oh my god", "my god", "oh god", "good god", "thank god", "thank the gods", "god knows", "gods know",
+  "the gods know", "by the gods", "for god's sake", "swear to god", "god forbid", "gods forbid",
+]
+
+# What the Tarnished tells of their own life asks for nothing of the land (B225): "My mother was a tailor" had the
+# sewing demi-humans come up, and "I had a dog" the strays of Limgrave. In a sentence with a phrase of `own_life` only
+# the names find anything, unless it asks; after one of `own_thing` the next two words find nothing.
+own_life = [
+  "my mother", "my mum", "my mom", "my father", "my dad", "my parents", "my brother", "my sister", "my wife",
+  "my husband", "my son", "my daughter", "my children", "my child", "my kid", "my uncle", "my aunt", "my cousin",
+  "my grandfather", "my grandmother", "my grandma", "my grandpa", "my family", "my marriage", "my wedding",
+  "my childhood", "my youth", "my old life", "my past", "my home", "my homeland", "my village", "my house", "at home",
+  "back home", "from home", "left home", "when i was young", "when i was little", "when i was small",
+  "when i was a child", "when i was a kid", "when i was a boy", "when i was a girl", "as a child", "as a kid",
+  "as a boy", "as a girl", "i grew up", "i was born in", "i was born on", "i was born to",
+  "i was raised", "where i come from", "before i came here",
+  "i used to", "we used to", "we kept", "we lived", "i dreamed", "i dreamt", "in my dream", "i still dream",
+  "my people", "my country", "my best friend", "our house", "our home", "our village", "our king", "our mother",
+  "our father", "i remember my", "i still remember", "i remember the smell", "years in prison", "apprenticed to",
+  "in the army", "i have a scar", "i was a slave", "i was supposed to", "i worked", "i learned to", "i married",
+  "for years", "every morning", "as a little girl", "as a little boy",
+]
+own_thing = [
+  "i had a", "i had an", "i had two", "i once had", "i was a", "i was an", "i was once a", "i once was a",
+  "i was never a", "i was never an", "i was only a", "i wanted to be a", "i want to be a", "i became a", "i named my",
+  "i named him", "i named her", "i called him", "i called her", "i miss", "we had a", "we had an",
+  "you would make a", "you'd make a", "you look like a", "you sound like a",
+]
+
 # A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
 # by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
 described = 3
@@ -129,7 +204,7 @@ ordinary = [
   "octahedral ordinal",
   "painters patches pattering paymaster performer performers perfumed perfumery perfused pollen",
   "recusing reeds resemblance resemblances roger rogers",
-  "salesman scattering sentient shaded sheltering shuttering sisters skittering smattering spattering",
+  "salesman scattering selling sentient shaded sheltering shuttering sisters skittering smattering spattering",
   "splattering sputtering stargate starlet starlets storied string stuttering sullen summoning",
   "sunflowers",
   "teachers thous tina tinsel trapped tring trivia",
@@ -166,7 +241,9 @@ says  = ["the tree", "that tree", "gold tree"]
 topic = "erdtree"
 
 [[alias]]
-says  = ["won the war", "win the war", "won the shattering", "who won"]
+says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
+         "what war", "happened to this land", "happened to the land", "happened to this world", "war that broke",
+         "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
 topic = "shattering"
 
 [[alias]]
@@ -329,7 +406,8 @@ says  = ["highway", "the path", "this path", "that path", "which path", "a path"
 topic = "the road"
 
 [[alias]]
-says  = ["money", "does it cost", "does that cost", "cost me", "how much for", "how much is"]
+says  = ["money", "does it cost", "does that cost", "cost me", "how much for", "how much is", "xp", "more exp",
+         "experience points"]
 topic = "runes"
 
 [[alias]]
@@ -442,7 +520,8 @@ says  = ["shortcut", "side path", "way around"]
 topic = "cliff path"
 
 [[alias]]
-says  = ["a spell", "the spell", "that spell", "your spells", "any spells", "learn spells", "magic", "wizard"]
+says  = ["a spell", "the spell", "that spell", "your spells", "any spells", "learn spells", "magic", "wizard",
+         "teach me spells", "me some spells", "more spells", "new spells", "to cast spells", "cast a spell"]
 topic = "sorcery"
 
 [[alias]]
@@ -466,7 +545,8 @@ says  = ["religion", "creed"]
 topic = "the faith"
 
 [[alias]]
-says  = ["cemetery", "burying", "bury"]
+says  = ["cemetery", "burying", "bury", "back to the roots", "to the roots", "the bodies", "the corpses",
+         "bury them", "bury the dead", "bury their dead", "dead bodies"]
 topic = "burial"
 
 [[alias]]
@@ -497,10 +577,6 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["happened to this land", "happened to the land", "happened to this world", "war that broke", "war that ruined"]
-topic = "shattering"
-
-[[alias]]
 says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
 topic = "who rules leyndell"
 
@@ -514,7 +590,8 @@ topic = "mended"
 
 # B50: the wider world and the daily one.
 [[alias]]
-says  = ["people eat", "you eat", "they eat", "eat here", "to eat", "food here"]
+says  = ["people eat", "you eat", "they eat", "eat here", "to eat", "food here", "I can eat", "can I eat",
+         "safe to eat", "fit to eat", "farm here", "still farm", "the harvest"]
 topic = "what people eat"
 
 [[alias]]
@@ -555,7 +632,8 @@ says  = ["insect", "a bug", "that bug", "those bugs", "big bug", "giant bug"]
 topic = "beetle"
 
 [[alias]]
-says  = ["doorway fog", "door full of fog", "fog in the door", "fog in the doorway", "wall of fog", "wall of mist"]
+says  = ["doorway fog", "door full of fog", "fog in the door", "fog in the doorway", "wall of fog", "wall of mist",
+         "fog door", "fog gate", "door of fog", "door of mist"]
 topic = "mist door"
 
 [[alias]]
@@ -579,7 +657,8 @@ says  = ["iron lady", "metal woman", "metal women", "iron women"]
 topic = "iron maiden"
 
 [[alias]]
-says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers", "hand that chased", "what is that hand", "hand after me"]
+says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers", "hand that chased", "what is that hand",
+         "hand after me", "hand with rings", "hand wearing rings"]
 topic = "giant hand"
 
 [[alias]]
@@ -587,7 +666,9 @@ says  = ["glowing gate", "shining gate", "gate that glows", "ring of light"]
 topic = "waygate"
 
 [[alias]]
-says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword", "upgrade my weapon"]
+says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword",
+         "upgrade my weapon", "weapon as strong", "sword as strong", "blade as strong", "upgrade my sword",
+         "upgrade my gear"]
 topic = "strengthen weapon"
 
 [[alias]]
@@ -603,7 +684,8 @@ says  = ["golden writing", "writing on the ground", "glowing writing"]
 topic = "gold sign"
 
 [[alias]]
-says  = ["help me in a fight", "call for help", "call someone to help"]
+says  = ["help me in a fight", "call for help", "call someone to help", "co-op", "coop", "multiplayer",
+         "play with my friends", "play together", "summon someone", "summon somebody", "summon a friend"]
 topic = "summon sign"
 
 [[alias]]
@@ -672,7 +754,10 @@ says  = ["black plant", "plant with eyes"]
 topic = "deathroot"
 
 [[alias]]
-says  = ["sword is blunt", "sword is broken", "blade is blunt", "blade is broken", "axe is blunt", "axe is broken"]
+says  = ["sword is blunt", "sword is broken", "blade is blunt", "blade is broken", "axe is blunt", "axe is broken",
+         "mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword",
+         "mend a blade", "repair a sword", "sword mended", "blade mended", "weapon mended", "armour mended",
+         "sword sharpened", "sword repaired", "sharpen my", "blunt blade", "edge is blunt"]
 topic = "mend my sword"
 
 [[alias]]
@@ -724,12 +809,9 @@ says  = ["black fumes", "breathe smoke", "breathed smoke"]
 topic = "black smoke"
 
 [[alias]]
-says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe"]
+says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe",
+         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
 topic = "place to rest"
-
-[[alias]]
-says  = ["I can eat", "can I eat", "safe to eat", "fit to eat", "farm here", "still farm", "the harvest"]
-topic = "what people eat"
 
 [[alias]]
 says  = ["sky red", "sky that red", "sky that colour"]
@@ -744,16 +826,8 @@ says  = ["ships", "by sea", "the harbour", "way home"]
 topic = "over the sea"
 
 [[alias]]
-says  = ["teach me spells", "me some spells", "more spells", "new spells", "to cast spells", "cast a spell"]
-topic = "sorcery"
-
-[[alias]]
-says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword", "mend a blade", "repair a sword"]
-topic = "mend my sword"
-
-[[alias]]
-says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers",
-         "any advice", "any tips"]
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of",
+         "any dangers", "any advice", "any tips", "hardest area", "hard area", "dangerous area"]
 topic = "fear on the road"
 
 [[alias]]
@@ -778,14 +852,6 @@ says  = ["beggar", "those poor people"]
 topic = "wrong with people"
 
 [[alias]]
-says  = ["fog door", "fog gate", "door of fog", "door of mist"]
-topic = "mist door"
-
-[[alias]]
-says  = ["back to the roots", "to the roots", "the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
-topic = "burial"
-
-[[alias]]
 says  = ["hands in the ground"]
 topic = "crawling hand"
 
@@ -802,7 +868,8 @@ says  = ["leaves gold", "golden leaves"]
 topic = "golden tree"
 
 [[alias]]
-says  = ["in this flask", "more flasks", "my flask empty"]
+says  = ["in this flask", "more flasks", "my flask empty", "hp", "my health", "more health", "health back", "mana",
+         "more fp", "my fp"]
 topic = "flask of tears"
 
 [[alias]]
@@ -908,19 +975,16 @@ topic = "attacked the capital"
 
 # B93: what a buyer asks a seller for. The topic stands in the sellers' own files alone, so nobody else hears of it.
 [[alias]]
-says  = ["a map", "new boots", "some rope", "a potion", "any potions", "a lantern", "a warm cloak", "better armour"]
+says  = ["a map", "new boots", "some rope", "a potion", "any potions", "a lantern", "a warm cloak", "better armour",
+         "in your pack", "do you carry", "runes to spend", "on offer", "your prices", "are you selling",
+         "to trade with me", "goods have you", "do you sell", "can I get for", "can I buy", "to buy something",
+         "anything for sale", "what is for sale", "are you offering"]
 topic = "goods in stock"
 
 [[alias]]
-says  = ["in your pack", "do you carry", "runes to spend", "on offer", "your prices", "are you selling", "to trade with me", "goods have you"]
-topic = "goods in stock"
-
-[[alias]]
-says  = ["arm is cut", "leg is cut", "patch me up", "stop the blood", "I'm hurt", "a salve", "something for the pain", "a bedroll"]
-topic = "not in the shop"
-
-[[alias]]
-says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
+says  = ["arm is cut", "leg is cut", "patch me up", "stop the blood", "I'm hurt", "a salve",
+         "something for the pain", "a bedroll", "against the cold", "anything warm", "something warm", "to sleep on",
+         "a drink", "some bread", "some wine", "some ale"]
 topic = "not in the shop"
 
 # B122: what a new player asks in the first hours, and no topic word stood in it.
@@ -929,7 +993,11 @@ says  = ["everyone attack", "everybody attack", "everything attack", "everyone a
 topic = "so hostile"
 
 [[alias]]
-says  = ["friendly people", "friendly folk", "any friendly face", "anyone friendly", "any friendly soul"]
+says  = ["friendly people", "friendly folk", "any friendly face", "anyone friendly", "any friendly soul",
+         "else is about", "else is around", "anyone else about", "anyone else around", "is anyone about",
+         "is anybody about", "anyone around", "anybody around", "anybody else out here", "anybody else about",
+         "anybody else around", "who else have you seen", "other travellers about", "alone out here",
+         "is about these days", "is around these days"]
 topic = "people around here"
 
 [[alias]]
@@ -939,23 +1007,16 @@ topic = "arts of war"
 # B95: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
 # files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
 [[alias]]
-says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students", "a pupil", "your pupil"]
+says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students",
+         "a pupil", "your pupil", "learn", "train", "training", "trainer", "apprentice", "tutor", "instruct",
+         "instruction", "teach", "teaching", "share what you know", "share your knowledge", "trick or two",
+         "pass some of it on", "skill", "technique"]
 topic = "lessons"
 
 [[alias]]
-says  = ["learn", "train", "training", "trainer", "apprentice", "tutor", "instruct", "instruction"]
-topic = "lessons"
-
-[[alias]]
-says  = ["teach", "teaching", "share what you know", "share your knowledge", "trick or two", "pass some of it on", "skill", "technique"]
-topic = "lessons"
-
-[[alias]]
-says  = ["show me how", "show me something", "could show me", "stronger", "better fighter", "fight better", "which arts", "what arts"]
-topic = "lessons"
-
-[[alias]]
-says  = ["improve", "study under", "better warrior", "tricks do you have", "pick up from you", "where do I start", "something new", "new powers"]
+says  = ["show me how", "show me something", "could show me", "stronger", "better fighter", "fight better",
+         "which arts", "what arts", "improve", "study under", "better warrior", "tricks do you have",
+         "pick up from you", "where do I start", "something new", "new powers"]
 topic = "lessons"
 
 [[alias]]
@@ -963,24 +1024,15 @@ says  = ["charge for", "do you charge", "for free", "free of charge", "pay you f
 topic = "lesson cost"
 
 [[alias]]
-says  = ["do you sell", "can I get for", "can I buy", "to buy something", "anything for sale", "what is for sale", "are you offering"]
-topic = "goods in stock"
-
-[[alias]]
 says  = ["useful magic", "any magic", "some magic", "new magic", "learn magic", "magic do you know", "know magic", "kind of magic"]
 topic = "spells"
 
 # B96: and to ask a seller for his goods.
 [[alias]]
-says  = ["what have you got", "what do you have", "got anything", "have you anything", "anything useful", "anything good", "in your bag", "in that bag"]
-topic = "goods in stock"
-
-[[alias]]
-says  = ["shop", "shopping", "supplies", "merchandise", "what do you offer", "you recommend", "spare any", "part with"]
-topic = "goods in stock"
-
-[[alias]]
-says  = ["what goods", "selling", "equipment", "gear", "purchase", "do business", "get rid of", "your pack"]
+says  = ["what have you got", "what do you have", "got anything", "have you anything", "anything useful",
+         "anything good", "in your bag", "in that bag", "shop", "shopping", "supplies", "merchandise",
+         "what do you offer", "you recommend", "spare any", "part with", "what goods", "selling", "equipment",
+         "gear", "purchase", "do business", "get rid of", "your pack"]
 topic = "goods in stock"
 
 [[alias]]
@@ -997,16 +1049,13 @@ says  = ["out of this land", "beyond this", "leave this land", "next land", "way
 topic = "other region"
 
 [[alias]]
-says  = ["sword mended", "blade mended", "weapon mended", "armour mended", "sword sharpened", "sword repaired"]
-topic = "mend my sword"
-
-[[alias]]
 says  = ["smith near", "smith nearby", "smith close by", "smith live near"]
 topic = "smith around"
 
 # B168: other ways to ask what a land's own lines answer. The topics are `near` words there.
 [[alias]]
-says  = ["buy supplies", "buy arrows", "buy anything", "buy some things", "buy some supplies", "need to buy", "buy food"]
+says  = ["buy supplies", "buy arrows", "buy anything", "buy some things", "buy some supplies", "need to buy",
+         "buy food", "find armour", "find armor", "buy armour", "buy armor", "new armour", "new armor"]
 topic = "buy goods"
 
 [[alias]]
@@ -1026,18 +1075,10 @@ topic = "red phantom"
 says  = ["rings that bell", "who rings the bell", "hear a bell", "bell ringing", "sound of a bell", "ringing that bell"]
 topic = "tolling bell"
 
-[[alias]]
-says  = ["find armour", "find armor", "buy armour", "buy armor", "new armour", "new armor"]
-topic = "buy goods"
-
 # What a newcomer asks in the first hours, in words that no topic holds (B175).
 [[alias]]
 says  = ["call on the spirits", "call on a spirit", "spirits of the dead", "call up the dead", "spirits help me", "spirit to help me"]
 topic = "call spirits"
-
-[[alias]]
-says  = ["anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
-topic = "place to rest"
 
 [[alias]]
 says  = ["woman on the statue", "who is the statue", "statue broken", "broken statue", "whose statue", "woman of stone"]
@@ -1070,10 +1111,6 @@ topic = "children around"
 [[alias]]
 says  = ["other side of the sea", "off this land", "away from this land", "past the sea", "find a ship", "any ships"]
 topic = "beyond the sea"
-
-[[alias]]
-says  = ["sharpen my", "blunt blade", "edge is blunt"]
-topic = "mend my sword"
 
 [[alias]]
 says  = ["against fire", "against the fire", "against lightning", "resist fire", "resist magic"]
@@ -1132,10 +1169,6 @@ says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fi
 topic = "giants' flame"
 
 [[alias]]
-says  = ["hand with rings", "hand wearing rings"]
-topic = "giant hand"
-
-[[alias]]
 says  = ["town with no people", "town with nobody", "town without people"]
 topic = "empty town"
 
@@ -1150,18 +1183,6 @@ topic = "murdered prince"
 [[alias]]
 says  = ["lived in these mountains", "lived in the mountains", "lived on this mountain"]
 topic = "mountain giants"
-
-[[alias]]
-says  = ["weapon as strong", "sword as strong", "blade as strong"]
-topic = "strengthen weapon"
-
-[[alias]]
-says  = ["else is about", "else is around", "anyone else about", "anyone else around", "is anyone about", "is anybody about", "anyone around", "anybody around"]
-topic = "people around here"
-
-[[alias]]
-says  = ["anybody else out here", "anybody else about", "anybody else around", "who else have you seen", "other travellers about", "alone out here", "is about these days", "is around these days"]
-topic = "people around here"
 
 [[alias]]
 says = ["leyndell catacombs"]
@@ -1208,3 +1229,77 @@ topic = "ruins fallen"
 [[alias]]
 says  = ["before all this", "used to be like", "life like before", "in the old days", "before it all broke"]
 topic = "before the war"
+
+# B224: a player's own words for things. Each stands for what the people of the land would call it.
+# The rest of them stand in the rows that were there.
+[[alias]]
+says  = ["level up", "level me", "my level", "a level", "what level", "my stats", "more stamina",
+         "raise my strength", "vigor", "vigour", "endurance", "dexterity", "my attributes", "what stat",
+         "which stat", "points in"]
+topic = "get stronger"
+
+[[alias]]
+says  = ["this potion", "more potions", "health potion", "healing potion", "mana potion"]
+topic = "red tears"
+
+[[alias]]
+says  = ["beat the boss", "beat this boss", "beat a boss", "kill the boss", "kill this boss", "fight the boss",
+         "tips for the boss", "with the boss", "against the boss"]
+topic = "big foe"
+
+[[alias]]
+says  = ["next boss", "first boss", "final boss", "last boss", "main quest", "my next quest", "a hint"]
+topic = "where should i go"
+
+[[alias]]
+says  = ["loot", "looting", "secret area", "hidden area"]
+topic = "treasure"
+
+[[alias]]
+says  = ["checkpoint", "save point", "where do i save", "save my game", "save the game", "save my progress"]
+topic = "site of grace"
+
+[[alias]]
+says  = ["respawn", "respawned", "respawning"]
+topic = "back to life"
+
+[[alias]]
+says  = ["backstab", "crouch", "crouching", "stealth", "stealthy"]
+topic = "sneak"
+
+[[alias]]
+says  = ["best build", "which build", "what build", "good build", "best class", "which class", "what class",
+         "starting class", "good class", "my build"]
+topic = "best weapon"
+
+[[alias]]
+says  = ["dual wield", "dual wielding", "power stance"]
+topic = "two swords"
+
+[[alias]]
+says  = ["enchant my", "enchant a", "buff my"]
+topic = "grease"
+
+[[alias]]
+says  = ["roll faster", "fat roll", "dodge roll", "roll away", "how do i roll"]
+topic = "dodge"
+
+[[alias]]
+says  = ["cast spells", "casting spells", "cast sorceries", "cast magic"]
+topic = "staff"
+
+[[alias]]
+says  = ["ashes."]
+topic = "spirit ashes"
+
+[[alias]]
+says  = ["posture", "stagger", "poise", "critical hit"]
+topic = "stance"
+
+[[alias]]
+says  = ["to farm", "i farm", "farm runes", "rune farm", "good farm"]
+topic = "gain runes"
+
+[[alias]]
+says  = ["sell loot", "buys loot", "sell the loot"]
+topic = "sell my loot"

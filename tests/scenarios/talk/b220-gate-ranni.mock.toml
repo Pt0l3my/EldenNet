@@ -1,0 +1,18 @@
+# The replies of b220-gate-ranni.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "It is no concern of mine."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then see that thou art under a roof."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have seen it from afar, and no more."
+first_token_ms = 600
+chunk_ms = 40

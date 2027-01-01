@@ -61,3 +61,10 @@ content = "base"
 drafted = "assisted"
 review  = "B190-the-way-on"
 text    = "Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore."
+
+  # B216: asked as a road, inside the castle.
+  [[entry.part]]
+  id      = "road"
+  topics  = ["road out of the castle"]
+  near    = ["road go", "road lead", "this road", "which road", "any road"]
+  text    = "On from Stormveil Castle the way is the path behind it, down the cliffs to the south shore of Liurnia's lake."

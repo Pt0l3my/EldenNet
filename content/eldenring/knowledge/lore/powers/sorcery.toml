@@ -23,7 +23,7 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
   [[entry.part]]
   id      = "incantations"
   audience = ["kind:sorcery", "kind:faithful", "kind:learned"]
-  topics  = ["incantation", "sacred seal", "miracle", "staff", "find a staff", "need a staff", "get a staff", "buy a staff"]
+  topics  = ["incantation", "sacred seal", "miracle", "staff", "find a staff", "need a staff", "get a staff", "buy a staff", "a seal for", "need a seal", "find a seal", "buy a seal"]
   text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
 
   # B50: how the art is held to have begun; what the old masters found in it is `first_masters`.
@@ -52,7 +52,7 @@ said    = ["Whoever would learn a sorcery or an incantation goes to somebody who
 
   [[entry.part]]
   id      = "scrolls"
-  topics  = ["scroll", "prayerbook", "prayer book", "old writings", "book of sorceries", "book of prayers", "book of spells"]
+  topics  = ["scroll", "prayerbook", "prayer book", "old writings", "book of sorceries", "book of prayers", "book of spells", "this book", "a book i found", "old book"]
   text    = "Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it."
 
 # B27: the academy's first masters. Who they are and where they sit is not here, and the entry names no one who

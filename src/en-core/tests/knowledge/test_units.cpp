@@ -430,6 +430,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b209 = e.id == "lore.customs.trade.prices";
     const bool b213 = e.id.starts_with("lore.powers.lessons.");
     const bool b214 = e.id.starts_with("lore.things.wares.");
+    const bool b215 = e.id.starts_with("lore.powers.writings.");
+    const bool b216 = e.id == "lore.customs.trade.selling" || e.id == "lore.peoples.homelands.no_ship" ||
+                      e.id == "lore.places.roundtable.way_out" || e.id == "lore.things.crafts.deathblight" ||
+                      e.id == "lore.history.shattering.ruins";
+    const bool b224 = e.id == "lore.customs.war.too_strong" || e.id == "lore.things.wayside.false_walls";
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -453,6 +458,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b209 ? "B209-what-it-costs"
                         : b213 ? "B213-what-the-lessons-do"
                         : b214 ? "B214-what-the-wares-are-for"
+                        : b215 ? "B215-what-the-books-hold"
+                        : b216 ? "B216-what-a-newcomer-asks"
+                        : b224 ? "B224-a-players-own-words"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -576,10 +584,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
                    "lore.customs.roads.heights", "lore.customs.roads.deep_water", "lore.customs.roads.climbing",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside",
-                   "lore.customs.trade.prices", "lore.customs.trade.runes_won",
+                   "lore.customs.trade.prices", "lore.customs.trade.runes_won", "lore.customs.trade.selling",
                    "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
-                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
+                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes", "lore.customs.war.too_strong",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -626,13 +634,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.history.age_of_the_tree.before_the_war", "lore.history.age_of_the_tree.plenty",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
+                   "lore.history.shattering.ruins",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
                    "lore.peoples.ancients.beastmen", "lore.peoples.ancients.broken_city",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.commoners.miners", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
-                   "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.eochaid",
+                   "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.no_ship",
+                   "lore.peoples.homelands.eochaid",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders", "lore.peoples.merchants.bell_hunter",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
@@ -720,7 +730,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.raya_lucaria.academy",
                    "lore.places.raya_lucaria.peril",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company",
-                   "lore.places.roundtable.talk", "lore.places.stormhill.hill",
+                   "lore.places.roundtable.talk", "lore.places.roundtable.way_out", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormhill.way_out",
                    "lore.places.stormveil.within", "lore.places.stormveil.peril",
                    "lore.places.stormveil.beyond",
@@ -761,13 +771,16 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
                    "lore.powers.spirits.ashes",
+                   "lore.powers.writings.scrolls", "lore.powers.writings.books_of_fire",
+                   "lore.powers.writings.books_of_the_fingers", "lore.powers.writings.books_of_the_capital",
+                   "lore.powers.writings.hidden_books",
                    "lore.things.arms.storied", "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.crafts.rot_cure",
                    "lore.things.crafts.wounds",
                    "lore.things.crafts.grease",
                    "lore.things.crafts.unalloyed_gold",
-                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
+                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring", "lore.things.crafts.deathblight",
                    "lore.things.flasks.tears", "lore.things.flasks.crystal_tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
@@ -796,7 +809,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
                    "lore.things.wayside.sword_mounds",
                    "lore.things.wayside.marker_stones", "lore.things.wayside.lights",
-                   "lore.things.wayside.stakes", "lore.things.wayside.skulls"});
+                   "lore.things.wayside.stakes", "lore.things.wayside.skulls", "lore.things.wayside.false_walls"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
@@ -932,8 +945,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
         CHECK_MESSAGE(s.mode == UnitMode::Asked, at);
         continue;
       }
-      // How they first met the Tarnished (V45): block 7's, by topic alone, so that no small talk holds it.
-      if (s.id == "met_first") {
+      // How they first met the Tarnished (V45), and what they gave them (B217): block 7's, by topic alone, so that no
+      // small talk holds it. A gift is found by its name too, in the newest line only.
+      if (s.id == "met_first" || s.id == "gave") {
+        CHECK_MESSAGE(s.wares.empty() == (s.id == "met_first"), at);
         CHECK_MESSAGE(s.block == UnitBlock::Known, at);
         CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
         continue;

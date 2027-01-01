@@ -253,6 +253,7 @@ themes = ["sorcery", "faith", "trade"]
 entries = ["lore.powers.sorcery.teachers"]
 see = [
   "thing.arts_of_battle", "person.miriel", "person.thops", "power.what_the_prayers_do", "power.what_the_sorceries_do",
+  "power.what_the_scrolls_hold", "power.what_the_prayer_books_hold",
 ]
 opens = "start"
 
@@ -284,6 +285,29 @@ entries = [
   "lore.powers.lessons.cold",
 ]
 see = ["power.teachers_of_sorcery_and_prayer", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_scrolls_hold"
+kind = "power"
+title = "What the scrolls hold"
+themes = ["sorcery"]
+entries = ["lore.powers.writings.scrolls"]
+see = ["power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+[[record]]
+id = "power.what_the_prayer_books_hold"
+kind = "power"
+title = "What the prayer books hold"
+themes = ["faith"]
+entries = [
+  "lore.powers.writings.books_of_fire",
+  "lore.powers.writings.books_of_the_fingers",
+  "lore.powers.writings.books_of_the_capital",
+  "lore.powers.writings.hidden_books",
+]
+see = ["power.teachers_of_sorcery_and_prayer"]
 opens = "start"
 
 [[record]]

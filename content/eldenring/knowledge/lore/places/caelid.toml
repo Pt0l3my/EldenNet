@@ -28,8 +28,8 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "fire"
-  topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "what is burning", "what burns", "these fires"]
+  topics  = ["red soldiers", "soldiers in red", "burn the rot", "burn it back", "burning the rot", "why do they burn"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "burn the", "burn it", "what is burning", "what burns", "these fires"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
@@ -64,7 +64,7 @@ id      = "lore.places.caelid.sellia"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
+topics  = ["sellia", "town of sorcery", "sealed town"]
 near    = ["town", "village"]
 see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
 src     = ["lore-note:places.caelid.sellia"]
@@ -125,7 +125,7 @@ subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle", "chamber outside the plaza"]
-near    = ["castle"]
+near    = ["castle", "into the castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
 lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]

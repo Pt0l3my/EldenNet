@@ -981,6 +981,114 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
 }
 
+TEST_CASE("B222: a manner of speaking finds nothing by its words") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("bears", "\"bear\", \"bears\"");
+        add("mines", "\"mine\", \"mines\"");
+        add("star", "\"star\", \"fallen star\"");
+        add("price", "\"cost\", \"leg\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, const std::string& line) {
+    Moment m;
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const UnitsWorld w = world(
+      "idioms = [\"can't bear\", \"of mine\", \"you're a star\", \"an arm and a leg\", \"cost me an arm and a leg\"]\n");
+  const UnitsWorld without = world("");
+  using Said = std::pair<std::string, std::string>;
+  for (const Said& s : std::vector<Said>{{"I can't bear it any longer.", "bears="},
+                                         {"An old friend of mine told me of you.", "mines="},
+                                         {"You're a star!", "star="},
+                                         {"you are a star", "star="},
+                                         {"It cost me an arm and a leg.", "price="}}) {
+    CAPTURE(s.first);
+    CHECK(told(w, s.first).find(s.second) == std::string::npos);
+    CHECK(told(without, s.first).find(s.second) != std::string::npos);
+  }
+  // The thing itself is asked after as before, beside such a phrase as well.
+  for (const Said& s : std::vector<Said>{{"Is there a bear in that cave?", "bears="},
+                                         {"I have heard of mines near here.", "mines="},
+                                         {"Where did the star fall?", "star="},
+                                         {"What does it cost?", "price="},
+                                         {"A friend of mine was killed by a bear.", "bears="}}) {
+    CAPTURE(s.first);
+    CHECK(told(w, s.first).find(s.second) != std::string::npos);
+  }
+}
+
+TEST_CASE("B220: a word for what stands in every land finds no place of another by itself") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) {
+          f.text = "schema = 1\nnames = [\"greykeep\"]\n" + words +
+                   "\n[[alias]]\nsays = [\"wolves\"]\ntopic = \"wolf\"\n";
+        }
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"keep\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow_legacy.greykeep\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::string base = "at = \"limgrave\"\n";
+        const std::size_t from = f.text.find(base);
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, base.size(), "at = \"here\"\n");
+      }
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       std::string("schema = 1\n[[entry]]\nid = \"lore.places.shadow_legacy.greykeep\"\n") +
+                           "audience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n" +
+                           "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" +
+                           "topics = [\"greykeep\", \"gate\", \"wolf\", \"warden\", \"gate of horn\"]\n" +
+                           "text = \"A keep of grey stone.\"\n",
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto comes = [](const UnitsWorld& w, std::vector<std::string> player, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!region.empty()) fs.region = region;
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      return all.find("lore.places.shadow_legacy.greykeep=") != std::string::npos;
+    });
+  };
+  const UnitsWorld w = world("every_land = [\"gate\", \"wolf\"]\nevery_land_but = [\"roundtable\"]\n");
+  const UnitsWorld without = world("");
+  for (const char* line : {"Who guards the gate?", "Are there wolves here?", "Can you tell me who guards the gate?"}) {
+    CAPTURE(line);
+    CHECK_FALSE(comes(w, {line}, "snowfield"));
+    CHECK(comes(w, {line}, "shadow_legacy"));  // its own land
+    CHECK(comes(w, {line}, ""));               // the land isn't known
+    CHECK(comes(w, {line}, "roundtable"));     // a region the rule leaves out
+    CHECK(comes(without, {line}, "snowfield"));
+  }
+  CHECK_FALSE(comes(w, {"Who guards the gate?", "And who else?"}, "snowfield"));  // nor by a line before
+  // By its name, by a longer phrase, by another word, or as what the speaker told of, it is found as it was.
+  CHECK(comes(w, {"Who guards the gate of the Greykeep?"}, "snowfield"));
+  CHECK(comes(w, {"Have you been to the Greykeep?", "Who guards the gate?"}, "snowfield"));
+  CHECK(comes(w, {"Where is the gate of horn?"}, "snowfield"));
+  CHECK(comes(w, {"Who is the warden?"}, "snowfield"));
+  CHECK(comes(w, {"Where is the gate you spoke of?"}, "snowfield"));
+  CHECK(comes(w, {"Which gate did you mention?"}, "snowfield"));
+}
+
 TEST_CASE("B159: no place of another land comes along beside what is pointed at") {
   // A line on turrets in general, told everywhere, that leads to a keep in one land.
   const auto entry = [](const std::string& id, const std::string& topics, const std::string& more,
@@ -1764,4 +1872,55 @@ TEST_CASE("B167: only a person found in a land has `near` words") {
   CHECK(errors("about = \"test_tollwarden\"\n").find(says) != std::string::npos);
   CHECK(errors("subjects = [\"region:limgrave\"]\n").find(says) != std::string::npos);
   CHECK(errors("about = \"test_tollwarden\"\nsubjects = [\"region:limgrave\"]\n") == "");
+}
+
+TEST_CASE("B225: what the Tarnished tells of their own life finds nothing but the names in it") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"Stormveil\"]\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("dogs", "\"dog\", \"stray dog\"");
+        add("tailors", "\"tailor\", \"needle\"");
+        add("trolls", "\"troll\", \"big troll\"");
+        add("keep", "\"stormveil\", \"old keep\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, const std::vector<std::string>& lines) {
+    Moment m;
+    m.player = lines;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const UnitsWorld w = world("own_life = [\"my mother\", \"at home\"]\nown_thing = [\"i had a\", \"i was a\"]\n");
+  const UnitsWorld without = world("");
+  const auto finds = [](const std::string& got, const std::string& id) {
+    return got.find(id + "=") != std::string::npos;
+  };
+  using Case = std::pair<std::string, std::string>;
+  // A sentence of one's own life, and two words after "I had a".
+  for (const Case& c : std::vector<Case>{{"My mother was a tailor.", "tailors"},
+                                         {"We kept a dog at home", "dogs"},
+                                         {"I had a dog, he was good.", "dogs"}}) {
+    CHECK_MESSAGE(finds(told(without, {c.first}), c.second), c.first);
+    CHECK_FALSE_MESSAGE(finds(told(w, {c.first}), c.second), c.first);
+    CHECK_FALSE_MESSAGE(finds(told(w, {c.first, "Go on."}), c.second), c.first);  // nor as the line before
+  }
+  // What is asked stays, with its question mark or without, and so do names and what stands beside the two words.
+  for (const Case& c : std::vector<Case>{
+           {"Was my mother a tailor?", "tailors"},
+           {"My mother is gone, where can I find a tailor", "tailors"},
+           {"I'm looking for a needle that was my mother's.", "tailors"},
+           {"My mother died at Stormveil.", "keep"},
+           {"I was a fool to fight that troll.", "trolls"},
+           {"My mother is at home. There is a dog behind you.", "dogs"}}) {
+    CHECK_MESSAGE(finds(told(w, {c.first}), c.second), c.first);
+  }
 }

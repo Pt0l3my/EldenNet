@@ -132,3 +132,16 @@ priority  = 80
 lexicon   = ["Church", "Plague", "Sellia"]
 topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
 text      = "You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned them to keep away."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('at_the_shack')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the talisman", "your talisman", "that talisman", "this talisman"]
+text      = "In thanks for the needle you gave this Tarnished a talisman. It makes the hands of whoever wears it more nimble."

@@ -146,7 +146,7 @@ always  fact    stock_lacks
 =4      rumour  lore.customs.counsel.night_riders
 =4      rumour  lore.customs.roads.night_roads#captain
 =4      fact    lore.customs.roads.night_roads#riders
-=2      fact    lore.beasts.vermin.vermin#bats
+=2      fact    lore.customs.roads.night_roads
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade

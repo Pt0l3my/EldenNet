@@ -1,0 +1,19 @@
+# A flag state of B215's talk with the pastor: the dragons' city reached, and he at home in his church.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "b215_farum"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "altus", "leyndell", "mountaintops", "farum_azula"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boss.morgott" = true
+"boss.fire_giant" = true
+"story.erdtree_burned" = true

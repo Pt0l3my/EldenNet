@@ -33,7 +33,7 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
   [[entry.part]]
   id      = "children"
   audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader", "heard"]
-  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies", "all the children", "seen a child", "children left", "still have children", "babies", "child born"]
+  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies", "all the children", "seen a child", "children left", "still have children", "babies", "child born", "children live"]
   text    = "Children are hardly ever seen on the roads: few folk of any age are left there since the war."
 
   [[entry.part]]

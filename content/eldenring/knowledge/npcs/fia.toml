@@ -76,3 +76,17 @@ priority  = 80
 lexicon   = ["Roundtable", "Hold"]
 topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
 text      = "You first met this Tarnished in your chamber at the Roundtable Hold, and asked to hold them in your arms a while."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the blessing", "your blessing", "this blessing", "that blessing", "bless me",
+             "blessed me"]
+text      = "Whoever you hold in your arms carries a small blessing away with them. Called upon, it steadies them in a fight for a while."

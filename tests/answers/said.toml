@@ -17,6 +17,8 @@
 #               unsure   true where two readers could differ: counted apart
 schema = 1
 name = "said"
+kind = "answers"
+pack = "v124-which-answer"   # asked with the game's own call: `eval --set` (src/en-tools/lib/eval_answers.hpp)
 
 [[question]]
 code = "letter"
