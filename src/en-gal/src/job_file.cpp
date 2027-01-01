@@ -99,6 +99,10 @@ void read_marker(const toml::table& marker, const std::string& path, Errors& err
   }
   one.keys = m.boolean("keys", false).value_or(false);
   if (one.keys && out.turns) errors.add(m.where("keys"), "is not for a switch's search beside turns");
+  one.window = m.boolean("window", false).value_or(false);
+  one.shops = m.boolean("shops", false).value_or(false);
+  if (one.window && out.turns) errors.add(m.where("window"), "is not for a switch's search beside turns");
+  if (one.shops && !(one.keys && one.window)) errors.add(m.where("shops"), "needs keys and window");
   m.done();
   if (out.turns) {
     // Beside the view's search it is a switch's: shown and away, twice (lodestar_trial.hpp's Options::after).

@@ -352,6 +352,17 @@ TEST_CASE("job file: searches for a marker one after another: each has its own f
   REQUIRE_MESSAGE(own, refusal(text(keys, "marker:10")));
   CHECK(own->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true}, {6, {1, 2, 1, 2}, false}});
   says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = 1\n", "looks", "seek.marker[1].keys");
+  // And so is where its walk begins, and the shops' rows, which need both.
+  const std::string shop = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nwindow = true\nshops = true\n"
+                           "[[seek.marker]]\nfrom = 6\nat = [1, 2, 3, 1]\nwindow = true\n";
+  const auto page = read_job(text(shop, "marker:10"));
+  REQUIRE_MESSAGE(page, refusal(text(shop, "marker:10")));
+  CHECK(page->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true, true, true}, {6, {1, 2, 3, 1}, false, true, false}});
+  for (const char* const one : {"keys = true\nshops = true\n", "window = true\nshops = true\n"}) {
+    says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n" + std::string(one), "looks", "seek.marker[1].shops: needs keys and window");
+  }
+  says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nwindow = true\n", "looks",
+       "seek.marker.window: is not for a switch's search beside turns");
   says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nkeys = true\n", "looks",
        "seek.marker.keys: is not for a switch's search beside turns");
   says(two, "marker:11", "asks for a marker's search that the job does not have");

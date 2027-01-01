@@ -220,6 +220,15 @@ class ErBackend final : public proto::GameBackend {
     std::optional<bool> known;  // the known flag: set, not set, or not read (no store yet, or a read refused)
   };
   FlagsAlone flags_alone(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // The table of shops alone, in ticks of its own (package 79; Engine's K1491): every row's number and the thing it
+  // sells, its kind in the four highest bits as the game has it (weapons 0, armour 1, talismans 2, goods 4, ashes 8), by
+  // the layout's [wares] and its proof. For a build that looks for where the game numbers a good. Running: some of it, call
+  // again; Failed: the layout has no such table, or it is not what the layout says.
+  struct ShopRow {
+    std::uint32_t row = 0, thing = 0;
+    friend bool operator==(const ShopRow&, const ShopRow&) = default;
+  };
+  PhaseA shops_alone(const proto::GameThread& gt, std::vector<ShopRow>& out);
   // The world's leads alone, in a tick of its own (the seventeenth read-only round; WHY§567 to §569): for a build
   // whose layout places the game's state's slot, the main player's word, a character's parts with the health and the
   // position, and the near list, and not yet the rest of the world's and the player's groups, so that snapshot()
@@ -406,6 +415,7 @@ class ErBackend final : public proto::GameBackend {
       float distance = -1.0f;
       bool on_screen = false;
       bool dead = false;
+      bool lives = false;     // it has that mark and health all the same (round 72: a helper who stood and fought so)
       bool summoned = false;  // from the list of the summoned (set_summons), its distance from the two places
       // Whom its felled_by names, where the layout binds it (package 51; a lead): the handle is compared here and
       // told to no caller. kByNear: a character of this same list, by its kind's number.
@@ -415,7 +425,6 @@ class ErBackend final : public proto::GameBackend {
       // The number of the animation it is in and how far it has noticed the player (round 48's leads), where a job asks
       // (set_near_leads) and it stands within the reach a snapshot keeps.
       std::optional<std::int64_t> animation, noticed;
-      bool lives = false;     // it has that mark and health all the same (round 72: a helper who stood and fought so)
       std::optional<bool> switched_on;  // and whether the game has it switched on (round 51's lead), likewise
     };
     static constexpr std::size_t kNearOnes = kWalkMost;

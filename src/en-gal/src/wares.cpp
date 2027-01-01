@@ -33,6 +33,15 @@ constexpr std::uint32_t kGoodCopies = kTextCopies + 2 * kWalk + 8;  // and the t
 constexpr std::uint32_t kProving = 128;                         // left of a reading, or no proof goes on in it
 constexpr std::uint8_t kTries = 3;                              // readings, before what can't be read is told so
 
+// A fault within it is no group's.
+struct Quiet {
+  bool& on;
+  explicit Quiet(bool& q) : on(q) { on = true; }
+  ~Quiet() { on = false; }
+  Quiet(const Quiet&) = delete;
+  Quiet& operator=(const Quiet&) = delete;
+};
+
 // What sort of thing it is, its tab and its place among others: by its number, and by its own row where that was read.
 template <class Thing>
 void sort_out(const Thing& of, std::uint32_t number, std::span<const std::byte> row, WaresTold& out) {
@@ -134,13 +143,7 @@ PhaseA ErBackend::prove_wares(const GameThread& gt) {
 }
 
 void ErBackend::read_wares(const GameThread& gt) {
-  struct Quiet {
-    bool& on;
-    explicit Quiet(bool& q) : on(q) { on = true; }
-    ~Quiet() { on = false; }
-    Quiet(const Quiet&) = delete;
-    Quiet& operator=(const Quiet&) = delete;
-  } quiet(quiet_);
+  const Quiet quiet(quiet_);
   const auto over = [&](WaresTold::Got got) {
     tell_ware(WaresTold::What::End).got = got;
     wares_busy_ = false;
@@ -156,6 +159,48 @@ void ErBackend::read_wares(const GameThread& gt) {
   if (proved != PhaseA::Passed) return;
   if (wares_ask_.kind == WaresAsk::Kind::Rows) return read_ware_rows(gt);
   read_goods(gt);
+}
+
+PhaseA ErBackend::shops_alone(const GameThread& gt, std::vector<ShopRow>& out) {
+  // By ItemKind: what stands in the four highest bits of a thing's number.
+  static constexpr std::array<std::uint32_t, proto::kItemKinds> kTags{4, 0, 1, 2, 8};
+  if (inert_ || !wares_ || wares_->off || !book_.live(Group::Params)) return PhaseA::Failed;
+  if (b_.stride_of(roles::Cls::ParamRow) == 0) return PhaseA::Failed;
+  const Quiet quiet(quiet_);
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  ParamProof& shop = wares_->shop;
+  std::uint32_t read = 0;
+  ParamMiss miss = ParamMiss::None;
+  if (const PhaseA proved = prove_rows(gt, shop, read, miss); proved != PhaseA::Passed) {
+    out.clear();
+    return proved;
+  }
+  const ParamLayout& pl = *shop.layout;
+  const std::span<std::byte> room = scratch_->refs();
+  const auto most = static_cast<std::uint32_t>(room.size() / pl.row_size);
+  if (most == 0 || wares_->thing == nullptr || wares_->kind == nullptr) return PhaseA::Failed;
+  while (out.size() < pl.rows) {
+    const auto from = static_cast<std::uint32_t>(out.size());
+    const std::span<std::byte> some = room.first(std::size_t{std::min(most, pl.rows - from)} * pl.row_size);
+    if (reader_.bytes() + some.size() > opts_.budget.bytes) return PhaseA::Running;
+    if (reader_.copies() + 8 > opts_.budget.copies) return PhaseA::Running;
+    if (!reader_.copy_into(gt, Group::Params, shop.block + shop.first + std::uint64_t{from} * pl.row_size, some)) {
+      fault(Group::Params);
+      return PhaseA::Running;
+    }
+    for (std::size_t at = 0; at < some.size(); at += pl.row_size) {
+      const ObjView row(some.subspan(at, pl.row_size));
+      const std::int64_t thing = row.integer(wares_->thing).value_or(-1), kind = row.integer(wares_->kind).value_or(-1);
+      const auto of = std::ranges::find_if(wares_->things, [&](const auto& t) { return t && t->kind == kind; });
+      const bool known = of != wares_->things.end() && thing > 0 && thing < 0x1000'0000;
+      const std::uint32_t tag = known ? kTags[static_cast<std::size_t>(of - wares_->things.begin())] << 28 : 0;
+      out.push_back({shop.ids[out.size()], known ? static_cast<std::uint32_t>(thing) | tag : 0});
+    }
+  }
+  return PhaseA::Passed;
 }
 
 void ErBackend::read_goods(const GameThread& gt) {

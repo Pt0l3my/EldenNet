@@ -5,6 +5,7 @@
 
 #include <cstring>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -336,6 +337,53 @@ TEST_CASE("a table that isn't in its form costs the wares alone, and a kind's it
     CHECK(r.task.status().groups[static_cast<std::size_t>(g)].load() == GroupState::Ok);
     CHECK(r.task.backend().book().breaker_total(g) == 0);
   }
+}
+
+TEST_CASE("the table of shops alone: each row's number and its thing's, the kind in front, some of it a tick") {
+  std::vector<Good> many = kGoods;
+  for (std::uint32_t i = 0; i < 3000; ++i) many.push_back({.id = 1000 + i, .thing = static_cast<std::int32_t>(300 + i)});
+  const auto read = [](Running& r, int most) {
+    const auto gt = proto::GameThread::issue();
+    std::vector<ErBackend::ShopRow> rows;
+    PhaseA how = PhaseA::Running;
+    int ticks = 0;
+    while (how == PhaseA::Running && ticks < most) {
+      how = r.task.backend().shops_alone(gt, rows);
+      ++ticks;
+    }
+    return std::tuple(how, std::move(rows), ticks);
+  };
+  Shop s(many);
+  const auto [how, rows, ticks] = read(s.r, 200);
+  CHECK(how == PhaseA::Passed);
+  CHECK(ticks > 1);
+  REQUIRE(rows.size() == many.size());
+  using Row = ErBackend::ShopRow;
+  CHECK(rows[0] == Row{90, 0x4000'0000 + 300});
+  CHECK(rows[4] == Row{104, 1001003});  // arms have nothing in front
+  CHECK(rows[6] == Row{106, 0});        // a kind nobody knows is told as none
+  CHECK(rows[9] == Row{1000, 0x4000'0000 + 300});
+  CHECK(rows.back() == Row{3999, 0x4000'0000 + 3299});
+  CHECK(s.all_ok());
+
+  // A table that isn't there, and one that isn't what the layout says: no row of it.
+  Running none;
+  none.start();
+  none.w.world();
+  none.run(1.0, 60);
+  CHECK(std::get<0>(read(none, 5)) == PhaseA::Failed);
+  Running other(Shop::options());
+  put_wares(other.w);
+  auto fewer = kGoods;
+  fewer.pop_back();
+  other.w.put_table(4, other.w.make_rows(shop_rows(fewer), "SHOPS_ST"));
+  other.start();
+  other.w.world();
+  other.run(1.0, 60);
+  const auto [failed, left, after] = read(other, 50);
+  CHECK(failed == PhaseA::Failed);
+  CHECK(left.empty());
+  for (const Group g : {Group::Text, Group::Params}) CHECK(other.task.backend().book().breaker_total(g) == 0);
 }
 
 TEST_CASE("a layout that names no wares answers that nothing can be read") {
