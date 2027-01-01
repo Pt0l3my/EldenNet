@@ -19696,7 +19696,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
                 "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
-                "p78-buy": [1] * 13, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p78-buy": [1] * 13, "p79-goods": [1] * 7, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20764,8 +20764,9 @@ def job_marker(job, presses, reads, after):
     return judged
 
 
-def job_shop(job, presses, searches):
+def job_shop(job, presses, searches, keys=()):
     # `searches`: of each, where its marker went from the first line on, how often the list was there, and its stage.
+    # `keys`: the lines that were lit, where the job asks for each good's own numbers: its row, its thing and its price.
     def judged(result, d, foes, pictured, folder):
         failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
         tool, path = tape_tool("turns")
@@ -20780,7 +20781,7 @@ def job_shop(job, presses, searches):
             with open(file, "rb") as f:
                 data = f.read()
             f = tool.File(data)
-            need(f.schema == 2 and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
+            need(f.schema == (5 if keys else 2) and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
                  "%s: the passes: %s" % (name, f.passes), failures)
             need(sorted(f.stages) == list(range(stage + 1)), "%s: the stages: %s" % (name, f.stages), failures)
             by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
@@ -20788,6 +20789,13 @@ def job_shop(job, presses, searches):
             need(lit is not None and list(lit.read) == [0, 1, 2, 0] and lit.values == after, "%s: the marked line: %s, wanted %s" % (
                 name, (lit.read, lit.values) if lit else sorted(by)[:12], after), failures)
             need(not [k for k in by if k[0] == LIST_WINDOW], "%s: the words beside the list: %s" % (name, sorted(by)[:12]), failures)
+            own = {(at, n.offset): [f.keys[int(v) - 1] if v and v > 0 else v for v in list(n.read) + n.values]
+                   for (at, _, form), n in by.items() if form == tool.KEY}
+            lines = [0, 1, 2, 0] + list(keys)
+            wanted = {(LIST_CONTROL, at): [number(n) for n in lines] + [None] for at, number in (
+                (0x80, lambda n: 100525 + n * (n + 1) // 2), (0xA0, lambda n: 0x400006A4 + 110 * n), (0xA4, lambda n: 600 + 200 * n))}
+            need(own == (wanted if keys else {}) and f.keys_more == 0, "%s: the goods' own numbers: %s, wanted %s" % (name, own, wanted if keys else {}),
+                 failures)
             held = [s for node, s in f.stands.items() if f.way(node) == LIST_CONTROL]
             need(len(held) == 1 and len(held[0]) == opened and
                  all([r for r in rows if r[0] in (0x54, 0x88)] == [(0x54, tool.BYTES, 5), (0x88, tool.APART_BY, 5 * 64)]
@@ -21197,6 +21205,9 @@ JOB_CASES = {
     # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 47.3, 55.5, 63.5, 71.5, 75.5 and 79.5 s.)
     "p78-sell": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,340,2,350,0,360,1,435,2,520,3,595,2,605,1,690,3,740,100,780,0"],
                  7400, job_shop("p78-sell", 15, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
+    # (Presses as in p78-buy's first half: near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2 and 43.2 s.)
+    "p79-goods": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,350,2,360,3,370,4,380,5,412,0"], 3400,
+                  job_shop("p79-goods", 7, [([0, 1, 2, 3, 4, None], 1, 5)], keys=(0, 1, 2, 3, 4))),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
@@ -21317,7 +21328,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p79-goods", "p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -21337,7 +21348,7 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell") else
+                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell", "p79-goods") else
                                   read_steps_gal if job in ("p77-steps", "p78-invader") else
                                   read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,

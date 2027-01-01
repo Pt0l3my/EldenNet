@@ -533,6 +533,7 @@ TRIAL_PROOF_JOBS = [
 # file does what the compiled job did (JOB-FILES.md, section 7). And package 67's that only read, which went with the
 # trials.
 PROOF_JOBS = [
+    ("1-goods.cmd", "p79-goods", False),
     ("1-visit.cmd", "p77-visit", False),
     ("2-compass.cmd", "p77-compass", False),
     ("3-steps.cmd", "p77-steps", False),

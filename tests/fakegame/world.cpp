@@ -2393,7 +2393,7 @@ namespace {
 
 // --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
 // byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
-// place in the picture and the marked entry, how many entries there are (0x54) and where the first begins and the last ends
+// place in the picture and the marked entry (with its own numbers at 0x80, 0xA0 and 0xA4), how many entries there are (0x54) and where the first begins and the last ends
 // (0x88, 0x90); and the five entries (0x20), each with a switch of its own. A question's window has another control (0x38),
 // with the marked answer (0x20) and how many there are (0x24). The first word of either tells which it is. The keeper of
 // the windows, which the desk points to at 0x208: the last window (0x10), whether one is up (0x40), and the chosen
@@ -2464,6 +2464,12 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
     for (std::uint32_t i = 0; i < kEntries; ++i) put(window + kRows + std::size_t{kRow} * i + 0x12, static_cast<std::uint8_t>(i == n));
     const std::array<char16_t, 4> words{static_cast<char16_t>(u'a' + n), u'x', static_cast<char16_t>(u'k' + n), u'\0'};
     put(window + 0x80, words);
+    // And as a shop's page might: the lit good's row and its thing, by their own numbers, what it costs, and where its row
+    // stands, between two boundaries of eight.
+    put(window + kControl + 0x80, 100'525 + n * (n + 1) / 2);
+    put(window + kControl + 0xA0, 0x4000'06A4 + n * 110);
+    put(window + kControl + 0xA4, 600 + n * 200);
+    put(window + kControl + 0xA8, address(w.windows[(w.opened + 1) % 2] + 4 + std::size_t{56} * n));
   }
   w.listed = line;
 }

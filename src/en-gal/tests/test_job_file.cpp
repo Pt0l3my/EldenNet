@@ -260,7 +260,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell") CHECK(job->markers.empty());
+      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && name != "p79-goods") CHECK(job->markers.empty());
       continue;
     }
     ++seen;
@@ -317,6 +317,16 @@ TEST_CASE("job file: package 78's two jobs in a shop search twice, each search w
     CHECK(asked == stages);
     CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10, 30, 10, 10, 10});
   }
+}
+
+TEST_CASE("job file: package 79's job goes over a shop's page once, and keeps each good's own number") {
+  const auto job = read_job(std::ranges::find(kAllJobs, std::string_view("p79-goods"), &JobText::name)->text, kBothWords);
+  REQUIRE(job);
+  CHECK(job->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true}});
+  CHECK_FALSE(job->needs_word());
+  CHECK_FALSE(job->writes());
+  CHECK(job->marks() == 7);
+  check_limits(*job, false);
 }
 
 TEST_CASE("job file: searches for a marker one after another: each has its own four presses, and its own five stages") {

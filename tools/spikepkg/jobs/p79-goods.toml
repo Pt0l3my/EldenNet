@@ -1,0 +1,82 @@
+# Package 79, the shop's page once more: how the game itself numbers the good that is lit (the owner's wish to buy from
+# EldenNet's own screen; Engine Support's rule that a key is pressed on a page of goods only when the game says that the
+# lit thing is the wanted one; Engine's K1484). A reading alone: EldenNet changes nothing and presses no key, and nothing
+# is bought.
+# The search of package 78 went by the light and kept small numbers alone. This one keeps each good's own number too: a
+# row of the shops' table, or the thing's. Never letters, and never half of an address.
+# Whom and where: round 66 met him there.
+schema = 1
+id = "p79-goods"
+what = "a shop's page: how the game numbers the lit good"
+
+[seek]
+fields = ["menus.open_kinds", "menus.npc_menu", "windows.up", "windows.choice", "window.kind", "window_list.count",
+          "window_list.lit"]
+
+[[seek.marker]]
+from = 2
+at = [1, 2, 3, 1]
+keys = true
+
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[step]]
+do = "Travel to the Church of Elleh, to Merchant Kale"
+detail = "ABOUT 5 MINUTES, no fight, and nothing is bought. Any character. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire within the ruined walls, a few steps from the grace. Stand before him, don't talk yet, and press Pause. From now on leave the MOUSE alone."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Open his shop, where you buy"
+detail = "Talk to him, and choose the line for buying. His goods are up, and ONE is lit. It should be the FIRST, at the top left. If not, go to it. Choose nothing. Hands off, and press Pause."
+button = "Shop open, first good lit"
+expect = ["field:5", "marker:1"]
+
+[[step]]
+wait = 30
+title = "Hands off: the shop open, the first good lit"
+detail = "Touch nothing. The program looks behind the shop for the first time."
+
+[[step]]
+do = "ONE to the right, to the second good"
+detail = "Press right ONCE. The second good is lit. Choose nothing. Hands off, and press Pause."
+button = "The second good is lit"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the second good lit"
+
+[[step]]
+do = "ONE more to the right, to the third good"
+detail = "Press right ONCE. The third good is lit. Choose nothing. Hands off, and press Pause."
+button = "The third good is lit"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the third good lit"
+
+[[step]]
+do = "Back to the FIRST good"
+detail = "Press left TWICE. The first good is lit again. Choose nothing. Hands off, and press Pause."
+button = "The first good is lit again"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the first good lit"
+
+[[step]]
+do = "Go over the goods one by one, slowly"
+detail = "Press right again and again, ONE SECOND between the presses, along the whole first row and then along the second, until about ten goods have been lit. Choose nothing. Then press Pause."
+button = "About ten goods were lit"
+expect = ["marker:5"]
+
+[[step]]
+do = "Close the shop, and leave him"
+detail = "Go back ONCE, so that his list is up, and count to five. Then leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+button = "The shop and the list are gone"
+expect = ["looks"]
