@@ -29,7 +29,8 @@ FacingAsk Facing::step(const In& in) noexcept {
     leaving_ = true;
     return {how, 0};
   };
-  if (body_ && (!in.order || in.order->body != *body_)) {
+  if (body_ && (gone_ || !in.order || in.order->body != *body_)) {
+    gone_ = true;  // for good: an order for them again is a new one, once they are back
     const FacingAsk ask = back(What::Back);
     if (!in.open) clear();  // it is over: the next order may begin
     return ask;

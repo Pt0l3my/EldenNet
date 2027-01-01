@@ -114,6 +114,32 @@ TEST_CASE("facing: at the talk's end they stay as they stand, and go back when t
   CHECK(r.backs == 1);
 }
 
+TEST_CASE("facing: an order that lapsed for a moment begins anew, once they are back from the one before") {
+  Round r;
+  r.stand(120);
+  CHECK(r.look().what == What::Open);
+  r.slow_back = true;
+  r.order.reset();
+  CHECK(r.look().what == What::Back);
+  r.order = core::TurnOrder{kGuide, true};  // a line of the game's own was over, say
+  for (int i = 0; i < 5; ++i) CHECK(r.look().what == What::Nothing);  // on their way back yet
+  r.open = false;
+  CHECK(r.look().what == What::Nothing);
+  CHECK(r.look().what == What::Open);
+  CHECK(r.off() < 1);
+  CHECK(r.opens == 2);
+  CHECK(r.backs == 1);
+
+  Round seen;  // and where no look fell into the lapse's end: it goes, comes, and the writer is done meanwhile
+  seen.stand(-90);
+  seen.look();
+  seen.order.reset();
+  seen.look();
+  seen.order = core::TurnOrder{kGuide, true};
+  seen.look();
+  CHECK(seen.look().what == What::Open);
+}
+
 TEST_CASE("facing: one the game moves is given back at once, and what the writer refuses or lets go of isn't begun again") {
   Round moved;
   moved.stand(90);
