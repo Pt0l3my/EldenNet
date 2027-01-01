@@ -51,6 +51,7 @@ bool GoodsPick::begin(const GoodWanted& wanted, std::uint32_t runes, std::uint64
   asked_ = PageTap::None;
   place_ = wanted.place;
   from_.reset();
+  left_.reset();
   past_ = to_ = taps_ = 0;
   counted_ = moved_ = went_ = hands_off_ = back_ = shown_ = false;
   return true;
@@ -130,6 +131,10 @@ bool GoodsPick::ours(std::uint32_t place, std::uint32_t number) const {
   return false;
 }
 
+bool GoodsPick::stands_once(std::uint32_t number) const {
+  return std::ranges::count(want_->numbers, number) + std::ranges::count(want_->left_out, number) == 1;
+}
+
 // Whether a look before this one, and not just before it, said the very same.
 bool GoodsPick::twice(const In& in) {
   if (last_) {
@@ -150,7 +155,7 @@ GoodsPick::Out GoodsPick::go(const In& in) {
     page_ = s.id;
     count_ = s.count;
     const std::size_t ours = want_->numbers.size();
-    if (s.count && (*s.count < ours || *s.count > ours + want_->left_out.size())) return ended(GoodsEnd::Unsure);
+    if (!s.count || (*s.count < ours || *s.count > ours + want_->left_out.size())) return ended(GoodsEnd::Unsure);
   }
   if (s.id != *page_ || s.count != count_ || s.across == 0 || (s.count && s.place && *s.place >= *s.count)) {
     return ended(GoodsEnd::Changed);
@@ -159,7 +164,9 @@ GoodsPick::Out GoodsPick::go(const In& in) {
 
   const bool looked = s.at > over_at_ && in.now <= s.at + kPickFreshMs;
   if (moved_) {
-    if (!looked || s.place != to_) return in.now < over_at_ + kPickLookMs ? Out{} : ended(GoodsEnd::Lost);
+    // The number has to come along: with a new place alone it may still be the one before it.
+    const bool behind = !s.number || (s.number == left_ && stands_once(*s.number));
+    if (!looked || s.place != to_ || behind) return in.now < over_at_ + kPickLookMs ? Out{} : ended(GoodsEnd::Lost);
     moved_ = false;
     went_ = true;
   }
@@ -180,6 +187,7 @@ GoodsPick::Out GoodsPick::go(const In& in) {
     if (*s.place == from_) return ended(GoodsEnd::Shown);
     const PageStep back = page_step(*s.place, *from_, s.across);
     to_ = back.to;
+    left_ = s.number;
     return asked(back.tap);
   }
   std::uint32_t where = place_;
@@ -200,6 +208,7 @@ GoodsPick::Out GoodsPick::go(const In& in) {
   if (taps_ >= kGoodsTaps) return ended(GoodsEnd::Lost);
   const PageStep next = page_step(*s.place, where, s.across);
   to_ = next.to;
+  left_ = s.number;
   return asked(next.tap);
 }
 

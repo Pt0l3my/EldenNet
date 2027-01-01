@@ -35,6 +35,9 @@ struct Shop {
   bool pieces_told = true, runes_told = true;
   bool torn = false;                  // the next look after a step has the new place with the number before it
   std::uint32_t was_lit = 0;
+  std::uint32_t late = 0;             // as many looks after a step have the number before it
+  std::uint32_t late_left = 0, late_from = 0, late_lit = 0;
+  bool counts = true;                 // the page tells how many it has
   bool box_looked = false;            // and the box's first look says 1, whatever it holds
   PageSeen::Kind front = PageSeen::Kind::Goods;
   std::uint32_t id = 7;
@@ -92,9 +95,11 @@ struct Shop {
     if (front == PageSeen::Kind::Goods) {
       seen.id = id;
       seen.across = across;
-      seen.count = static_cast<std::uint32_t>(goods.size());
+      if (counts) seen.count = static_cast<std::uint32_t>(goods.size());
       seen.place = lit;
-      if (numbers) seen.number = goods[torn ? was_lit : lit];
+      if (lit != late_lit) late_left = late, late_from = late_lit, late_lit = lit;
+      if (numbers) seen.number = goods[late_left > 0 ? late_from : torn ? was_lit : lit];
+      if (late_left > 0) --late_left;
       was_lit = lit;
     } else if (front == PageSeen::Kind::Pieces) {
       if (pieces_told) seen.pieces = torn && !std::exchange(box_looked, true) ? 1 : box_says;
@@ -288,6 +293,49 @@ TEST_CASE("goods: a look taken while the light moves ends nothing, and nothing i
   REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
   CHECK(t.run() == GoodsEnd::Bought);
   CHECK(t.shop.chosen == std::vector<std::uint32_t>{102});
+}
+
+TEST_CASE("goods: after a step the number must have changed as well, however late it comes") {
+  for (const std::uint32_t late : {1u, 3u, 9u}) {  // a look each 100 ms
+    for (const bool gap : {false, true}) {         // with a good left out, the false pair would fit
+      CAPTURE(late);
+      CAPTURE(gap);
+      Table t{.shop = shop_of(18), .pick = trusted(), .each = {}, .news = {}};
+      t.shop.late = late;
+      GoodWanted w = want(t.shop, 3);
+      if (gap) {
+        w.left_out = {w.numbers[1]};
+        w.numbers.erase(w.numbers.begin() + 1);
+        w.place = 2;
+      }
+      REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+      CHECK(t.run() == GoodsEnd::Bought);
+      CHECK(t.shop.chosen == std::vector<std::uint32_t>{103});
+      CHECK_FALSE(t.pick.spoiled());
+    }
+  }
+  // One that never comes ends it with nothing chosen, and shuts nothing.
+  Table t{.shop = shop_of(18), .pick = trusted(), .each = {}, .news = {}};
+  t.shop.late = 1'000;
+  REQUIRE(t.pick.begin(want(t.shop, 3), t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Lost);
+  CHECK(t.shop.chosen.empty());
+  CHECK_FALSE(t.pick.spoiled());
+  // Two of the same side by side, neither of them wanted: there the number needn't change.
+  Table twins{.shop = shop_of(6), .pick = trusted(), .each = {}, .news = {}};
+  twins.shop.goods[2] = twins.shop.goods[1];
+  REQUIRE(twins.pick.begin(want(twins.shop, 4), twins.shop.runes, twins.now));
+  CHECK(twins.run() == GoodsEnd::Bought);
+  CHECK(twins.shop.chosen == std::vector<std::uint32_t>{104});
+}
+
+TEST_CASE("goods: a page that doesn't say how many it has isn't pressed on") {
+  Table t{.shop = shop_of(18), .pick = trusted(), .each = {}, .news = {}};
+  t.shop.counts = false;
+  REQUIRE(t.pick.begin(want(t.shop, 3), t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Unsure);
+  CHECK(t.shop.pressed.empty());
+  CHECK_FALSE(t.pick.spoiled());
 }
 
 TEST_CASE("goods: nothing is bought before the light was shown to go right, nor after one number that isn't ours") {

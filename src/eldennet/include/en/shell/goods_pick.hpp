@@ -6,7 +6,8 @@
 //
 // - **Chosen only as what the game itself says is lit.** The lit thing's own number must be the wanted one. Its place
 //   only leads the light there: a page that tells no number is never chosen on, and a number that stands there twice
-//   is never bought by. A page with another count of things than ours isn't pressed on at all.
+//   is never bought by. A page with another count of things than ours, or that tells none, isn't
+//   pressed on at all.
 // - **Shown before the first purchase.** In each run of the game the light first goes to a good and back with nothing
 //   chosen (`only_show`), and the game's number must be ours at every step of it (`trusted`). Until then nothing is
 //   bought; and one number that isn't ours, then or later, ends it for that run.
@@ -16,7 +17,9 @@
 //   fallen by the price, it is bought; by another sum, something else was, and nothing is bought for the player any
 //   more until the next start (`spoiled`).
 // - **One look decides nothing.** The page is read while the light moves, so a place may come with the number before
-//   it. What is chosen has been seen so twice, by two looks, and so has whatever ends it for not fitting.
+//   it. What is chosen has been seen so twice, by two looks, and so has whatever ends it for not fitting. And after
+//   a step the number must have changed as well as the place, however late it comes: until then the light is still on
+//   its way.
 #include <cstdint>
 #include <optional>
 #include <string_view>
@@ -133,6 +136,7 @@ class GoodsPick {
   Out leave(const In& in);
   [[nodiscard]] bool ours(std::uint32_t place, std::uint32_t number) const;
   bool twice(const In& in);
+  [[nodiscard]] bool stands_once(std::uint32_t number) const;
 
   std::optional<GoodWanted> want_;
   Stage stage_ = Stage::Go;
@@ -146,6 +150,7 @@ class GoodsPick {
   bool shown_ = false;                  // it was on the good, and goes back
   std::uint32_t to_ = 0;
   std::optional<In> last_;  // the first look that said what the newest says
+  std::optional<std::uint32_t> left_;  // the number of the place that the light was sent away from
   bool counted_ = false, moved_ = false, went_ = false, hands_off_ = false, back_ = false;
   std::uint32_t taps_ = 0;
   bool spoiled_ = false, trusted_ = false;
