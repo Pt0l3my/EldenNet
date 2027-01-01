@@ -645,10 +645,10 @@ void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexce
 [[nodiscard]] std::optional<en::core::CoreInput::Question> question_news() noexcept;
 
 // And the answer that the Tarnished's own words gave, lit and chosen in the game's window by single taps of its keys,
-// which GraceUI gives the game (line_taps.cpp; only with EN_ANSWERS). All of T6: what the core asks for, after each of
-// its steps; each wake, after overlay_tick and with the newest snapshot or none, a step of it, and how it ended, for the
+// which GraceUI gives the game (line_taps.cpp; only with EN_ANSWERS). All of T6: what the core asks for and the chat box
+// that it shows, after each of its steps; each wake, after overlay_tick and with the newest snapshot or none, a step of it, and how it ended, for the
 // core; and a tap's end as GraceUI tells it (GRACEUI_TAP_END_*).
-void answer_want(const std::optional<en::core::ChosenAnswer>& answer) noexcept;
+void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::proto::ChatBox& chat) noexcept;
 [[nodiscard]] std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core::Core& core,
                                                                      const en::proto::WorldSnapshot* snapshot,
                                                                      std::uint64_t now) noexcept;

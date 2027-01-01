@@ -346,7 +346,8 @@ class PlayTest(unittest.TestCase):
                 "own_answer what=over id=3 how=player taps=1 ms=90 why=by_hand"]
         a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
         for s in ("The game's own keys pressed for the player: 3 answers begun, 5 taps; chosen after 410 ms in the middle and "
-                  "410 at most; how they ended: chosen, and the game said so 2, the player pressed something 1.",
+                  "410 at most; how they ended: chosen, and the game said so 2, broken off: a key of the player's, "
+                  "the box closed, a fight 1.",
                   "Taps that came to nothing: the game never read it 1."):
             self.assertIn(s, a)
         self.assertNotIn("chose another line", a)

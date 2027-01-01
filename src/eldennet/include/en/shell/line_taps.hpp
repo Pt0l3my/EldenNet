@@ -51,8 +51,11 @@ class LineTaps {
   void want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now);
   // A tap is over, as GraceUI told it.
   void over(const Over& o) { news_.push_back(o); }
-  // Each wake: `seen` as WindowLook has it, `ours` while our own box holds all of the player's input.
-  [[nodiscard]] std::optional<End> step(const std::optional<WindowSeen>& seen, bool ours, std::uint64_t now, const Ask& ask);
+  // Each wake: `seen` as WindowLook has it, `ours` while our own box holds all of the player's input. `stands`: the box
+  // in which it was said is still the core's. Once it went (a fight, Escape, another talk) the answer is over for good,
+  // and no box after it brings it back; only a choice already pressed is followed to its end.
+  [[nodiscard]] std::optional<End> step(const std::optional<WindowSeen>& seen, bool ours, bool stands, std::uint64_t now,
+                                        const Ask& ask);
   // The feature is turned off or the world is left: nothing more is pressed, and nobody is told.
   void stop() noexcept;
 
@@ -67,6 +70,7 @@ class LineTaps {
   std::uint64_t since_ = 0;
   std::uint64_t ticket_ = 0;  // the tap under way; 0: none
   bool later_ = false;        // the last ask was put off
+  bool chose_ = false;        // the choice's tap was taken
   std::vector<Over> news_;
   std::optional<End> end_;
 };

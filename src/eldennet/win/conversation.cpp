@@ -273,7 +273,7 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
 #endif
     rows_want(s, out.rows_want);
 #if EN_ANSWERS
-    answer_want(out.choose);
+    answer_want(out.choose, out.ui.chat);
 #endif
     if (out.key) {
       Line l("key");

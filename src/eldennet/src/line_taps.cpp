@@ -27,7 +27,7 @@ void LineTaps::want(const core::ChosenAnswer& answer, std::uint32_t lines, std::
   id_ = answer.id;
   since_ = now;
   ticket_ = 0;
-  later_ = false;
+  later_ = chose_ = false;
   news_.clear();
   end_.reset();
   if (!pick_.begin(answer, lines, now)) end_ = End{id_, pick_.spoiled() ? PickEnd::Refused : PickEnd::Changed, 0, 0};
@@ -49,7 +49,10 @@ void LineTaps::take(const LinePick::In& in, const Ask& ask) {
     const Asked a = ask(out.tap);
     later_ = a.now == Tapped::Later;
     if (later_) return;
-    if (a.now == Tapped::Taken) ticket_ = a.ticket;
+    if (a.now == Tapped::Taken) {
+      ticket_ = a.ticket;
+      chose_ = chose_ || out.tap == Tap::Choose;
+    }
     LinePick::In told = in;
     told.tapped = a.now;
     out = pick_.step(told);
@@ -57,8 +60,13 @@ void LineTaps::take(const LinePick::In& in, const Ask& ask) {
   if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_};
 }
 
-std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, bool ours, std::uint64_t now,
-                                            const Ask& ask) {
+std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, bool ours, bool stands,
+                                            std::uint64_t now, const Ask& ask) {
+  if (!stands && !end_ && pick_.busy() && !chose_) {
+    const End over{id_, PickEnd::Player, pick_.taps(), now - since_};
+    stop();
+    return over;
+  }
   LinePick::In in{now, seen, ours, later_ ? Tapped::Later : Tapped::Nothing};
   later_ = false;
   for (const Over& o : std::exchange(news_, {})) {

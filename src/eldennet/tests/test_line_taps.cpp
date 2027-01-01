@@ -90,7 +90,7 @@ TEST_CASE("line taps: down to the line and chosen, each tap after the end of the
   LineTaps t;
   Grace g;
   std::uint64_t now = 10'000;
-  const auto step = [&](const proto::Ui& ui) { return t.step(w.look(ui, now), true, now, g.ask()); };
+  const auto step = [&](const proto::Ui& ui) { return t.step(w.look(ui, now), true, true, now, g.ask()); };
   t.want({3, 1, 12}, 3, now);
   CHECK(t.busy());
   now += 250;
@@ -131,12 +131,12 @@ TEST_CASE("line taps: put off it is asked for again at the next wake, once a wak
   t.want({3, 0, 11}, 2, now);
   for (int i = 1; i <= 3; ++i) {
     now += 250;
-    CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, now, g.ask()));
+    CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, true, now, g.ask()));
     CHECK(g.asked.size() == static_cast<std::size_t>(i));
   }
   // Taken by now: nothing more is asked for.
   now += 250;
-  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, now, g.ask()));
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, true, now, g.ask()));
   CHECK(g.asked == std::vector{Tap::Choose, Tap::Choose, Tap::Choose});
 }
 
@@ -147,7 +147,7 @@ TEST_CASE("line taps: refused, or ended by the player, it is over in the same wa
     Grace g;
     g.say = {say};
     t.want({3, 1, 12}, 2, 10'000);
-    const auto end = t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, 10'250, g.ask());
+    const auto end = t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, true, 10'250, g.ask());
     REQUIRE(end);
     CHECK(end->how == how);
     CHECK(told(end->how) == core::ChoiceEnd::ByHand);
@@ -161,7 +161,7 @@ TEST_CASE("line taps: an answer that can't be begun ends at the next step, and n
   Grace g;
   t.want({3, 2, 13}, 2, 10'000);  // the third of two
   CHECK(t.busy());
-  const auto end = t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, 10'250, g.ask());
+  const auto end = t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, true, 10'250, g.ask());
   REQUIRE(end);
   CHECK(end->how == PickEnd::Changed);
   CHECK(g.asked.empty());
@@ -175,15 +175,15 @@ TEST_CASE("line taps: the wrong line chosen once, nothing is ever pressed again"
   std::uint64_t now = 10'000;
   t.want({3, 0, 11}, 2, now);
   now += 250;
-  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, now, g.ask()));
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), now), true, true, now, g.ask()));
   now += 250;
-  auto end = t.step(w.look(gone(3, 12), now), true, now, g.ask());
+  auto end = t.step(w.look(gone(3, 12), now), true, true, now, g.ask());
   REQUIRE(end);
   CHECK(end->how == PickEnd::Wrong);
   CHECK(t.spoiled());
   t.want({4, 0, 11}, 2, now);
   now += 250;
-  end = t.step(w.look(window(4, Kind::Question, 2, 0), now), true, now, g.ask());
+  end = t.step(w.look(window(4, Kind::Question, 2, 0), now), true, true, now, g.ask());
   REQUIRE(end);
   CHECK(end->how == PickEnd::Refused);
   CHECK(g.asked.size() == 1);
@@ -196,11 +196,39 @@ TEST_CASE("line taps: stopped, nothing more is asked for and nobody is told") {
   t.want({3, 1, 12}, 2, 10'000);
   t.stop();
   CHECK_FALSE(t.busy());
-  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, 10'250, g.ask()));
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, true, 10'250, g.ask()));
   CHECK(g.asked.empty());
   // And while our box doesn't hold all of the player's input, nothing is asked for either.
   t.want({3, 1, 12}, 2, 10'300);
-  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'500), false, 10'500, g.ask()));
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'500), false, true, 10'500, g.ask()));
   CHECK(g.asked.empty());
   CHECK(t.busy());
+}
+
+TEST_CASE("line taps: once the box it was said in has gone, the answer is over for good") {
+  WindowLook w;
+  LineTaps t;
+  Grace g;
+  t.want({3, 1, 12}, 2, 10'000);
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, true, 10'250, g.ask()));
+  CHECK(g.asked == std::vector<Tap>{Tap::Down});
+  t.over({g.ticket, Tapped::Given});
+  // A fight, Escape: the light stands where it was wanted, and nothing is chosen, now or under the next box.
+  const auto end = t.step(w.look(window(3, Kind::Question, 2, 1), 10'500), false, false, 10'500, g.ask());
+  REQUIRE(end);
+  CHECK(end->id == 3);
+  CHECK(end->how == PickEnd::Player);
+  CHECK(end->taps == 1);
+  CHECK_FALSE(t.busy());
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 1), 10'750), true, true, 10'750, g.ask()));
+  CHECK(g.asked.size() == 1);
+  // The choice's tap taken, it is followed to what the game says: the window goes, and our box with it.
+  t.want({3, 1, 12}, 2, 11'000);
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 1), 11'250), true, true, 11'250, g.ask()));
+  CHECK(g.asked.back() == Tap::Choose);
+  CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 1), 11'300), false, false, 11'300, g.ask()));
+  t.over({g.ticket, Tapped::Given});
+  const auto done = t.step(w.look(gone(3, 12), 11'500), false, false, 11'500, g.ask());
+  REQUIRE(done);
+  CHECK(done->how == PickEnd::Done);
 }

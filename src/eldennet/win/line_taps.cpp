@@ -71,6 +71,8 @@ struct Answers {
   en::shell::WindowLook window;
   LineTaps taps;
   std::optional<en::core::ChosenAnswer> wanted;  // since the last wake
+  en::proto::ConvId box = 0;  // the chat box in which it was said, and whether that one is open still
+  bool stands = false;
   std::uint32_t said = GRACEUI_TAP_TAKEN;
 };
 // T6's, and never destroyed.
@@ -81,9 +83,15 @@ Answers& answers() {
 
 }  // namespace
 
-void answer_want(const std::optional<en::core::ChosenAnswer>& answer) noexcept {
+void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::proto::ChatBox& chat) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (answer) answers().wanted = answer;
+    Answers& a = answers();
+    const bool open = chat.view == en::proto::BoxView::Open;
+    if (answer) {
+      a.wanted = answer;
+      a.box = open ? chat.conv : 0;
+    }
+    a.stands = open && chat.conv == a.box;
   });
 }
 
@@ -130,7 +138,7 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
       if (said.answer != GRACEUI_TAP_TAKEN) a.said = said.answer;
       return LineTaps::Asked{tapped_of(said.answer), said.ticket};
     };
-    if (const auto end = a.taps.step(seen, overlay_holds_all(s), now, ask)) {
+    if (const auto end = a.taps.step(seen, overlay_holds_all(s), a.stands, now, ask)) {
       log(Line("own_answer").word("what", "over").num("id", end->id).word("how", en::shell::to_string(end->how))
               .num("taps", end->taps).num("ms", end->ms).word("why", word_of(a.said)));
       if (const auto told = en::shell::told(end->how)) out = en::core::CoreInput::Chosen{end->id, *told};
