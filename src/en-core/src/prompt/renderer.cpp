@@ -16,6 +16,7 @@
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
 #include "en/core/said_again.hpp"
+#include "en/core/their_turn.hpp"
 #include "en/core/talk_rows.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
@@ -463,6 +464,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
           ? 0
           : answered_before(context.recap.back(), context.history);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
+  // Whether this reply is the Tarnished's alone, since the last one offered or asked something (their_turn.hpp). Not
+  // where another sentence already says what this turn is about.
+  const auto last = std::find_if(context.history.rbegin(), context.history.rend(),
+                                 [](const Turn& t) { return t.who == Turn::Who::Persona; });
+  d["their_turn"] = reply && !context.recap.empty() && last != context.history.rend() && answered == 0 &&
+                    d["asked_deed"] == json("") && d["earnest"] != json(true) && context.passage == nullptr &&
+                    their_turn(context.recap.back(), last->text, d["persona"]["seeks"].get<std::vector<std::string>>());
   d["repeated"] = context.repeated;
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
@@ -801,7 +809,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
                                       (kBlocks[i].block == Block::Scene ? offers_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
                                       (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0) +
-                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0);
+                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0) +
+                                      (task && data["their_turn"] == json(true) ? kTheirRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
