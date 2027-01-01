@@ -5,6 +5,22 @@ numbered there.
 
 The last numbered one is WHY 2211 (2027-01-01).
 
+**2027-01-01 · FACT · A line on a death that leaves out who died is taken for any ruler asked about.** `#lore #prompt`
+refs: V132, V131, WHY 2211
+
+Since B242 the news names the castle whose lord is dead. That kept it out of questions on the castle in the snow, but
+not out of those on a castle in a marsh or on the king: 27 of 50 such replies on A and 17 of 50 on D still gave it. A
+place alone isn't enough, since "the one who ruled" fits every ruler. V133 tries the lord's name, and a heading that
+says the line is news.
+
+**2027-01-01 · FACT · "Who rules ...?" found the lord of the land at hand, even when it named a castle elsewhere.**
+`#lore #search` refs: B245, B241, B232
+
+Words that stand for the land at hand, such as "who rules" and "the gate", are left out once the talk names another
+land. A place told by its land alone ("the castle in the snow") has no name in it, so they weren't, and four of five
+speakers were given their own land's lord. Such phrases are listed in `whole_names`; one that is a place of another
+land now counts as a name.
+
 **2027-01-01 · FACT · A bare word for a place means the one the speaker has just spoken of, not the one at hand.**
 `#lore #search` refs: B243, B140, V131
 
