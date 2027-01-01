@@ -362,12 +362,43 @@ TEST_CASE("wares order: what can't be what things sell for, and the place that c
   CHECK(g.held == (g.rows < kOrderLeast ? std::vector<ItemKind>{} : std::vector{ItemKind::Goods}));
 }
 
+// As the talismans were in play: nearly each a sort of its own, and the few that belong together side by side.
+TEST_CASE("wares order: where nearly every thing is a sort of its own, those of one sort side by side say it") {
+  Game g;
+  std::uint32_t pairs = 6;
+  bool apart = false, held = true;
+  SUBCASE("six that are two of a kind") {}
+  SUBCASE("too few of them to tell") {
+    pairs = 3;
+    held = false;
+  }
+  SUBCASE("one pair stands apart") {
+    apart = true;
+    held = false;
+  }
+  g.rows = 79;
+  // The table has the two of a sort one after the other; by the number the sorts go the other way round.
+  g.tables[3] = [&](std::uint32_t i) {
+    const std::uint32_t sort = i < 2 * pairs ? i / 2 : i - pairs;
+    return Thing{apart && i == 1 ? 5 : 10 * (100 - sort) + i % 2, sort};
+  };
+  WaresOrder o(only(ItemKind::Talisman), false);
+  g.run(o);
+  REQUIRE(g.notes.size() == 1);
+  CHECK(g.notes[0].sorts == 79 - pairs);
+  CHECK(g.notes[0].runs == 79 - pairs + (apart ? 1 : 0));
+  CHECK(g.notes[0].chance == 79);
+  CHECK(g.notes[0].holds == held);
+  CHECK(g.held.size() == (held ? 1 : 0));
+}
+
 TEST_CASE("wares order: numbers by chance are never taken for an order") {
   std::mt19937 engine(20270101);
   const auto rng = [&] { return static_cast<std::uint32_t>(engine()); };
   std::uint32_t taken = 0, kept = 0;
   for (int round = 0; round < 2'000; ++round) {
-    const std::uint32_t sorts = 2 + rng() % 20;
+    const bool many = round % 4 == 3;  // sorts, so that only a few things belong together
+    const std::uint32_t sorts = many ? 40 + rng() % 200 : 2 + rng() % 20;
     std::vector<Thing> things;
     for (std::uint32_t i = 0; i < kOrderRows; ++i) things.push_back({1 + rng() % 100'000, rng() % sorts});
     Game g;
@@ -375,6 +406,7 @@ TEST_CASE("wares order: numbers by chance are never taken for an order") {
     WaresOrder by_chance(only(ItemKind::Goods), false);
     g.run(by_chance);
     taken += static_cast<std::uint32_t>(g.held.size());
+    if (many) continue;
     // And the same things once their numbers go by their sort, each in two places, but for one in sixteen.
     for (Thing& x : things) {
       if (rng() % 16 != 0) x.order = 1'000'000 * (1 + (x.group + 20 * (x.order % 2)) * 7 % 41) + x.order;
@@ -386,6 +418,6 @@ TEST_CASE("wares order: numbers by chance are never taken for an order") {
     kept += static_cast<std::uint32_t>(h.held.size());
   }
   CHECK(taken == 0);
-  MESSAGE("taken by their sort: " << kept << " of 2000");
-  CHECK(kept > 1'900);
+  MESSAGE("taken by their sort: " << kept << " of 1500");
+  CHECK(kept > 1'425);
 }
