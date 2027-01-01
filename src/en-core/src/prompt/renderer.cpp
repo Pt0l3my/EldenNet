@@ -16,6 +16,7 @@
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
 #include "en/core/said_again.hpp"
+#include "en/core/last_offer.hpp"
 #include "en/core/talk_rows.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
@@ -464,6 +465,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
           : answered_before(context.recap.back(), context.history);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
   d["repeated"] = context.repeated;
+  // Whether what they offered or asked in their last reply is to rest on this one (last_offer.hpp; O287).
+  std::vector<std::string> seeks;
+  for (const json& e : d["persona"]["seeks"]) seeks.push_back(e.get<std::string>());
+  const json& road = d["stage"]["road"];
+  d["offered"] = reply && passage == nullptr && answered == 0 && d["asked_deed"] == json("") && d["earnest"] == json(false) &&
+                 offer_left_lying(context.history, context.recap,
+                                  want_of(seeks, road.is_string() ? road.get<std::string>() : std::string()));
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
@@ -801,12 +809,14 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
                                       (kBlocks[i].block == Block::Scene ? offers_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
                                       (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0) +
-                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0);
+                                      (task && !data["answered"].get_ref<const std::string&>().empty() ? kAgainRoom : 0) +
+                                      (task && data["offered"] == json(true) ? kOfferedRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
     report.prompt.tokens = total;
     report.prompt.topics_trimmed = report.topics_trimmed;
+    report.prompt.offered = data["offered"] == json(true);
     const std::size_t told = data["scene"]["offers"].size();
     report.prompt.titles.assign(context.scene.offers.begin(),
                                 context.scene.offers.begin() + static_cast<std::ptrdiff_t>(told));

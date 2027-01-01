@@ -296,6 +296,30 @@ TEST_CASE("block 11 knows a line that asks for a deed no talk can do, and by its
   CHECK(deed({"Would you heal me?"}) == "heal");
 }
 
+TEST_CASE("block 11 lets an offer of theirs rest for the one reply after it, and never beside another sentence (O287)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\n{% if offered %}Rests{% else %}Stands{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  ctx.rec["private"]["seeks"] = {"Have the oar back from the millers"};
+  const auto rests = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    CHECK(r->offered == (r->messages.back().joined().find("Rests") != std::string::npos));
+    return r->offered;
+  };
+  CHECK_FALSE(rests({"I had a dog once."}));  // nothing said yet
+  ctx.history = {{Turn::Who::Tarnished, "I had a dog once."}, {Turn::Who::Persona, "Would you fetch my oar?"}};
+  CHECK(rests({"My feet are wet."}));
+  CHECK_FALSE(rests({"How far is it?"}));
+  CHECK_FALSE(rests({"I had a dog once."}));       // answered before: that has its own sentence
+  CHECK_FALSE(rests({"Would you heal me?"}));      // and so has a deed
+  CHECK_FALSE(rests({"I want to end my life."}));  // and this comes before all
+  ctx.history.back().text = "A hard winter, that was.";
+  CHECK_FALSE(rests({"My feet are wet."}));
+}
+
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {
   std::map<std::string, std::string> t = templates();
   t["prompts/dialogue/11_task.j2"] =

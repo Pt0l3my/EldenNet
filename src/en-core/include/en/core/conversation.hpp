@@ -380,9 +380,9 @@ struct CallNote {
 // What came of the same being said twice (said_again.hpp), for the log alone, never a word of it: Asked, the newest
 // line was answered `n` times before, and the prompt says so; Anew, the reply began with what the persona had said
 // before and was asked for once more; LeftOut, such a sentence later on, or of the second try, not shown; Kept, `n` of
-// them shown after all, since nothing else came.
+// them shown after all, since nothing else came; Offered, the prompt let an offer of theirs rest (last_offer.hpp).
 struct AgainNote {
-  enum class What : std::uint8_t { Asked, Anew, LeftOut, Kept };
+  enum class What : std::uint8_t { Asked, Anew, LeftOut, Kept, Offered };
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
   What what = What::Asked;

@@ -160,6 +160,7 @@ struct RenderedPrompt {
   std::uint32_t tokens = 0;              // the estimate, ceil(bytes / 3.6 × 1.15) (§7.1), after any trim
   std::uint32_t topics_trimmed = 0;      // block 7's topic lines the trim left out, the last first
   std::vector<std::string> titles{};     // the entries of the persona's own list it tells (O285), for the call's note
+  bool offered = false;                  // it says that their offer has been made (last_offer.hpp), for the log
 
   friend bool operator==(const RenderedPrompt&, const RenderedPrompt&) = default;
 };

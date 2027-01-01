@@ -131,6 +131,7 @@ std::string_view to_string(AgainNote::What w) noexcept {
     case AgainNote::What::Anew: return "anew";
     case AgainNote::What::LeftOut: return "left_out";
     case AgainNote::What::Kept: return "kept";
+    case AgainNote::What::Offered: return "offered";
   }
   return "";
 }
@@ -1919,6 +1920,9 @@ struct Conversation::Impl {
     }
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
+    if (rendered->offered && !r.regenerated) {
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Offered, 1});
+    }
     // The light check (O224): the persona's keys that this prompt, the Tarnished's quoted lines left out, holds no
     // form of; the regeneration's prompt is its own, so its keys are worked out again.
     r.light = in->world.light != nullptr ? light_for(*in->world.light, conv->persona_id, rendered->messages) : nullptr;

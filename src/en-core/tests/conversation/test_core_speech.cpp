@@ -343,6 +343,27 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
 }
 
 // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
+TEST_CASE("the core's own speech: an offer of theirs rests for the one reply after it, where nothing takes it up (O287)") {
+  // Lore's V116 to V119: with their own offer beside each new line, people made it again in every reply.
+  Talk s;
+  constexpr const char* kRests = "You have already said what you offer or ask of them.";
+  const auto talk = [&](const char* line, const char* reply) {
+    s.say(line);
+    const std::size_t i = s.requests.size() - 1;
+    s.delta(reply);
+    s.ended();
+    s.world(40);
+    return s.prompt_of(i).find(kRests) != std::string::npos;
+  };
+  CHECK_FALSE(talk("Good evening.", "The wind is up. Would you fetch me a flask of oil?"));
+  CHECK(s.again.empty());
+  CHECK(talk("My feet are wet.", "Then sit, and turn them to the glass."));
+  CHECK(s.again == std::vector<std::string>{"offered 1"});
+  CHECK_FALSE(talk("I had a dog once.", "They are good company on a road. Would you fetch me that flask?"));
+  CHECK_FALSE(talk("How far is it?", "Down by the ford."));
+  CHECK(s.again == std::vector<std::string>{"offered 1"});
+}
+
 TEST_CASE("the core's own speech: one who speaks of their own harm hears the same again, with nothing held against it") {
   Talk s;
   const std::string stay = "I want you to live, friend. Go to somebody you trust, and let them sit with you.";
