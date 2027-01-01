@@ -1369,7 +1369,9 @@ rows = 2329
 row_size = 176
 type_mark = 0xA1DEC29E
 status = "lead"
-fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" } }
+# `order`, here and below: what the game's own windows LIKELY sort by. Its places are leads from memory; EldenNet counts in
+# play whether what stands there can be one (eldennet's wares_order.hpp), and goes by it only where it can.
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.weapons]
 kind = 0
@@ -1384,7 +1386,7 @@ rows = 3636
 row_size = 664
 type_mark = 0xAD399C3C
 status = "lead"
-fields = { icon = { off = 0xBE, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" } }
 
 [wares.armour]
 kind = 1
@@ -1399,11 +1401,12 @@ rows = 838
 row_size = 416
 type_mark = 0xFD38AB66
 status = "lead"
-fields = { icon = { off = 0xA6, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" } }
 
 [wares.talismans]
 kind = 2
 tab = "talismans"
+by_number = [10, 100000]  # a talisman and its better ones
 infos = [417, 317, 23]
 words = [418, 318, 27]
 [wares.talismans.sheet]
@@ -1412,7 +1415,7 @@ rows = 157
 row_size = 96
 type_mark = 0x20122D66
 status = "lead"
-fields = { icon = { off = 0x26, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" } }
 
 # The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
 [wares.ashes]

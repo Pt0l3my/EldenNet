@@ -540,6 +540,7 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(of->infos == std::vector<std::uint32_t>{320, 20});
   CHECK(of->words == std::vector<std::uint32_t>{324, 24});
   CHECK(of->sheet.field("icon")->off == 0x30);
+  CHECK_FALSE(of->sheet.field("order"));
   CHECK_FALSE(l->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Weapon)].has_value());
   CHECK(l->max_copy_size() >= 0xB0);
   CHECK_FALSE(l->has_leads());
@@ -549,7 +550,7 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
-                  "must be icon and, where known, group (whole numbers)"));
+                  "must be icon and, where known, group and order (whole numbers)"));
   CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
   std::string twice = goods;
   while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");

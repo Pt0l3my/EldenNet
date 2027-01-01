@@ -6,6 +6,7 @@
 #include <bit>
 #include <cmath>
 #include <cstring>
+#include <limits>
 
 #include <nlohmann/json.hpp>
 
@@ -209,7 +210,10 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   const bool counted = told.amount.value_or(-1) >= 0;
   if (told.offer_flag != 0) ++counts_.flagged;
   if (counted) ++counts_.finite;
-  if (told.amount && counted != (told.stock_flag != 0)) ++counts_.odd;
+  if (told.amount && counted != (told.stock_flag != 0)) {
+    ++counts_.odd;
+    if (counted) ++counts_.bare;
+  }
   ++counts_.things[told.thing ? static_cast<std::size_t>(*told.thing) : proto::kItemKinds];
   if (!told.offered || told.got != WaresTold::Got::Read || (counted && told.stock_flag != 0 && !told.sold)) {
     ++counts_.unsure;
@@ -226,6 +230,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   g.runes = told.coin.value_or(0) == 0;
   g.set = told.set.value_or(1);
   g.icon = told.icon;
+  g.order = told.order;
   if (counted) {
     const auto amount = static_cast<std::uint32_t>(*told.amount);
     g.left = amount - ware_sold(told.sold.value_or(0), amount);
@@ -237,6 +242,22 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   }
   if (!g.runes) ++counts_.strange;
   coming_.push_back(std::move(g));
+}
+
+void Wares::ordered(const Kinds& kinds) {
+  if (shown_ || kinds == ordered_) return;
+  ordered_ = kinds;
+  put_in_order(goods_);
+}
+
+// Kind after kind: the order of the tabs, and what has none at the end. In a tab by the game's number, where that can be
+// told to be one to sort by; what has none then stands behind, and all the rest as the shop has it.
+void Wares::put_in_order(std::vector<Good>& goods) const {
+  std::ranges::stable_sort(goods, {}, [&](const Good& g) {
+    const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
+    return std::pair(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
+                     by ? *g.order : std::numeric_limits<std::uint32_t>::max());
+  });
 }
 
 void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
@@ -252,8 +273,7 @@ void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
   }
   unread_ = false;
   counts_.more = told.got == WaresTold::Got::More;
-  // Kind after kind: the order of the tabs, and what has none at the end.
-  std::ranges::stable_sort(coming_, {}, [](const Good& g) { return g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(); });
+  put_in_order(coming_);
   const bool changed = !known_ || coming_ != goods_;
   goods_ = std::exchange(coming_, {});
   const bool first = !std::exchange(known_, true);

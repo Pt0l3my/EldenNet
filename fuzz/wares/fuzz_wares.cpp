@@ -1,11 +1,12 @@
 // en_fuzz_wares: a merchant's goods as a grid (the shell's wares.hpp), and the count that finds where their pictures'
-// numbers stand (wares_census.hpp). What they are told comes from the game's own tables, whose places may be wrong, and
+// numbers stand (wares_census.hpp), and the look whether they can be put in order (wares_order.hpp). What they are told comes from the game's own tables, whose places may be wrong, and
 // from the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each
 // and what that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
 // (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
 // was not for sale, or not known to be; a picture's number that the sheet hasn't got, or a sheet too large; something
 // told of a shop that isn't shown, or its pictures left with GraceUI; a count that never ends though it is answered.
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -21,6 +22,7 @@
 
 #include "en/shell/wares.hpp"
 #include "en/shell/wares_census.hpp"
+#include "en/shell/wares_order.hpp"
 
 namespace {
 
@@ -185,10 +187,22 @@ class Shop {
         }
         break;
       }
+      case 14: {  // which kinds can be put in order
+        const std::uint32_t is = in.byte();
+        for (std::size_t k = 0; k < kinds_.size(); ++k) kinds_[k] = (is >> k & 1) != 0;
+        if (!w_.shown()) ordered_ = kinds_;
+        w_.ordered(kinds_);
+        break;
+      }
       default: now_ += in.byte() * 40; break;
     }
   }
 
+  // Where a good stands: its tab, its number where its kind goes by that, and its row.
+  [[nodiscard]] std::array<std::uint32_t, 3> place(const Wares::Good& g) const {
+    const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
+    return {g.tab ? static_cast<std::uint32_t>(*g.tab) : 99u, by ? *g.order : ~0u, g.row};
+  }
   std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
 
   void good(In& in) {
@@ -211,6 +225,7 @@ class Shop {
     if ((more & 128) != 0) t.offer_flag = 5;
     if ((more & 64) != 0) t.stock_flag = 6;
     if ((more & 48) != 0) t.offered = (more & 48) != 16;
+    if ((more & 8) != 0) t.order = 1 + t.number * 7 % 11;
     (void)t.text.try_assign(words(in, proto::kWareText));
     if (asked_ && asked_->kind == WaresAsk::Kind::Goods && t.ref == asked_->ref) {
       if (told_n_++ >= proto::kWaresMost) return;  // more are never told
@@ -232,6 +247,9 @@ class Shop {
     if (const auto p = w_.picture()) {
       if (p->ref == 0 || !w_.shown()) fail("a picture asked for that nobody sees");
       picture_ = p->ref;
+    }
+    for (std::size_t i = 1; i < w_.goods().size(); ++i) {
+      if (place(w_.goods()[i]) < place(w_.goods()[i - 1])) fail("a good before another that comes first");
     }
     for (const Wares::Good& g : w_.goods()) {
       const auto at = sale_.find(g.row);
@@ -302,6 +320,7 @@ class Shop {
   std::uint32_t row_ = 0, picture_ = 0;
   std::size_t cells_ = 0, told_n_ = 0;
   std::optional<WaresAsk> asked_;
+  Wares::Kinds kinds_{}, ordered_{};  // as told last, and as told while nothing was shown
   std::map<std::uint32_t, WaresTold> coming_, sale_;  // told as for sale: of the reading at hand, and of those before
 };
 
@@ -351,6 +370,61 @@ void count(In in) {
   if (told > kinds) fail("a kind's own place told twice");
 }
 
+// Likewise whether a number can be one to sort by; and a kind is never said to hold that has too few things with one.
+void order(In in) {
+  WaresOrder::Places places;
+  for (auto& p : places) {
+    if (const std::uint32_t at = in.byte(); at % 3 != 0) p = at;
+  }
+  WaresOrder o(places, in.byte() % 2 == 0);
+  std::size_t own = 0, held = 0;
+  bool across = false;
+  for (std::size_t turn = 0;; ++turn) {
+    if (turn > 2 * proto::kItemKinds + 2) fail("a look at the order that never ends");
+    const bool over = o.step();
+    for (const auto& n : o.notes()) {
+      if (n.held > n.rows || n.numbers > n.held || n.sorts > n.runs || n.runs > n.held || n.back >= std::max(1u, n.held)) {
+        fail("more counted than there are");
+      }
+      if (n.holds && (n.rows < kOrderLeast || n.held * 2 < n.rows)) fail("an order of too few things");
+      if (n.own && !places[static_cast<std::size_t>(n.thing)]) fail("a kind that has no place");
+      own += n.own ? 1 : 0;
+      held += n.own && n.holds ? 1 : 0;
+    }
+    for (const proto::ItemKind k : o.held()) {
+      if (!places[static_cast<std::size_t>(k)] || held-- == 0) fail("a kind in order that isn't");
+    }
+    if (const auto a = o.across()) {
+      if (across || !over || a->runs < a->tabs.size()) fail("the tabs told wrongly");
+      across = true;
+    }
+    if (over) break;
+    if (const auto a = o.ask()) {
+      if ((a->ref & kOrderRefs) == 0 || (a->ref & kCensusRefs) != 0) fail("a question's number like another's");
+      WaresTold t;
+      t.ref = a->ref;
+      t.what = WaresTold::What::Raw;
+      const std::uint32_t rows = in.byte() % 80, by = in.byte(), sorts = 1 + in.byte() % 24;
+      for (std::uint32_t r = 0; r < rows; ++r) {
+        const std::uint32_t is = in.byte();
+        t.row = r;
+        t.got = is == 255 ? WaresTold::Got::Unread : WaresTold::Got::Read;
+        t.group = is % 7 == 6 ? std::nullopt : std::optional(r % sorts);
+        t.order = is % 5 == 4 ? std::nullopt : std::optional(1 + (by % 2 == 0 ? r % sorts * 1000 : 0) + is);
+        t.tab = is % 11 == 10 ? std::nullopt : std::optional(static_cast<proto::WareTab>(r % sorts % proto::kWareTabs.size()));
+        t.bytes = in.byte() % 3 == 0 ? is : 40;
+        for (std::uint32_t i = 0; i < t.bytes; ++i) t.raw[i] = static_cast<std::byte>(i % 4 == 0 ? r % sorts * by : i % 4 == 1 ? is : 0);
+        o.told(t);
+      }
+      t.what = WaresTold::What::End;
+      o.told(t);
+    }
+  }
+  if (own != static_cast<std::size_t>(std::ranges::count_if(places, [](const auto& p) { return p.has_value(); }))) {
+    fail("not one note for each kind");
+  }
+}
+
 }  // namespace
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
@@ -358,6 +432,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   const In in{data + 1, size - 1};
   if (data[0] % 8 == 7) {
     count(in);
+  } else if (data[0] % 8 == 6) {
+    order(in);
   } else {
     Shop{}.run(in);
   }

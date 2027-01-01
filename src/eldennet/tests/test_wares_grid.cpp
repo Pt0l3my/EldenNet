@@ -31,6 +31,8 @@ struct Thing {
   bool offered = true;
   std::uint16_t set = 1;
   std::uint8_t coin = 0;
+  std::uint32_t order = 0;
+  bool counted = true;  // what runs out has a flag to count it
 };
 
 const std::vector<Thing> kStall = {
@@ -75,7 +77,8 @@ struct Stall {
         t.set = x.set;
         t.offered = x.offered;
         t.icon = x.icon;
-        if (x.amount >= 0) {
+        if (x.order != 0) t.order = x.order;
+        if (x.amount >= 0 && x.counted) {
           t.stock_flag = 5000 + x.row;
           t.sold = x.sold;
         }
@@ -261,6 +264,56 @@ TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an 
   s.run(kWaresLookMs + 500);
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing for sale now.");
+}
+
+TEST_CASE("wares: in a tab the goods go by the game's number, where their kind can be put in order by it") {
+  Stall s;
+  s.things = {
+      {.row = 101, .name = "Kettle", .order = 30},
+      {.row = 102, .name = "Broom", .amount = 1, .counted = false},
+      {.row = 103, .name = "Anvil", .order = 20},
+      {.row = 104, .name = "Almanac", .tab = WareTab::Keys, .order = 5},
+      {.row = 105, .name = "Lantern", .order = 10},
+      {.row = 106, .name = "Thimble"},
+      {.row = 107, .name = "Bucket", .order = 20},
+  };
+  const auto rows = [&] {
+    std::vector<std::uint32_t> out;
+    for (const Wares::Good& g : s.w.goods()) out.push_back(g.row);
+    return out;
+  };
+  using Rows = std::vector<std::uint32_t>;
+  const Rows shop{101, 102, 103, 105, 106, 107, 104}, game{105, 103, 107, 101, 102, 106, 104};
+  Wares::Kinds goods{}, weapons{};
+  goods[static_cast<std::size_t>(ItemKind::Goods)] = true;
+  weapons[static_cast<std::size_t>(ItemKind::Weapon)] = true;
+  s.w.ordered(weapons);
+  s.w.open(101, 107, "Someone", s.now);
+  s.run(200);
+  CHECK(rows() == shop);  // theirs is not one of those
+  auto notes = s.w.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].odd == 1);
+  CHECK(notes[0].bare == 1);
+  SUBCASE("found out before they are shown") {
+    s.w.ordered(goods);
+    CHECK(rows() == game);  // those of one number, and those with none, as the shop has them; the last behind
+    s.w.show(true, s.now);
+    s.run(1'000);
+    CHECK(rows() == game);
+    s.w.ordered({});  // what is on the screen stays there
+    CHECK(rows() == game);
+  }
+  SUBCASE("found out while they are shown") {
+    s.w.show(true, s.now);
+    s.run(1'000);
+    s.w.ordered(goods);
+    s.run(20'000);  // and read again in between
+    CHECK(rows() == shop);
+    s.w.show(false, s.now);
+    s.w.ordered(goods);
+    CHECK(rows() == game);
+  }
 }
 
 TEST_CASE("wares: what can't be known isn't told: no flag, no count, no name") {
