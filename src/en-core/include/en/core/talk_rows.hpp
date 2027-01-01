@@ -31,6 +31,7 @@ struct TalkRow {
     Other,  // to another menu, or to something the game does
     Leave,  // nowhere: the talk ends
   };
+  static constexpr std::size_t kLeads = static_cast<std::size_t>(Leads::Leave) + 1;  // how many there are
   std::int64_t entry = 0;  // the game's number of it, within the list
   std::string words;       // as the game shows it, on one line
   Leads leads = Leads::Unknown;

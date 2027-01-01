@@ -2424,8 +2424,8 @@ void ErBackend::figure_now(const GameThread& gt, std::int64_t model, const std::
     ++figure_looks_[static_cast<std::size_t>(why)];
     out.figure.clear();
   };
-  const auto joints = joint_table(
-      gt, reader_.copy<std::uint64_t>(gt, Group::World, main_player_ + b_.field(Fld::ChrFigure)->off), false);
+  const auto figure = reader_.copy<std::uint64_t>(gt, Group::World, main_player_ + b_.field(Fld::ChrFigure)->off);
+  const auto joints = joint_table(gt, figure ? std::optional(*figure) : std::nullopt, false);
   if (!joints) return none(FigureLook::NoTable);
   struct Seen {
     std::uint32_t joint = 0;

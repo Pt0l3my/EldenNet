@@ -122,7 +122,7 @@ TEST_CASE("rows: the flags the script asks about are read until none is new, the
   CHECK(notes[0].all == 4);
   CHECK(notes[0].held == 2);
   CHECK(notes[0].asks == "9-14");
-  CHECK(notes[0].leads == std::array<std::uint32_t, 5>{0, 1, 1, 0, 0});
+  CHECK(notes[0].leads == std::array<std::uint32_t, core::TalkRow::kLeads>{0, 1, 1, 0, 0, 0});
   CHECK(notes[0].flags == 2);
   CHECK(notes[0].questions == 3);
   CHECK(notes[0].left == 0);
@@ -156,6 +156,32 @@ TEST_CASE("rows: a list that asks for another flag each time is told after so ma
   CHECK(notes[0].left == 1);
   CHECK(notes[0].mute == 1);
   CHECK(notes[0].held == 0);
+}
+
+TEST_CASE("rows: each thing an entry can lead to is counted by itself, the last of them too") {
+  RowsReading r;
+  r.want(kBody, kKeeper, 1000);
+  r.tick(1050);
+  while (const auto a = r.ask()) {
+    proto::TalkTold t;
+    t.ref = a->ref;
+    t.kind = a->kind;
+    t.got = proto::TalkTold::Got::Read;
+    r.told(t, 1050);
+  }
+  const auto q = r.question();
+  REQUIRE(q);
+  RowsFound f;
+  for (std::size_t i = 0; i < core::TalkRow::kLeads; ++i) {
+    for (std::size_t n = 0; n <= i; ++n) f.rows.push_back({1, "See the lamps", static_cast<Leads>(i)});
+  }
+  f.all = static_cast<std::uint32_t>(f.rows.size());
+  r.found(q->ref, f, 1100);
+  const std::vector<RowsReading::Note> notes = r.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].leads == std::array<std::uint32_t, core::TalkRow::kLeads>{1, 2, 3, 4, 5, 6});
+  CHECK(notes[0].mute == 0);  // what stands behind them is as it was
+  CHECK(core::to_string(static_cast<Leads>(core::TalkRow::kLeads - 1)) == "leave");
 }
 
 TEST_CASE("rows: the goods behind an entry are known as long as the entries that were told") {

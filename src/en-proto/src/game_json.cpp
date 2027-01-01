@@ -403,7 +403,7 @@ void read(const json& j, const At& at, GameCommand::SetWatchFlags& out) {
 
 void read(const json& j, const At& at, GameCommand::SetTracked& out) {
   out = GameCommand::SetTracked{};
-  Fields(j, at)("handles", out.handles).done();
+  Fields(j, at)("handles", out.handles)("figure", out.figure).done();
 }
 
 void read(const json& j, const At& at, GameCommand::ResolveText& out) {
