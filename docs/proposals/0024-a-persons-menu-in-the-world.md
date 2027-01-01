@@ -445,3 +445,44 @@ What comes of it, in prealpha.25:
   each; a merchant's page has neither, as the owner's picture shows (five in a row, kind after kind). So our grid needs
   the line only once it shows the player's own things. Which number of the game's parts the sorts is looked for in
   prealpha.25's round (the log's `wares what=apart`).
+
+## 11. The owner's round with prealpha.25
+
+*2027-01-01: thirteen steps, all as expected, and no stutter. In the owner's words:*
+
+> "1. the floating NPC menu should render next to the NPC and only turns with the NPCs head range (if the NPC can stand
+>    up they can turn further).
+> 2. The floating NPC menu should not render over everything, it should have a place in 3D world and thing can exist
+>    around it.
+> 3. it seems sell menu does not exist yet in floating NPC menu.
+> 4. I want to be able to click and interact with mouse cursor on floating NPC menu (with choices): 1. when the floating
+>    NPC menu is up, mouse cursor is also on screen and can click on the choice. if the chatbox is also open, still
+>    allow mouse cursor to click on floating NPC menu.
+> 5. NPCs should turn and track player when they speak, both by request or voluntarily. they should also turn back after
+>    10 seconds they are finished talking."
+
+And from the notes: "restrict the floating NPC menu angle to the head movement agnle of the NPC. a sitting NPC will only
+have it's range of head movement, an NPC that can turn will be able to keep facing the FLoating NPC menu at the player
+as he walks around."; "scroll lock closes down purchasing menu"; the game's own shop showed the first thing lit, and not
+the one they had chosen on our screen; "can you offer number based options for text size from 5-20 or something like
+that".
+
+What comes of it, for prealpha.26 but where it says otherwise:
+
+- **Where it stands** (1). Beside the person, a little to one side, and it faces the player no further round than a head
+  turns: seventy degrees to either side of where the body looks. Whoever can turn (O261's list) has no such bound, for
+  their body comes round too. While the player buys or sells, it faces them in any case, or they couldn't read it.
+- **Its place in the world** (2), in two steps. First the player's own outline: where they stand nearer to the camera
+  than the screen, the screen is cut away behind them. It takes joints of the body that Lodestar is asked to find, and a
+  call of GraceUI's (a list of rods with round ends, beside the camera). Walls, trees and other people need the game's
+  own picture of depth, and for that GraceUI would need two hooks more, which it puts to the owner itself (its G59).
+- **Selling** (3): a list of the player's own things, as the merchant's are shown, and a button that sells. First the
+  things have to be found in the game's memory, by reading alone (O285's note of the day); what each brings is known
+  from the tables, save for weapons that were made stronger. The sale is O286's, by the purchase's road.
+- **The mouse** (4): while the screen is up, the pointer is there and an entry can be clicked, and the keys stay the
+  game's: one walks on with W. With the chat box open the pointer is the box's, and the screen's entries can be clicked
+  all the same. A click on an entry is said as if it were typed. The right button turns the camera, as in the box.
+- **Turning** (5): O261's note of the day.
+- **Text size**: the chat box's is a number from 5 to 20, 10 being the medium of before.
+- **The thing chosen here, lit there**: the game opens its page with the first thing lit. To light another we must know
+  which one is lit, and that is the number package 79 looks for (§10's second stage).

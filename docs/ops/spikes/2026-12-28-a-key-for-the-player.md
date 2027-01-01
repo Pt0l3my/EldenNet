@@ -225,7 +225,8 @@ after the other, must say the same before any choice; and a number that isn't ou
 4. **The keys held back, one more look, and the choice,** as in §4. The look asks the rule above.
 5. **The box for the number.** If one comes, it has to say 1, and it is accepted so: the first version buys one piece
    for each press of "Buy". If it says anything else, or another window comes, stop.
-6. **A yes or no,** if the game asks one: the line that says yes, by §4. Whether one comes, package 78 tells.
+6. **A yes or no,** if the game asks one: it is the player's to answer, and ours ends there (Grace, Engine). With the one
+   good that was bought so far none came (round 73).
 7. **It is done** when the runes held have fallen by the price, and by nothing else, within two seconds. No key is
    pressed again for the same wish, whatever is seen.
 8. **Out again:** one press of the key that goes back closes the page, and the list stands. It is pressed only on a look
@@ -296,8 +297,12 @@ each of these is a lead until EldenNet's own reader has read it:
   things than we know of, and is left alone.
 - **The lit good's place** has a lead since round 74, behind the window's own object. It counts empty places too, where a
   group of goods begins a row of its own. The owner's picture of a merchant's page shows no such row (proposal 0024 §10),
-  so this is LIKELY the page for selling; package 79 tells. Where a page has empty places, the steps here don't fit yet:
-  they take the things to stand without a gap.
+  and Lodestar has looked again: the empty places were on the page for selling, and the page for buying had its 18 goods in
+  four rows with only the last one short. So the steps here, which take the things to stand without a gap, fit the page
+  for buying. Selling in one go would need the rows.
+- **A page with a single thing** gives nothing to see the light move by. Nothing is bought there until another page has
+  shown in the same run of the game that the light goes where it is sent, and our screen says so in words of its own.
+  In Quarry's 100,000 made-up shops, 1 to 40 goods each, 97 of 100 were bought so, and never a wrong good.
 - **Its number was not found.** Package 79 looks for it beside that place, and tells the shop's row from the thing. Until
   then "Buy" leads into the game's page.
 - **Selling** goes the same way: the box opens with 1, one press of OK ends it, and no question follows.

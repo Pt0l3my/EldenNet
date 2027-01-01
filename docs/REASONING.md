@@ -2209,6 +2209,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2191 | 2027-01-01 | A direction counted from a named land still misleads whoever stands beyond it | FACT | `#lore` `#knowledge` |
 | 2192 | 2027-01-01 | A name that is not known must lead nowhere | FACT | `#lore` `#knowledge` |
 | 2193 | 2027-01-01 | Every character asked about every title shows what a prompt wrongly denies | METHOD | `#lore` `#measuring` |
+| 2194 | 2027-01-01 | One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot | FACT | `#reader` `#gal` |
+| 2195 | 2027-01-01 | A rule that takes something out needs a batch of its own of what must stay | METHOD | `#lore` `#measuring` |
+| 2196 | 2027-01-01 | A question that points back may point at one's own past | FACT | `#lore` `#knowledge` |
+| 2197 | 2027-01-01 | Four mends of wording carry to the replies: right 172 of 180 with them, 93 without | FACT | `#lore` `#prompt` `#measuring` |
+| 2198 | 2027-01-01 | A search phrase needs small talk made of its own words | METHOD | `#lore` `#measuring` |
+| 2199 | 2027-01-01 | What was pressed for the player in their own round: every key right, and the record didn't see it | FACT | `#engine` `#dialogue` `#reader` |
+| 2200 | 2027-01-01 | People turned by their own words stay turned as long as something else holds the talk open | FACT | `#engine` `#memory-writes` `#dialogue` |
+| 2201 | 2027-01-01 | A hold of the mouse alone leaves the keys with the game | DECIDED | `#engine` `#graceui` `#overlay` |
+| 2202 | 2027-01-01 | Which way a screen in the world faces is the person's, until it has to be read for a purchase | DECIDED | `#engine` `#overlay` |
+| 2203 | 2027-01-01 | What stands before a screen in the world can't be known from the game's picture without two hooks more | FACT | `#graceui` `#overlay` |
 
 ## Entries
 
@@ -31434,3 +31444,108 @@ docs/proposals/0018-the-games-talk-taken-over.md
 
 - 44 characters by 401 titles, 17,644 questions, no model, 19 seconds. Held against whom each one's own files name, it
   found a lady who was told that she knew nothing of a man who had served her, and of a creature sworn to her.
+
+### 2194. One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot
+
+`2027-01-01` · FACT · `#reader` `#gal` · refs: O286, WHY§2186
+
+- Before a line of the game's own list is chosen for the player, three things are held against what the screen shows:
+  which list it is, by its number of lines; where the light stands; that it went where it was sent. Each of them was
+  taken from the first look that had it. Quarry's made-up players showed what comes of that when the game shows a thing
+  a moment late: another line is chosen, with a light 17 to 120 ms late after a turn of the camera, or with a window
+  seen before its last line. Nobody has seen the game do either. The mends wait 100 ms after the light may have moved,
+  and take a window's lines as they are now (test/late-light, test/late-lines).
+- The second mend let "fewer lines than before" count on the second look only, and its test passed. In the program it
+  was no protection: the engine's thread wakes several times between two snapshots, about ten of which come a second,
+  and looks at the same one each time. The test's step had moved the clock and the snapshot together. Now a look counts
+  by the snapshot's own time, and the test wakes five times on one snapshot.
+- So whatever waits for a second look compares the snapshot's time, never the clock or a count of calls. LineTaps and
+  the steps for buying do; OpenQuestion didn't.
+
+### 2195. A rule that takes something out needs a batch of its own of what must stay
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B234, B238
+
+- The rule that cuts comparisons out of a speaker's own words was measured on talks that had comparisons to cut.
+  Nobody asked what else has the same shape: "It looked like a dragon" speaks of the dragon, and "Nothing is worse
+  than a bear" of the bear.
+- A second reader found it within thirty questions, along with "Why would you?" and a beast called "he".
+
+### 2196. A question that points back may point at one's own past
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B225, B239
+
+- What a player tells of their own life finds nothing, so that "My mother was a tailor" brings no sewing. Fifty
+  questions of the other kind, "My sister has the scarlet rot. Can it be cured?", found nothing either, in 83 of 300
+  tries.
+- A name of several words stays now, as one of a single word did, and where the question says "it", "they" or "any
+  left", what was told counts as an earlier line does. "He", "she" and "Do you like them?" point at nothing that a
+  character could know.
+
+### 2197. Four mends of wording carry to the replies: right 172 of 180 with them, 93 without
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: B237, V129, WHY§2190, WHY§2191
+
+- Two models, nine questions, the lines as they were beside the lines as they are. The cue that names its matter, the
+  name in the line that answers "Who?", "the common runes" and a way told from where the speaker stands all hold.
+- Where a line still spoke of "the lord" without his name, the smaller model put a neighbour's name or a like-sounding
+  one there in 3 of 10 replies.
+
+### 2198. A search phrase needs small talk made of its own words
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B240
+
+- "Kills me", "my future", "summer" and "banished" each found the right line for the question they were written for.
+  Twenty idle sentences made of the same words showed what else they find: "You kill me with your jokes" brought death
+  and waking.
+- The great batch of single questions then showed that "banished" alone also takes a kind of knight.
+
+### 2199. What was pressed for the player in their own round: every key right, and the record didn't see it
+
+`2027-01-01` · FACT · `#engine` `#dialogue` `#reader` · refs: O286, 0024§11, WHY§2177
+
+- prealpha.25, one sitting with a character made for tests: three ways into the game's own page asked for, all three
+  opened (the list stood after 0.31 s, the line was chosen after 5 to 7 s), and four lines of lists chosen for the
+  player, all four as meant.
+- EldenNet's own record calls each of the four "gone", with 2, 0, 0 and 1 presses counted: the list's window goes away
+  with the choosing press, before the number of the chosen line can be read. So the check for a wrong choice saw
+  nothing. What was right is known from the player alone, until the line's number is waited for a little longer.
+
+### 2200. People turned by their own words stay turned as long as something else holds the talk open
+
+`2027-01-01` · FACT · `#engine` `#memory-writes` `#dialogue` · refs: O261, WHY§2148, WHY§2161
+
+- The turn was given back at the talk's end, and a chat box that stays open keeps the talk open: one person stood
+  turned for 119 s. What the owner sees is somebody who stares for minutes after their last word.
+- So it hangs on the words alone now: from the first of them, asked or unasked, until ten seconds after the last is
+  off the screen and the voice is still. The chat box turns nobody and holds nobody.
+
+### 2201. A hold of the mouse alone leaves the keys with the game
+
+`2027-01-01` · DECIDED · `#engine` `#graceui` `#overlay` · refs: 0024§11, G54
+
+- To click on the screen beside somebody the player needs the pointer, and while it is up they want to walk on. So the
+  screen asks GraceUI for the mouse alone: keys, hotkeys and the pad stay the game's, and the right button gives the
+  mouse back to the camera for as long as it is held. Goods still take every device, for they are scrolled by keys.
+- With the chat box open there are two panels and one hold. GraceUI moves the same hold from one to the other on a
+  second request, so the input never falls back to the game in between, and ends once. The screen's entries take the
+  box's pointer by a list that the holder names.
+
+### 2202. Which way a screen in the world faces is the person's, until it has to be read for a purchase
+
+`2027-01-01` · DECIDED · `#engine` `#overlay` · refs: 0024§11, O261
+
+- A screen that always faces the camera looks pinned to the glass. It now turns with the player no further than a head
+  does, seventy degrees to either side of where the body looks, and further only for those who can turn round.
+- While goods are in use it faces the player in any case: it holds their keys then, and nobody should have to walk
+  back into view to get them free.
+
+### 2203. What stands before a screen in the world can't be known from the game's picture without two hooks more
+
+`2027-01-01` · FACT · `#graceui` `#overlay` · refs: 0024§11, O65, G54
+
+- GraceUI draws after the game has finished its picture, and the game's depth isn't kept for it by then. Taking it
+  means listening to two more calls of the graphics driver's, which is the owner's to allow (GraceUI's G59).
+- What needs no hook: the Tarnished's own outline, from joints that EldenNet reads beside the camera, as up to sixteen
+  rods with round ends. It covers the case seen most, the player standing between the camera and the screen, and no
+  wall.
