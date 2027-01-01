@@ -4269,6 +4269,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     fight or a scene gives them back at once, and a talk opened again turns them again (WHY§2148).
     Later the same day: seen whole in the stand-in game, on a test package's files (WHY§2150); first in play with
     prealpha.24, on a character made for tests.
+    That noon (engine 3f1ec22b5, WHY§2158): 0.1.0-prealpha.24, with GraceUI 0.2.199, is with the owner. What it
+    is to show: whether they turn and turn back, whether the head follows, and that the game's own talk in between ends
+    cleanly.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5671,12 +5674,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Payloads carries the session's figures, and on GraceUI 0.2.158 a reaction has its wait beside its switch, Home is
     in two columns and a conversation is a transcript. On GraceUI 0.2.159 Playthrough is Named NPCs' first tab, there
     only for somebody met on the journey chosen (WHY§1680, WHY§1681).
-- j The game's own compass: shown or hidden, and moved to where the player wants it [next]
+- j The game's own compass: shown or hidden, and moved to where the player wants it [idea]
   - refs: O280, O101, PAGES§4.6
   - gives: the owner's wish of 2026-12-27, with their yes to EldenNet's writing these two values and nothing else.
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
+    Since 2027-01-01 it rests: the switch can't be held from outside, and no way to the compass's place is the same in
+    two rounds (packages 75 and 77). It is taken up again only if a reading finds one; a hook isn't covered by O280.
 - k A person's menu beside them in the world, and its rows in the prompt [active]
   - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
   - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
@@ -5720,6 +5725,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later that day (engine f071c51a6, WHY§2144): prealpha.22 stopped short in most talks when it read a person's list,
     so prealpha.23 with that mended takes its place with the owner. 480 replies show that people name what stands on
     their list once it is in the prompt; an entry that no line of ours covers is still denied or made up in part.
+    On 2027-01-01 (WHY§2151, WHY§2152): the key is built and answers every window in the stand-in game by the player's own
+    words, behind a switch of its own and in no package. Package 77 showed that the list hears by one of the two roads
+    that GraceUI covers, and what a list's window and a shop's are told by. Next: the first package that chooses, which
+    begins with a step down and up again and nothing chosen.
+    2027-01-01, the owner's round with prealpha.23: lists, goods, prices and pictures were read and shown, and eight
+    wishes came back (0024 §10): the key as a toggle, named in the hint; a screen of a fixed size in the world; the
+    camera while it or the chat box is open; sizes to set, three quarters of today's at first; buying and selling;
+    fewer kinds; nothing over the game's own menu. All of it goes into prealpha.25, buying and selling in two stages
+    (O286's note).
+    That noon (WHY§2157; engine wip/b39 6dee1a2b0): all eight are written, on GraceUI 0.2.201. A thing's "Buy in the
+    shop" and "Sell" open the game's own page by the game's own keys; a merchant's goods go by the game's own number,
+    where a count in play says that it is one to sort by. Its Windows round runs; then the package, on a character made
+    for tests.
 
 ### S15.2 GraceUI 0.6
 

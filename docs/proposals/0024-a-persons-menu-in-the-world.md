@@ -1,7 +1,8 @@
 # Proposal 0024: a person's menu beside them in the world
 
 *2026-12-27 · Asked for by the owner, by way of the Grace session. To find out first whether it can be done; nothing
-is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes.*
+is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes. The screen, the
+goods and the answers have been built since (§4, §6, §9), and §10 holds the owner's round with them.*
 
 ## 1. What the owner asked for
 
@@ -335,6 +336,102 @@ answers stay in the chat box; and whoever is asked and says nothing is told so b
 - **What chooses nothing** is taken up by the person in a few words, who then puts the choice to them again.
 - **When it can't be chosen for the player** the box says which answer to choose in the game's own window, and closes.
 - **The order of the taps** (`src/eldennet`'s line_pick.hpp): a look, one line up or down, a look, and so on; the
-  choice's tap once, on a fresh look at the right line. Whatever isn't as it was ends it. If the game's number of what was chosen isn't the wanted one, nothing is chosen for the
-  player again until the next start.
+  choice's tap once, on a fresh look at the right line. Whatever isn't as it was ends it. If the game's number of what
+  was chosen isn't the wanted one, nothing is chosen for the player again until the next start.
 - **Off** (`features.game_answers`) and on no page, until a reading in play has shown that the game's list hears a tap.
+
+*2027-01-01, the taps (GraceUI 0.2.198, ABI 1.29; `line_taps.hpp`; WHY§2151):*
+
+- **Three locks, one behind the other.** The part that taps is compiled in by an option of its own (`EN_ANSWERS`), and
+  the package's script refused every package that held it until a round had shown that GraceUI covers every road by which
+  the game's list hears a key. Since round 71 a test package may hold it, never a player's, and its README says what it
+  can cost. Then comes the player's switch in EldenNet, off at first, and last the player's leave in GraceUI
+  (Installed mods), off for every mod. Without that leave nothing is pressed: GraceUI says where it is given, and the
+  box says which answer to choose by hand.
+- **The keys** are the game's own at first: up, down, and E to choose. Which ones a player has set is not read yet; so a
+  trial begins with the question whether they were changed.
+- **Only where the window's kind is read.** The layout names the place in the game's image that a window's first word
+  leads to: a list's and a shop's since round 71. A window counts as a list only where that place is a list's, lines are
+  read where a list keeps them, and none where a question does. EldenNet's log has the place of every window seen, as a
+  number, so a class that isn't named yet is told by the next one in play.
+- **A question in the list's window.** One whose answers have words of their own is a list to the script as well, and
+  comes there. One of a plain yes and no has only been seen in a window of its own. Should one come in a list's window,
+  it is told when the way there leads to it, and the choice stays the player's; while one could stand there, nothing is
+  chosen from a list of two lines either.
+- **Where the way leads to none that fits,** something of the talk is otherwise than it was read. The one list with as
+  many lines is still told, and never chosen from. Held against 20,000 made-up talks, where the game shows a line less
+  than was read in one list of six: this rule and the one before it cut the wrong lists that count as certain from 802
+  to 222 in 120,000 windows, and leave 6 in a hundred of the right ones to the player's hand.
+- **Held against a game that takes its keys as Elden Ring is thought to:** the stand-in game reads its keyboard through
+  DirectInput once a frame, and its windows take their keys from there. Four windows in a row (a list, the question
+  behind it, the list behind that one, the first again) are answered by typed words, each within half a second once its
+  answer is settled, by one tap for each line on the way and one that chooses, and no key typed into the box reaches the
+  game.
+- **Broken off is over for good.** An answer belongs to the box in which it was said. When that box goes before the
+  choice is pressed (a fight, Escape, another talk), nothing more is pressed for it, and a box that opens again for the
+  same question begins without it.
+- **The question's box has the mouse, though no key opened it.** Nothing is pressed while the player's own keys, mouse
+  and pad still reach the game, so the box holds all three. Its pointer starts on the input row, where a stray click
+  does nothing. Every other box of ours that opens by itself goes on leaving the mouse to the game, and the mouse is the
+  game's again in the very step in which the question ends, by Escape or by itself.
+- **With the first package that chooses,** one sentence on the page Acts is no longer true as it stands ("nothing you
+  say can cost you an item, a quest or a character"). It has to say then that an answer given in words is the game's own
+  choice, and can be for good; and so has the setting's own help.
+
+*2027-01-01, what package 77 showed (round 71, docs/ops/probes/2026-11-22-l5.md on Lodestar's branch):*
+
+- **The list's places held** on a second person, a trader, and so did the lit line and the number of what was chosen.
+- **A question inside a talk came in the list's own window,** with two lines and one lit, at the foot of the screen.
+  Its two answers had words of their own, as the owner's picture shows. Round 66's had come in a window of its own, which
+  wasn't seen this time: its class is still to be read.
+- **No number means leaving.** It was 0 with one trader and 99 with another: the script gives it. And it may stand on
+  into the next person's talk, so it is no sign that the talk it was chosen in still goes on.
+- **The mouse moves the lit line.** So the line is looked at again before the key that chooses, and a light that was
+  moved by any hand but ours ends it all, as built.
+- **The chat box's keys stayed out of the list:** arrows and letters typed into our box, and the lit line stood still in
+  2,263 looks. So the list hears its keys by one of the two roads that GraceUI covers, DirectInput or the window's
+  messages. A tap is given on the first alone. If the list hears by the other, a tap does nothing: the light stays, and
+  our choice ends without one made. The first step of the package that chooses tells which: down, a look, and up again,
+  with nothing chosen.
+- **Which keys are up, down and choose** at first was told by no file of the round.
+
+## 10. The owner's round with prealpha.23
+
+*2027-01-01, in the owner's words:*
+
+> "some improvements could be made:
+> 1. make the N key to show NPC menu toggle action.
+> 2. show the N key to press to show NPC menu along with B when close to an NPC (and only when applicable (not all NPCs
+>    have NPC menu).
+> 3. the floating NPC menu keeps getting bigger as I move away from NPC whilst it's open. the size should be locked to
+>    NPC and should not get bigger (it should get smaller along with NPC, so GraceUI should be able to detect distance
+>    and keep the size adjusting to distance to keep it smaller, basically as if the floating NPC menu was an object in
+>    the world).
+> 4. allow camera operation with right mouse button held down whilst floating NPC menus is open (including purchasing,
+>    sell menu) and whilst the chatbox is open.
+> 5. Add UI size setting to chatbox. and add UI size setting for floating NPC menu (if not yet), make the default size
+>    the current's 75% (which will be shown as 100% in graceUI).
+> 6. I couldn't find the buy button, and could not access sell menu.
+> 7. The kinds were all over the place in purchase menu.
+> 8. The floating NPC menu persists through game UI."
+
+And from the round's notes: "change size with a slider in % (and also show an image next to the option what size it would
+look like)"; "some have only one items shown as a kind"; "only show N for characters that have a menu".
+
+What comes of it, in prealpha.25:
+
+- **The key** (1, 2) shows the screen and puts it away, a press each, for as long as the person is at hand; what the
+  setting says holds until the key is pressed. The hint names it beside the talk key, for those with a menu alone.
+- **Size** (3, 5): the screen has a fixed size in the world, so it grows smaller with the person. GraceUI draws it so;
+  EldenNet gives the number, from 50 to 200 %. The chat box has a size of its own, its letters, rows and width together.
+  At 100 % both are three quarters of what they were. Each slider has a small drawing beside it that follows it.
+- **The camera** (4): with the right button held, the mouse's movement is the game's, in the chat box and over the goods,
+  and nothing else of the mouse is. Ctrl held does the same in the chat box, as before.
+- **Under the game's own menu** (8) nothing stands beside anybody, and it is there again once that is closed.
+- **Kinds** (7): only those that the merchant has something of, and nine at most: tools, upgrades, key items, magic,
+  ashes, weapons, arrows, armour, talismans. In which order the game's own shop has the goods is being read.
+- **Buying and selling** (6), in two stages (O286's note of the same day). First a button opens the game's own page:
+  EldenNet presses the talk key where the game offers the talk with that very person, waits for their list, and has the
+  entry chosen as in §9. What is bought or sold there is the player's own press. When the key is pressed, and what could
+  go wrong: [the plan](../ops/spikes/2026-12-28-a-key-for-the-player.md), §10. The second stage buys from our screen,
+  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces.

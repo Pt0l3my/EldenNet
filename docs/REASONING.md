@@ -2166,6 +2166,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2148 | 2027-01-01 | Parts that each pass their tests can still fail together: a turn that never began again | FACT | `#engine` `#turn` `#method` |
 | 2149 | 2027-01-01 | Whether a reply offered or asked something is told by its words and by the thing that is wanted | METHOD | `#prompt` `#dialogue` |
 | 2150 | 2027-01-01 | Somebody turned in a whole talk of ours, on the files of a test package | FACT | `#game` `#testing` `#release` |
+| 2151 | 2027-01-01 | A choice that was broken off has to be over for good, not only while its box is away | METHOD | `#engine` `#game-ui` `#safety` |
+| 2152 | 2027-01-01 | What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading | FACT | `#engine` `#game-ui` `#method` |
+| 2153 | 2027-01-01 | Under Wine, exit code 0 is no proof that a program ended well | METHOD | `#testing` `#build` |
+| 2154 | 2027-01-01 | A moment that is held for us is begun when what we wait for is due, not when we want it | METHOD | `#engine` `#game-ui` `#graceui` |
+| 2155 | 2027-01-01 | The offer to talk has the number 7000, and can stand for less than a tenth of a second | FACT | `#game-ui` `#engine` `#testing` |
+| 2156 | 2027-01-01 | A state that we hear of late still holds at the first wake that hears of its end | METHOD | `#engine` `#game-ui` `#testing` |
+| 2157 | 2027-01-01 | What a round shows of a screen that stands in the world, and what eight wishes have in common | FACT | `#overlay` `#graceui` `#game-ui` `#testing` |
+| 2158 | 2027-01-01 | A stand-in that sets a place twice in a frame makes a fault that the game doesn't have | METHOD | `#testing` `#engine` |
 
 ## Entries
 
@@ -30843,6 +30851,10 @@ still names the person or the place.
   don't, and 57 of the 4,490 in all other talks. What it misses is answered as before.
 - For Lore: what a person wants back is found by the word that stands in `seeks`. Somebody who says "needle" where the
   notes say "sewing things" is missed.
+- Later (2027-01-01): held against 68 exchanges out of the owner's own rounds, read on this machine alone. The rule lent
+  the sentence in 7; six more had an offer worded otherwise ("should they need", "no need of my", "you'll need a",
+  "gladly mend your"). Four signs were added (engine wip/b39), and it is 13 now. Not one of the 4,649 test replies holds
+  such a wording, so they say nothing of false alarms by these four: only the next rounds do.
 
 ### 2150. Somebody turned in a whole talk of ours, on the files of a test package
 
@@ -30859,3 +30871,131 @@ still names the person or the place.
 - The stand-in's body does what we think the game does. Whether the head follows, whether the feet look right, and
   what a line of the game's does to somebody who is held turned, only the game shows: prealpha.24's first steps.
 - A test package that can write says so in its README, in a part that stands only where that file is in the package.
+
+### 2151. A choice that was broken off has to be over for good, not only while its box is away
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#safety` · refs: O286, 0024§9, WHY§2136
+
+- The plan for the taps has a table of all that must stop one. Held against the code, line by line, each had its stop;
+  one of them could end again. A fight shuts the box in which the answer was said, and the core forgets the choice. The
+  part that taps only waited for a box of ours that holds the player's keys, for up to five seconds. A box opened anew
+  within that time would have let it go on, and choose what was said before the fight.
+- The answer is now tied to the box it was said in: once that one has gone, it is over, and nobody's later box brings it
+  back. Only a choice whose tap was already taken is followed to what the game says of it.
+- Each stop had a test, and none of them had a stop that passes. Where something waits on a condition, the test worth
+  writing is the one in which the condition goes and comes back.
+- FACT, from the first run against the stand-in game: nothing was pressed at all. A box of ours that opens by itself
+  leaves the mouse to the game, the part that taps waits until keyboard, mouse and pad are all held, and so it waited out
+  its five seconds each time. Each part had passed its own tests; the wait between them had none. The question's box now
+  takes the mouse, and gives it back in the step in which the question ends.
+
+### 2152. What the game leaves standing is no sign that a talk goes on; a way that leads elsewhere is a sign of a wrong reading
+
+`2027-01-01` · FACT · `#engine` `#game-ui` `#method` · refs: O286, WHY§2095, 0024§9, docs/ops/probes/2026-11-22-l5.md (Lodestar's round 71)
+
+- The number of the entry chosen last in a person's list stood on into the next person's talk: 99, for leaving a
+  trader's list, all through a question of somebody else's. EldenNet took such a number for a talk that still goes on,
+  for as long as the player stayed near. After a visit to a trader nobody else would have turned to the player, and
+  their list would have been read on. It counts now only in the talk in which it was chosen, and for ten seconds at most
+  once no menu is over the game.
+- A question inside a talk came in the list's own window, with the list's class. I took it for one of a plain yes and no
+  and built a rule for those there. The owner's picture says otherwise: its answers had words of their own, and then it
+  is a list to the script too. So no plain one has been seen in a list's window yet.
+- Quarry played 20,000 made-up talks against the code, with the truth known. The larger hole was another one: where the
+  way there is known and no list on it fits, the only other list with as many lines was taken for certain. That the way
+  leads elsewhere is itself the sign that something was read wrongly. It is told now, and never chosen from.
+- Each rule had fitted every talk seen until then, one trader's and one question. What a place or a number means was
+  read off one person; the second person is the test, and made-up ones by the thousand are another. So each new round is
+  read for what it says against a rule that already stands, not only for what it was sent out to find.
+
+### 2153. Under Wine, exit code 0 is no proof that a program ended well
+
+`2027-01-01` · METHOD · `#testing` `#build` · refs: WHY§210, `tests/fakegame/harness.py`, `BUILD.md`
+
+- Grace's finding, tried here with a program that dies in each way on order (Wine 9.0). A fault of its own gives a code:
+  an access violation 5, `abort` 3, a trap 29, the stack's end 1, `TerminateProcess` the low byte. A signal that ends it
+  outside its own code gives 0, as SIGSEGV and SIGILL from outside do; SIGKILL and SIGTERM give 137 and 143.
+- So a death in a graphics driver or in the C library beneath Wine passes for a good end, and the launcher reports the
+  game's the same way, as `kind=clean`. The harness asks for the last line of both now: the launcher's `finish` and the
+  stand-in game's `end`. A suite's run is judged by doctest's `Status: SUCCESS!`, not by its code.
+- Whether an earlier run passed so can't be told: the output of a run that passes isn't kept. Most cases ask for the
+  game's `end` or for what stands near it, and the suites were read by their last line.
+
+### 2154. A moment that is held for us is begun when what we wait for is due, not when we want it
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#graceui` · refs: O286, GraceUI D530, `docs/ops/spikes/2026-12-28-a-key-for-the-player.md` §10
+
+- A choice in the game's list needs one look at the lit line while nothing of the player's can reach the game. In a box
+  opened with the pad the mouse still does, so GraceUI holds it back: for 150 ms, not longer for asking again, and with
+  half a second's rest before the next.
+- Asked for as soon as the choice is wanted, that fails each time where looks come 200 ms apart: the choice is wanted
+  just after a look, and the next one comes when GraceUI has let go. It would have shown on a slow PC alone, as a choice
+  that never comes. Begun at most 110 ms before the next look is due, it holds for every distance up to 240 ms.
+- FACT: what a mod names to GraceUI may be 256 bytes long. EldenNet's list would have had 255 with the talk key's name,
+  and GraceUI refuses a mod whose list is longer: then nothing of ours is drawn at all. It reads the names for the words
+  on its Installed mods page and for the keys that the player allows, and for nothing else, so two small ones go unsaid
+  now. A test keeps 20 bytes free.
+
+### 2155. The offer to talk has the number 7000, and can stand for less than a tenth of a second
+
+`2027-01-01` · FACT · `#game-ui` `#engine` `#testing` · refs: Lodestar 47, O286, WHY§1157, `docs/ops/spikes/2026-12-28-a-key-for-the-player.md` §10
+
+- Lodestar read the 22 recordings that are still there anew. The kind of act offered is 7000 in 204 stretches, all of them
+  with words on the screen and a character at hand. 1810 and 1800 (37 stretches, no character at hand) are LIKELY a
+  grace's. 7030 came once, and is LIKELY the one of a body that can only be looked at. 0 stands with no words on the
+  screen; all ones between offers.
+- Three times 7000 and 0 followed each other with nothing between, beside one person in the open: once 7000 for 0.09 s,
+  then 0 for 4.2 s, the player standing still. So one look that has the offer doesn't say that it will be there when a key
+  arrives. EldenNet's own press of the talk key asks for two looks in a row, and for the number, the words on the screen
+  and the right person in the newer one.
+- Not known: whether the key ever did something else while 7000 stood. The recordings hold no keys. Package 78 asks.
+- METHOD, from the same day: a test's stand-in that passes on only the fields of the kinds it knows turns a new kind into
+  an empty one. The test of a tap's end read zeros on Windows, where alone it runs, and the fault was the stand-in
+  GraceUI's. A stand-in's branch for "anything else" should hand over the whole.
+
+### 2156. A state that we hear of late still holds at the first wake that hears of its end
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#testing` · refs: O286, GraceUI D540, WHY§2154, `src/eldennet/src/line_taps.cpp`
+
+- While the player turns the camera under our box, the mouse moves the lit line of the game's list, and our answer waits.
+  With a plain flag, "turning or not", a random test chose a line that nobody meant: the turn had ended between two
+  wakes, the newest look at the list was from before its end, and the light had gone on after that look.
+- The rule: at the wake that hears of the end, the state counts once more, and only a look from after that wake is used.
+  A turn so short that its beginning and its end come in the same wake has to be told by whoever gets the events.
+- It was found in 3,000 made-up courses with turns of 20 to 600 ms, none of them strange; the written cases had all passed.
+  After it none chose wrongly. What ends by hand now is a turn that begins in the very moment of the choosing key, for
+  that key isn't pressed twice.
+
+### 2157. What a round shows of a screen that stands in the world, and what eight wishes have in common
+
+`2027-01-01` · FACT · `#overlay` `#graceui` `#game-ui` `#testing` · refs: O285, O286, 0024§10, WHY§2144
+
+- The owner played prealpha.23 in 34 minutes: nine of ten steps came out as written, and the tenth could not be played.
+  The reading held: nine lists of two people, goods with prices and how many are left, sixteen pictures with none
+  missing, the same question answered in other words. What failed was all in how it is used.
+- A screen that keeps its size on the display grows against the person as the player walks away. It was built so to be
+  readable from afar, and read as a fault: what stands beside somebody is taken for a thing in the world. Every picture
+  and test of ours had the camera at one distance. From now on the log tells the distance and the angle at each opening.
+- The stand-in game's goods were few and of every kind, so nobody saw that a real merchant's twenty goods fall into
+  eighteen kinds of the game's with one or two in each. A list's shape has to be tried with a real person's numbers.
+- A screen that shows something and can do nothing with it is asked for the rest at once. "Sell" among the entries was a
+  button that only made him talk. What leads to a page of the game's own has to lead there, or not to be a button.
+- The screen gave way to the game's talk and its lists, and stayed over the game's own menu, which is no talk. What
+  hides one of our surfaces is better asked of the game ("is a page of yours up?") than listed case by case.
+
+### 2158. A stand-in that sets a place twice in a frame makes a fault that the game doesn't have
+
+`2027-01-01` · METHOD · `#testing` `#engine` · refs: O261, WHY§2150
+
+- A packed case of prealpha.24, a whole talk with somebody who turns (O261), was red in five of some twenty runs, and
+  only while the machine had other work. In two of them the person was let go in the middle of the talk and turned again
+  a second later; in two others one look of ten thousand found a heading that was neither ours nor the one from before.
+- Both came from our stand-in game. It put that person on the far ring first and then in the middle of the player's
+  circle, in one frame: a look between the two read ten metres, and who is more than eight metres off is given back. And
+  it read the body's heading and wrote the same value back: where ours came in between, ours was undone for a frame.
+- The stand-in now writes each place once, and doesn't write back what it has only read. The rule was known from the foe
+  ahead (the same file, with the same comment), and was not looked for in the next one who is placed by hand.
+- What took long was that the log said *that* somebody was given back and not *why*. It says so now (`why=`, one word of
+  a closed list): a rule that ends something names itself in the log.
+- A case that is red now and then is asked under load and many times over, with each run's whole log kept: twice the
+  red run's log was gone when it was wanted.

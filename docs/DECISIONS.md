@@ -7001,6 +7001,13 @@ game may switch it straight back on and nothing is seen; the compass may stay hi
 the packages on turning people and on a merchant's list. It does not cover moving the compass, any other part of the
 HUD, a call or a hook, nor the change in EldenNet itself: each is a question of its own.
 
+*Note (2027-01-01).* The setting isn't built for now. Three packages looked for a way: the switch is set by the game
+again in every frame, and a 0 from outside came too late in 598 of 598 tries (round 70); what draws the compass is found, but no
+way to it was the same in two rounds (round 71), so a write could hit something else. What is left is a hook, which this
+yes doesn't cover (see the note above), or a second compass of GraceUI's own beside the game's, which isn't what was
+asked for. Should a later reading package find a way that is the same each time, this entry holds as it was decided.
+docs/ops/spikes/2026-12-25-first-writes.md §10.9, §11.6.
+
 ## O281
 
 **Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
@@ -7203,6 +7210,21 @@ does not answer within 10-15 seconds, then prompt the NPC to explain there is a 
 in the chat box as ever, and after 12 seconds of silence before an open question the person says in their own words that
 there is something to choose, and what. Settled by us: they say it once a question, and the time stands still while the
 player types.
+
+*Note (2027-01-01).* What was to be seen first has been seen (package 77, round 71): with the chat box open and arrows
+and letters typed into it, the lit line of the game's list was the same in all 2,263 looks. So every road by which the
+list hears a key is one that the filter covers. The mouse does move the lit line, and a list, a shop and the menus each
+have a kind that can be read; a question can come in the list's own window. Which keys are up, down and choose isn't told
+by any file, so the first step of the package that chooses is a move down and back up, with nothing chosen.
+
+*Note (2027-01-01, the owner after their round with prealpha.23).* Buying and selling from the floating screen are asked
+for: "I couldn't find the buy button, and could not access sell menu", and in the round's notes "I had no runes with this
+character so I wanted to sell some, so I can buy something, but I couldn't because I am locked out." So they are covered
+from now on, by this entry's own road and no other: single keys through GraceUI's filter, in the game's own windows, with
+no write, no call and no hook, tried on a character made for tests, with what can go wrong told beforehand. A fourth key
+comes with it, the one the game itself shows for talking. First, a button leads into the game's own page, where the player
+buys or sells by hand (prealpha.25). Then, once a reading package has shown what the shop has lit and how its box for the
+number of pieces reads, "Buy" on our screen does the whole purchase, behind a switch of its own. Proposal 0024 §10.
 
 ## O287
 
