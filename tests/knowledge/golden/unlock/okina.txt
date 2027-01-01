@@ -1072,7 +1072,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1111,7 +1111,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1159,7 +1159,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1200,7 +1200,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1225,7 +1225,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1285,7 +1285,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1319,7 +1319,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1384,7 +1384,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1417,7 +1417,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1574,7 +1574,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s0 v1 lore.places.limgrave.caves#groveside
@@ -1655,7 +1655,7 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now

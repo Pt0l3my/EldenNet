@@ -1028,8 +1028,8 @@ known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 known topic rumour s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 known topic rumour s0 text lore.places.altus.plateau#lux
@@ -1526,7 +1526,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1586,7 +1586,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1654,7 +1654,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1704,7 +1704,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1737,7 +1737,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1854,7 +1854,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1902,8 +1902,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
 + known topic fact s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 + known topic fact s0 text lore.places.caelid.redmane_castle#host
@@ -2007,7 +2007,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -2123,7 +2123,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -2170,8 +2170,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
 + known topic fact s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 + known topic fact s0 text lore.places.caelid.redmane_castle#host
@@ -2265,7 +2265,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -2440,7 +2440,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -2478,8 +2478,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
 + known topic fact s0 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 + known topic fact s0 text lore.places.caelid.redmane_castle#host
@@ -2596,7 +2596,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now

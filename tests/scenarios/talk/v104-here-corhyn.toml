@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["where the folk dance without end"]
+prompt_has = ["wear flowers on their hoods and dance without end"]
 
 [[step]]
 do = "esc"

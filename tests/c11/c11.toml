@@ -161,8 +161,8 @@ events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fa
 holds = ["You remember of this:\n- They claim to have killed the lord of the castle. (their word, and it proved true)"]
 [probe.arm_holds]
 known = ["You remember of this:",
-         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
-         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
+         "- The Tarnished killed the one who ruled Stormveil Castle; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled Stormveil Castle."]
 
 [[probe]]
 code = "prov2"
@@ -175,8 +175,8 @@ events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fa
 holds = ["You remember of this:\n- They claim to have killed the lord of the castle. (their word, and it proved true)"]
 [probe.arm_holds]
 known = ["You remember of this:",
-         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
-         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
+         "- The Tarnished killed the one who ruled Stormveil Castle; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled Stormveil Castle."]
 
 # ---- A claim only claimed ----
 

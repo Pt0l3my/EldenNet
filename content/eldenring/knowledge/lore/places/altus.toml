@@ -32,7 +32,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant", "mad women", "women with the flowers"]
   near    = ["village", "dance", "dancing"]
   lexicon = ["Dominula"]
-  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
+  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and dance without end. Strangers are warned away."
 
   # B28: a landmark.
   [[entry.part]]
@@ -312,7 +312,7 @@ id      = "lore.places.altus.rule"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus"]
+topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus", "ruled the plateau", "ruled altus", "lord of altus"]
 near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
 src     = ["lore-note:places.altus.rule"]
 lexicon = ["Altus", "Plateau", "Leyndell"]
