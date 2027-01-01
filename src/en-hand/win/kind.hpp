@@ -1,6 +1,6 @@
 // What the kinds of eldennet-hand.dll share (hand.hpp): the game's memory, the lock under which the callers and the
-// file's own thread leave each other copies, and that thread, which alone looks and writes (dll.cpp). Each kind is a source of its own beside this one, in the file only
-// where the build chose it (EN_HAND_LINES, EN_HAND_TURN).
+// file's own thread leave each other copies, and that thread, which alone looks and writes (dll.cpp). Each kind is a
+// source of its own beside this one, in the file only where the build chose it (EN_HAND_LINES, EN_HAND_TURN).
 #pragma once
 
 #include <windows.h>
