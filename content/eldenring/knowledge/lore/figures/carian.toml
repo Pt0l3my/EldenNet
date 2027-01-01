@@ -23,7 +23,7 @@ review  = "A1-the-late-state-audit"
 
   [[entry.part]]
   id      = "queen"
-  topics  = ["rennala", "rules the academy", "rule the academy", "rules raya lucaria", "runs the academy", "leads the academy", "head of the academy", "in charge of the academy", "rules liurnia", "rule liurnia", "queen of liurnia"]
+  topics  = ["rennala", "rules the academy", "rule the academy", "rules raya lucaria", "runs the academy", "leads the academy", "head of the academy", "in charge of the academy", "rules liurnia", "rule liurnia", "queen of liurnia", "headmaster"]
   looks   = ["tall", "lady", "big", "hat", "floating", "library", "sad", "pale", "full"]
     [[entry.part.version]]
     when    = ["true"]

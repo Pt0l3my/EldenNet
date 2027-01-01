@@ -18,7 +18,7 @@ text    = "Sheep, deer and boar run wild over the open country, and no one herds
 
   [[entry.part]]
   id      = "wary"
-  topics  = ["hunting", "hunt", "charging boar"]
+  topics  = ["go hunting", "good hunting", "hunt for food", "hunting for food", "hunt here", "hunting here", "to hunt", "hunt animals", "hunt deer", "charging boar"]
   text    = "The herds scatter at the sound of a rider, but a boar will turn and charge."
 
   # B91.

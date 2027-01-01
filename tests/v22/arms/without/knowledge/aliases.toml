@@ -110,8 +110,8 @@ topic = "erdtree"
 
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
-         "what war", "happened to this land", "happened to the land", "happened to this world", "war that broke",
-         "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
 topic = "shattering"
 
 [[alias]]
@@ -283,7 +283,8 @@ says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "w
 topic = "trade"
 
 [[alias]]
-says  = ["troops", "guards", "knights"]
+says  = ["troops", "knights", "the guards", "these guards", "those guards", "any guards", "your guards",
+         "guards here", "guards there", "many guards", "guards and", "are guards", "who guards the", "who guards this"]
 topic = "soldiers"
 
 [[alias]]

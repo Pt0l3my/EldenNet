@@ -1,0 +1,99 @@
+# V127: is a short question ("By whom?") answered better when the lines of the turn before stay in the prompt (B232)?
+# docs/lore/reviews/V127 on docs/lore holds the plan and its bars. The arm `without` has aliases.toml with an empty list
+# `back`, and so nothing stays for such a question, as before B232.
+#   eldennet-engine eval --set tests/v127/v127.toml --jobpack <folder>
+schema = 1
+name = "v127"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v127-short-questions"
+code = "boc"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-boc.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "fia"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-fia.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "hewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-hewg.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "blaidd"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-blaidd.toml"
+turns = [2]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "irina"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-irina.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "ranni"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-ranni.toml"
+turns = [3]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "iji"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-iji.toml"
+turns = [5]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "gideon"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-gideon_ofnir.toml"
+turns = [4]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "gowry"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-gowry.toml"
+turns = [4]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v127-short-questions"
+code = "kale"
+kind = "test_question"
+scenario = "../scenarios/talk/v127-kale.toml"
+turns = [4]
+arms = ["positive", "without"]
+repeat = 10
