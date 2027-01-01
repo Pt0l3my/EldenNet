@@ -5722,6 +5722,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later that day (engine f071c51a6, WHY§2144): prealpha.22 stopped short in most talks when it read a person's list,
     so prealpha.23 with that mended takes its place with the owner. 480 replies show that people name what stands on
     their list once it is in the prompt; an entry that no line of ours covers is still denied or made up in part.
+    On 2027-01-01 (WHY§2151, WHY§2152): the key is built and answers every window in the stand-in game by the player's own
+    words, behind a switch of its own and in no package. Package 77 showed that the list hears by one of the two roads
+    that GraceUI covers, and what a list's window and a shop's are told by. Next: the first package that chooses, which
+    begins with a step down and up again and nothing chosen.
 
 ### S15.2 GraceUI 0.6
 
