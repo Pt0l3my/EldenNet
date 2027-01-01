@@ -193,6 +193,9 @@ struct JobFile {
   // [seek] uses: places of one object, in bytes; which of the game's functions reach two of them, and what they do there
   // (lodestar.hpp's uses()), found once when the round begins. Places and lengths go into the log, and no code.
   std::vector<std::uint32_t> uses;
+  // [seek] part, beside `uses`: where a part of the same object stands, and a byte within it; who sets that byte, where they
+  // are handed the part alone (lodestar.hpp's SettersFound). Told as `uses` is.
+  std::optional<std::array<std::uint32_t, 2>> part;
   // [seek.marker]: the numbers behind the menus' pointer that go with the marker of a list or a question that stands open
   // (the same search, led by the presses): the first of four presses in a row, from 1, and the line the marker stands on
   // after each of them. Beside `turns` (and no place) it is a switch's: what goes with the game's HUD being shown (1) and

@@ -3150,11 +3150,23 @@ class Round {
     static constexpr std::array<std::string_view, lodestar::Function::kKinds> kKind{"together", "sets", "part"};
     if (uses_ == nullptr) {
       const std::uint64_t began = s_.sys->now_us();
-      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses));  // lives for the process
+      std::optional<lodestar::PartByte> part;
+      if (job_->part) part = lodestar::PartByte{(*job_->part)[0], (*job_->part)[1]};
+      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses, part));  // for the process
       Line all("read");
       all.word("stage", "uses").num("places", job_->uses.size());
       for (std::size_t k = 0; k < kKind.size(); ++k) all.num(kKind[k], uses_->met[k]);
       log(all.num("told", uses_->functions.size()).num("ms", (s_.sys->now_us() - began) / 1000));
+      if (part) {
+        const lodestar::SettersFound& p = uses_->part;
+        log(Line("read").word("stage", "part").hex("place", part->part).hex("byte", part->byte).num("takers", p.takers)
+                .num("handed", p.handed).num("tables", p.tables).num("indirect", p.indirect).num("setters", p.setters.size())
+                .num("more", p.more));
+        for (const lodestar::Setter& o : p.setters) {  // (64 at most: the log has room for 512)
+          log(Line("read").word("stage", "setter").hex("fn", o.at).num("bytes", o.length).hex("whole", o.whole).word("how", kHow[o.how])
+                  .num("depth", o.depth).num("table", o.from_table ? 1 : 0).hex("from", o.from));
+        }
+      }
       return;
     }
     // Some lines at a look: the log has room for 512 that wait to be written, and drops what comes when it is full.
@@ -3162,7 +3174,7 @@ class Round {
       const lodestar::Function& f = uses_->functions[uses_next_];
       const std::size_t row = uses_row_++;
       if (row == 0) {
-        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0)
+        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0).hex("whole", f.whole)
                 .num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more).num("calls", f.calls)
                 .num("callers", f.callers.size()));
       } else if (row <= f.uses.size()) {

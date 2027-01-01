@@ -235,6 +235,18 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       out.uses.push_back(place);
     }
   }
+  if (const toml::array* const part = seek.array("part", false)) {
+    const std::string where = seek.where("part");
+    if (out.uses.empty()) errors.add(where, "needs uses");
+    if (part->size() != 2) {
+      errors.add(where, "must be 2 numbers: where the part stands in the object, and a byte within it");
+    } else {
+      // (The part's place is four bytes in the code, as those of `uses` are; its first bytes are its table's.)
+      const auto at = toml_read::integer_of(*part->get(0), toml_read::indexed(where, 0), errors, 0x80, 0xFFFFF);
+      const auto byte = toml_read::integer_of(*part->get(1), toml_read::indexed(where, 1), errors, 8, 0xFFFF);
+      if (at && byte) out.part = std::array{static_cast<std::uint32_t>(*at), static_cast<std::uint32_t>(*byte)};
+    }
+  }
   if (const toml::table* marker = seek.table("marker", false)) {
     Table m(*marker, seek.where("marker"), errors);
     const auto from = m.integer("from", true, 1, kMaxMarks);
