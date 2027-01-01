@@ -16,6 +16,9 @@ const std::optional<WindowSeen>& WindowLook::look(const proto::Ui& ui, std::uint
   } else if (same && chosen) {  // gone with the choice: its lines as they were last
     seen_->chosen = chosen;
     seen_->at = at_ms;
+  } else if (const bool next = seen_ && !seen_->chosen && ui.talk_window_number == seen_->id + 1;
+             next && chosen && at_ms < seen_->at + kGoneMs) {
+    seen_->after = chosen;
   } else if (seen_ && (!same || at_ms >= seen_->at + kGoneMs)) {
     seen_.reset();
   }
@@ -77,7 +80,7 @@ void LineTaps::take(const LinePick::In& in, const Ask& ask) {
     told.tapped = a.now;
     out = pick_.step(told);
   }
-  if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_};
+  if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_, pick_.chose(), pick_.said()};
 }
 
 std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, Hand hand, bool stands,

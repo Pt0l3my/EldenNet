@@ -478,7 +478,8 @@ KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went f
               "changed": "it was another window by then", "lost": "the light didn't go where it was sent",
               "player": "broken off: a key of the player's, the box closed, a fight",
               "refused": "the player hasn't allowed it in GraceUI", "late": "out of time",
-              "wrong": "another line was chosen"}
+              "wrong": "another line was chosen",
+              "page": "chosen, and the game's next page was up before it said which line"}
 # What became of a page of the game's own that the player asked for from our screen or in words (en-core's way_in.hpp).
 WAYS_ENDED = {"chosen": "the entry found on their list and chosen", "far": "the game offers no talk from there",
               "by_hand": "left to the player's hand", "gone": "a fight, a menu, the switch or the talk's end came "
@@ -555,6 +556,8 @@ def windows(run):
 
     keys = [f for k, f, _ in run if k == "own_answer"]
     over = [f for f in keys if f.get("what") == "over"]
+    # A shop's page is up in the same moment as its line is chosen: the list's window went, and no line was seen chosen.
+    over = [dict(f, how="page") if f.get("how") == "gone" and f.get("chose") == "1" else f for f in over]
     if keys:
         taps, ms = [number(f, "taps") for f in over], sorted(number(f, "ms") for f in over if f.get("how") == "done")
         s = (f"The game's own keys pressed for the player: {sum(f.get('what') == 'begun' for f in keys)} answers begun, "
@@ -563,6 +566,10 @@ def windows(run):
         lost = counts([f for f in keys if f.get("what") == "tap"], "how", TAPS_LOST)
         if lost:
             said.append(f"Taps that came to nothing: {lost}.")
+        other = sum(f.get("how") == "page" and f.get("said") == "other" for f in over)
+        if other:
+            said.append(f"The number that stood there with the next page up was another than the wanted line's {times(other)}: "
+                        "to be looked at.")
         if any(f.get("how") == "wrong" for f in over):
             said.append("The game chose another line than the one that was lit for the player: what is known of its window "
                         "is wrong, and no more was pressed until the next start.")

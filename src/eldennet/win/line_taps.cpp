@@ -199,7 +199,8 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
     };
     if (const auto end = a.taps.step(seen, {holds.keys, holds.turns}, a.stands, now, ask)) {
       log(Line("own_answer").word("what", "over").num("id", end->id).word("how", en::shell::to_string(end->how))
-              .num("taps", end->taps).num("ms", end->ms).word("why", word_of(a.said)));
+              .num("taps", end->taps).flag("chose", end->chose).word("said", en::shell::to_string(end->said))
+              .num("ms", end->ms).word("why", word_of(a.said)));
       if (const auto told = en::shell::told(end->how)) out = en::core::CoreInput::Chosen{end->id, *told};
     }
   });
