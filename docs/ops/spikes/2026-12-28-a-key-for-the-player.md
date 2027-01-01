@@ -23,6 +23,8 @@ So a press can be checked before and after it, and that is what this plan rests 
 Three actions and no other: one line up, one line down, choose. Never the key that goes back, never the talk key, and
 nothing on a page of goods, where the key that chooses would buy.
 
+*Later (2027-01-01):* the talk key too, once, for one thing alone: §10. The rest stands.
+
 It has to be the key as the player has set it. Where the game keeps the player's own keys is not found yet. Until it
 is, a trial can only use the game's default layout, and its sheet asks the tester whether they have changed theirs.
 
@@ -134,3 +136,36 @@ step above two minutes. Each part only if the one before went well:
 | Whether GraceUI's filter can answer "this key is held", for how long, and with what limit of its own | Grace |
 | The player's own keys: where the game keeps them | Lodestar, later; not needed for a trial with the default layout |
 | The owner's yes to the way, and then to the package | Engine asks |
+
+## 10. The talk key, once (2027-01-01)
+
+The owner, after playing prealpha.23: "I couldn't find the buy button, and could not access sell menu." A button on our
+screen leads to the game's own page: the game's talk with that person is opened by its own key, their list comes as it
+always does, and the line is chosen in it as in §4. What is bought or sold on that page is the player's own press.
+
+**When it is pressed.** All of this at once, on a look at the game no more than 150 ms old; otherwise not at all:
+
+- the game itself offers a talk, by the number that the build's table names for one. The same key lifts an item, opens a
+  door and rests at a grace, and those offers have other numbers. A build whose table names none presses nothing;
+- the offer is on the screen, and is with the very person whose entry was pressed;
+- no window of a talk is up;
+- our own screen holds the player's keys, and is still the one on which the button was pressed.
+
+**Once.** Whatever comes of it, it isn't pressed again for the same wish. If the offer doesn't stand within two seconds,
+or the game does nothing with the key, a line of ours says which key and which entry to take by hand.
+
+**How we know that it worked.** The offer goes and the person speaks, or a window of a talk comes up. That somebody
+speaks is not enough: what people call out by themselves leaves the offer where it is (round 34).
+
+**What could go wrong, in plain words.**
+
+- The game's offer changes within that tenth of a second, and the key does what the new offer says: an item is picked up,
+  a door is opened. At a grace the player would rest, which brings the enemies back.
+- The person begins with something else than their list, such as words that belong to a quest. The talk is then the
+  player's, as if they had pressed the key themselves, and nothing is chosen in it.
+- The player has another key for talking. Then the key that we press does whatever they have put on it. Until the game's
+  own settings can be read, this works for the default keys alone, and the page and the sheet of steps have to say so.
+
+**Built** behind the same switch as the choosing, off at first and only in a build that has it; tried on 20,000 made-up
+courses, and in the stand-in game once the button is there. What is missing: the number of a talk's offer (Lodestar), an
+action of its own in GraceUI's filter (Grace), and the button (Engine).

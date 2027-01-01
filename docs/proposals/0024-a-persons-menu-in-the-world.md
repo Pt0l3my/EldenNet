@@ -432,5 +432,6 @@ What comes of it, in prealpha.25:
   ashes, weapons, arrows, armour, talismans. In which order the game's own shop has the goods is being read.
 - **Buying and selling** (6), in two stages (O286's note of the same day). First a button opens the game's own page:
   EldenNet presses the talk key where the game offers the talk with that very person, waits for their list, and has the
-  entry chosen as in §9. What is bought or sold there is the player's own press. The second stage buys from our screen,
+  entry chosen as in §9. What is bought or sold there is the player's own press. When the key is pressed, and what could
+  go wrong: [the plan](../ops/spikes/2026-12-28-a-key-for-the-player.md), §10. The second stage buys from our screen,
   and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces.
