@@ -242,6 +242,17 @@ std::size_t trailing(std::span<const std::string> said, std::span<const std::str
   return said.size() - kept;
 }
 
+// Whom a word that points may mean (Lore's B138): "he" and "she" a person, "it" none, "they" a person or what is many.
+enum class Points { Nobody, He, She, It, They };
+
+Points points_at(std::string_view word) {
+  if (word == "he" || word == "him" || word == "his") return Points::He;
+  if (word == "she" || word == "her" || word == "hers") return Points::She;
+  if (word == "it" || word == "its") return Points::It;
+  if (word == "they" || word == "them" || word == "their" || word == "theirs") return Points::They;
+  return Points::Nobody;
+}
+
 // What a line of the Tarnished's is read with: the names, the search words, and every word that is no slip of either.
 struct Reading {
   const NameSpelling& names;
@@ -250,12 +261,15 @@ struct Reading {
   std::span<const std::vector<std::string>> idioms;
   std::span<const std::vector<std::string>> own_life{};
   std::span<const std::vector<std::string>> own_thing{};
+  std::span<const std::vector<std::string>> titles{};  // the encyclopedia's: a name may be made of everyday words
+  std::span<const std::vector<std::string>> whole{};   // `whole_names`, such as "great rune"
 
   // What the Tarnished tells of their own life asks for nothing of the land (Lore's B225): of "My mother was a tailor"
   // nothing is left but the names in it, and of "I had a dog, and we fought a troll" the dog alone is taken out. What
-  // is asked stays whole: "My mother is sick, where can I find a healer?" keeps its second half.
-  [[nodiscard]] std::string of_the_land(std::string_view line) const {
-    std::string out;
+  // is asked stays whole: "My mother is sick, where can I find a healer?" keeps its second half. And where the question
+  // points back at what was told ("I grew up on tales of dragons. Are there any left?"), `meant` gets that (B239).
+  [[nodiscard]] std::string of_the_land(std::string_view line, std::string* meant = nullptr) const {
+    std::string out, told;
     for (std::size_t from = 0; from < line.size();) {
       const std::size_t to = std::min(line.find_first_of(".?!;\n", from), line.size());
       const bool asked = to < line.size() && line[to] == '?';
@@ -264,7 +278,14 @@ struct Reading {
       for (std::size_t at = 0; at <= said.size();) {
         const std::size_t comma = std::min(said.find(',', at), said.size());
         const std::string_view clause = said.substr(at, comma - at);
-        out += asks(clause) || (asked && comma == said.size()) ? std::string(clause) : names_of(clause, life);
+        if (asks(clause) || (asked && comma == said.size())) {
+          if (meant != nullptr && points_back(topic_words(clause))) *meant = told;
+          out += clause;
+        } else {
+          const std::string left = names_of(clause, life);
+          if (topic_words(left).size() < topic_words(clause).size()) told += std::string(clause) + ".";
+          out += left;
+        }
         if (comma < said.size()) out += ',';
         at = comma + 1;
       }
@@ -297,6 +318,31 @@ struct Reading {
            (!words.empty() && std::find(kAsking.begin(), kAsking.end(), words.front()) != kAsking.end());
   }
 
+  // Whether a question means what stands before it: "Can it be cured?", "Who is that?", "Are there any left?". "He" and
+  // "she" are the people of that life, of whom nobody here knows anything.
+  static bool points_back(const std::vector<std::string>& words) {
+    static constexpr auto kThat = std::to_array<std::string_view>({"that", "this", "those", "these"});
+    static constexpr auto kIs = std::to_array<std::string_view>(
+        {"is", "was", "are", "were", "can", "could", "will", "would", "true", "so", "real", "right",
+         "things"});
+    static constexpr auto kAny = std::to_array<std::string_view>({"any", "one", "ones", "some"});
+    static constexpr auto kLeft = std::to_array<std::string_view>(
+        {"left", "more", "here", "there", "around", "near", "nearby", "myself"});
+    static constexpr auto kKnown = std::to_array<std::string_view>({"know", "seen", "heard", "met", "fought"});
+    const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+    // "Do you like them?" asks about the one spoken to, and "Have you seen one?" about the thing.
+    const bool known = std::ranges::any_of(words, [&](const std::string& w) { return among(kKnown, w); });
+    if (among(words, "you") && !known) return false;
+    for (std::size_t k = 0; k < words.size(); ++k) {
+      const Points to = points_at(words[k]);
+      const bool last = k + 1 == words.size();
+      if (to == Points::It || to == Points::They) return true;
+      if (among(kThat, words[k]) && (last || among(kIs, words[k + 1]))) return true;
+      if (among(kAny, words[k]) && (last || among(kLeft, words[k + 1]))) return true;
+    }
+    return false;
+  }
+
   // The clause without what is of their own life: all but its names, or the two words after a phrase of `own_thing`.
   [[nodiscard]] std::string names_of(std::string_view clause, bool life) const {
     std::vector<std::string_view> pieces;
@@ -327,6 +373,16 @@ struct Reading {
     }
     for (std::size_t i = 0; i < words.size(); ++i) {
       if (names.is_name(words[i])) out_of[of[i]] = false;
+    }
+    // "We used to pray to the Two Fingers": a name of several words stays as "Godrick" does (B239).
+    for (const auto& list : {titles, whole}) {
+      for (const std::vector<std::string>& name : list) {
+        if (name.size() < 2) continue;
+        for (std::size_t i = 0; i + name.size() <= words.size(); ++i) {
+          if (!same_phrase(name, std::span<const std::string>(words).subspan(i, name.size()))) continue;
+          for (std::size_t n = 0; n < name.size(); ++n) out_of[of[i + n]] = false;
+        }
+      }
     }
     std::string left;
     for (std::size_t i = 0; i < pieces.size(); ++i) {
@@ -507,17 +563,6 @@ struct WholeNames {
   }
 };
 
-// Whom a word that points may mean (Lore's B138): "he" and "she" a person, "it" none, "they" a person or what is many.
-enum class Points { Nobody, He, She, It, They };
-
-Points points_at(std::string_view word) {
-  if (word == "he" || word == "him" || word == "his") return Points::He;
-  if (word == "she" || word == "her" || word == "hers") return Points::She;
-  if (word == "it" || word == "its") return Points::It;
-  if (word == "they" || word == "them" || word == "their" || word == "theirs") return Points::They;
-  return Points::Nobody;
-}
-
 // The words for the one spoken to.
 constexpr auto kYou = std::to_array<std::string_view>(
     {"you", "your", "yours", "yourself", "yourselves", "youre", "youve", "youll", "youd"});
@@ -570,7 +615,7 @@ std::string without_likes(std::string_view said) {
   bool none = false;  // whether the sentence has said "nothing" or "never" so far
   for (std::size_t k = 0; k < words.size(); ++k) {
     const std::string w = plain(words[k]);
-    none = (none && !first(k)) || among(kNone, w);
+    none = (none && !first(k)) || (among(kNone, w) && words[k].back() != ',');  // "No, he's louder than a dog"
     const std::string last = k > 0 ? plain(words[k - 1]) : std::string();
     const bool likened =
         w == "than" ? !none : w == "like" && !among(kWants, last) && !among(kSort, last) && (k == 0 || !seems(k - 1));
@@ -1385,12 +1430,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_};
-  const Spoken newest(n > 0 ? reading.of_the_land(talk.player[n - 1]) : std::string(), aliases_, &reading, leave);
+  const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_, book_names_, whole_names_};
+  std::string meant;  // what the newest line tells of the Tarnished's own life, where its question points back at it
+  const Spoken newest(n > 0 ? reading.of_the_land(talk.player[n - 1], &meant) : std::string(), aliases_, &reading,
+                      leave);
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) {
     older.emplace_back(reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
   }
+  if (!meant.empty()) older.emplace_back(meant, aliases_, &reading, leave);
   older.emplace_back(without_likes(talk.npc_last), aliases_, &reading, leave);
   // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it,
   // as it was said: "I had a dream about my mother" is no short line, though nothing of it is left to search by.

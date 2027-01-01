@@ -220,7 +220,7 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
-    Why grace was taken from the Tarnished's forebears, folk do not know.
+    Why grace was taken from the Tarnished's forebears, and why they were sent away, folk do not know.
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
@@ -553,7 +553,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
+    Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its
+    lake.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -801,7 +802,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
+    Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its
+    lake.
 
 == godrick @ late_on
 = as @ fresh
