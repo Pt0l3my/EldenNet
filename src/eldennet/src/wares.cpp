@@ -19,32 +19,60 @@ namespace {
 
 static_assert(std::size(Wares::Note{}.things) == proto::kItemKinds + 1);
 
+// The kinds the player turns between: fewer than the game's own windows have, for a merchant has little of most of them
+// (the owner, 2027-01-01). In the grid's order.
+enum class Shelf : std::uint8_t { Tools, Upgrades, Keys, Magic, Ashes, Weapons, Arrows, Armour, Talismans };
+struct ShelfWords {
+  Shelf shelf;
+  std::string_view id;     // in the grid
+  std::string_view label;  // over its goods; and in its place, until it has a picture, so a short one
+};
+constexpr std::array<ShelfWords, 9> kShelves{{
+    {Shelf::Tools, "tools", "Tools"},
+    {Shelf::Upgrades, "upgrades", "Upgrades"},
+    {Shelf::Keys, "keys", "Key items"},
+    {Shelf::Magic, "magic", "Magic"},
+    {Shelf::Ashes, "ashes", "Ashes"},
+    {Shelf::Weapons, "weapons", "Weapons"},
+    {Shelf::Arrows, "arrows", "Arrows"},
+    {Shelf::Armour, "armour", "Armour"},
+    {Shelf::Talismans, "talismans", "Talismans"},
+}};
+static_assert(std::ranges::all_of(kShelves, [](const ShelfWords& w) {
+  return &w - kShelves.data() == static_cast<std::ptrdiff_t>(w.shelf);
+}));
+
 struct TabWords {
   WareTab tab;
-  std::string_view label;  // over its goods; and in its place, until it has a picture, so a short one
-  std::string_view one;    // what one of them is
+  Shelf shelf;
+  std::string_view one;  // what one of them is
 };
 constexpr std::array<TabWords, proto::kWareTabs.size()> kTabs{{
-    {WareTab::Tools, "Tools", "Tool"},
-    {WareTab::Spirits, "Spirits", "Spirit ashes"},
-    {WareTab::Crafting, "Crafting", "Crafting material"},
-    {WareTab::Upgrading, "Upgrades", "Upgrade material"},
-    {WareTab::Keys, "Key items", "Key item"},
-    {WareTab::Sorceries, "Sorceries", "Sorcery"},
-    {WareTab::Incantations, "Incantations", "Incantation"},
-    {WareTab::WarAshes, "Ashes of war", "Ash of war"},
-    {WareTab::Melee, "Weapons", "Weapon"},
-    {WareTab::Ranged, "Ranged", "Ranged weapon or catalyst"},
-    {WareTab::Ammunition, "Arrows", "Arrows and bolts"},
-    {WareTab::Shields, "Shields", "Shield or torch"},
-    {WareTab::Head, "Head", "Head armour"},
-    {WareTab::Body, "Body", "Body armour"},
-    {WareTab::Hands, "Hands", "Hand armour"},
-    {WareTab::Legs, "Legs", "Leg armour"},
-    {WareTab::Talismans, "Talismans", "Talisman"},
-    {WareTab::Notes, "Notes", "Note"},
+    {WareTab::Tools, Shelf::Tools, "Tool"},
+    {WareTab::Spirits, Shelf::Ashes, "Spirit ashes"},
+    {WareTab::Crafting, Shelf::Tools, "Crafting material"},
+    {WareTab::Upgrading, Shelf::Upgrades, "Upgrade material"},
+    {WareTab::Keys, Shelf::Keys, "Key item"},
+    {WareTab::Sorceries, Shelf::Magic, "Sorcery"},
+    {WareTab::Incantations, Shelf::Magic, "Incantation"},
+    {WareTab::WarAshes, Shelf::Ashes, "Ash of war"},
+    {WareTab::Melee, Shelf::Weapons, "Weapon"},
+    {WareTab::Ranged, Shelf::Weapons, "Ranged weapon or catalyst"},
+    {WareTab::Ammunition, Shelf::Arrows, "Arrows and bolts"},
+    {WareTab::Shields, Shelf::Weapons, "Shield or torch"},
+    {WareTab::Head, Shelf::Armour, "Head armour"},
+    {WareTab::Body, Shelf::Armour, "Body armour"},
+    {WareTab::Hands, Shelf::Armour, "Hand armour"},
+    {WareTab::Legs, Shelf::Armour, "Leg armour"},
+    {WareTab::Talismans, Shelf::Talismans, "Talisman"},
+    {WareTab::Notes, Shelf::Tools, "Note"},
 }};
 static_assert(std::ranges::all_of(kTabs, [](const TabWords& t) { return &t - kTabs.data() == static_cast<std::ptrdiff_t>(t.tab); }));
+
+// Which shelf a good stands on; none: under "All goods" alone.
+const ShelfWords* shelf_of(const Wares::Good& g) {
+  return g.tab ? &kShelves[static_cast<std::size_t>(kTabs[static_cast<std::size_t>(*g.tab)].shelf)] : nullptr;
+}
 
 // "1,240"
 std::string figure(std::uint64_t n) {
@@ -252,8 +280,12 @@ void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
   }
   unread_ = false;
   counts_.more = told.got == WaresTold::Got::More;
-  // Kind after kind: the order of the tabs, and what has none at the end.
-  std::ranges::stable_sort(coming_, {}, [](const Good& g) { return g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(); });
+  // Shelf after shelf, and on one kind after kind; what has none at the end.
+  std::ranges::stable_sort(coming_, {}, [](const Good& g) {
+    const ShelfWords* s = shelf_of(g);
+    return s != nullptr ? std::pair{static_cast<std::size_t>(s->shelf), static_cast<std::size_t>(*g.tab)}
+                        : std::pair{kShelves.size(), std::size_t{0}};
+  });
   const bool changed = !known_ || coming_ != goods_;
   goods_ = std::exchange(coming_, {});
   const bool first = !std::exchange(known_, true);
@@ -310,7 +342,7 @@ void Wares::held(std::optional<std::uint32_t> runes) {
 }
 
 void Wares::turn(std::string_view tab) {
-  if (tab == tab_ || (tab != kAll && std::ranges::find(proto::kWareTabs, tab) == proto::kWareTabs.end())) return;
+  if (tab == tab_ || (tab != kAll && std::ranges::find(kShelves, tab, &ShelfWords::id) == kShelves.end())) return;
   tab_ = std::string(tab);
   ++turns_;
   body_new_ = body_now_ = true;
@@ -319,7 +351,8 @@ void Wares::turn(std::string_view tab) {
 std::vector<const Wares::Good*> Wares::under(std::string_view tab) const {
   std::vector<const Good*> out;
   for (const Good& g : goods_) {
-    if (tab == kAll || (g.tab && to_string(*g.tab) == tab)) out.push_back(&g);
+    const ShelfWords* s = shelf_of(g);
+    if (tab == kAll || (s != nullptr && s->id == tab)) out.push_back(&g);
   }
   return out;
 }
@@ -406,9 +439,13 @@ void Wares::make_body() {
   if (runes_) at["note"] = figure(*runes_);
   at["tab"] = tab_;
   json& tabs = at["tabs"] = json::array({{{"id", kAll}, {"label", "All goods"}}});
-  for (const TabWords& t : kTabs) {
-    json one = {{"id", to_string(t.tab)}, {"label", t.label}};
-    for (const Good* g : under(to_string(t.tab))) {  // its sign is the first of its goods with a picture
+  for (const ShelfWords& t : kShelves) {
+    const std::vector<const Good*> there = under(t.id);
+    // Only what holds something, and the open one, whose last good may have gone while the player looks at it. With all
+    // of it on one shelf there is nothing to turn to.
+    if (t.id != tab_ && (there.empty() || there.size() == goods_.size())) continue;
+    json one = {{"id", t.id}, {"label", t.label}};
+    for (const Good* g : there) {  // its sign is the first of its goods with a picture
       if (const auto cell = cell_of(*g)) {
         one["picture"] = *cell;
         break;

@@ -131,7 +131,9 @@ constexpr bool steps_hold_pause() noexcept { return false; }
 static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
               en::shell::kJourneyPictures.hi == en::overlay::Pictures::kMaxLimit);
 // The chat box's in settings.toml are the box's own (surfaces.hpp, proposal 0012 §3.6).
-static_assert(en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
+static_assert(en::shell::kChatSize.lo == en::overlay::surfaces::kBoxSizePct.lo &&
+              en::shell::kChatSize.hi == en::overlay::surfaces::kBoxSizePct.hi &&
+              en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
               en::shell::kChatWidth.hi == en::overlay::surfaces::kBoxWidthPct.hi &&
               en::shell::kChatRows.lo == en::overlay::surfaces::kBoxRowsRange.lo &&
               en::shell::kChatRows.hi == en::overlay::surfaces::kBoxRowsRange.hi &&
@@ -318,6 +320,7 @@ void fill_view(const Shell& s, const en::core::Core& core, const en::proto::Worl
 // The chat box's settings as the surfaces take them (proposal 0012 §3.6).
 en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) noexcept {
   en::overlay::surfaces::BoxStyle b;
+  b.size_pct = c.size;
   b.width_pct = c.width;
   b.rows = c.rows;
   b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
@@ -604,6 +607,7 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
     to = static_cast<std::uint32_t>(e.number);
     return true;
   };
+  if (e.key == "chat.size") return whole(en::shell::kChatSize, c.size);
   if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
   if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
   if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
@@ -675,6 +679,7 @@ void keep_place(SpaceState& st, std::uint64_t now) {
 // §3.6: the gear's sheet sets the same keys as their page (their one home), and they are kept as the pages' edits are.
 void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint64_t now) {
   en::shell::ChatBoxSettings& c = st.chat;
+  c.size = b.size_pct;
   c.width = b.width_pct;
   c.rows = b.rows;
   c.text_size = static_cast<std::uint8_t>(static_cast<std::uint32_t>(b.text) % en::shell::kChatTextSizes.size());
@@ -685,16 +690,18 @@ void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint6
   c.attach_x = static_cast<std::uint8_t>(b.attach_x);
   c.attach_y = static_cast<std::uint8_t>(b.attach_y);
   const std::string size(en::shell::kChatTextSizes[c.text_size]);
+  st.space.set_value("chat.size", c.size);
   st.space.set_value("chat.width", c.width);
   st.space.set_value("chat.rows", c.rows);
   st.space.set_value("chat.text_size", size);
   st.space.set_value("chat.opacity", c.opacity);
   st.space.set_value("chat.times", c.times);
-  for (const char* key : {"chat.width", "chat.rows", "chat.opacity"}) {
+  for (const auto& [key, value] : {std::pair{"chat.size", c.size}, std::pair{"chat.width", c.width},
+                                   std::pair{"chat.rows", c.rows}, std::pair{"chat.opacity", c.opacity}}) {
     en::shell::SettingsEdit e;
     e.key = key;
     e.is_number = true;
-    e.number = key[5] == 'w' ? c.width : key[5] == 'r' ? c.rows : c.opacity;
+    e.number = value;
     st.edits[key] = std::move(e);
   }
   en::shell::SettingsEdit text;

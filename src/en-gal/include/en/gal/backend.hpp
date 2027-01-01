@@ -1055,6 +1055,7 @@ class ErBackend final : public proto::GameBackend {
   std::vector<ParamProof> params_;  // one a table, in the layout's order
   std::uint32_t talk_windows_ = 0;  // both stand while a talk's window is up, a list or a question; 0: not named
   std::uint32_t grace_menu_ = 0;    // and this one beside them while it is a grace's own menu
+  std::uint32_t menu_pages_ = 0;    // the open kinds' bits of the game's own pages; 0: the main menu isn't named
   std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;

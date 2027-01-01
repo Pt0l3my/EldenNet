@@ -204,6 +204,9 @@ struct Ui {
   // pictures of a test's panel (O265), which are never taken under one. Empty where it was not read or the build names
   // neither. No recording carries it.
   std::optional<bool> name_page;
+  // One of the game's own pages is up: the main menu, one of its pages, the map, a grace's menu. What stands in the
+  // world beside somebody goes for as long (the owner, 2027-01-01). Empty as name_page is.
+  std::optional<bool> menu_page;
   // The number that a talk's script gave the entry chosen last in a person's list, from the choice on, through a shop,
   // the entry's words and the list that comes back after them (WHY§2095); kNoEntry while a list is up with nothing
   // chosen, and from a question inside a talk on, its answer included; 0 when neither was (rounds 56, 63 and 64; a

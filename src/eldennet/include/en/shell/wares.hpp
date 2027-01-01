@@ -5,10 +5,10 @@
 // - **A shop is wanted, then shown.** From open() on its goods are read, over the ring to the game's thread
 //   (en/proto/wares_read.hpp), so that they are at hand when the player asks for them. Their words and their pictures
 //   are read only while it is shown, the open tab's first, and let go when it closes.
-// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its flag,
-//   and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
-// - **As the game's window has them** (what the owner showed of it, LIKELY for the rest): "All goods" and a tab for each
-//   kind, those that the merchant has nothing of too; the goods kind after kind, and within one in the table's own order.
+// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its
+//   flag, and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
+// - **By kinds**: "All goods" and a tab for each kind that the merchant has something of, fewer kinds than the
+//   game's own windows have (the owner, 2027-01-01); the goods kind after kind, and within one in the table's own order.
 // - **A picture is asked of the devkit's reader** (a process of its own), once for each number and one after the other.
 //   Its cell stays its own while the shop is open; the sheet is given when something new is on it, at most every
 //   kWaresSheetMs, and a row names its cell from then on: until then the grid shows the good's name.

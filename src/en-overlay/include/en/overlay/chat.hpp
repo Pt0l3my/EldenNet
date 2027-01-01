@@ -62,7 +62,7 @@ inline constexpr std::string_view kNameSkip = "Skip the page";
 // Held, it shows what somebody near can be asked, on the screen beside them (beside.hpp).
 inline constexpr std::uint32_t kKeyMenu = 0x4E;  // VK 'N', beside the talk key
 inline constexpr std::string_view kActionMenu = "their-menu";
-inline constexpr std::string_view kNameMenu = "Show what they can be asked (hold)";
+inline constexpr std::string_view kNameMenu = "Show or hide the menu beside them";
 // The chat box's pad chord (NPC §5.6, O11; GraceUI D204): D-pad Up, the anchor, then View (XInput's BACK).
 inline constexpr std::uint32_t kTalkChord = GRACEUI_PAD_CHORD(0x0001u, 0x0020u);
 
@@ -316,6 +316,7 @@ class Surfaces {
   void take_wake(SurfacesReport& report);
   void take_display(const GraceUiConnectAnswer& answer) noexcept;
   void describe_talk();
+  void describe_menu();
   void release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason);
   GraceUiStatus take_input(bool mouse, GraceUiInputAnswer& a);
   // The rollback choice's panel: made at its first use (so that a session without a choice makes no panel for it),
@@ -551,7 +552,9 @@ class Surfaces {
   beside::When beside_when_ = beside::When::Talk;
   beside::Stand* stand_ = nullptr;
   std::uint32_t menu_ = 0;
-  bool menu_held_ = false;
+  beside::Asked menu_asked_;  // what its key said last
+  bool menu_up_ = false;      // the screen is wanted by the last model: it shows, or does with its first place
+  std::string menu_words_;    // the key as the player bound it, for the hint; none: unbound, or no screen
   std::string beside_list_;
   beside::Who beside_who_;
   // The goods there: whether GraceUI has pictures for a list, the list as last given to us, whether it is what the screen
@@ -564,6 +567,7 @@ class Surfaces {
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;
+  surfaces::MenuKey last_hint_menu_;
   std::uint64_t pressed_ = 0;   // the last talk key's poll
   bool pressed_by_key_ = true;  // ... and whether its key pressed it (not the pad chord alone), as far as GraceUI says
   bool hotkey_by_ = false;      // GraceUI says what pressed a hotkey (has_cap("hotkey-by"), ABI 1.7, D243)

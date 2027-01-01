@@ -288,7 +288,9 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
     const std::string where = "chat." + key;
-    if (key == "width") {
+    if (key == "size") {
+      if (const auto n = r.count(v, where, kChatSize)) s.chat.size = *n;
+    } else if (key == "width") {
       if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = *n;
     } else if (key == "rows") {
       if (const auto n = r.count(v, where, kChatRows)) s.chat.rows = *n;
@@ -804,6 +806,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   text("debug.log_level", to_string(s.log_level));
   number("journey.pictures", s.journey_pictures);
   text(overlay::kSearchModelKey.data(), kSearchModels[s.bigger_search ? 1 : 0]);
+  number("chat.size", s.chat.size);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);

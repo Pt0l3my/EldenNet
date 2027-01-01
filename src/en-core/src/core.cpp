@@ -2015,6 +2015,7 @@ void Core::person_menu(Outputs& out) {
   m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
   if (m.name.empty()) return;
   m.at_hand = last_->ui.offer_at_hand == m.body;
+  m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
     if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;

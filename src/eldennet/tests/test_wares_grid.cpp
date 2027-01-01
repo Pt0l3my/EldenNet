@@ -166,9 +166,7 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(first.at("note") == "1,240");
   CHECK(first.at("tab") == "all");
   const std::vector<std::string> tabs = ids(first.at("tabs"));
-  REQUIRE(tabs.size() == 1 + proto::kWareTabs.size());  // those that the merchant has nothing of too
-  CHECK(tabs[0] == "all");
-  CHECK(tabs[1] == "tools");
+  CHECK(tabs == std::vector<std::string>{"all", "tools", "keys", "arrows"});  // what the merchant has something of
   // Kind after kind, and within one as the table has them.
   CHECK(ids(first.at("rows")) == std::vector<std::string>{"g101", "g103", "g106", "g102"});
   CHECK(first["rows"][0].at("label") == "Copper kettle");
@@ -199,7 +197,7 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
     const json& all = s.last().at("tabs");
     return std::ranges::find_if(all, [&](const json& t) { return t.at("id").get<std::string>() == tab; })->value("picture", -1);
   };
-  CHECK(sign("ammunition") == 3);
+  CHECK(sign("arrows") == 3);
   CHECK(sign("tools") == 0);
   CHECK(sign("keys") == -1);
   CHECK(sign("all") == -1);
@@ -220,24 +218,38 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(s.sheets.size() <= 4);
 }
 
-TEST_CASE("wares: a tab has its own goods, and one with none says so") {
+TEST_CASE("wares: a tab has its own goods, and the open one stays when its last is gone, and says so") {
   Stall s;
   s.w.open(100, 199, "Tinker's wares", s.now);
   s.w.show(true, s.now);
   s.run(1000);
   s.w.turn("nowhere");
-  s.w.turn("ammunition");
+  s.w.turn("arrows");
   s.step();
-  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(s.last().at("tab") == "arrows");
   CHECK(ids(s.last().at("rows")) == std::vector<std::string>{"g102"});
   s.things[1].offered = false;
   s.run(kWaresLookMs + 500);
-  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(s.last().at("tab") == "arrows");
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing of this kind.");
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "arrows"});
+  s.w.turn("all");  // turned away from it: gone
+  s.step();
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
 }
 
-TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an empty shop says so") {
+TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to") {
+  Stall s;
+  for (auto& t : s.things) t.tab = WareTab::Head;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all"});
+  CHECK(s.last().at("rows").size() == 4);
+}
+
+TEST_CASE("wares: every kind stands on one of nine tabs, those of a tab together, and an empty shop says so") {
   Stall s;
   s.things.clear();
   for (std::uint32_t i = 0; i < proto::kWareTabs.size(); ++i) {  // the last kind first
@@ -248,14 +260,25 @@ TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an 
   s.w.show(true, s.now);
   s.run(500);
   CHECK(s.last().at("title") == "Wares");
-  CHECK(s.last()["rows"][0].at("id") == "g117");
-  CHECK(s.last()["rows"][17].at("id") == "g100");
-  for (const std::string& id : ids(s.last().at("tabs"))) {
+  const std::vector<std::string> all = ids(s.last().at("rows")), tabs = ids(s.last().at("tabs"));
+  CHECK(all.size() == 18);
+  CHECK(all[0] == "g117");  // the tools first
+  CHECK(tabs == std::vector<std::string>{"all", "tools", "upgrades", "keys", "magic", "ashes", "weapons", "arrows",
+                                         "armour", "talismans"});
+  std::vector<std::string> one_after_the_other;
+  for (const std::string& id : tabs) {
     s.w.turn(id);
     s.step();
     CHECK(s.last().at("tab") == id);
-    CHECK(s.last().at("rows").size() == (id == "all" ? 18 : 1));
+    if (id == "all") continue;
+    CHECK_FALSE(s.last().at("rows").empty());
+    std::ranges::copy(ids(s.last().at("rows")), std::back_inserter(one_after_the_other));
   }
+  CHECK(one_after_the_other == all);
+  s.w.turn("armour");
+  s.step();
+  CHECK(ids(s.last().at("rows")) ==
+        std::vector<std::string>{"g105", "g104", "g103", "g102"});  // head, body, hands, legs
   s.w.turn("all");
   s.things.clear();
   s.run(kWaresLookMs + 500);

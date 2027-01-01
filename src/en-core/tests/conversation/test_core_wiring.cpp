@@ -484,6 +484,7 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
     o = s.feed(in(w));
     CHECK(o.ui.person.has_value() == !up);
   }
+  CHECK_FALSE(o.ui.person->covered);
   const auto tracks = std::ranges::find_if(o.game, [](const proto::GameCommand& c) {
     return std::holds_alternative<proto::GameCommand::SetTracked>(c.payload);
   });
@@ -495,6 +496,16 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   CHECK(o.ui.person->name == o.ui.chat.partner);
   CHECK(o.rows_want == proto::ChrHandle{0x500});
   CHECK(o.ui.chat.offers == std::vector<std::string>{"See the lamps", "Ask after the ford"});
+  // The game's own menu over the talk is told, by the HUD's state or by the page's own: nothing is beside them then.
+  for (const int over : {1, 2, 0}) {
+    s.t += 250;
+    proto::WorldSnapshot w = with_keeper(test::world(s.t));
+    if (over == 1) w.ui.hud = proto::HudState::ShowAll;
+    w.ui.menu_page = over == 2;
+    o = s.feed(in(w));
+    REQUIRE(o.ui.person);
+    CHECK(o.ui.person->covered == (over != 0));
+  }
 
   o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"See the lamps"}}});
   REQUIRE(o.requests.size() == 1);
