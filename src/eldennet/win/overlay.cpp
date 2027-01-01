@@ -1314,7 +1314,10 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       (void)o.answer_later(space->space);
       devkit_tiles(space->space, o, now);
       if (step.page_refused != GRACEUI_OK && step.page_refused != link->page_refused) {
-        log(Line("page").word("refused", "publish_or_answer").num("status", step.page_refused), LogLevel::Warn);
+        Line said("page");
+        said.word("refused", "publish_or_answer").num("status", step.page_refused);
+        if (!step.refused_topic.empty()) said.word("topic", step.refused_topic).num("bytes", step.refused_bytes);
+        log(said, LogLevel::Warn);
       }
       link->page_refused = step.page_refused;
     }
