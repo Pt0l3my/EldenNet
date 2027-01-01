@@ -429,6 +429,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b206 = e.id.starts_with("lore.customs.counsel.");
     const bool b209 = e.id == "lore.customs.trade.prices";
     const bool b213 = e.id.starts_with("lore.powers.lessons.");
+    const bool b214 = e.id.starts_with("lore.things.wares.");
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -451,6 +452,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b207 ? "B207-what-a-newcomer-asks"
                         : b209 ? "B209-what-it-costs"
                         : b213 ? "B213-what-the-lessons-do"
+                        : b214 ? "B214-what-the-wares-are-for"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -787,6 +789,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.keys_and_tokens.memory_stones", "lore.things.keys_and_tokens.rune_arcs",
                    "lore.things.keys_and_tokens.bell_bearings",
+                   "lore.things.wares.for_the_road", "lore.things.wares.for_makers", "lore.things.wares.arms",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
