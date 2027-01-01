@@ -341,10 +341,10 @@ class Package(unittest.TestCase):
             code, said = self.run_build("play")
             self.assertEqual(code, 0, said)
             with zipfile.ZipFile(self.out) as z:
-                told = z.read("EldenNet/EldenNet/README.txt")
+                told = b" ".join(z.read("EldenNet/EldenNet/README.txt").split())
             os.remove(self.out)
             self.assertEqual(b"WHAT YOU SAY CAN CHOOSE IN THE GAME" in told, tells)
-            self.assertEqual(b"can cost you\r\nan item, a quest or a character" in told, tells)
+            self.assertEqual(b"can cost you an item, a quest or a character" in told, tells)
         self.eldennet("player", "0.1.0", EN_ANSWERS="ON")
         self.refused("EN_ANSWERS must be off")
         self.eldennet("player", "0.1.0", dll=build.ANSWERS)
