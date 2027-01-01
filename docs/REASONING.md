@@ -2220,6 +2220,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2202 | 2027-01-01 | Which way a screen in the world faces is the person's, until it has to be read for a purchase | DECIDED | `#engine` `#overlay` |
 | 2203 | 2027-01-01 | What stands before a screen in the world can't be known from the game's picture without two hooks more | FACT | `#graceui` `#overlay` |
 | 2204 | 2027-01-01 | What the player carries is believed as a whole list, or not at all | METHOD | `#engine` `#gal` `#wares` |
+| 2205 | 2027-01-01 | What a player tells of their own past reaches the replies: 99 of 100 right, 49 before | FACT | `#lore` `#prompt` `#measuring` |
+| 2206 | 2027-01-01 | A thing said with its place was taken for the best-known one of its kind | FACT | `#lore` `#search` |
+| 2207 | 2027-01-01 | What the player would sell is asked for in words that wares are asked for too | FACT | `#engine` `#core` `#wares` |
+| 2208 | 2027-01-01 | No sanitizer sees a std::array written past its end inside another object | METHOD | `#engine` `#testing` |
+| 2209 | 2027-01-01 | A head is named to the other sessions only once it was built | METHOD | `#engine` `#process` |
+| 2210 | 2027-01-01 | The Tarnished's outline is thirteen rods, and it is whole or not there | DECIDED | `#engine` `#gal` `#overlay` |
 
 ## Entries
 
@@ -31570,3 +31576,59 @@ docs/proposals/0018-the-games-talk-taken-over.md
   rise by the sum, and with a sum of nothing a right sale and none at all look the same.
 - Still leads, held back from a release by the layout: the number that each thing keeps of its own, and which entry of a
   talk opens the page for selling.
+
+### 2205. What a player tells of their own past reaches the replies: 99 of 100 right, 49 before
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: V130, B239, B240
+
+- Two models, ten questions, 400 replies. Five of the questions begin with the player's own past, and five ask for
+  lines that are new or newly found. As shipped 192 of 200 are right and none is wrong; before, 66 were right and 29
+  wrong.
+- Only "How long has the war lasted?" fell short, on one model: "long past" was taken for a length of time. A line
+  that says something is over says "ended".
+
+### 2206. A thing said with its place was taken for the best-known one of its kind
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B241, B228, B220
+
+- "Castle" alone means the one everybody speaks of, and that is meant. But "the castle in the snow" found it too, in
+  65 of 80 tries with six such phrases. The phrases are now names read whole. A side of the sky stays out of the list:
+  what lies "in the south" depends on where the speaker stands.
+
+### 2207. What the player would sell is asked for in words that wares are asked for too
+
+`2027-01-01` · FACT · `#engine` `#core` `#wares` · refs: O285, O286, 0024§11, WHY§2204
+
+- "Can I sell you something?" opens the player's own things; "What can you offer me?" asks for the other's. My first
+  signs took the second for the first, and "Take your hands off me." as well. Quarry found it by trying both versions
+  on the same lines before any package.
+- So each sign of selling needs the thing ("this", "my sword") or a plain wish to sell, and a sentence with "no" in it
+  sells nothing. Sixteen lines that don't sell stand in the tests beside those that do.
+
+### 2208. No sanitizer sees a std::array written past its end inside another object
+
+`2027-01-01` · METHOD · `#engine` `#testing` · refs: WHY§2207
+
+- A sixth kind was added to an enum, and a count by kind still had five places: the sixth went into the number behind
+  it. Every suite was green, and neither GCC's nor Clang's sanitizers said anything (Quarry tried it with this fault).
+- The sanitizers' builds now have libstdc++'s own checks as well (`_GLIBCXX_ASSERTIONS`), which stop there. And a count
+  of an enum's kinds stands beside the enum, where an array takes its size from it.
+
+### 2209. A head is named to the other sessions only once it was built
+
+`2027-01-01` · METHOD · `#engine` `#process` · refs: WHY§1076, WHY§2207
+
+- I pushed a merge and named it to three sessions while its build still ran. It didn't compile, Lore lost time finding
+  out why, and two others had begun on it.
+- A holding branch may be pushed at any time. In a message a head stands only with what was built and run on it.
+
+### 2210. The Tarnished's outline is thirteen rods, and it is whole or not there
+
+`2027-01-01` · DECIDED · `#engine` `#gal` `#overlay` · refs: 0024§11, O285, WHY§2203, WHY§2063
+
+- From the joints of the common body (Lodestar's 677 looks, each length within 10 mm): head, chest, pelvis, shoulders,
+  hips, arms and legs, each a rod with round ends and a radius of our own for a body with its clothes.
+- Every rod is held to the lengths it can have and to a place near the feet, and one that fails takes the outline with
+  it: a half body would cut holes into the screen that nobody could explain. The log counts how each look ended.
+- The foot's own joint isn't certain, so the leg goes on past the calf by the length that is missing.
+- It is read in the same moment as the camera and the heads, and only while the screen beside somebody is up.
