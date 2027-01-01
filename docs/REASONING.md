@@ -31657,3 +31657,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   first.
 - An entry's words are now known as the game's before the line is taken. For a rule of this kind the test begins with the
   shortest way to the line, with nothing shown before it.
+- *Later, 2027-01-01:* there was a second way, found by Quarry by reading: an entry that waited for its turn as the talk
+  ended came back in the next box as the player's draft. Joined with what the player typed behind it, it was no longer
+  the entry word for word, and was kept. An entry now waits only as what it is and is gone with its talk. So a rule that
+  compares whole lines holds only where such a line can't be joined with another before it is asked.
