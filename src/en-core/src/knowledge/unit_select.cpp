@@ -282,14 +282,18 @@ struct Reading {
 
   // Players leave the question mark out: a clause asks where it begins as a question does, or says what is wanted.
   static bool asks(std::string_view clause) {
-    static const std::vector<std::vector<std::string>> kWanting = {
-        {"looking", "for"}, {"search", "of"}, {"searching", "for"}, {"i", "need"}, {"i", "seek"}, {"help", "me"}};
+    using Two = std::array<std::string_view, 2>;
+    static constexpr auto kWanting = std::to_array<Two>(
+        {{"looking", "for"}, {"search", "of"}, {"searching", "for"}, {"i", "need"}, {"i", "seek"}, {"help", "me"}});
     static constexpr auto kAsking = std::to_array<std::string_view>(
         {"who", "whose", "what", "where", "when", "why", "how", "which", "is", "are", "was", "were", "do", "does",
          "did", "can", "could", "will", "would", "should", "shall", "may", "have", "has", "any", "tell", "show",
          "know"});
     const std::vector<std::string> words = topic_words(clause);
-    return tells_of(words, kWanting) ||
+    const auto said = [&](const Two& p) {
+      return std::search(words.begin(), words.end(), p.begin(), p.end()) != words.end();
+    };
+    return std::any_of(kWanting.begin(), kWanting.end(), said) ||
            (!words.empty() && std::find(kAsking.begin(), kAsking.end(), words.front()) != kAsking.end());
   }
 
