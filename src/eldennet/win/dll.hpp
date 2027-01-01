@@ -91,7 +91,8 @@ void set_start() noexcept;
 // logger starts, so a second copy never writes to the shared log (ARCH §3.2). ----
 void log(const en::shell::Line& line, en::shell::LogLevel level = en::shell::LogLevel::Info) noexcept;
 void set_log_level(en::shell::LogLevel level) noexcept;
-// Starts T11 on `folder`\`name`.log (rotated past 1 MiB, one older kept): eldennet in the game, dashboard off game.
+// Starts T11 on `folder`\`name`.log (moved aside past 1 MiB, a test build's past 8, one older kept): eldennet in the
+// game, dashboard off game.
 bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept;
 // Whether T11 has something left to write: a line, a setting, a key or a profile's layer.
 [[nodiscard]] bool logger_busy() noexcept;

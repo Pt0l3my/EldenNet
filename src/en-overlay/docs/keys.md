@@ -48,13 +48,14 @@ screen whenever the game offers you a talk with them, only with the key, or neve
 large it is.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
-are left, as they are for sale at that moment, with the words on the one you look at. They are only to look at: you buy
-in the game's own way. With **Beside them in the world** on Never, no goods are shown.
+are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
+the game's own page. With **Beside them in the world** on Never, no goods are shown.
 
 | While the goods show | Key | Pad |
 |---|---|---|
 | Look at another of the goods | The arrows, or the mouse | D-pad |
 | The next kind of goods, or the one before | E or Q | RB or LB |
+| Look around | The right mouse button, held | None |
 | Put them away | Esc | B |
 
 **Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test
@@ -62,6 +63,9 @@ builds alone for now. With it on, the chat box opens when someone's own list or 
 holds the answers. Say what you want, or click one: EldenNet lights the line that fits and chooses it, as if you had
 pressed the game's keys yourself. It doesn't ask again, and some choices are for good. Say nothing for twelve seconds,
 and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
+
+The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
+and an entry such as selling opens its page when you click it or ask for it. There you buy and sell as ever.
 
 GraceUI asks you to allow those keys first. Nothing is ever pressed on a page of goods.
 
@@ -78,7 +82,7 @@ a loading screen and when you die.
 
 Opened with **B**, the box shows a pointer:
 
-- Hold **Ctrl** to look around: the camera is yours until you let go.
+- Hold the **right mouse button**, or **Ctrl**, to look around: the camera is yours until you let go.
 - Click the name of someone who hears you, or type **@** and the first letters, to speak to them.
 - Drag the box to move it, or a corner to resize it. It stays where you leave it, and its reset button puts it back.
 - The gear opens the box's settings: its size, the text and the times.

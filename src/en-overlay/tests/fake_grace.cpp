@@ -594,8 +594,15 @@ GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* reque
   const bool modal = req.kind == GRACEUI_HOLDER_MODAL;
   const auto it = g.panels.find(req.panel);
   if ((req.kind != GRACEUI_HOLDER_PANEL && !modal) || req.wants == 0 || (req.wants & ~7u) != 0 ||
-      (req.flags & ~(GRACEUI_INPUT_EVENTS | GRACEUI_INPUT_POINTER_AT)) != 0 || it == g.panels.end() ||
-      (it->second.desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0 || modal != (it->second.desc.layer == GRACEUI_LAYER_MODAL)) {
+      (req.flags & ~(GRACEUI_INPUT_EVENTS | GRACEUI_INPUT_POINTER_AT | GRACEUI_INPUT_LOOK)) != 0 ||
+      it == g.panels.end() || (it->second.desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0 ||
+      modal != (it->second.desc.layer == GRACEUI_LAYER_MODAL)) {
+    return GRACEUI_REFUSED;
+  }
+  // ABI 1.30 (D540): the camera with the right button held, with the mouse alone.
+  if ((req.flags & GRACEUI_INPUT_LOOK) != 0 &&
+      ((req.wants & GRACEUI_WANT_MOUSE) == 0 ||
+       std::find(g.caps.begin(), g.caps.end(), "input-look") == g.caps.end())) {
     return GRACEUI_REFUSED;
   }
   // ABI 1.19: where the pointer starts, with the mouse, inside the panel, in a request of 1.19's size.
@@ -1161,6 +1168,8 @@ GraceUiStatus set_panel_place(GraceUiConsumer me, uint64_t panel, const GraceUiP
     return GRACEUI_OK;
   }
   if (place->size < sizeof(GraceUiPlace) || !(place->fov_y > 0.0f)) return GRACEUI_REFUSED;
+  if (place->object_size != 0.0f && !(place->object_size >= 0.25f && place->object_size <= 4.0f))
+    return GRACEUI_REFUSED;
   if (it->second.place && place->frame != 0 && place->frame < it->second.place->frame) return GRACEUI_OK;  // let go
   it->second.place = *place;
   return GRACEUI_OK;
@@ -1328,6 +1337,13 @@ void Grace::key(std::uint32_t vk, bool down, bool repeat) {
   e.key = vk;
   e.pressed = down ? 1 : 0;
   e.repeat = repeat ? 1 : 0;
+  post(*this, e);
+}
+
+void Grace::look(bool begun) {
+  if (!holding || (last_request.flags & GRACEUI_INPUT_LOOK) == 0) return;
+  GraceUiEvent e = event_of(GRACEUI_EVENT_LOOK);
+  e.pressed = begun ? 1 : 0;
   post(*this, e);
 }
 

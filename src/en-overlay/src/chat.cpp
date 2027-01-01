@@ -247,6 +247,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
   // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
+  s->look_cap_ = api.has_cap(GRACEUI_CAP_INPUT_LOOK);  // ABI 1.30 (D540): the camera with the right button held
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
   // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
@@ -463,6 +464,17 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         out.emplace_back(proto::UiEvent::PutAway{});
       } else if (e.list_event == GRACEUI_LIST_TAB && goods_tab_ && e.frame != nullptr) {
         goods_tab_(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
+      } else if (e.list_event == GRACEUI_LIST_ROW && press_cap_ && e.frame != nullptr) {
+        // A press of an older GraceUI's is passed over: its list promised nothing.
+        const auto good = beside::good_of(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
+        if (good) out.emplace_back(proto::UiEvent::Buy{*good});
+      }
+      return true;
+    case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540): GraceUI hides the pointer
+                              // itself
+      if (e.pressed != 0) {
+        ++counts_.looks;
+        rest_pointer();
       }
       return true;
     case GRACEUI_EVENT_HOTKEY_CHANGED:
@@ -810,14 +822,19 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
   const std::uint32_t wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (held ? 0u : GRACEUI_WANT_MOUSE);
   if (api_.table()->set_input_wants(me_, wants) != GRACEUI_OK) return;
   mouse_ = !held;
+  rest_pointer();
+  if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
+}
+
+// The camera has the mouse for a while, and the pointer is hidden.
+void Surfaces::rest_pointer() noexcept {
   press_.reset();  // a press seen before goes with the mouse: its release, if it comes, clicks nothing
   drag_y_.reset();
   let_go();  // a move or a resize ends where it is
-  if (held && hover_ != surfaces::BoxHover{}) {  // the pointer hidden, the corners' marks with it
+  if (hover_ != surfaces::BoxHover{}) {  // the corners' marks go with the pointer
     hover_ = {};
     ++hover_moves_;
   }
-  if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
 }
 
 void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now) {
@@ -1358,6 +1375,7 @@ void Surfaces::stand(beside::Stand* s) noexcept {
   s->through(t->set_panel_place, me_);
   stand_ = s;
   goods_work_ = api_.has_cap(GRACEUI_CAP_LIST_PICTURES) && GRACEUI_API1_COVERS(t, set_list_pictures);
+  press_cap_ = api_.has_cap(GRACEUI_CAP_LIST_PRESS);
 }
 
 bool Surfaces::goods_pictures(const GraceUiPictureSheet* sheet) {
@@ -1377,7 +1395,7 @@ void Surfaces::hold_goods(std::uint64_t now) {
   req.kind = GRACEUI_HOLDER_PANEL;
   req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | GRACEUI_WANT_MOUSE;
   req.panel = beside_.id;
-  req.flags = GRACEUI_INPUT_EVENTS;
+  req.flags = GRACEUI_INPUT_EVENTS | look_flag();
   GraceUiInputAnswer a{};
   if (api_.request_input(me_, req, a) != GRACEUI_OK || a.answer != GRACEUI_INPUT_GRANTED) return;
   goods_holding_ = true;
@@ -1421,7 +1439,9 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   }
   goods_up_ = goods_work_ && model.person->open && !goods_list_.empty();
   if (!goods_up_) release_goods();
-  if (std::string list = goods_up_ ? goods_list_ : beside::list_of(*model.person); list != beside_list_) {
+  const bool buys = goods_up_ && press_cap_ && model.person->way_in;
+  std::string list = buys ? beside::to_buy(goods_list_) : goods_up_ ? goods_list_ : beside::list_of(*model.person);
+  if (list != beside_list_) {
     if (api_.set_panel_list(me_, beside_.id, list) != GRACEUI_OK) {
       ++counts_.refused;
       return gone();  // GraceUI's log says what it refused
@@ -1460,7 +1480,7 @@ GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
   req.kind = GRACEUI_HOLDER_PANEL;
   req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (mouse ? GRACEUI_WANT_MOUSE : 0u);
   req.panel = box_.id;
-  req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT : 0u);
+  req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT | look_flag() : 0u);
   if (mouse) {
     const float w = static_cast<float>(box_.desc.width);
     const float h = static_cast<float>(box_.desc.height);

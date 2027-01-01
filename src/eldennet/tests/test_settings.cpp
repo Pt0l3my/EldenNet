@@ -668,10 +668,25 @@ TEST_CASE("settings: chat, the chat box's size, width, rows, text size, ground a
                                      false);
   REQUIRE(written.ok);
   CHECK(written.text.find("width = 55\n") != std::string::npos);
+  CHECK(written.text.find("size = 100\n") != std::string::npos);  // beside it from now on
   const LoadedSettings back = parse_settings(written.text, false);
   CHECK_FALSE(back.refused);
   CHECK(back.settings.chat == ChatBoxSettings{100, 55, 6, 0, 80, false});
   CHECK(back.settings.behaviour.features.chat);
+  // A width of before the size (the owner, 2027-01-01) is three quarters of itself, and taken over once by any edit.
+  const char* old = "[chat]\nwidth = 46\nrows = 8\n";
+  CHECK(parse_settings(old, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  CHECK(parse_settings("chat = { width = 22 }\n", false).settings.chat.width == 20);  // never under its least
+  const auto moved = edit_settings(old, {SettingsEdit{"debug.panel", false, true, {}, false, 0}}, false);
+  REQUIRE(moved.ok);
+  CHECK(parse_settings(moved.text, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  const auto again = edit_settings(moved.text, {SettingsEdit{"chat.width", false, false, {}, true, 50.0}}, false);
+  REQUIRE(again.ok);
+  CHECK(parse_settings(again.text, false).settings.chat == ChatBoxSettings{100, 50, 8, 1, 80, true});
+  const auto rows =
+      edit_settings("[chat]\nrows = 8\n", {SettingsEdit{"chat.rows", false, false, {}, true, 9.0}}, false);
+  REQUIRE(rows.ok);
+  CHECK(rows.text.find("size") == std::string::npos);  // no width of the player's: nothing to take over
 }
 
 TEST_CASE("settings: where the player left the chat box, settings.toml's alone (proposal 0012 §3.9)") {
@@ -680,8 +695,8 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(defaults.y == 0.5f);
   CHECK(kChatAttachX[defaults.attach_x] == "centre");
   CHECK(kChatAttachY[defaults.attach_y] == "bottom");
-  LoadedSettings s =
-      parse_settings("[chat]\nx = 0.25\ny = 1\nattach_x = \"free\"\nattach_y = \"top\"\nwidth = 30\n", false);
+  LoadedSettings s = parse_settings(
+      "[chat]\nx = 0.25\ny = 1\nattach_x = \"free\"\nattach_y = \"top\"\nsize = 100\nwidth = 30\n", false);
   CHECK_FALSE(s.refused);
   CHECK(s.settings.chat.x == 0.25f);
   CHECK(s.settings.chat.y == 1.0f);

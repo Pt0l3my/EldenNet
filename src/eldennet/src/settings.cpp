@@ -284,6 +284,11 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
 
 // chat (proposal 0012 §3.6, §3.9): the chat box's width, rows, text size, ground and times, within their bounds, and
 // where the player left it.
+// A width kept before the box had a size was chosen on the larger box: the same three quarters of it that everything
+// else of the box has now (surfaces::kBoxAtFirst; the owner, 2027-01-01).
+std::uint32_t width_before_size(std::int64_t width) {
+  return static_cast<std::uint32_t>(std::max<std::int64_t>((width * 3 + 2) / 4, kChatWidth.lo));
+}
 void read_chat(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
@@ -291,7 +296,7 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
     if (key == "size") {
       if (const auto n = r.count(v, where, kChatSize)) s.chat.size = *n;
     } else if (key == "width") {
-      if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = *n;
+      if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = t.contains("size") ? *n : width_before_size(*n);
     } else if (key == "rows") {
       if (const auto n = r.count(v, where, kChatRows)) s.chat.rows = *n;
     } else if (key == "text_size") {
@@ -891,6 +896,16 @@ bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
 
 constexpr std::string_view kEnabledKey = "enabled";
 
+// The box's size stands in the file beside its width from the first edit on, so that a width is taken over once.
+void keep_chat_size(toml::table& table, bool before) {
+  toml::table* chat = table.get("chat") != nullptr ? table.get("chat")->as_table() : nullptr;
+  if (chat == nullptr || chat->contains("size")) return;
+  const auto width = (*chat)["width"].value<std::int64_t>();
+  if (!width) return;
+  if (before) chat->insert_or_assign("width", std::int64_t{width_before_size(*width)});
+  chat->insert_or_assign("size", std::int64_t{ChatBoxSettings{}.size});
+}
+
 EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEdit>& edits, bool probe_build) {
   EditedSettings out;
   toml::table table;
@@ -908,6 +923,7 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
   } else {
     table.insert_or_assign("schema", 2);
   }
+  keep_chat_size(table, true);
   for (const SettingsEdit& e : edits) {
     if (const std::string_view slot = allow_slot(e.key); !slot.empty() && e.allow) {
       // A slot's whole set, in place of the file's own (Characters › NPC types); an empty one leaves the file.
@@ -961,6 +977,7 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
       sub->insert_or_assign(leaf, e.flag);
     }
   }
+  keep_chat_size(table, false);
   std::string written = proto::toml_keep(text, table);
   if (parse_settings(written, probe_build).refused) {
     out.why = "result_refused";

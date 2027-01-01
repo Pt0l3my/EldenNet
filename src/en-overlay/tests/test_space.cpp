@@ -667,20 +667,20 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add", "search.fetch", "search.stop",
                                           "search.remove"}));
-  // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
-  // (D511), on 1.43's own things in the search at
-  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
-  // (D464), on 1.38's example in a
-  // text setting's empty field (D448), 1.37's section shown with a topic,
-  // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
-  // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
-  // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
-  // category icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263),
-  // 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's
-  // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
+  // The floor's minor, GraceUI 0.2.201's (D264: register_pages refuses a newer one): 1.45's picture of a size (D543),
+  // on 1.44's window for a row's words (D511), on 1.43's own things in the search at
+  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499),
+  // on 1.39's file for the browser (D464), on 1.38's example in a text setting's empty field (D448), 1.37's section
+  // shown with a topic, picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row
+  // and a scope (D429 to D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch
+  // that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's node
+  // image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category
+  // icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263), 1.18's
+  // filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's header
+  // switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 44);
+  CHECK(pages["minor"] == 45);
   CHECK(pages["finds"] == json{{"topic", "search.people"}, {"hint", "Search pages, settings and people"}});
   // GraceUI turns the whole space away when a page names that topic, and takes any word of a page's data for its name, a
   // field's too: the page lint looks at topics alone and passes such a space.

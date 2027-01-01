@@ -118,11 +118,34 @@ TEST_CASE("beside: the list has the name over what they can be asked, within Gra
   CHECK(nlohmann::json::parse(beside::list_of(m))["title"] == eighty.substr(0, 79 * 2) + "\u2026");
 }
 
+TEST_CASE("beside: the goods get a button where the game's own page may be opened, and the row pressed is a good's") {
+  const std::string goods = R"({"choose":false,"rows":[{"id":"g105","label":"Brass lamp"}],"title":"Wares"})";
+  const auto list = nlohmann::json::parse(beside::to_buy(goods));
+  CHECK_FALSE(list.contains("choose"));
+  CHECK(list["press"] == "Buy in the shop");
+  CHECK(list["press"].get<std::string>().size() <= 24);  // GraceUI's most
+  CHECK(list["rows"][0]["id"] == "g105");
+  CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
+  // Goods that fill a list whole keep it: without a button rather than refused.
+  const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";
+  REQUIRE(full.size() <= GRACEUI_LIST_BYTES_MAX);
+  CHECK(beside::to_buy(full) == full);
+  CHECK(beside::good_of("g105") == 105u);
+  CHECK(beside::good_of("g0") == 0u);
+  for (const char* no : {"", "g", "e1", "105", "g1x", "g-1", "g99999999999"}) {
+    CAPTURE(std::string(no));
+    CHECK_FALSE(beside::good_of(no));
+  }
+}
+
 TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's of the same frame") {
   const proto::RenderFeed f = feed_at(42);
   const auto p = beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f});
   REQUIRE(p);
   CHECK(p->size == sizeof(GraceUiPlace));
+  CHECK(p->object_size == 1.0f);  // as large as they are, near and far
+  CHECK(beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 0.5f})->object_size ==
+        0.5f);  // the player's size for it
   CHECK(p->frame == 42);
   CHECK(p->camera[0] == 5.0f);
   CHECK(p->camera_right[2] == 1.0f);

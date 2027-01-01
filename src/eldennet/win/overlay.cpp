@@ -1568,7 +1568,11 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       l.word("state", link->beside_shown ? "shown" : "gone");
       if (model.person) l.num("entries", model.person->entries.size()).flag("talking", model.person->talking);
       const auto v = s.stand.view();
-      log(l.num("placed", n.placed).num("refused", n.refused).num("camera_cm", v.cm).num("fov_tenths", v.tenths_deg));
+      log(l.num("placed", n.placed)
+              .num("refused", n.refused)
+              .num("camera_cm", v.cm)
+              .num("fov_tenths", v.tenths_deg)
+              .num("looks", sf->counts().looks));  // times the camera was turned with the mouse button, so far
     }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be

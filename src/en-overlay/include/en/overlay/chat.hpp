@@ -188,6 +188,7 @@ class Surfaces {
     std::uint64_t shown = 0;    // PageShown raised
     std::uint64_t toasts = 0;   // notices posted
     std::uint64_t swallowed = 0;
+    std::uint64_t looks = 0;  // times the player turned the camera while the box or the goods were open (D540)
   };
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
   // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
@@ -344,6 +345,7 @@ class Surfaces {
   void address(std::size_t who);
   void shape(std::uint32_t s);
   void forget_pointer() noexcept;
+  void rest_pointer() noexcept;
   // §3.9: the drag let go (where it is kept); a corner under (x, y) in the panel's pixels (bit 1 the right, bit 2 the
   // bottom), or none.
   void let_go() noexcept;
@@ -568,6 +570,9 @@ class Surfaces {
   // The goods there: whether GraceUI has pictures for a list, the list as last given to us, whether it is what the screen
   // shows; and the screen's hold of the input, when it was last asked for, and its grant.
   bool goods_work_ = false, goods_up_ = false, goods_holding_ = false;
+  bool press_cap_ = false;  // a list can have a button (ABI 1.30, D541)
+  bool look_cap_ = false;   // the camera turns while the right button is held, over the box and the goods (D540)
+  [[nodiscard]] std::uint32_t look_flag() const noexcept { return look_cap_ ? GRACEUI_INPUT_LOOK : 0u; }
   std::string goods_list_;
   std::function<void(std::string_view)> goods_tab_;
   std::optional<std::uint64_t> goods_asked_;

@@ -1,6 +1,7 @@
 #include "en/overlay/beside.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <nlohmann/json.hpp>
 #include <numbers>
@@ -70,6 +71,22 @@ std::string list_of(const proto::PersonMenu& m) {
   return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
+std::string to_buy(std::string_view goods) {
+  constexpr std::string_view kLook = "\"choose\":false", kPress = "\"press\":\"Buy in the shop\"";
+  std::string out(goods);
+  const std::size_t at = out.find(kLook);
+  if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;
+  return out.replace(at, kLook.size(), kPress);
+}
+
+std::optional<std::uint32_t> good_of(std::string_view row) noexcept {
+  if (!row.starts_with('g')) return std::nullopt;
+  std::uint32_t n = 0;
+  const char* const end = row.data() + row.size();
+  const auto [to, no] = std::from_chars(row.data() + 1, end, n);
+  return no == std::errc{} && to == end ? std::optional(n) : std::nullopt;
+}
+
 std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept {
   if (who.panel == 0 || !feed.camera_ok || !feed.self_ok) return std::nullopt;
   const proto::Head* const head = barks::head_of(feed, who.body);
@@ -89,6 +106,7 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   p.world_up[1] = 1.0f;
   p.beside_height = who.tall_m > 0.0f ? who.tall_m : kTallM;
   p.beside_radius = p.beside_height > kLargeM ? p.beside_height * kWideShare : 0.0f;
+  p.object_size = who.scale;  // as large as they are, and smaller with them (D539); an older GraceUI passes it over
   return p;
 }
 

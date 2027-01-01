@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "bc0d75ce1b74336e"
+    "hash": "f10ee754c8abf3e0"
   },
   "settings": [
     {
@@ -228,7 +228,8 @@
       "home": "settings.interface",
       "effect": "now",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "preview": "beside"
     },
     {
       "key": "features.game_talks",
@@ -510,7 +511,8 @@
       "home": "settings.interface",
       "effect": "now",
       "availability": "live",
-      "locked": false
+      "locked": false,
+      "preview": "box"
     },
     {
       "key": "chat.width",

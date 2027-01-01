@@ -941,6 +941,58 @@ TEST_CASE("chat: the goods stand where the entries stood, with the input, until 
   CHECK_FALSE(s.g.holding);
 }
 
+// With GraceUI 0.2.201 (the owner, 2027-01-01): a button that leads to the game's own page of the goods where EldenNet
+// may open it, and the camera while the right mouse button is held.
+TEST_CASE("chat: the goods have a button where the game's page may be opened, and the camera turns meanwhile") {
+  Session s(Session::Extra{
+      {"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause", "list-press", "input-look"}});
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  sf.keys(true);
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    for (int i = 0; i < 2; ++i) {
+      s.now += 300;
+      (void)sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+    }
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  m.person->open = 1;
+  sf.goods(R"({"choose":false,"layout":"grid","rows":[{"id":"g7","label":"Brass lamp"}],"title":"Lantern-Keeper"})");
+  show(m);
+  const auto list = [&] { return nlohmann::json::parse(s.g.panels.at(sf.beside_panel()).list); };
+  CHECK(list()["choose"] == false);  // the game's page is not EldenNet's to open: to look at alone
+  CHECK_FALSE(list().contains("press"));
+  m.person->way_in = true;
+  show(m);
+  CHECK(list()["press"] == "Buy in the shop");
+  REQUIRE(s.g.holding);
+  CHECK((s.g.last_request.flags & GRACEUI_INPUT_LOOK) != 0);
+  s.g.choose(GRACEUI_LIST_ROW, "g7");
+  const auto buy = find<proto::UiEvent::Buy>(s.poll());
+  REQUIRE(buy);
+  CHECK(buy->ware == 7);
+  CHECK(sf.goods_holding());  // the goods stay until the page has opened
+  // The camera: told by GraceUI, and nothing of it is a press.
+  CHECK(sf.counts().looks == 0);
+  s.g.look(true);
+  s.g.look(false);
+  CHECK(s.poll().empty());
+  CHECK(sf.counts().looks == 1);
+  CHECK(sf.goods_holding());
+}
+
 TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {
   Session s;
   CHECK(s.g.hotkeys.size() == 2);
@@ -2982,6 +3034,34 @@ TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was
   (void)s.poll();
   CHECK(draft_at_close(s).empty());  // Esc ends the holder mid-drag
   CHECK(s.o->surfaces()->take_placed().has_value());
+}
+
+// GraceUI 0.2.201 (D540; the owner, 2027-01-01): the camera while the right button is held. The mouse stays asked for,
+// a drag ends where it is, and the line goes on.
+TEST_CASE("chat: the camera turned with the right button held: the box stays, and a drag ends") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK((s.g.last_request.flags & GRACEUI_INPUT_LOOK) == 0);  // an older GraceUI isn't asked for it
+  Session n(Session::Extra{{"input-look"}}, 0, true, true);
+  n.open();
+  REQUIRE(redraw(n, open_box()).empty());
+  REQUIRE(n.g.holding);
+  REQUIRE((n.g.last_request.flags & GRACEUI_INPUT_LOOK) != 0);
+  CHECK((n.g.last_request.flags & GRACEUI_INPUT_POINTER_AT) != 0);
+  const float gx = box_desc(n).width * 0.5f;
+  n.g.button(gx, 4.0f, true);
+  n.g.pointer(gx + 120.0f, 4.0f - 150.0f);
+  n.g.look(true);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->take_placed().has_value());
+  CHECK(n.o->surfaces()->mouse());  // GraceUI takes the pointer away by itself, and gives it back
+  CHECK(n.g.wants_changes == 0);
+  n.g.type("hi");
+  n.g.look(false);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->counts().looks == 1);
+  CHECK(draft_at_close(n) == "hi");
 }
 
 TEST_CASE("chat: the hover: a name brightens at once, its tooltip after 400 ms, a press puts it away (§3.3)") {
