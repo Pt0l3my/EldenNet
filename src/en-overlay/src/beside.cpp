@@ -38,15 +38,26 @@ bool unit(const std::array<float, 16>& m, std::size_t row, float (&out)[3]) noex
 
 }  // namespace
 
-bool shows(When when, const proto::PersonMenu& m, bool held) noexcept {
-  if (m.open) return when != When::Never;  // the player asked for what they sell
-  switch (when) {
-    case When::Near: return held || m.talking || m.at_hand;
-    case When::Talk: return held || m.talking;
-    case When::Key: return held;
-    case When::Never: return false;
+bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept {
+  if (when == When::Never || m.covered) return false;
+  if (m.open) return true;  // the player asked for what they sell
+  if (asked) return *asked;
+  return m.talking ? when != When::Key : when == When::Near && m.at_hand;
+}
+
+void Asked::look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept {
+  here_ = m.has_value();
+  if (here_ && m->body != who_) {
+    who_ = m->body;
+    asked_.reset();
+  } else if (now >= seen_ms_ + kGoneMs) {
+    asked_.reset();
   }
-  return false;
+  if (here_) seen_ms_ = now;
+}
+
+void Asked::press(bool shown) noexcept {
+  if (here_) asked_ = !shown;
 }
 
 std::string list_of(const proto::PersonMenu& m) {

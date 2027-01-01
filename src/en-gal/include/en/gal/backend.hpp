@@ -1057,6 +1057,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t grace_menu_ = 0;    // and this one beside them while it is a grace's own menu
   std::array<std::uint64_t, 3> window_kinds_{};  // the first word of a list's, a question's and a shop's; 0: not named
   std::optional<std::uint32_t> talk_offer_;      // the number that an offer to talk has; none: not named
+  std::uint32_t menu_pages_ = 0;    // the open kinds' bits of the game's own pages; 0: the main menu isn't named
   std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;

@@ -30,8 +30,17 @@ inline constexpr std::string_view kBookWhole = "encyclopedia.whole";  // the com
 
 // A kind's words as the list's heading: "Places". Empty for a kind the content does not have.
 [[nodiscard]] std::string_view book_kind_words(std::string_view kind) noexcept;
-// The list's body, and a record's document; an empty object for a record that is not there (absence is silent).
-[[nodiscard]] nlohmann::json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole);
+// What a list may be: a view takes it in one frame of 256 KB, and would show none of a longer one. tools/encyclopedia's
+// check holds the shipped book well under this; a player's own additions may bring it over, and then the longest texts
+// are searched by their beginnings alone, each cut at a word. No row is ever left out.
+inline constexpr std::size_t kBookListBytes = 250 * 1024;
+// The first GraceUI whose search asks for each typed word by itself, in any order (Grace, 2027-01-01). Before it the whole
+// typed text has to stand in the row as one piece. As GRACEUI_VERSION_PACK packs it: 10, 10 and 12 bits.
+inline constexpr std::uint32_t kSearchByWord = (0u << 22) | (2u << 12) | 200u;
+// The list's body, and a record's document; an empty object for a record that is not there (absence is silent). With
+// `by_word` (that search) a row's texts bring each of their words once, a fifth less for the whole list; no page shows them.
+[[nodiscard]] nlohmann::json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole,
+                                            bool by_word = false);
 // `characters`: whose rows a person's record may lead to; null leads to none.
 [[nodiscard]] nlohmann::json book_record_body(const proto::Book& book, std::uint16_t journey, std::string_view number,
                                               bool whole, const CharacterFacts* characters);

@@ -396,12 +396,12 @@ inline constexpr std::string_view kTracesTopic = "traces";
 // the core in the same wake, and `status.ai_paused` follows. Not sensitive: a paired device may pause and resume, as it
 // may run the self-test (G9, D221); it writes no file and keeps nothing.
 inline constexpr std::string_view kPauseCommand = "ai.pause";
-// Settings › Interface's Reset place and size (proposal 0012 §3.6, §3.9): the chat box's width and rows back to their
-// defaults, as a reset of each key would, and a change of kChatPlace ("home") for the DLL, which keeps where the
+// Settings › Interface's Reset place and size (proposal 0012 §3.6, §3.9): the chat box's size, width and rows back to
+// their defaults, as a reset of each key would, and a change of kChatPlace ("home") for the DLL, which keeps where the
 // player left the box (chat.x, chat.y, chat.attach_x, chat.attach_y: settings.toml's alone, never a row of the page);
 // refused while settings.toml is.
 inline constexpr std::string_view kChatReset = "chat.reset";
-inline constexpr std::array<std::string_view, 2> kChatResetKeys = {"chat.width", "chat.rows"};
+inline constexpr std::array<std::string_view, 3> kChatResetKeys = {"chat.size", "chat.width", "chat.rows"};
 inline constexpr std::string_view kChatPlace = "chat.place";
 
 // ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251, D263): the bundle's preview, the topic `report`, a part a member
@@ -514,6 +514,10 @@ struct SpaceNote {
   std::string key;     // Command: the setting's key or the reset's target, if any; Watched, Unwatched: a member's key
   std::string result;  // Command: "ok" or the error code
 };
+
+// The topic of a frame of ours, as the pages declare it: a family's stands for all its members, whose own words (a
+// person's, a journey's) are not for a log. Empty for a text that is no frame.
+[[nodiscard]] std::string topic_of(std::string_view frame);
 
 class Space {
  public:

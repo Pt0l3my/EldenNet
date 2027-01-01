@@ -82,7 +82,8 @@ UiModel sample_model() {
   m.page = sample_page();
   m.chat = sample_box();
   m.hint = TalkHint{HintVerb::Answer, "Oswin the Lamplighter", ChrHandle{kBigHandle}};
-  m.person = PersonMenu{ChrHandle{kBigHandle}, "Oswin the Lamplighter", {"About the lamps", "Purchase"}, true, true, 7};
+  m.person =
+      PersonMenu{ChrHandle{kBigHandle}, "Oswin the Lamplighter", {"About the lamps", "Purchase"}, true, true, 7, true};
   m.toasts = {Toast{7, ToastLevel::Warning, "No answer: provider timed out"}, Toast{8, ToastLevel::Error, "x"}};
   ChoicePanel c;
   c.id = 9;

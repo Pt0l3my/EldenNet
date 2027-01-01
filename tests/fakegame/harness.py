@@ -18219,6 +18219,21 @@ def check_stamps(appdata):
     return failures
 
 
+def check_last_words(result):
+    """Under Wine a program that a signal ends outside its own code (in a driver, in the C library beneath it) is told
+    as exit code 0, the game's by the launcher too. So whoever ended well has said so itself: the launcher its `finish`,
+    the game its `end`."""
+    failures = []
+    said = lambda start: any(l.startswith(start) for l in result.lines)
+    if said("LAUNCHER "):
+        need(said("LAUNCHER finish exit=0"), "exit 0, and the launcher never said that it finished", failures)
+        if not any(l.startswith("LAUNCHER end exit_code=0x00000000 kind=clean") for l in result.lines):
+            return failures
+    if said("FAKEGAME boot"):
+        need(said("FAKEGAME end "), "a clean end, and the game never said so", failures)
+    return failures
+
+
 class Result:
     def __init__(self, code, out, err, killed, status_text=""):
         status_text = unstamped(status_text)
@@ -19319,6 +19334,10 @@ def cmd_run(args, rerun=False):
     if c.exit is not None:
         want = c.exit if args.native else c.exit & 0xFF
         need(code == want, "exit %s, wanted %s (0x%X)" % (code, want, c.exit), failures)
+    if not args.native and c.exit is not None:
+        for run in runs:
+            if run.code == 0 and not run.killed:
+                failures += check_last_words(run)
     for pattern in c.expect:
         need(any(re.search(pattern, l) for l in result.lines), "no line matches %r" % pattern, failures)
     for pattern in c.forbid:
@@ -21883,11 +21902,25 @@ def check_trial_alone(result):
 
 
 TRIAL_NEAR = ["--prompt", "--prompt-spans", "2,60"]
+# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
+TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 for _name, _more in (("emptied", ["--look-emptied"]), ("left", [])):
     _check = check_trial_look(bool(_more))
     case("launcher-eldennet-trial-look-" + _name, trial_args(TRIAL_LOOK, *TRIAL_NEAR, *_more),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_LOOK), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
+
+
+# The talk is offered at the press alone (its first and its third span; the second one is nobody's). While the look goes on,
+# the person stands a step and a half off, and the list of who is near is caught every two seconds with no distance in it.
+NEAR_NO_DISTANCE = ",".join("%d,%d,3" % (f, f + 20) for f in range(300, 2700, 120))
+case("launcher-eldennet-trial-look-no-distance",
+     trial_args(TRIAL_LOOK, "--prompt", "--prompt-spans", "2,5,1,1,12,15", "--near-list", NEAR_NO_DISTANCE,
+                *TURN_NEAR, "--turns", "1"),
+     program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+     prepare=install_trial(TRIAL_LOOK), check=check_trial_look(False),
+     what="a trial (O268): a person who stands on the list with no distance for a moment, and is offered no talk then, is not "
+          "let go as one who went too far")
 
 
 def job_trial_look(result, d, foes, pictured, folder):
@@ -21899,8 +21932,6 @@ def job_trial_look(result, d, foes, pictured, folder):
 # How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
 TURN_FIRST, TURN_OWN, TURN_LAST, TURN_BARE = "1", "2", "3", "4"
 TURN_MISSED = ",".join("%d,%d,2" % (f, f + 20) for f in range(300, 6000, 120))
-# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
-TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
 
 
 SWITCH_COLUMNS = ("span", "end", "open_ms", "leaving_ms", "looks", "writes", "held", "rested", "covered", "first_us")

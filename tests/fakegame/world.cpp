@@ -856,6 +856,7 @@ void rebuild_near(std::uint32_t how = 0) {
     begin[n - 1].distance = 90.0f;
     std::rotate(begin, begin + n - 1, begin + n);
   }
+  for (std::size_t k = 0; how == 3 && k < n; ++k) begin[k].distance = -1.0f;
   roster->f.near_end = how == 2 ? begin : begin + n;
   if (options().sets != 0) fill_sets(roster, w.npcs);
 }

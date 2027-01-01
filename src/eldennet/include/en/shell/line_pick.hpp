@@ -8,6 +8,10 @@
 //   the end of the tap before, and the light must have gone where it was sent. The choice is asked for only on a look
 //   that shows the right line lit, and while our own box holds the player's keys, mouse and pad: it is open as long as
 //   the question stands, so no key of theirs answers instead.
+// - **Shown to work before the first choice.** Until the light has once been seen where a tap sent it, nothing is
+//   chosen in this run of the game: where the wanted line is lit already, the light goes one line away and back first.
+//   So it is known that the game hears the taps, and that the lit line read is the one on the screen. A window with one
+//   line has nothing to choose wrongly, and nowhere to go.
 // - **Straight there, never round.** A list goes round at its ends and a question doesn't, so neither is asked to.
 // - **Chosen once.** After the choice's tap was taken nothing more is pressed, whatever comes. The number that the
 //   game gives for what was chosen must be the wanted one; another one means that what is known of this window is
@@ -87,6 +91,7 @@ class LinePick {
 
   [[nodiscard]] bool busy() const noexcept { return want_.has_value(); }
   [[nodiscard]] bool spoiled() const noexcept { return spoiled_; }
+  [[nodiscard]] bool proven() const noexcept { return proven_; }  // the light has gone where it was sent
   [[nodiscard]] std::uint32_t taps() const noexcept { return taps_; }  // of the last one, for the log
 
  private:
@@ -101,7 +106,7 @@ class LinePick {
   std::uint32_t to_ = 0;        // where the last move leads
   bool moved_ = false;          // it was read, and the light hasn't been seen there yet
   std::uint32_t taps_ = 0, most_ = 0;
-  bool spoiled_ = false;
+  bool spoiled_ = false, proven_ = false;
 };
 
 }  // namespace en::shell

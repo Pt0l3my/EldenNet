@@ -218,9 +218,9 @@ void read(const json& j, const At& at, Ui& out) {
   out = Ui{};
   Fields(j, at)("hud", out.hud)("banner", out.banner)("popup_talk_id", out.popup_talk_id)("talk_cam", out.talk_cam)(
       "subtitles_on", out.subtitles_on)("talk_speaker", out.talk_speaker)("talk_line", out.talk_line)(
-      "subtitle", out.subtitle)(
-      "offer_kind", out.offer_kind)("offer_shown", out.offer_shown)("offer_at_hand", out.offer_at_hand)(
-      "talk_window", out.talk_window)("talk_entry", out.talk_entry)
+      "subtitle", out.subtitle)("offer_kind", out.offer_kind)("offer_shown", out.offer_shown)(
+      "offer_at_hand", out.offer_at_hand)("menu_page", out.menu_page)("talk_window", out.talk_window)("talk_entry",
+                                                                                                      out.talk_entry)
       .done();
 }
 
@@ -585,6 +585,7 @@ void to_json(json& j, const Ui& v) {
        {"offer_shown", or_null(v.offer_shown)},
        {"offer_at_hand", or_null(v.offer_at_hand)}};
   if (v.subtitle) j["subtitle"] = true;  // while one stands alone, as `carries_lobby` where it isn't carried
+  if (v.menu_page) j["menu_page"] = *v.menu_page;
   if (v.talk_window) j["talk_window"] = *v.talk_window;
   if (v.talk_entry) j["talk_entry"] = *v.talk_entry;
 }

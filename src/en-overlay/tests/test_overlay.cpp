@@ -661,6 +661,28 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   CHECK(parsed(g.answers[orphan])["error"] == "internal");
 }
 
+TEST_CASE("overlay: a page's data that GraceUI refuses is told by its topic and its length, and by no member's name") {
+  CHECK(topic_of(R"({"v":1,"t":"state","space":"eldennet","topic":"status","rev":3,"body":{}})") == "status");
+  CHECK(topic_of(R"({"v":1,"t":"state","space":"eldennet","topic":"encyclopedia/12","rev":3,"body":{}})") == "encyclopedia");
+  CHECK(topic_of(R"({"dropped":0,"rows":[{"line":"said \"topic\":\"no\""}],"topic":"logs","v":1})") == "logs");
+  CHECK(topic_of(R"({"v":1,"body":{"topic":"of a talk"}})").empty());
+  CHECK(topic_of("{").empty());
+
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  Space space(described(false, Does{}).settings);
+  SpaceFacts facts;
+  g.watch("status");
+  g.id = "another";  // from here on GraceUI takes the frame for another mod's
+  const Overlay::Step s = o->step(status(), &space, &facts, 1000);
+  CHECK(s.published == 0);
+  CHECK(s.page_refused == GRACEUI_REFUSED);
+  CHECK(s.refused_topic == "status");
+  CHECK(s.refused_bytes > 60);
+}
+
 TEST_CASE("overlay: a map's tile answered once: now with none or as a stale one, or later with its pixels (D298)") {
   fake::Grace g;
   g.serve_only = true;

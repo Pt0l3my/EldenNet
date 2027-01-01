@@ -51,19 +51,52 @@ GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiP
 
 TEST_CASE("beside: the screen shows when the player asked for it") {
   proto::PersonMenu m = lampwright();
-  const auto all = [&](bool held) {
-    return std::vector<bool>{beside::shows(When::Near, m, held), beside::shows(When::Talk, m, held),
-                             beside::shows(When::Key, m, held), beside::shows(When::Never, m, held)};
+  const auto all = [&](std::optional<bool> asked) {
+    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Talk, m, asked),
+                             beside::shows(When::Key, m, asked), beside::shows(When::Never, m, asked)};
   };
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // some way off, and no key
+  CHECK(all({}) == std::vector<bool>{false, false, false, false});  // some way off, and no key
   CHECK(all(true) == std::vector<bool>{true, true, true, false});
   m.at_hand = true;
-  CHECK(all(false) == std::vector<bool>{true, false, false, false});
+  CHECK(all({}) == std::vector<bool>{true, false, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // put away by the key
   m.at_hand = false;
   m.talking = true;
-  CHECK(all(false) == std::vector<bool>{true, true, false, false});
+  CHECK(all({}) == std::vector<bool>{true, true, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false, false});
   m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
+  CHECK(all({}) == std::vector<bool>{true, true, true, false});
   CHECK(all(false) == std::vector<bool>{true, true, true, false});
+  m.covered = true;  // and the game's own menu
+  CHECK(all(true) == std::vector<bool>{false, false, false, false});
+}
+
+TEST_CASE("beside: the key shows it and puts it away, for as long as the person is there") {
+  beside::Asked key;
+  std::optional<proto::PersonMenu> m;
+  key.press(false);  // nobody there
+  key.look(m, 1000);
+  CHECK_FALSE(key.asked());
+  m = lampwright();
+  key.look(m, 1100);
+  CHECK_FALSE(key.asked());
+  key.press(false);
+  CHECK(key.asked() == true);
+  key.press(true);
+  CHECK(key.asked() == false);
+  key.press(false);
+  key.look(std::nullopt, 1200);  // their list read again
+  key.look(std::nullopt, 1200 + beside::Asked::kGoneMs - 200);
+  CHECK(key.asked() == true);
+  key.look(m, 1200 + beside::Asked::kGoneMs - 150);
+  CHECK(key.asked() == true);
+  key.look(std::nullopt, 60'000);  // walked off
+  key.look(m, 60'100);
+  CHECK_FALSE(key.asked());
+  key.press(false);
+  m->body = proto::ChrHandle{8};  // somebody else
+  key.look(m, 60'200);
+  CHECK_FALSE(key.asked());
 }
 
 TEST_CASE("beside: the list has the name over what they can be asked, within GraceUI's limits") {

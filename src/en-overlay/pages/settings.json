@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "8696175d89a80886"
+    "hash": "b8fc5a2fdb453ce8"
   },
   "settings": [
     {
@@ -172,11 +172,11 @@
         },
         {
           "value": "talk",
-          "label": "While we talk, or I hold its key"
+          "label": "While we talk"
         },
         {
           "value": "key",
-          "label": "Only while I hold its key"
+          "label": "Only with its key"
         },
         {
           "value": "never",
@@ -184,7 +184,7 @@
         }
       ],
       "label": "Beside them in the world",
-      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "help": "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. It goes while the game's own menu is open. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once.",
       "synonyms": [
         "menu",
         "goods",
@@ -195,7 +195,7 @@
         "beside",
         "options",
         "choices",
-        "hold",
+        "toggle",
         "key"
       ],
       "home": "settings.interface",
@@ -462,15 +462,39 @@
       "locked": false
     },
     {
+      "key": "chat.size",
+      "type": "integer",
+      "default": 100,
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Size",
+      "help": "How large the whole chat box is: its words, its buttons and its width together. Takes effect at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "size",
+        "scale",
+        "larger",
+        "smaller",
+        "ui"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "chat.width",
       "type": "integer",
-      "default": 46,
+      "default": 35,
       "min": 20,
       "max": 70,
       "step": 1,
       "unit": "%",
       "label": "Width",
-      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once.",
+      "help": "How much of the screen's width the chat box takes at a size of 100%. It never grows too narrow to read, nor wider than 70% of the screen. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",

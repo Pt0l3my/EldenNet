@@ -775,8 +775,11 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Ask after the ford"}};
   show(m);
   CHECK(screen() == nullptr);  // near them, and no key: nothing, and no panel made for it
-  // Its key held: the list, a place, and then the screen, which never lay on the display.
+  // Its key: the list, a place, and then the screen, which never lay on the display. Letting go of it changes nothing.
   s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  s.g.let_go("their-menu");
   (void)s.poll();
   show(m);
   REQUIRE(up());
@@ -791,8 +794,15 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   feed.heads[0].pos[2] = 2.5f;
   stand.frame(feed);
   CHECK(screen()->place->beside[2] == 2.5f);
-  // Let go: gone, and no place given any more.
-  s.g.let_go("their-menu");
+  // The game's own menu over it: gone for as long, and there again after it.
+  m.person->covered = true;
+  show(m);
+  CHECK_FALSE(up());
+  m.person->covered = false;
+  show(m);
+  CHECK(up());
+  // The key again: gone, and no place given any more.
+  s.g.press("their-menu");
   (void)s.poll();
   show(m);
   CHECK_FALSE(up());
@@ -801,9 +811,15 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   stand.frame(feed);
   CHECK(screen()->place->beside[2] == 2.5f);
 
-  // In a talk with them it stands without the key, and what has changed on the list is given.
+  // In a talk with them it stands without the key, and what has changed on the list is given. But put away is put away,
+  // until they were gone for a while.
   m.person->talking = true;
   m.person->entries.pop_back();
+  show(m);
+  CHECK_FALSE(up());
+  const proto::UiModel there = std::exchange(m, {});
+  for (int i = 0; i < 31; ++i) show(m);
+  m = there;
   show(m);
   CHECK(up());
   CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
@@ -2881,7 +2897,7 @@ TEST_CASE("chat: the box moved by a drag on its ground: its bounds alone, kept w
   REQUIRE(kept);
   CHECK(kept->attach_x == surfaces::AttachX::Free);
   CHECK(kept->attach_y == surfaces::AttachY::Free);
-  CHECK(kept->width_pct == 46);
+  CHECK(kept->width_pct == 35);
   CHECK(kept->rows == 6);
   CHECK_FALSE(s.o->surfaces()->take_placed().has_value());  // once
   // Dragged near the left edge: attached there, flush; never past it.
@@ -3068,16 +3084,16 @@ TEST_CASE("chat: the gear opens its sheet above the box's right end; each step a
   CHECK(s.g.panels.size() == panels + 1);
   CHECK(sheet_of(s).shown);
   CHECK(s.g.holder_panel != s.o->surfaces()->sheet_panel());  // the box keeps the input
-  CHECK(s.o->surfaces()->sheet_hits().count == 10);
+  CHECK(s.o->surfaces()->sheet_hits().count == 12);
   const surfaces::BoxRect box = on_screen(first);
   surfaces::BoxRect sheet = on_screen(sheet_of(s).desc);
   CHECK(sheet.left + sheet.width == box.left + box.width);
-  CHECK(sheet.top + sheet.height == box.top - 6.0f);
-  // + on Width: the box at once 47% wide, the sheet still at its right end, and the step kept as a drag's.
-  click_sheet(s, surfaces::HitKind::SheetUp, 0);
+  CHECK(sheet.top + sheet.height == doctest::Approx(box.top - 6.0f * 0.75f).epsilon(0.002));
+  // + on Width: the box at once 36% wide, the sheet still at its right end, and the step kept as a drag's.
+  click_sheet(s, surfaces::HitKind::SheetUp, 1);
   const auto wider = s.o->surfaces()->take_placed();
   REQUIRE(wider);
-  CHECK(wider->width_pct == 47);
+  CHECK(wider->width_pct == 36);
   REQUIRE(redraw(s, open_box()).empty());
   CHECK(box_desc(s).width > first.width);
   sheet = on_screen(sheet_of(s).desc);
@@ -3085,21 +3101,21 @@ TEST_CASE("chat: the gear opens its sheet above the box's right end; each step a
   CHECK(sheet.left + sheet.width == box2.left + box2.width);
   CHECK(s.o->surfaces()->sheet_open());  // a step leaves it open
   // − on Opacity, and the DLL's settings given again before it took the step do not undo it.
-  click_sheet(s, surfaces::HitKind::SheetDown, 3);
+  click_sheet(s, surfaces::HitKind::SheetDown, 4);
   s.o->surfaces()->style(*wider);  // as the DLL gives back what it kept: 80% still
   CHECK(s.o->surfaces()->style().opacity_pct == 75);
   const auto fainter = s.o->surfaces()->take_placed();
   REQUIRE(fainter);
   CHECK(fainter->opacity_pct == 75);
-  CHECK(fainter->width_pct == 47);
+  CHECK(fainter->width_pct == 36);
   // Times off; Reset brings the place and size back and leaves the rest.
   REQUIRE(redraw(s, open_box()).empty());
-  click_sheet(s, surfaces::HitKind::SheetRow, 4);
+  click_sheet(s, surfaces::HitKind::SheetRow, surfaces::kSheetTimes);
   const auto no_times = s.o->surfaces()->take_placed();
   REQUIRE(no_times);
   CHECK_FALSE(no_times->times);
   REQUIRE(redraw(s, open_box()).empty());
-  click_sheet(s, surfaces::HitKind::SheetRow, 5);
+  click_sheet(s, surfaces::HitKind::SheetRow, surfaces::kSheetReset);
   const auto home = s.o->surfaces()->take_placed();
   REQUIRE(home);
   CHECK(surfaces::at_home(*home));
@@ -3129,8 +3145,8 @@ TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A to
   REQUIRE(redraw(s, open_box()).empty());
   CHECK(sheet_of(s).shown);
   // Down to Times, A turns it off; up to Opacity, left a step down; the row walk goes round.
-  for (int i = 0; i < 4; ++i) pad_press(s, 0x0002);
-  CHECK(s.o->surfaces()->sheet_focus() == 4);
+  for (std::size_t i = 0; i < surfaces::kSheetTimes; ++i) pad_press(s, 0x0002);
+  CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetTimes);
   pad_press(s, 0x1000);  // A
   auto kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
@@ -3144,23 +3160,23 @@ TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A to
   kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
   CHECK(kept->opacity_pct == 80);
-  for (int i = 0; i < 3; ++i) pad_press(s, 0x0001);
+  for (int i = 0; i < 4; ++i) pad_press(s, 0x0001);
   CHECK(s.o->surfaces()->sheet_focus() == 0);
   pad_press(s, 0x0001);
-  CHECK(s.o->surfaces()->sheet_focus() == 5);
+  CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetReset);
   pad_press(s, 0x0004);  // a step on Reset does nothing; at home, A does nothing either
   pad_press(s, 0x1000);
   CHECK_FALSE(s.o->surfaces()->take_placed().has_value());
   // The arrows and Enter as the D-pad and A.
   s.g.key(0x28, true);
   s.g.key(0x28, false);
-  s.g.key(0x27, true);  // right on Width
+  s.g.key(0x27, true);  // right on Size
   s.g.key(0x27, false);
   (void)s.poll();
   CHECK(s.o->surfaces()->sheet_focus() == 0);
   kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
-  CHECK(kept->width_pct == 47);
+  CHECK(kept->size_pct == 105);
   // B closes the sheet and keeps the box; Y opens it again, and Y closes it.
   pad_press(s, 0x2000);
   CHECK_FALSE(s.o->surfaces()->sheet_open());
@@ -3428,7 +3444,7 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     REQUIRE(redraw(s, open_box()).empty());
     pad_press(s, 0x8000);
     REQUIRE(redraw(s, open_box()).empty());
-    CHECK(s.o->surfaces()->sheet_hits().count == 10);
+    CHECK(s.o->surfaces()->sheet_hits().count == 12);
     CHECK_FALSE(s.o->surfaces()->sheet_hits().find(surfaces::HitKind::SheetLink, 0).has_value());
     for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // six rows: round to Width
     CHECK(s.o->surfaces()->sheet_focus() == 0);

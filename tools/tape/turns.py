@@ -132,9 +132,11 @@ class File:
             self.need(form in ((0, 1, 2, 3) if not self.lines else (0, 1, 2, 3, 4, 5) if self.schema == 2 else (0, 1, 4, 5, 6, 7)) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
                       offset + SIZES[form] <= SPAN and len(self.numbers) < FOLLOWED, "a number's place")
             # (Told by its bytes: round 66 had one that went from 0 to minus 0, which are the same in Python.)
+            # (And a double's may differ in digits that are not kept here: round 71 had two such.)
             others = len(set(struct.pack("<f", v) for v in read))
-            self.need(all(self.could_be(v, form) for v in read) and len(set(read[:3])) >= (3 if not self.lines else 1) and
-                      others > 1 and (self.before is None or read[:2] == read[2:]), "a number that turned")
+            turned = form == 2 or (len(set(read[:3])) >= (3 if not self.lines else 1) and others > 1)
+            self.need(all(self.could_be(v, form) for v in read) and turned and
+                      (self.before is None or read[:2] == read[2:]), "a number that turned")
             self.numbers.append(Number(node, offset, form, bool(way), read))
         elif kind == HEADING:
             self.a_heading()

@@ -100,6 +100,7 @@ GraceUiPanelDesc page_block(const Display& d) noexcept {
 }
 
 BoxStyle clamped(BoxStyle s) noexcept {
+  s.size_pct = std::clamp(s.size_pct, kBoxSizePct.lo, kBoxSizePct.hi);
   s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
   s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
   s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
@@ -111,6 +112,11 @@ BoxStyle clamped(BoxStyle s) noexcept {
   return s;
 }
 
+Display at_size(Display d, const BoxStyle& style) noexcept {
+  d.content_scale *= kBoxAtFirst * static_cast<float>(clamped(style).size_pct) / 100.0f;
+  return d;
+}
+
 GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
   GraceUiPanelDesc p{};
@@ -118,15 +124,11 @@ GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
   p.layer = GRACEUI_LAYER_PANEL;
   p.anchor = GRACEUI_ANCHOR_BOTTOM;
   p.flags = GRACEUI_PANEL_TAKES_INPUT;
-  // Proposal 0012 §3.1, §3.6: centred, attached to the bottom edge, its width a share of the screen's (0.46 W at
-  // first), never under 360 px at the scale nor over 0.70 W, its height following its rows at its text's scale.
-  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
-  const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
-  p.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
-  p.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
-  // §3.9: its place as the bottom anchor's offsets, rightwards from centred and upwards from the bottom edge (0, 0 at
-  // first).
+  // Proposal 0012 §3.1, §3.6, §3.9: box_rect's, its place as the bottom anchor's offsets, rightwards from centred and
+  // upwards from the bottom edge (0, 0 at first).
   const BoxRect r = box_rect(d, st);
+  p.width = r.width;
+  p.height = r.height;
   p.x = r.left - std::floor((d.width - p.width) * 0.5f);
   p.y = std::max(0.0f, d.height - p.height - r.top);
   return p;
@@ -135,7 +137,9 @@ GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
 BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
   BoxRect r;
-  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
+  // Centred and attached to the bottom edge at first; its width a share of the screen's, never under 360 px at the
+  // scale nor over 0.70 W; its height follows its rows at its text's scale.
+  const float share = static_cast<float>(st.width_pct) / 100.0f * static_cast<float>(st.size_pct) / 100.0f * d.width;
   const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
   r.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
   r.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
@@ -197,6 +201,7 @@ std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept {
 
 BoxStyle homed(BoxStyle style) noexcept {
   const BoxStyle home;
+  style.size_pct = home.size_pct;
   style.width_pct = home.width_pct;
   style.rows = home.rows;
   style.x = home.x;
@@ -208,8 +213,8 @@ BoxStyle homed(BoxStyle style) noexcept {
 
 bool at_home(const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
-  return st.width_pct == BoxStyle{}.width_pct && st.rows == BoxStyle{}.rows && st.attach_x == AttachX::Centre &&
-         st.attach_y == AttachY::Bottom;
+  return st.size_pct == BoxStyle{}.size_pct && st.width_pct == BoxStyle{}.width_pct && st.rows == BoxStyle{}.rows &&
+         st.attach_x == AttachX::Centre && st.attach_y == AttachY::Bottom;
 }
 
 GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page, const GraceUiPanelDesc& box) noexcept {
@@ -1654,12 +1659,13 @@ BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept {
     return static_cast<std::uint32_t>(std::clamp(next, static_cast<long>(r.lo), static_cast<long>(r.hi)));
   };
   switch (row) {
-    case 0: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
-    case 1: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
-    case 2: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
-    case 3: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
-    case 4: st.times = !st.times; break;
-    case 5: st = homed(st); break;
+    case 0: st.size_pct = moved(st.size_pct, kBoxSizePct, 5); break;
+    case 1: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
+    case 2: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
+    case 3: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
+    case 4: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
+    case kSheetTimes: st.times = !st.times; break;
+    case kSheetReset: st = homed(st); break;
     default: break;
   }
   return st;
@@ -1693,7 +1699,7 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
     hit.add(k, i, bx0, by0, bx1, by1);
   };
   static constexpr std::array<std::u32string_view, kSheetRows> kLabels = {
-      U"Width", U"History rows", U"Text size", U"Ground opacity", U"Times", U"Place and size"};
+      U"Size", U"Width", U"History rows", U"Text size", U"Ground opacity", U"Times", U"Place and size"};
   for (std::size_t i = 0; i < kSheetRows; ++i) {
     const float ry0 = pad + static_cast<float>(i) * row_h;
     const float ry1 = ry0 + row_h;
@@ -1703,20 +1709,24 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
     p.text(f.ui, px, x0, ty, kLabels[i], kHintInk);
     const float by0 = std::round(ry0 + (row_h - bw) * 0.5f);
     const float by1 = by0 + bw;
-    if (i <= 3) {
+    if (i < kSheetTimes) {
       // A stepper: − the value +, the value's room the widest it can be.
       std::u32string value;
       bool low = false;
       bool high = false;
       if (i == 0) {
+        value = u32(std::to_string(st.size_pct)) + U"%";
+        low = st.size_pct <= kBoxSizePct.lo;
+        high = st.size_pct >= kBoxSizePct.hi;
+      } else if (i == 1) {
         value = u32(std::to_string(st.width_pct)) + U"%";
         low = st.width_pct <= kBoxWidthPct.lo;
         high = st.width_pct >= kBoxWidthPct.hi;
-      } else if (i == 1) {
+      } else if (i == 2) {
         value = u32(std::to_string(st.rows));
         low = st.rows <= kBoxRowsRange.lo;
         high = st.rows >= kBoxRowsRange.hi;
-      } else if (i == 2) {
+      } else if (i == 3) {
         value = st.text == TextSize::Small ? U"Small" : st.text == TextSize::Large ? U"Large" : U"Medium";
         low = st.text == TextSize::Small;
         high = st.text == TextSize::Large;
@@ -1747,8 +1757,8 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
       p.text(f.ui, px, minus1 + (room - vw) * 0.5f, ty, value, kYouWords);
     } else {
       // Times as On or Off, Place and size as Reset: a button of its words, the whole row's hit.
-      const std::u32string_view words = i == 4 ? (st.times ? U"On" : U"Off") : U"Reset";
-      const float bw_words = measure(f.ui, px, i == 4 ? U"Off" : U"Reset") + 20.0f * s;
+      const std::u32string_view words = i == kSheetTimes ? (st.times ? U"On" : U"Off") : U"Reset";
+      const float bw_words = measure(f.ui, px, i == kSheetTimes ? U"Off" : U"Reset") + 20.0f * s;
       const float bx0 = x1 - bw_words;
       button(bx0, by0, x1, by1, true, HitKind::SheetRow, i);
       const float ww = measure(f.ui, px, words);
@@ -1769,7 +1779,8 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
   }
 }
 
-void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key) {
+void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key,
+                const MenuKey& menu) {
   const float s = d.content_scale;
   const GraceUiPanelDesc panel = hint_panel(d);
   const float px = kHintPx * s;
@@ -1793,17 +1804,28 @@ void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkH
     words += U' ';
     append(words, hint.name);
   }
+  const bool theirs =
+      !menu.key.empty() && (hint.verb == proto::HintVerb::Speak || hint.verb == proto::HintVerb::Answer);
+  const std::u32string menu_key = theirs ? u32(menu.key) : std::u32string();
+  const std::u32string_view menu_words = !theirs ? U"" : menu.up ? U" Hide menu" : U" Show menu";
   const float key_pad = 4.0f * s;
-  const float key_w = boxed.empty() ? 0.0f : measure(f.ui, px, boxed) + 2 * key_pad;
-  const float total = key_w + measure(f.ui, px, words);
-  float x = std::floor((panel.width - total) / 2.0f);
-  if (!boxed.empty()) {
-    p.round_edge(x, y - 2.0f * s, x + key_w, y + lh(px) + 1.0f * s, std::round(kControlRadius * s),
+  const auto boxed_w = [&](const std::u32string& k) { return k.empty() ? 0.0f : measure(f.ui, px, k) + 2 * key_pad; };
+  const float gap = theirs ? std::round(28.0f * s) : 0.0f;
+  const float total =
+      boxed_w(boxed) + measure(f.ui, px, words) + gap + boxed_w(menu_key) + measure(f.ui, px, menu_words);
+  float x = std::max(0.0f, std::floor((panel.width - total) / 2.0f));
+  const auto draw_key = [&](const std::u32string& k) {
+    if (k.empty()) return;
+    const float w = boxed_w(k);
+    p.round_edge(x, y - 2.0f * s, x + w, y + lh(px) + 1.0f * s, std::round(kControlRadius * s),
                  std::max(1.0f, std::round(s)), kHintInk);
-    p.text(f.ui, px, x + key_pad, y, boxed, kHintInk);
-    x += key_w;
-  }
-  p.text(f.ui, px, x, y, words, kHintInk);
+    p.text(f.ui, px, x + key_pad, y, k, kHintInk);
+    x += w;
+  };
+  draw_key(boxed);
+  x = p.text(f.ui, px, x, y, words, kHintInk) + gap;
+  draw_key(menu_key);
+  if (theirs) p.text(f.ui, px, x, y, menu_words, kHintInk);
 }
 
 // ---- The lower third over time ----

@@ -325,7 +325,8 @@ struct Options {
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
   // near_list: threes (from, to, how), frames: from the one to before the other the list of who is near stands as a
-  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it.
+  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it; 3, everybody on it, and
+  // nobody with a distance yet.
   std::vector<std::uint32_t> near_list;
   // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;

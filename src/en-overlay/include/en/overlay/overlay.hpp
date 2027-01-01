@@ -190,6 +190,8 @@ class Overlay {
     std::uint32_t commands = 0;              // taken, each answered once: at once, or later (answer_later)
     std::uint32_t published = 0;             // frames GraceUI took
     GraceUiStatus page_refused = GRACEUI_OK;  // a publish's or an answer's answer other than ok, if any
+    std::string refused_topic;                // of a publish refused: the topic, a family's without its member
+    std::size_t refused_bytes = 0;            // and the frame's length, since a view takes 256 KB and no more
     // The surfaces': what the player did (the talk key, Tab, the box's events), for the core, in order.
     std::vector<proto::UiEvent> ui;
     // The journey's pictures (S14.3.e; GraceUI D369): the captures that ended (GRACEUI_EVENT_CAPTURED), in order.

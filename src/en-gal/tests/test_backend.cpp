@@ -2943,7 +2943,7 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
 }
 
 TEST_CASE("backend: a page that shows the player's name is up, by the layout's names for the open kinds (O265)") {
-  const auto pages = [](const std::string& values, std::uint32_t up) {
+  const auto pages = [](const std::string& values, std::uint32_t up, bool any = false) {
     FakeWorld w;
     w.world();
     std::string layout = w.layout;
@@ -2969,7 +2969,7 @@ TEST_CASE("backend: a page that shows the player's name is up, by the layout's n
     w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, up);
     auto s = std::make_unique<en::proto::WorldSnapshot>();
     REQUIRE(backend.snapshot(gt, *s).has_value());
-    return s->ui.name_page;
+    return any ? s->ui.menu_page : s->ui.name_page;
   };
   using Page = std::optional<bool>;
   const std::string both = "4 = \"modal\"\n64 = \"status\"\n512 = \"system\"\n";
@@ -2979,6 +2979,13 @@ TEST_CASE("backend: a page that shows the player's name is up, by the layout's n
   CHECK(pages(both, 512) == Page(true));
   CHECK(pages("4 = \"modal\"\n64 = \"status\"\n", 0) == Page());  // one alone can't say that no name is up
   CHECK(pages("", 64) == Page());                                   // and neither can a layout without the names
+  // And any of the game's own pages, for what stands in the world beside somebody (the owner, 2027-01-01).
+  const std::string every =
+      "1 = \"page\"\n4 = \"modal\"\n16 = \"main\"\n256 = \"map\"\n4096 = \"grace\"\n512 = \"system\"\n";
+  for (const std::uint32_t bit : {1u, 16u, 256u, 4096u, 512u}) CHECK(pages(every, bit, true) == Page(true));
+  CHECK(pages(every, 0, true) == Page(false));
+  CHECK(pages(every, 4, true) == Page(false));
+  CHECK(pages(both, 512, true) == Page());  // without the main menu's own
 }
 
 TEST_CASE("backend: where the compass's switch stands, with the words that lead there; nothing without its two rows") {

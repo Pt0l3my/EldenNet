@@ -46,6 +46,21 @@ struct Grace {
   }
 };
 
+// One answer chosen before, in an earlier window: the light has gone where it was sent, so the next one needs no step away
+// and back first (line_pick.hpp).
+void shown_to_work(WindowLook& w, LineTaps& t, Grace& g) {
+  t.want({1, 1, 12}, 2, 8'000);
+  CHECK_FALSE(t.step(w.look(window(1, Kind::Question, 2, 0), 8'250), true, true, 8'250, g.ask()));
+  t.over({g.ticket, Tapped::Given});
+  CHECK_FALSE(t.step(w.look(window(1, Kind::Question, 2, 0), 8'300), true, true, 8'300, g.ask()));
+  CHECK_FALSE(t.step(w.look(window(1, Kind::Question, 2, 1), 8'500), true, true, 8'500, g.ask()));
+  t.over({g.ticket, Tapped::Given});
+  const auto end = t.step(w.look(gone(1, 12), 8'750), true, true, 8'750, g.ask());
+  REQUIRE(end);
+  REQUIRE(end->how == PickEnd::Done);
+  g.asked.clear();
+}
+
 }  // namespace
 
 TEST_CASE("line taps: the window as it is looked at, its kind's lines alone") {
@@ -122,10 +137,32 @@ TEST_CASE("line taps: down to the line and chosen, each tap after the end of the
   CHECK(g.asked.size() == 2);
 }
 
+TEST_CASE("line taps: the first answer on a line that is lit already goes one away and back before it is chosen") {
+  WindowLook w;
+  LineTaps t;
+  Grace g;
+  std::uint64_t now = 10'000;
+  t.want({3, 0, 11}, 2, now);
+  for (const std::uint8_t lit : {0, 1, 0}) {
+    now += 250;
+    CHECK_FALSE(t.step(w.look(window(3, Kind::List, 2, lit), now), true, true, now, g.ask()));
+    now += 60;
+    t.over({g.ticket, Tapped::Given});
+    CHECK_FALSE(t.step(w.look(window(3, Kind::List, 2, lit), now), true, true, now, g.ask()));
+  }
+  CHECK(g.asked == std::vector{Tap::Down, Tap::Up, Tap::Choose});
+  now += 250;
+  const auto end = t.step(w.look(gone(3, 11), now), true, true, now, g.ask());
+  REQUIRE(end);
+  CHECK(end->how == PickEnd::Done);
+  CHECK(end->taps == 2);
+}
+
 TEST_CASE("line taps: put off it is asked for again at the next wake, once a wake") {
   WindowLook w;
   LineTaps t;
   Grace g;
+  shown_to_work(w, t, g);
   g.say = {Tapped::Later, Tapped::Later};
   std::uint64_t now = 10'000;
   t.want({3, 0, 11}, 2, now);
@@ -172,6 +209,7 @@ TEST_CASE("line taps: the wrong line chosen once, nothing is ever pressed again"
   WindowLook w;
   LineTaps t;
   Grace g;
+  shown_to_work(w, t, g);
   std::uint64_t now = 10'000;
   t.want({3, 0, 11}, 2, now);
   now += 250;
@@ -209,6 +247,7 @@ TEST_CASE("line taps: once the box it was said in has gone, the answer is over f
   WindowLook w;
   LineTaps t;
   Grace g;
+  shown_to_work(w, t, g);
   t.want({3, 1, 12}, 2, 10'000);
   CHECK_FALSE(t.step(w.look(window(3, Kind::Question, 2, 0), 10'250), true, true, 10'250, g.ask()));
   CHECK(g.asked == std::vector<Tap>{Tap::Down});

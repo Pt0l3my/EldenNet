@@ -719,10 +719,10 @@ availability = "live"
 key = "offers.screen"
 type = "choice"
 default = "talk"
-choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk, or I hold its key" }, { value = "key", label = "Only while I hold its key" }, { value = "never", label = "Never" }]
+choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
-synonyms = ["menu", "goods", "wares", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
+help = "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. It goes while the game's own menu is open. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
 home = "settings.interface"
 effect = "now"
 availability = "live"
@@ -879,21 +879,36 @@ home = "voice.tts"
 effect = "now"
 availability = "live"
 
-# The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
+# The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its size, its width, history rows, text size, ground and times,
 # settings.toml's `[chat]`, their bounds the box's own (en-overlay's surfaces.hpp). Their effect is at once: the box takes
 # them at the next frame, while it is open too (GraceUI's set_panel_bounds, ABI 1.15). Width and rows will also be set
 # by dragging the box's corner, and its place by dragging the box (§3.9); the page's Reset puts both back.
 
 [[setting]]
+key = "chat.size"
+type = "integer"
+default = 100
+min = 50
+max = 200
+step = 5
+unit = "%"
+label = "Size"
+help = "How large the whole chat box is: its words, its buttons and its width together. Takes effect at once."
+synonyms = ["chat", "box", "size", "scale", "larger", "smaller", "ui"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
 key = "chat.width"
 type = "integer"
-default = 46
+default = 35
 min = 20
 max = 70
 step = 1
 unit = "%"
 label = "Width"
-help = "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once."
+help = "How much of the screen's width the chat box takes at a size of 100%. It never grows too narrow to read, nor wider than 70% of the screen. Takes effect at once."
 synonyms = ["chat", "box", "width", "wide", "size"]
 home = "settings.interface"
 effect = "now"
@@ -2362,7 +2377,7 @@ tone = "secondary"
 [[page.sections]]
 id = "chat"
 title = "Chat box"
-blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
+blocks = [{ kind = "settings", keys = ["chat.stay", "chat.size", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
 
 [[page.sections]]
 id = "lines"

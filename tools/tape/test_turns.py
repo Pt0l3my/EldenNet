@@ -72,6 +72,12 @@ class Reads(unittest.TestCase):
         self.assertAlmostEqual(jump, 1440.0, 2)
         self.assertLess(turns.fit(f.numbers[1])[1], 0.6)
 
+    def test_a_double_that_turned_by_less_than_is_kept(self):
+        same = (-56.59,) * 4  # as two of round 71 did: the file holds four bytes of each reading
+        self.assertEqual(len(turns.File(HEAD + look(0, 1.0) + WAYS + number(9, 0x40, 2, read=same)).numbers), 1)
+        with self.assertRaisesRegex(turns.TurnsError, "^a number that turned"):
+            turns.File(HEAD + look(0, 1.0) + WAYS + number(9, 0x40, 0, read=same))
+
     def test_a_view_that_turns_fast(self):
         for by in (5, 25, 50, 85, -85):
             fit = turns.fit(turns.File(turning(by)).numbers[0])

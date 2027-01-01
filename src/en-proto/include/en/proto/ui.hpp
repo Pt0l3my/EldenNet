@@ -190,6 +190,7 @@ struct PersonMenu {
   // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
   // them in the entries' place, once they are there, until the player puts them away.
   std::optional<std::int64_t> open = {};
+  bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
 
   bool operator==(const PersonMenu&) const = default;
 };

@@ -261,7 +261,8 @@ void read(const json& j, const At& at, TalkHint& out) {
 void read(const json& j, const At& at, PersonMenu& out) {
   out = PersonMenu{};
   Fields(j, at)("body", out.body)("name", out.name)("entries", out.entries)("at_hand", out.at_hand)(
-      "talking", out.talking)("open", out.open).done();
+      "talking", out.talking)("open", out.open)("covered", out.covered)
+      .done();
 }
 
 void read(const json& j, const At& at, Toast& out) {
@@ -458,6 +459,7 @@ json write(const PersonMenu& v) {
   json out = {
       {"body", v.body.raw}, {"name", v.name}, {"entries", v.entries}, {"at_hand", v.at_hand}, {"talking", v.talking}};
   if (v.open) out["open"] = *v.open;
+  if (v.covered) out["covered"] = true;
   return out;
 }
 

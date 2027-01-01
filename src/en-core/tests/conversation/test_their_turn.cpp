@@ -23,7 +23,9 @@ TEST_CASE("their turn: goods offered, help asked for and a way shown are taken, 
         "Arrows, knives, a shield.", "Would you fetch it for me?", "Will you do it?", "Bring me the lamp.",
         "So bring it back to me.", "If you could carry a letter.", "If only somebody went up there.",
         "I\xE2\x80\x99" "d be so grateful.", "Have a look.", "Better buy a torch before dark.", "Shall I show you the way?",
-        "So what'll it be?", "I've knives for sale.", "Take a few, they're cheap."}) {
+        "So what'll it be?", "I've knives for sale.", "Take a few, they're cheap.", "I'll gladly mend it.",
+        "The blade will break, should it need the work.", "If there's no need of my craft, we can talk of rain.",
+        "You'll need a rope first, for that climb."}) {
     CHECK_MESSAGE(offers_or_asks(line, kNone), std::string(line));
   }
 }
@@ -33,7 +35,8 @@ TEST_CASE("their turn: a greeting, a tale or a question out of interest offers n
        {"Good day, friend. The fire's free to sit by.", "I'm waiting, that's all.", "What brings you here?",
         "Did you sleep at all?", "You can see me? I meant no harm by it.", "He sold the shield long ago.",
         "I find it cold here at night.", "Would you believe it?", "If you like.", "It took me a year to come this far.",
-        "The knife was my father's.", "", "...", "?!"}) {
+        "The knife was my father's.", "I'd gladly sleep a week.", "They need no help from anyone.",
+        "You'll see it from the hill.", "", "...", "?!"}) {
     CHECK_FALSE_MESSAGE(offers_or_asks(line, kNone), std::string(line));
   }
 }

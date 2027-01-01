@@ -38,7 +38,7 @@ bool LinePick::begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std:
   asked_ = Tap::None;
   chose_ = moved_ = false;
   to_ = taps_ = 0;
-  most_ = lines - 1 + kPickSpareTaps;
+  most_ = lines - 1 + kPickSpareTaps + (proven_ ? 0 : 2);
   return true;
 }
 
@@ -97,14 +97,16 @@ LinePick::Out LinePick::step(const In& in) {
       return in.now < over_at_ + kPickLookMs ? Out{} : ended(PickEnd::Lost);
     }
     moved_ = false;
+    proven_ = true;
   }
   if (!looked || !in.ours) return {};
-  if (in.seen->lit == want_->index) {
+  const bool there = in.seen->lit == want_->index;
+  if (there && (proven_ || lines_ == 1)) {
     asked_ = Tap::Choose;
     return {asked_, std::nullopt};
   }
   if (taps_ >= most_) return ended(PickEnd::Lost);
-  const bool down = want_->index > in.seen->lit;
+  const bool down = there ? in.seen->lit + 1 < lines_ : want_->index > in.seen->lit;
   asked_ = down ? Tap::Down : Tap::Up;
   to_ = down ? in.seen->lit + 1 : in.seen->lit - 1;
   return {asked_, std::nullopt};

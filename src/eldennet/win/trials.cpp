@@ -108,6 +108,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   if (look.marks != marks_) {
     marks_ = look.marks;
     chosen_ = chosen_at_ = 0;
+    chosen_m_ = -1.0f;
     hand_us_.reset();
   }
   const std::int32_t hp = alone.hp ? alone.hp->cur : 0;
@@ -153,11 +154,17 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
       // may catch that list so and miss the offer: they were at hand a moment ago all the same.
       if (alone.offer.at_hand && alone.offer.at_hand_handle == chosen_) hand_us_ = look.now_us;
       const bool at_hand = hand_us_ && look.now_us - *hand_us_ <= kMissedUs;
-      const float apart_m = listed ? one->distance : chosen_m_;
-      chosen_m_ = apart_m;
-      person.distance_cm = apart_m >= 0.0f && apart_m < 1000.0f ? static_cast<std::uint32_t>(apart_m * 100.0f)
-                           : at_hand                           ? 0u
-                                                               : 0xFFFF'FFFFu;
+      // And one look may catch them on the list with no distance yet, and no offer with it: for a moment what it said
+      // last still holds.
+      if (listed && one->distance >= 0.0f && one->distance < 1000.0f) {
+        chosen_m_ = one->distance;
+        chosen_m_us_ = look.now_us;
+      } else if (listed && look.now_us - chosen_m_us_ > kMissedUs) {
+        chosen_m_ = -1.0f;
+      }
+      person.distance_cm = (!listed || one->distance < 0.0f) && at_hand ? 0u
+                           : chosen_m_ >= 0.0f                          ? static_cast<std::uint32_t>(chosen_m_ * 100.0f)
+                                                                        : 0xFFFF'FFFFu;
       person.fit = !place->dead;
       if (turns_) {
         if (const auto how = backend.turn_place(gt, chosen_at_); how && how->handle == chosen_) {

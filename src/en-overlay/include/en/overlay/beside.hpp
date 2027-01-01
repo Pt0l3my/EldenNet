@@ -21,12 +21,33 @@ namespace en::overlay::beside {
 
 // offers.screen (Settings › Interface).
 enum class When : std::uint8_t {
-  Near,   // whenever the game itself offers to talk with them, in a talk, and with the key
-  Talk,   // in a talk with them, and while its key is held near them
-  Key,    // while its key is held alone
+  Near,  // whenever the game itself offers to talk with them, and in a talk
+  Talk,  // in a talk with them
+  Key,   // with its key alone
   Never,
 };
-[[nodiscard]] bool shows(When when, const proto::PersonMenu& m, bool held) noexcept;
+// `asked`: what the key said last beside this person, whatever the setting says by itself: shown, or put away (a press
+// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu.
+[[nodiscard]] bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept;
+
+// What the key says, for as long as they are at hand: another person starts anew, and so does one who was gone for a
+// while (a look or two without them, as their list is read again, is no leave).
+class Asked {
+ public:
+  static constexpr std::uint64_t kGoneMs = 3000;
+  // With each model: whom the screen would stand beside now, if anybody.
+  void look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept;
+  // The key went down, while the screen was `shown` or not. Nothing with nobody there.
+  void press(bool shown) noexcept;
+  void forget() noexcept { asked_.reset(); }
+  [[nodiscard]] std::optional<bool> asked() const noexcept { return asked_; }
+
+ private:
+  std::optional<bool> asked_;
+  proto::ChrHandle who_;
+  std::uint64_t seen_ms_ = 0;
+  bool here_ = false;
+};
 
 // The list as GraceUI takes it (set_panel_list): the name over the entries, each whole within GraceUI's limits.
 [[nodiscard]] std::string list_of(const proto::PersonMenu& m);

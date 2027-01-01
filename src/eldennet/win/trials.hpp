@@ -96,7 +96,8 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   std::uint64_t chosen_ = 0;      // whom the game offered to talk with, for as long as the press lasts
   std::uint64_t chosen_at_ = 0;   // where they stood on the list of who is near, and when they last did
   std::uint64_t chosen_us_ = 0;
-  float chosen_m_ = -1.0f;        // and how far off, by that list
+  float chosen_m_ = -1.0f;        // and how far off, by that list, and when it last said so
+  std::uint64_t chosen_m_us_ = 0;
   std::optional<std::uint64_t> hand_us_;  // and when the game last offered a talk with them
   mutable std::mutex mutex_;      // the reader's thread only ever tries it
   en::gal::lodestar::TrialsFound mine_, shared_;
