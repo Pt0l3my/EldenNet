@@ -85,6 +85,7 @@ class OpenQuestion {
     bool sure = false;   // that it is one of `at`
     bool fresh = false;  // the lists were read since it came up
     std::uint8_t fewer = 0;  // the lines of the last look, where they were fewer than before; 0: they weren't
+    std::uint64_t at_ms = 0;  // the snapshot of the last look: the same one may be given several times
     Note note;
   };
   struct Before {  // the window before this one, in the same talk
