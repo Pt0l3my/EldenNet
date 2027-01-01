@@ -43,11 +43,12 @@ TalkWatch::Now TalkWatch::look(const proto::WorldSnapshot& s, Mono now,
   } else if (now_.with.raw != 0 && !here(kNearM)) {
     now_.with = {};
   }
-  // With the offer still up, a line of theirs is one in passing.
-  if (!offer && now_.with.raw != 0 && now_.with == offered_ && ui.talk_speaker == offered_ &&
-      now - offered_at_ < kOfferBeforeMs) {
+  // With the offer still up, a line of theirs is one in passing. A list may come before any line.
+  const bool says = ui.talk_speaker == offered_;
+  if (!offer && now_.with.raw != 0 && now_.with == offered_ && now - offered_at_ < kOfferBeforeMs &&
+      (says || (!ui.talk_speaker && ui.talk_window == true))) {
     now_.talking = true;
-    now_.line = ui.talk_line.value_or(0);
+    now_.line = says ? ui.talk_line.value_or(0) : 0;
     told_at_ = said_at_ = now;
     chosen_ = false;
   } else {

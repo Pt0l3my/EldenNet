@@ -74,6 +74,12 @@ class WayIn {
   [[nodiscard]] Out step(const In& in);
   void clear() noexcept { at_.reset(); }
 
+  // Whom the shell was asked for, or whose talk ran already.
+  [[nodiscard]] std::optional<proto::ChrHandle> asked() const {
+    return at_ && at_->asked ? std::optional(at_->wish.body) : std::nullopt;
+  }
+  // The shell has just told that it runs.
+  [[nodiscard]] bool told() const noexcept { return end_ == TalkEnd::Opened; }
   // Whose it is, and which entry of theirs is to be taken once their list is up.
   [[nodiscard]] std::optional<proto::ChrHandle> body() const {
     return at_ ? std::optional(at_->wish.body) : std::nullopt;

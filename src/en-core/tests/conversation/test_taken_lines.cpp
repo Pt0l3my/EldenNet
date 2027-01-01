@@ -259,6 +259,45 @@ TEST_CASE("a talk is known without its subtitle: by the offer just gone, the rec
   CHECK_FALSE(look(33).talking);
 }
 
+TEST_CASE("a talk may begin with its list, in the offer's place, and no other window is one") {
+  Ferry f;
+  TalkWatch w;
+  const auto ours = [](proto::ChrHandle h) { return h == kFerryman; };
+  Mono t = 1'000;
+  const auto look = [&](Mono ms) { return w.look(f.s, t += ms, ours); };
+  f.offer(kFerryman);
+  f.s.ui.talk_window = true;
+  CHECK_FALSE(look(33).talking);  // the offer still stands: another's
+  f.s.ui.talk_window = false;
+  look(33);
+  f.offer({});
+  f.s.ui.talk_window = true;
+  TalkWatch::Now n = look(33);
+  CHECK(n.talking);
+  CHECK(n.with == kFerryman);
+  CHECK(n.line == 0);
+  f.s.ui.talk_window = false;
+  f.says(12);
+  CHECK(look(33).line == 12);
+  f.says(0);
+  CHECK_FALSE(look(2'100).talking);
+  // Long after the offer went, with the Tarnished still by them: a grace's own list, say.
+  f.offer(kFerryman);
+  look(33);
+  f.offer({});
+  look(1'500);
+  f.s.ui.talk_window = true;
+  CHECK_FALSE(look(33).talking);
+  // Another speaks as it comes: not theirs.
+  f.s.ui.talk_window = false;
+  f.offer(kFerryman);
+  look(33);
+  f.offer({});
+  f.says(92, kStranger);
+  f.s.ui.talk_window = true;
+  CHECK_FALSE(look(33).talking);
+}
+
 TEST_CASE("a talk's end is no single look, no open window and no entry that is still being answered") {
   Ferry f;
   TalkWatch w;
