@@ -19,3 +19,12 @@ B241, B228, B220
 "Castle" alone means the one everybody speaks of, and that is meant. But "the castle in the snow" found it too, in 65
 of 80 tries with six such phrases. The phrases are now names read whole. A side of the sky stays out of the list: what
 lies "in the south" depends on where the speaker stands.
+
+**2027-01-01 · FACT · News that names nobody is taken for the news of whatever was asked about.** `#lore #prompt
+#measuring` refs: V131, B242, B241
+
+Ten questions on the later lands, two models, 400 replies. Right went from 43 to 77 of 100 on one model and from 49 to
+71 on the other. What is left comes from one line that everybody hears, on the one who ruled "the castle on the
+cliffs". Where the search brings nothing, or where nothing it brings says who lives there, the models gave that line as
+the answer: 31 of 80 replies on other castles. A standing line has to say whose news it is, since it stands beside every
+question. It now names the place.
