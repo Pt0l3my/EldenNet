@@ -84,6 +84,24 @@ struct NpcMotion {
   float speed;
 };
 
+// What the player carries with --own-things: two weapons of one number, one of them worn, a third of the same, and one
+// made stronger; each with its place, its handle, its number with its kind in the four highest bits, and how many.
+struct Carried {
+  std::uint32_t row, handle, number, many;
+};
+constexpr std::array<Carried, 8> kThings{{{12, 0xB000'0834, 0x4000'0834, 14},
+                                          {300, 0xB000'1001, 0x4000'1001, 3},
+                                          {17, 0xA000'044C, 0x2000'044C, 1},
+                                          {41, 0x8080'0032, 3'000'000, 1},
+                                          {44, 0x8080'0033, 3'000'000, 1},
+                                          {60, 0x8080'0040, 3'010'003, 1},
+                                          {7, 0x8080'0031, 3'000'000, 1},
+                                          {150, 0x9080'0033, 0x1000'2774, 1}}};
+constexpr std::size_t kInHand = 6, kOnHead = 7;  // of kThings: worn, and on no page that sells
+// The selling page's cells: three of the first kind, two empty ones to the row's end, and the weapons.
+constexpr std::array<std::int8_t, 8> kOnPage{0, 1, 2, -1, -1, 3, 4, 5};
+constexpr std::uint32_t kBuying = 301, kSelling = 401;  // --list-marker's lines for a page's first cell
+
 struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
   std::uint8_t* compass = nullptr;  // --view-turns: the block of 64 KiB that begins with the board
@@ -92,6 +110,9 @@ struct WorldState {
   std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
   std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
   std::uint8_t* gone = nullptr;            // --list-marker: the window that went in the last frame
+  std::uint8_t* keeper = nullptr;          // --list-marker with a shop's page: the windows' keeper, an object of its own
+  std::uint8_t* bag = nullptr;             // --own-things: the places of what the player carries
+  std::uint32_t sold = 0;                  // --own-things: one thing has been sold
   std::uint32_t talk_up = 0;        // --talk-windows: 1 a list is up, 2 a question, for MenuTask's HUD later in the frame
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
@@ -1158,6 +1179,39 @@ WorldStats world_stats() { return state().stats; }
 
 void world_publish_hinstance(HINSTANCE instance) { (void)fg_boot_publish_instance(instance); }
 
+namespace {
+
+// --own-things: whether the head piece is on, by its handle and its number, as the game keeps both.
+void wear_head(std::uint8_t* sheet, bool on) {
+  const std::uint32_t handle = on ? kThings[kOnHead].handle : 0, number = on ? kThings[kOnHead].number & 0x0FFF'FFFFu : 10'000;
+  std::memcpy(sheet + 0x340 + 4 * 12, &handle, 4);
+  std::memcpy(sheet + 0x398 + 4 * 12, &number, 4);
+}
+
+void fill_bag(std::uint8_t* sheet) {
+  constexpr std::uint32_t kRooms = 2688, kMore = 300, kMoreFrom = 700;
+  std::uint8_t* const bag = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRooms));
+  std::memset(bag, 0, std::size_t{24} * kRooms);
+  state().bag = bag;
+  const auto place = [&](const Carried& one) {
+    const std::array<std::uint32_t, 3> words{one.handle, one.number, one.many};
+    std::memcpy(bag + 24 * std::size_t{one.row}, words.data(), sizeof words);
+  };
+  for (const Carried& one : kThings) place(one);
+  for (std::uint32_t i = 0; i < kMore; ++i) place({kMoreFrom + 2 * i, 0xB000'2000u + i, 0x4000'2000u + i, 1 + i % 9});
+  std::memset(sheet + 0x340, 0, 4 * 22);
+  std::memset(sheet + 0x398, 0xFF, 4 * 22);
+  std::memcpy(sheet + 0x340 + 4, &kThings[kInHand].handle, 4);
+  std::memcpy(sheet + 0x398 + 4, &kThings[kInHand].number, 4);
+  wear_head(sheet, true);
+  const std::uint32_t rooms = kRooms, used = static_cast<std::uint32_t>(kThings.size()) + kMore;
+  std::memcpy(sheet + 0x414, &rooms, 4);
+  std::memcpy(sheet + 0x418, &bag, sizeof bag);
+  std::memcpy(sheet + 0x420, &used, 4);
+}
+
+}  // namespace
+
 void world_create_singletons() {
   hub_create();
   auto* roster = make<FG::ActorRosterImp>();
@@ -1213,6 +1267,9 @@ void world_create_singletons() {
   if (!options().list_marker.empty()) {
     state().desk = static_cast<std::uint8_t*>(alloc_block(0x4000));
     for (auto*& one : state().windows) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+    for (std::size_t i = 1; i < options().list_marker.size() && state().keeper == nullptr; i += 2) {
+      if (options().list_marker[i] >= kBuying) state().keeper = static_cast<std::uint8_t*>(alloc_block(0x1000));
+    }
   }
   auto* menu = state().desk != nullptr ? new (state().desk) FG::MenuDeskImp() : make<FG::MenuDeskImp>();
   menu->popup = make<FG::PopupState>();
@@ -1280,6 +1337,7 @@ void world_create_singletons() {
       std::memcpy(sheet + 0x420, &counts[1], 4);
     }
   }
+  if (!options().own_things.empty() && options().wide_sheet) fill_bag(reinterpret_cast<std::uint8_t*>(hero));
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -1632,6 +1690,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
           const std::uint32_t left = k == 0 ? 10 : 5;
           std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
+        }
+      }
+      if (const auto& own = t.own_things; t.wide_sheet && own.size() == 3) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto* const sheet = reinterpret_cast<std::uint8_t*>(ledger->f.hero);
+          const float now = w.world_s * 10;
+          fakegame::wear_head(sheet, now < static_cast<float>(own[0]) || now >= static_cast<float>(own[1]));
+          if (w.sold == 0 && now >= static_cast<float>(own[2])) {
+            w.sold = 1;
+            const std::uint32_t left = fakegame::kThings[0].many - 1;
+            std::memcpy(w.bag + 24 * std::size_t{fakegame::kThings[0].row} + 8, &left, 4);
+            ledger->f.hero->h.runes += 25;
+          }
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.
@@ -2412,6 +2483,57 @@ void turn_the_view(float world_s, bool shown) {
 
 namespace {
 
+// --list-marker, a shop's page (package 79): a window of its own kind, which leads to the cells (the lit one, counted with
+// the empty ones, five a row) and to the row of small pictures over them (the lit kind), as the game's two leads do. Beside the lit
+// cell stand the good's own numbers, and behind the window the page's own list of what it shows, which stands still: for
+// buying a row of the shops' sheet and the number of what it sells, for selling a handle, a number and the thing's place in
+// what the player carries.
+void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
+  using fakegame::kBuying, fakegame::kSelling, fakegame::kOnPage, fakegame::kThings, fakegame::Carried;
+  const bool sells = line >= kSelling;
+  const std::uint32_t cell = line - (sells ? kSelling : kBuying), cells = sells ? static_cast<std::uint32_t>(kOnPage.size()) : 18;
+  auto& w = fakegame::state();
+  const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
+  // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+  const auto address = [](const void* p) { return reinterpret_cast<std::uintptr_t>(p); };
+  struct Shown {
+    std::uintptr_t at = 0;
+    std::uint32_t number = 0, thing = 0;
+  };
+  const auto shown = [&](std::uint32_t c) {
+    Shown one;
+    if (!sells) return Shown{0, 300 + 7 * (42 + c), 0x4000'0000 + 2100 + 42 + c};  // (make_table_vault's shops)
+    if (c >= cells || kOnPage[c] < 0) return one;
+    const Carried& thing = kThings[static_cast<std::size_t>(kOnPage[c])];
+    return Shown{address(w.bag + 24 * std::size_t{thing.row}), thing.handle, thing.number};
+  };
+  std::uint8_t *const goods = window + 0x500, *const lit = window + 0x580, *const kinds = window + 0x700, *const row = window + 0x740,
+                      *const list = window + 0x900;
+  if (made) {
+    std::memset(window, 0, 0x1000);
+    put(window, address(&fg_static_gauges));
+    put(window + 0x28, address(goods));
+    put(goods + 0x10, address(lit));
+    put(window + 0x48, address(kinds));
+    put(kinds + 0x8, address(row));
+    put(window + 0x60, address(list));
+    put(lit + 0x1C, 5u);
+    put(lit + 0x20, 5u);
+    put(row + 0x8, 5u);
+    for (std::uint32_t c = 0; c < cells; ++c) {
+      const Shown one = shown(c);
+      put(list + std::size_t{0x20} * c, one.at);
+      put(list + std::size_t{0x20} * c + 0x8, one.number);
+      put(list + std::size_t{0x20} * c + 0x10, one.thing);
+    }
+  }
+  const Shown one = shown(cell);
+  put(lit + 0x18, cell);
+  put(lit + 0x40, one.number);
+  put(lit + 0x48, one.at);
+  put(row + 0x4, cell < 5 ? 0u : 1u);
+}
+
 // --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
 // byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
 // place in the picture and the marked entry (with its own numbers at 0x80, 0xA0 and 0xA4), how many entries there are (0x54) and where the first begins and the last ends
@@ -2420,6 +2542,25 @@ namespace {
 // the windows, which the desk points to at 0x208: the last window (0x10), whether one is up (0x40), and the chosen
 // entry's own number (0x48): all ones until one is chosen, then nothing for the list's last entry, which leaves, and
 // else the entry's place from 1.
+// --amount-box: the box that asks how many pieces, three pointers behind the desk, and its number; none of them once it is
+// gone. Answers whether it is up.
+bool ask_how_many(std::uint8_t* desk, float world_s) {
+  std::uint32_t number = 0;
+  const auto& at = fakegame::options().amount_box;
+  for (std::size_t i = 0; i < at.size() && world_s * 10 >= static_cast<float>(at[i]); i += 2) number = at[i + 1];
+  if (at.empty()) return false;
+  const std::array<std::uintptr_t, 3> to{reinterpret_cast<std::uintptr_t>(desk + 0x3200),
+                                         reinterpret_cast<std::uintptr_t>(desk + 0x3300),
+                                         reinterpret_cast<std::uintptr_t>(desk + 0x3400)};
+  const std::uintptr_t first = number != 0 ? to[0] : 0;
+  const std::array<std::int32_t, 4> box{14, static_cast<std::int32_t>(number), 1, 10};  // the most, the number, the least, a step
+  std::memcpy(desk + 0x3210, &to[1], sizeof to[1]);
+  std::memcpy(desk + 0x3300, &to[2], sizeof to[2]);
+  std::memcpy(desk + 0x3420, box.data(), sizeof box);
+  std::memcpy(desk + 0x218, &first, sizeof first);
+  return number != 0;
+}
+
 void show_list(std::uint8_t* desk, float world_s, bool in_world) {
   constexpr std::uint32_t kWindowAt = 0x200, kControl = 0x400, kRows = 0x800, kRow = 0x40, kEntries = 5, kShop = 100;
   constexpr std::uint32_t kKeeperAt = 0x208, kKeeper = 0x3000, kQuestion = 0x600, kFirstAnswer = 201, kAnswers = 2;
@@ -2428,7 +2569,7 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
   const auto& at = fakegame::options().list_marker;
   std::uint32_t line = 0;
   for (std::size_t i = 0; in_world && i < at.size() && world_s * 10 >= static_cast<float>(at[i]); i += 2) line = at[i + 1];
-  std::uint8_t* const keeper = desk + kKeeper;
+  std::uint8_t* const keeper = w.keeper != nullptr ? w.keeper : desk + kKeeper;
   if (w.opened == 0 && w.listed == 0) {  // nothing was up yet
     const std::uintptr_t to = reinterpret_cast<std::uintptr_t>(keeper);
     std::memcpy(desk + kKeeperAt, &to, sizeof to);
@@ -2436,6 +2577,28 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
   // A window that has gone holds other things from the next frame on, as its last pointer still leads there.
   if (auto* gone = std::exchange(w.gone, nullptr); gone != nullptr) std::memset(gone, 0xCD, 0x1000);
   if (line == w.listed) return;
+  if (line >= fakegame::kBuying || w.listed >= fakegame::kBuying) {
+    if (line != 0) {
+      const bool made = w.listed == 0;
+      if (made) ++w.opened;
+      std::uint8_t* const window = w.windows[w.opened % 2];
+      show_page(window, line, made);
+      const std::uintptr_t to = reinterpret_cast<std::uintptr_t>(window);
+      const std::uint32_t up = 1;
+      const std::int32_t none = -1;
+      std::memcpy(keeper + 0x10, &to, sizeof to);
+      std::memcpy(keeper + 0x40, &up, sizeof up);
+      if (made) std::memcpy(keeper + 0x48, &none, sizeof none);
+    } else {
+      const std::uint32_t up = 0;
+      const std::int32_t one = 1;
+      std::memcpy(keeper + 0x40, &up, sizeof up);
+      std::memcpy(keeper + 0x48, &one, sizeof one);
+      w.gone = w.windows[w.opened % 2];
+    }
+    w.listed = line;
+    return;
+  }
   const bool asks = line >= kFirstAnswer, asked = w.listed >= kFirstAnswer;
   std::uint8_t* window = w.windows[w.opened % 2];
   const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
@@ -2518,7 +2681,8 @@ void FG::MenuTask::run(const FrameInfo* frame) {
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     if (w.desk != nullptr) {
       show_list(w.desk, w.world_s, w.phase == Phase::World);
-      menu->wide[1] = w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
+      const bool asks = ask_how_many(w.desk, w.phase == Phase::World ? w.world_s : 0.0f);
+      menu->wide[1] = asks ? 0x4u : w.listed != 0 && w.listed != 100 ? 0x80004u : 0u;  // the open kinds of a person's list
     } else if (!fakegame::options().hud_off.empty()) {
       menu->wide[1] = own ? 0x100u : 0u;  // and of the map
     } else if (w.talk_up != 0) {

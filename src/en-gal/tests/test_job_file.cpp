@@ -260,7 +260,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && name != "p79-goods") CHECK(job->markers.empty());
+      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && !name.starts_with("p79-")) CHECK(job->markers.empty());
       continue;
     }
     ++seen;
@@ -319,14 +319,40 @@ TEST_CASE("job file: package 78's two jobs in a shop search twice, each search w
   }
 }
 
-TEST_CASE("job file: package 79's job goes over a shop's page once, and keeps each good's own number") {
-  const auto job = read_job(std::ranges::find(kAllJobs, std::string_view("p79-goods"), &JobText::name)->text, kBothWords);
-  REQUIRE(job);
-  CHECK(job->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true}});
-  CHECK_FALSE(job->needs_word());
-  CHECK_FALSE(job->writes());
-  CHECK(job->marks() == 7);
-  check_limits(*job, false);
+TEST_CASE("job file: package 79's two jobs go from the shop's own window, one with the merchant's rows, one with the player's things") {
+  for (const auto& [name, sells, marks] : {std::tuple(std::string_view("p79-goods"), false, 9u), std::tuple(std::string_view("p79-sell"), true, 12u)}) {
+    CAPTURE(name);
+    const auto job = read_job(std::ranges::find(kAllJobs, name, &JobText::name)->text, kBothWords);
+    REQUIRE(job);
+    REQUIRE(job->markers.size() == 1);
+    const JobFile::Marker& m = job->markers[0];
+    CHECK(m.from == (sells ? 3 : 2));
+    CHECK(m.at == std::array<std::uint8_t, 4>{1, 2, 3, 1});
+    CHECK(m.keys);
+    CHECK(m.window);
+    CHECK(m.shops == !sells);
+    CHECK(m.own == sells);
+    CHECK(job->needs_word() == sells);  // what is carried stands in the character's sheet
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == marks);
+    check_limits(*job, sells);
+    std::vector<std::uint32_t> asked, holds;
+    std::uint32_t mark = 0;
+    for (std::size_t i = 0; i < job->steps.size(); ++i) {
+      const Step& s = job->steps[i];
+      if (s.wait && !s.mark) continue;
+      ++mark;
+      for (const Ask& a : s.expect) {
+        if (a.what != Expect::Marker) continue;
+        asked.push_back(a.watch);
+        if (a.watch == 5) continue;
+        CHECK(mark == m.from + a.watch - 1);
+        holds.push_back(i + 1 < job->steps.size() && job->steps[i + 1].wait ? job->steps[i + 1].seconds : 0);
+      }
+    }
+    CHECK(asked == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
+    CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10});  // the first walk, and up to ten seconds for the lists
+  }
 }
 
 TEST_CASE("job file: searches for a marker one after another: each has its own four presses, and its own five stages") {

@@ -550,6 +550,8 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--quick-turns") ok = p.numbers(o.quick_turns) && !o.quick_turns.empty() && o.quick_turns.size() % 2 == 0;
     else if (n == L"--view-turns") ok = p.numbers(o.view_turns) && !o.view_turns.empty() && o.view_turns.size() % 2 == 0;
     else if (n == L"--list-marker") ok = p.numbers(o.list_marker) && !o.list_marker.empty() && o.list_marker.size() % 2 == 0;
+    else if (n == L"--amount-box") ok = p.numbers(o.amount_box) && !o.amount_box.empty() && o.amount_box.size() % 2 == 0;
+    else if (n == L"--own-things") ok = p.numbers(o.own_things) && o.own_things.size() == 3;
     else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
     else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
                                       std::ranges::none_of(std::array{0u, 7u, 4321u}, [&](std::uint32_t g) { return g == o.foe_flag[0] / 1000; });
@@ -857,7 +859,7 @@ void print_usage() {
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
       "  --quick-turns T,T[,T,T...]",
-      "  --list-marker T,LINE[,T,LINE...]",
+      "  --list-marker T,LINE[,T,LINE...]  --amount-box T,N[,T,N...]  --own-things F,T,S",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);

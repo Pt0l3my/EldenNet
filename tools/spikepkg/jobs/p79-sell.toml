@@ -1,0 +1,124 @@
+# Package 79, second job: the page where the tester sells, and what they carry (the owner's wish of 1 January 2027 for
+# their own goods on EldenNet's own screen, with a button that sells; Engine's K1497). A reading alone: EldenNet changes
+# nothing and presses no key; the tester sells one cheap thing by hand, as in any game.
+# What the player carries is a list in the character's sheet (rounds 44 to 47): each thing's place, its handle, its number
+# with its kind, and how many. The search goes from the page's own window, as in the first job, and looks for the lit
+# thing's handle, its place in that list and a pointer to it, and for its number: two swords of one kind have one number
+# and two handles (Quarry's QY394). The list goes into the search's file once whole, and then each change of it.
+# What is worn: the head piece is taken off and put on again, for LIKELY the handles of what is worn stand just before
+# its numbers in the sheet.
+# It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on. The things' numbers stay in the
+# tester's files; no name of a thing is read or told.
+# Whom and where: round 66 met him there.
+schema = 1
+id = "p79-sell"
+what = "a shop, where you sell, and what you carry"
+
+[seek]
+fields = ["menus.open_kinds", "menus.npc_menu", "windows.up", "windows.choice", "window.kind", "goods_cells.lit",
+          "goods_cells.columns", "goods_cells.rows", "kinds_row.lit", "kinds_row.count", "amount.number", "amount.most",
+          "amount.least", "amount.step", "player_data.runes", "item_id.id[12]"]
+
+[[seek.marker]]
+from = 3
+at = [1, 2, 3, 1]
+keys = true
+window = true
+own = true
+
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[watch]]
+object = "sheet"
+span = 0x500
+
+[[step]]
+do = "Travel to the Church of Elleh, to Merchant Kale"
+detail = "ABOUT 9 MINUTES, no fight. Take a character with weapons and THREE OR MORE of some cheap thing; best one who has a weapon made stronger, and two of one weapon. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire. Stand before him, don't talk yet, and press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Take your HEAD piece off, and put it on again"
+detail = "Press Esc, open EQUIPMENT, and take off what is on your HEAD. Count to FIVE. Put the same piece on again, close the menu, and press Pause. Nothing on your head? Put a piece on, count to five, and take it off. You have none at all? Press F8 for this row. After this row leave the MOUSE alone."
+button = "It was off, and is on again"
+expect = ["field:16"]
+
+[[step]]
+do = "Open the page where you SELL"
+detail = "Talk to him, and choose the line for selling. Your things are up, and ONE is lit. It should be the FIRST, at the top left. If not, go to it. Choose nothing. Hands off, and press Pause."
+button = "Selling open, first thing lit"
+expect = ["field:5", "marker:1"]
+
+[[step]]
+wait = 30
+title = "Hands off: selling open, the first thing lit"
+detail = "Touch nothing. The program looks behind the page for the first time."
+
+[[step]]
+do = "ONE to the right, to the second thing"
+detail = "Press right ONCE. The second thing is lit. Choose nothing. Hands off, and press Pause."
+button = "The second thing is lit"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the second thing lit"
+
+[[step]]
+do = "ONE more to the right, to the third thing"
+detail = "Press right ONCE. The third thing is lit. Choose nothing. Hands off, and press Pause."
+button = "The third thing is lit"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the third thing lit"
+
+[[step]]
+do = "Back to the FIRST thing"
+detail = "Press left TWICE. The first thing is lit again. Choose nothing. Hands off, and press Pause."
+button = "The first thing is lit again"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the first thing lit"
+
+[[step]]
+do = "Go to a weapon that you have made STRONGER"
+detail = "Go over to your weapons, and to one with a number behind its name, such as +3. DON'T sell it. Hands off, count to three so that the picture shows what he would pay for it, and press Pause. You have none? Then go to any other weapon that is not in use."
+button = "A weapon is lit"
+expect = ["marker:5"]
+
+[[step]]
+do = "Have you TWO of one weapon? Go to the FIRST"
+detail = "Two weapons with the same name, such as two daggers. Two pieces of armour with one name, or two talismans, are as good. Go to the first of the two, DON'T sell it, hands off, count to three, and press Pause. You have nothing twice? Press F8 for this row and for the next."
+button = "The first of the two is lit"
+expect = ["looks"]
+
+[[step]]
+do = "Now to the SECOND of the two"
+detail = "Go to the other one with the same name. DON'T sell it. Hands off, count to three, and press Pause."
+button = "The second of the two is lit"
+expect = ["looks"]
+
+[[step]]
+do = "Choose a cheap thing you hold three or more of"
+detail = "Go to it, in any kind, and choose it. A small box asks HOW MANY. Make the number 2, count to three, make it 1 again, count to three. Don't go on. Press Pause with the box still up."
+button = "The box is up, and says 1"
+expect = ["field:11"]
+
+[[step]]
+do = "Sell this ONE"
+detail = "Press the key that chooses, until one is sold. Count to three, and press Pause with the page still open."
+button = "I sold one"
+expect = ["field:15"]
+
+[[step]]
+do = "Close the page, and leave him"
+detail = "Go back ONCE, so that his list is up, and count to five. Then leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+button = "The page and the list are gone"
+expect = ["looks"]
