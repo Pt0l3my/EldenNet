@@ -20,12 +20,14 @@ bool fit(const proto::Chr& c) {
 }  // namespace
 
 TurnOrder Turning::step(const In& in) {
-  const auto nobody = [&]() -> TurnOrder {
+  const auto nobody = [&](TurnNot why) -> TurnOrder {
     *this = Turning{};
-    return {std::nullopt, !in.calm};
+    return {std::nullopt, !in.calm, why};
   };
-  if (!in.may || !in.calm || !in.partner) return nobody();
-  if (body_ && *body_ != *in.partner) return nobody();  // another one: the first is given back before
+  if (!in.may || !in.calm || !in.partner) {
+    return nobody(!in.calm ? TurnNot::Danger : !in.may ? TurnNot::MayNot : TurnNot::NoTalk);
+  }
+  if (body_ && *body_ != *in.partner) return nobody(TurnNot::Another);  // the first is given back before
 
   if (in.fresh == nullptr) return {body_, false};
   const proto::Chr* const c = find(*in.fresh, *in.partner);
@@ -34,11 +36,11 @@ TurnOrder Turning::step(const In& in) {
     return {body_, false};
   }
   if (c == nullptr) {
-    if (++missed_ >= kTurnMisses) return nobody();
+    if (++missed_ >= kTurnMisses) return nobody(TurnNot::Missing);
     return {body_, false};
   }
   missed_ = 0;
-  if (!fit(*c) || c->dist_m > kTurnLeaveM) return nobody();
+  if (!fit(*c) || c->dist_m > kTurnLeaveM) return nobody(fit(*c) ? TurnNot::Far : TurnNot::Unfit);
   return {body_, false};
 }
 

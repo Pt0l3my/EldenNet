@@ -470,6 +470,7 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   if (notices_only_ || (!caps_hotkeys_ && !pages_ && !steps_only_)) return out;
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
+  if (surfaces_) surfaces_->begin_events();
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.

@@ -199,8 +199,11 @@ class Surfaces {
   // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
-  // The box has the mouse and lent it to the game, for the camera (Ctrl, or the right button held).
-  [[nodiscard]] bool turns() const noexcept { return holding_ && ((mouse_asked_ && !mouse_) || looking_); }
+  // The box has the mouse and lent it to the game, for the camera (Ctrl, or the right button held): now, or for a while
+  // that began and ended since the step before, which the last event alone wouldn't tell.
+  [[nodiscard]] bool turns() const noexcept { return holding_ && ((mouse_asked_ && !mouse_) || looking_ || turned_); }
+  // Before a step's events are taken.
+  void begin_events() noexcept { turned_ = false; }
   // The screen of a merchant's goods holds the keyboard, the pad and the mouse.
   [[nodiscard]] bool goods_holding() const noexcept { return goods_holding_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
@@ -575,6 +578,7 @@ class Surfaces {
   bool press_cap_ = false;  // a list can have a button (ABI 1.30, D541)
   bool look_cap_ = false;   // the camera turns while the right button is held, over the box and the goods (D540)
   bool looking_ = false;    // and does so now, as GraceUI said
+  bool turned_ = false;     // or did, by this or by Ctrl, among the events of this step
   [[nodiscard]] std::uint32_t look_flag() const noexcept { return look_cap_ ? GRACEUI_INPUT_LOOK : 0u; }
   std::string goods_list_;
   std::function<void(std::string_view)> goods_tab_;

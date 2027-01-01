@@ -1,0 +1,95 @@
+# What to test in 0.1.0-prealpha.25, drawn in the game's own picture (O265): the owner's eight points on prealpha.23
+# (proposal 0024 section 10). The screen beside somebody is a switch of one key, keeps its size in the world and goes
+# under the game's own menus; the camera turns with the right mouse button held; the kinds of goods are few and in order;
+# and "Buy in the shop" and Sell lead into the game's own pages (O286 as widened on 2027-01-01): EldenNet presses the
+# game's talk key once and chooses the entry, through GraceUI's filter, which asks the player first. What is bought or
+# sold there is the player's own press. On a character made for tests, and what can go wrong is told beforehand. In a
+# copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
+# more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-25"
+what = "The screen beside them, and buying and selling"
+
+[[step]]
+title = "Your test character, and the switch"
+where = "Limgrave, the grace Church of Elleh, with a character you made for tests. Then the menu, F5: Settings, Interface."
+do = "Load the test character. In the menu turn on Answer the game's lists and questions in your own words. GraceUI asks whether EldenNet may press keys for you: allow it. From now on EldenNet can press the game's own keys in a talk, as if you had. The worst we expect: a wrong entry is chosen, or a talk stays open. The way out: press the keys yourself, they always come first; or turn the switch off."
+should = "The switch is gold and says On."
+button = "It is on"
+minutes = 1
+
+[[step]]
+title = "N shows it, N puts it away"
+where = "Beside Merchant Kale, who sits by the fire in the ruined church, at the grace Church of Elleh."
+do = "Go up to him until the game offers to talk, and read EldenNet's hint. Press N once, look, and press N again. Then press N once more, so that it stands."
+should = "The hint names both keys: B to talk, N for his menu. One press shows the screen beside him, the next puts it away."
+button = "On and off"
+minutes = 1
+
+[[step]]
+title = "It stays as large as he is"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
+do = "Walk away from him, ten steps and more, looking back at him now and then. Then come close again. Take a picture with F9 near him and one from afar."
+should = "The screen grows smaller with him and larger again as you come back, without stutter. Near him you can read it with ease."
+button = "It kept his size"
+minutes = 1
+
+[[step]]
+title = "Under the game's own menu"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
+do = "Open the game's menu with Escape, go to System and back out again."
+should = "While the game's menu is up, nothing of the screen shows. It is there again once the menu is closed."
+button = "Gone, and back"
+minutes = 1
+
+[[step]]
+title = "The camera, with the right mouse button"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press B. Hold the right mouse button and turn the camera, let go, and type a line. Then click the entry that opens his goods, and turn the camera in the same way while they stand there."
+should = "The camera turns while you hold the button, in both. Your line is not lost, and nothing is clicked or chosen by it."
+button = "I could look around"
+minutes = 1
+
+[[step]]
+title = "The kinds of his goods"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen."
+do = "Go through all the kinds with E and Q. Take a picture with F9 of the first one, All goods."
+should = "A few kinds, each with what you would look for in it: tools, materials, weapons, armour and so on. None of them is there for one odd thing that belongs elsewhere. If one is, write which."
+button = "They make sense"
+minutes = 1
+
+[[step]]
+title = "Buy in the shop"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen. You need 100 runes or so; step 8 first if you have none."
+do = "Click a thing once, look at its words, and press Buy in the shop. Then take your hands off the keys for three seconds. When the game's own shop is open, buy one cheap thing there yourself."
+should = "The game's talk opens, its entry for buying is chosen for you, and the game's own shop stands open. EldenNet buys nothing by itself."
+button = "The shop opened"
+minutes = 2
+
+[[step]]
+title = "Sell"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the game's shop and list closed."
+do = "Press B and click Sell among his entries, or say that you want to sell him something. Take your hands off the keys for three seconds. When the game's own page is open, sell one thing you do not need."
+should = "The game's own page for selling opens. He may say a word to it; he does not talk about his goods instead."
+button = "I could sell"
+minutes = 2
+
+[[step]]
+title = "Walking off in between"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the game's shop and list closed."
+do = "Press B, click Sell, and walk away from him at once."
+should = "Nothing opens, or the game's list stands there and you leave it as ever. Nothing is pressed later on. Write into the note what came."
+button = "Nothing later"
+minutes = 1
+
+[[step]]
+title = "How large you want them"
+where = "The menu, F5: Settings, Interface."
+do = "Move Size beside them, and then Size of the chat box, and watch the small picture beside each. Leave them as you like them best."
+should = "The small picture follows the slider. Your choice shows at once the next time you open them."
+button = "Set as I like it"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F7 now, then close the game. Everything of this round is packed into one file in your Downloads folder: send me that one. No voice file of yours is in it, nor its name."

@@ -473,6 +473,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
     case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540), the pointer hidden
       looking_ = e.pressed != 0;
       if (looking_) {
+        turned_ = true;
         ++counts_.looks;
         rest_pointer();
       }
@@ -798,6 +799,7 @@ void Surfaces::forget_pointer() noexcept {
   mouse_asked_ = false;
   mouse_ = false;
   looking_ = false;  // a holder's end ends it, with no word of its own
+  turned_ = false;
   ctrl_held_ = 0;
   shape_ = GRACEUI_POINTER_ARROW;  // each holder starts with the arrow (D374)
   press_.reset();
@@ -823,6 +825,7 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
   const std::uint32_t wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (held ? 0u : GRACEUI_WANT_MOUSE);
   if (api_.table()->set_input_wants(me_, wants) != GRACEUI_OK) return;
   mouse_ = !held;
+  turned_ = turned_ || held;
   rest_pointer();
   if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
 }

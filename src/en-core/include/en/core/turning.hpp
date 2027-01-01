@@ -26,12 +26,18 @@ inline constexpr float kTurnBeginM = 5.0f;     // the Tarnished stands so near w
 inline constexpr float kTurnLeaveM = 8.0f;     // and is let go of beyond this
 inline constexpr std::uint32_t kTurnMisses = 2;  // snapshots without them, one after another, before they count as gone
 
+// Why nobody is to be turned, for the log: the switch, the world or a talk of the game's own; a fight or a scene; no talk
+// of ours; another one's; not among who is near any more; no body to turn now; gone too far off.
+enum class TurnNot : std::uint8_t { None, MayNot, Danger, NoTalk, Another, Missing, Unfit, Far };
+inline constexpr const char* kTurnNot[] = {"none", "may_not", "danger", "no_talk", "another", "missing", "unfit", "far"};
+
 // What is told anew with every step.
 struct TurnOrder {
   std::optional<proto::ChrHandle> body;  // turned to the Tarnished as they move; none: whoever was is given back
   bool at_once = false;                  // a fight or a scene: given back in one write, not by a slide
+  TurnNot why = TurnNot::None;           // and why they are, in the step that ends it
 
-  friend bool operator==(const TurnOrder&, const TurnOrder&) = default;
+  friend bool operator==(const TurnOrder& a, const TurnOrder& b) { return a.body == b.body && a.at_once == b.at_once; }
 };
 
 class Turning {

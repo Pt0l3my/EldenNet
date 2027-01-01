@@ -3067,6 +3067,20 @@ TEST_CASE("chat: the camera turned with the right button held: the box stays, an
   (void)n.poll();
   CHECK_FALSE(n.o->surfaces()->turns());
   CHECK(n.o->surfaces()->counts().looks == 1);
+  // So short that it began and ended between two steps: this step knows it all the same, the next doesn't.
+  n.g.look(true);
+  n.g.look(false);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->turns());
+  (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
+  n.g.key(0x11, true);
+  n.g.key(0x11, false);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->turns());  // with Ctrl too
+  CHECK(n.o->surfaces()->mouse());
+  (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
   n.g.look(true);
   (void)n.poll();
   CHECK(draft_at_close(n) == "hi");

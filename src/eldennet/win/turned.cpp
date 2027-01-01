@@ -45,6 +45,7 @@ struct News {
   std::int32_t id = 0;  // of the turn; below 0 the file's reason not to begin it
   bool over = false;
   std::uint32_t aside = 0, head_cm = 0;  // as it began: degrees to go, and the head's height where it is known
+  const char* why = "none";              // once over: who ended it, for what
   en::ledger::TurnTold told{};           // once over
 };
 
@@ -62,6 +63,8 @@ struct Turned {
   Want want;
   std::uint64_t want_us = 0, looked_us = 0;
   std::int32_t held = -1;  // the turn under way
+  bool late = false;       // the order ran out
+  const char* why = "file";  // what ended it: the file by itself, unless one of ours did
 
   explicit Turned(const en::hand::Api& file) noexcept : api(file), turn(*file.turn) {}
 };
@@ -97,7 +100,7 @@ void write(const News& n) {
   Line l("turn");
   if (n.over) {
     const en::ledger::TurnTold& t = n.told;
-    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end))
+    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end)).word("why", n.why)
         .num("ms", t.open_ms)
         .num("back_ms", t.leaving_ms).num("aims", t.aims).num("far_deg", (t.farthest + 5) / 10).num("looks", t.looks)
         .num("writes", t.writes).num("ours", t.held[0]).num("as_before", t.at_rest[0]).num("other", t.other[0]);
@@ -120,11 +123,14 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   if (body) in.body = Facing::In::Body{body->feet, body->is, body->head_m};
   in.open = t.turn.open_now() != 0;
   if (t.held >= 0 && !in.open) {
-    News over{.id = t.held, .over = true};
+    News over{.id = t.held, .over = true, .why = t.why};
     if (t.turn.told(t.held, &over.told) != 0) (void)t.news.try_push(over);
     t.held = -1;
   }
   const FacingAsk ask = t.facing.step(in);
+  if (ask.what == FacingAsk::What::Back || ask.what == FacingAsk::What::BackNow) {
+    t.why = t.late ? "late" : in.order.body ? "body" : en::core::kTurnNot[static_cast<std::size_t>(in.order.why)];
+  }
   switch (ask.what) {
     case FacingAsk::What::Nothing: break;
     case FacingAsk::What::Aim: t.turn.aim(ask.to); break;
@@ -148,7 +154,10 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
         begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
       }
       (void)t.news.try_push(begun);
-      if (begun.id >= 0) t.held = begun.id;
+      if (begun.id >= 0) {
+        t.held = begun.id;
+        t.why = "file";
+      }
       break;
     }
   }
@@ -207,7 +216,8 @@ void turn_step(const en::proto::GameThread& gt, ErBackend& backend, std::uint64_
   if (t == nullptr) return;
   en::proto::ffi_guard(en::proto::Component::Task, [&] {
     if (t->wants.take(t->want)) t->want_us = now_us;
-    if (now_us - t->want_us > kOrderUs) t->want.order = {};
+    t->late = now_us - t->want_us > kOrderUs;
+    if (t->late) t->want.order = {};
     if (!t->want.order.body && t->held < 0) return t->facing.clear();  // nobody, or whoever was is back: the next may come
     if (now_us - t->looked_us < kLookUs) return;
     t->looked_us = now_us;
