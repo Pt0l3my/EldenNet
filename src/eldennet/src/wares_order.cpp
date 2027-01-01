@@ -1,0 +1,150 @@
+// Whether a merchant's goods can be put in the game's own order (wares_order.hpp).
+#include "en/shell/wares_order.hpp"
+
+#include <algorithm>
+#include <limits>
+#include <tuple>
+
+namespace en::shell {
+
+using proto::ItemKind;
+using proto::WaresAsk;
+using proto::WaresTold;
+
+namespace {
+
+std::optional<std::uint32_t> number_at(const std::vector<std::byte>& bytes, std::size_t at) {
+  if (at + 4 > bytes.size()) return std::nullopt;
+  std::uint32_t n = 0;
+  for (std::size_t i = 4; i-- > 0;) n = n << 8 | std::to_integer<std::uint32_t>(bytes[at + i]);
+  return n == 0 || n > 0x7FFF'FFFF ? std::nullopt : std::optional(n);
+}
+
+// At least half the way from what chance gives to each sort in one stretch, for a sort may stand in two or three places;
+// and only where chance would show. Of 150,000 tables made by chance 3 passed; of 3,000 with each of 14 sorts in two
+// places all did (2027-01-01).
+bool together(std::uint32_t sorts, std::uint32_t runs, std::uint32_t chance) {
+  return sorts >= 2 && chance >= sorts + 16 && (runs - sorts) * 2 <= chance - sorts && chance >= runs + 12;
+}
+
+}  // namespace
+
+void WaresOrder::told(const WaresTold& told) {
+  if (now_ != Now::Rows || told.ref != ref_) return;
+  if (told.what == WaresTold::What::Raw && told.got == WaresTold::Got::Read) {
+    Row r{told.row, told.order, told.group, told.tab, {}};
+    if (search_) r.bytes.assign(told.raw.begin(), told.raw.begin() + static_cast<std::ptrdiff_t>(told.bytes));
+    rows_.push_back(std::move(r));
+  }
+  if (told.what != WaresTold::What::End) return;
+  gather();
+  rows_.clear();
+  ++kind_;
+  now_ = Now::Begin;
+}
+
+void WaresOrder::count(std::vector<Numbered>& of, Note& out) {
+  // Things of one number stand by their sort, so that what they have in common breaks no stretch.
+  std::ranges::sort(of, {}, [](const Numbered& n) { return std::tuple(n.number, n.sort, n.row); });
+  out.held = static_cast<std::uint32_t>(of.size());
+  for (std::size_t i = 0; i < of.size(); ++i) {
+    if (i == 0 || of[i].number != of[i - 1].number) ++out.numbers;
+    if (i == 0 || of[i].sort != of[i - 1].sort) ++out.runs;
+    if (i != 0 && of[i].row < of[i - 1].row) ++out.back;
+  }
+  std::vector<std::uint32_t> sorts;
+  for (const Numbered& n : of) sorts.push_back(n.sort);
+  std::ranges::sort(sorts);
+  std::uint64_t pairs = 0;  // of things of one sort, each counted both ways
+  for (std::size_t i = 0; i < sorts.size();) {
+    const std::size_t to = static_cast<std::size_t>(std::ranges::upper_bound(sorts, sorts[i]) - sorts.begin());
+    pairs += std::uint64_t{to - i} * (to - i - 1);
+    ++out.sorts;
+    i = to;
+  }
+  // Two that stand side by side by chance are of one sort as often as any two.
+  if (!of.empty()) out.chance = static_cast<std::uint32_t>(of.size() - pairs / of.size());
+}
+
+WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
+  Note n;
+  n.thing = static_cast<ItemKind>(kind_);
+  n.place = place;
+  n.own = own;
+  n.rows = static_cast<std::uint32_t>(rows_.size());
+  std::vector<Numbered> of;
+  for (const Row& r : rows_) {
+    const auto number = own ? r.order : number_at(r.bytes, place);
+    if (number && r.group) of.push_back({*number, *r.group, r.row});
+  }
+  count(of, n);
+  n.holds = n.rows >= kOrderLeast && n.held * 2 >= n.rows && n.numbers * 2 >= n.held && together(n.sorts, n.runs, n.chance);
+  return n;
+}
+
+void WaresOrder::gather() {
+  const std::uint32_t at = *places_[kind_];
+  notes_.push_back(look(at, true));
+  if (notes_.back().holds) {
+    held_.push_back(static_cast<ItemKind>(kind_));
+    ++kinds_;
+    for (const Row& r : rows_) {
+      if (r.order && r.tab) all_.push_back({*r.order, static_cast<std::uint32_t>(*r.tab), r.row});
+    }
+  }
+  if (!search_ || rows_.empty()) return;
+  std::size_t bytes = rows_.front().bytes.size();
+  for (const Row& r : rows_) bytes = std::min(bytes, r.bytes.size());
+  std::vector<Note> others;
+  for (std::uint32_t place = 0; place + 4 <= bytes; place += 4) {
+    if (place == at) continue;
+    Note n = look(place, false);
+    if (n.holds && n.back != 0) others.push_back(n);  // one that keeps the table's order says nothing
+  }
+  std::ranges::stable_sort(others, {}, [](const Note& n) { return std::tuple(n.runs - n.sorts, n.rows - n.held, n.held - n.numbers); });
+  if (others.size() > kOrderTold) others.resize(kOrderTold);
+  notes_.insert(notes_.end(), others.begin(), others.end());
+}
+
+void WaresOrder::finish() {
+  if (kinds_ == 0) return;
+  Across a;
+  Note n;
+  count(all_, n);
+  a.kinds = kinds_;
+  a.rows = n.held;
+  a.runs = n.runs;
+  a.chance = n.chance;
+  // all_ is in order now: the middle one of each tab.
+  std::array<std::vector<std::uint32_t>, proto::kWareTabs.size()> of;
+  for (const Numbered& x : all_) of[x.sort].push_back(x.number);
+  std::vector<std::pair<std::uint32_t, std::size_t>> middles;
+  for (std::size_t t = 0; t < of.size(); ++t) {
+    if (!of[t].empty()) middles.emplace_back(of[t][of[t].size() / 2], t);
+  }
+  std::ranges::sort(middles);
+  for (const auto& [middle, tab] : middles) a.tabs.push_back(static_cast<proto::WareTab>(tab));
+  across_ = std::move(a);
+  all_.clear();
+}
+
+bool WaresOrder::step() {
+  if (now_ != Now::Begin) return now_ == Now::Over;
+  while (kind_ < places_.size() && !places_[kind_]) ++kind_;
+  if (kind_ == places_.size()) {
+    finish();
+    now_ = Now::Over;
+    return true;
+  }
+  WaresAsk ask;
+  ask.ref = ++ref_;
+  ask.kind = WaresAsk::Kind::Rows;
+  ask.thing = static_cast<ItemKind>(kind_);
+  ask.last = std::numeric_limits<std::uint32_t>::max();
+  ask.number = kOrderRows;
+  ask_ = ask;
+  now_ = Now::Rows;
+  return false;
+}
+
+}  // namespace en::shell

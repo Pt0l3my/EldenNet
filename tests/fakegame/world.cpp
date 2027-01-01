@@ -691,7 +691,9 @@ FG::TableVaultImp* make_table_vault() {
     for (std::uint32_t i = 0; i < kGoods; ++i) {
       auto* const row = new (rows_of(goods, kGoods) + i * sizeof(FG::GoodsRow)) FG::GoodsRow{};
       row->icon = static_cast<std::uint16_t>(i == 0 ? 30 : i == 1 ? 7 : 900 + i);  // two that an invented game has
-      row->group = static_cast<std::uint8_t>(i == 2 ? 12 : 0);
+      // The stall's own stand in the table's order; the others are of six groups, and the last group comes first.
+      row->group = static_cast<std::uint8_t>(i == 2 ? 12 : i < 8 ? 0 : 20 + i % 6);
+      row->order = static_cast<std::int32_t>(i < 8 ? 1 + i : 1000 * (6 - i % 6) + i);
     }
     put(FG::kGoodsSlot, goods);
   }

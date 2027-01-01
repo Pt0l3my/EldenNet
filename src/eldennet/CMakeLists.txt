@@ -50,6 +50,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_census.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_order.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -93,6 +94,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_grid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_census.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_order.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_search_model.cpp

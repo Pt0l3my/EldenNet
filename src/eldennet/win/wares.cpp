@@ -4,10 +4,12 @@
 // beside the merchant, which overlay_goods gives what wares_tick hands out.
 //
 // - Nothing is asked of the game before somebody at hand has a shop, and nothing is bought here.
+// - The goods are put in the game's own order where it can be told that they can (wares_order.hpp).
 // - A probe build shows one shop by itself for a test, ELDENNET_TEST_WARES="first,last,ms", once the reader is open.
 // - Names, words and pictures are the game's: in memory alone, gone when the shop closes, never in a log. The log has
 //   counts alone: which shop it was isn't told either.
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <string>
 #include <utility>
@@ -15,6 +17,7 @@
 
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/wares_order.hpp"
 
 namespace eldennet {
 
@@ -22,19 +25,30 @@ using en::shell::Line;
 using en::shell::LogLevel;
 using en::shell::Wares;
 using en::shell::WaresCensus;
+using en::shell::WaresOrder;
 
 namespace {
+
+#if EN_PROBE
+constexpr bool kSearch = true;  // for places that the layout has as leads only
+#else
+constexpr bool kSearch = false;
+#endif
+constexpr std::array<std::string_view, en::proto::kItemKinds> kKinds{"goods", "weapons", "armour", "talismans", "ashes"};
 
 constinit Wares* g_wares = nullptr;  // T6's alone: made for the first shop, never destroyed
 constinit std::uint8_t g_seen = 0;   // how the game's tables stood, as last logged
 constinit bool g_open = false;       // a shop of the person at hand's, not a test's
 constinit bool g_body = false;       // the screen has a list of ours
+constinit WaresOrder* g_order = nullptr;  // never destroyed
+constinit bool g_order_over = false;
+constinit Wares::Kinds g_ordered{};  // the kinds whose goods can be put in the game's order
 
 void write(const Wares::Note& n) {
   Line l("wares");
   l.word("what", n.what).num("asked", n.asked).num("rows", n.rows).num("held", n.held)
       .num("unsure", n.unsure).num("nameless", n.nameless).num("strange", n.strange).num("flagged", n.flagged)
-      .num("finite", n.finite).num("odd", n.odd).num("icons", n.icons);
+      .num("finite", n.finite).num("odd", n.odd).num("bare", n.bare).num("icons", n.icons);
   for (std::size_t k = 0; k < std::size(n.things); ++k) {
     constexpr std::string_view kNames[] = {"goods", "weapons", "armour", "talismans", "ashes", "unknown"};
     static_assert(std::size(kNames) == std::size(Wares::Note{}.things));
@@ -73,6 +87,41 @@ void write_pictures(en::shell::TalkScripts& reader) {
   }
 }
 
+void write(const WaresOrder::Note& n) {
+  Line l("wares");
+  l.word("what", "order").word("of", kKinds[static_cast<std::size_t>(n.thing)]).num("place", n.place).flag("own", n.own)
+      .flag("holds", n.holds).num("rows", n.rows).num("held", n.held).num("numbers", n.numbers).num("sorts", n.sorts)
+      .num("runs", n.runs).num("chance", n.chance).num("back", n.back);
+  log(l);
+}
+
+// The tabs by their places: the first is 1.
+void write(const WaresOrder::Across& a) {
+  Line l("wares");
+  l.word("what", "across").num("kinds", a.kinds).num("rows", a.rows).num("runs", a.runs).num("chance", a.chance);
+  for (std::size_t i = 0; i < a.tabs.size(); ++i) l.num(to_string(a.tabs[i]), i + 1);
+  log(l);
+}
+
+// Whether the goods can be put in the game's own order (wares_order.hpp): once a session, from when somebody with a shop
+// first was at hand, a kind at a time and only while nothing else waits for the game's thread. A build that finds out what
+// stands where begins as soon as the player is in the world, and looks at other places too.
+void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
+  if (g_order_over) return;
+  if (g_order == nullptr) {
+    const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
+    if (task == nullptr) return;
+    g_order = new WaresOrder(task->backend().ware_orders(), kSearch);
+  }
+  for (const en::proto::WaresTold& t : tolds) g_order->told(t);
+  if (s.wares_asks.size() != 0) return;  // a shop's question goes first
+  g_order_over = g_order->step();
+  if (auto a = g_order->ask()) (void)s.wares_asks.try_push(*a);
+  for (const en::proto::ItemKind k : g_order->held()) g_ordered[static_cast<std::size_t>(k)] = true;
+  for (const auto& n : g_order->notes()) write(n);
+  if (const auto a = g_order->across()) write(*a);
+}
+
 #if EN_PROBE
 // Where the things' pictures stand (wares_census.hpp): once a session, from when the reader is open, for a layout that has
 // them as leads only. The rows it asks for go over the wares' own ring, so only while no shop waits for its goods.
@@ -83,9 +132,7 @@ struct Census {
 constinit Census* g_census = nullptr;
 
 void write(const WaresCensus::Note& n) {
-  constexpr std::string_view kNames[] = {"goods", "weapons", "armour", "talismans", "ashes"};
-  static_assert(std::size(kNames) == en::proto::kItemKinds);
-  log(Line("wares").word("what", "place").word("of", kNames[static_cast<std::size_t>(n.thing)]).num("place", n.place)
+  log(Line("wares").word("what", "place").word("of", kKinds[static_cast<std::size_t>(n.thing)]).num("place", n.place)
           .flag("own", n.own).num("looked", n.looked).num("rows", n.rows).num("held", n.held).num("numbers", n.numbers)
           .num("pictured", n.pictured));
 }
@@ -154,12 +201,13 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     en::shell::TalkScripts* const reader = talk_reader();
     std::vector<en::proto::WaresTold> tolds;
     for (en::proto::WaresTold told; s.wares_tolds.try_pop(told);) tolds.push_back(told);
+    const bool in_world = snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame;
+    if (g_order != nullptr || (in_world && (kSearch || g_wares != nullptr))) order_step(s, tolds);
 #if EN_PROBE
-    if (reader != nullptr) census_step(s, *reader, tolds);
+    if (reader != nullptr && g_order_over) census_step(s, *reader, tolds);
     if (g_wares == nullptr && GetEnvironmentVariableW(L"ELDENNET_TEST_WARES", nullptr, 0) != 0) g_wares = new Wares;
 #endif
     write_tables(s);
-    const bool in_world = snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame;
     // The goods of the person at hand are read ahead, so that they stand at once when they are asked for.
     const bool wanted = in_world && person != nullptr && person->open;
     std::optional<en::shell::ShopRows> shop = wanted ? rows_shop(person->open) : std::nullopt;
@@ -168,6 +216,7 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     if (shop && g_wares == nullptr) g_wares = new Wares;
     if (g_wares == nullptr) return;
     Wares& w = *g_wares;
+    w.ordered(g_ordered);
     if (shop) {
       w.open(shop->first, shop->last, person != nullptr ? person->name : std::string(), now);
       w.show(shown, now);

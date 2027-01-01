@@ -6572,7 +6572,7 @@ rows = 40
 row_size = 0x40
 type_mark = 0xF09D9A79
 status = "confirmed"
-fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" } }
+fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" } }
 '''
 SHOP_WORDS = ("kettle", "storm lantern", "almanac", "letter", "loaf", "parcel", "tongue", "harbours", "ferries")
 
@@ -6623,6 +6623,36 @@ case("launcher-eldennet-graceui-wares", LGAME + ["--dll", "{eldennetdll}", "--co
      prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_wares), check=check_wares,
      what="A merchant's goods (O285): read from the fake game's shop, for sale as its flags say, with their words, and their "
           "pictures made by the devkit's reader beside it; in the log counts alone")
+
+
+# Whether the goods can be put in the game's own order (wares_order.hpp): found out in the world by itself, before anybody has
+# a shop, and with no screen for it. Of the forty goods a number puts the sorts together, which the layout names; a build that
+# looks for other places finds none that holds as well.
+def install_wares_order(paths):
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SHOP_SHEET)
+
+
+def check_wares_order(r):
+    failures = []
+    told = r.events("ELDENNET", "wares")
+    print("the order: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    orders = [{k: v for k, v in e.items() if k not in ("t", "what")} for e in told if e.get("what") == "order"]
+    need(len(orders) == 1 and {k: orders[0].get(k) for k in ("of", "place", "own", "holds", "rows", "held", "numbers", "sorts",
+                                                              "runs")} ==
+         {"of": "goods", "place": "32", "own": "1", "holds": "1", "rows": "40", "held": "40", "numbers": "40", "sorts": "8",
+          "runs": "9"}, "the goods' order: %s" % orders, failures)
+    across = [e for e in told if e.get("what") == "across"]
+    need(len(across) == 1 and (across[0].get("kinds"), across[0].get("rows")) == ("1", "40"), "across: %s" % across, failures)
+    need(not any(e.get("what") == "goods" for e in told), "a shop was read", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-wares-order", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--calm", "--near-ring", "--wide-leads", "--talk-lines", "--shop", frames=1500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
+     prepare=install_eldennet("", probe=True, then=install_wares_order), check=check_wares_order,
+     what="A number that a merchant's goods can be put in order by (O285) is found to hold in play, in counts alone")
 
 
 # The same goods as a player comes to them (proposal 0024 §6): the entry that leads to them pressed in the chat box, the
