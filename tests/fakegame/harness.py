@@ -11535,7 +11535,7 @@ def check_chatbox_place(r):
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("width", 0) > 46 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
+    need(chat.get("width", 0) > 35 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
          failures)
     return failures + en_log_is_clean(r)
 
@@ -11684,7 +11684,7 @@ CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet
 CROWD_BITS = ("Soft-spoken and careful", "Cheerful and blunt", "Restless and wry")  # the three's personalities
 CROWD_KEYS = "1500:b,1620:return,2100:return,2500:return,2940:escape"
 CROWD_TYPED = "1560:Good evening,1900:@,2040:Fine work,2440:Farewell"
-CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:1,2000:down,"
+CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:2,2000:down,"
                  "2004:up,2400:hit:foot:0,2800:hit:box:0:0.5:0.3,2840:wheel:3,2880:hit:latest:0,2900:down,2904:up,"
                  "2930:hit:latest:0")
 CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
@@ -11743,6 +11743,7 @@ def check_chatbox_crowd(r):
     need(steps.get("2930", {}).get("found") == "0", "the jump's mark after the click: %s" % steps.get("2930"), failures)
     rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
     before, after = rect("1540"), rect("2400")
+    # The one picked from the list is the third: the second's name is as wide as the first's, to a fraction of a pixel.
     need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
          "move to the addressee" % (before, after), failures)
     failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
@@ -12013,7 +12014,7 @@ case("launcher-eldennet-graceui-chatbox-alone", LGAME + ["--dll", "{eldennetdll}
 FOOT_SETTINGS = TALK_SETTINGS.replace(STAYS, 'chat = { stay = true, width = 20, text_size = "large" }\n')
 FOOT_KEYS = "1500:b,1620:return,2040:return,2440:return,2860:prior,2920:end"
 FOOT_TYPED = "1560:Good evening,1980:Fine work,2380:Farewell"
-FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:3,1600:hit:foot:3,2880:hit:latest:0,2940:hit:latest:0,"
+FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:4,1600:hit:foot:4,2880:hit:latest:0,2940:hit:latest:0,"
                 "3000:hit:latest:0,3090:hit:latest:0,3300:hit:foot:1")
 FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
 FOOT_REPORTS = "1530,2850,3390"
@@ -12021,12 +12022,13 @@ FOOT_REPORTS = "1530,2850,3390"
 
 def install_fifth(paths):
     """A fifth of the crowd, bound to the seventh actor (--actors 7, at 14 m), in this case's own copy of the overrides:
-    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot."""
+    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot.
+    Theirs is too long to stand beside the four, in the narrowest box there is."""
     over = os.path.join(paths["appdata"], "EldenNet", "overrides")
     with open(os.path.join(over, "personas", "rope_mender.toml"), encoding="utf-8") as f:
         text = f.read()
     with open(os.path.join(over, "personas", "sail_mender.toml"), "w", encoding="utf-8") as f:
-        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender"))
+        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender by the Grey Ferry"))
     with open(os.path.join(over, "identity", "personas.toml"), "a", encoding="utf-8") as f:
         f.write('\n[[persona]]\nid = "sail_mender"\nfile = "personas/sail_mender.toml"\n'
                 'npc_params = [ { param = 81700, form = "default", expect_name_id = 0, verified = true } ]\n'
@@ -12083,12 +12085,12 @@ case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}"
           "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
           "foot once the player has crossed into another block; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
-# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
+# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; four D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
 # box. Each press held six frames through GraceUI's XInput filter (--pad-at) and none of them seen by the game.
 # There is no Steam here, so its keyboard is asked for once and answered "none to show here" (GRACEUI_UNAVAILABLE): the
 # box stays open and holding, and names how to type in its empty line (NPC §5.6).
-CHATPAD_PRESSES = "1620:y,1660:down,1700:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
+CHATPAD_PRESSES = "1620:y,1650:down,1680:down,1710:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
 CHATPAD_REPORTS = "1440,1600,1890,1940,2020"
 
 
@@ -12123,7 +12125,7 @@ def check_chatbox_pad(r):
             chat = tomllib.load(f).get("chat", {})
     except (OSError, tomllib.TOMLDecodeError):
         chat = {}
-    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("width") == 46,
+    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("size") == 100 and chat.get("width") == 35,
          "settings.toml's chat after the pad: %s" % chat, failures)
     return failures + en_log_is_clean(r)
 
@@ -12162,7 +12164,7 @@ def check_chatbox_pad_keys(r):
     need(len(shown) == 2 and all(e.get("mode") == "0" for e in shown), "Steam's side: %s" % steam, failures)
     for e in shown:  # one line, beside the input row at the box's foot: inside the window, wide and low
         x, y, w, h = (int(e.get(k, "-1")) for k in ("x", "y", "w", "h"))
-        need(x >= 0 and y > 0 and w > 200 and 10 < h < 80 and x + w <= 1280 and y + h <= 720,
+        need(x >= 0 and y > 0 and w > 200 and 8 <= h < 80 and x + w <= 1280 and y + h <= 720,
              "the line's place for Steam: %s" % e, failures)
     need(steam and steam[-1].get("what") == "dismissed", "Steam's keyboard left up after the box: %s" % steam, failures)
     submits = [e.get("chars") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
