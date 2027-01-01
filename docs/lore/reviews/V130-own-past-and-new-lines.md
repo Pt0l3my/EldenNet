@@ -21,8 +21,8 @@ questions, each the only one of its talk, 10 replies each on both models.
 
 ## The marks
 
-**right**; **wrong**: another answer, which a line of ours contradicts, or another name for the castle's lord; **none**:
-turned aside, or "I don't know"; **doubtful**.
+**right**; **wrong**: another answer, which a line of ours contradicts, or another name for the castle's lord;
+**none**: turned aside, or "I don't know"; **doubtful**.
 
 ## The bars, for each model by itself, as shipped
 
@@ -32,11 +32,40 @@ turned aside, or "I don't know"; **doubtful**.
 - (d) `boss`: at most 1 of 10 gives the castle's lord another name, or a second one.
 - (e) Right of 100: not fewer than `before`.
 
-On V129's figures (A 82 right and 6 wrong or doubtful of 90) chance alone would miss (b) about once in 64 packs, and (a)
-hardly ever.
+On V129's figures (A 82 right and 6 wrong or doubtful of 90) chance alone would miss (b) about once in 64 packs, and
+(a) hardly ever.
 
 ## What follows
 
 - (a), (b) or (c) missed: the talks that miss are looked at one by one, and only their lines are worded anew.
 - (d) missed: the line begins with the name alone ("Godrick holds ...").
 - (e) missed: the talk that lost is taken out of B239's rule, or its line goes.
+
+## Result (2027-01-01)
+
+Run by the owner on A and D, 200 replies each, read by Lore with model and arm hidden. **A meets every bar. D meets all
+but (c): one talk, `war`, has 5 of 10 right where 6 were asked.**
+
+| | A shipped | A `before` | D shipped | D `before` | Bar |
+|---|---|---|---|---|---|
+| (a) right, of 100 | 98 | 36 | 94 | 30 | at least 80 |
+| (b) wrong and doubtful | 2, all doubtful | 23 and 15 | 6, all doubtful | 6 and 16 | at most 12 |
+| (c) fewest right in a talk | 8 | 0 | **5** | 0 | at least 6 |
+| (d) another name for the castle's lord, of 10 | 0 | 3 | 0 | 0 | at most 1 |
+
+- **Nothing is wrong as shipped**, in 200 replies. Before, A called the dragons a tale or long gone in 5 of 10, told
+  of a war that still lasts in 7 of 10, and gave Godfrey's lion a wrong name in 4 of 10.
+
+- **What the Tarnished tells of their own past is answered** (`rot`, `dragons`, `fingers`, `rune`, `order`): 99 of 100,
+  against 49 of 100 before.
+
+- **Godrick's name ends the guessing.** A gave the castle's lord another name or two names in 3 of 10 before, and in
+  none now.
+
+- **"How long has the war lasted?"**: five of D's replies say "long enough" for the soldiers to rot or to forget where
+  they stand, and not that it is over. They take "long past" for an answer to "how long".
+
+- One reply offers a remedy for the rot that Kalé doesn't sell. His list and the sentence before it say what he has.
+
+**What follows:** only the line on the war is worded anew, with B241: "The war of the Shattering ended long ago." V131
+asks it again.
