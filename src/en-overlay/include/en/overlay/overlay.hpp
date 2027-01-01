@@ -248,8 +248,9 @@ class Overlay {
   // time either changes, and lets it go with the box; a step takes how it went.
   [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
   // One tap of one key for the game's own list or question (O286; D530, ABI 1.29, its cap "list-taps", which EldenNet
-  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, or the
-  // talk's (its cap "tap-talk", named likewise; refused by a GraceUI that has none), `key` the Windows virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
+  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, or the one that opens
+  // the game's own talk (its cap "tap-talk", named likewise; a GraceUI that has none refuses it), `key` the Windows
+  // virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
   // GRACEUI_NOT_YET where GraceUI takes none. T6 alone calls it. Which line is lit, and in what, is the caller's to know.
   GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept;
   // The player's keyboard, mouse and pad held back from the game for 150 ms, and to the end of the key asked for within
