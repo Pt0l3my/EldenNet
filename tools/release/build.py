@@ -325,12 +325,13 @@ def notices(build):
     return "\n".join(out) + "\n"
 
 
-def readme(kind, label, grace_version, commit, talk="off"):
+def readme(kind, label, grace_version, commit, talk="off", kinds=()):
     """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone, and `{{#dry}}` ... in one
-    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267)."""
+    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267), and `{{#turn}}` ... in one that
+    turns somebody towards the player (EN_HAND_PLAY, O261)."""
     with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
         text = f.read()
-    for part, stands in (("play", kind == "play"), ("dry", talk == "dry")):
+    for part, stands in (("play", kind == "play"), ("dry", talk == "dry"), ("turn", "turn" in kinds)):
         text = re.sub(r"\{\{#%s\}\}\n(.*?)\{\{/%s\}\}\n" % (part, part), r"\1" if stands else "", text, flags=re.S)
     title = "EldenNet %s" % label
     text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
@@ -408,7 +409,7 @@ def package(kind, build, graceui, engine, out):
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace
-    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk))))
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk, kinds))))
     if kind == "play":
         files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):

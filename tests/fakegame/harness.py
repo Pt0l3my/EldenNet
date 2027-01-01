@@ -6470,6 +6470,83 @@ for name, check, writer, settings, span, more in (
          what="Somebody turned to the player (O261): " + " ".join(check.__doc__.split()))
 
 
+# The same with the files of a test package (EN_HAND_PLAY=turn) and a whole talk of ours over GraceUI: B pressed behind the
+# third character near, who is the test persona's here and known to stand free (`pose`), a line sent, a reply shown, and
+# Escape. They turn while the box is open, follow the player's walk round them, and stand as before some seconds after it.
+def install_talk_turn(free):
+    def then(paths):
+        install_talk(paths)
+        shutil.copy2(paths["hand_play"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        index = os.path.join(paths["appdata"], "EldenNet", "overrides", "identity", "personas.toml")
+        with open(index, encoding="utf-8") as f:
+            text = f.read()
+        assert text.count("expect_name_id = 0, verified = true }") == 1
+        if free:
+            with open(index, "w", encoding="utf-8") as f:
+                f.write(text.replace("expect_name_id = 0, verified = true }",
+                                     'expect_name_id = 0, verified = true, pose = "free" }'))
+    return then
+
+
+def check_talk_turns(r):
+    """Somebody who stands free turns to the player while a talk of ours is open, and is given back at its end."""
+    failures = check_talk(r)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    need(len(off) > 6 and max(map(abs, off)) >= 165 and off[-1] == 0, "the ways drawn: %s" % off, failures)
+    if not failures:
+        begun, over = by["begun"][0], by["over"][0]
+        opened = next(e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened")
+        closed = next(e for e in r.events("ELDENNET", "chat") if e.get("what") == "close")
+        print("begun %s after the box, over %s after it closed" % (begun.get("t"), over.get("t")))
+        need(opened and closed and 150 <= int(begun["deg"]) <= 180, "how far to go: %s" % begun, failures)
+        need(over["how"] == "back" and int(over["aims"]) >= 2 and int(over["other"]) == 0 and
+             600 <= int(over["back_ms"]) <= 2_600, "the turn: %s" % over, failures)
+    return failures
+
+
+def check_talk_turns_unknown(r):
+    """Somebody of whom it isn't known that they stand free is left as they are, with the switch on."""
+    failures = check_talk(r)
+    by, off = turn_lines(r, failures)
+    need(list(by) == ["loaded"] and not off, "the lines: %s, drawn %s" % (by, off), failures)
+    return failures
+
+
+def check_talk_turns_struck(r):
+    """The player is struck while somebody is turned to them: that one stands as before at once, by no slide."""
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
+    by, off = turn_lines(r, failures)
+    need({k: len(v) for k, v in by.items()} == {"loaded": 1, "begun": 1, "over": 1}, "the lines: %s" % by, failures)
+    # A slide would be told at every 15 degrees.
+    need(len(off) > 3 and off[-1] == 0 and abs(off[-2]) >= 30, "the ways drawn: %s" % off, failures)
+    if not failures:
+        over = by["over"][0]
+        need(over["how"] == "back" and int(over["back_ms"]) <= 100 and int(over["other"]) == 0, "the turn: %s" % over,
+             failures)
+    return failures + en_log_is_clean(r)
+
+
+TURN_TALK = ["--press-keys", TALK_KEYS, "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe",
+             TALK_BOX_PROBE]
+for name, check, free, more, frames in (
+        ("turns", check_talk_turns, True, TURN_TALK, 2760),
+        ("turns-unknown", check_talk_turns_unknown, False, TURN_TALK, 2760),
+        ("turns-struck", check_talk_turns_struck, True, ["--press-keys", "1500:b,1700:return", "--hit-at-frame", "1800"],
+         1960)):
+    case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--turns", "1", "--walk-turn", "1", "--near-rows", "81300,81200,81100",
+              "--type-at", "1560:" + TALK_TYPED, *more, frames=frames),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "hand_play"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+         prepare=install_eldennet(TALK_SETTINGS + "[features]\nturns = true\n", probe=True, then=install_talk_turn(free)),
+         check=check, what="A whole talk (O261): " + " ".join(check.__doc__.split()))
+
+
 # A merchant's goods read beside the talk (O285): the fake game's own shop (--shop), its tables proved, the goods for sale
 # picked by its flags and stocks, their words out of its texts, and their pictures out of an invented game by the devkit's
 # reader. The log has counts alone: no name, no word of any of it.
