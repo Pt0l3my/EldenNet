@@ -2174,6 +2174,23 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2156 | 2027-01-01 | A state that we hear of late still holds at the first wake that hears of its end | METHOD | `#engine` `#game-ui` `#testing` |
 | 2157 | 2027-01-01 | What a round shows of a screen that stands in the world, and what eight wishes have in common | FACT | `#overlay` `#graceui` `#game-ui` `#testing` |
 | 2158 | 2027-01-01 | A stand-in that sets a place twice in a frame makes a fault that the game doesn't have | METHOD | `#testing` `#engine` |
+| 2159 | 2027-01-01 | A file that no build names passes every suite, for its tests don't run either | METHOD | `#testing` `#engine` |
+| 2160 | 2027-01-01 | Where a player allows something is said by the name of the place, not as a question that will come | FACT | `#graceui` `#docs` |
+| 2161 | 2027-01-01 | A lock that the game's frame meets is held for a copy alone; a look at a place and a write take milliseconds | LIKELY | `#engine` `#performance` `#memory-writes` |
+| 2162 | 2027-01-01 | A small call finds the answer a line gives, and can't leave it alone when there is none | FACT | `#lore` `#prompt` `#data` |
+| 2163 | 2027-01-01 | A bare everyday word on a line about something else speaks for a whole subject | FACT | `#lore` `#knowledge` `#data` |
+| 2164 | 2027-01-01 | A word for what stands in every land finds the place that was written first | FACT | `#lore` `#knowledge` `#data` |
+| 2165 | 2027-01-01 | The same plain questions to every main character show what one lacks by oversight | METHOD | `#lore` `#knowledge` `#data` |
+| 2166 | 2027-01-01 | A list of turns of phrase helps for what stands on it, and for next to nothing else | FACT | `#lore` `#knowledge` `#data` |
+| 2167 | 2027-01-01 | A table of a player's own words helps with questions it has never seen | FACT | `#lore` `#knowledge` `#data` |
+| 2168 | 2027-01-01 | What a player tells of themselves asks for nothing of the land | FACT | `#lore` `#knowledge` `#prompt` |
+| 2169 | 2027-01-01 | A prompt read whole before the test shows what the search figures hide | METHOD | `#lore` `#knowledge` `#prompt` |
+| 2170 | 2027-01-01 | A line that is shut for good wants its reason read again, one thing at a time | METHOD | `#lore` `#knowledge` `#spoilers` |
+| 2171 | 2027-01-01 | A name made of everyday words finds what its words mean | FACT | `#lore` `#knowledge` `#search` |
+| 2172 | 2027-01-01 | Ask each character for the names that they say themselves | METHOD | `#lore` `#knowledge` `#search` |
+| 2173 | 2027-01-01 | A want names the thing by the game's own word, where the character does | DECIDED | `#lore` `#spoilers` `#prompt` |
+| 2174 | 2027-01-01 | Two things of one kind need their names read whole, or the first stands in for the second | METHOD | `#lore` `#knowledge` `#search` |
+| 2175 | 2027-01-01 | What the stand-in game leaves standing hides what the game takes away | FACT | `#engine` `#tests` `#dialogue` |
 
 ## Entries
 
@@ -30999,3 +31016,197 @@ still names the person or the place.
   a closed list): a rule that ends something names itself in the log.
 - A case that is red now and then is asked under load and many times over, with each run's whole log kept: twice the
   red run's log was gone when it was wanted.
+
+### 2159. A file that no build names passes every suite, for its tests don't run either
+
+`2027-01-01` · METHOD · `#testing` `#engine` · refs: O286, 0024§10
+
+- The Windows link of prealpha.25's head failed: the file that presses the talk key was called, and no CMakeLists.txt
+  named it. Every suite had been green, for the file's ten tests were in no list either: what is missing from both lists
+  is missing from every count. Support found it, and had run the ten by hand when the file was written.
+- en-core finds its files by a pattern; the other libraries name theirs, so that a file left out is a decision. The
+  rules for sources now look for a file under src/ and devkit/ that no list names, by itself or by a pattern, and every
+  build runs them.
+- Ten tests that "pass" are ten names in the program that ran: after a new test file the count of cases has to rise by
+  as many as the file holds.
+
+### 2160. Where a player allows something is said by the name of the place, not as a question that will come
+
+`2027-01-01` · FACT · `#graceui` `#docs` · refs: O286, 0024§10, WHY§2157
+
+- The guide, the setting's help and the first draft of prealpha.25's steps said that GraceUI asks the player to allow
+  the keys. It asks nothing: it tells once, in a notice that goes by itself, and the switch stands on a page of its own.
+  A player who waits for a box would have played the whole round with every key refused, and each refusal looks like a
+  fault of ours.
+- It came out when the sheet for the owner was written, by looking each sentence up in the other repository's code. A
+  sentence on what another program does is checked against that program, like a number.
+- The steps have the switch as a step of its own now, with the words that stand in that row.
+
+### 2161. A lock that the game's frame meets is held for a copy alone; a look at a place and a write take milliseconds
+
+`2027-01-01` · LIKELY · `#engine` `#performance` `#memory-writes` · refs: O261, O268, ARCH§8, WHY§2148, WHY§2158
+
+- prealpha.24's round: with somebody turned the game drew about one frame in ten less, and the reader's step on the
+  game's thread took 0.6 ms in the middle, 14 ms at its hundredth, 24.5 ms at most, against 16, 79 and 249 µs before.
+  The file that writes went through its look and its write under one lock, as each call from the game's thread did.
+- What takes the time, by the file's own counts over nine turns (79,000 looks, 20,000 writes; a look every 3.9 ms where
+  one in ten wrote, every 5.9 ms where all did): the system's question whether a place is the game's plain data, 2 to 3 ms,
+  for it is answered for the whole stretch of memory around it; and a write through the system, some 2 ms more.
+- The mend: the two sides leave each other orders and the outcome under a lock held for a copy; the looks and writes
+  are the file's own thread's, under none. The system is asked four times a second; the guards and the heading are
+  still read before every write. Trials keep their rule, and so their cost: a trial's numbers of frames are not play's.
+- Nobody noticed in the round, nor did the stand-in game, whose memory is small. What a call costs in the running game
+  is known from the running game alone: here the log's line on what the reader's step cost told it, read after each round.
+
+### 2162. A small call finds the answer a line gives, and can't leave it alone when there is none
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#data` · refs: docs/lore/reviews/V124-which-answer-a-line-gives.md,
+tests/answers/said.toml, O286
+
+- 129 lines to each of two models. Where a line gave an answer, it was found in 62 and 64 of 65. Where it gave none,
+  the smaller model chose all the same in 43 of 64 and the larger in 10: a question back is taken for a yes, and a
+  turn of phrase for the word in it.
+- At most 3 wrong choices were allowed, so the call chooses nothing by itself: its pick is lit in the game's list, and
+  the player presses. The rule on words, which needs no model, goes on choosing by itself: it took 19 of 148 lines and
+  was wrong in none.
+
+### 2163. A bare everyday word on a line about something else speaks for a whole subject
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#data` · refs: docs/lore/reviews/B216-what-a-newcomer-asks.md, WHY§2145
+
+- Asked to tell about the war, none of 10 speakers had a line on it in the prompt, and 7 had one saying that there are
+  no markets since the war: that line held the bare word "war", and the lines on the war held it nowhere. No
+  comparison of old and new picks could show it, since nothing had changed.
+- It was found by asking the plain questions of somebody who has just arrived, and reading what came. So a topic of
+  one everyday word stands only on the line that answers the bare question with that word.
+
+### 2164. A word for what stands in every land finds the place that was written first
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#data` · refs: docs/lore/reviews/B220-words-that-stand-in-every-land.md,
+WHY§2104
+
+- The first land's gate, bridge and wolves answered to the bare word, as there was no other land then. Of 700 everyday
+  questions asked in later lands, 96 brought a line of a land far off, 80 of them nothing else.
+- The mends before it worked where a land has such a thing of its own, or where the thing is pointed at, and each left
+  the rest as it was. Now 47 such words find no place of another land by themselves: 21 are left. What stays empty is
+  better so: a speaker with nothing on the gate in front of them speaks of what stands around.
+- One word was taken off the list again: with no castle near, "the castle" is the one that both have heard of.
+
+### 2165. The same plain questions to every main character show what one lacks by oversight
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#data` · refs: docs/lore/reviews/B221-common-knowledge.md, WHY§2145
+
+- 346 questions of a newcomer to twelve characters, and then those that most can answer and one can't. Three of the
+  twelve weren't counted among the common folk, and nobody had decided it: what anybody in the land knows was missing
+  with them, and no check could say so, since a line that isn't held is no error.
+- Counting them in filled 118 of their 338 gaps, and no question of the 346 lost its line. The fourth stays as she is,
+  since for her it is meant.
+
+### 2166. A list of turns of phrase helps for what stands on it, and for next to nothing else
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#data` · refs: docs/lore/reviews/B222-manners-of-speaking.md
+
+- "I can't bear it" found bears, and "a friend of mine" a mine: of 198 turns of phrase 64 brought a stray line to five
+  speakers. With a list of such phrases, whose words are set aside before the search, 7 are left. On 100 fresh ones
+  that the list had never seen it took the stray lines from 22 to 21.
+- A rule was looked for and none found that would leave questions in earnest alone ("something like a wolf"). So the
+  list holds the commonest, and a new one is a line of content.
+
+### 2167. A table of a player's own words helps with questions it has never seen
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#data` · refs: docs/lore/reviews/B224-a-players-own-words.md
+
+- "Level up", "boss", "HP", "loot" and "fast travel" found nothing, though the library has the line for nearly each of
+  them under the land's own name: 60 of 90 such questions, put to 14 speakers, found nothing with anybody. With a
+  table that leads each word to its line 12 are left, all but a few of them on purpose.
+- On 50 fresh questions that the table had not seen, 20 found nothing before it and 9 after. So it carries over, as
+  the list of turns of phrase did not (22 to 21): a player's words are few and come again.
+- A bare word did harm again ("teleport" and "potion" came into talk of other things), and only the comparison over
+  all usual turns showed it.
+
+### 2168. What a player tells of themselves asks for nothing of the land
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#prompt` · refs: docs/lore/reviews/B225-what-they-tell-of-themselves.md
+
+- Single everyday words on library lines ("tailor", "dog", "servants", "death") brought the land into a talk about the
+  player's own life: 57 of 84 such sentences found a line with somebody.
+- A rule on sentences, by cue phrases ("my mother", "back home"), keeps only the names in them, and leaves alone
+  whatever asks or says what is wanted. On fresh sentences it took 23 of 50 down to 12, and 17 of 40 to 13. Over the
+  21,740 usual turns 160 changed, nearly all for the better.
+- So a cue for the kind of sentence carries over in part, better than a list of turns of phrase (B222), less well than
+  a table of a player's words (B224).
+
+### 2169. A prompt read whole before the test shows what the search figures hide
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#prompt` · refs: docs/lore/reviews/B226-four-links-fewer.md, V125
+
+- The search had been counted right for the question on growing stronger, since it found its line. The built prompt
+  showed three more beside it, on a silver heart that makes a person anew, brought by a cross-link that was there for
+  one word. So the count of questions that find their line says nothing of what comes along.
+- A list of the linked entries that come along most often, over 542 questions and 14 speakers, found four links to
+  drop among the 45 pairs that came up most.
+
+### 2170. A line that is shut for good wants its reason read again, one thing at a time
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#spoilers` · refs: docs/lore/reviews/B227-whose-road-she-follows.md
+
+- A character found nothing on the one person whose road she says she follows. Six lines had been shut to her for
+  good, since they touch on what her road reveals in the end. Only one thing is revealed there, and four of the six
+  say nothing of it. The same look at the 29 such lines of twelve others found none shut without a cause.
+- So "this is her secret" is to be written down as the one thing that is secret, and each shut line held against it.
+
+### 2171. A name made of everyday words finds what its words mean
+
+`2027-01-01` · FACT · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B228-names-made-of-everyday-words.md,
+B155, V100
+
+- "What is a Great Rune?" brought the lines on the runes one pays with, and the name of a lake those on another land's
+  swamp. 324 names and titles were put to 14 speakers each: 25 of them find wrong lines through a word inside the
+  name. Read whole, whoever is asked, they find their own line or none.
+- Of 29,328 other turns 356 changed, in 34 questions, each a mend. Who has no line on a name is told so, which the
+  models bear better than a near name's line.
+
+### 2172. Ask each character for the names that they say themselves
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B229-the-names-they-say.md, B210
+
+- What a character names in the game, they ought to be able to speak of with us. A script took the names alone out of
+  a wiki's pages on 42 characters and put each to its own character: 20,429 questions. Most of what found nothing was
+  the pages' own furniture or kept back on purpose.
+- Seven names were left, among them a lady whom none of those who serve her could say a word about. Two first wordings
+  did harm: a word that stands in twelve lines already loses its weight with the thirteenth, and then other lines are
+  lost. So every new line wants the comparison over the usual questions.
+
+### 2173. A want names the thing by the game's own word, where the character does
+
+`2027-01-01` · DECIDED · `#lore` `#spoilers` `#prompt` · refs: docs/lore/reviews/B230-the-fruit-by-its-name.md, V126,
+WHY§2149
+
+- To keep a secret, a character's notes had paraphrased the thing she asks for. But she names it herself at the first
+  meeting, and the secret is only what it is. So the paraphrase kept from the player what to bring, and guarded
+  nothing.
+- The name may still lead a model to tell what it knows of the game: V126 asks that, with the bars set down before.
+
+### 2174. Two things of one kind need their names read whole, or the first stands in for the second
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#search` · refs: docs/lore/reviews/B231-two-lifts.md, B228, V81, V108
+
+- 197 things on which the characters' own roads turn were put to them by their plain names. One found the wrong thing:
+  two medallions have two halves each, and raise a lift each, and only the first had a line. Shut to her from the
+  stage on where the second is hers, and the second's names read whole for everybody.
+- The comparison caught a loss too: a name read whole finds nothing any longer by the words inside it, so each such
+  name has to stand on the line it is to find.
+
+### 2175. What the stand-in game leaves standing hides what the game takes away
+
+`2027-01-01` · FACT · `#engine` `#tests` `#dialogue` · refs: O286, 0024§10, WHY§1404, WHY§2158
+
+- Under the list of a talk the game shows none of its own signs (health, compass, hints); the stand-in kept them up. Two
+  faults of the same day's work passed every case by it: our own talk went on beside the game's, so nothing was there
+  to choose the entry the player had asked for; and each word to the player about a list waited until the list had gone,
+  since notices wait while the signs are away, as in a filmed scene.
+- Engine Support found both, by building the cases of the way into a shop and reading them against the owner's build. The
+  stand-in's signs go under a list now, a talk's window is no scene, and our own talk ends as soon as the game's with
+  the same person begins, whoever pressed its key.
+- So a stand-in is held against the game's own numbers where a new thing leans on them, before the thing is built: what
+  the reader had told since November of such a list (WHY§1404) would have shown both.

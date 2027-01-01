@@ -429,9 +429,14 @@ What comes of it, in prealpha.25:
   and nothing else of the mouse is. Ctrl held does the same in the chat box, as before.
 - **Under the game's own menu** (8) nothing stands beside anybody, and it is there again once that is closed.
 - **Kinds** (7): only those that the merchant has something of, and nine at most: tools, upgrades, key items, magic,
-  ashes, weapons, arrows, armour, talismans. In which order the game's own shop has the goods is being read.
+  ashes, weapons, arrows, armour, talismans. The goods under "all" stand as the game's own page has them: one kind after
+  another in the order of the inventory's tabs, and within a kind by the game's own number (read from a picture of the
+  owner's round with prealpha.24: eighteen things, none out of place).
 - **Buying and selling** (6), in two stages (O286's note of the same day). First a button opens the game's own page:
   EldenNet presses the talk key where the game offers the talk with that very person, waits for their list, and has the
   entry chosen as in §9. What is bought or sold there is the player's own press. When the key is pressed, and what could
   go wrong: [the plan](../ops/spikes/2026-12-28-a-key-for-the-player.md), §10. The second stage buys from our screen,
-  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces.
+  and waits for a reading of the shop's lit cell, its tabs and its box for the number of pieces. The owner's round with
+  prealpha.24 says the same of selling: "sell menu from gracyUI doesn't work, nothing opens".
+- **Still to come**: the game's pages part each kind into sorts, with a thin line and a new row after each. Our grid has
+  no such line yet; which number of the game's parts them is to be found first, then GraceUI's grid needs a break in it.
