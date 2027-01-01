@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <tuple>
 #include <utility>
 
 #include <nlohmann/json.hpp>
@@ -282,12 +283,12 @@ void Wares::ordered(const Kinds& kinds) {
 // Kind after kind, whatever shelf each stands on: in the order of the inventory's own tabs (kTabs), which a merchant's page
 // of the game goes by too, arrows before shields and notes last (the first merchant's, seen in play on 2027-01-01). What
 // has no kind stands at the end. In a kind by the game's number, where that can be told to be one to sort by; what has
-// none then stands behind, and all the rest as the shop has it.
+// none then stands behind, and all the rest by the shop's rows, whatever order they stood in before.
 void Wares::put_in_order(std::vector<Good>& goods) const {
-  std::ranges::stable_sort(goods, {}, [&](const Good& g) {
+  std::ranges::sort(goods, {}, [&](const Good& g) {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
-    return std::pair(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
-                     by ? *g.order : std::numeric_limits<std::uint32_t>::max());
+    return std::tuple(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
+                      by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.row);
   });
 }
 
