@@ -3811,3 +3811,16 @@ changed in between, the place was the old list's and the number the new one's. `
 - **The rule:** a new wish is tried with the others' lines as well as its own, where both can be meant. And who adds a name to a list looks for whatever counts that list.
 - *Later, the same day:* Engine Support wrote some forty lines of their own and 15 of them went wrong (ESQ103), among them "I have no runes, can I sell you something?": a "no" anywhere refused the sale. A refusal has to stand beside what it refuses. They are in the tests now
   (`test/sell-lead`, 57ff698b7; the core's suite 1,342 of 1,342). The older list of somebody else's lines stopped one of my additions in turn: "are you buying this?" asks whether one believes it.
+- *Later, the same day:* all suites built with `_GLIBCXX_ASSERTIONS` (natively, GCC, on feat/support 361de6c29 with wip/b41 45e586edb and the mend): nothing stopped in augur, core, devkit, gal, launcher, llm, overlay, prompt, proto, recall, shell, store and voice. So no other index past an end that a test
+  reaches. The one test that failed was an older expectation (QY400).
+
+### y1.247 Words that no file may take: known by comparing the whole line, so nothing may join them with others
+
+`2027-01-01` · FACT for the code and the test, by reading where marked · `#privacy` `#talk` `#method` · refs: O285; ES290 (ESQ104); QY400; `test/pressed-words`
+
+- **The rule (O285):** the words of an entry of somebody's own list stay in memory. When the player presses one, the journey keeps "(asked for something on their list)" instead, and the log of calls leaves the words out. Both know them by comparing the whole line with the entries that were shown.
+- **Engine Support's find:** an entry pressed on the floating screen begins a talk that has shown no list yet, so it was compared with nothing and kept as the player's own line. Their own stand-in case found it, by looking into the files afterwards.
+- **A second way, tried in a test:** an entry pressed while an answer is still to come waits. When the talk ends first, a waiting line comes back as the draft of the next box. That is right for what the player typed. An entry was then joined with what they typed next, equalled nothing any more,
+  and was kept word for word. Three rarer ways of the same kind by reading: as the box moves to somebody else, behind a pick, and a line given back to the input.
+- **The mend:** an entry waits only as what it is and never becomes a draft. The last talk's entries are known too, for a line may go on to the next partner.
+- **The rule it follows from:** where something is known by equality, whatever joins, cuts or cleans the text between the place that knows it and the place that asks loses it. Each such place is to be looked at, or the thing carries its own mark.
