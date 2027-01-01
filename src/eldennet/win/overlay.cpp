@@ -1498,7 +1498,7 @@ Holds overlay_holds(const Shell& s) noexcept {
   if (sf == nullptr) return {};
   const bool goods = sf->goods_holding();
   // With Ctrl held, or a box opened with the pad, the mouse is the game's.
-  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse())};
+  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse()), !goods && sf->turns()};
 }
 #endif
 

@@ -2876,11 +2876,13 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   s.g.type("X");
   (void)s.poll();
   // Ctrl: the mouse to the game (no pointer events come), the keyboard kept (Ctrl's own key edits nothing).
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.key(0x11, true);
   (void)s.poll();
   CHECK(s.g.holder_wants == kKeysPad);
   CHECK(s.g.wants_changes == 1);
   CHECK_FALSE(s.o->surfaces()->mouse());
+  CHECK(s.o->surfaces()->turns());
   s.g.key(0x11, true, true);  // its repeat changes nothing
   (void)s.poll();
   CHECK(s.g.wants_changes == 1);
@@ -2891,6 +2893,7 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   CHECK(s.g.holder_wants == kKeysMousePad);
   CHECK(s.g.wants_changes == 2);
   CHECK(s.o->surfaces()->mouse());
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.type("Y");
   (void)s.poll();
   CHECK(draft_at_close(s) == "XhelloY");
@@ -3052,16 +3055,22 @@ TEST_CASE("chat: the camera turned with the right button held: the box stays, an
   const float gx = box_desc(n).width * 0.5f;
   n.g.button(gx, 4.0f, true);
   n.g.pointer(gx + 120.0f, 4.0f - 150.0f);
+  CHECK_FALSE(n.o->surfaces()->turns());
   n.g.look(true);
   (void)n.poll();
+  CHECK(n.o->surfaces()->turns());  // no tap of ours meanwhile
   CHECK(n.o->surfaces()->take_placed().has_value());
   CHECK(n.o->surfaces()->mouse());  // GraceUI takes the pointer away by itself, and gives it back
   CHECK(n.g.wants_changes == 0);
   n.g.type("hi");
   n.g.look(false);
   (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
   CHECK(n.o->surfaces()->counts().looks == 1);
+  n.g.look(true);
+  (void)n.poll();
   CHECK(draft_at_close(n) == "hi");
+  CHECK_FALSE(n.o->surfaces()->turns());  // the box gone in the middle of it
 }
 
 TEST_CASE("chat: the hover: a name brightens at once, its tooltip after 400 ms, a press puts it away (§3.3)") {

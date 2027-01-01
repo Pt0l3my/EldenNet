@@ -471,7 +471,8 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       }
       return true;
     case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540), the pointer hidden
-      if (e.pressed != 0) {
+      looking_ = e.pressed != 0;
+      if (looking_) {
         ++counts_.looks;
         rest_pointer();
       }
@@ -796,6 +797,7 @@ void Surfaces::forget_pointer() noexcept {
   let_go();
   mouse_asked_ = false;
   mouse_ = false;
+  looking_ = false;  // a holder's end ends it, with no word of its own
   ctrl_held_ = 0;
   shape_ = GRACEUI_POINTER_ARROW;  // each holder starts with the arrow (D374)
   press_.reset();

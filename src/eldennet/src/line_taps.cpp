@@ -41,6 +41,8 @@ Tapped HeldBack::now(bool all, bool anew, std::uint64_t now, const Ask& ask) {
 
 void LineTaps::want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now) {
   if (pick_.busy()) pick_.stop();
+  wanted_ = answer;
+  lines_ = lines;
   id_ = answer.id;
   since_ = now;
   ticket_ = 0;
@@ -77,14 +79,27 @@ void LineTaps::take(const LinePick::In& in, const Ask& ask) {
   if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_};
 }
 
-std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, bool ours, bool stands,
+std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, Hand hand, bool stands,
                                             std::uint64_t now, const Ask& ask) {
   if (!stands && !end_ && pick_.busy() && !chose_) {
     const End over{id_, PickEnd::Player, pick_.taps(), now - since_};
     stop();
     return over;
   }
-  LinePick::In in{now, seen, ours, later_ ? Tapped::Later : Tapped::Nothing};
+  if (hand.turns && !end_ && pick_.busy() && !chose_) {
+    // A tap under way was let go, and nobody knows whether the game had read it: the next look at the light tells.
+    pick_.stop();
+    (void)pick_.begin(wanted_, lines_, now);
+    ticket_ = 0;
+    later_ = hand.ours = false;
+    news_.clear();
+    if (now >= since_ + kTurnsMs) {
+      const End over{id_, PickEnd::Late, 0, now - since_};
+      stop();
+      return over;
+    }
+  }
+  LinePick::In in{now, seen, hand.ours, later_ ? Tapped::Later : Tapped::Nothing};
   later_ = false;
   for (const Over& o : std::exchange(news_, {})) {
     if (o.ticket == 0 || o.ticket != ticket_) continue;  // an earlier one's

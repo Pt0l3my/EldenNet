@@ -61,6 +61,13 @@ class LineTaps {
     std::uint64_t ticket = 0;
     Tapped how = Tapped::Given;
   };
+  // Our own screen and the player's hands: `ours` while it holds their keys and pad, `turns` while they turn the camera
+  // under it with the mouse's right button held (GraceUI's D540). The mouse moves the lit line too, and GraceUI taps
+  // nothing meanwhile: the answer waits, and begins anew from wherever the light is then.
+  struct Hand {
+    bool ours = false, turns = false;
+  };
+  static constexpr std::uint64_t kTurnsMs = 15'000;  // it waits no longer than that, counted from the answer
   struct End {
     std::uint32_t id = 0;  // the question's
     PickEnd how = PickEnd::Done;
@@ -72,10 +79,10 @@ class LineTaps {
   void want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now);
   // A tap is over, as GraceUI told it.
   void over(const Over& o) { news_.push_back(o); }
-  // Each wake: `seen` as WindowLook has it, `ours` while our own box holds the player's keys and pad. `stands`: the box in
-  // which it was said is still the core's. Once it went (a fight, Escape, another talk) the answer is over for good,
-  // and no box after it brings it back; only a choice already pressed is followed to its end.
-  [[nodiscard]] std::optional<End> step(const std::optional<WindowSeen>& seen, bool ours, bool stands, std::uint64_t now,
+  // Each wake: `seen` as WindowLook has it. `stands`: the box in which it was said is still the core's. Once it went (a
+  // fight, Escape, another talk) the answer is over for good, and no box after it brings it back; only a choice already
+  // pressed is followed to its end.
+  [[nodiscard]] std::optional<End> step(const std::optional<WindowSeen>& seen, Hand hand, bool stands, std::uint64_t now,
                                         const Ask& ask);
   // The feature is turned off or the world is left: nothing more is pressed, and nobody is told.
   void stop() noexcept;
@@ -87,6 +94,8 @@ class LineTaps {
   void take(const LinePick::In& in, const Ask& ask);
 
   LinePick pick_;
+  core::ChosenAnswer wanted_;
+  std::uint32_t lines_ = 0;
   std::uint32_t id_ = 0;
   std::uint64_t since_ = 0;
   std::uint64_t ticket_ = 0;  // the tap under way; 0: none
