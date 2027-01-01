@@ -3225,6 +3225,28 @@ TEST_CASE("chat: the box resized from a corner, the opposite one staying; Reset 
   CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
 }
 
+TEST_CASE("chat: a box that the screen's height holds back follows the corner all the same") {
+  Session s(0, true, true);
+  surfaces::BoxStyle big;
+  big.size_pct = 200;
+  big.rows = 16;
+  big.text = 20;
+  s.o->surfaces()->style(big);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).height == doctest::Approx(1080.0f).epsilon(0.002));
+  s.g.button(3.0f, 3.0f, true);
+  s.g.pointer(3.0f, 3.0f + 400.0f);  // from the top-left corner down
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  const float once = box_desc(s).height;
+  CHECK(once == doctest::Approx(680.0f).epsilon(0.08));  // to the nearest whole row
+  s.g.pointer(3.0f, 3.0f + once - 680.0f);  // the pointer where it was, seen from the box that has moved under it
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).height == once);
+}
+
 TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was") {
   Session s(0, true, true);
   s.open();

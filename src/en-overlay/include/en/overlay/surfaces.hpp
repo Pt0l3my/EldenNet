@@ -167,7 +167,7 @@ struct Display {
 };
 
 // The display as the box's own sizes take it: everything of the box, its sheet and the picture beside it is laid out
-// and drawn on this one, the other surfaces on the display as it is.
+// and drawn on this one, the other surfaces on the display as it is. Never so large that the box is taller than that.
 [[nodiscard]] Display at_size(Display d, const BoxStyle& style) noexcept;
 
 // The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
