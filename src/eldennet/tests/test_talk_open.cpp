@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <random>
+#include <utility>
 
 #include "en/shell/talk_open.hpp"
 
@@ -204,4 +206,73 @@ TEST_CASE("talk open: nothing without a wish, and nothing after it was given up"
   none.want(kWho, 0);
   CHECK_FALSE(none.step({.now = kOpenAskMs, .ours = true, .stands = true}).end);
   CHECK(none.step({.now = kOpenAskMs + 1, .ours = true, .stands = true}).end == OpenEnd::NotOffered);
+}
+
+TEST_CASE("talk open: whatever the game and GraceUI do, one press at the most, on that offer alone, and an end in time") {
+  std::mt19937 rng{20270101};
+  const auto one_in = [&](std::uint32_t n) { return rng() % n == 0; };
+  std::uint32_t pressed = 0, opened = 0;
+  for (int round = 0; round < 20'000; ++round) {
+    TalkOpen open;
+    proto::Ui ui;
+    std::uint64_t now = 1'000;
+    bool ours = !one_in(8), stands = true;
+    std::uint32_t taken = 0;
+    std::uint64_t over_at = 0;  // the tap's end; 0: none under way
+    Tapped next = Tapped::Nothing;
+    std::optional<OpenEnd> end;
+    open.want(kWho, now);
+    for (int i = 0; i < 400 && !end; ++i) {
+      now += 16 + rng() % 60;
+      if (one_in(6)) {
+        const bool any = !one_in(3);
+        ui.offer_kind = any ? std::optional(one_in(4) ? kTalk + 1 : kTalk) : std::nullopt;
+        ui.offer_talk = any && !one_in(20) ? std::optional(ui.offer_kind == kTalk) : std::nullopt;
+        ui.offer_shown = one_in(20) ? std::nullopt : std::optional(any);
+        ui.offer_at_hand = any ? std::optional(one_in(5) ? kOther : kWho) : std::nullopt;
+      }
+      if (one_in(15)) ui.talk_speaker = one_in(2) ? std::optional(one_in(4) ? kOther : kWho) : std::nullopt;
+      if (one_in(40)) {
+        ui.talk_list = one_in(2) ? std::optional(proto::Ui::Lines{3, 0}) : std::nullopt;
+        ui.talk_window_number += ui.talk_list ? 1 : 0;
+      }
+      if (one_in(30)) ours = !ours;
+      if (one_in(200)) stands = false;
+      if (over_at != 0 && now >= over_at) {
+        next = one_in(10) ? Tapped::Unread : one_in(10) ? Tapped::Player : Tapped::Given;
+        over_at = 0;
+      }
+      TalkOpen::In in{now, &ui, now - rng() % 300, ours, stands, std::exchange(next, Tapped::Nothing)};
+      TalkOpen::Out out = open.step(in);
+      if (out.tap) {
+        CHECK_FALSE(out.end);
+        REQUIRE(ui.offer_talk == true);
+        REQUIRE(ui.offer_shown == true);
+        REQUIRE(ui.offer_at_hand == kWho);
+        REQUIRE_FALSE(ui.talk_list.has_value());
+        REQUIRE(ours);
+        REQUIRE(stands);
+        REQUIRE(now - in.at <= kOpenFreshMs);
+        REQUIRE(taken == 0);
+        const Tapped says = one_in(4) ? Tapped::Later : one_in(12) ? Tapped::Refused : Tapped::Taken;
+        if (says == Tapped::Later) {
+          next = says;
+        } else {
+          taken += says == Tapped::Taken ? 1 : 0;
+          if (says == Tapped::Taken && !one_in(20)) over_at = now + 50 + rng() % 150;
+          in.tapped = says;
+          out = open.step(in);
+          REQUIRE_FALSE(out.tap);
+        }
+      }
+      end = out.end;
+    }
+    REQUIRE(end);
+    REQUIRE(now <= 1'000 + kOpenAskMs + kOpenEndMs + kOpenHeardMs + 3 * 76);
+    REQUIRE_FALSE(open.busy());
+    pressed += taken;
+    opened += end == OpenEnd::Opened ? 1 : 0;
+  }
+  CHECK(pressed > 5'000);  // it came so far often enough for the rules to have been tried
+  CHECK(opened > 1'000);
 }
