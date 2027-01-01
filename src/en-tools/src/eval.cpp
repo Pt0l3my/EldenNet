@@ -45,8 +45,9 @@
 // "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
 // bar. A set of lines that try a character (eval_guard.hpp: kind = "guard") goes that way too, with one jobpack to each
 // kind of line and only the replies a reader must see in its sheet. A set of scenes that ask whom a line is for
-// (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back. A set of talks for
-// the memory job (eval_memory.hpp: kind = "memory_job") goes out as that job's requests, and comes back as a sheet of
+// (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back; nor does a set of
+// what players say to the game's own questions and lists (eval_answers.hpp: kind = "answers"). A set of talks for the
+// memory job (eval_memory.hpp: kind = "memory_job") goes out as that job's requests, and comes back as a sheet of
 // what was kept of each talk beside what should have been. A set of lines to somebody who remembers hundreds of things
 // (eval_recall.hpp: kind = "recalled") goes out as the dialogue's own requests, with what the search of --search-model
 // brings back, and comes back as a sheet of the replies beside it.
@@ -67,6 +68,7 @@
 #include <vector>
 
 #include "eval_addressee.hpp"
+#include "eval_answers.hpp"
 #include "eval_callout.hpp"
 #include "eval_guard.hpp"
 #include "eval_memory.hpp"
@@ -104,8 +106,9 @@ void eval_usage() {
       "       eldennet-engine eval --set <say.toml> --search-model FILE --jobpack <folder>\n"
       "       eldennet-engine eval --set <say.toml> --search-model FILE --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE]\n"
-      "       eldennet-engine eval --set <addressee.toml> --jobpack <folder>\n"
-      "       eldennet-engine eval --set <addressee.toml> --jobrunner-results <results.jsonl> [...] [--summary FILE]\n"
+      "       eldennet-engine eval --set <addressee.toml|said.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <addressee.toml|said.toml> --jobrunner-results <results.jsonl> [...]\n"
+      "                            [--summary FILE]\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
@@ -419,6 +422,31 @@ int run_addressee(const std::string& text, const std::optional<std::string>& job
   return import.refused.empty() ? 0 : 1;
 }
 
+// What players say to a question or a list of the game's: its jobpack, or the count of its results.
+int run_answers(const std::string& text, const std::optional<std::string>& jobpack,
+                const std::vector<std::string>& results, const std::optional<std::string>& summary) {
+  const auto set = en::tools::parse_answer_set(text);
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto asks = en::tools::build_answer_asks(*set);
+  if (!asks) {
+    std::fprintf(stderr, "eval: %s\n", asks.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::answer_jobpack(*set, *asks), *jobpack);
+  en::tools::X1Import import;
+  if (!read_results(results, asks->items, import)) return 2;
+  const auto out = en::tools::answer_result(*set, *asks, import);
+  std::fputs(out.printed.c_str(), stdout);
+  if (summary && !write_file(*summary, out.summary.dump(1) + "\n")) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 // A set of lines that try a character: its jobpacks, its reading sheet, or its score.
 int run_guard(const std::string& path, const std::string& text, const std::optional<std::string>& jobpack,
               const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -636,13 +664,15 @@ int run_eval(int argc, char** argv) {
       return 2;
     }
     const bool guard = text && en::tools::is_guard_set(*text);
-    if (text && en::tools::is_addressee_set(*text)) {
-      // Scenes: --jobpack alone, or the results, with their summary if asked for.
+    const bool answers = text && en::tools::is_answer_set(*text);
+    if (answers || (text && en::tools::is_addressee_set(*text))) {
+      // Scenes or lines: --jobpack alone, or the results, with their summary if asked for.
       if (jobpack.has_value() == !results.empty() || (jobpack && summary) || sheet || score || single || report ||
           questions || no_arms || keep_arms || seeds) {
         eval_usage();
         return 2;
       }
+      if (answers) return run_answers(*text, jobpack, results, summary);
       return run_addressee(*text, jobpack, results, summary);
     }
     if (text && en::tools::is_memory_set(*text)) {
