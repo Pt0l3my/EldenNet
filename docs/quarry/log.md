@@ -3785,6 +3785,7 @@ changed in between, the place was the old list's and the number the new one's. `
   talk under way: no key was pressed, and the wish ran out after six seconds.
 - **The mend:** the core waits half a second for the offer. Before a tap of ours, the offer must have been gone for 0.3 s with them speaking to count as a talk; after our tap nothing changed.
 - **The rule it follows from:** where a sign is known to flicker, both answers need more than one look, the no as well as the yes. It is the third of its kind within a day (y1.240 for the light, y1.241 for the lines).
+- *Later, the same day:* merged by Engine for prealpha.26. Core and shell pass with GCC and, under Wine, with clang-cl (1,340 and 346). Whether it ever happened in play is still open.
 
 ### y1.245 For a sale the thing's number isn't enough, as it is for a purchase
 
@@ -3808,3 +3809,5 @@ changed in between, the place was the old list's and the number the new one's. `
 - **The second fault:** the new wish, to sell something, was asked before the wish for goods, and took lines from it. With a trader who does both, "What can you offer me?" opened the player's own goods, and "Take your hands off me." did too. Both versions of the file tried side by side
   on forty lines showed it in a minute. The list of lines written by somebody else, which the older rule is held to, had none of them.
 - **The rule:** a new wish is tried with the others' lines as well as its own, where both can be meant. And who adds a name to a list looks for whatever counts that list.
+- *Later, the same day:* Engine Support wrote some forty lines of their own and 15 of them went wrong (ESQ103), among them "I have no runes, can I sell you something?": a "no" anywhere refused the sale. A refusal has to stand beside what it refuses. They are in the tests now
+  (`test/sell-lead`, 57ff698b7; the core's suite 1,342 of 1,342). The older list of somebody else's lines stopped one of my additions in turn: "are you buying this?" asks whether one believes it.
