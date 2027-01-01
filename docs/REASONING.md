@@ -2200,6 +2200,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2182 | 2027-01-01 | A name is read whole for as long as its line counts | FACT | `#lore` `#knowledge` |
 | 2183 | 2027-01-01 | What is asked now goes before what was said earlier | FACT | `#lore` `#knowledge` |
 | 2184 | 2027-01-01 | A caller that can't wait asks, and hears later; what begins in between belongs to the other | METHOD | `#engine` `#performance` `#memory-writes` `#dialogue` |
+| 2185 | 2027-01-01 | One wrong exit code in 91 runs isn't the console's writer | FACT | `#engine` `#launcher` `#tests` |
 
 ## Entries
 
@@ -31325,3 +31326,14 @@ docs/proposals/0018-the-games-talk-taken-over.md
   core plans by is the second alone, and a line that begins between the two is the game's, for nobody can tell which came
   first. The test for it lets the writes come late, early or never, and compares what is told with what stands in memory.
 - A rule that compares (a changed number is the game's) went on holding, since the same file reads before each write.
+
+### 2185. One wrong exit code in 91 runs isn't the console's writer
+
+`2027-01-01` · FACT · `#engine` `#launcher` `#tests` · refs: WHY§290
+
+- The launcher's case for a game that Steam starts ended once with exit code 0 in place of 14, under Wine with the MinGW
+  build, after the launcher had said `finish exit=14` (Quarry; 90 runs more were right). Nothing of its work was lost.
+- Suspected: the thread that writes the console is detached and leaves while the process ends. Held against a small
+  program of the same form: 8,400 ends with the thread leaving, and 8,000 with it asleep, gave the right code each time.
+  So that isn't it, and the launcher stays as it is. The cause is open; if it comes again, look at what that case alone
+  has, its error window and its look for the game that Steam started.
