@@ -6272,6 +6272,10 @@ def install_talk_answer(allowed):
         kind = 'kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }\n'
         body = body.replace(fields, fields + kind, 1) + (
             '\n[enum.talk_window]\nvalues = { %d = "list", %d = "question" }\n' % tuple(window_classes(paths)))
+        # And which number an offer to talk has (world.cpp's --offer).
+        offer = 'offer_kind = { off = 0x2C, ty = "u32", group = "ui"'
+        assert body.count(offer) == 1, "the layout's offer_kind was not found"
+        body = body.replace(offer, offer + ', enum = "offer"', 1) + '\n[enum.offer]\nvalues = { 3 = "talk" }\n'
         with open(layout, "w") as f:
             f.write(body)
         if allowed:

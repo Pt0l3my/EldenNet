@@ -39,7 +39,7 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
-    "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer",
+    "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -398,6 +398,9 @@ WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen",
 UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
           "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
 # How an answer given by the game's own keys ended, and what became of a tap that didn't arrive.
+TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them", "player": "the player pressed "
+               "something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
+               "stopped": "broken off: a fight, a menu, the switch"}
 KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went first",
               "changed": "it was another window by then", "lost": "the light didn't go where it was sent",
               "player": "broken off: a key of the player's, the box closed, a fight",
@@ -477,6 +480,15 @@ def windows(run):
         if any(f.get("how") == "wrong" for f in over):
             said.append("The game chose another line than the one that was lit for the player: what is known of its window "
                         "is wrong, and no more was pressed until the next start.")
+
+    doors = [f for k, f, _ in run if k == "talk_key"]
+    if doors:
+        over = [dict(f, how=f.get("how", "stopped")) for f in doors if f.get("what") in ("over", "stopped")]
+        ms = sorted(number(f, "ms") for f in over if f.get("how") == "opened")
+        said.append(f"The game's own talk, opened for the player from our screen: asked for "
+                    f"{times(sum(f.get('what') == 'begun' for f in doors))}; how it ended: " +
+                    (counts(over, "how", TALKS_ENDED) or "nothing was told") +
+                    (f"; the slowest after {ms[-1]} ms" if ms else "") + ".")
     return said
 
 

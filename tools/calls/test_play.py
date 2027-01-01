@@ -376,6 +376,15 @@ class PlayTest(unittest.TestCase):
         a = answer(PLAYED + "ELDENNET own_answer what=over id=1 how=wrong taps=2 ms=300 why=by_hand t=30000\n")
         self.assertIn("The game chose another line than the one that was lit for the player", a)
 
+    def test_the_games_own_talk_opened_for_the_player(self):
+        self.assertNotIn("opened for the player", answer(PLAYED))
+        rows = ["talk_key what=begun offered=1", "talk_key what=over how=opened ms=640 why=none", "talk_key what=begun offered=0",
+                "talk_key what=over how=not_offered ms=2010 why=none", "talk_key what=begun offered=1", "talk_key what=stopped"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        self.assertIn("The game's own talk, opened for the player from our screen: asked for 3 times; how it ended: the talk "
+                      "began 1, the game offered none with them 1, broken off: a fight, a menu, the switch 1; the slowest "
+                      "after 640 ms.", a)
+
     def test_the_games_own_choices(self):
         self.assertNotIn("Windows of choices", answer(PLAYED))
         w = "own_list what=window how=%s list=%d question=%d lists=4 ms=%d chose=%s"
