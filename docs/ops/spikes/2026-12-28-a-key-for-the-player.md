@@ -236,9 +236,13 @@ stop the game's page stays open, and the player goes on by hand.
 - **Nothing is bought, and it isn't seen why.** A line of ours says so, and that the page is theirs.
 - **The player's runes at stake.** They stand before a merchant, and a fight may begin: §5 stops everything then.
 
-**The trial,** on a character made for tests, the saves copied first: the light to the third good and back with nothing
-chosen; then one arrow or a throwing knife, bought once from our screen; then the same with the runes too few, where
-nothing may be pressed.
+**The trial,** on a character made for tests, the saves copied first, and in two packages, for the first shows whether
+the second is safe (Engine):
+
+1. The light goes to the third good and back, and nothing is chosen. The log tells at each step whether the game's number
+   and ours agree, yes or no.
+2. One arrow or a throwing knife, bought once from our screen; then the same with the runes too few, where nothing may
+   be pressed.
 
 **Several pieces at once** comes after that: the same box, its number read after each press.
 
