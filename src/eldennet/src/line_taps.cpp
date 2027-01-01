@@ -32,11 +32,12 @@ Tapped HeldBack::now(bool all, bool anew, std::uint64_t now, const Ask& ask) {
   if (all) return Tapped::Taken;
   if (from_ == 0 || now >= from_ + kHeldMs) {
     if (from_ != 0 && now < from_ + kAgainMs) return Tapped::Later;
-    if (anew && now + kDueMs < at_ + gap_) return Tapped::Later;  // the next look would come too late
+    // The next look would come too late, or too soon.
+    if (anew && (now + kDueMs < at_ + gap_ || now + kSettleMs > at_ + gap_)) return Tapped::Later;
     if (const Tapped said = ask(); said != Tapped::Taken) return said;
     from_ = now;
   }
-  return !anew || at_ > from_ ? Tapped::Taken : Tapped::Later;
+  return !anew || at_ >= from_ + kSettleMs ? Tapped::Taken : Tapped::Later;
 }
 
 void LineTaps::want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now) {
@@ -91,7 +92,7 @@ std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& see
   if (turned && !end_ && pick_.busy() && !chose_) {
     // A tap under way was let go, and nobody knows whether the game had read it: the next look at the light tells.
     pick_.stop();
-    (void)pick_.begin(wanted_, lines_, now);
+    (void)pick_.begin(wanted_, lines_, now, true);
     ticket_ = 0;
     later_ = hand.ours = false;
     news_.clear();
