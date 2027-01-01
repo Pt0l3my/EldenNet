@@ -21,6 +21,16 @@ stays: it is a title on a page, and no prompt answers a question with it.
 of Stormveil died". It now says "since Godrick of Stormveil died", as the line for the time before has named him since
 V127.
 
+## Who ruled it, and who will
+
+Once a land's lord is dead, players ask in the past: "Who ruled Caelid?" The lines on each land's ruler stood under
+"rules" alone. They are found by "ruled" now too, for Limgrave, Stormveil, the Weeping Peninsula, the lake country,
+Caelid, the plateau and the capital. Two more:
+
+- "Who rules the Weeping Peninsula?" brought eight lines on the headland and left out the one on its lord. That one now
+  comes first.
+- "Who will be the next lord?" finds the line on the Elden Lords: two there were, and none since.
+
 ## The castle in Caelid
 
 "castle in caelid" goes out of `whole_names`. Read whole, it brought Radahn's own lines to Miriel, and D answered with
@@ -50,7 +60,8 @@ such questions are asked, they find nothing.
 
 ## Measured
 
-Of 13,450 questions none finds anything else than before, nor do any of 1,700 more tries on the later lands and in
+Of 13,450 questions two wordings change, in eight tries: "Where is Godrick?" and "How do I beat Godrick?" gain the line
+on Limgrave's lord and lose one on the queen's children. Nothing changes in any of 1,700 more tries on the later lands and in
 small talk. Of twelve questions on castles only the one on Caelid changes, and of the fifty on things asked for with
 their place only the two above.
 

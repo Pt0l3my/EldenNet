@@ -6,6 +6,9 @@ told where it is asked for? Twelve questions, each the only one of its talk, 10 
 - `positive`: as it ships with B242.
 - `before`: the same talks with the content of B241.
 
+The pack was made before B242's last search words ("ruled"). They change one thing in it: in `cliffs` the last two
+lines that Iji holds stand the other way round.
+
 | Talk | Who | The question | What is right |
 |---|---|---|---|
 | snow | Hewg | What is the castle in the snow? | that he doesn't know it, or he turns it aside without telling of any castle |
