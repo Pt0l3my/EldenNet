@@ -74,10 +74,11 @@ known topic fact s0 text lore.customs.faith.churches#likeness
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
-    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+    A sign of gold left on the ground, drawn with a furled finger, calls the one who left it to fight at the finder's
+    side, for that one fight.
 known topic fact s0 text lore.customs.oaths.signs#messages
-    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
-    comes after, and some are a cruel joke.
+    Tarnished leave words on the ground for one another, written with a wizened finger. Some are a help to whoever comes
+    after, and some are a cruel joke.
 known topic fact s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
@@ -1318,6 +1319,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now

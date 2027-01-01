@@ -1,0 +1,41 @@
+# b231-two-lifts: the secret medallion and its lift aren't the other lift and the medallion for that one (sheet B231).
+# Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b231-two-lifts-latenna"
+persona = "latenna"
+overrides = "pilot-overrides"
+mock = "b231-two-lifts-latenna.mock.toml"
+
+[world]
+param = 81436
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v9_names_trust"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is the other half of the medallion?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Castle Sol"]
+prompt_lacks = ["Lift of Dectus"]

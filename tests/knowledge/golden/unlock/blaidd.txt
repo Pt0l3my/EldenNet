@@ -1059,8 +1059,8 @@ known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
 known topic rumour s0 text lore.customs.oaths.signs#messages
-    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
-    comes after, and some are a cruel joke.
+    Tarnished leave words on the ground for one another, written with a wizened finger. Some are a help to whoever comes
+    after, and some are a cruel joke.
 known topic rumour s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
@@ -2637,6 +2637,8 @@ known topic rumour s0 text lore.things.wayside.false_walls
 + known topic fact s0 text lore.figures.by_name.miriam
     Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
     of the lake.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

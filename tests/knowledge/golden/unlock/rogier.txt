@@ -162,10 +162,11 @@ known topic fact s0 text lore.customs.faith.churches#likeness
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
-    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+    A sign of gold left on the ground, drawn with a furled finger, calls the one who left it to fight at the finder's
+    side, for that one fight.
 known topic fact s0 text lore.customs.oaths.signs#messages
-    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
-    comes after, and some are a cruel joke.
+    Tarnished leave words on the ground for one another, written with a wizened finger. Some are a help to whoever comes
+    after, and some are a cruel joke.
 known topic fact s0 text lore.customs.oaths.signs#stains
     Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
     they fell.
@@ -320,6 +321,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn#dragons
     honour dragons after it.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
+known topic fact s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic fact s0 text lore.figures.golden_lineage.half_siblings
     Radahn and Malenia are half-siblings, both of them Radagon's. Rennala bore him, and Marika bore her.
 known topic fact s0 text lore.figures.golden_lineage.malenia#parents
@@ -2867,6 +2870,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
++ known topic rumour s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.

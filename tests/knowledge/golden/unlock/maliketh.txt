@@ -111,6 +111,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn#sender
     Who sent the assassins against Godwyn was never made known. Some suspect a traitor in his own guard.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
+known topic fact s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic fact s0 text lore.history.age_of_the_tree.before_the_war
     Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
     the dead went to their rest.

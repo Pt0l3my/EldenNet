@@ -14,9 +14,9 @@
 @ fresh: 381 records, 0 locked texts open
 @ lake_no_rune: 381 records, 0 locked texts open
 @ late_on: 391 records, 161 locked texts open
-@ midway: 383 records, 49 locked texts open
+@ midway: 383 records, 50 locked texts open
 @ two_runes: 381 records, 18 locked texts open
-= 993 texts open from the start, 227 locked
+= 994 texts open from the start, 228 locked
 
 lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on
@@ -54,6 +54,7 @@ lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree
 lore.figures.carian.rennala#queen~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, late_on, midway, two_runes
 lore.figures.carian.rennala#three event: midway
+lore.figures.carian.ranni event: midway
 lore.places.liurnia.rule#lord~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached, erdtree_burned,
     festival, late_on, midway, two_runes
 person.rennala#fall event: after_mohg, after_morgott, after_rykard, ashen, capital_reached, erdtree_burned, festival,

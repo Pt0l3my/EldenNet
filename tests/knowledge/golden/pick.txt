@@ -178,11 +178,11 @@ always  fact    stock_lacks
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way
-=4      rumour  lore.places.liurnia.lift
-=2      rumour  lore.places.mountaintops.snows#zamor
-=2      rumour  lore.places.liurnia.frenzy_tower
-=2      rumour  lore.places.liurnia.highways
-=2      rumour  lore.places.liurnia.highways#bellum
+=2      rumour  lore.figures.road.borealis#seen
+=2      rumour  lore.figures.road.niall
+=2      rumour  lore.peoples.giants.trolls
+=2      rumour  lore.peoples.giants.trolls#bound
+=2      rumour  lore.peoples.giants.trolls#god
 
 == merchant_asked_after_their_people: kale at fresh
 always  fact    trade

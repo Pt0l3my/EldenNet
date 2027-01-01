@@ -1033,7 +1033,7 @@ says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
 topic = "castle sol"
 
 [[alias]]
-says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out"]
+says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out", "flame of ruin"]
 topic = "giants' flame"
 
 [[alias]]

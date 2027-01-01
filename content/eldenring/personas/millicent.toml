@@ -117,19 +117,22 @@ when    = ["since('at_the_tree')"]
 spoiler = 3
 
 [[belongs.tie]]                     # who brought the rot: her tie to that one is her road's reveal (tracks rule 6)
-to     = "lore.history.shattering.caelid_battle"
-when   = ["false"]
-inside = true
+to      = "lore.history.shattering.caelid_battle"
+when    = ["since('on_plateau')"]   # B227: there she speaks of it herself
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # how the rot came: the same reveal, kept back from inside (P7)
-to     = "lore.powers.rot.scarlet_rot#coming"
-when   = ["false"]
-inside = true
+to      = "lore.powers.rot.scarlet_rot#coming"
+when    = ["since('on_plateau')"]   # B227
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # the one who brought it, by name: the same reveal, kept back (B19)
-to     = "lore.figures.golden_lineage.malenia"
-when   = ["false"]
-inside = true
+to      = "lore.figures.golden_lineage.malenia"
+when    = ["since('on_plateau')"]   # B227: whose road she says she follows
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]
 to     = "lore.figures.golden_lineage.malenia#born"
@@ -137,9 +140,10 @@ when   = ["false"]
 inside = true
 
 [[belongs.tie]]
-to     = "lore.figures.golden_lineage.malenia#carried"
-when   = ["false"]
-inside = true
+to      = "lore.figures.golden_lineage.malenia#carried"
+when    = ["since('on_plateau')"]   # B227
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # where her road ends: she goes to it before she has seen it (B65)
 to      = "lore.places.haligtree.tale"

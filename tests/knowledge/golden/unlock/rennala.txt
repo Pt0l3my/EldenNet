@@ -565,6 +565,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
     You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

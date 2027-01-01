@@ -57,6 +57,8 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
     Miquella.
@@ -2055,6 +2057,8 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

@@ -835,6 +835,8 @@ known topic rumour s0 v0 lore.figures.dragons.greyll#seen
     Its name is Greyll.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn#title
+    Since he was killed Godwyn is called the Prince of Death, for those who live in death look to him as their prince.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
@@ -2353,6 +2355,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
++ known topic rumour s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord

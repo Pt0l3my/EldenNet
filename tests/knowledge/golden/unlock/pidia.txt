@@ -1338,6 +1338,8 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     to guide her to a far light.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

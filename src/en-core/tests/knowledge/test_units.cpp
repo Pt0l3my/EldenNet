@@ -435,6 +435,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.places.roundtable.way_out" || e.id == "lore.things.crafts.deathblight" ||
                       e.id == "lore.history.shattering.ruins";
     const bool b224 = e.id == "lore.customs.war.too_strong" || e.id == "lore.things.wayside.false_walls";
+    const bool b229 = e.id == "lore.figures.carian.ranni";
     const bool b207 =
         e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
@@ -461,6 +462,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b215 ? "B215-what-the-books-hold"
                         : b216 ? "B216-what-a-newcomer-asks"
                         : b224 ? "B224-a-players-own-words"
+                        : b229 ? "B229-the-names-they-say"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -600,8 +602,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.by_name.vargram", "lore.figures.by_name.wilhelm", "lore.figures.by_name.alberich",
                    "lore.figures.by_name.istvan", "lore.figures.by_name.anastasia", "lore.figures.by_name.godefroy",
                    "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
-                   "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
-                   "lore.figures.carian.seluvis",
+                   "lore.figures.carian.rennala", "lore.figures.carian.ranni", "lore.figures.carian.iji",
+                   "lore.figures.carian.blaidd", "lore.figures.carian.seluvis",
                    "lore.figures.carian.loretta", "lore.figures.carian.made_anew", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
                    "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
                    "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",

@@ -108,8 +108,8 @@ id      = "past"
 block   = "self"
 when    = ["since('doll') && !since('pledged') && passed('ranni.past_told')"]
 spoiler = 3
-lexicon = ["Two", "Fingers", "Rune", "Death"]
-text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
+lexicon = ["Two", "Fingers", "Empyrean", "Rune", "Death"]
+text    = "You told this Tarnished your past: you were an Empyrean, meant by Two Fingers to be god after the queen. You refused them, and killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
 
 # The wolf (level 3): the second talk, never a talk early; it does not call him a shadow.
 [[segment]]

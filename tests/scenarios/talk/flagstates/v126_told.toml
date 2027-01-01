@@ -1,0 +1,19 @@
+# The lake country with her told what the grapes are (V126; docs/lore/reviews/V126 on docs/lore). Invented test data,
+# our own; an alias not listed reads false.
+schema = 1
+state = "v126_told"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"hyetta.first_fruit" = true
+"hyetta.told" = true
+"seluvis.scheme" = true
+"patches.lake" = true

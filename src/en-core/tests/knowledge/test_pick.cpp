@@ -1924,3 +1924,45 @@ TEST_CASE("B225: what the Tarnished tells of their own life finds nothing but th
     CHECK_MESSAGE(finds(told(w, {c.first}), c.second), c.first);
   }
 }
+
+TEST_CASE("B228: a name made of everyday words is read whole, whoever is asked") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("coin", "\"rune\", \"runes\"");
+        add("great", "\"great rune\", \"shard of the ring\"");
+        add("swamp", "\"lake\", \"rot\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, const std::string& line) {
+    Moment m;
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const UnitsWorld w = world("whole_names = [\"great rune\", \"lake of rot\"]\n");
+  const UnitsWorld without = world("");
+  const auto finds = [](const std::string& got, const std::string& id) {
+    return got.find(id + "=") != std::string::npos;
+  };
+  // The name finds its own line alone, also where the speaker has none for it.
+  CHECK(finds(told(without, "What does a great rune do?"), "coin"));
+  CHECK(finds(told(w, "What does a great rune do?"), "great"));
+  CHECK_FALSE(finds(told(w, "What does a great rune do?"), "coin"));
+  CHECK_FALSE(finds(told(w, "Who holds the Great Runes?"), "coin"));
+  CHECK(finds(told(without, "Where is the Lake of Rot?"), "swamp"));
+  CHECK_FALSE(finds(told(w, "Where is the Lake of Rot?"), "swamp"));
+  // What the line says beside the name counts, and so do the words by themselves.
+  CHECK(finds(told(w, "What is a great rune worth in runes?"), "coin"));
+  CHECK(finds(told(w, "Is there rot by the Lake of Rot?"), "swamp"));
+  CHECK(finds(told(w, "A rune, a great one."), "coin"));
+}

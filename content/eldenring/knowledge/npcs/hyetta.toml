@@ -10,13 +10,14 @@ review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
 
-# The fruit (level 0; sheet R2, line 8): by touch and taste, "berry" so as not to carry its own noun.
+# The grapes (level 0; sheet R2, line 8): by touch and taste. She names them herself from the first (B230).
 [[segment]]
 id      = "fruit"
 block   = "self"
 when    = ["during('by_the_cliffs')"]
 spoiler = 0
-text    = "The fruit you know only by touch and taste, small and soft like a berry; when you eat one, the light you follow seems nearer."
+lexicon = ["Shabriri"]
+text    = "Shabriri grapes you know only by touch and taste, small, soft and sweet, and whose name they bear you never learnt; when you eat one, the light you follow seems nearer."
 
 # The far light (level 1).
 [[segment]]
@@ -24,7 +25,7 @@ id      = "following"
 block   = "self"
 when    = ["during('following')"]
 spoiler = 1
-text    = "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on."
+text    = "This Tarnished gave you the Shabriri grapes you asked for; whose name they bear you never learnt. They let you see a far light, and you are following that light across the lake country; you need more of them to go on."
 
 # Who else has brought it her (level 1; B204).
 [[segment]]
@@ -32,7 +33,7 @@ id      = "givers"
 block   = "self"
 when    = ["during('following')"]
 spoiler = 1
-text    = "The fruit has come to you from others too, who never spoke but only wailed, and whose thin hands went over your eyes."
+text    = "The grapes have come to you from others too, who never spoke but only wailed, and whose thin hands went over your eyes."
 
 # What the fruit is, once told (level 1). Its own flag beside since(): the church may follow without it.
 [[segment]]
@@ -41,7 +42,7 @@ block   = "self"
 when    = ["since('told') && passed('hyetta.told')"]
 spoiler = 1
 lexicon = ["Fingers"]
-text    = "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers."
+text    = "This Tarnished has told you what the grapes are: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers."
 
 # The church (level 1).
 [[segment]]
@@ -50,7 +51,7 @@ block   = "self"
 when    = ["during('another_fruit')"]
 spoiler = 1
 lexicon = ["Bellum", "Church"]
-text    = "The light has brought you to Bellum Church. The fruit you need here is of another kind, marked as if by fingers, and only this Tarnished can bring it."
+text    = "The light has brought you to Bellum Church. The grape you need here is of another kind, a fingerprint grape, and only this Tarnished can bring it."
 
 # The door, and whom she is to serve (level 3; rule 6).
 [[segment]]
@@ -88,6 +89,6 @@ when      = ["passed('hyetta.first_fruit')"]
 spoiler   = 1
 certainty = "fact"
 priority  = 80
-lexicon   = ["Liurnia"]
+lexicon   = ["Liurnia", "Shabriri"]
 topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
-text      = "You first met this Tarnished by the cliffs above Liurnia's lake, and asked them for a certain fruit."
+text      = "You first met this Tarnished by the cliffs above Liurnia's lake, and asked them for Shabriri grapes."

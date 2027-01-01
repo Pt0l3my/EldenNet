@@ -867,6 +867,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -886,6 +895,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ after_radahn
 = as @ fresh
@@ -1065,8 +1076,9 @@ known topic rumour s0 text lore.things.wayside.skulls
 + self - - s2 text armed
     This Tarnished brought you the needle that holds your rot back, and then a made limb to fight with.
 + self - - s3 text snows
-    You have come as far as the Mountaintops of the Giants, and you are bound further north still. Malenia is there, and
-    you mean to give back to her what she once had and let go: a mind of her own, which the rot could not rule.
+    You have come to the Mountaintops of the Giants. You believe Malenia is at the Haligtree, hidden in this north, and
+    you look for a fort beyond the valley's ruins, whose master had a medallion that opens the way. You mean to give her
+    back what she let go: a mind of her own, which the rot could not rule.
 + known asked fact s1 text me_origin
     Little of your life before the sickness has come back to you, and who your people were has not.
 + known topic fact s1 text met_first
@@ -1113,6 +1125,15 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1156,6 +1177,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     it.
 + known topic fact s3 text lore.places.mountaintops.snows#stargazers
     The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ festival
 = as @ fresh
@@ -1314,6 +1337,15 @@ known topic rumour s0 text lore.things.wayside.skulls
     for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula, as everywhere, is of the burning of the Erdtree.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1333,6 +1365,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ midway
 = as @ fresh
@@ -1372,6 +1406,15 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s0 text lore.places.raya_lucaria.peril
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
++ known topic fact s2 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
++ known topic fact s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic fact s2 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s2 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.
@@ -1391,6 +1434,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 + known topic fact s2 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
++ known topic fact s2 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == millicent @ two_runes
 = as @ fresh

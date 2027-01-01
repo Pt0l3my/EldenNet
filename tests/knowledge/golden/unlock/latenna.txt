@@ -332,9 +332,6 @@ known topic fact s0 text lore.places.liurnia.manor#seat
     Caria is the lake country's royal house, Rennala's own, and Caria Manor is its seat.
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
-known topic fact s0 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
 known topic fact s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic fact s0 text lore.places.liurnia.shallows#gate_town
@@ -1067,6 +1064,9 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#haven
     Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
+known topic fact s0 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
 
 == latenna @ after_godrick
 = as @ fresh
