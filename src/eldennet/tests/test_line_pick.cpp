@@ -119,12 +119,49 @@ TEST_CASE("the line picked: the light goes straight to it, one line at a time, a
       CHECK(told(*t.end) == core::ChoiceEnd::Done);
       CHECK(t.w.chosen == t.w.numbers[to]);
       const auto away = static_cast<int>(from > to ? from - to : to - from);
-      CHECK(count(t.w.pressed, from > to ? Tap::Up : Tap::Down) == away);
-      CHECK(t.w.pressed.size() == static_cast<std::size_t>(away) + 1);
-      CHECK(t.pick.taps() == static_cast<std::uint32_t>(away));
+      // Lit already: one line away and back, for nothing has shown yet that the game hears a tap.
+      const int there = away ? away : 2;
+      if (away) CHECK(count(t.w.pressed, from > to ? Tap::Up : Tap::Down) == away);
+      else CHECK(t.w.pressed.front() == (from < 3 ? Tap::Down : Tap::Up));
+      CHECK(t.w.pressed.size() == static_cast<std::size_t>(there) + 1);
+      CHECK(t.pick.taps() == static_cast<std::uint32_t>(there));
+      CHECK(t.pick.proven());
       CHECK_FALSE(t.pick.busy());
     }
   }
+}
+
+TEST_CASE("the line picked: nothing is chosen before the light has gone where it was sent, once in a run of the game") {
+  Table t;  // the wanted line is lit
+  REQUIRE(t.begin(0));
+  t.run(6'000);
+  CHECK(t.end == PickEnd::Done);
+  CHECK(t.w.pressed == std::vector<Tap>{Tap::Down, Tap::Up, Tap::Choose});
+
+  Table deaf;  // the same, and the game hears no tap at all
+  REQUIRE(deaf.begin(0));
+  while (!deaf.end) {
+    deaf.frame();
+    deaf.w.lit = 0;  // whatever was pressed
+  }
+  CHECK(deaf.end == PickEnd::Lost);
+  CHECK(count(deaf.w.pressed, Tap::Choose) == 0);
+  CHECK_FALSE(deaf.pick.proven());
+
+  // The next window of the same run: lit already, and chosen with one tap.
+  t.w.id = 4, t.w.chosen.reset(), t.w.pressed.clear(), t.end.reset();
+  t.w.look_ms = 0;
+  REQUIRE(t.begin(t.w.lit));
+  t.run(4'000);
+  CHECK(t.end == PickEnd::Done);
+  CHECK(t.w.pressed == std::vector<Tap>{Tap::Choose});
+
+  Table one;  // nowhere to go, and nothing to choose wrongly
+  one.w.lines = 1;
+  REQUIRE(one.begin(0));
+  one.run(4'000);
+  CHECK(one.end == PickEnd::Done);
+  CHECK(one.w.pressed == std::vector<Tap>{Tap::Choose});
 }
 
 TEST_CASE("the line picked: nothing is pressed on an old look, nor while our box doesn't hold the player's keys") {
@@ -221,10 +258,11 @@ TEST_CASE("the line picked: not just now is asked again, and a move that never a
   REQUIRE(lost.begin(3));
   lost.run(6'000);
   CHECK(lost.end == PickEnd::Lost);
-  CHECK(lost.pick.taps() == 3 + kPickSpareTaps);
+  CHECK(lost.pick.taps() == 3 + kPickSpareTaps + 2);  // and the two to show that it works
 
   Table once;
   once.w.end = Tapped::Unread;
+  once.w.lines = 1;
   REQUIRE(once.begin(0));  // lit already
   int asked = 0;
   once.run(6'000, [&](Tap a) {
