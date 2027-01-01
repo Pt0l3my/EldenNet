@@ -70,10 +70,9 @@ HAND_KIND = re.compile(rb"eldennet-hand kind: ([a-z]+)\0")
 HAND_MAY = {"turn"}
 HAND_AT = ("src", "en-hand", "play", HAND)
 # The DLL that answers the game's own lists for the player, by taps of the game's keys (O286; EN_ANSWERS), by the name of
-# its lines in the log. No package has it before it was seen in play that the game's list takes its keys that way; the
-# first one that has it is a test package, told of beforehand.
+# its lines in the log. Seen in play on 2027-01-01 (package 77): every road by which the game's list hears a key is one
+# that GraceUI covers. So a test package may have it, and its README.txt says what it can cost; a player's may not.
 ANSWERS = b"own_answer"
-ANSWERS_MAY = False
 
 
 def _spikepkg():
@@ -121,9 +120,13 @@ def check_tree(cache, kind):
         raise Refused("EN_HAND_PLAY must be empty: %s goes with test builds alone" % HAND)
     if not hand_kinds(cache) <= HAND_MAY:
         raise Refused("EN_HAND_PLAY names %s, and no package may change that" % sorted(hand_kinds(cache) - HAND_MAY))
-    if cache.get("EN_ANSWERS", "OFF") == "ON" and (kind == "player" or not ANSWERS_MAY):
-        raise Refused("EN_ANSWERS must be off: no package answers the game's lists yet (O286)")
+    if kind == "player" and answers(cache):
+        raise Refused("EN_ANSWERS must be off: only test builds answer the game's lists yet (O286)")
     return label
+
+
+def answers(cache):
+    return cache.get("EN_ANSWERS", "OFF") == "ON"
 
 
 def hand_kinds(cache):
@@ -137,9 +140,10 @@ def check_hand(data, kinds):
         raise Refused("%s can change %s, and its build named %s" % (HAND, sorted(found), sorted(kinds)))
 
 
-def check_program(name, data, label, kind, kinds=frozenset()):
+def check_program(name, data, label, kind, kinds=frozenset(), chooses=False):
     """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be.
-    `kinds`: what the package's own file may change in the running game; nothing, and it has no such file."""
+    `kinds`: what the package's own file may change in the running game; nothing, and it has no such file. `chooses`:
+    whether the build answers the game's own lists."""
     shared.launcher_checks(name, data, label)
     if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
         raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
@@ -162,8 +166,9 @@ def check_program(name, data, label, kind, kinds=frozenset()):
     if knows("eldennet-hand") != bool(kinds):
         raise Refused("eldennet.dll %s the file that changes numbers in the game, and this package has %s" % (
             ("doesn't know", "it") if kinds else ("knows", "none")))
-    if ANSWERS in data and (kind == "player" or not ANSWERS_MAY):
-        raise Refused("eldennet.dll answers the game's own lists by keys (O286)")
+    if (ANSWERS in data) != chooses:
+        raise Refused("eldennet.dll %s the game's own lists by keys, and its build says otherwise (O286)" % (
+            "doesn't answer" if chooses else "answers"))
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
     check_says_who(name, data)
@@ -334,13 +339,15 @@ def notices(build):
     return "\n".join(out) + "\n"
 
 
-def readme(kind, label, grace_version, commit, talk="off", kinds=()):
+def readme(kind, label, grace_version, commit, talk="off", kinds=(), chooses=False):
     """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone, and `{{#dry}}` ... in one
-    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267), and `{{#turn}}` ... in one that
-    turns somebody towards the player (EN_HAND_PLAY, O261)."""
+    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267), `{{#turn}}` ... in one that
+    turns somebody towards the player (EN_HAND_PLAY, O261), and `{{#answers}}` ... in one that answers the game's own
+    lists for them (EN_ANSWERS, O286)."""
     with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
         text = f.read()
-    for part, stands in (("play", kind == "play"), ("dry", talk == "dry"), ("turn", "turn" in kinds)):
+    for part, stands in (("play", kind == "play"), ("dry", talk == "dry"), ("turn", "turn" in kinds),
+                         ("answers", chooses)):
         text = re.sub(r"\{\{#%s\}\}\n(.*?)\{\{/%s\}\}\n" % (part, part), r"\1" if stands else "", text, flags=re.S)
     title = "EldenNet %s" % label
     text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
@@ -391,7 +398,7 @@ def steps(label):
 
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
-    kinds = hand_kinds(shared.cache(build))
+    kinds, chooses = hand_kinds(shared.cache(build)), answers(shared.cache(build))
     talk = shared.cache(build).get("EN_GAME_TALK", "off")
     commit = shared.git_commit()
     if kind == "player" and commit.endswith("+changes"):
@@ -412,13 +419,13 @@ def package(kind, build, graceui, engine, out):
                        *([(HAND, os.path.join(build, *HAND_AT))] if kinds else [])):
         with open(path, "rb") as f:
             data = f.read()
-        check_program(name, data, label, kind, kinds)
+        check_program(name, data, label, kind, kinds, chooses)
         files.append((name, data))
     files.append(("search.model", search_model(build)))
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace
-    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk, kinds))))
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk, kinds, chooses))))
     if kind == "play":
         files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):

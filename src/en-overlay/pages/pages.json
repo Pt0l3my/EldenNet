@@ -4126,7 +4126,7 @@
               "kind": "component",
               "component": "statement",
               "props": {
-                "text": "People only talk. EldenNet reads the game and changes nothing in it by itself, so nothing you say can cost you an item, a quest or a character."
+                "text": "People only talk, and talk with them costs you nothing. But while Settings › Interface lets you answer the game's lists and questions in your own words, what you say there chooses in the game itself, as if you had pressed the key. Some of those choices are for good: they can cost you an item, a quest or a character."
               }
             }
           ]

@@ -46,6 +46,18 @@ the game stops or someone stands wrong: turn it off, load the game again, and
 tell us.
 
 {{/turn}}
+{{#answers}}
+WHAT YOU SAY CAN CHOOSE IN THE GAME, once you turn it on: F5, Settings,
+Interface, "Answer the game's lists and questions in your own words". GraceUI
+asks you to allow EldenNet those keys first. When someone's list or question
+waits for you, say in the chat box what you want: EldenNet lights the line that
+fits and chooses it, as if you had pressed the keys yourself. It doesn't ask
+again, and it can take you wrong. Some choices are for good: they can cost you
+an item, a quest or a character. So play this with a character made for tests.
+It presses nothing on a page of goods, so it buys and sells nothing. To choose
+by hand, close the chat box with Esc.
+
+{{/answers}}
 INSTALL
 
 1. Unpack this whole download outside the game's folder. It holds one folder,

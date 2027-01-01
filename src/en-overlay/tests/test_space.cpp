@@ -524,6 +524,19 @@ TEST_CASE("space: a switch is on the pages of a build that does something with i
     CHECK(taken == 1);
     return whole;
   };
+  // What the page Acts says of the cost of what is said; `put` in its place, where given.
+  const auto cost = [](json& pages, const char* put = nullptr) {
+    for (json& p : pages["pages"]) {
+      if (p["id"] != "behaviour.acts") continue;
+      for (json& section : p["sections"]) {
+        if (section["id"] != "now") continue;
+        json& text = section["blocks"][0]["props"]["text"];
+        if (put != nullptr) text = put;
+        return text.get<std::string>();
+      }
+    }
+    return std::string();
+  };
   const Does all{.talk = GameTalk::Speaks, .turns = true, .answers = true};
   struct One {
     const char* key;
@@ -547,12 +560,20 @@ TEST_CASE("space: a switch is on the pages of a build that does something with i
       CHECK(row(lacks, key).empty());
       CHECK(lacks.pages.find(key) == std::string::npos);
       CHECK_FALSE(Space(lacks.settings).has_setting(key));
-      CHECK(json::parse(lacks.pages) == without(whole.pages, key));
+      json rest = without(whole.pages, key), said = json::parse(lacks.pages);
+      // Only a build that can choose in the game for the player says what that may cost them.
+      const std::string costs = cost(said);
+      CHECK((costs.find("for good") != std::string::npos) == one.lacks.answers);
+      CHECK((costs.find("nothing you say can cost you") != std::string::npos) == !one.lacks.answers);
+      if (!one.lacks.answers) cost(rest, costs.c_str());
+      CHECK(said == rest);
       CHECK(json::parse(lacks.settings)["settings"].size() + 1 == json::parse(whole.settings)["settings"].size());
       CHECK(row(none, key).empty());
       CHECK(none.pages.find(key) == std::string::npos);
       CHECK(Space(whole.settings).values().at(key) == false);  // off until the player turns it on
     }
+    // The one that chooses says beforehand that it doesn't ask again.
+    CHECK(row(whole, "features.game_answers").find("some choices are for good") != std::string::npos);
     // One that only tries the game's own talk says so, and what goes to the model all the same.
     Does tries = all;
     tries.talk = GameTalk::Tries;

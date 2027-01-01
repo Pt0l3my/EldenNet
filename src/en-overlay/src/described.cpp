@@ -21,6 +21,21 @@ constexpr const char* kTries =
     "lines in their own words, and notes in its log how long that took. You see and hear the game's talk as ever. The "
     "words of those lines go to the AI model you use for dialogue. Takes effect at once.";
 
+// What the page Acts says where nothing said can choose in the game: the pages as written have the other case.
+constexpr const char* kOnlyTalk =
+    "People only talk. EldenNet reads the game and changes nothing in it by itself, so nothing you say can cost you an "
+    "item, a quest or a character.";
+
+// The page Acts with that sentence in its section "now".
+void only_talk(json& pages) {
+  for (json& page : pages) {
+    if (page.value("id", "") != "behaviour.acts") continue;
+    for (json& section : page["sections"]) {
+      if (section.value("id", "") == "now") section["blocks"][0]["props"]["text"] = kOnlyTalk;
+    }
+  }
+}
+
 // Takes the setting's row out of a section's blocks, and says whether that left the section with nothing in it.
 bool empties(json& section, const char* key) {
   if (!section.contains("blocks")) return false;
@@ -71,6 +86,7 @@ Described described(bool closed, const Does& does) {
   if (!gone.empty()) {
     json pages = json::parse(out.pages);
     for (const char* key : gone) leave_out(pages["pages"], key);
+    if (!does.answers) only_talk(pages["pages"]);
     out.pages = pages.dump();
   }
   return out;

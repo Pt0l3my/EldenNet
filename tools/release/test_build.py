@@ -330,12 +330,25 @@ class Package(unittest.TestCase):
         self.refused("EN_HAND_PLAY must be empty")
 
     def test_the_keys_that_answer_the_games_lists(self):
-        """In no package before the game's list was seen to take its keys that way (O286), and never in a player's."""
-        for kind, label in (("play", "0.1.0-prealpha.3"), ("player", "0.1.0")):
-            self.eldennet(kind, label, dll=build.SPECIAL_BUILD if kind == "play" else b"", EN_ANSWERS="ON")
-            self.refused("EN_ANSWERS must be off", kind)
-            self.eldennet(kind, label, dll=(build.SPECIAL_BUILD if kind == "play" else b"") + build.ANSWERS)
-            self.refused("answers the game's own lists by keys", kind)
+        """In a test package whose build named them, which tells what they can cost, and never in a player's (O286)."""
+        label = "0.1.0-prealpha.3"
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD + build.ANSWERS)
+        self.refused("eldennet.dll answers the game's own lists by keys, and its build says otherwise", "play")
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD, EN_ANSWERS="ON")
+        self.refused("eldennet.dll doesn't answer the game's own lists by keys", "play")
+        for dll, options, tells in ((build.ANSWERS, {"EN_ANSWERS": "ON"}, True), (b"", {}, False)):
+            self.eldennet("play", label, dll=build.SPECIAL_BUILD + dll, **options)
+            code, said = self.run_build("play")
+            self.assertEqual(code, 0, said)
+            with zipfile.ZipFile(self.out) as z:
+                told = z.read("EldenNet/EldenNet/README.txt")
+            os.remove(self.out)
+            self.assertEqual(b"WHAT YOU SAY CAN CHOOSE IN THE GAME" in told, tells)
+            self.assertEqual(b"can cost you\r\nan item, a quest or a character" in told, tells)
+        self.eldennet("player", "0.1.0", EN_ANSWERS="ON")
+        self.refused("EN_ANSWERS must be off")
+        self.eldennet("player", "0.1.0", dll=build.ANSWERS)
+        self.refused("answers the game's own lists by keys")
 
     def test_the_wrong_graceui(self):
         self.graceui(version="0.2.1")
