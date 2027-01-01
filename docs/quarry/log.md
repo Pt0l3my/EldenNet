@@ -3722,3 +3722,27 @@ after prealpha.25.
   the wanted one, where a good that we leave out had made the false pair fit, and 2,242 shut buying for the run. Whether the game's number is ever late, nobody has seen.
 - **No clock is needed:** the late number is always the one of the place before. So while it is that one, and stands on the page once, the light is still on its way. None wrong and none shut in 300,000 rounds, with numbers up to 400 ms late.
 - **Two made-up shops found different things.** Support's had looks with a false pair, mine had numbers late by a time. Whoever writes the code also writes what they thought of into its shop; a second one by somebody else is cheap.
+
+### y1.240 After the camera was turned, the first look may still show the light where it was
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` · refs: O286; GraceUI's D540; QY389; y1.239; `test/late-light`
+
+- **What was read:** the picker that answers the game's own list for the player (`line_pick`, `line_taps`), in the package the owner plays since prealpha.25; with the method of y1.239, a light that the game shows later than it moved.
+- **The hole:** while the player turns the camera under our box, the mouse moves the light too. When the turn is over the picker believed the first look. With a light shown 17 ms late another line was chosen in 35 of 30,000 made-up rounds, 33 ms: 229,
+  66 ms: 1,076, 120 ms: 3,261. With a light that is never late: none. Whether the game's ever is, nobody knows; LIKELY a frame at most.
+- **Without a turn** none was wrong up to 33 ms, and none at 120 ms as long as the word on each tap is true. A tap that is said never to have arrived, though it did, gave 24 wrong of 10,000 at 66 ms.
+- **The mend:** a look counts from 100 ms after a turn or after such a tap, and from 50 ms after the mouse was held back for the choice. None wrong up to 100 ms. Past it, it goes wrong again (44 of 10,000 at 120 ms).
+- **Its price:** whoever turns the camera without end chooses by hand more often. Of those who turn it now and then, 2,264 of 2,310 still got their line.
+- **A lesson on the way:** the message to the others said at first that nothing goes wrong without a turn. That had been thought, not measured, and the trial showed the case with the untrue word.
+
+### y1.241 The lines of a talk's window were counted at its first look alone
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` `#talk` · refs: O285, O286; y1.237, y1.240; QY390; `test/late-lines`
+
+- **The hole:** which list of a talk stands on the screen is told by the number of its lines (`open_question`), and that number was taken at the window's first look and kept. Should the game put the window up before all its lines are in it, a list is told with
+  too few. That matters most where an entry in the middle hangs on something unknown: with as many lines as are sure it counts as not there, each entry below it is told one place too high, and the line chosen for the player would be the one above.
+- **Shown** with the made-up talks that the code's own test plays: with one window in four seen before its last line, 914 that were told as certain weren't what stood there. Without that, none.
+- **Whether the game does so** nobody has seen. In two rounds of the owner's all thirteen windows of the first merchant had their five lines at once. A number of none counts as no window, so the worst case there is, a number that is still 0, was safe already.
+- **The mend:** more lines than before, or a kind that can be read only now, are believed at once, and what was told is looked for anew. Fewer are believed on the second look: a window that is just going may lose its lines before its choice is read, and
+  what was told of it says which choice that was. With it all 28,789 told are right, and as many as before: 21,050 of them to choose from, 5,074 entries by the number of lines alone.
+- **A gain beside it:** a window whose kind could not be read at the first look could never be chosen from, as long as it stood. Now it can once the kind is read.
