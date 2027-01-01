@@ -4216,6 +4216,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stand-in game it hides a talk's lines, text and voice, and puts everything back, also when EldenNet stops in the
     middle. Left: the first figures of the real game's talks, from prealpha.21's list with nothing hidden, and then the
     question to the owner about the first package that hides.
+    Later (2027-01-01, WHY§2184): no call of that part makes the game's frame wait any more, as the turn's did in
+    prealpha.24's round: a thread of its own looks and writes, and a line counts as hidden once it is written. Still off
+    and in no package. Left are the scripts' places where a talk stays, which the rounds of .23 and .24 had none of.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5758,6 +5761,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     steps on a character made for tests: the first package that presses a key of the game's, behind two switches that are
     off. 128 cases with GraceUI and 60 on the packed files passed. What it is to show: whether the tap moves the line in
     the game's own list, whether the right page opens, and that nothing is pressed after the player's own key.
+    Later that evening (engine 5c6e96c23, WHY§2186): the second stage, a purchase from our own screen in one go, is
+    planned (the spike on a key for the player, §11), and its steps are written as pure code that nothing calls: a good
+    is chosen only as what the game itself says is lit, by its own number and by two looks, one piece, and not before the
+    light was shown to go to a good and back. It waits for two readings of the game's shop and for three more presses of
+    GraceUI's, and it will be a switch of its own, off.
 
 ### S15.2 GraceUI 0.6
 

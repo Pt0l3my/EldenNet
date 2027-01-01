@@ -192,3 +192,91 @@ GraceUI holds the mouse back as well, for 150 ms and to the end of the key. The 
 one thing more: the mouse moves the light, so the choice waits for a look at the list that is newer than the holding
 back. EldenNet looks ten times a second, five while the PC is slow, so the holding back begins at most 110 ms before the
 next look is due.
+
+## 11. A purchase, in one go (2027-01-01)
+
+The second stage of the owner's sixth point: "Buy" on our screen does the whole of it (O286's note of 2027-01-01).
+This is on paper. It waits for what Lodestar's package 78 reads of the shop, and it gets a switch of its own, off.
+
+**The one rule that it stands on.** The key that chooses is pressed on a page of goods only when the game itself says
+that the lit thing is the wanted one, by **its own number**: its row in the shops' table, or the thing's. Our grid has
+both for each good, so a mistaken place doesn't matter, and a good that we left out only costs a few steps more. Its
+place alone is not enough: a wrong order would buy the wrong thing, and nothing would tell us before. If the number
+can't be found, "Buy" stays the way into the game's own page (Grace and Lodestar say the same). The number has to be the
+good's alone on that page: the shop's row, or the thing's together with its kind. A merchant may have the same thing
+twice, a cheap one and more of it dear; by the thing's number neither of the two is bought for the player (Quarry).
+
+**Seen twice.** The page is read while the light moves, so its place can come with the number of the good before it.
+Where we left a good out, such a look even fits, and the good beside the wanted one would be chosen. So two looks, one
+after the other, must say the same before any choice; and a number that isn't ours ends it only when two looks say so.
+
+**Step by step.** The player has the good marked in our grid and presses "Buy".
+
+1. **Before any key:** the good's price is one in runes, the player has as many, and the good isn't sold out, all from a
+   look no older than a second. The runes held are noted.
+2. **The way in** of §10 opens the game's page: the talk, the list, the entry that sells. All of its stops hold.
+3. **To the good.** The light goes there by single presses, each one seen before the next: up before across, and across
+   before down, so that it is never sent to a place that the last row doesn't have.
+   It needs two presses that GraceUI's filter doesn't have yet, one to the left and one to the right.
+4. **The keys held back, one more look, and the choice,** as in §4. The look asks the rule above.
+5. **The box for the number.** If one comes, it has to say 1, and it is accepted so: the first version buys one piece
+   for each press of "Buy". If it says anything else, or another window comes, stop.
+6. **A yes or no,** if the game asks one: the line that says yes, by §4. Whether one comes, package 78 tells.
+7. **It is done** when the runes held have fallen by the price, and by nothing else, within two seconds. No key is
+   pressed again for the same wish, whatever is seen.
+8. **Out again:** one press of the key that goes back closes the page, and the list stands. It is pressed only on a look
+   that shows the page, and never twice: once the page is gone the same key does something else. Our screen is there again
+   once that list is gone. The key that goes back is the third that GraceUI doesn't have yet.
+
+**What stops it** is §5, and these: the page has more or fewer things than we know of, or another number of them than
+before the first press; the light is somewhere else than one step further; the runes change before the choice; ten
+seconds since the first press. After any stop the game's page stays open, and the player goes on by hand.
+
+**What could go wrong, in plain words.**
+
+- **The wrong thing is bought.** The runes are gone, and what a merchant has one of is gone with them. Nothing gives
+  them back in that save but selling it again for less. The rule above, one piece at a time, and the look at the runes
+  are there against it: a second wrong one can't follow the first, for the whole thing stays off until the game is
+  started again once the runes fall by another sum than the price.
+- **Bought twice.** Only if a key were pressed again; none is.
+- **Nothing is bought, and it isn't seen why.** A line of ours says so, and that the page is theirs.
+- **It can't be told.** If the runes can't be read after the choice, our line says just that, and never that nothing was
+  bought, for the player would press "Buy" again.
+- **The player's runes at stake.** They stand before a merchant, and a fight may begin: §5 stops everything then.
+
+**The trial,** on a character made for tests, the saves copied first:
+
+1. The light goes to the third good and back, and nothing is chosen. The log tells at each step whether the game's
+   number and ours agree, yes or no.
+2. One arrow or a throwing knife, bought once from our screen; then the same with the runes too few, where nothing may
+   be pressed.
+
+Between the two stands a lock of EldenNet's own (Engine): "Buy" stays shut until, in that run of the game, the first has
+gone right with the same number at every step. One number that differs, then or later, shuts it until the next start.
+
+**Several pieces at once** comes after that: the same box, its number read after each press.
+
+**Selling** from our screen needs more: the player's own things, read and shown as a grid, with the sorts that the
+game's page has. Until then "Sell" leads into the game's page, as in §10.
+
+| What is needed | Whose |
+|---|---|
+| The lit good's place, and how many things are on the page | Lodestar: package 78 |
+| The lit good's own number | Lodestar: a further search in the next reading package, some five minutes |
+| The box for the number of pieces, and whether a yes or no follows | Lodestar: package 78 |
+| How the light goes at a row's end | Lodestar: package 78, the step to the end of the row and on |
+| Three more presses, left, right and back, and a page of goods allowed by a tick of its own | Grace |
+| The button, its words, and the switch | Engine |
+| The going to the good, the looks, and the sum | Engine Support |
+
+*Later (2027-01-01, Grace; GraceUI's G58, open until package 78 has answered).* Its conditions, all taken over: a switch
+of its own for each mod, off, so that nobody who has allowed the answers is asked again; every press on a page of goods
+marked as one, with left, right and back there alone, and back never the Escape key; the player's own press on "Buy"
+first, seen by GraceUI itself, after which the marked presses are taken for 30 seconds and two of them may choose, the
+good and the box that says 1 (a yes or no stays the player's);
+and whatever ends one press early ends them all. So neither a fault of EldenNet's nor a model's words can buy.
+
+**Built as far as it goes without the game** (`goods_pick.hpp`): the steps 3 to 8 as pure code, held against a made-up
+shop in 20,000 random courses, in which no other good was ever chosen and no key was pressed twice. Quarry read it and
+found five cases more; with looks taken while the light moves, the courses found the one of "Seen twice" (WHY§2186). It
+is called by nothing yet. What the page shows, and the presses, come to it once they can be read and made.
