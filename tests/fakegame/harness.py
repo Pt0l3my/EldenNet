@@ -6840,12 +6840,13 @@ def check_wares_own(r):
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
     lists = [e for e in told if e.get("what") in ("list", "no_list")]
     need([(e["what"], e.get("things"), e.get("lost")) for e in lists] == [("list", "9", "0")], "the list: %s" % lists, failures)
-    # Seven have a name; one goods has none, and of the weapon nothing is known.
+    # Six are shown; one of the goods is a thing of the story's and stays out, one has no name, and of the weapon nothing
+    # is known (the fake game has no table of weapons).
     own = [e for e in told if e.get("what") == "own"]
-    need(len(own) == 2 and [(e.get("carried"), e.get("held"), e.get("unread"), e.get("nameless")) for e in own] ==
-         [("9", "7", "1", "1"), ("8", "6", "1", "1")], "the player's own: %s" % own, failures)
+    need([tuple(e.get(k) for k in ("carried", "held", "kept", "nameless", "unread")) for e in own] ==
+         [("9", "6", "1", "1", "1"), ("8", "5", "1", "1", "1")], "the player's own: %s" % own, failures)
     shown = [e for e in told if e.get("what") == "shown"]
-    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "5"),
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "4"),
          "what there was to see: %s" % shown, failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
     need(not any(w in text for w in SHOP_WORDS), "the log holds a word of theirs", failures)
@@ -6943,9 +6944,9 @@ def check_wares_beside(r, said=False, own=False):
         need([(e.get("things"), e.get("lost")) for e in told if e.get("what") == "list"] == [("9", "0")],
              "the player's list, read ahead and once", failures)
         held = [(e.get("carried"), e.get("held")) for e in told if e.get("what") == "own"]
-        need(held == [("9", "7")], "the player's own: %s" % held, failures)
+        need(held == [("9", "6")], "the player's own: %s" % held, failures)
         need(not any(e.get("what") in ("goods", "no_list") for e in told), "a shop's goods, or no list", failures)
-        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("7", "2", "5"),
+        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "4"),
              "what there was to see: %s" % shown, failures)
     else:
         goods = [e for e in told if e.get("what") == "goods"]
@@ -6957,7 +6958,8 @@ def check_wares_beside(r, said=False, own=False):
     for frame, held in (("1900", "1"), ("2000", "1"), ("2100", "0")):
         e = seen.get(frame, {})
         need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
-    need(shown and shown[0].get("turns") == "1", "the tabs turned to by E: %s" % shown, failures)
+    # The player's own are all of one kind here, so there is no tab to turn to.
+    need(shown and shown[0].get("turns") == ("0" if own else "1"), "the tabs turned to by E: %s" % shown, failures)
     closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
     need("escape" not in closes, "Escape was the goods' alone: %s" % closes, failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
