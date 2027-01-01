@@ -4,8 +4,7 @@
 // file of its own. A person is turned only where nothing speaks against it:
 //
 // - **Only who is known to stand free** (`pose = "free"` of their body's row, identity/personas.toml). Who sits, leans
-// or
-//   lies is left alone (the owner, 2026-12-28), and so is everybody of whom it isn't known: no number of the game's
+//   or lies is left alone (the owner, 2026-12-28), and so is everybody of whom it isn't known: no number of the game's
 //   tells who leans.
 // - **Only once they speak** (the owner, 2027-01-01: "NPCs should only turn when they speak to me, not when the player
 //   uses chatbox"): from the first page of theirs in a talk of ours, until the talk ends; and for a line to the
@@ -14,8 +13,7 @@
 // - **One look without them ends nothing**: the list of who is near was missing somebody in 12 of 659 looks, while the
 //   game filled it.
 // - **The end of it is the turn's**: they are given back with it, by the slide of the feet that turned them. A fight or
-// a
-//   scene that begins while somebody is turned, or on their way back, gives them back at once: in one write, and then
+//   a scene that begins while somebody is turned, or on their way back, gives them back at once: in one write, and then
 //   nothing more is written.
 //
 // Pure.
