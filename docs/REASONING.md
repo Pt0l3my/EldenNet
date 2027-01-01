@@ -2165,6 +2165,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2147 | 2026-12-28 | One plain sentence on what a thing does ends what is made up about it, with both models | FACT | `#lore` `#prompt` `#data` |
 | 2148 | 2027-01-01 | Parts that each pass their tests can still fail together: a turn that never began again | FACT | `#engine` `#turn` `#method` |
 | 2149 | 2027-01-01 | Whether a reply offered or asked something is told by its words and by the thing that is wanted | METHOD | `#prompt` `#dialogue` |
+| 2150 | 2027-01-01 | Somebody turned in a whole talk of ours, on the files of a test package | FACT | `#game` `#testing` `#release` |
 
 ## Entries
 
@@ -30842,3 +30843,19 @@ still names the person or the place.
   don't, and 57 of the 4,490 in all other talks. What it misses is answered as before.
 - For Lore: what a person wants back is found by the word that stands in `seeks`. Somebody who says "needle" where the
   notes say "sewing things" is missed.
+
+### 2150. Somebody turned in a whole talk of ours, on the files of a test package
+
+`2027-01-01` · FACT · `#game` `#testing` `#release` · refs: O261, WHY§2148, `tests/fakegame/harness.py`, `tools/release/README.txt.in`
+
+- In the stand-in game, with GraceUI and the files as a test package holds them: B pressed a metre and a half behind
+  somebody who stands free turns them by 180 degrees, they follow the walk round them in nine aims, and stand as
+  before 1.0 s after Escape. Nobody else wrote the place meanwhile. With the switch on and nothing known of how they
+  stand, the file is loaded and nothing is written. A blow on the player gives them back in one write, from over 100
+  degrees away.
+- Engine and Quarry each ran cases on a build of their own: the core's order, the shell's rule and the writer joined
+  over one body (`test_turn_whole.cpp`), and the DLL with the file there, missing, switched off, and with the body
+  gone.
+- The stand-in's body does what we think the game does. Whether the head follows, whether the feet look right, and
+  what a line of the game's does to somebody who is held turned, only the game shows: prealpha.24's first steps.
+- A test package that can write says so in its README, in a part that stands only where that file is in the package.
