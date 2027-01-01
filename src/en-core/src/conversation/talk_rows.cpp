@@ -28,6 +28,7 @@ std::string_view to_string(TalkRow::Leads l) noexcept {
     case TalkRow::Leads::Unknown: return "unknown";
     case TalkRow::Leads::Talk: return "talk";
     case TalkRow::Leads::Shop: return "shop";
+    case TalkRow::Leads::Sell: return "sell";
     case TalkRow::Leads::Other: return "other";
     case TalkRow::Leads::Leave: return "leave";
   }

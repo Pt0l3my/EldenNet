@@ -2083,7 +2083,10 @@ void Core::person_menu(Outputs& out) {
                         [&](const proto::Chr& c) { return c.handle == m.body && pose_of(c) == Pose::Free; });
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
-    if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;
+    const bool own = row.leads == TalkRow::Leads::Sell;
+    if (!m.talking || !open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
+    goods_ = m.open = open;
+    m.selling = own;
   }
   out.ui.person = std::move(m);
 }

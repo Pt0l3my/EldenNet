@@ -205,6 +205,7 @@ struct Stall {
   std::size_t calls = 0;
   bool offer = true, window = false;
   std::uint32_t line = 0;
+  bool sells = false;  // "Sell" leads to the player's own goods, and not to some page of the game's
   float far_m = 2.0f;  // from the Tarnished
 
   explicit Stall(bool on = true, const char* build = "") {
@@ -271,7 +272,8 @@ struct Stall {
     look(500);
     TalkRows rows;
     rows.body = kKeeper;
-    rows.rows = {{4, "Buy lamps", TalkRow::Leads::Shop}, {6, "Sell", TalkRow::Leads::Other}};
+    rows.rows = {{4, "Buy lamps", TalkRow::Leads::Shop},
+                 {6, "Sell", sells ? TalkRow::Leads::Sell : TalkRow::Leads::Other}};
     (void)feed(CoreInput{CoreInput::Rows{std::move(rows)}});
     look(200);
   }
@@ -292,7 +294,7 @@ struct Stall {
     q.id = 11;
     q.list = true;
     q.answers = {{4, "Buy lamps", TalkRow::Leads::Shop, true}};
-    if (has_it) q.answers.push_back({6, "Sell", TalkRow::Leads::Other, true});
+    if (has_it) q.answers.push_back({6, "Sell", sells ? TalkRow::Leads::Sell : TalkRow::Leads::Other, true});
     q.answers.push_back({9, "Leave", TalkRow::Leads::Leave, true});
     q.whole = true;
     (void)feed(CoreInput{CoreInput::Question{std::move(q)}});
@@ -409,6 +411,35 @@ TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry who
   CHECK(r.last.ui.person->open == 4);  // stays until the talk is there
   r.talk_opens();
   CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4, 3}});
+}
+
+// The owner, 2027-01-01: the player's own goods on the floating menu, where the one beside them buys.
+TEST_CASE(
+    "the way in through the core: what the player would sell shows beside them, and its button leads to that entry") {
+  Stall r;
+  r.sells = true;
+  r.box();
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Can I sell you something?", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 6);
+  CHECK(r.last.ui.person->selling);
+  CHECK(r.calls == 1);         // a line of the Tarnished's, answered as any other
+  CHECK(r.open_talk.empty());  // and nothing of the game's opened yet
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"And what do you sell?", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 4);
+  CHECK_FALSE(r.last.ui.person->selling);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 6);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+  r.talk_opens();
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
 }
 
 // The owner, 2027-01-01: the entries on the screen beside somebody can be pressed, with no box of ours open.

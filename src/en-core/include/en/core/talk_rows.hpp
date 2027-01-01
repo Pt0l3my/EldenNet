@@ -27,6 +27,7 @@ struct TalkRow {
     Unknown,
     Talk,   // to lines of theirs
     Shop,   // to goods
+    Sell,   // to what the player has, for the one they talk with to buy
     Other,  // to another menu, or to something the game does
     Leave,  // nowhere: the talk ends
   };
