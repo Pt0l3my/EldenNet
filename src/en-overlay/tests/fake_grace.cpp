@@ -347,7 +347,10 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
           out = *it;
           if (g.captures_waiting > 0) --g.captures_waiting;
         }
-        if (it->kind == GRACEUI_EVENT_PICTURE || it->kind == GRACEUI_EVENT_HOTKEY_RELEASED) out = *it;
+        if (it->kind == GRACEUI_EVENT_PICTURE || it->kind == GRACEUI_EVENT_HOTKEY_RELEASED ||
+            it->kind == GRACEUI_EVENT_TAP) {
+          out = *it;
+        }
         g.events.erase(it);
         return give(event, size, out);
       }
