@@ -98,7 +98,8 @@ TEST_CASE("layout look: a job names a field by its class and its own label, an e
     CAPTURE(text);
     CHECK(layout_ask(text) == std::optional<LayoutAsk>(last));
     CHECK(labels.insert(text).second);
-    const bool own = spec.cls == roles::Cls::PlayerData || spec.cls == roles::Cls::SaveData || spec.cls == roles::Cls::ItemId;
+    const bool own = spec.cls == roles::Cls::PlayerData || spec.cls == roles::Cls::SaveData || spec.cls == roles::Cls::ItemId ||
+                     spec.cls == roles::Cls::Bag;
     CHECK(rule.needs_word == own);
   }
   CHECK(labels.size() > 50);
@@ -869,6 +870,106 @@ TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot 
   REQUIRE(s->player.has_value());
   CHECK(s->player->gear == en::proto::Gear{});
   CHECK(none.backend->gear_look(none.gt).n == 0);
+}
+
+TEST_CASE("bag: what the player carries is read whole by the layout, with what is worn, and never a part of it as all") {
+  const std::vector<std::pair<std::string, std::string>> with{{"[class.item_id]\n", R"([class.bag]
+copy_size = 0xA8
+status = "confirmed"
+[class.bag.fields]
+worn = { off = 0x80, ty = "array", elem = "item_id", len = 4, stride = 4, group = "player" }
+rooms = { off = 0x94, ty = "u32", group = "player" }
+rows = { off = 0x98, ty = "ptr", group = "player" }
+used = { off = 0xA0, ty = "u32", group = "player" }
+[class.bag_row]
+stride = 0x18
+status = "confirmed"
+[class.bag_row.fields]
+handle = { off = 0x0, ty = "u32", group = "player" }
+thing = { off = 0x4, ty = "u32", group = "player" }
+many = { off = 0x8, ty = "u32", group = "player" }
+[class.item_id]
+)"}};
+  Rig r(with);
+  FakeWorld& w = r.w;
+  constexpr std::uint32_t kRooms = 400, kStep = 0x18;  // three copies' worth
+  const std::uint64_t save = w.mem.get<std::uint64_t>(w.at("st_save_data"));
+  const std::uint64_t sheet = w.mem.alloc(0x200), rows = w.mem.alloc(std::size_t{kRooms} * kStep + 4);
+  w.mem.put<std::uint64_t>(save + 0x20, sheet);
+  const auto row = [&](std::uint32_t at, std::uint32_t handle, std::uint32_t thing, std::uint32_t many) {
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep, handle);
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep + 4, thing);
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep + 8, many);
+  };
+  row(0, 0xB000'012C, 0x4000'012C, 7);
+  row(1, 0, 0xFFFF'FFFF, 0);              // a row given up again
+  row(2, 0x8080'0011, 1'000'003, 1);      // two of one weapon, one with an upgrade less; the second is in a hand's slot
+  row(170, 0x8080'0012, 1'000'002, 1);    // in the second copy
+  row(399, 0x9080'0013, 0x1000'0384, 1);  // the last there is room for
+  w.mem.put<std::uint32_t>(sheet + 0x80, 0x8080'0012);
+  w.mem.put<std::uint32_t>(sheet + 0x84, 0xFFFF'FFFF);
+  w.mem.put<std::uint32_t>(sheet + 0x8C, 0x8080'0099);  // the list has no such row
+  w.mem.put<std::uint32_t>(sheet + 0x94, kRooms);
+  w.mem.put<std::uint64_t>(sheet + 0x98, rows);
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+  BagSeen seen;
+  const std::vector<BagThing> all{{0, 0xB000'012C, 0x4000'012C, 7, false}, {2, 0x8080'0011, 1'000'003, 1, false},
+                                  {170, 0x8080'0012, 1'000'002, 1, true}, {399, 0x9080'0013, 0x1000'0384, 1, false}};
+  REQUIRE(r.backend->bag_look(r.gt, seen));
+  CHECK((seen.things == all && seen.used == 4 && seen.whole && seen.worn_known));
+  // A list with one more or one fewer than the game counts is told, and not called whole.
+  for (const std::uint32_t used : {3u, 5u}) {
+    w.mem.put<std::uint32_t>(sheet + 0xA0, used);
+    REQUIRE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things == all && seen.used == used && !seen.whole));
+  }
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+  // Numbers that no such list has, and a list that can't be read: nothing, and what was read before is gone.
+  const auto none = [&] {
+    CHECK_FALSE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things.empty() && !seen.whole));
+    w.mem.put<std::uint32_t>(sheet + 0x94, kRooms);
+    w.mem.put<std::uint64_t>(sheet + 0x98, rows);
+    w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+    REQUIRE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things == all && seen.whole));
+  };
+  for (const std::uint32_t rooms : {0u, 3u, 600u, BagSeen::kMost + 1, 0xFFFF'FFFFu}) {  // (600: the last of them can't be read)
+    INFO("rooms := ", rooms);
+    w.mem.put<std::uint32_t>(sheet + 0x94, rooms);
+    none();
+  }
+  for (const std::uint64_t at : {std::uint64_t{0}, std::uint64_t{0x400}, rows + 4, std::uint64_t{1} << 48, rows + 8}) {
+    INFO("rows := ", at);  // (the last one: its end lies past what can be read)
+    w.mem.put<std::uint64_t>(sheet + 0x98, at);
+    none();
+  }
+  w.mem.put<std::uint32_t>(sheet + 0x94, 0);  // no room at all, and nothing in use
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 0);
+  none();
+  // No player in the world: the sheet is the title's own, and nobody's.
+  const std::uint64_t chars = w.mem.get<std::uint64_t>(w.at("st_characters")), player = w.mem.get<std::uint64_t>(chars + 0x10);
+  w.mem.put<std::uint64_t>(chars + 0x10, 0);
+  CHECK_FALSE(r.backend->bag_look(r.gt, seen));
+  CHECK(seen.things.empty());
+  w.mem.put<std::uint64_t>(chars + 0x10, player);
+  CHECK(r.backend->bag_look(r.gt, seen));
+  // A layout without the handles of what is worn says so, and one without the list reads nothing.
+  auto less = with;
+  less[0].second.replace(less[0].second.find("worn = "), less[0].second.find("rooms = ") - less[0].second.find("worn = "), "");
+  Rig bare(less);
+  bare.w.mem.put<std::uint64_t>(bare.w.mem.get<std::uint64_t>(bare.w.at("st_save_data")) + 0x20, [&] {
+    const std::uint64_t other = bare.w.mem.alloc(0x200), list = bare.w.mem.alloc(kStep);
+    bare.w.mem.put<std::uint32_t>(list + 4, 300);
+    bare.w.mem.put<std::uint32_t>(other + 0x94, 1);
+    bare.w.mem.put<std::uint64_t>(other + 0x98, list);
+    bare.w.mem.put<std::uint32_t>(other + 0xA0, 1);
+    return other;
+  }());
+  REQUIRE(bare.backend->bag_look(bare.gt, seen));
+  CHECK((seen.whole && !seen.worn_known && seen.things == std::vector<BagThing>{{0, 0, 300, 0, false}}));
+  Rig without;
+  CHECK_FALSE(without.backend->bag_look(without.gt, seen));
 }
 
 TEST_CASE("stores: a store that is not as the layout says is refused with its reason, and the other goes on") {

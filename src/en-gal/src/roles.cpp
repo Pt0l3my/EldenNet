@@ -44,7 +44,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
     "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question",
-    "window_goods", "goods_cells", "window_kinds", "kinds_row", "amount_desk", "amount_box", "amount"};
+    "window_goods", "goods_cells", "window_kinds", "kinds_row", "amount_desk", "amount_box", "amount",
+    "bag",         "bag_row"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -308,6 +309,17 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Amount, "number", Kind::Int, kUi, true},
     {Cls::Amount, "least", Kind::Int, kUi, true},
     {Cls::Amount, "step", Kind::Int, kUi, true},
+    // What the player carries (rounds 44 to 47, by a job's own list; package 79 by these): the sheet's object once more,
+    // at its own size, so that no snapshot copies more of the sheet for it. The list's rows, what it has room for and how
+    // many are in use; and the handles of what is worn, by the places of `gear`. A row: the handle, the thing's number with
+    // its kind in the four highest bits, and how many. Read by bag_look alone.
+    {Cls::Bag, "rooms", Kind::Int, kPlayer, true},
+    {Cls::Bag, "rows", Kind::Ptr, kPlayer, true},
+    {Cls::Bag, "used", Kind::Int, kPlayer, true},
+    {Cls::Bag, "worn", Kind::Array, kPlayer, true},
+    {Cls::BagRow, "handle", Kind::Int, kPlayer, true},
+    {Cls::BagRow, "thing", Kind::Int, kPlayer, true},
+    {Cls::BagRow, "many", Kind::Int, kPlayer, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

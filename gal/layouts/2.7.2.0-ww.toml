@@ -1048,6 +1048,29 @@ left_slot = { off = 0x328, ty = "u32", far = true, group = "player", status = "c
 right_slot = { off = 0x32C, ty = "u32", far = true, group = "player", status = "confirmed" }
 gear = { off = 0x398, ty = "array", far = true, elem = "item_id", len = 22, stride = 4, group = "player", status = "confirmed" }
 
+# WHAT THE PLAYER CARRIES: the sheet's object once more, at its own size, so that no snapshot copies more of it (read by
+# bag_look alone). `rows` leads to the list, `rooms` is how many rows it has room for (2,688 in every round) and `used`
+# how many are in use; key things have a list of their own behind +0x428, which this is not. From the tapes of rounds 44
+# and 45; the list was read whole by round 46, and two goods used up by one each in round 47. `worn`, a lead from the
+# places alone: the 88 bytes before the numbers of `gear`, as many as its 22 places need, LIKELY the handles of what is
+# worn in them. A row's `handle` is LIKELY the same for as long as the player has the thing.
+[class.bag]
+copy_size = 0x428
+status = "lead"
+[class.bag.fields]
+worn = { off = 0x340, ty = "array", elem = "item_id", len = 22, stride = 4, group = "player", status = "lead" }
+rooms = { off = 0x414, ty = "u32", group = "player", status = "lead" }
+rows = { off = 0x418, ty = "ptr", group = "player", status = "lead" }
+used = { off = 0x420, ty = "u32", group = "player", status = "lead" }
+
+[class.bag_row]
+stride = 0x18
+status = "lead"
+[class.bag_row.fields]
+handle = { off = 0x0, ty = "u32", group = "player", status = "lead" }
+thing = { off = 0x4, ty = "u32", group = "player", status = "lead" }
+many = { off = 0x8, ty = "u32", group = "player", status = "lead" }
+
 [class.item_id]
 stride = 0x4
 status = "lead"

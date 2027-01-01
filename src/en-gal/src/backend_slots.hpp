@@ -63,6 +63,7 @@ enum : std::size_t {
   kAmountDesk,
   kAmountBox,
   kAmount,
+  kBag,
   kElement,  // one element of an array (layout_look)
   kCount
 };

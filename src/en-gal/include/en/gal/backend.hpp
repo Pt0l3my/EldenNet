@@ -463,6 +463,9 @@ class ErBackend final : public proto::GameBackend {
   // play (the owner's word; Engine's K535). `sheet`: gear_look's. False: a read was refused, or a list behind a pointer
   // has none there.
   bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
+  // What the player carries, whole, through the layout's `bag`, a tick of its own. False: no player in the world, or the
+  // layout has no such list, or a read was refused; `out` is then empty.
+  bool bag_look(const proto::GameThread& gt, BagSeen& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
   // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).
   int flag_group(const proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states);

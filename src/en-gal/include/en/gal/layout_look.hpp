@@ -203,6 +203,27 @@ struct GoodsSeen {
   friend bool operator==(const GoodsSeen&, const GoodsSeen&) = default;
 };
 
+// What the player carries, by EldenNet's own reader through the layout's `bag` (ErBackend::bag_look): every row of the
+// list in use. Key things have a list of their own, which this is not.
+struct BagThing {
+  std::uint32_t row = 0;     // its place in the list, from 0
+  std::uint32_t handle = 0;  // the row's own number: a lead, the same for as long as the player has the thing
+  std::uint32_t thing = 0;   // the thing's number, with its kind in the four highest bits: 0 a weapon, 1 armour, 2 a
+                             // talisman, 4 a good, 8 an ash; a weapon's upgrade in its last two digits
+  std::uint32_t many = 0;
+  bool worn = false;  // worn or in a hand's slot, by the handles of the gear's places
+  friend bool operator==(const BagThing&, const BagThing&) = default;
+};
+struct BagSeen {
+  static constexpr std::uint32_t kMost = 4096;  // (the list has room for 2,688)
+  std::uint64_t at = 0;                         // where the list stands; told to no report
+  std::uint32_t rooms = 0, step = 0;            // the rows it has room for, and the bytes of one
+  std::vector<BagThing> things;
+  std::uint32_t used = 0;  // as the game counts them
+  bool whole = false;      // the things are as many as that, before the rows were read and after
+  bool worn_known = false;
+};
+
 // Where the player stands, by EldenNet's own reader (place_rows.hpp), as a round's look finds it.
 struct PlaceSeen {
   enum State : std::uint8_t {
