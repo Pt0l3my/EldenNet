@@ -181,6 +181,12 @@ each of two offers, beside one person and an item at their feet.
 whoever has allowed the three before is asked again; its page says which keys EldenNet would press. While the player
 turns the camera with the right button held, no key is pressed at all.
 
+**The camera turned in between** (the owner's fourth point on prealpha.23, GraceUI's D540). The mouse moves the lit line of
+a list as well, and GraceUI takes no tap meanwhile. So an answer waits, for 15 seconds at most, and then begins anew from
+wherever the light is. The look at the list has to be from after the turn's end, which EldenNet hears of a moment late:
+the first wake that hears of it still counts as turned ([WHY§2156](../../REASONING.md)). A choice that is pressed already
+is followed to its end, and is never pressed twice.
+
 **A box opened with the pad** leaves the mouse to the game, and somebody may have a mouse button for talking. There
 GraceUI holds the mouse back as well, for 150 ms and to the end of the key. The same goes for the choice in a list, with
 one thing more: the mouse moves the light, so the choice waits for a look at the list that is newer than the holding

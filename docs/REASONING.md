@@ -2171,6 +2171,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2153 | 2027-01-01 | Under Wine, exit code 0 is no proof that a program ended well | METHOD | `#testing` `#build` |
 | 2154 | 2027-01-01 | A moment that is held for us is begun when what we wait for is due, not when we want it | METHOD | `#engine` `#game-ui` `#graceui` |
 | 2155 | 2027-01-01 | The offer to talk has the number 7000, and can stand for less than a tenth of a second | FACT | `#game-ui` `#engine` `#testing` |
+| 2156 | 2027-01-01 | A state that we hear of late still holds at the first wake that hears of its end | METHOD | `#engine` `#game-ui` `#testing` |
 
 ## Entries
 
@@ -30949,3 +30950,16 @@ still names the person or the place.
 - METHOD, from the same day: a test's stand-in that passes on only the fields of the kinds it knows turns a new kind into
   an empty one. The test of a tap's end read zeros on Windows, where alone it runs, and the fault was the stand-in
   GraceUI's. A stand-in's branch for "anything else" should hand over the whole.
+
+### 2156. A state that we hear of late still holds at the first wake that hears of its end
+
+`2027-01-01` · METHOD · `#engine` `#game-ui` `#testing` · refs: O286, GraceUI D540, WHY§2154, `src/eldennet/src/line_taps.cpp`
+
+- While the player turns the camera under our box, the mouse moves the lit line of the game's list, and our answer waits.
+  With a plain flag, "turning or not", a random test chose a line that nobody meant: the turn had ended between two
+  wakes, the newest look at the list was from before its end, and the light had gone on after that look.
+- The rule: at the wake that hears of the end, the state counts once more, and only a look from after that wake is used.
+  A turn so short that its beginning and its end come in the same wake has to be told by whoever gets the events.
+- It was found in 3,000 made-up courses with turns of 20 to 600 ms, none of them strange; the written cases had all passed.
+  After it none chose wrongly. What ends by hand now is a turn that begins in the very moment of the choosing key, for
+  that key isn't pressed twice.
