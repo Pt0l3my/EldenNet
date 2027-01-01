@@ -9,6 +9,7 @@
 #include <numeric>
 #include <optional>
 #include <random>
+#include <utility>
 #include <vector>
 
 #include "en/shell/goods_pick.hpp"
@@ -31,12 +32,16 @@ struct Shop {
   bool box_stays = false, closes = false, page_stays = false;
   std::uint32_t box_says = 1;
   bool numbers = true;                // the page tells the lit one's own
+  bool pieces_told = true, runes_told = true;
+  bool torn = false;                  // the next look after a step has the new place with the number before it
+  std::uint32_t was_lit = 0;
+  bool box_looked = false;            // and the box's first look says 1, whatever it holds
   PageSeen::Kind front = PageSeen::Kind::Goods;
   std::uint32_t id = 7;
 
   std::uint64_t look_ms = 100, looked = 0;
   PageSeen seen;
-  std::uint32_t runes_seen = 0;
+  std::optional<std::uint32_t> runes_seen;
 
   PageTap under_way = PageTap::None;
   std::uint64_t ends = 0;
@@ -83,15 +88,16 @@ struct Shop {
     seen = {};
     seen.kind = front;
     seen.at = now;
-    runes_seen = runes;
+    runes_seen = runes_told ? std::optional(runes) : std::nullopt;
     if (front == PageSeen::Kind::Goods) {
       seen.id = id;
       seen.across = across;
       seen.count = static_cast<std::uint32_t>(goods.size());
       seen.place = lit;
-      if (numbers) seen.number = goods[lit];
+      if (numbers) seen.number = goods[torn ? was_lit : lit];
+      was_lit = lit;
     } else if (front == PageSeen::Kind::Pieces) {
-      seen.pieces = box_says;
+      if (pieces_told) seen.pieces = torn && !std::exchange(box_looked, true) ? 1 : box_says;
     }
   }
 };
@@ -106,7 +112,7 @@ Shop shop_of(std::uint32_t n) {
 }
 
 GoodWanted want(const Shop& s, std::uint32_t at) {
-  return {.numbers = s.goods, .place = at, .left_out = 0, .price = s.prices[at], .only_show = false};
+  return {.numbers = s.goods, .place = at, .left_out = {}, .price = s.prices[at], .only_show = false};
 }
 
 struct Table {
@@ -209,7 +215,7 @@ TEST_CASE("goods: where we left some out its own number leads on to it, and noth
   w.numbers.erase(w.numbers.begin() + 3);  // two before it aren't on our screen
   w.numbers.erase(w.numbers.begin() + 6);
   w.place = 9;
-  w.left_out = 2;
+  w.left_out = {103, 107};
   REQUIRE(w.numbers[w.place] == 111);
   REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
   CHECK(t.run() == GoodsEnd::Bought);
@@ -222,10 +228,66 @@ TEST_CASE("goods: where we left some out its own number leads on to it, and noth
   CHECK(t.shop.pressed.empty());
 
   t.shop = shop_of(18);
-  w.left_out = 1;  // one more is missing than we know of: what we have isn't the game's page
+  w.left_out = {103};  // one more is missing than we know of: what we have isn't the game's page
   REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
-  CHECK(t.run() == GoodsEnd::Differs);
-  CHECK(t.shop.chosen.empty());
+  CHECK(t.run() == GoodsEnd::Unsure);
+  CHECK(t.shop.pressed.empty());
+
+  t.shop = shop_of(18);
+  w.left_out = {103, 107, 555};  // and one that the page hasn't either
+  REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Bought);
+  CHECK(t.shop.chosen == std::vector<std::uint32_t>{111});
+}
+
+TEST_CASE("goods: a page with fewer things than ours isn't pressed on") {
+  Table t{.shop = shop_of(3), .pick = trusted(), .each = {}, .news = {}};
+  const Shop ours = shop_of(6);
+  REQUIRE(t.pick.begin(want(ours, 1), t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Unsure);
+  CHECK(t.shop.pressed.empty());
+  CHECK(t.pick.trusted());
+}
+
+TEST_CASE("goods: a number that stands twice is never bought by, and doesn't hinder the others") {
+  Table t{.shop = shop_of(4), .pick = trusted(), .each = {}, .news = {}};
+  t.shop.goods = {100, 200, 100, 300};
+  for (const std::uint32_t at : {0u, 2u}) CHECK_FALSE(t.pick.begin(want(t.shop, at), t.shop.runes, t.now));
+  GoodWanted w = want(t.shop, 1);
+  w.left_out = {200};
+  CHECK_FALSE(t.pick.begin(w, t.shop.runes, t.now));
+  REQUIRE(t.pick.begin(want(t.shop, 3), t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Bought);
+  CHECK(t.shop.chosen == std::vector<std::uint32_t>{300});
+}
+
+TEST_CASE("goods: a look taken while the light moves ends nothing, and nothing is chosen on it") {
+  Table t{.shop = shop_of(18), .pick = trusted(), .each = {}, .news = {}};
+  t.shop.torn = true;
+  REQUIRE(t.pick.begin(want(t.shop, 13), t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Bought);
+  CHECK(t.shop.chosen == std::vector<std::uint32_t>{113});
+  CHECK(t.pick.trusted());
+
+  // One that we left out stands before it: the place after the good's own fits its number too, so one look would do for
+  // the good behind it.
+  t.shop = shop_of(6);
+  t.shop.torn = true;
+  GoodWanted w = want(t.shop, 2);
+  w.numbers.erase(w.numbers.begin() + 4);
+  w.left_out = {104};
+  REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Bought);
+  CHECK(t.shop.chosen == std::vector<std::uint32_t>{102});
+
+  t.shop = shop_of(6);  // the same at the very first look, after a move of the player's own
+  t.shop.torn = true;
+  t.shop.was_lit = 2;
+  t.shop.lit = 3;
+  t.shop.looked = t.now;  // the first look comes after the beginning
+  REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+  CHECK(t.run() == GoodsEnd::Bought);
+  CHECK(t.shop.chosen == std::vector<std::uint32_t>{102});
 }
 
 TEST_CASE("goods: nothing is bought before the light was shown to go right, nor after one number that isn't ours") {
@@ -290,6 +352,55 @@ TEST_CASE("goods: what is left to the player, and what ends it") {
   }
   SUBCASE("a box that says another number") {
     t.shop.box_says = 3;
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Asks);
+    CHECK(count_of(t.shop.pressed, PageTap::Choose) == 1);
+  }
+  SUBCASE("a box whose number comes a little later") {
+    t.shop.pieces_told = false;
+    std::uint64_t since = 0;
+    t.each = [&](Table& x) {
+      if (x.shop.front == PageSeen::Kind::Pieces && since == 0) since = x.now;
+      x.shop.pieces_told = since != 0 && x.now > since + 700;
+    };
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Bought);
+  }
+  SUBCASE("a box whose number never comes") {
+    t.shop.pieces_told = false;
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Asks);
+    CHECK(count_of(t.shop.pressed, PageTap::Choose) == 1);
+  }
+  SUBCASE("the runes can't be read after the choice: nobody says that nothing was bought") {
+    t.each = [](Table& x) { x.shop.runes_told = x.shop.bought == 0; };
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Untold);
+    CHECK(t.shop.bought == 1);
+  }
+  SUBCASE("nor when they rise meanwhile") {
+    bool once = false;
+    t.each = [&](Table& x) {
+      if (x.shop.bought == 1 && !std::exchange(once, true)) x.shop.runes += 500;
+    };
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Untold);
+  }
+  SUBCASE("the player buys another number of pieces under our box: that is no fault of the page") {
+    bool once = false;
+    t.each = [&](Table& x) {
+      if (x.shop.front != PageSeen::Kind::Pieces || std::exchange(once, true)) return;
+      x.news = Tapped::Player;
+      x.shop.runes -= 3 * x.shop.prices[6];
+      x.shop.front = PageSeen::Kind::Goods;
+    };
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    CHECK(t.run() == GoodsEnd::Player);
+    CHECK_FALSE(t.pick.spoiled());
+  }
+  SUBCASE("a box that says 1 at the first look alone") {
+    t.shop.box_says = 3;
+    t.shop.torn = true;
     REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
     CHECK(t.run() == GoodsEnd::Asks);
     CHECK(count_of(t.shop.pressed, PageTap::Choose) == 1);
@@ -391,7 +502,7 @@ TEST_CASE("goods: what is left to the player, and what ends it") {
 TEST_CASE("goods: made-up courses never choose another good, and never press twice") {
   std::mt19937 rng(20270101);
   const auto roll = [&](std::uint32_t n) { return std::uniform_int_distribution<std::uint32_t>(0, n - 1)(rng); };
-  std::array<std::uint32_t, 13> ends{};
+  std::array<std::uint32_t, 14> ends{};
   const GoodsPick fresh = trusted();
   for (int course = 0; course < 20'000; ++course) {
     CAPTURE(course);
@@ -403,6 +514,7 @@ TEST_CASE("goods: made-up courses never choose another good, and never press twi
     s.box_says = roll(10) == 0 ? 2 : 1;
     s.numbers = roll(10) != 0;
     s.look_ms = 80 + roll(160);
+    s.torn = roll(4) == 0;
     s.lit = roll(3) == 0 ? roll(static_cast<std::uint32_t>(s.goods.size())) : 0;
     const std::uint32_t at = roll(static_cast<std::uint32_t>(s.goods.size()));
     GoodWanted w = want(s, at);
@@ -411,11 +523,11 @@ TEST_CASE("goods: made-up courses never choose another good, and never press twi
       for (std::uint32_t k = roll(3); k-- > 0 && w.numbers.size() > 1;) {
         const std::uint32_t gone = roll(static_cast<std::uint32_t>(w.numbers.size()));
         if (gone == w.place) continue;
+        w.left_out.push_back(w.numbers[gone]);
         w.numbers.erase(w.numbers.begin() + gone);
         if (gone < w.place) --w.place;
-        ++w.left_out;
       }
-      if (w.left_out > 0 && roll(6) == 0) --w.left_out;
+      if (!w.left_out.empty() && roll(6) == 0) w.left_out.pop_back();
     }
     if (roll(12) == 0 && w.numbers.size() > 1) {  // or our order isn't the game's
       std::swap(w.numbers[roll(static_cast<std::uint32_t>(w.numbers.size()))], w.numbers[0]);
@@ -424,7 +536,7 @@ TEST_CASE("goods: made-up courses never choose another good, and never press twi
     const std::uint32_t trouble = roll(400) < 200 ? 0 : 1 + roll(150);
     t.each = [&, trouble](Table& x) {
       if (trouble == 0 || roll(trouble) != 0) return;
-      switch (roll(8)) {
+      switch (roll(9)) {
         case 0: x.news = Tapped::Player; break;
         case 1: x.shop.end = Tapped::Unread; break;
         case 2: x.shop.end = Tapped::Given; break;
@@ -433,6 +545,7 @@ TEST_CASE("goods: made-up courses never choose another good, and never press twi
         case 5: x.shop.front = PageSeen::Kind::Other; break;
         case 6: x.shop.look_ms = 80 + roll(500); break;
         case 7: x.shop.runes += roll(50); break;
+        case 8: x.shop.runes_told = !x.shop.runes_told; break;
       }
     };
     // By the mouse the light can go elsewhere between the look and the key: only a holder of the player's keys keeps
@@ -456,10 +569,12 @@ TEST_CASE("goods: made-up courses never choose another good, and never press twi
     if (!s.chosen.empty() && !moved) REQUIRE(s.chosen[0] == s.goods[at]);
     if (w.only_show) REQUIRE(s.chosen.empty());
     if (*end == GoodsEnd::Bought) REQUIRE(s.bought == 1);
+    if (*end == GoodsEnd::Nothing) REQUIRE(s.bought == 0);
   }
   for (const GoodsEnd e :
        {GoodsEnd::Bought, GoodsEnd::Shown, GoodsEnd::Gone, GoodsEnd::Changed, GoodsEnd::Lost, GoodsEnd::Unsure,
-        GoodsEnd::Differs, GoodsEnd::Player, GoodsEnd::Late, GoodsEnd::Asks, GoodsEnd::Nothing}) {
+        GoodsEnd::Differs, GoodsEnd::Player, GoodsEnd::Late, GoodsEnd::Asks, GoodsEnd::Nothing,
+        GoodsEnd::Untold}) {
     CAPTURE(to_string(e));
     CHECK(ends[static_cast<std::size_t>(e)] > 10);  // each of them is met, the rarest some fifteen times
   }

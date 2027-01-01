@@ -5,7 +5,8 @@
 // shown to work before the first choice, and ended by whatever isn't as it was.
 //
 // - **Chosen only as what the game itself says is lit.** The lit thing's own number must be the wanted one. Its place
-//   only leads the light there: a page that tells no number is never chosen on.
+//   only leads the light there: a page that tells no number is never chosen on, and a number that stands there twice
+//   is never bought by. A page with another count of things than ours isn't pressed on at all.
 // - **Shown before the first purchase.** In each run of the game the light first goes to a good and back with nothing
 //   chosen (`only_show`), and the game's number must be ours at every step of it (`trusted`). Until then nothing is
 //   bought; and one number that isn't ours, then or later, ends it for that run.
@@ -14,6 +15,8 @@
 //   page is seen to stand, for elsewhere the same key does something else. After the choice the runes are looked at:
 //   fallen by the price, it is bought; by another sum, something else was, and nothing is bought for the player any
 //   more until the next start (`spoiled`).
+// - **One look decides nothing.** The page is read while the light moves, so a place may come with the number before
+//   it. What is chosen has been seen so twice, by two looks, and so has whatever ends it for not fitting.
 #include <cstdint>
 #include <optional>
 #include <string_view>
@@ -26,6 +29,7 @@ namespace en::shell {
 inline constexpr std::uint64_t kGoodsMs = 10'000;    // from the first step to the choice on the page
 inline constexpr std::uint64_t kGoodsPaidMs = 2'000; // after a choice, for a box to come or the runes to fall
 inline constexpr std::uint64_t kGoodsLeaveMs = 1'500;  // for the page to close
+inline constexpr std::uint64_t kGoodsTwiceMs = 60;     // between the two looks that say the same
 inline constexpr std::uint32_t kGoodsTaps = 36;      // GraceUI takes forty in ten seconds
 inline constexpr std::uint32_t kGoodsMost = 400;     // no page holds more
 
@@ -51,13 +55,14 @@ struct PageSeen {
   friend bool operator==(const PageSeen&, const PageSeen&) = default;
 };
 
-// As our own screen has it.
+// As our own screen has it. Each number is the good's own on the whole page: its row in the shops' table, or the
+// thing's together with its kind, for a weapon and a tool may have the same.
 struct GoodWanted {
   std::vector<std::uint32_t> numbers;  // of all that we show, in the game's order, each one's own
   std::uint32_t place = 0;             // the wanted one's among them
-  std::uint32_t left_out = 0;  // how many of the merchant's we know of and don't show
-  std::uint32_t price = 0;     // in runes
-  bool only_show = false;      // the first round's: to it and back again, and nothing is chosen
+  std::vector<std::uint32_t> left_out;  // what we don't show, for something of it isn't known: the page may have it
+  std::uint32_t price = 0;             // in runes
+  bool only_show = false;              // the first round's: to it and back again, and nothing is chosen
 };
 
 // For the log, and the line that our screen shows.
@@ -67,13 +72,14 @@ enum class GoodsEnd : std::uint8_t {
   Gone,     // the page went before the choice
   Changed,  // it isn't the page that was there, or the runes aren't what they were
   Lost,     // the light didn't go where it was sent
-  Unsure,   // the lit thing can't be told to be the wanted one
+  Unsure,   // the page isn't as ours, or doesn't tell what is lit: nothing was chosen
   Differs,  // the game's number isn't ours at a place where it should be
   Player,   // the player pressed something
   Refused,  // GraceUI takes no taps of ours
   Late,     // out of time
   Asks,     // a yes or no came, or a box with another number than 1: the player's
   Nothing,  // chosen, and the runes haven't moved
+  Untold,   // chosen, and the runes can't be read: nobody can say whether it was bought
   Wrong,    // the runes have fallen by another sum
 };
 [[nodiscard]] std::string_view to_string(GoodsEnd e) noexcept;
@@ -88,8 +94,8 @@ struct PageStep {
 
 class GoodsPick {
  public:
-  // False, and nothing begun: one is under way, one went wrong, the runes don't reach, or it is to be bought before
-  // the light was shown to go right.
+  // False, and nothing begun: one is under way, one went wrong, the runes don't reach, its number isn't its own alone,
+  // or it is to be bought before the light was shown to go right.
   bool begin(const GoodWanted& wanted, std::uint32_t runes, std::uint64_t now);
 
   struct In {
@@ -126,6 +132,7 @@ class GoodsPick {
   Out after(const In& in);
   Out leave(const In& in);
   [[nodiscard]] bool ours(std::uint32_t place, std::uint32_t number) const;
+  bool twice(const In& in);
 
   std::optional<GoodWanted> want_;
   Stage stage_ = Stage::Go;
@@ -135,9 +142,10 @@ class GoodsPick {
   std::optional<std::uint32_t> count_;  // and how many things it had
   PageTap asked_ = PageTap::None;
   std::uint32_t place_ = 0, past_ = 0;  // where the light goes; and how many places beyond our own
-  std::uint32_t from_ = 0;              // where it stood at the first look
+  std::optional<std::uint32_t> from_;   // where it stood at first
   bool shown_ = false;                  // it was on the good, and goes back
   std::uint32_t to_ = 0;
+  std::optional<In> last_;  // the first look that said what the newest says
   bool counted_ = false, moved_ = false, went_ = false, hands_off_ = false, back_ = false;
   std::uint32_t taps_ = 0;
   bool spoiled_ = false, trusted_ = false;

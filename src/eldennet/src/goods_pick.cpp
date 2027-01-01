@@ -18,6 +18,7 @@ std::string_view to_string(GoodsEnd e) noexcept {
     case GoodsEnd::Late: return "late";
     case GoodsEnd::Asks: return "asks";
     case GoodsEnd::Nothing: return "nothing";
+    case GoodsEnd::Untold: return "untold";
     case GoodsEnd::Wrong: return "wrong";
   }
   return "?";
@@ -33,10 +34,12 @@ PageStep page_step(std::uint32_t from, std::uint32_t to, std::uint32_t across) n
 }
 
 bool GoodsPick::begin(const GoodWanted& wanted, std::uint32_t runes, std::uint64_t now) {
-  if (want_ || spoiled_ || wanted.numbers.size() > kGoodsMost || wanted.place >= wanted.numbers.size() ||
-      wanted.left_out > kGoodsMost) {
+  if (want_ || spoiled_ || wanted.numbers.size() + wanted.left_out.size() > kGoodsMost ||
+      wanted.place >= wanted.numbers.size()) {
     return false;
   }
+  const std::uint32_t it = wanted.numbers[wanted.place];
+  if (std::ranges::count(wanted.numbers, it) + std::ranges::count(wanted.left_out, it) != 1) return false;
   if (!wanted.only_show && (!trusted_ || wanted.price == 0 || wanted.price > runes)) return false;
   want_ = wanted;
   stage_ = Stage::Go;
@@ -44,9 +47,11 @@ bool GoodsPick::begin(const GoodWanted& wanted, std::uint32_t runes, std::uint64
   since_ = over_at_ = now;
   page_.reset();
   count_.reset();
+  last_.reset();
   asked_ = PageTap::None;
   place_ = wanted.place;
-  from_ = past_ = to_ = taps_ = 0;
+  from_.reset();
+  past_ = to_ = taps_ = 0;
   counted_ = moved_ = went_ = hands_off_ = back_ = shown_ = false;
   return true;
 }
@@ -110,16 +115,30 @@ void GoodsPick::taken(std::uint64_t now) {
 GoodsPick::Out GoodsPick::asked(PageTap tap) {
   asked_ = tap;
   counted_ = false;
+  last_.reset();
   return {tap, std::nullopt};
 }
 
 // Whether that number may stand at that place of the game's page: as we have it, pushed on by those we left out, or one
 // of these.
 bool GoodsPick::ours(std::uint32_t place, std::uint32_t number) const {
-  const auto at = std::ranges::find(want_->numbers, number);
-  if (at == want_->numbers.end()) return want_->left_out != 0;
-  const auto mine = static_cast<std::uint32_t>(at - want_->numbers.begin());
-  return place >= mine && place - mine <= want_->left_out;
+  if (std::ranges::find(want_->left_out, number) != want_->left_out.end()) return true;
+  const std::size_t first = place - std::min<std::size_t>(place, want_->left_out.size());
+  for (std::size_t i = first; i <= place && i < want_->numbers.size(); ++i) {
+    if (want_->numbers[i] == number) return true;
+  }
+  return false;
+}
+
+// Whether a look before this one, and not just before it, said the very same.
+bool GoodsPick::twice(const In& in) {
+  if (last_) {
+    PageSeen then = last_->seen;
+    then.at = in.seen.at;
+    if (then == in.seen && last_->runes == in.runes) return in.seen.at >= last_->seen.at + kGoodsTwiceMs;
+  }
+  last_ = in;
+  return false;
 }
 
 GoodsPick::Out GoodsPick::go(const In& in) {
@@ -130,12 +149,12 @@ GoodsPick::Out GoodsPick::go(const In& in) {
   if (!page_) {
     page_ = s.id;
     count_ = s.count;
-    from_ = s.place.value_or(0);
+    const std::size_t ours = want_->numbers.size();
+    if (s.count && (*s.count < ours || *s.count > ours + want_->left_out.size())) return ended(GoodsEnd::Unsure);
   }
   if (s.id != *page_ || s.count != count_ || s.across == 0 || (s.count && s.place && *s.place >= *s.count)) {
     return ended(GoodsEnd::Changed);
   }
-  if (!s.number) return ended(GoodsEnd::Unsure);
   if (asked_ != PageTap::None) return {};
 
   const bool looked = s.at > over_at_ && in.now <= s.at + kPickFreshMs;
@@ -145,17 +164,21 @@ GoodsPick::Out GoodsPick::go(const In& in) {
     went_ = true;
   }
   if (!looked || !in.ours || !in.runes) return {};
-  if (!s.place) return ended(GoodsEnd::Unsure);
-  if (!ours(*s.place, *s.number)) return ended(GoodsEnd::Differs);
+  const bool told = s.place && s.number, again = twice(in);
+  if (!told || !ours(*s.place, *s.number)) {
+    return again ? ended(told ? GoodsEnd::Differs : GoodsEnd::Unsure) : Out{};
+  }
+  if (!from_) from_ = *s.place;
 
   if (shown_ && *s.place == from_) return ended(GoodsEnd::Shown);
   const bool it = !shown_ && *s.number == want_->numbers[want_->place];
+  if ((it || *s.place == place_) && !again) return {};
   if (it && !want_->only_show) return asked(PageTap::Choose);
   if (it && (went_ || s.count == 1u)) {
     shown_ = true;
-    place_ = from_;
+    place_ = *from_;
     if (*s.place == from_) return ended(GoodsEnd::Shown);
-    const PageStep back = page_step(*s.place, from_, s.across);
+    const PageStep back = page_step(*s.place, *from_, s.across);
     to_ = back.to;
     return asked(back.tap);
   }
@@ -169,7 +192,7 @@ GoodsPick::Out GoodsPick::go(const In& in) {
     else where = place_ >= s.across ? place_ - s.across : place_ + s.across;
   } else if (*s.place == place_) {
     // Ours isn't here. Each good that we left out may have pushed it one place on.
-    if (past_ >= want_->left_out) return ended(GoodsEnd::Unsure);
+    if (past_ >= want_->left_out.size()) return ended(GoodsEnd::Unsure);
     ++past_;
     where = ++place_;
     if (s.count && place_ >= *s.count) return ended(GoodsEnd::Unsure);
@@ -183,17 +206,24 @@ GoodsPick::Out GoodsPick::go(const In& in) {
 GoodsPick::Out GoodsPick::after(const In& in) {
   const PageSeen& s = in.seen;
   const bool newer = s.at > over_at_;
-  if (newer && in.runes && *in.runes < runes_) {
-    if (runes_ - *in.runes != want_->price) return ended(GoodsEnd::Wrong);
+  const bool fallen = newer && in.runes && *in.runes < runes_;
+  if (fallen && runes_ - *in.runes == want_->price) {
     stage_ = Stage::Leave;
     over_at_ = in.now;
     return leave(in);
   }
-  if (in.now >= over_at_ + kGoodsPaidMs) return ended(hands_off_ ? GoodsEnd::Player : GoodsEnd::Nothing);
-  if (!newer || hands_off_ || asked_ != PageTap::None) return {};
+  if (fallen && twice(in)) return ended(hands_off_ ? GoodsEnd::Player : GoodsEnd::Wrong);
+  const bool box = s.kind == PageSeen::Kind::Pieces && stage_ == Stage::Chose;
+  if (in.now >= over_at_ + kGoodsPaidMs) {
+    if (hands_off_) return ended(GoodsEnd::Player);
+    if (!newer || in.runes != runes_) return ended(GoodsEnd::Untold);
+    return ended(box ? GoodsEnd::Asks : GoodsEnd::Nothing);
+  }
+  if (!newer || fallen || hands_off_ || asked_ != PageTap::None) return {};
   if (s.kind == PageSeen::Kind::Question) return ended(GoodsEnd::Asks);
-  if (s.kind != PageSeen::Kind::Pieces || stage_ != Stage::Chose) return {};
-  if (s.pieces != 1u) return ended(GoodsEnd::Asks);
+  if (!box || !s.pieces) return {};  // its number may still be on its way
+  if (!twice(in)) return {};
+  if (*s.pieces != 1) return ended(GoodsEnd::Asks);
   if (in.now > s.at + kPickFreshMs || !in.ours) return {};
   return asked(PageTap::Choose);
 }
