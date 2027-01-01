@@ -28,3 +28,11 @@ Ten questions on the later lands, two models, 400 replies. Right went from 43 to
 cliffs". Where the search brings nothing, or where nothing it brings says who lives there, the models gave that line as
 the answer: 31 of 80 replies on other castles. A standing line has to say whose news it is, since it stands beside every
 question. It now names the place.
+
+**2027-01-01 · FACT · A bare word for a place means the one the speaker has just spoken of, not the one at hand.**
+`#lore #search` refs: B243, B140, V131
+
+"The castle" means the one that stands in the land where the two are (B140). Whoever has just invited the Tarnished to
+a house elsewhere means that house: fifteen of 23 questions put to such a speaker brought the lines on another house of
+the same kind, which happens to stand near. The speaker's own standing line tells which is meant, when it holds the
+place's name. Over 13,450 other questions nothing changes.
