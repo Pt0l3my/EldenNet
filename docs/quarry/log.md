@@ -3689,7 +3689,9 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   the answer against 1; 62 of these offer a list somewhere (en-0110). By the five numbers it may be whether the player carries something. EldenNet reads nothing of what the player carries.
 - **It needn't be answered.** With as many lines on the screen as the list has entries, each of them is there. Support's mend of the same day (05adde23f) had the other half: with only as many as are sure, the open one isn't.
 - **What stood in the way:** an open entry came from the reader without words, and one answer without words empties the whole list in the core. So with the sixth entry on the screen the chat box would never have opened at this merchant, for whoever gets that far.
-- **Built** on `test/every-line` 88256f1b6 (from 510c1a18a), for the package after prealpha.25: the words of every entry go through the pipe (messages version 18), and the shell passes an open one's on only where the count proves it.
+- **Built** on `test/every-line` ef4cda3e9 (from 510c1a18a), for the package after prealpha.25: the words of every entry go through the pipe (messages version 18), and the shell passes an open one's on only where the count proves it.
 - **Checked** with talks made up by chance, where what stands on the screen is known: 28,789 windows told, 21,050 of them to choose from, and each of these right. 5,074 entries were told by the number of lines alone.
   Nobody has seen such a window in the game yet: in the owner's log it would be an `own_list what=window` with one line more than `held`.
+- **What the words brought with them (ESQ88):** lists were compared whole, so two that differ in the open entry alone became two once it had words, also where it isn't on the screen. Now only the lines that stand there are compared. That holds
+  whichever talks the game has, so no count over its scripts was needed.
 - **A trap on the way:** one kind of count row (kind of offer, kind of question, scripts) looked as if it said how many entries hang on a question. It says how many scripts have both. The reader's own header told; the figure was caught before it went out.
