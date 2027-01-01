@@ -9,14 +9,14 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 85f0297, GraceUI
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 45cc43f, GraceUI
 0.2.199, ABI 1.29, protocol 1.44, whose uploads, flows, map tiles, D298, page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), its callback for each frame, D259 (Floating Text, O257), its Steam keyboard,
 D276 (the box on a pad), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
-built and tested against GraceUI 0.2.199, 85f0297; its floor,
+built and tested against GraceUI 0.2.199, 45cc43f; its floor,
 0.2.190, for a character's memories one by one: a window that a row's text is changed in (D511, protocol 1.44), which an
 older registration refuses, with 0.2.188's own things in the search at the top, the people (D508, protocol 1.43), with
 0.2.185's window to choose a custom voice from and the added file's name (D501 to D504, protocol 1.41), with 0.2.184's several files at once (D499, D500, protocol 1.40) and 0.2.171's logs packed in one file, which
