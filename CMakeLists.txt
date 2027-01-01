@@ -138,7 +138,7 @@ endif()
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
-    "graceui.h|53585d3f9740bd7fee84af41ec5d21e25d956e0062551f31217d14adc3782cb1"
+    "graceui.h|0abd2cec978dcb9d989787a37f8fafd4c8873056ab31e0180e405b4231e020b0"
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|7a82dcf95dbb1d2949155a83235e1b325d52603bf45c1473710cb3cf9a473dc2"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"

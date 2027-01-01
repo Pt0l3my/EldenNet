@@ -470,8 +470,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         if (good) out.emplace_back(proto::UiEvent::Buy{*good});
       }
       return true;
-    case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540): GraceUI hides the pointer
-                              // itself
+    case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540), the pointer hidden
       if (e.pressed != 0) {
         ++counts_.looks;
         rest_pointer();

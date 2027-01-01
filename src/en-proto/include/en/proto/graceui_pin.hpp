@@ -18,9 +18,8 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // top (`finds`, D508, protocol 1.43), the people; 0.2.185's window to choose a custom voice from with a character's id
 // (`choices_from`, `chosen` and `key` on an action; O277), and the file's own name with each file of a drop zone
 // (`file_name`; D501 to D504, protocol 1.41); 0.2.184's chosen character's id with a form, several files one after
-// another
-// (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with a file,
-// which the browser saves
+// another (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with a
+// file, which the browser saves
 // (`download_commands`, D464, protocol 1.39), for System › Logs' Pack all logs; 0.2.166's `example` of a text setting,
 // faint while its field is empty, for AI › Models and servers' five model names (D448, protocol 1.38); 0.2.165's
 // section there only while a topic has something for it (`shown_with`), a picker on another's row (`with`) and an
