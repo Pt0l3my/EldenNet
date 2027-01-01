@@ -3795,3 +3795,16 @@ changed in between, the place was the old list's and the number the new one's. `
   twice by number.
 - **A wrong sale is worse than a wrong purchase:** LIKELY no trader sells a thing back (from memory). So the first version leaves out what is worn while that isn't certain, weapons made stronger, and what has no sum.
 - **What an upgraded weapon sells for** is to be read off the game's page with it lit alone (Lodestar's package 79): nobody has to lose one to find out.
+
+### y1.246 A list of names that grows by one: what was sized by hand for it, and what the new name means in the player's words
+
+`2027-01-01` · FACT for the code and the trials, METHOD · `#method` `#wares` `#talk` · refs: K1500; QY397, QY398; O285; `test/sell-lead`
+
+- **What was added:** a lead of its own for an entry of a talk's list that opens the page for selling, between two that were there.
+- **The first fault:** the log's counts by lead stood in an array of five, written by hand in another file. The last name, "leave", was the sixth from then on and was counted past the end, into the number behind it. Nothing failed: no test had an entry of that
+  kind, and neither the compiler nor the sanitizers of GCC and clang say anything of a `std::array` indexed past its end (tried with this very case). The standard library's own assertions stop at it (`_GLIBCXX_ASSERTIONS`), and no build of ours had them on.
+- **The mend:** the number of the names stands beside them, the array takes it from there, and a test counts each of them.
+- **Looked for elsewhere:** the other arrays in `src/` and `devkit/` with a size written by hand that a list of names indexes, found by a script that goes by the names alone (so it may miss some). None is too short.
+- **The second fault:** the new wish, to sell something, was asked before the wish for goods, and took lines from it. With a trader who does both, "What can you offer me?" opened the player's own goods, and "Take your hands off me." did too. Both versions of the file tried side by side
+  on forty lines showed it in a minute. The list of lines written by somebody else, which the older rule is held to, had none of them.
+- **The rule:** a new wish is tried with the others' lines as well as its own, where both can be meant. And who adds a name to a list looks for whatever counts that list.
