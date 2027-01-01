@@ -2191,6 +2191,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2173 | 2027-01-01 | A want names the thing by the game's own word, where the character does | DECIDED | `#lore` `#spoilers` `#prompt` |
 | 2174 | 2027-01-01 | Two things of one kind need their names read whole, or the first stands in for the second | METHOD | `#lore` `#knowledge` `#search` |
 | 2175 | 2027-01-01 | What the stand-in game leaves standing hides what the game takes away | FACT | `#engine` `#tests` `#dialogue` |
+| 2176 | 2027-01-01 | A check asks about what is on the screen, not about all that could be there | FACT | `#engine` `#game-ui` `#safety` |
+| 2177 | 2027-01-01 | What the Linux checks leave for the day of a package | METHOD | `#engine` `#build` `#release` |
 
 ## Entries
 
@@ -31210,3 +31212,34 @@ WHY§2149
   the same person begins, whoever pressed its key.
 - So a stand-in is held against the game's own numbers where a new thing leans on them, before the thing is built: what
   the reader had told since November of such a list (WHY§1404) would have shown both.
+
+### 2176. A check asks about what is on the screen, not about all that could be there
+
+`2027-01-01` · FACT · `#engine` `#game-ui` `#safety` · refs: O286, 0024§7, WHY§2152, WHY§2175
+
+- One merchant's list has six entries in his script. One of them hangs on a question that nobody can answer yet, so the
+  reader calls it unsure. In the owner's round of prealpha.24 his window showed five lines, eight times of eight: as many
+  as the sure entries. Nothing was chosen in that package, so nobody saw what the next one would have done there.
+- EldenNet's check of a list asked that every entry of it be known, on the screen or not. At that merchant the player
+  would have been left to choose by hand every time, "Buy in the shop" and "Sell" included. The rule as it was agreed
+  (O286) asks less: as many lines as entries that are read, and none of those lines unsure. The check asks that now.
+- No test had shown it, for the made-up lists of the cases held sure entries alone. The tests have his numbers now.
+- Left by hand: a window of as many lines as there are entries, the unsure one among them. The place of each line
+  would be known there too; but nobody has seen it, and its fault would be a wrong line chosen.
+- What could still go wrong: a sure entry that isn't there while the unsure one is. The number of lines fits then too.
+  The number that the game gives for the choice shows it after the first time (`own_answer what=over how=wrong` in the
+  log), and nothing more is chosen for the player until the next start.
+
+### 2177. What the Linux checks leave for the day of a package
+
+`2027-01-01` · METHOD · `#engine` `#build` `#release` · refs: O261, WHY§2175
+
+- The head of prealpha.25 was green with GCC and MinGW, every test and the eval, and the release build of the same head
+  stopped at one line: a function kept a list of strings of its own, built at the first call. Clang for Windows refuses
+  that, since such a list is torn down when the DLL goes; the other two compilers say nothing. The line had come in with
+  a change of the knowledge search, which touches no Windows file, so nobody had built it for Windows.
+- So a change under `src/en-core` is compiled once with clang-cl before it goes into a shared branch. The core alone
+  takes three minutes there, and the whole takes half an hour on the day when nobody has it.
+- The packer then refused the package, rightly by its own rule: the file that turns people names the trials' file, to
+  open nothing beside it. The packer's mend for that was a day old, on the last package's branch alone, which nobody had
+  merged back. A package's branch is merged into the next one as soon as the package is out.

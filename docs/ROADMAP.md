@@ -5742,6 +5742,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     shop" and "Sell" open the game's own page by the game's own keys; a merchant's goods go by the game's own number,
     where a count in play says that it is one to sort by. Its Windows round runs; then the package, on a character made
     for tests.
+    That afternoon (WHY§2175, WHY§2176): the whole way from a thing's "Buy in the shop" to the game's own page stands as
+    cases in the stand-in game, answered as the owner's build does, and the key to talk is pressed for the player where
+    the game's list isn't open yet. The cases and the owner's log showed four faults, mended before the package: one left
+    every merchant with an entry of unknown state to the player's own hand.
 
 ### S15.2 GraceUI 0.6
 

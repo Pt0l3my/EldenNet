@@ -2160,9 +2160,9 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 - **Lists,** 16 at most, of two kinds: the list one gets on talking to somebody, and the box with a question inside a talk, whose answers are always 1 and 2. Each says whether it may come up `first`, before anything was chosen, or else behind which answers of which lists (`under`).
 - **Its `mark`** (version 17, asked for by Engine Support in ESQ71): the same number for a list at every reading of the same script, so that it is found again when others have come or gone with the flags. It is made of the machine's number, which of its states puts the list up, and the numbers that the script itself hands that machine. A number that hangs on a flag or an answer isn't in it. Two entries with one mark are the same list behind different answers. It goes through the pipe alone, into no log and no file.
 - **Rows,** 80 at most on all of them: the answer's number, its text's number, whether it is `sure`, and what it `leads` to first: somebody's lines, a further list, the same as leaving without a choice, something else that the game is asked for, or nothing.
-- **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet shows no such row.
+- **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet tells nobody of such a row, unless the screen proves it (§25.5).
 - **What a row opens:** the calls behind it with a first and a last number, LIKELY the rows of a shop's goods, with the call's own number (22 is LIKELY for buying, 46 for selling).
-- **Words** only of sure rows and of boxes that have a sure answer, from the menus' tables 33, 366 and 466, the first that has a text for the number. If those texts can't be read, the whole question fails: rows without words would look as if they had none.
+- **Words** of every row and every box that has a text (since version 18; before, only where something was sure: §25.5), from the menus' tables 33, 366 and 466, the first that has a text for the number. If those texts can't be read, the whole question fails: rows without words would look as if they had none.
 
 ### 25.2 How the script is gone through
 
@@ -2187,6 +2187,17 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 - **Against the other way of running a talk:** 8,000 scripts made up by chance stand in the tests. Wherever `next_lines` comes to a choice, its answers have to be among the sure rows; behind each answer, those of the next choice too; and an answer that lines follow may not be told to lead to nothing. That found five faults that no example of mine had shown. Of 100,000 further ones 11 still differ, each time by a row that is missing, not told as sure, or told to lead to nothing.
 - **Against itself,** for a row too many, which that comparison can't show: 2,000 of these scripts with three flags unknown, and then with each of the eight ways these may turn out. What was sure has to stay sure, and nothing may come up that wasn't told of. That found three more faults, all of them rows called sure that weren't, or left out where a way back alone leads there (y1.216).
 - Faults put in on purpose (y1.215, y1.216), the sanitizers, and a fuzz target (`dk_choices`).
+
+### 25.5 An open entry, and the number of lines on the screen (2027-01-01, `test/every-line`, messages version 18)
+
+0024's rule is that a row is told only when all that is asked on its way is known and holds now, so that neither the prompt nor our screen tells of a row that the game doesn't show. The game's own window tells the same of a row that the script leaves open:
+
+- **As many lines as the list has entries:** each of them stands there, the open one too. It is then as sure as the rest.
+- **Only as many as are sure:** the open one isn't there.
+- **Anything between:** with two open entries or more nobody can tell which one it is. Nothing is told.
+- **Never** where the reader left something out (`more`), where the window's kind wasn't read, or where another list or a yes or no could stand there. Then the open entry is counted, and has no words.
+
+For that the reader's process gives the words of such a row as well, and those of a question whose way there is open. They are held in the DLL's memory. `open_question.cpp` passes them on to the chat box and the model only in the first of these cases. They stand in no log and no file, as before, and the offers made without a window (`own_list`'s sure entries) still know the sure ones alone.
 
 ## 26. Which movements a body has, and where a script has it play one (DataPiler's DP66; 2026-12-28, `test/turning-steps`, interface 27)
 
