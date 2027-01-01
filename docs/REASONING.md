@@ -2172,6 +2172,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2154 | 2027-01-01 | A moment that is held for us is begun when what we wait for is due, not when we want it | METHOD | `#engine` `#game-ui` `#graceui` |
 | 2155 | 2027-01-01 | The offer to talk has the number 7000, and can stand for less than a tenth of a second | FACT | `#game-ui` `#engine` `#testing` |
 | 2156 | 2027-01-01 | A state that we hear of late still holds at the first wake that hears of its end | METHOD | `#engine` `#game-ui` `#testing` |
+| 2157 | 2027-01-01 | What a round shows of a screen that stands in the world, and what eight wishes have in common | FACT | `#overlay` `#graceui` `#game-ui` `#testing` |
+| 2158 | 2027-01-01 | A stand-in that sets a place twice in a frame makes a fault that the game doesn't have | METHOD | `#testing` `#engine` |
 
 ## Entries
 
@@ -30963,3 +30965,37 @@ still names the person or the place.
 - It was found in 3,000 made-up courses with turns of 20 to 600 ms, none of them strange; the written cases had all passed.
   After it none chose wrongly. What ends by hand now is a turn that begins in the very moment of the choosing key, for
   that key isn't pressed twice.
+
+### 2157. What a round shows of a screen that stands in the world, and what eight wishes have in common
+
+`2027-01-01` · FACT · `#overlay` `#graceui` `#game-ui` `#testing` · refs: O285, O286, 0024§10, WHY§2144
+
+- The owner played prealpha.23 in 34 minutes: nine of ten steps came out as written, and the tenth could not be played.
+  The reading held: nine lists of two people, goods with prices and how many are left, sixteen pictures with none
+  missing, the same question answered in other words. What failed was all in how it is used.
+- A screen that keeps its size on the display grows against the person as the player walks away. It was built so to be
+  readable from afar, and read as a fault: what stands beside somebody is taken for a thing in the world. Every picture
+  and test of ours had the camera at one distance. From now on the log tells the distance and the angle at each opening.
+- The stand-in game's goods were few and of every kind, so nobody saw that a real merchant's twenty goods fall into
+  eighteen kinds of the game's with one or two in each. A list's shape has to be tried with a real person's numbers.
+- A screen that shows something and can do nothing with it is asked for the rest at once. "Sell" among the entries was a
+  button that only made him talk. What leads to a page of the game's own has to lead there, or not to be a button.
+- The screen gave way to the game's talk and its lists, and stayed over the game's own menu, which is no talk. What
+  hides one of our surfaces is better asked of the game ("is a page of yours up?") than listed case by case.
+
+### 2158. A stand-in that sets a place twice in a frame makes a fault that the game doesn't have
+
+`2027-01-01` · METHOD · `#testing` `#engine` · refs: O261, WHY§2150
+
+- A packed case of prealpha.24, a whole talk with somebody who turns (O261), was red in five of some twenty runs, and
+  only while the machine had other work. In two of them the person was let go in the middle of the talk and turned again
+  a second later; in two others one look of ten thousand found a heading that was neither ours nor the one from before.
+- Both came from our stand-in game. It put that person on the far ring first and then in the middle of the player's
+  circle, in one frame: a look between the two read ten metres, and who is more than eight metres off is given back. And
+  it read the body's heading and wrote the same value back: where ours came in between, ours was undone for a frame.
+- The stand-in now writes each place once, and doesn't write back what it has only read. The rule was known from the foe
+  ahead (the same file, with the same comment), and was not looked for in the next one who is placed by hand.
+- What took long was that the log said *that* somebody was given back and not *why*. It says so now (`why=`, one word of
+  a closed list): a rule that ends something names itself in the log.
+- A case that is red now and then is asked under load and many times over, with each run's whole log kept: twice the
+  red run's log was gone when it was wanted.
