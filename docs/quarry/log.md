@@ -3649,3 +3649,6 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   together. Three of the 18 never run out, and 15 do, so it can be either the three without an end that have a flag, or three that run out
   and have none. The log tells now which (`bare`). And the ashes' pictures: at the layout's place 39 of 44 numbers have one, at the next best
   37 of 62, so the layout's is LIKELY right (89 against 60 in a hundred).
+- **Later (2027-01-01, QY357):** built whole on `test/wares-order` a42fd50d8, from Engine's nine shelves (K1436): the goods go shelf after shelf, kind after kind, and
+  within a kind by the number where it holds. FACT for invented goods: in the stand-in game the order is found two seconds after the start, 40 rows of 8 sorts with 9 runs
+  where chance gives 36. Whether the places are right in the real game, only a log of prealpha.25 tells. `test/goods-order` is the same work half done, and is over.
