@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2147 (2026-12-28). Five wait.
+The last numbered one is WHY 2147 (2026-12-28). Eight wait.
 
 **2027-01-01 · FACT · A small call finds the answer a line gives, and can't leave it alone when there is none.**
 `#lore #prompt #data` refs: docs/lore/reviews/V124-which-answer-a-line-gives.md, tests/answers/said.toml, O286.
