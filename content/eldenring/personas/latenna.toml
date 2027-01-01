@@ -77,7 +77,7 @@ low_m = 0.2                         # LIKELY seated there; the first picture dec
 high_m = 1.6
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
-kinds = ["hunter"]
+kinds = ["folk", "hunter"]          # common knowledge as all have it (B221)
 
 [[belongs.tie]]                     # her people from inside (the entry has had inside texts since sheet I2; P27)
 to     = "lore.peoples.albinaurics.made_folk"

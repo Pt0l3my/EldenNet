@@ -583,6 +583,12 @@ known topic fact s0 text lore.things.crafts.smithing#making
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
 known topic fact s0 text lore.things.crafts.unalloyed_gold
     Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
     it is held to shut out the will of powers from beyond.
@@ -594,6 +600,9 @@ known topic fact s0 text lore.things.crafts.tailoring
     Tarnished see to it while they rest at grace.
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
+known topic fact s0 text lore.things.crafts.deathblight
+    Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they
+    die on the spot, wounded or not.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.

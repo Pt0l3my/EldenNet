@@ -89,7 +89,7 @@ not_in = ["roundtable"]
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
 been   = ["roundtable"]
-kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+kinds  = ["folk", "guide", "guided", "learned", "faithful", "tarnished"]   # common knowledge too (B221)
 without = ["lore.powers.erdtree.tree#within", "lore.figures.golden_lineage.radagon#since"]   # she knows better (B68)
 
 # She goes with the Tarnished through every land (Lore's B100): once they have come to one she knows it as they do, and

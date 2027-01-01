@@ -981,6 +981,55 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
 }
 
+TEST_CASE("B222: a manner of speaking finds nothing by its words") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& topics) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+        };
+        add("bears", "\"bear\", \"bears\"");
+        add("mines", "\"mine\", \"mines\"");
+        add("star", "\"star\", \"fallen star\"");
+        add("price", "\"cost\", \"leg\"");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, const std::string& line) {
+    Moment m;
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const UnitsWorld w = world(
+      "idioms = [\"can't bear\", \"of mine\", \"you're a star\", \"an arm and a leg\", \"cost me an arm and a leg\"]\n");
+  const UnitsWorld without = world("");
+  using Said = std::pair<std::string, std::string>;
+  for (const Said& s : std::vector<Said>{{"I can't bear it any longer.", "bears="},
+                                         {"An old friend of mine told me of you.", "mines="},
+                                         {"You're a star!", "star="},
+                                         {"you are a star", "star="},
+                                         {"It cost me an arm and a leg.", "price="}}) {
+    CAPTURE(s.first);
+    CHECK(told(w, s.first).find(s.second) == std::string::npos);
+    CHECK(told(without, s.first).find(s.second) != std::string::npos);
+  }
+  // The thing itself is asked after as before, beside such a phrase as well.
+  for (const Said& s : std::vector<Said>{{"Is there a bear in that cave?", "bears="},
+                                         {"I have heard of mines near here.", "mines="},
+                                         {"Where did the star fall?", "star="},
+                                         {"What does it cost?", "price="},
+                                         {"A friend of mine was killed by a bear.", "bears="}}) {
+    CAPTURE(s.first);
+    CHECK(told(w, s.first).find(s.second) != std::string::npos);
+  }
+}
+
 TEST_CASE("B220: a word for what stands in every land finds no place of another by itself") {
   const auto world = [](const std::string& words) {
     return units_world_with([&](std::vector<ContentFile>& files) {

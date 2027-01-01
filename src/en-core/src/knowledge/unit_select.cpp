@@ -247,6 +247,18 @@ struct Reading {
   const NameSpelling& names;
   const WordSlips& slips;
   const WordsHeld& held;
+  std::span<const std::vector<std::string>> idioms;
+
+  // Takes what is only a manner of speaking out of a line's words (Lore's B222): "I can't bear it" asks after no bear.
+  // Word for word: "I have heard of mines" holds no "of mine".
+  void leave_idioms_out(std::vector<std::string>& words) const {
+    for (const std::vector<std::string>& p : idioms) {
+      if (p.empty()) continue;
+      for (auto at = words.begin(); (at = std::search(at, words.end(), p.begin(), p.end())) != words.end();) {
+        at = words.erase(at, at + static_cast<std::ptrdiff_t>(p.size()));
+      }
+    }
+  }
 
   // The line's words with the short forms written out, the names spelled right, and each slip of the fingers read as
   // the search word it is one of (B200). No slip is read in a line of which half the words or more are strange to us:
@@ -318,6 +330,10 @@ struct Spoken {
         typed = std::move(words);
         words = std::move(plain.words);
       }
+      reading->leave_idioms_out(words);
+      reading->leave_idioms_out(typed);
+      for (std::vector<std::string>& s : closes) reading->leave_idioms_out(s);
+      std::erase_if(closes, [](const std::vector<std::string>& s) { return s.empty(); });
     }
     for (const TopicAlias& a : aliases) {
       if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed)) ||
@@ -687,7 +703,7 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
 }
 
 LineRead Knowledge::line_read(std::string_view line, std::span<const std::string> leave) const {
-  return Reading{spelling_, slips_, held_}.plainly(line, leave);
+  return Reading{spelling_, slips_, held_, idioms_}.plainly(line, leave);
 }
 
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
@@ -698,7 +714,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
   if (file == nullptr) return out;
   const std::vector<std::string> left = words_of(leave);
-  const Reading reading{spelling_, slips_, held_};
+  const Reading reading{spelling_, slips_, held_, idioms_};
   const Spoken line(newest, aliases_, &reading, left);
   out.read = line.read;
   out.slips = line.slips;
@@ -776,7 +792,7 @@ void Knowledge::index_names() {
     }
     words(a.topic);
   }
-  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_, &every_land_}) {
+  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_, &every_land_, &idioms_}) {
     for (const std::vector<std::string>& p : *phrases) {
       for (const std::string& w : p) spelling_.add_known(w);
     }
@@ -1109,7 +1125,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Reading reading{spelling_, slips_, held_};
+  const Reading reading{spelling_, slips_, held_, idioms_};
   const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_, &reading, leave);
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &reading, leave);

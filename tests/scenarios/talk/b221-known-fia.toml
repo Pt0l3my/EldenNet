@@ -1,0 +1,54 @@
+# b221: common knowledge, and what somebody's trade and road have taught them. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b221-known-fia"
+persona = "fia"
+overrides = "pilot-overrides"
+mock = "b221-known-fia.mock.toml"
+
+[world]
+param = 81423
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b203_clue"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are the living jars?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Living jars are great clay vessels"]
+
+[[step]]
+do = "say"
+text = "Are there wolves out there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Wolves hunt in packs"]

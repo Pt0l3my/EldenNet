@@ -113,15 +113,17 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // `self_not` are set aside ("how long until"). `kin` asks after the speaker's own people, `back` points at what was just
 // spoken of. `whole` names the kinds of place ("cave", "catacombs") whose names are read whole: the words within one
 // say nothing of anything else. `every_land` holds the words for what stands in every land ("gate", "bridge"): alone,
-// they find no place of another land, but in the regions of `every_land_but`.
+// they find no place of another land, but in the regions of `every_land_but`. `idioms` are manners of speaking ("I
+// can't bear it"), whose words, just as they stand there, find nothing.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 15> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 16> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
                                           list("whole", 0, 16, 0, 32),
                                           list("every_land", 0, 64, 0, 32), list("every_land_but", 0, 8, 0, 32),
+                                          list("idioms", 0, 192, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
@@ -1184,11 +1186,21 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
                                  std::pair{"here_not", &k.here_not_}, std::pair{"kin", &k.kin_},
                                  std::pair{"self_words", &k.self_words_}, std::pair{"self_not", &k.self_not_},
                                  std::pair{"back", &k.back_}, std::pair{"whole", &k.whole_},
-                                 std::pair{"every_land", &k.every_land_}}) {
+                                 std::pair{"every_land", &k.every_land_}, std::pair{"idioms", &k.idioms_}}) {
           for (const std::string& phrase : strings_at(*t, key)) {
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }
         }
+        // A manner of speaking stands in a line as it was typed or with its short forms written out ("you're a star").
+        for (std::size_t i = 0, n = k.idioms_.size(); i < n; ++i) {
+          std::string said;
+          for (const std::string& w : k.idioms_[i]) said += w + " ";
+          std::vector<std::string> out = written_out(said);
+          if (out != k.idioms_[i]) k.idioms_.push_back(std::move(out));
+        }
+        // The longest first: "cost me an arm and a leg" before "an arm and a leg".
+        std::stable_sort(k.idioms_.begin(), k.idioms_.end(),
+                         [](const auto& a, const auto& b) { return a.size() > b.size(); });
         k.every_land_but_ = strings_at(*t, "every_land_but");
         k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
         for (const std::string& name : strings_at(*t, "names")) {

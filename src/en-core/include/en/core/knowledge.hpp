@@ -925,6 +925,7 @@ class Knowledge {
   std::vector<std::vector<std::string>> whole_;       // kinds of place whose names are read whole (B155)
   std::vector<std::vector<std::string>> every_land_;  // what stands in every land ("gate"), which
   std::vector<std::string> every_land_but_;           // finds no place of another alone; not so in these (B220)
+  std::vector<std::vector<std::string>> idioms_;      // manners of speaking, whose words find nothing (B222)
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.

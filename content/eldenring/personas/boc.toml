@@ -81,6 +81,27 @@ to      = "lore.places.liurnia.lake_country#base"
 when    = ["since('attendant')"]
 spoiler = 1
 
+# The lands he has followed them to since (B221).
+[[belongs.tie]]
+to      = "lore.places.caelid.rot_country#base"
+when    = ["since('attendant') && reached('caelid')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.altus.plateau#base"
+when    = ["since('attendant') && reached('altus')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.leyndell.capital#base"
+when    = ["since('attendant') && reached('leyndell')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.mountaintops.snows#base"
+when    = ["since('attendant') && reached('mountaintops')"]
+spoiler = 1
+
 [[belongs.tie]]                     # he keeps beside the places where a Tarnished rests
 to      = "lore.powers.grace.guidance#rest"
 when    = ["since('attendant')"]

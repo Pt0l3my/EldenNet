@@ -79,9 +79,10 @@ back = [
 # the line doesn't speak of such places at large as well ("many tombs like the Unsightly Catacombs").
 whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "gaol", "grotto", "ruins"]
 
-# What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who
-# guards "the gate", Ranni doesn't speak of Limgrave's. Not so in the regions of `every_land_but`: the Hold has no such thing of its own,
-# and Stormhill is the north of Limgrave. "Castle" isn't among them: where no castle stands, it is Stormveil they mean.
+# What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
+# "the gate", Ranni doesn't speak of Limgrave's. Not so in the regions of `every_land_but`: the Hold has no such thing
+# of its own, and Stormhill is the north of Limgrave. "Castle" isn't among them: where no castle stands, it is
+# Stormveil they mean.
 every_land = [
   "gate", "bridge", "fort", "tower", "church", "shack", "hut", "village", "town", "city", "camp", "soldiers",
   "road", "hill", "cliff", "woods", "forest", "river", "gorge", "lake", "shore", "beach", "coast", "tide",
@@ -89,6 +90,43 @@ every_land = [
   "inn", "food", "storm", "gale", "windy", "north", "south", "east", "west", "north-east", "north-west",
 ]
 every_land_but = ["roundtable", "stormhill"]
+
+# Manners of speaking (B222). Their words, just as they stand here, find nothing: "I can't bear it" asks after no bear,
+# and "an old friend of mine" after no mine. Only what nobody would say of the thing itself: "Do you fear death?" and
+# "Is that castle yours?" are asked in earnest.
+idioms = [
+  "of mine", "is mine", "be mine", "was mine", "all mine", "in general", "the general idea",
+  "can't bear", "cannot bear", "cant bear", "couldn't bear", "hard to bear", "come to bear", "torment to bear",
+  "bear it any", "bear this any", "bear with me", "bear in mind", "bear the thought", "bear no grudge",
+  "bear a grudge",
+  "don't jar me", "jar me", "blood run cold", "blood boil", "in cold blood",
+  "sleeping dogs", "cats and dogs", "dog's life", "dog tired", "lucky dog", "work like a dog", "worked like a dog",
+  "smell a rat", "hungry as a wolf", "wolf in sheep's clothing", "cry wolf", "cried wolf", "i'm a lone wolf",
+  "strong as a bear", "snore like a bear", "rat's nest", "let the dogs out", "black sheep of", "eat like a bird",
+  "little bird told", "two birds with one stone", "early bird", "free as a bird", "hold your horses",
+  "could eat a horse", "frog in my throat",
+  "pale as death", "scared to death", "bored to death", "worried to death", "worried me to death",
+  "frightened to death", "scared me to death", "tired to death", "sick to death", "look like death",
+  "looks like death", "death of me", "matter of life and death", "matter of life or death", "dead tired",
+  "dead wrong", "dead end", "over my dead body",
+  "the rest of", "tell me the rest", "all the rest", "rest assured", "no rest for the wicked", "rest my case",
+  "rest my hopes",
+  "face the music", "same song", "over the moon", "you're a star", "guiding star", "the moon and the stars",
+  "feel like a ghost", "you've seen a ghost", "butterflies in my stomach",
+  "water under the bridge", "cross that bridge when", "burn your bridges", "burn my bridges", "burned my bridges",
+  "burnt my bridges",
+  "skin and bones", "bone to pick", "to the bone", "in my bones", "an arm and a leg", "cost me an arm and a leg",
+  "cost you an arm and a leg", "a price to pay", "hard bargain", "trade places with", "money doesn't grow on trees",
+  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup", "castle in the air",
+  "castles in the air", "got carried away", "get carried away", "towers over me", "towers over us", "tower over me",
+  "tower over us",
+  "hungry for more", "out of the woods yet", "bury the hatchet", "buried in work", "dig my own grave",
+  "dug my own grave", "silent as the grave", "grave mistake", "in my grave", "old as the hills",
+  "how the wind blows", "way the wind blows", "hit the road", "prisoner of habit", "luck has run out",
+  "luck ran out", "heals all wounds",
+  "oh my god", "my god", "oh god", "good god", "thank god", "thank the gods", "god knows", "gods know",
+  "the gods know", "by the gods", "for god's sake", "swear to god", "god forbid", "gods forbid",
+]
 
 # A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
 # by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
