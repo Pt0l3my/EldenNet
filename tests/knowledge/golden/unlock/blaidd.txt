@@ -133,6 +133,8 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.daily.weather
     Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not.
     The wind hardly drops on Stormhill, and in the far north-east the snow lies all year.
@@ -187,6 +189,8 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
 known topic fact s0 text lore.customs.war.hosts_at_war
     The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
 known topic fact s0 text lore.customs.war.hosts_at_war#horns
@@ -310,6 +314,9 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
     great wolves.
@@ -366,6 +373,8 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
     high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers#hunters
@@ -792,6 +801,17 @@ known topic fact s0 text lore.powers.sorcery.first_masters
     and the academy put them out.
 known topic fact s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
+known topic fact s0 text lore.powers.writings.scrolls#royal_house
+    The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
+    the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
+    after another.
+known topic fact s0 text lore.powers.writings.scrolls#academy
+    The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift
+    glintstone shard is quicker to cast than the pebble, and strikes less hard.
+known topic fact s0 text lore.powers.writings.scrolls#conspectus
+    The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the
+    pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever
+    a foe goes.
 known topic fact s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -831,6 +851,9 @@ known topic fact s0 text lore.things.crafts.tailoring
     Tarnished see to it while they rest at grace.
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
+known topic fact s0 text lore.things.crafts.deathblight
+    Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they
+    die on the spot, wounded or not.
 known topic fact s0 text lore.things.from_the_land.berries
     Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
     fowl from spoiling.
@@ -937,6 +960,8 @@ known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
     Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
 known topic fact s0 text lore.things.wares.for_the_road#signs_herb
     The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
 known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
     Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
 known topic fact s0 text lore.things.wares.for_makers#ruin_bits
@@ -1786,6 +1811,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic rumour s0 text lore.places.caelid.rot_country
 - known topic rumour s0 text lore.places.caelid.rot_country#beasts
 - known topic rumour s0 text lore.places.caelid.rot_country#fire
@@ -1843,6 +1871,13 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic fact s0 text lore.places.liurnia.manor#snare
     The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
     whoever comes uninvited.
@@ -1850,6 +1885,14 @@ known topic rumour s0 text lore.things.wayside.stakes
     Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 + known topic fact s0 text lore.things.wares.arms#fine_crest
     The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
++ known topic rumour s0 text lore.figures.golden_lineage.morgott
+    Morgott is the name given to Leyndell's unseen king.
++ known topic rumour s0 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its
+    flame for good.
++ known topic rumour s0 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
 + known topic fact s2 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s2 text lore.places.caelid.rot_country
@@ -2246,6 +2289,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
 - known topic rumour s0 v0 lore.places.altus.caves#grotto
 - known topic rumour s0 v0 lore.places.altus.caves#altus_tunnel
@@ -2489,6 +2535,13 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic fact s0 text lore.places.liurnia.manor#snare
     The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
     whoever comes uninvited.
@@ -2496,6 +2549,14 @@ known topic rumour s0 text lore.things.wayside.stakes
     Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 + known topic fact s0 text lore.things.wares.arms#fine_crest
     The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
++ known topic rumour s0 text lore.figures.golden_lineage.morgott
+    Morgott is the name given to Leyndell's unseen king.
++ known topic rumour s0 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its
+    flame for good.
++ known topic rumour s0 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s2 text lore.powers.moon_and_stars.stars#moon
@@ -2516,6 +2577,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 text lore.figures.by_name.miriam
 - known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
+- known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic rumour s0 text lore.places.caelid.rot_country
 - known topic rumour s0 text lore.places.caelid.rot_country#beasts
 - known topic rumour s0 text lore.places.caelid.rot_country#fire
@@ -2576,6 +2640,13 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic fact s0 text lore.places.liurnia.manor#snare
     The manor of the lake's royal house is a deadly place for a stranger: a snare of sorcery was left there against
     whoever comes uninvited.
@@ -2585,6 +2656,14 @@ known topic rumour s0 text lore.things.wayside.stakes
     The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic rumour s0 text lore.figures.golden_lineage.morgott
+    Morgott is the name given to Leyndell's unseen king.
++ known topic rumour s0 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its
+    flame for good.
++ known topic rumour s0 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
 + known topic fact s2 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s2 text lore.figures.road.jerren

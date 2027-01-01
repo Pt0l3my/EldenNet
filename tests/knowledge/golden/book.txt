@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 374 records, 13 locked texts open
-@ after_mohg: 385 records, 60 locked texts open
-@ after_morgott: 377 records, 49 locked texts open
-@ after_radahn: 374 records, 26 locked texts open
-@ after_rykard: 376 records, 27 locked texts open
-@ ashen: 394 records, 118 locked texts open
-@ capital_reached: 376 records, 23 locked texts open
-@ erdtree_burned: 390 records, 92 locked texts open
-@ festival: 374 records, 25 locked texts open
-@ fresh: 374 records, 0 locked texts open
-@ lake_no_rune: 374 records, 0 locked texts open
-@ late_on: 384 records, 161 locked texts open
-@ midway: 376 records, 49 locked texts open
-@ two_runes: 374 records, 18 locked texts open
-= 972 texts open from the start, 225 locked
+@ after_godrick: 380 records, 13 locked texts open
+@ after_mohg: 391 records, 60 locked texts open
+@ after_morgott: 383 records, 49 locked texts open
+@ after_radahn: 380 records, 26 locked texts open
+@ after_rykard: 382 records, 27 locked texts open
+@ ashen: 400 records, 120 locked texts open
+@ capital_reached: 382 records, 23 locked texts open
+@ erdtree_burned: 396 records, 94 locked texts open
+@ festival: 380 records, 25 locked texts open
+@ fresh: 380 records, 0 locked texts open
+@ lake_no_rune: 380 records, 0 locked texts open
+@ late_on: 390 records, 161 locked texts open
+@ midway: 382 records, 49 locked texts open
+@ two_runes: 380 records, 18 locked texts open
+= 991 texts open from the start, 227 locked
 
 lore.beasts.horrors.iron_tale event: erdtree_burned, late_on
 lore.figures.dragons.adula#seen~1 event: late_on
@@ -208,6 +208,8 @@ lore.places.liurnia.academy_ways#key_where~1 event: ashen
 lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#yelough_anix event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#animals event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#peril event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#forlorn event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#anix_tunnel~0 event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#anix_tunnel~1 event: ashen

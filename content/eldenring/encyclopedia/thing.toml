@@ -189,7 +189,7 @@ id = "thing.wounds_beyond_the_cut"
 kind = "thing"
 title = "Wounds beyond the cut"
 themes = ["war", "craft"]
-entries = ["lore.things.crafts.wounds"]
+entries = ["lore.things.crafts.wounds", "lore.things.crafts.deathblight"]
 see = ["thing.arts_of_battle", "thing.cures_for_poison"]
 opens = "start"
 

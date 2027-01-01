@@ -29,6 +29,8 @@ known topic rumour s0 text lore.figures.golden_lineage.half_siblings
 known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
     Miquella.
+known topic rumour s0 text lore.figures.golden_lineage.morgott
+    Morgott is the name given to Leyndell's unseen king.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
@@ -52,13 +54,6 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
 known topic rumour s0 text lore.history.shattering.malenias_march
     Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and no host
     there could hold them.
-known topic rumour s0 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -94,6 +89,9 @@ known topic rumour s0 text lore.peoples.commoners.folk#looks
 known topic rumour s0 text lore.peoples.commoners.folk#boards
     Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
     on to show their faith.
+known topic rumour s0 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its
+    flame for good.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
     Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
     high Altus Plateau with the capital. East of Limgrave lies Caelid.
@@ -247,6 +245,8 @@ known topic rumour s0 text lore.places.stormveil.peril
     war hawks attack along the cliff.
 known topic rumour s0 text lore.places.stormveil.beyond
     Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
+known topic rumour s0 text lore.places.stormveil.beyond#road
+    On from Stormveil Castle the way is the path behind it, down the cliffs to the south shore of Liurnia's lake.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
@@ -259,6 +259,9 @@ known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
     A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+known topic rumour s0 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who
     worship them.
@@ -313,12 +316,19 @@ known topic fact s0 text lore.customs.daily.unwelcome
 known topic fact s0 text lore.customs.daily.inns
     No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of
     grace.
+known topic fact s0 text lore.customs.daily.inns#towns
+    Few towns and villages still have living folk in them. Most stand empty, in ruins or under water.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
     In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot.
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.law.gaols
+    An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
+    end.
+known topic fact s0 text lore.customs.law.gaols#prisoner
+    Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
@@ -350,6 +360,8 @@ known topic fact s0 text lore.customs.trade.prices
     same for every buyer, and nobody names it beforehand.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
+known topic fact s0 text lore.customs.trade.selling
+    Merchants buy as well as sell: most of what a Tarnished can spare they take for runes.
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
@@ -412,6 +424,19 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.history.shattering.ruins
+    Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
+    any of it up again.
+known topic fact s0 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
+    The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
+    great wolves.
 known topic fact s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
@@ -422,10 +447,20 @@ known topic fact s0 text lore.peoples.commoners.miners
     for glintstone, crystal has grown over them.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
+known topic fact s0 text lore.peoples.giants.trolls
+    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
+    carriages.
+known topic fact s0 text lore.peoples.giants.trolls#wild
+    Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.homelands.no_ship
+    No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea.
 known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
@@ -714,6 +749,17 @@ known topic fact s0 text lore.powers.sorcery.teachers
     Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.powers.writings.scrolls#royal_house
+    The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
+    the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
+    after another.
+known topic fact s0 text lore.powers.writings.scrolls#academy
+    The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift
+    glintstone shard is quicker to cast than the pebble, and strikes less hard.
+known topic fact s0 text lore.powers.writings.scrolls#conspectus
+    The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the
+    pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever
+    a foe goes.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms, and what holds one is called an ash of war. They can be bought from those who
     teach them, and set into a weapon.
@@ -744,6 +790,8 @@ known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
     Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
 known topic fact s0 text lore.things.wares.for_the_road#signs_herb
     The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_the_road#old_notes
+    The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look.
 known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
     Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
 known topic fact s0 text lore.things.wares.for_makers#ruin_bits
@@ -767,6 +815,14 @@ known topic fact s0 text lore.things.wares.arms#fine_crest
     The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
 known topic fact s0 text lore.things.wayside.walking_tombs
     The wandering mausoleums are great stone tombs that walk the land on legs of their own, tolling a bell as they go.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.

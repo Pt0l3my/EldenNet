@@ -9,7 +9,7 @@ id      = "lore.things.wayside.map_pillars"
 audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["map", "map pillar", "stone pillar"]
+topics  = ["map", "map pillar", "stone pillar", "find my way", "where I am going"]
 looks   = ["tall", "slab", "obelisk", "monolith", "carving", "glowing", "roadside", "parchment", "pillar", "plate"]
 see     = ["lore.places.limgrave.roads"]
 src     = ["lore-note:things.wayside.map_pillars"]
@@ -23,7 +23,7 @@ id      = "lore.things.wayside.pointing_statues"
 audience = ["kind:traveller", "kind:tarnished", "kind:trader", "kind:folk", "kind:death_wise", "heard"]
 when    = ["true"]
 spoiler = 0
-topics  = ["pointing statue", "stone figure", "statue by the road", "statue point", "statues that point", "statue pointing", "light from the statue"]
+topics  = ["pointing statue", "stone figure", "statue by the road", "statue point", "statues that point", "statue pointing", "light from the statue", "statues have a", "statue light", "these statues"]
 looks   = ["statue", "crouched", "hunched", "bent", "kneeling", "blue", "flame", "trail", "points", "leads", "bowl"]
 see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:things.wayside.pointing_statues"]
@@ -61,7 +61,7 @@ text    = "Some chests are snares: a mist comes out, and whoever lifted the lid 
 [[entry]]
 id      = "lore.things.wayside.walking_tombs"
 # B196: and whoever lives where one walks, for they are seen and heard from far off.
-audience = ["kind:traveller", "kind:tarnished", "home:weeping_peninsula", "home:liurnia", "home:mountaintops", "home:snowfield"]
+audience = ["kind:traveller", "kind:tarnished", "home:weeping_peninsula", "home:liurnia", "home:mountaintops", "home:snowfield", "faction:carian"]
 when    = ["true"]
 spoiler = 0
 topics  = ["walking tomb", "that bell", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church", "tomb with legs", "building with legs", "walking on legs", "tomb that walks", "with a bell"]
@@ -98,7 +98,7 @@ text    = "Here and there a wind rises out of the ground, strong enough to carry
 # B37: the stone men by the road; who made them is not said.
 [[entry]]
 id      = "lore.things.wayside.golems"
-audience = ["kind:traveller", "kind:tarnished", "kind:soldier", "kind:warrior", "kind:folk~rumour"]
+audience = ["kind:traveller", "kind:tarnished", "kind:soldier", "kind:warrior", "kind:folk~rumour", "faction:carian"]
 when    = ["true"]
 spoiler = 0
 topics  = ["golem", "golems", "stone giant", "stone man", "stone men", "men of stone"]
@@ -121,7 +121,7 @@ text    = "Golems, men of stone as tall as a tower, kneel here and there among t
 # B40: what a talisman is; none by name.
 [[entry]]
 id      = "lore.things.wayside.talismans"
-audience = ["kind:tarnished", "kind:traveller", "kind:trader", "kind:robber", "kind:folk~rumour"]
+audience = ["kind:tarnished", "kind:traveller", "kind:trader", "kind:robber", "kind:folk~rumour", "faction:carian"]
 when    = ["true"]
 spoiler = 0
 topics  = ["talisman", "amulet"]
@@ -229,7 +229,7 @@ id      = "lore.things.wayside.skulls"
 audience = ["kind:traveller", "kind:tarnished", "kind:robber", "kind:trader", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["glowing skull", "skull by the road", "skull on the ground", "light in the skull", "golden rune", "eyes of the skull"]
+topics  = ["glowing skull", "skull by the road", "skull on the ground", "light in the skull", "golden rune", "eyes of the skull", "these skulls", "those skulls", "skulls for"]
 src     = ["lore-note:things.wayside.skulls"]
 content = "base"
 drafted = "assisted"

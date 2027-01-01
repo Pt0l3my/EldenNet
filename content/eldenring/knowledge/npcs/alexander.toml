@@ -83,3 +83,16 @@ block     = "self"
 when      = ["since('tunnel') && passed('alexander.tunnel')"]
 spoiler   = 2
 text      = "It was this Tarnished who knocked you out of the hole you stuck in on your way to the festival."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('duel')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the jar you gave", "this jar", "jar on my head", "wear a jar"]
+text      = "In the molten rock of the mountain you gave this Tarnished a jar to wear over the head, as one friend to another."

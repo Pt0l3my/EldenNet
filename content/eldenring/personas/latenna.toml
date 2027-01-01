@@ -97,6 +97,10 @@ to   = "lore.places.liurnia.lake_country#base"
 to   = "lore.places.mountaintops.snows#base"
 [[belongs.tie]]
 to   = "lore.places.mountaintops.hidden_field#base"
+[[belongs.tie]]                     # what lives there, and its dangers (B218)
+to   = "lore.places.mountaintops.hidden_field#animals"
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#peril"
 [[belongs.tie]]
 to   = "lore.places.haligtree.tree#base"
 [[belongs.tie]]

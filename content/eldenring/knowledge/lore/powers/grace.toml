@@ -44,7 +44,7 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
   [[entry.part]]
   id      = "eyes"
   audience = ["kind:learned", "kind:faithful~rumour", "kind:folk~rumour", "kind:tarnished~rumour"]
-  topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes", "my eyes look like", "eyes not gold"]
+  topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes", "my eyes look", "eyes not gold", "eyes dull", "dull eyes"]
   text    = "Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's forebears, their eyes went dull."
 
 [[entry]]

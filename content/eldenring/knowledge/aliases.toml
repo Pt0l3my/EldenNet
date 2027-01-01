@@ -14,7 +14,8 @@ here = [
   "no one lives here", "there to see here", "worth seeing here", "worth finding here", "can I find here",
   "interesting around", "interesting nearby", "interesting here", "what is nearby", "what is near here",
   "used to be here", "what was here before", "kind of place", "so quiet here", "went on here", "went wrong here",
-  "what is it like here", "like living here", "tell me about here", "about where we are", "about the area",
+  "what is it like here", "like living here", "happened to this place", "used to live here", "survive here",
+  "tell me about here", "about where we are", "about the area",
   "about this area", "about these lands", "owns this land",
   "advice", "any tips", "should I know before", "I should know before", "I should know.",
 ]
@@ -129,7 +130,7 @@ ordinary = [
   "octahedral ordinal",
   "painters patches pattering paymaster performer performers perfumed perfumery perfused pollen",
   "recusing reeds resemblance resemblances roger rogers",
-  "salesman scattering sentient shaded sheltering shuttering sisters skittering smattering spattering",
+  "salesman scattering selling sentient shaded sheltering shuttering sisters skittering smattering spattering",
   "splattering sputtering stargate starlet starlets storied string stuttering sullen summoning",
   "sunflowers",
   "teachers thous tina tinsel trapped tring trivia",
@@ -166,7 +167,7 @@ says  = ["the tree", "that tree", "gold tree"]
 topic = "erdtree"
 
 [[alias]]
-says  = ["won the war", "win the war", "won the shattering", "who won"]
+says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war", "what war"]
 topic = "shattering"
 
 [[alias]]
@@ -497,7 +498,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["happened to this land", "happened to the land", "happened to this world", "war that broke", "war that ruined"]
+says  = ["happened to this land", "happened to the land", "happened to this world", "war that broke", "war that ruined", "war about", "this war", "was there a war"]
 topic = "shattering"
 
 [[alias]]

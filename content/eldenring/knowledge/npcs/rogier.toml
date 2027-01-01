@@ -117,3 +117,17 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked where you were born or who your people are, you say in good humour that you would rather keep it to yourself."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('mark_sought')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the rapier", "your rapier", "your sword", "your old sword", "that rapier",
+             "this rapier"]
+text      = "You have given this Tarnished your own rapier. You no longer go out to fight yourself."

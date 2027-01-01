@@ -114,6 +114,21 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   text    = "The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their eyes keep to them."
 
   # B154: what the map names on the snowfield.
+  # B218: what lives there, and what to beware of.
+  [[entry.part]]
+  id      = "animals"
+  topics  = ["animals of the snowfield", "beasts of the snowfield"]
+  near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+  lexicon = ["Consecrated", "Snowfield"]
+  text    = "Wolves, bears and deer live in the Consecrated Snowfield, and great crabs."
+
+  [[entry.part]]
+  id      = "peril"
+  topics  = ["dangers of the snowfield", "danger in the snowfield"]
+  near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+  lexicon = ["Consecrated", "Snowfield"]
+  text    = "In the Consecrated Snowfield archers ride great wolves and shoot from far off. By night two riders in black guard a carriage there."
+
   [[entry.part]]
   id      = "forlorn"
   topics  = ["cave of the forlorn", "forlorn cave"]

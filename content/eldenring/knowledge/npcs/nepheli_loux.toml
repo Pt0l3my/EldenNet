@@ -134,3 +134,17 @@ priority  = 9
 spoiler   = 3
 certainty = "fact"
 text      = "It was this Tarnished who gave you heart again, with the ashes of a stormhawk king."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('village')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+lexicon   = ["Roundtable", "Hold"]
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the charm", "your charm", "that charm", "this charm"]
+text      = "At the Roundtable Hold you gave this Tarnished a charm. Whoever wears it can bear more weight of arms and armour."

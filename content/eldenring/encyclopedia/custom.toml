@@ -106,7 +106,16 @@ kind = "custom"
 title = "What things cost"
 themes = ["trade"]
 entries = ["lore.customs.trade.prices"]
-see = ["custom.runes_as_coin"]
+see = ["custom.runes_as_coin", "custom.selling"]
+opens = "start"
+
+[[record]]
+id = "custom.selling"
+kind = "custom"
+title = "Selling to merchants"
+themes = ["trade"]
+entries = ["lore.customs.trade.selling"]
+see = ["custom.prices"]
 opens = "start"
 
 [[record]]

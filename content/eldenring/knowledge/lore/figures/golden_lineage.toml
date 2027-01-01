@@ -347,7 +347,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
 [[entry]]
 id      = "lore.figures.golden_lineage.morgott"
 about   = "morgott"
-audience = ["home:leyndell", "kind:learned~rumour"]
+audience = ["home:leyndell", "kind:learned~rumour", "faction:carian~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["morgott", "name of the king", "king's name", "who rules leyndell", "who rules the capital", "who holds the capital"]

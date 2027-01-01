@@ -33,7 +33,7 @@ text    = "Few travel the roads by night: worse things are abroad then than by d
 
   [[entry.part]]
   id      = "cellars"
-  topics  = ["cellar", "ruins", "rubble"]
+  topics  = ["cellar", "ruins", "rubble", "treasure", "treasures"]
   text    = "Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied."
 
 # B139: what folk fear, who robs them, and what lives in caves. An entry of its own, so that "at night" doesn't bring it.

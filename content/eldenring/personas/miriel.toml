@@ -73,6 +73,10 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["faithful", "learned", "teacher", "sorcery", "settled"]
 
+[[belongs.tie]]                     # reads any prayer book, the two hidden ones too (B215)
+to   = "lore.powers.writings.books_of_the_capital"
+when = ["true"]
+
 [[belongs.tie]]                     # his own church, its rite too: hearsay to the rest of the lake country (B64)
 to   = "lore.places.liurnia.church_of_vows"
 when = ["true"]

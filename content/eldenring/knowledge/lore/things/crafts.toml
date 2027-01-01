@@ -168,3 +168,19 @@ text    = "Armour and clothes can be altered with a tailor's tools, so that a cl
   id      = "soap"
   topics  = ["soap", "wash off", "wash myself", "clean myself", "get clean"]
   text    = "Mushrooms give a soap that takes off mud, blood and a little poison."
+
+# B216: the ill that kills outright.
+[[entry]]
+id      = "lore.things.crafts.deathblight"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:death_wise", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["deathblight", "death blight", "kills at once", "die at once", "died at once", "without a wound", "fell dead", "dropped dead"]
+see     = ["lore.beasts.horrors.basilisks"]
+src     = ["lore-note:things.crafts.deathblight"]
+lexicon = []
+by_name = true
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they die on the spot, wounded or not."
