@@ -21717,9 +21717,17 @@ def check_own_again(result):
          all(after.get(("again-1/" if r["folder"].endswith("again-1") else "") + x["name"]) == x["sha256"]
              for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 8 for r in listed["runs"]),
          "the runs' list: %s" % listed, failures)
-    # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log.
+    # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log. That one is
+    # the round's own, unless the minute's status line came between it and the program's end.
+    def last_told(r):
+        with open(os.path.join(home, "again-1" if r["folder"].endswith("again-1") else "", "eldennet.log"),
+                  encoding="utf-8", errors="replace") as f:
+            lines = unstamped(f.read()).split("\n")
+        lines = [line.rstrip("\r") for line in lines if line.strip()]
+        rest = lines[:-1] if lines and lines[-1].startswith("ELDENNET status ") else lines
+        return bool(rest) and r["last_line"] == lines[-1] and rest[-1].startswith("ELDENNET read stage=left ")
     need(all(r["exit_code"] == "0x00000000" and r["end"] == "clean" and r.get("after_leaving_ms", -1) >= 0 and
-             r["last_line"].startswith("ELDENNET read stage=left ") for r in listed["runs"]),
+             last_told(r) for r in listed["runs"]),
          "how the runs ended: %s" % [{k: v for k, v in r.items() if k != "files"} for r in listed["runs"]], failures)
     failures += any_line(third, "LAUNCHER", "job", folder=0)
     need(not third.events("LAUNCHER", "job") or not any(e.get("folder") == "1" for e in third.events("LAUNCHER", "job")),
