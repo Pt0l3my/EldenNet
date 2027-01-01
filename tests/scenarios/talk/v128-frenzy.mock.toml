@@ -1,0 +1,13 @@
+# The replies of v128-frenzy.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A sickness that takes land, beast and people alike. What it touches swells and reddens and doesn't heal. I've studied it longer than anyone living."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

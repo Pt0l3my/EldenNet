@@ -1,0 +1,18 @@
+# The replies of v128-stormv.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Evening to you. Warm your hands, if you like. The fire costs nothing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A commander by the name of Edgar, down in the south. They say his own servants rose against him, and nobody has come up that road since."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

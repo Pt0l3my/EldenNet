@@ -1,0 +1,96 @@
+# V128: does a character speak better of the next thing when the lines on the last one are gone from the prompt (B235)?
+# docs/lore/reviews/V128 on docs/lore holds the plan and its bars. The other half of the pack, `leftover`, is the same
+# set exported by an engine without B235's rule: no content can bring those lines back.
+#   eldennet-engine eval --set tests/v128/v128.toml --jobpack <folder>
+schema = 1
+name = "v128"
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "stormv"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-stormv.toml"
+turns = [3]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "malenia"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-malenia.toml"
+turns = [3]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "marika"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-marika.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "cliffb"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-cliffb.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "frenzy"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-frenzy.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "misbeg"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-misbeg.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "minor"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-minor.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "caelid"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-caelid.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "recus"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-recus.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v128-from-one-to-the-next"
+code = "liurnia"
+kind = "test_question"
+scenario = "../scenarios/talk/v128-liurnia.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 10

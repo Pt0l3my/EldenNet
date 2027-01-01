@@ -1,0 +1,33 @@
+# The replies of b234-full-irina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "No, only me. I can't see who you are, but your steps sounded kind. My father is still in the castle, and I'm waiting for word of him."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He's the commander there, and he swore to hold it. The servants rose against the castle, and he sent me away on the last cart before the gates were shut."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "South, down the long road, past the soldiers' camp. I could hear the bells for a while, and then I couldn't. I think that's how far it is."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A little. I had some bread from the cart, but I gave it to the driver. He didn't come back either. Please, would you take my father a letter?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only that I'm safe, and that he should leave the wretched castle and come to me. I can't make him, but perhaps my words can."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think about that. Ask me again when the fire is lit."
+first_token_ms = 600
+chunk_ms = 40
