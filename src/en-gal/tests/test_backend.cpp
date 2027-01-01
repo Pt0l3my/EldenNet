@@ -3248,15 +3248,49 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   };
   const std::uint64_t image = d->module_base();
   CHECK(kind(image + 4096) == Kind::List);
-  CHECK(kind(image + 4352) == Kind::Question);
-  CHECK(kind(image + 4608) == std::nullopt);
   CHECK(kind(4096) == std::nullopt);
   CHECK(kind(image) == std::nullopt);
   CHECK(snap.ui.talk_list == Lines{3, 0});
+  CHECK(kind(image + 4352) == std::nullopt);  // a question's, with a list's lines
+  CHECK(snap.ui.talk_list == Lines{3, 0});
+  CHECK(kind(image + 4608) == std::nullopt);  // a shop's has none, whatever stands there
+  CHECK(snap.ui.talk_list == std::nullopt);
+  // With a question's lines beside them it is neither for certain, by whichever word; with those alone, a question.
+  put(question, 2, 0);
+  w.mem.put<std::uint64_t>(next + 0x40, question);
+  for (const std::uint64_t word : {4096u, 4352u}) {
+    CHECK(kind(image + word) == std::nullopt);
+    CHECK(snap.ui.talk_list == Lines{3, 0});
+    CHECK(snap.ui.talk_question == Lines{2, 0});
+  }
+  CHECK(kind(image + 4608) == std::nullopt);
+  CHECK(snap.ui.talk_question == std::nullopt);
+  w.mem.put<std::uint64_t>(next + 0x80, 0);
+  CHECK(kind(image + 4096) == std::nullopt);
+  CHECK(kind(image + 4352) == Kind::Question);
+  w.mem.put<std::uint64_t>(next + 0x80, list);
+  w.mem.put<std::uint64_t>(next + 0x40, 0);
+  CHECK(kind(image + 4096) == Kind::List);
+  put(list, 2, 0);
   CHECK(kind(image + 4096) == Kind::List);
   w.mem.put<std::uint32_t>(windows + 0x58, 0);  // gone: of no kind, though its pointer stays
   CHECK(kind(image + 4096) == std::nullopt);
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
+  // As the game's table has it: no class of a question's is named, so two lines in a list's window may be one.
+  change(", 4352 = \"question\"", "");
+  const auto half = discover(*w.sys, *gated, w.patterns, layout, options);
+  REQUIRE(half.has_value());
+  ErBackend other(*w.sys, *half);
+  (void)other.first_tick(gt, false);
+  CHECK(other.ask_talk({}));
+  w.mem.put<std::uint32_t>(windows + 0x58, 1);
+  for (const std::uint32_t count : {2u, 3u}) {
+    put(list, count, 0);
+    w.mem.put<std::uint64_t>(next, image + 4096);
+    REQUIRE(other.snapshot(gt, snap).has_value());
+    CHECK(snap.ui.talk_list == Lines{static_cast<std::uint8_t>(count), 0});
+    CHECK(snap.ui.talk_kind == (count == 2 ? std::nullopt : std::optional(Kind::List)));
+  }
 }
 
 TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "

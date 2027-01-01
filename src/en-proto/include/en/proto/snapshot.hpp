@@ -219,7 +219,8 @@ struct Ui {
   // 0 (leads, round 66). The two kinds keep theirs in places of their own, so each is told by itself, and only where what
   // stands there can be one: a window of the other kind may have anything there. Empty while none is up, and as
   // talk_entry is. No recording carries them, nor the kind, which is told only where the build's layout names the
-  // classes of the two (`window.kind`'s enum): no released build's does yet.
+  // class (`window.kind`'s enum) and the lines are that kind's alone. A question can come in the list's window too (round
+  // 71), and is a List here; while the layout doesn't name the class of its own one, a list of two is of no kind.
   struct Lines {
     std::uint8_t count = 0;
     std::uint8_t lit = 0;

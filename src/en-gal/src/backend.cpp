@@ -105,6 +105,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       for (const auto& [place, name] : names->values) {
         if (name == "list") window_kinds_[0] = discovery.module_base() + static_cast<std::uint64_t>(place);
         if (name == "question") window_kinds_[1] = discovery.module_base() + static_cast<std::uint64_t>(place);
+        if (name == "shop") window_kinds_[2] = discovery.module_base() + static_cast<std::uint64_t>(place);
       }
     }
   }
@@ -1194,13 +1195,22 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   };
   out.talk_list = lines(Fld::WindowListAt, Fld::ListCount, Fld::ListLit);
   out.talk_question = lines(Fld::WindowQuestionAt, Fld::QuestionCount, Fld::QuestionLit);
-  // Which of the two it is, only where the layout names the class; a shop's window is a third, and neither's.
+  // Which of the two it is, only where the layout names the class, and the lines read are that one's alone. While no class
+  // of a question's is named, two lines in a list's window may be one: a question has come there (round 71), and one that
+  // the script asks with a text alone has two answers, always. A shop's window is a third, and has no lines.
   const FieldLayout* const kind = b_.field(Fld::WindowKind);
-  if (kind == nullptr || (window_kinds_[0] == 0 && window_kinds_[1] == 0)) return;
+  if (kind == nullptr || std::ranges::all_of(window_kinds_, [](std::uint64_t k) { return k == 0; })) return;
   const auto is = reader_.copy<std::uint64_t>(gt, Group::Ui, *window + kind->off);
   if (!is || *is == 0) return;
-  if (*is == window_kinds_[0]) out.talk_kind = proto::Ui::Window::List;
-  if (*is == window_kinds_[1]) out.talk_kind = proto::Ui::Window::Question;
+  if (*is == window_kinds_[0] && out.talk_list && !out.talk_question &&
+      (window_kinds_[1] != 0 || out.talk_list->count != 2)) {
+    out.talk_kind = proto::Ui::Window::List;
+  }
+  if (*is == window_kinds_[1] && out.talk_question && !out.talk_list) out.talk_kind = proto::Ui::Window::Question;
+  if (*is == window_kinds_[2]) {
+    out.talk_list.reset();
+    out.talk_question.reset();
+  }
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
