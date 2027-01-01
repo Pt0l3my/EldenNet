@@ -6,6 +6,10 @@
 // they would by chance. What sort a thing is of says another number, which has nothing to do with this one. Where that
 // doesn't hold for a kind, its goods stay in the table's order, by themselves.
 //
+// Between two sorts of things the game's windows draw a thin line and begin a new row of them (seen in play on the
+// player's own page for selling, 2027-01-01). LIKELY another number of each thing says where: no larger than a byte, and the
+// same for those that stand together. No place is known for it, so a build that looks for places looks for that one too.
+//
 // Pure; T6's, once a session, in every build. Of the rows it keeps nothing, and a note has places and counts, and no
 // number of a row.
 #include <array>
@@ -23,6 +27,7 @@ inline constexpr std::uint32_t kOrderRows = 64;   // of a kind's table
 inline constexpr std::uint32_t kOrderLeast = 24;  // read, or nothing is said of it
 inline constexpr std::uint32_t kOrderRefs = 0x4000'0000;  // its questions' numbers have this bit, a shop's never
 inline constexpr std::size_t kOrderTold = 3;  // other places that could be it, the best first, where they are looked for
+inline constexpr std::size_t kApartTold = 5;  // bytes that could be what the lines are drawn by, likewise
 
 class WaresOrder {
  public:
@@ -45,6 +50,15 @@ class WaresOrder {
     bool holds = false;
     friend bool operator==(const Note&, const Note&) = default;
   };
+  // A byte that is the same for things which stand together, once a kind is in order by its tabs and the number at `by`:
+  // how many different ones there are, and in how many stretches. One of them in play LIKELY is the sort by which the kind's
+  // tab was told, which shows that the count works.
+  struct Apart {
+    proto::ItemKind thing{};
+    std::uint32_t by = 0, place = 0;
+    std::uint32_t rows = 0, sorts = 0, runs = 0, chance = 0;
+    friend bool operator==(const Apart&, const Apart&) = default;
+  };
   // Of all kinds that hold, once: whether one number sorts across the tabs as well. The tabs in the order of their
   // middle numbers, and runs and chance as above, with the tabs for sorts.
   struct Across {
@@ -59,6 +73,7 @@ class WaresOrder {
   // A kind whose goods can be put in order; each given out once.
   [[nodiscard]] std::vector<proto::ItemKind> held() { return std::exchange(held_, {}); }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
+  [[nodiscard]] std::vector<Apart> aparts() { return std::exchange(aparts_, {}); }
   [[nodiscard]] std::optional<Across> across() { return std::exchange(across_, std::nullopt); }
 
  private:
@@ -75,6 +90,7 @@ class WaresOrder {
   static void count(std::vector<Numbered>& of, Note& out);
   [[nodiscard]] Note look(std::uint32_t place, bool own) const;
   void gather();
+  void apart(std::uint32_t by, std::size_t bytes);
   void finish();
 
   Places places_;
@@ -88,6 +104,7 @@ class WaresOrder {
   std::uint32_t kinds_ = 0;
   std::vector<proto::ItemKind> held_;
   std::vector<Note> notes_;
+  std::vector<Apart> aparts_;
   std::optional<Across> across_;
 };
 
