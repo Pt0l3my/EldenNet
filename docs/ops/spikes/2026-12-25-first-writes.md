@@ -804,3 +804,56 @@ package may be played again under the same yes.
 
 This closes the first road of the owner's wish. The next is reading alone: the drawn object behind the compass, and the
 functions that write and read the switch. Any further write, and any hook, is a new question to the owner.
+
+*Later, 2027-01-01:* the owner wrote "actually don't ask for permission for anything". A package that writes is no
+longer put as a question first: its message and its sheet say what it changes and what can go wrong, and they choose
+whether to play it. The bounds of O280 and of §2 stand as they are.
+
+## 11. The compass moved by what is drawn (a plan, 2027-01-01; waits for package 77's compass job)
+
+What O280 covers is the compass's place and whether it shows. The switch is closed to us from outside (10.9), so both are
+to come from one thing: the numbers that say where the compass is drawn. Moved by X and Y, it stands elsewhere; moved
+far out of the picture, it is away.
+
+### 11.1 Which numbers, and when one counts as a target
+
+Package 77's second job tells which objects go with the compass being shown and away, four times over, and round 65's
+file tells which go with its heading. A number is tried only when all of this holds:
+
+1. Its object is reached from the HUD's static by a way that was the same in two rounds at least.
+2. It rests while nothing moves, and the game does not set it in every frame (or the trial's count says how often).
+3. It is a place, not an outline worked out from one: the four outlines of round 65 follow what is drawn, so a write
+   there would move nothing. LIKELY, not proven.
+4. Its object belongs to the compass alone: its first word and its way are not shared with another part of the HUD.
+
+If no number passes, there is no trial. Then what is left is a hook at the function that sets the switch (O65, a spike
+of its own) or a compass of our own drawn by GraceUI with the game's own left as it is, which needs the HUD at Off.
+
+### 11.2 How it is written (`src/en-ledger`, shift.hpp; built and tested on 2027-01-01, in no package)
+
+- One or two numbers, each by a step, in a write each. Before every write the whole way is looked at again, pointer by
+  pointer, with the object's class at its end; where one leads elsewhere, nothing more is written.
+- The game's own number set again gets the step again and is counted; ours moved on by the game stays; at the end the
+  game's own number stands there, never one that was remembered from before it moved.
+- It goes back at the step's end, for the End key, a danger, a loading screen, our own silence for two seconds, and
+  after 12 s in any case. The object is part of what is drawn and stands in no save.
+
+### 11.3 The trial's steps (about four minutes, no fight, a test character, the saves copied first)
+
+1. At The First Step, HUD at On. Then 200 to the right and 100 down for ten seconds: does the compass move, whole, with
+   its marks? Does anything else move with it?
+2. As ever: is it back at its place?
+3. The same once more while the view is turned: do the marks still point the right way?
+4. Far out of the picture for ten seconds: is it away? Then the map, opened and closed within it.
+5. As ever; F7.
+
+### 11.4 What can go wrong
+
+The compass may not move, or only a part of it; another part of the HUD may move with it; it may stand wrong until the
+map is opened or the character is loaded again; at worst the game crashes. Nothing of it can reach a save.
+
+### 11.5 What it gives EldenNet
+
+If the game sets the number once, EldenNet writes it once after each loading and each menu, and X and Y of GraceUI's page
+are the step. If the game sets it in every frame before it draws, a write from outside comes too late, as with the
+switch; then it is 11.1's last paragraph. The writing in EldenNet itself is Engine's (K1212).
