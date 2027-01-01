@@ -62,8 +62,9 @@ class LineTaps {
     Tapped how = Tapped::Given;
   };
   // Our own screen and the player's hands: `ours` while it holds their keys and pad, `turns` while they turn the camera
-  // under it with the mouse's right button held (GraceUI's D540). The mouse moves the lit line too, and GraceUI taps
-  // nothing meanwhile: the answer waits, and begins anew from wherever the light is then.
+  // under it with the mouse's right button held (GraceUI's D540), and at the next wake after a turn too short for any to
+  // find it under way. The mouse moves the lit line too, and GraceUI taps nothing meanwhile: the answer waits, and begins
+  // anew from wherever the light is then.
   struct Hand {
     bool ours = false, turns = false;
   };
@@ -101,6 +102,7 @@ class LineTaps {
   std::uint64_t ticket_ = 0;  // the tap under way; 0: none
   bool later_ = false;        // the last ask was put off
   bool chose_ = false;        // the choice's tap was taken
+  bool turned_ = false;       // the camera turned at the last wake
   std::vector<Over> news_;
   std::optional<End> end_;
 };

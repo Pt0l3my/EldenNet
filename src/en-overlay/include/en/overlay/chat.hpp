@@ -198,7 +198,8 @@ class Surfaces {
   // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
-  // The box has the mouse and lent it to the game, for the camera (Ctrl held).
+  // The box has the mouse and lends it to the game now, for the camera (Ctrl held). One that hears of a turn only once it is
+  // over has to say so for that one step too: the light of the game's list goes with the mouse (en/shell/line_taps.hpp).
   [[nodiscard]] bool turns() const noexcept { return holding_ && mouse_asked_ && !mouse_; }
   // The screen of a merchant's goods holds the keyboard, the pad and the mouse.
   [[nodiscard]] bool goods_holding() const noexcept { return goods_holding_; }

@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <optional>
+#include <random>
+#include <utility>
 #include <vector>
 
 #include "en/shell/line_taps.hpp"
@@ -364,12 +366,13 @@ TEST_CASE("line taps: while the player turns the camera nothing is asked, and th
   CHECK_FALSE(at(10'200, kTurns, 1));
   CHECK_FALSE(at(10'300, kTurns, 3));
   CHECK_FALSE(at(18'000, kTurns, 3));  // long past the five seconds that an answer has
+  CHECK_FALSE(at(18'100, kOurs, 2));  // over: the mouse may have moved the light after this very look
   CHECK(g.asked.size() == 1);
-  CHECK_FALSE(at(18'100, kOurs, 3));
+  CHECK_FALSE(at(18'200, kOurs, 3));
   REQUIRE(g.asked == std::vector{Tap::Down, Tap::Up});
   t.over({g.ticket, Tapped::Given});
-  CHECK_FALSE(at(18'150, kOurs, 3));
-  CHECK_FALSE(at(18'250, kOurs, 2));
+  CHECK_FALSE(at(18'250, kOurs, 3));
+  CHECK_FALSE(at(18'350, kOurs, 2));
   CHECK(g.asked == std::vector{Tap::Down, Tap::Up, Tap::Choose});
 }
 
@@ -411,4 +414,94 @@ TEST_CASE("line taps: a choice that is pressed already is followed to its end, w
   REQUIRE(end);
   CHECK(end->how == PickEnd::Done);
   CHECK(g.asked.size() == 1);
+}
+
+namespace {
+
+// The game's list with GraceUI before it, and a player who turns the camera now and then: the mouse moves the light.
+struct Turned {
+  std::mt19937 rng;
+  std::uint32_t lines = 4, lit = 0, rare = 120;  // how seldom a turn begins: one in so many milliseconds
+  std::optional<std::uint32_t> chosen;
+  std::optional<Tap> under_way;
+  std::uint64_t ticket = 0, reads_at = 0;
+  bool read = false;          // the tap under way, by the game
+  std::uint64_t until = 0;    // the turn's end; 0: none
+  bool turned = false;        // since our last wake
+  std::vector<LineTaps::Over> news;
+
+  explicit Turned(std::uint32_t seed) : rng(seed) {}
+  std::uint32_t of(std::uint32_t n) { return static_cast<std::uint32_t>(rng() % n); }
+  void over(Tapped how) {
+    news.push_back({ticket, how});
+    under_way.reset();
+  }
+  void pass(std::uint64_t now) {
+    if (under_way && !read && now >= reads_at) {
+      read = true;
+      if (*under_way == Tap::Choose) {
+        chosen = lit;
+      } else {
+        lit = (lit + (*under_way == Tap::Down ? 1 : lines - 1)) % lines;
+      }
+    }
+    if (until == 0 && of(rare) == 0) {
+      until = now + 20 + of(600);
+      turned = true;
+      if (under_way) over(Tapped::Player);
+    }
+    if (until != 0) {
+      if (of(4) == 0 && !chosen) lit = of(lines);
+      if (now >= until) until = 0;
+    }
+    if (under_way && read && now >= reads_at + 30) over(of(40) == 0 ? Tapped::Unread : Tapped::Given);
+  }
+  LineTaps::Asked ask(Tap t, std::uint64_t now) {
+    if (until != 0 || under_way) return {Tapped::Later, 0};
+    under_way = t;
+    read = false;
+    reads_at = now + 1 + of(60);
+    return {Tapped::Taken, ++ticket};
+  }
+};
+
+}  // namespace
+
+TEST_CASE("line taps: random turns of the camera, short and long: never a line that wasn't meant, and nearly always chosen") {
+  std::uint32_t done = 0, by_hand = 0;
+  for (std::uint32_t seed = 0; seed < 3'000; ++seed) {
+    Turned g(seed);
+    g.lines = 2 + g.of(6);
+    g.lit = g.of(g.lines);
+    if (g.of(4) != 0) g.rare = 1'500;
+    const std::uint32_t meant = g.of(g.lines);
+    const std::uint64_t looks = g.of(4) == 0 ? 200 : 100, wakes = 10 + g.of(60);
+    WindowLook w;
+    LineTaps t;
+    std::uint64_t now = 10'000, looked = 0, woke = 0;
+    std::optional<LineTaps::End> end;
+    t.want({3, meant, 20 + static_cast<std::int64_t>(meant)}, g.lines, now);
+    const std::optional<WindowSeen>* seen = nullptr;
+    for (; !end && now < 40'000; ++now) {
+      g.pass(now);
+      if (now >= looked + looks) {
+        looked = now;
+        proto::Ui ui = window(3, Kind::List, static_cast<std::uint8_t>(g.lines), static_cast<std::uint8_t>(g.lit));
+        if (g.chosen) ui = gone(3, 20 + *g.chosen);
+        seen = &w.look(ui, now);
+      }
+      if (seen == nullptr || now < woke + wakes) continue;
+      woke = now;
+      for (const LineTaps::Over& o : std::exchange(g.news, {})) t.over(o);
+      const bool turns = std::exchange(g.turned, false) || g.until != 0;
+      end = t.step(*seen, {true, turns}, true, now, [&](Tap tap) { return g.ask(tap, now); });
+    }
+    REQUIRE(end);
+    if (g.chosen) REQUIRE(*g.chosen == meant);
+    CHECK(end->how != PickEnd::Wrong);
+    ++(end->how == PickEnd::Done ? done : by_hand);
+  }
+  CAPTURE(done);
+  CAPTURE(by_hand);
+  CHECK(done > 2'700);
 }
