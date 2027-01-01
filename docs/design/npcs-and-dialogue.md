@@ -2347,6 +2347,13 @@ that asks for more or for another thing, and one that hangs on the line before i
 has 60 tokens of its own (`kAgainRoom`). A line of the persona's own (§7.8) is asked for with the last three they spoke
 up with, to say another thing and begin it otherwise (`kOpenedRoom`, 120).
 
+*Since 2027-01-01 (O287; WHY§2149):* where the persona's last reply offered or asked something, block 11 says for the
+next one reply that this is said, and that the reply is the Tarnished's (`their_turn`: English signs, goods named, or the
+thing that one of the persona's `seeks` would "Have" back or "Be given"). Not where the newest line asks for the offer,
+its price or the persona's want, and not beside another sentence on what the turn is about: a question put again, a deed
+no talk can do, lines of the game's to be told, a life in danger. It stands right before "Answer as" and has 40 tokens
+of its own (`kTheirRoom`).
+
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps

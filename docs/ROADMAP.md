@@ -4265,6 +4265,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     four people are known to stand free, a low head is a no of its own, and a switch stands on the pages of a build that
     can do it. Not run yet. Human bodies have steps for a quarter and a half turn of their own (Quarry's en-0130); the
     first version slides, and a trial with steps would be a question of its own.
+    Later (2027-01-01, engine wip/b38): read against O261 before its first run, and mended: the turn ends with the talk, a
+    fight or a scene gives them back at once, and a talk opened again turns them again (WHY§2148).
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the

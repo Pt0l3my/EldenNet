@@ -3013,4 +3013,6 @@ table.
 | [O284](../DECISIONS.md#o284) | May EldenNet carry a small search model? | Yes: BGE-small (MIT, about 34 MB) inside the download; SkyrimNet's Bekko a25m (MIT) as a choice, fetched when it is picked | Decided 2026-12-27; proposal 0023 |
 | [O285](../DECISIONS.md#o285) | May EldenNet's reader hand out which rows a person's menu can hold? | (a) Yes, a row told only when all that is asked on its way holds now | Decided 2026-12-27; proposal 0024 |
 | [O286](../DECISIONS.md#o286) | May EldenNet answer the game's own list or question for the player? | (b) Yes: the line that matches the player's words is lit and chosen, by GraceUI's filter; buying and the game's window left out | Decided 2026-12-28; proposal 0024 |
+| [O287](../DECISIONS.md#o287) | May the sentence against repeated offers go in, though it missed its bar by one? | Yes: for the one reply after an offer or an ask | Decided 2026-12-28; V119 |
+| [O288](../DECISIONS.md#o288) | May the sessions go on without asking? | Yes: they decide, go ahead and tell afterwards; the owner's bounds stay | Decided 2027-01-01 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |
