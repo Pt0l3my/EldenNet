@@ -1113,6 +1113,16 @@ then by score: after three questions on one land the line that answers the fourt
   counts for nothing in that search by the question's own words: neither do its words find it there, nor do they make
   a word common. It is for many lines of one mould, such as what each prayer and art that is taught does; its search
   words find it as any others do.
+- **What stands in every land (since 2027-01-01; Lore's sheet B220, WHY§2164):** `every_land` lists bare words of things
+  that every land has, as a gate or a bridge. Alone, such a word finds no place of another land than the one the two
+  stand in; `every_land_but` names the regions where it goes on finding them, for they have no such thing of their own.
+  A word of which one alone is known far and wide is not listed.
+- **Manners of speaking (since 2027-01-01; Lore's sheet B222, WHY§2166):** `idioms` lists phrases whose words, just as
+  they stand there, find nothing: "I can't bear it" asks after no bear. Only what nobody would say of the thing itself;
+  a question in earnest is never set aside by a rule.
+- **Told of their own life (since 2027-01-01; Lore's sheet B225, WHY§2168):** in a sentence with a phrase of `own_life`
+  ("my mother", "back home") only the names find anything, unless the sentence asks or says what is wanted; after a
+  phrase of `own_thing` the next two words find nothing.
 - **A name left out (since 2026-12-27; Lore's sheet V91; WHY§2073):** most texts on people say what a stranger sees
   of them and give no name. Such a text may hold `named`. Once the Tarnished has said that name in this talk, the line
   ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
