@@ -5,9 +5,10 @@
 namespace en::shell {
 
 const std::optional<WindowSeen>& WindowLook::look(const proto::Ui& ui, std::uint64_t at_ms) {
-  const std::optional<proto::Ui::Lines> lines = ui.talk_kind == proto::Ui::Window::List       ? ui.talk_list
-                                                : ui.talk_kind == proto::Ui::Window::Question ? ui.talk_question
-                                                                                              : std::nullopt;
+  static constexpr std::optional<proto::Ui::Lines> kNone;
+  const std::optional<proto::Ui::Lines>& lines = ui.talk_kind == proto::Ui::Window::List       ? ui.talk_list
+                                                 : ui.talk_kind == proto::Ui::Window::Question ? ui.talk_question
+                                                                                               : kNone;
   std::optional<std::int64_t> chosen;
   if (ui.talk_choice && *ui.talk_choice != proto::Ui::kNoEntry) chosen = *ui.talk_choice;
   const bool same = seen_ && seen_->id == ui.talk_window_number;
