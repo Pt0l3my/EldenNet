@@ -3567,6 +3567,9 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   running, showed none of 26001 to 26031, 26050 and 26250: the heading jumps the whole way within 20 ms, in the number of
   standing, walking or running. So at the place that Lodestar reads they aren't the player's quick turns, and whose steps they are
   isn't known. A helper in a fight turned only within attacks, steps aside and runs.
+- **Later (2027-01-01, en-0130 once more, DataPiler 0.2.85):** the same 129 rows, and the log is whole now. Of the human body's 7,953
+  files 5,204 say how the body as a whole goes, 2,749 hold nothing of it, and none was unclear. 38 turn it by 20 degrees or more, and
+  24 of them on the spot. So those 24 are all there are: the "may be more" above is settled.
 
 ### y1.230 A page's data over 256 KB isn't shown at all, and the Encyclopedia's list was on its way there
 
@@ -3597,6 +3600,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What it costs:** nothing of the right ones by the way's rule, and 5 in 100 by both with the plan (57,589 to 54,805), where the reader has everything. There none was wrong in any of the ways, as long as plain questions have a window of their own.
 - **Not touched by it:** `features.game_answers` is off up to prealpha.24, and nothing chooses yet. The shares are of talks made by chance, not of the game's.
 - **Later (2027-01-01, ESQ81, K1432):** Support held five ways against the same talks and took both rules whole for prealpha.25: 222 wrong and certain, against 285 with the way's rule alone and 802 as it was. Six in a hundred of the right ones are left to the player's hand.
+- **Later (2027-01-01, ESQ81):** Engine Support took both rules whole for prealpha.25, and Engine agreed (K1432).
 
 ### y1.233 The 14 invaders and their three numbers; what calls them is asked in en-0131
 
@@ -3606,3 +3610,18 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Nerijus (1043370740) has three of his own:** 1043372715, 1043372716 and 1043379262. Yura beside him comes by 1043372717, only in his stages 3625 and 3626 and while the last two are off, and goes by 1043372718.
 - **Each is a body of the map's own,** there from its start and switched on for the invasion, not one made for it.
 - **Not known:** what sets the first number, and so whether the fall of an area's great foe ends an invasion, as the players' wiki has it. `en-0131` asks what sets or clears 57 such numbers and what is checked before (DP53). It goes to the owner with DataPiler 0.2.85, and `en-0130` again with it, for the counts that the log of 0.2.84 left out.
+
+### y1.234 An invader's lasting number is set by his own map once he was called; what calls him stands in no step that sets a number
+
+`2027-01-01` · FACT for the scripts (en-0131; game 2.7.2.0; 586 scripts read, none left out), LIKELY for the meanings · `#devkit` `#datapiler` `#quests` · refs: DP53; y1.233; Lodestar 85
+
+- **The lasting number is set for all 14.** For the 13 of one form the same shared event does it, on the invader's own map: it asks that the
+  first number is on and the lasting one still off, and no other number. For Nerijus it asks that 1043372714 is on and 1043372716 off, and not
+  1043372715. What else such an event waits for, a fall say, isn't a number and isn't told. That it marks him as beaten for good stays LIKELY.
+- **Nothing in the scripts sets the first number or the second.** 39 of the 57 numbers are set by no step that was read: every invader's
+  "called" and "over for this visit" among them. LIKELY the game does it by itself, as the order that calls an invader is given to it together
+  with both numbers. That is a lead from memory, and DP53 asks only for steps that set or clear a number.
+- **So whether the fall of an area's great foe ends invasions isn't answered.** No such number is asked where the lasting one is set (here),
+  nor at the body (en-0076). If a script asks it, then at the order that calls him. To look there is a new question, with an entry first.
+- **Yura beside Nerijus:** 1043372717 and 1043372718 are set one after the other in one event. It asks 3620, 3625 or 3626, and 1043372714 on,
+  and 1043372716 and 1043379262 off. So he comes only while Nerijus is there and not beaten.
