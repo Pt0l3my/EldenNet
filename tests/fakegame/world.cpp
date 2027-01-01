@@ -2302,7 +2302,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
+    const bool stopped = o.ring_stops_s != 0 && w.world_s >= static_cast<float>(o.ring_stops_s);
+    if (o.near_rig.empty() && !stopped) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell
