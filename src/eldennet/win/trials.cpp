@@ -108,6 +108,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   if (look.marks != marks_) {
     marks_ = look.marks;
     chosen_ = chosen_at_ = 0;
+    hand_us_.reset();
   }
   const std::int32_t hp = alone.hp ? alone.hp->cur : 0;
   trial::Seen seen;
@@ -148,8 +149,10 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
       person.speech_at = place->speech_at;
       person.look_at = place->looks_at;
       person.looks = place->looks;
-      // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk.
-      const bool at_hand = alone.offer.at_hand && alone.offer.at_hand_handle == chosen_;
+      // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk. One look
+      // may catch that list so and miss the offer: they were at hand a moment ago all the same.
+      if (alone.offer.at_hand && alone.offer.at_hand_handle == chosen_) hand_us_ = look.now_us;
+      const bool at_hand = hand_us_ && look.now_us - *hand_us_ <= kMissedUs;
       const float apart_m = listed ? one->distance : chosen_m_;
       chosen_m_ = apart_m;
       person.distance_cm = apart_m >= 0.0f && apart_m < 1000.0f ? static_cast<std::uint32_t>(apart_m * 100.0f)
@@ -182,7 +185,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   director_.look(seen);
   gt_ = nullptr;
   backend_ = nullptr;
-  block::probe_change(row_stands());
+  block::probe_change(row_stands(), api_.stopped() != 0);
   tell(mine_);
   if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
 }
@@ -218,6 +221,11 @@ bool Trials::ask(std::uint64_t now_ms) {
   if (!ask_.over()) return false;
   answered_.store(true, std::memory_order_release);
   return true;
+}
+
+bool Trials::struck() noexcept {
+  if (struck_ || api_.stopped() == 0) return false;
+  return struck_ = true;
 }
 
 Trials::Silence Trials::silence() const noexcept {
@@ -309,7 +317,7 @@ bool Trials::row_stands() const noexcept {
 void Trials::leave() noexcept {
   api_.close_all();
   if (!answered_.load(std::memory_order_relaxed)) (void)pipe_.end();  // no process of ours outlives the round
-  block::probe_change(false);
+  block::probe_change(false, api_.stopped() != 0);
   const std::lock_guard<std::mutex> lock(mutex_);
   tell(shared_);
 }

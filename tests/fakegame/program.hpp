@@ -282,6 +282,16 @@ struct Options {
   // compass_menu (with compass_switch): half a second after the compass was put away for the Nth time a menu of the
   // game's own opens, for a second.
   std::uint32_t compass_menu = 0;
+  // hud_off (with view_turns; package 77): pairs (from, to, tenths of a second of the world): the HUD is set to Off in the
+  // game's own menu, so its switch is off and what draws the compass is put away with it: one bit of a byte (0x30) and a
+  // share (0x34) in the strip, both of which a menu of the game's own puts away too; and that menu (own_menu) is the
+  // map, by the menu desk's number of what is open.
+  std::vector<std::uint32_t> hud_off;
+  // quick_turns (package 77): pairs (from, to, tenths of a second of the world): the player stands where they are for
+  // the whole run, and in those spans turns on their feet, a little in every frame (kQuickTurn), the second of the two
+  // headings a frame behind; between them the body rests. The part that moves a body then stands in the holder where the
+  // game has it too, the thirteenth word from 0.
+  std::vector<std::uint32_t> quick_turns;
   // list_marker (package 73): pairs (tenth of a second of the world, line, rising in time): from then on a person's list is
   // open and its marker stands on that line, 1 to 5; 0: no list; 100: the shop, before which the list is there and not
   // seen; 201 and 202: a question of two answers, its marker on the first or the second (package 76). The menu desk lies at

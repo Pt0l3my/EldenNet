@@ -112,13 +112,16 @@ static_assert(kGatherMarks * 2 <= 30);
 // Whether a trial's change stands in the game now (Block::probe_change): the DLL writes the low half of the shared
 // clock's milliseconds at each of its looks, about twenty a second, and 0 once the change is back. A look that is not
 // followed by another tells nothing any more: the file that writes puts its places back when it is not heard.
+// kChangeStopped in its place: the tester's key was struck, and nothing is changed any more before another start. (Round
+// 69: struck before the first change, it was told nowhere, and the list went on as if the changes came.)
 inline constexpr std::int32_t kChangeFreshMs = 1000;
+inline constexpr std::uint32_t kChangeStopped = 0xFFFFFFFF;
 [[nodiscard]] constexpr std::uint32_t change_stamp(std::uint64_t now_ms) noexcept {
   const auto stamp = static_cast<std::uint32_t>(now_ms);
-  return stamp == 0 ? 1 : stamp;
+  return stamp == 0 ? 1 : stamp == kChangeStopped ? kChangeStopped - 1 : stamp;
 }
 [[nodiscard]] constexpr bool change_stands(std::uint32_t stamp, std::uint64_t now_ms) noexcept {
-  if (stamp == 0) return false;
+  if (stamp == 0 || stamp == kChangeStopped) return false;
   // The other program's clock is read a little before or after this one's.
   const auto since = static_cast<std::int32_t>(static_cast<std::uint32_t>(now_ms) - stamp);
   return since <= kChangeFreshMs && since >= -kChangeFreshMs;
@@ -388,7 +391,8 @@ struct Block {
   std::atomic<std::uint64_t> shots_encode_us;
   std::atomic<std::uint32_t> shots_encode_most_us;
   // The DLL's, of a job of the trials alone (O268; version 5's spare word before, so 0 from any other): the time of the
-  // look (change_stamp) at which a row of the game's own list still stood changed; 0 as soon as none does.
+  // look (change_stamp) at which a row of the game's own list still stood changed; 0 as soon as none does, and
+  // kChangeStopped once the tester's key was struck and all is back.
   std::atomic<std::uint32_t> probe_change;
   // Appended (version 6): the job of a job file's round (plan 24). The launcher's, written once before its request
   // and never after: which run of the job this is (0 the first, N the folder again-N), whether the start file carries
