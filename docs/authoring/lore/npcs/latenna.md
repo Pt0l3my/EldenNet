@@ -50,6 +50,7 @@ The plateau beyond the lift and the castle to the south, as the lake country hea
 
 - Her errand, the medallion and the far tree (level 2 and 3): they open with the stage at which she is shown the half.
 - Who destroyed the village and who killed her wolf (level 3).
+- From `trusting` on, the lift at the lake's north end and its medallion (B231): hers is the other one.
 
 ### Waits (for the stage track; in game, for alpha testing)
 

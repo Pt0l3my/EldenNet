@@ -50,6 +50,8 @@ The giants' war is `peoples/giants`'.
   fallen and the snowfield reached (O207). The entry is `places.mountaintops.hidden_field`, its part `#town`.
 - **Versions:** none: the town stays empty, and "sealed against the way beyond" is told of the town, not of the
   seal's state.
+- **Later (B231, 2027-01-01):** [W, the page on Latenna] The second medallion has two halves too, as the first lift's
+  has, and the name of the Haligtree. So its two names are read whole, and aren't taken for the first.
 - **Second wordings (B208, 2026-12-28):** Once what is at the bottom of the Yelough Anix Tunnel is beaten
   (`boss.astel_dark`), the line says so.
 - **Second wordings (B208, later on 2026-12-28):** the Consecrated Snowfield Catacombs too, once the warden of the
