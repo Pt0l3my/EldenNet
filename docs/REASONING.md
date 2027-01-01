@@ -2190,6 +2190,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2172 | 2027-01-01 | Ask each character for the names that they say themselves | METHOD | `#lore` `#knowledge` `#search` |
 | 2173 | 2027-01-01 | A want names the thing by the game's own word, where the character does | DECIDED | `#lore` `#spoilers` `#prompt` |
 | 2174 | 2027-01-01 | Two things of one kind need their names read whole, or the first stands in for the second | METHOD | `#lore` `#knowledge` `#search` |
+| 2175 | 2027-01-01 | What the stand-in game leaves standing hides what the game takes away | FACT | `#engine` `#tests` `#dialogue` |
 
 ## Entries
 
@@ -31195,3 +31196,17 @@ WHY§2149
   stage on where the second is hers, and the second's names read whole for everybody.
 - The comparison caught a loss too: a name read whole finds nothing any longer by the words inside it, so each such
   name has to stand on the line it is to find.
+
+### 2175. What the stand-in game leaves standing hides what the game takes away
+
+`2027-01-01` · FACT · `#engine` `#tests` `#dialogue` · refs: O286, 0024§10, WHY§1404, WHY§2158
+
+- Under the list of a talk the game shows none of its own signs (health, compass, hints); the stand-in kept them up. Two
+  faults of the same day's work passed every case by it: our own talk went on beside the game's, so nothing was there
+  to choose the entry the player had asked for; and each word to the player about a list waited until the list had gone,
+  since notices wait while the signs are away, as in a filmed scene.
+- Engine Support found both, by building the cases of the way into a shop and reading them against the owner's build. The
+  stand-in's signs go under a list now, a talk's window is no scene, and our own talk ends as soon as the game's with
+  the same person begins, whoever pressed its key.
+- So a stand-in is held against the game's own numbers where a new thing leans on them, before the thing is built: what
+  the reader had told since November of such a list (WHY§1404) would have shown both.
