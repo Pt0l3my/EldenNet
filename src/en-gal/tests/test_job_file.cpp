@@ -125,7 +125,7 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p76-visit";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", three = name == "p73-heads", two = name == "p77-visit";
     const bool heads = name == "p68-heads" || three || two;
     CHECK(job->points == (points || again || heads));
     CHECK(job->points_from == (heads ? 0x3B0 : 0));
@@ -170,8 +170,10 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    CHECK(job->turns == (name == "p70-compass" || name == "p75-compass"));
-    CHECK((job->place[0] != 0) == (name == "p75-compass"));  // package 75's looks for a place alone, at one stage
+    const bool after = name == "p77-compass", steps = name == "p77-steps";
+    CHECK(job->turns == (name == "p70-compass" || name == "p75-compass" || after || steps));
+    CHECK((job->place[0] != 0) == (name == "p75-compass" || steps));  // these look for a place alone, at one stage
+    CHECK(job->uses == (after || steps ? std::vector<std::uint32_t>{0x1068, 0x1070, 0x1074} : std::vector<std::uint32_t>{}));
     if (!job->turns || job->place[0] != 0) continue;
     ++seen;
     std::vector<std::uint32_t> stages;
@@ -183,8 +185,9 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
     CHECK(stages == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
     CHECK_FALSE(job->needs_word());
     CHECK_FALSE(job->writes());
-    CHECK(job->marks() == 10);
+    CHECK(job->marks() == (after ? 12 : 10));
     check_limits(*job, false);
+    if (after) continue;
     std::string no(text);
     no.replace(no.find("turns = true\n"), 13, "");
     CHECK(refusal(no).find("step[2].expect: asks for the numbers that turn, and seek.turns is not set") != std::string::npos);
@@ -195,7 +198,27 @@ TEST_CASE("job file: package 70's job looks for what turns with the view, a stag
       CHECK_FALSE(read_job(odd));
     }
   }
-  CHECK(seen == 1);
+  CHECK(seen == 2);
+}
+
+TEST_CASE("job file: package 77's first job goes on from the view to the HUD's setting, each state held after its press") {
+  const auto job = read_job(std::ranges::find(kAllJobs, std::string_view("p77-compass"), &JobText::name)->text, kBothWords);
+  REQUIRE(job);
+  CHECK(job->marker == JobFile::Marker{7, {1, 2, 1, 2}});
+  std::vector<std::uint32_t> asked, before;  // the presses that ask for a stage of it, and how long the hands are off then
+  std::uint32_t marks = 0;
+  for (std::size_t i = 0; i < job->steps.size(); ++i) {
+    const Step& s = job->steps[i];
+    if (s.wait && !s.mark) continue;
+    ++marks;
+    for (const Ask& a : s.expect) {
+      if (a.what != Expect::Marker) continue;
+      asked.push_back(marks);
+      if (i + 1 < job->steps.size() && job->steps[i + 1].wait) before.push_back(job->steps[i + 1].seconds);
+    }
+  }
+  CHECK(asked == std::vector<std::uint32_t>{7, 8, 9, 10, 11});
+  CHECK(before == std::vector<std::uint32_t>{20, 10, 10, 10});
 }
 
 TEST_CASE("job file: package 73's jobs look for a list's marker, each line held still after its press") {
@@ -205,7 +228,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      CHECK(job->marker == JobFile::Marker{});
+      if (name != "p77-compass") CHECK(job->marker == JobFile::Marker{});
       continue;
     }
     ++seen;
@@ -465,6 +488,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nturns = true\nplace = [-7]\n[[watch]]", "seek.place: must be 2 numbers, in whole pixels"},
       {"[[watch]]", "[seek]\nturns = true\nplace = [0, -435]\n[[watch]]", "seek.place[0]: must not be 0"},
       {"[[watch]]", "[seek]\nturns = true\nplace = [-7, 5000]\n[[watch]]", "seek.place[1]: must be between -4096 and 4096"},
+      {"[[watch]]", "[seek]\nuses = [0x1070]\n[[watch]]", "seek.uses: must be 2 to 8 places in an object"},
+      {"[[watch]]", "[seek]\nuses = [0x1070, 0x70]\n[[watch]]", "seek.uses[1]: must be between 128 and 1048575"},
+      {"[[watch]]", "[seek]\nuses = [0x1070, 0x1068]\n[[watch]]", "seek.uses[1]: must be past the one before"},
       {"[[watch]]", "[seek.marker]\nfrom = 1\n[[watch]]", "seek.marker.at"},
       {"[[watch]]", "[seek.marker]\nfrom = 0\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: must be between 1 and 15"},
       {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 1]\n[[watch]]", "seek.marker.at: must be 4 lines"},
@@ -473,7 +499,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 4]\n[[watch]]", "seek.marker.at: must come back to a line"},
       {"[[watch]]", "[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]", "seek.marker.from: leaves fewer than 4 presses"},
       {"[[watch]]", "[seek]\nturns = true\n[seek.marker]\nfrom = 1\nat = [1, 2, 3, 1]\n[[watch]]",
-       "seek.marker: is not for a job with turns"},
+       "seek.marker.at: must be 1, 2, 1, 2 beside turns"},
+      {"[[watch]]", "[seek]\nturns = true\nplace = [-7, -435]\n[seek.marker]\nfrom = 1\nat = [1, 2, 1, 2]\n[[watch]]",
+       "seek.marker: is not for a job with a place"},
       {"[\"looks\", \"changed:1\"]", "[\"marker:1\"]", "step[1].expect: asks for a list's marker, and there is no [seek.marker]"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},

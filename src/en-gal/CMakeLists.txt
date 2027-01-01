@@ -75,6 +75,7 @@ set(EN_GAL_GAME_SOURCES
   src/lodestar_small.cpp
   src/lodestar_points.cpp
   src/lodestar_turns.cpp
+  src/lodestar_uses.cpp
   src/lodestar_words.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
@@ -142,6 +143,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_small.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_points.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_turns.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_uses.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout_look.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_task.cpp

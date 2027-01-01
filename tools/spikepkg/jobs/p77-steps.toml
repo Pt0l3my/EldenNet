@@ -1,0 +1,116 @@
+# Package 77, third job: two readings that stand beside each other, on one ride.
+#   1. The compass's place in the picture, looked for by its two numbers, in every measure and from every corner a picture is
+#      counted from. Rounds 69 and 70 looked in twentieths and pixels from the middle and the upper left alone, and the room
+#      for the objects was full. This one looks into all it meets, which is why it takes more than two minutes standing still.
+#   2. Real steps (the owner's "Look for real steps", 2026-12-28): how a human body turns on its feet. The player's own quick
+#      turns, slow and fast, to either side; and two human fighters who circle each other. Of each, at every look: which way
+#      the body faces (part 13), the number of what it does (part 3), and what was asked of it (part 16).
+# Whom and where: the players' wiki (its pages on Bloody Finger Nerijus and Bloody Finger Hunter Yura), read 2026-12-28, a
+# lead until the round shows it: he invades once in a journey, in the ravine that leads north-east from Agheel Lake, and Yura
+# comes to help. Reading alone.
+schema = 1
+id = "p77-steps"
+what = "the compass's place, and how a body turns"
+
+[seek]
+turns = true
+place = [-7, -435]
+uses = [0x1068, 0x1070, 0x1074]
+fields = ["animation.number", "hud_leads.compass_on", "hud_leads.compass_heading", "menus.open_kinds"]
+
+[[watch]]
+object = "parts"
+span = 0x100
+part = 3
+
+[[watch]]
+object = "parts"
+span = 0x400
+part = 13
+
+[[watch]]
+object = "parts"
+span = 0x200
+part = 16
+
+[[watch]]
+object = "near_parts"
+span = 0x100
+part = 3
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 16
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 10 MINUTES, one short fight you may leave to somebody else. BRING: a character who has NOT yet been invaded by Bloody Finger Nerijus, at the river north of Agheel Lake: a young test character will do. WHERE: the grace The First Step, in the south-west of Limgrave. Walk a few steps off it, on foot, away from everybody. When you stand still, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "See the compass, then press Pause"
+detail = "The compass must show at the top of the screen. If it doesn't: the game's own menu, System, the line HUD, set it to On (REMEMBER how it stood). Then press Pause, and hands off for two minutes."
+button = "I see the compass"
+expect = ["looks"]
+
+[[step]]
+wait = 100
+title = "Hands off: the program looks for the place"
+detail = "Stand still and open no menu. It goes through everything behind the HUD once. The first part."
+
+[[step]]
+wait = 30
+mark = true
+title = "Hands off: the second part"
+detail = "Still hands off. This is the last long wait."
+expect = ["looks", "turned:5"]
+
+[[step]]
+do = "WALK, and turn right round: five times"
+detail = "Walk forward slowly (don't run), then press straight BACK, so that your character turns round on its feet. Walk two steps, press the other way again. Five times. Then stand still, and press Pause."
+button = "Walked and turned, five times"
+expect = ["looks", "changed:2"]
+
+[[step]]
+do = "RUN, and turn right round: five times"
+detail = "The same at the usual run: forward, then straight back. Five times. Then stand still, and press Pause."
+button = "Ran and turned, five times"
+expect = ["looks", "changed:2"]
+
+[[step]]
+do = "From standing: a quarter LEFT, five times"
+detail = "Stand quite still for two seconds. Then tap the key to the left, so short that your character only turns and hardly walks. Wait two seconds, tap left again. Five times. Then press Pause."
+button = "Turned left, five times"
+expect = ["looks", "changed:2"]
+
+[[step]]
+do = "From standing: a quarter RIGHT, five times"
+detail = "The same with the key to the right: two seconds still, one short tap. Five times. Then press Pause."
+button = "Turned right, five times"
+expect = ["looks", "changed:2"]
+
+[[step]]
+do = "Go up the river north of Agheel Lake"
+detail = "WHERE: travel to the grace Agheel Lake North. Walk down to the water and up the stream to the NORTH-EAST, on foot, into the narrow valley towards Murkwater Cave. WHO: a line on the screen says that Bloody Finger Nerijus has invaded; soon Yura comes to help you. When you see one of the two, press Pause. Nobody by the cave? Type NOBODY in a note (Scroll Lock), then press F8 here and for the rest."
+button = "I see one of the two"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+mark = true
+title = "Stay near the two while they fight"
+detail = "Keep 5 to 15 metres from them, and keep them in view. Let YURA fight; you may just walk round them. Fight back only if he comes for you. If you die it does no harm. If the list says \"Not gathered\" here, leave it so and go on: that tells me something too."
+expect = ["looks", "changed:5"]
+
+[[step]]
+do = "It is over: press Pause"
+detail = "When Nerijus has fallen or you have, press Pause. If he follows you: walk in a circle round him first, so that he has to turn after you. Did you change the game's HUD for this job? Set it back as you had it."
+button = "The fight is over"
+expect = ["looks"]

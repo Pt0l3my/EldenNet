@@ -1,4 +1,5 @@
-# Package 76: what a talk's window is, and the heads of two people more, on one ride.
+# Package 77, first job (made as package 76's, which was never sent): what a talk's window is, and the heads of two people
+# more, on one ride.
 #   1. The window a talk opens (round 66's leads, now in the layout): another list than Kale's, a shop, and another question
 #      than Fia's, read by EldenNet's own reader: whether one is up, which class of window, how many lines or answers, which is
 #      lit, and the number of the chosen one. A question's first answer is to give 1 (Quarry's lead: 15 of 42 scripts), its
@@ -12,7 +13,7 @@
 # Whom and where: the players' wiki, read 2026-12-28, a lead until the round shows it: the merchant and Alexander are near one
 # grace, and Alexander's question comes back after a no. Reading alone.
 schema = 1
-id = "p76-visit"
+id = "p77-visit"
 what = "a merchant's list, Alexander's question, two heads"
 
 [seek]

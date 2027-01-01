@@ -16134,15 +16134,23 @@ def check_read_speaker(result, plan=13):
         hand = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] == 4]
         slots = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] < 4]
         hand_parts = [i for i, r in enumerate(tape.roots) if r["kind"] == 6 and r["part"] == 4]
-        at_hand, seated, minus = set(), set(), set()
+        # (A distance of -1 counts once it has stood for a second in all: the game makes its list anew in place, and a
+        # look into that may find one's place with another's distance, until the next look.)
+        at_hand, seated, minus, last, ms = set(), set(), {}, set(), 0
         for record in tape.records():
-            if record[0] == tool.AT and record[2] != 0:
+            if record[0] == tool.LOOK:
+                for one in last:
+                    minus[one] = minus.get(one, 0) + record[1] - ms
+                ms = record[1]
+            elif record[0] == tool.AT and record[2] != 0:
                 if hand and record[1] == hand[0]:
                     at_hand.add(record[2])
                 elif record[1] in slots:
                     seated.add(record[2])
             elif record[0] == tool.NEAR:
-                minus |= {n[1] for n in record[1] if n[4] < 0}
+                last = {n[1] for n in record[1] if n[4] < 0}
+        print("    a distance of -1: %s ms" % sorted(minus.values()))
+        minus = {one for one, stood in minus.items() if stood >= 1000}
         need(len(hand) == 1 and len(slots) == 4 and len(hand_parts) == 32,
              "the hand's roots: %s, the near slots %s, the hand's parts %d" % (hand, slots, len(hand_parts)), failures)
         need(len(at_hand) == min(shape_talks(plan), 2) and at_hand == minus and minus <= seated,
@@ -16597,6 +16605,31 @@ def read_compass_gal(gal):
     board's number where --own-menu moves it."""
     read_foes_gal(gal)
     compass_fields(gal)
+
+
+def read_drawn_gal(gal):
+    """Package 77's: package 70's, with the byte that says a menu is up."""
+    read_foes_gal(gal)
+    compass_fields(gal, 'compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }\n')
+
+
+def read_steps_gal(gal):
+    """Package 77's second job's: the first's, and the part that moves a body at the holder's 0x68, as the game's own table
+    has it (--quick-turns), with the body's heading, twice."""
+    read_drawn_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    turn = 'turn = { off = 0x0, ty = "vec4f", group = "world" }'
+    for old, new in (('[class.character_parts]\ncopy_size = 0x58\n', '[class.character_parts]\ncopy_size = 0x70\n'),
+                     ('motion = { off = 0x10, ty = "ptr", group = "world" }', 'motion = { off = 0x68, ty = "ptr", group = "world" }'),
+                     (turn, turn + ', turns = { off = 0x0, ty = "array", elem = "turn", len = 2, stride = 0x10, '
+                                   'group = "world", status = "lead" }')):
+        assert body.count(old) == 1, old
+        body = body.replace(old, new, 1)
+    body += '\n[class.turn]\ncopy_size = 0x10\nstatus = "lead"\n'
+    with open(layout, "w") as f:
+        f.write(body)
 
 
 def compass_fields(gal, more=""):
@@ -19196,7 +19229,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p76-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19229,16 +19262,18 @@ def check_job_run(result, folder, text, gathered):
     return failures
 
 
-def check_read_job(file, more):
+def check_read_job(file, more, gathered=None):
     """A focused job, run with its start file's own arguments from a folder laid out as the package's: read by the
     launcher and again by the DLL, from the copy in the run's folder; its tasks, marks and answers; its report (clean
     by lint), its tape (none for a job that watches nothing), its pictures and its logs in the job's own folder and
     nothing of it in the probe's; a moment for each press, with a picture of it where the system page was not up; and
-    the contact sheet by the start file's own second command. `more`: the job's own checks."""
+    the contact sheet by the start file's own second command. `more`: the job's own checks. `gathered`: how each mark
+    is answered, where this game makes the job end otherwise than JOB_GATHERED has it."""
+    want_gathered = gathered or JOB_GATHERED[file]
     def check(result):
         text, sha, parsed = PACKAGE.read_job(file)
         job = "job-" + file
-        marks = len(JOB_GATHERED[file])
+        marks = len(want_gathered)
         failures = any_line(result, "ELDENNET", "read", stage="plan", plan=24, known=1)
         failures += any_line(result, "LAUNCHER", "job", ok=1, id=file, marks=marks)
         failures += any_line(result, "LAUNCHER", "job", folder=1, id=file, again=0)
@@ -19276,7 +19311,7 @@ def check_read_job(file, more):
         if parsed.get("seek", {}).get("turns") or parsed.get("seek", {}).get("marker"):
             want_files.add("lodestar-turns.bin")
         # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
-        if 2 in JOB_GATHERED[file]:
+        if 2 in want_gathered:
             want_files.add("notes.txt")
         need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
         code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
@@ -19303,7 +19338,7 @@ def check_read_job(file, more):
             need(len(by) > marks - 1 and all(n > 0 for n in by[1:marks]) and tape.get("tape_held") == 0 and
                  tape.get("tape_full") is False and tape.get("tape_done") is True and tape.get("guards_broken") == 0,
                  "the tape: looks %s held %s done %s" % (by, tape.get("tape_held"), tape.get("tape_done")), failures)
-        failures += check_job_run(result, folder, text.decode(), JOB_GATHERED[file])
+        failures += check_job_run(result, folder, text.decode(), want_gathered)
         # The contact sheet, by the start file's second command: the job's folder by its id. (Here the folder of
         # the probe is named: the launcher's is the case's own, not the prefix's.)
         code, out, err = run_engine(result.args, result.env,
@@ -20297,6 +20332,119 @@ def job_compass(result, d, foes, pictured, folder):
     return failures + check_pack(result, "p70-compass", folder)
 
 
+def compass_users(result):
+    """Which of the program's functions use the compass's three places: the stand-in sets all three in one function, which
+    the log tells with each place, how it is used and of how many bytes; and a caller at least of one of those told."""
+    lines = [{k: e.get(k) for k in ("stage", "fn", "kind", "place", "how", "size", "bytes", "calls", "together", "sets", "part", "told")}
+             for e in result.events("ELDENNET", "read") if e.get("stage") in ("uses", "user", "use", "caller", "uses_told")]
+    told = [e for e in lines if e["stage"] == "uses"]
+    by, kinds = {}, {}
+    for e in lines:
+        if e["stage"] == "use":
+            by.setdefault(e["fn"], set()).add((int(e["place"], 16), e["how"], int(e["size"])))
+        elif e["stage"] == "user":
+            kinds.setdefault(e["kind"], []).append(e["fn"])
+    print("    uses: %s, %s" % (told[:1], {fn: sorted(u for u in uses if 0x1060 <= u[0] < 0x1080) for fn, uses in by.items()}))
+    failures = []
+    need(len(told) == 1 and int(told[0]["told"]) == len(by) >= 1 and
+         all(len(kinds.get(kind, [])) == min(int(told[0][kind]), 256) for kind in ("together", "sets", "part")),
+         "the functions told: %s of %s" % (told, kinds), failures)
+    need([e["stage"] for e in lines[-1:]] == ["uses_told"], "the telling did not come to its end: %s" % lines[-1:], failures)
+    need(any({(0x1068, "writes", 1), (0x1070, "writes", 1), (0x1074, "writes", 4)} <= by.get(fn, set())
+             for fn in kinds.get("together", [])), "no function sets the three: %s" % by, failures)
+    return failures
+
+
+def job_drawn(result, d, foes, pictured, folder):
+    """What draws the compass (package 77): the view's search comes to its five stages as in package 70 and tells the strip;
+    then the HUD is set to On, Off, On and Off, and over the same objects the search finds the strip's bit and its share,
+    which went with it each time, by the strip's own way, and tells how each went on: with the HUD, and with the map."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p77-compass")[0].decode())
+    failures += compass_users(result)
+    tool, path = tape_tool("turns")
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode != 0:
+        return failures
+    with open(file, "rb") as f:
+        data = f.read()
+    told, f = d.get("view_turns") or {}, tool.File(data)
+    counts = {k: v for k, v in told.items() if not isinstance(v, list)}
+    need(f.schema == 4 and told.get("turn_bytes") == len(data) and told.get("turn_stage") == 10 and told.get("turn_missed") is False and
+         told.get("turn_full") is False and told.get("turn_again") == 0, "the search's counts: %s" % counts, failures)
+    print("    turns: stages %s, %d numbers" % ({s: t / 1000 for s, t in f.stages.items()}, len(f.numbers)))
+    if f.before is None:
+        return failures + ["the switch's search never began"]
+    turned, _, passes = f.before
+    need([p[0] for p in passes] == [1, 2, 3, 4] and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 1.0), (4, 2.0)],
+         "the passes: %s, then %s" % (passes, f.passes), failures)
+    need(len([n for n in turned if (f.way(n.node), n.offset, n.form) == (STRIP_ROAD, STRIP_AT, 0)]) == 1,
+         "the strip's place is not told once: %s" % [(f.way(n.node), n.offset) for n in turned][:12], failures)
+    by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
+    print("    with the HUD: %s" % [(k, list(n.read), n.values[:8]) for k, n in sorted(by.items())][:12])
+    for what, key in (("bit", (STRIP_ROAD, 0x30, 6)), ("share", (STRIP_ROAD, 0x34, 0))):
+        need(key in by, "the strip's %s is not told: %s" % (what, sorted(by)[:12]), failures)
+    need(pictured == list(range(1, 13)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p77-compass", folder)
+
+
+# --quick-turns for package 77's second job, in tenths of a second of the world: one span of a second in the middle of each
+# of the four steps in which the player is to turn.
+QUICK_TURNS = [210, 220, 260, 270, 310, 320, 360, 370]
+
+
+def kept_turns(path):
+    """What the tape has of a body that turns quickly: the heading, twice, and the place of the player and of the four near
+    are kept at every look, whatever they do, and so the heading's numbers follow each other without a gap."""
+    failures = []
+    tool, _ = load_tape_tool()
+    with open(path, "rb") as f:
+        data = f.read()
+    tape = tool.Tape(data)
+    for _ in tape.records():
+        pass
+    # (The job's own come first; the round's own reading of the player's place follows them.)
+    moves = [k for k, r in enumerate(tape.roots)
+             if (r["kind"], r["part"]) == (2, 13) or (r["kind"], r["offset"]) == (6, 13)][:5]
+    need(len(moves) == 5 and all({(0, 0x20), (0x20, 12)} <= set(tape.targets[k].keeps) for k in moves),
+         "the words kept of what moves a body: %s" % [(k, tape.targets[k].keeps) for k in moves], failures)
+    player = [k for k in moves if tape.roots[k]["kind"] == 2]
+    for word in (0x4, 0xC, 0x14, 0x1C) if player else ():
+        rows = tool.field_series(data, player[0], word)
+        need(not any(r[4] for r in rows), "the heading's word 0x%x was given up as noise" % word, failures)
+        bursts = []  # the looks in which it changed, by turn
+        for ms in (r[1] for r in rows[1:]):
+            if not bursts or ms - bursts[-1][-1] > 1000:
+                bursts.append([])
+            bursts[-1].append(ms)
+        need(len(bursts) == len(QUICK_TURNS) // 2 and all(len(b) >= 25 for b in bursts),
+             "the heading's word 0x%x: its turns' values %s" % (word, [len(b) for b in bursts]), failures)
+    return failures
+
+
+def job_steps(result, d, foes, pictured, folder):
+    """The compass's place and a body's turns (package 77): the search looks into all it meets and finds the one object that
+    holds the place, by both numbers, 16 bytes apart; and the tape has the parts of the player and of those near that say
+    which way a body faces, what it does and what was asked of it."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p77-steps")[0].decode())
+    failures += compass_users(result)
+    tool, path = tape_tool("turns")
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode == 0:
+        with open(file, "rb") as f:
+            f = tool.File(f.read())
+        told = d.get("view_turns") or {}
+        need(told.get("turn_places") == len(f.places) == 1 and told.get("turn_stage") == 5 and told.get("turn_full") is False,
+             "the search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+        need([(f.way(p[0]), *p[1:]) for p in f.places] == [(STRIP_ROAD[:3], 0x8C, 0x9C, 0, 1)], "the place: %s" % f.places, failures)
+    failures += kept_turns(os.path.join(folder, "lodestar-tape.bin"))
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p77-steps", folder)
+
+
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
 # the mark; the head's joint; and the mark's place.
 STANCE_ROAD = (0x3B0, 0x1D8, 0x28)  # --joints: from the body to its bones in the world, 48 bytes each
@@ -20428,8 +20576,8 @@ def job_visit(result, d, foes, pictured, folder):
     """The visit (package 76): EldenNet's own reader tells a talk's window by its class, whether one is up, a list's lines and
     a question's answers with the lit one, and the number of the chosen: the shop's, leaving's, both answers'. And
     where the heads are of the two whom the file names by their npc rows: nobody else is walked, nor is the player."""
-    failures = job_heads("p76-visit", 15, (44909310, 20109010))(result, d, foes, pictured, folder)
-    _, stands = job_fields(d, PACKAGE.read_job("p76-visit")[0].decode())
+    failures = job_heads("p77-visit", 15, (44909310, 20109010))(result, d, foes, pictured, folder)
+    _, stands = job_fields(d, PACKAGE.read_job("p77-visit")[0].decode())
 
     def told(name):
         """A field's values in turn, each once however long it stood."""
@@ -20461,10 +20609,16 @@ JOB_CASES = {
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
     # asked again by its first.)
-    "p76-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
+    "p77-visit": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901", "--near-rows", "60600010,44909310,20109010", "--list-marker",
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
+    # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
+    # thirteenth's and as it was in the fifteenth's; the map is up in the last.)
+    "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
+                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "5850,5910"], 7600, job_drawn),
+    "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1",
+                        "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--own-menu", "2870,2930"], 5400, job_compass),
@@ -20571,7 +20725,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p76-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -20591,7 +20745,9 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job.startswith("p76-") else read_foes_gal,
+                                  read_window_gal if job == "p77-visit" else
+                                  read_steps_gal if job == "p77-steps" else read_drawn_gal if job.startswith("p77-") else
+                                  read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
@@ -21679,10 +21835,31 @@ def check_switch_end(result):
     return failures
 
 
-for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SWITCH_ONCE, check_switch_end)):
+def check_switch_early(result):
+    """The End key, struck once the file that writes is there and before the first change (round 69; the changes begin some
+    sixteen seconds after the start): the compass never goes, both logs and the console say why,
+    and no step that was to change something says that it was gathered."""
+    failures = any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    failures += any_line(result, "ELDENNET", "read", stage="trial_stopped", by="key")
+    failures += any_line(result, "LAUNCHER", "trial", stopped=1, by="key")
+    need("STOPPED by the End key" in result.out, "the console doesn't say so: %s" % result.out[-400:], failures)
+    said = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
+    got = [(said[-1] >> 2 * m) & 3 for m in range(5)] if said else None
+    need(got == [1, 2, 1, 2, 1], "gathered: %s" % got, failures)
+    told, spans, _ = trial_report(result, failures)
+    need(told.get("trial_stopped") is True and not told.get("trial_switches"), "the key: stopped %s, %s" % (
+        told.get("trial_stopped"), told.get("trial_switches")), failures)
+    need(spans and not any(s["opened"] for s in spans), "the steps: %s" % spans, failures)
+    seen = compass_drawn(result)
+    need([s[0] for s in seen] in ([1], [0, 1]), "by the game's own word: %s" % seen, failures)
+    return failures
+
+
+for _name, _how, _check in (("each", SWITCH_EACH, check_switch_each), ("end", SWITCH_ONCE, check_switch_end),
+                            ("early", SWITCH_ONCE, check_switch_early)):
     case("launcher-eldennet-trial-compass-" + _name,
          trial_args(TRIAL_COMPASS, "--view-turns", "0,100", "--compass-switch", _how,
-                    *(["--end-on-change", "30"] if _name == "end" else [])),
+                    *(["--end-on-change", "30"] if _name == "end" else ["--press-keys", "840:end"] if _name == "early" else [])),
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
          prepare=install_trial(TRIAL_COMPASS, gal=switch_gal), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
 
@@ -21960,14 +22137,16 @@ for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
          program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=job_env(_job), timeout=300, cwd="{case}",
          prepare=install_trial(None, job=_job, gal=TRIAL_GAL.get(_job)), check=check_read_job(_job, _more),
          what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
-for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none", job_trial_no_sound, no_silent_game)):
+# (Without a silent sound none of the three changes comes, and none of their steps may say that it was gathered.)
+for _name, _more, _game, _gathered in (("mute", job_trial_mute, silent_game, None),
+                                       ("mute-none", job_trial_no_sound, no_silent_game, [1, 1, 1, 1, 2, 2, 2, 1])):
     case("launcher-eldennet-trial-" + _name,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line("p69-mute", "eldennet-launcher.exe") + ["--read-pace-s", "8"] + PACE_MS +
          game(*JOB_GAME, *talk_of((8, 16, 32, 40, 48, 56)), "--close-window-at", "5000", frames=5120),
          program="{launcher}", needs=EN_TRIAL_NEEDS + ("devkit_child",), toolchains=("clang-cl",),
          env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
-         prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more),
+         prepare=install_trial(None, job="p69-mute", more=_game), check=check_read_job("p69-mute", _more, _gathered),
          what="the package of the trials' job p69-mute, by its start file's own line: %s" % " ".join(_more.__doc__.split()))
 case("launcher-eldennet-trial-list",
      LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
