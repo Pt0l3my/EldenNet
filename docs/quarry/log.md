@@ -3586,3 +3586,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The two calls:** 17 hands over one text, the question's, and its answers are always 1 and 2, with no words. 19 with 20 hands over a text for each answer. So answers in words of the person's own are a list to the game too, and LIKELY the call alone decides the window.
 - **DataPiler's counts don't say whose a question is** (DP58). EldenNet's own log does, once somebody talks to him with a build from `wip/b38`.
 - **Later (2027-01-01, Lodestar 84):** the owner's picture showed two answers in words of Alexander's own, each another text. So his question is LIKELY made with 19 and 20, and EldenNet's matching takes it as it stands. Fia's question of round 66 came in the question's own window; which call made it isn't known, since the counts don't say whose a question is.
+
+### y1.232 A list that the way doesn't lead to was trusted enough to choose from
+
+`2027-01-01` · FACT (made-up talks) · `#devkit` `#talk` · refs: O286; K1431.3, ESR44, ESQ79, QY352; `test/box-in-list` 0b0d2fa7f
+
+- **How it was found:** Engine asked for a hole in the plan to look for a plain yes or no in a list's window too. 20,000 made-up talks with 120,000 windows were played as a script would, and what EldenNet takes for certain (`whole`) was held against what stood there.
+- **The plan's hole:** a plain question has always two answers, so each list of two lines that was read wrongly looks like one. Where the game shows a line less than the reader believes, in one list of six, 1,648 windows were wrong and certain, against 1,257 without the plan.
+- **The larger one, in the code before it:** where the way is known and no list on it fits, the only other list with so many lines was taken, and called certain. But that shows that something was read wrongly. With the rule that such a one is told and never chosen from, 530 are left of 1,648. With plain questions in a list's window by hand as well, 275.
+- **What it costs:** nothing of the right ones by the way's rule, and 5 in 100 by both with the plan (57,589 to 54,805), where the reader has everything. There none was wrong in any of the ways, as long as plain questions have a window of their own.
+- **Not touched by it:** `features.game_answers` is off up to prealpha.24, and nothing chooses yet. The shares are of talks made by chance, not of the game's.
