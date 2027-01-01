@@ -79,6 +79,17 @@ back = [
 # the line doesn't speak of such places at large as well ("many tombs like the Unsightly Catacombs").
 whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "gaol", "grotto", "ruins"]
 
+# What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who
+# guards "the gate", Ranni doesn't speak of Limgrave's. Not so in the regions of `every_land_but`: the Hold has no such thing of its own,
+# and Stormhill is the north of Limgrave. "Castle" isn't among them: where no castle stands, it is Stormveil they mean.
+every_land = [
+  "gate", "bridge", "fort", "tower", "church", "shack", "hut", "village", "town", "city", "camp", "soldiers",
+  "road", "hill", "cliff", "woods", "forest", "river", "gorge", "lake", "shore", "beach", "coast", "tide",
+  "boat", "carriage", "wagon", "wolf", "howl", "howling", "beast", "troll", "ogre", "robber", "robbed", "shelter",
+  "inn", "food", "storm", "gale", "windy", "north", "south", "east", "west", "north-east", "north-west",
+]
+every_land_but = ["roundtable", "stormhill"]
+
 # A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
 # by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
 described = 3

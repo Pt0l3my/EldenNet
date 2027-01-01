@@ -114,4 +114,4 @@ journey_fell = "He died where he had hidden, in the village of his people."
 [stages.seed]                       # P28 §4: he knows who stands there
 greet  = ["Ah... it is you.", "You came back.", "Is it safe?"]
 [stages.self]
-seeks = ["Have his half of the token kept from the destroyers, and brought to Latenna"]
+seeks = ["Have his medallion half kept from the destroyers, and brought to Latenna"]

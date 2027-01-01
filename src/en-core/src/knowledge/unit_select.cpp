@@ -143,6 +143,23 @@ std::vector<std::string> pointed_things(std::span<const std::string> words, cons
   return out;
 }
 
+// Whether a line goes back to what the speaker told of: "the castle you spoke of", "which gate did you mention?". Not
+// so "Can you tell me who guards the gate?", which asks.
+bool told_before(std::span<const std::string> words) {
+  static constexpr auto kTold = std::to_array<std::string_view>(
+      {"meant", "mentioned", "said", "spoke", "talked", "told"});
+  static constexpr auto kDidTell = std::to_array<std::string_view>({"mean", "mention", "say", "speak", "talk", "tell"});
+  const auto one_of = [](const auto& list, const std::string& w) {
+    return std::find(list.begin(), list.end(), w) != list.end();
+  };
+  for (std::size_t at = 0; at + 1 < words.size(); ++at) {
+    if (words[at] != "you") continue;
+    if (one_of(kTold, words[at + 1])) return true;
+    if (at > 0 && words[at - 1] == "did" && one_of(kDidTell, words[at + 1])) return true;
+  }
+  return false;
+}
+
 // A record's title within a sentence.
 std::string sentence_title(std::string title) {
   if (title.rfind("The ", 0) == 0) title[0] = 't';
@@ -759,7 +776,7 @@ void Knowledge::index_names() {
     }
     words(a.topic);
   }
-  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_}) {
+  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_, &every_land_}) {
     for (const std::vector<std::string>& p : *phrases) {
       for (const std::string& w : p) spelling_.add_known(w);
     }
@@ -1275,6 +1292,21 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     return thing.size() == 1 && !spelling_.is_name(thing.front()) &&
            std::any_of(pointed.begin(), pointed.end(), [&](const Spoken& p) { return p.holds(thing); });
   };
+  // "The gate" and "the bridge" stand in every land (Lore's B220): one who is asked about them in a land whose own the
+  // library doesn't tell of has nothing to say of them, and never speaks of another land's. `every_land_but` names the
+  // regions that this leaves out.
+  const auto is_said = [&](const std::vector<std::string>& p) {
+    return newest.holds(p) ||
+           std::any_of(before.begin(), before.end(), [&p](const Spoken& o) { return o.holds(p); });
+  };
+  const bool left_out =
+      !fs.region || std::find(every_land_but_.begin(), every_land_but_.end(), *fs.region) != every_land_but_.end();
+  const bool of_every = !ground.empty() && !left_out && !told_before(newest.words) &&
+                        std::any_of(every_land_.begin(), every_land_.end(), is_said);
+  const auto is_every = [&](const Term& t) {
+    return of_every && std::any_of(every_land_.begin(), every_land_.end(),
+                                   [&t](const std::vector<std::string>& p) { return same_phrase(p, t.words); });
+  };
   std::vector<const Term*> at_hand;
   if (!ground.empty()) {
     each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>& near_words, bool here_too) {
@@ -1315,7 +1347,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     return most;
   };
   // Most talk names nothing that stands in the land, and nobody there: then no words count otherwise than they did.
-  bool on_ground = !at_hand.empty() || !pointed.empty();
+  bool on_ground = !at_hand.empty() || !pointed.empty() || of_every;
   const bool of_people = std::any_of(open.begin(), open.end(), [&](const OpenUnit& u) { return of_person(u) > 0; });
   bool elsewhere = false;  // the talk is of another land
   if (on_ground || of_people) {
@@ -1361,7 +1393,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (!in_land(u.subjects)) {
       return said(u.topics, [&](const Term& t) {
         const auto within = [&](const Term* h) { return phrase_in(t.words, h->words); };
-        return std::any_of(at_hand.begin(), at_hand.end(), within) || is_pointed(t);
+        return std::any_of(at_hand.begin(), at_hand.end(), within) || is_pointed(t) || is_every(t);
       });
     }
     int s = said(u.topics, none_out);

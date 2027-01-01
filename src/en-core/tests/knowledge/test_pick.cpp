@@ -981,6 +981,65 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
 }
 
+TEST_CASE("B220: a word for what stands in every land finds no place of another by itself") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) {
+          f.text = "schema = 1\nnames = [\"greykeep\"]\n" + words +
+                   "\n[[alias]]\nsays = [\"wolves\"]\ntopic = \"wolf\"\n";
+        }
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"keep\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow_legacy.greykeep\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::string base = "at = \"limgrave\"\n";
+        const std::size_t from = f.text.find(base);
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, base.size(), "at = \"here\"\n");
+      }
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       std::string("schema = 1\n[[entry]]\nid = \"lore.places.shadow_legacy.greykeep\"\n") +
+                           "audience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n" +
+                           "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" +
+                           "topics = [\"greykeep\", \"gate\", \"wolf\", \"warden\", \"gate of horn\"]\n" +
+                           "text = \"A keep of grey stone.\"\n",
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto comes = [](const UnitsWorld& w, std::vector<std::string> player, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!region.empty()) fs.region = region;
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      return all.find("lore.places.shadow_legacy.greykeep=") != std::string::npos;
+    });
+  };
+  const UnitsWorld w = world("every_land = [\"gate\", \"wolf\"]\nevery_land_but = [\"roundtable\"]\n");
+  const UnitsWorld without = world("");
+  for (const char* line : {"Who guards the gate?", "Are there wolves here?", "Can you tell me who guards the gate?"}) {
+    CAPTURE(line);
+    CHECK_FALSE(comes(w, {line}, "snowfield"));
+    CHECK(comes(w, {line}, "shadow_legacy"));  // its own land
+    CHECK(comes(w, {line}, ""));               // the land isn't known
+    CHECK(comes(w, {line}, "roundtable"));     // a region the rule leaves out
+    CHECK(comes(without, {line}, "snowfield"));
+  }
+  CHECK_FALSE(comes(w, {"Who guards the gate?", "And who else?"}, "snowfield"));  // nor by a line before
+  // By its name, by a longer phrase, by another word, or as what the speaker told of, it is found as it was.
+  CHECK(comes(w, {"Who guards the gate of the Greykeep?"}, "snowfield"));
+  CHECK(comes(w, {"Have you been to the Greykeep?", "Who guards the gate?"}, "snowfield"));
+  CHECK(comes(w, {"Where is the gate of horn?"}, "snowfield"));
+  CHECK(comes(w, {"Who is the warden?"}, "snowfield"));
+  CHECK(comes(w, {"Where is the gate you spoke of?"}, "snowfield"));
+  CHECK(comes(w, {"Which gate did you mention?"}, "snowfield"));
+}
+
 TEST_CASE("B159: no place of another land comes along beside what is pointed at") {
   // A line on turrets in general, told everywhere, that leads to a keep in one land.
   const auto entry = [](const std::string& id, const std::string& topics, const std::string& more,

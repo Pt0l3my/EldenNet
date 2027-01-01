@@ -186,7 +186,7 @@ greet  = ["I am here.", "You called.", "Onward, then."]
 what_they_are = "An archer of the Albinaurics, grave and of few words, who has become a spirit to go with this Tarnished."
 role = "the spirit of an Albinauric archer"
 personality = "Grave, courteous and spare with words to this Tarnished, whom she trusts. Cold to any other."
-seeks = ["Have the token's other half found, and be brought to the far north"]
+seeks = ["Have the medallion's other half found, and be brought to the far north"]
 does = ["go"]                       # carried along (B148)
 
 [[stages]]

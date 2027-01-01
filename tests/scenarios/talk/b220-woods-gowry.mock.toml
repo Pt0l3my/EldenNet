@@ -1,0 +1,18 @@
+# The replies of b220-woods-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Nothing that I would walk to, at my age."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will have to ask somebody with the key."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have only heard of it."
+first_token_ms = 600
+chunk_ms = 40
