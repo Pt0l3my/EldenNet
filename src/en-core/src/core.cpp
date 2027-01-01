@@ -519,6 +519,8 @@ void Core::take_content(ContentParts parts) {
   barks_.clear();
   barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
+  question_.clear();
+  turning_.clear();
   callout_.clear();
   heard_.clear();
   deeds_.clear();
@@ -752,6 +754,10 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
           if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
+          question_.clear();
+          turning_.clear();
+          rows_watch_.clear();
+          game_talk_with_ = {};
           callout_.clear();
           heard_.clear();     // nor what was heard
           deeds_.clear();     // or seen
@@ -913,6 +919,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   const proto::UiEvent* bark_ui = nullptr;  // the bark scheduler's own: BarkShown and BarkDropped
   const proto::UiEvent* own_ui = nullptr;   // an own line's page shown (no conversation)
   const proto::UiEvent* callout_ui = nullptr;  // the call-out's box's (callout.hpp)
+  const proto::UiEvent* question_ui = nullptr;  // the box's over the game's own question (game_question.hpp)
   const proto::LlmEvent* llm = nullptr;
   const proto::LlmEvent* own_llm = nullptr;  // an own line's call
   std::visit(Overloaded{
@@ -959,6 +966,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                    } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
                               p != nullptr && p->page.conv == 0) {
                      own_ui = &e;  // an own line's page: no conversation's
+                   } else if (question_.takes(e, std::max(now, clock_))) {
+                     question_ui = &e;
                    } else if (callout_.takes(e, std::max(now, clock_))) {
                      callout_ui = &e;
                    } else {
@@ -1038,6 +1047,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                    rows_ = std::move(r.rows);
                    rows_->rows = offered(std::move(rows_->rows));
                  },
+                 [&](CoreInput::Question& q) {
+                   question_.known(q.body.raw != 0 ? std::optional(std::move(q)) : std::nullopt);
+                 },
+                 [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1078,9 +1091,11 @@ Outputs Core::step(CoreInput input, Mono now) {
   if (snapshot != nullptr) {
     auto& held = std::get<std::unique_ptr<proto::WorldSnapshot>>(input.payload);
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
+    follow_game_talk(at);
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
+  run_turning(at, snapshot != nullptr, out);
   if (was == Phase::InWorld && state_.phase == Phase::Title) {
     // Out of the world with no loading screen between: a talk ended just above, and its end is in the file, with the
     // stage it was held at, before the file closes and the flags are forgotten. The game shows one, so a talk ends a
@@ -1096,10 +1111,13 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   // Before the barks, for a page of its own keeps theirs waiting; let go with them when either fails.
   const bool remarks = contain(Part::Remarks, at, out, [&] {
+    run_question(at, question_ui, own_ui, own_llm, out);
     run_taken(at, own_ui, own_llm, out);
     run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out);
   });
   if (!remarks) {
+    question_.clear();
+    out.choose.reset();
     taken_.clear();
     out.hide_lines.clear();
     barks_.clear();
@@ -1387,7 +1405,7 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
     in.talking = who ? directory_.find(*who) : std::nullopt;
     if (!in.talking) in.talking = directory_.size();  // someone the content has no more
   }
-  in.other = callout_.busy() || augur_.world().world().native_talk_since.has_value();
+  in.other = callout_.busy() || question_.busy() || augur_.world().world().native_talk_since.has_value();
   in.fight = conversation_.danger();
   // She comes only where a line of hers could be said now: a model to say it, and the game as in play.
   const auto quiet = conversation_.barks_quiet_until();
@@ -1793,7 +1811,7 @@ void Core::run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext&
     conversation_.box_elsewhere();
     in.world.epoch = conversation_.epoch();
   }
-  in.world.conversation_open = in.world.conversation_open || callout_.busy();
+  in.world.conversation_open = in.world.conversation_open || callout_.busy() || question_.busy();
   in.world.quiet_until = std::max(in.world.quiet_until, callout_.quiet_until());  // none is before every time
   callout_.show(out.ui);
   if (co.notice) conversation_.notice(co.notice->cls, co.notice->level, std::move(co.notice->text), in.world.now.mono);
@@ -1864,7 +1882,6 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
-  w.goods_screen = behaviour_.goods_screen;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
@@ -1958,10 +1975,15 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
 }
 
-// Whose own list is wanted now (O285): the partner's while a talk is open, else that of the one the talk key would open
-// on. What is known of anybody else's is let go: it may have changed by the time they are asked again.
+// Whose own list is wanted now (O285): the one's with whom a talk of the game's runs, the partner's while a talk of
+// ours is open, else that of the one the talk key would open on. What is known of anybody else's is let go: it may have
+// changed by the time they are asked again.
 void Core::want_rows(Outputs& out) {
-  if (behaviour_.features.offers && content_loaded_ && state_.phase == Phase::InWorld) {
+  const Features& f = behaviour_.features;
+  const bool here = content_loaded_ && state_.phase == Phase::InWorld;
+  if (here && (f.offers || f.game_answers) && game_talk_with_.raw != 0) {
+    out.rows_want = game_talk_with_;  // the game's own talk: its list and its questions, whoever began it
+  } else if (here && f.offers) {
     if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
       out.rows_want = body;
     } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
@@ -2039,6 +2061,30 @@ Pose Core::pose_of(const proto::Chr& c) const {
   if (!content_loaded_ || c.dead || c.noticed.value_or(false)) return Pose::Stands;
   const auto bound = directory_.index().resolve(c);
   return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
+}
+
+void Core::run_turning(Mono at, bool fresh, Outputs& out) {
+  Turning::In in;
+  in.now = at;
+  if (fresh && last_) in.fresh = last_.get();
+  const proto::ConvState talk = conversation_.state();
+  if (talk != proto::ConvState::Closed && talk != proto::ConvState::Ending && conversation_.body().raw != 0) {
+    in.partner = conversation_.body();
+  }
+  in.calm = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && !conversation_.danger() &&
+            !scene_.on() && game_talk_with_.raw == 0;
+  // A line of the game's own from the one who is turned, whoever began it: its talk may turn them itself.
+  if (last_ && last_->ui.talk_speaker) {
+    const proto::ChrHandle says = *last_->ui.talk_speaker;
+    const std::optional<TurnOrder>& held = turning_.order();
+    in.calm = in.calm && !(held && held->body == says) && !(in.partner && *in.partner == says);
+  }
+  if (in.partner && last_ && last_->player && !last_->player->riding) {
+    for (const proto::Chr& c : last_->chars) {
+      if (c.handle == *in.partner) in.free = pose_of(c) == Pose::Free;
+    }
+  }
+  out.turn = turning_.step(in);
 }
 
 std::optional<float> Core::height_of(const proto::Chr& c) const noexcept {
@@ -2476,6 +2522,12 @@ void Core::run_memory(Mono at, Outputs& out) {
   if (const std::optional<augur::Mono>& blow = augur_.world().last_combat_signal(); calm_since_ && blow) {
     calm_since_ = std::max(*calm_since_, *blow);
   }
+  // A lived record that waits to be asked for once more gives way to a talk's own memory: it is due still, and its quiet
+  // moment comes again.
+  if (memory_run_ && memory_run_->lived && memory_run_->retry_at && calm_since_ && at >= *calm_since_ + 10000 &&
+      !store_.runnable().empty()) {
+    memory_run_.reset();
+  }
   if (memory_run_) {
     if (memory_run_->retry_at && at >= *memory_run_->retry_at && calm) send_memory(at, out);
     return;
@@ -2565,7 +2617,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   // then gives way. So does it for a line somebody means to say of their own accord, and for a call-out's answer: a
   // greeting that waits behind a batch comes when the Tarnished has walked past (WHY§1841).
   const bool local_talk = net_.dialogue_local && (conversation_.state() != proto::ConvState::Closed ||
-                                                  barks_.own().busy() || callout_.busy());
+                                                  barks_.own().busy() || callout_.busy() || question_.busy());
   if (local_talk) pools_.yield(out.cancels);
   const bool allowed = out.ai_allowed && !state_.ai_paused;
   const bool fight = fighting() || (last_ && !last_->boss.bars.empty());

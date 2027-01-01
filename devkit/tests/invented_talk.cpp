@@ -178,10 +178,12 @@ Bytes talk(const std::vector<TalkMachine>& machines) {
   return b;
 }
 
-std::vector<TalkMachine> framed(std::int32_t kind) {
+std::vector<TalkMachine> framed(std::int32_t kind, std::int64_t part) {
   constexpr std::int64_t kTop = 0x7fff'ffff;
   constexpr std::int64_t kFar = 1, kDead = 3, kStruck = 5, kBroken = 12, kHelpUp = 14, kGuest = 19, kGone = 26, kFallen = 27;
-  constexpr std::int64_t kKey = 56, kLineOver = 57, kSeconds = 103;
+  constexpr std::int64_t kKey = 56, kLineOver = 57, kSeconds = 103, kLast = 202, kThere = 203;
+  constexpr std::int32_t kBegins = 119, kOver = 120;
+  constexpr int kGoesThrough = 20;
   const auto called = [](int n) { return kTop - n; };
   const auto call = [](int n, std::vector<Words> numbers = {}) {
     return TalkCall{6, static_cast<std::int32_t>(kTop - n), std::move(numbers)};
@@ -199,7 +201,7 @@ std::vector<TalkMachine> framed(std::int32_t kind) {
   };
   const auto held = [&] { return either(flag(handed(1)), both(flag(handed(2)), no(flag(handed(3))))); };
   const auto far = [&](std::int64_t metres) { return with(0x94, ask(kFar), plain(metres)); };
-  return {
+  std::vector<TalkMachine> all = {
       {1, {waits({to(1, with(0x94, ask(kSeconds), plain(1)))}),
            does({call(0)}, {to(2, is(ask(kGone), 1))}), does({call(6)}, {to(1, is(ask(kGone), 0))})}},
       {called(0), {does({call(1)}, {to(1, is(ask(kDead), 1)), to(2, is(ask(kGuest), 1))}), does({}),
@@ -208,7 +210,7 @@ std::vector<TalkMachine> framed(std::int32_t kind) {
                    does({says(plain(700))}, {to(0, is(ask(kLineOver), 1))})}},
       {called(2), {does({call(3, {plain(6000), plain(6001), plain(6000), plain(6000)})},
                         {to(2, is(came_back(), 1)), to(1, done), to(2, far(10))}),
-                   does({call(4)}, {to(2, is(came_back(), 0)), to(3, done), to(2, far(12)), to(2, is(ask(kBroken), 6))}),
+                   does({part != 0 ? call(kGoesThrough, {plain(part), plain(part)}) : call(4)}, {to(2, is(came_back(), 0)), to(3, done), to(2, far(12)), to(2, is(ask(kBroken), 6))}),
                    does({back(0)}), does({back(1)})}},
       // The key: when nothing stands in its way and a flag allows it, which is looked at again beside the key itself.
       {called(3), {waits({to(1, clear())}), waits({to(2, held())}),
@@ -222,6 +224,12 @@ std::vector<TalkMachine> framed(std::int32_t kind) {
                    does({back(0)})}},
       {called(6), {waits({to(0, is(ask(kGone), 0))})}},
   };
+  if (part == 0) return all;
+  all.push_back({called(kGoesThrough), {waits({to(1, is(ask(kThere, handed(1)), 1)), to(3)}),
+                             does({{1, kBegins, {handed(1)}}}, {to(2, with(0x95, ask(kLast), handed(0)))}), does({back(0)}),
+                             does({back(0)})}});
+  all.push_back({part, {does({call(4)}, {to(1, done)}), does({{1, kOver, {plain(part)}}, back(0)})}});
+  return all;
 }
 
 }  // namespace invented

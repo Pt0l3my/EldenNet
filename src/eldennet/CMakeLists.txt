@@ -8,10 +8,11 @@
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
-#   read for the engine (talk_read.hpp, rows_read.hpp, talk_scripts.hpp), its people's recordings (recordings.hpp), and the bigger
-#   search model as the player's choice (search_model.hpp). en-tools links
-#   it for the lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
-#   (lodestar.hpp), so that the launcher lints it without en-core.
+#   read for the engine (talk_read.hpp, rows_read.hpp, talk_scripts.hpp), its list answered for the player
+#   (line_pick.hpp), whom one talks to turned to them (facing.hpp), its people's recordings (recordings.hpp), and the
+#   bigger search model as the player's choice (search_model.hpp). en-tools links it for the lint's recording and
+#   spike_run vocabularies; the read-only round's report is en-gal's offline part's (lodestar.hpp), so that the launcher
+#   lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
 #   around en-core and en-gal. With the tests or EN_PROBE on, the same DLL is also built with the probe option
 #   (probe/eldennet.dll), which runs the read-only round.
@@ -36,6 +37,8 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/picture.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/line_pick.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/facing.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
@@ -64,6 +67,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talkevents.cpp

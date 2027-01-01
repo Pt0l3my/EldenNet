@@ -54,6 +54,9 @@ struct TalkChoices {
   };
   struct List {
     std::int64_t question = 0;  // what asks which was chosen
+    // Where in the script it is put up: the same number for the same script, whatever the flags are. Two lists that have the
+    // same are the same one, which comes up behind different answers.
+    std::uint32_t mark = 0;
     bool box = false;           // TalkChoice::always: its rows have no text, and `says` is its own
     bool first = false;         // it may come up before anything was chosen
     std::optional<std::int64_t> says;

@@ -28,6 +28,13 @@
 
 namespace en::shell {
 
+// Pictures have no note each: how many came, had nothing on them or weren't there, and the time they took. (Outside the
+// class, for clang with libstdc++ makes no optional of a class's own part while the class isn't whole.)
+struct PictureCount {
+  std::uint32_t drawn = 0, blank = 0, missing = 0;
+  std::uint64_t ms = 0, most_ms = 0;
+};
+
 class TalkScripts {
  public:
   static constexpr std::uint64_t kOpenMs = 60'000;    // for the answer to `open`, beside a game that loads
@@ -83,13 +90,8 @@ class TalkScripts {
     bool stays_again = false;                                   // the same as the last road's that had any
     std::optional<std::uint32_t> exit;                          // of a process that had ended by itself
   };
-  // Pictures have no note each: how many came, had nothing on them or weren't there, and the time they took, since this
-  // was last asked for; none when none was asked for.
-  struct Pictures {
-    std::uint32_t drawn = 0, blank = 0, missing = 0;
-    std::uint64_t ms = 0, most_ms = 0;
-  };
-  [[nodiscard]] std::optional<Pictures> take_picture_count() { return std::exchange(pictures_, std::nullopt); }
+  // Since this was last asked for; none when none was asked for.
+  [[nodiscard]] std::optional<PictureCount> take_picture_count() { return std::exchange(pictures_, std::nullopt); }
   [[nodiscard]] std::vector<Note> take_notes() { return std::exchange(notes_, {}); }
 
   [[nodiscard]] bool open() const noexcept { return reader_.open(); }
@@ -125,7 +127,7 @@ class TalkScripts {
   std::vector<HeardRows> heard_rows_;
   std::vector<HeardPicture> heard_pictures_;
   std::vector<HeardPictured> heard_pictured_;
-  std::optional<Pictures> pictures_;
+  std::optional<PictureCount> pictures_;
   std::vector<Note> notes_;
   std::vector<dk::messages::LinesFound::Stay> stays_;  // of the last road that had any
 };

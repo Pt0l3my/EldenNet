@@ -346,8 +346,11 @@ en::overlay::GameTalk talk_shown(const Shell& s) noexcept {
   return en::overlay::GameTalk::None;
 }
 
+// The parts that not every build has (O261, O286): a switch is on the pages only where something answers to it.
+en::overlay::Does does_shown(const Shell& s) noexcept { return {.talk = talk_shown(s)}; }
+
 struct SpaceState {
-  explicit SpaceState(en::overlay::GameTalk talk) : space(en::overlay::described(false, talk).settings) {}
+  explicit SpaceState(const en::overlay::Does& does) : space(en::overlay::described(false, does).settings) {}
 
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
@@ -372,7 +375,7 @@ nlohmann::json page_value(const en::shell::SettingsEdit& e) {
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
-    g_space = new SpaceState(talk_shown(s));
+    g_space = new SpaceState(does_shown(s));
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
     for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
@@ -780,7 +783,6 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
       return false;
     }
     st.offers_screen = static_cast<std::uint8_t>(at - en::shell::kOffersScreen.begin());
-    s.behaviour_edits.push_back(e);
     said("now");
     return true;
   }
@@ -993,7 +995,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
                           : banner_path ? GRACEUI_VIEW_GAME
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     options.closed = off_game;
-    options.talk = talk_shown(s);
+    options.does = does_shown(s);
     options.steps_only = steps_only;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
@@ -1059,7 +1061,8 @@ std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, c
   for (const en::proto::Chr& c : w->chars) {
     fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
     switch (core.pose_of(c)) {
-      case en::core::Pose::Stands: break;
+      case en::core::Pose::Stands:
+      case en::core::Pose::Free: break;
       case en::core::Pose::Ground: is.share = fl::kGround; break;
       case en::core::Pose::Seat: is.share = fl::kSeat; break;
       case en::core::Pose::Kneels: is.share = fl::kKneels; break;

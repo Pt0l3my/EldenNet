@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 16;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 17;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -443,6 +443,9 @@ struct ChoicesFound {
     friend bool operator==(const Under&, const Under&) = default;
   };
   struct List {
+    // Where the script puts it up: the same number at every reading of the same talk, whatever the flags are, so that a list is
+    // found again when others have come or gone. Two with the same are one list, which comes up behind different answers.
+    std::uint32_t mark = 0;
     bool box = false;    // a question with a box of its own, and no list: its answers are 1 and 2, and have no text
     bool first = false;  // it may come up before anything was chosen
     std::optional<std::int32_t> says;  // a box's own text, by its number, and the words of it as a row's

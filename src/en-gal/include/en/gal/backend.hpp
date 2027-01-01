@@ -147,6 +147,22 @@ enum class TextMiss : std::uint8_t {
 };
 [[nodiscard]] const char* to_string(TextMiss m) noexcept;  // "none", "count", "head", "order", "strings"
 
+// Where the way that a body faces stands in the game's memory (O261), for the file that turns somebody: this module writes
+// nothing. The numbers are addresses: for that file alone, never for a log, a recording or a report.
+struct BodyFacing {
+  // The words that show that it is still theirs, each at its place: their handle, the word that leads to their parts and
+  // the one that leads from there to what moves them.
+  struct Word {
+    std::uint64_t address = 0, value = 0;
+    friend bool operator==(const Word&, const Word&) = default;
+  };
+  std::array<Word, 3> guard{};
+  std::uint64_t address = 0;    // of the way itself: x, y, z and w of a turn, 16 bytes
+  std::array<float, 4> is{};    // what stands there
+  std::array<float, 3> feet{};  // where they stand
+  std::optional<float> head_m;  // how high over them their head is; told of the common human body alone
+};
+
 class ErBackend final : public proto::GameBackend {
  public:
   ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOptions& options = {});
@@ -160,6 +176,11 @@ class ErBackend final : public proto::GameBackend {
   proto::Expected<void, proto::ReadError> render_feed(const proto::GameThread& gt, std::span<const proto::ChrHandle> want,
                                                       proto::RenderFeed& out) override;
   proto::Expected<void, proto::ApplyError> apply(const proto::GameThread& gt, const proto::GameCommand& cmd) override;
+
+  // The way that the body of `who` faces, of those the last snapshot found, looked up as render_feed looks for a head.
+  // Nothing where they are gone since, where the table doesn't place it, or where what stands there is no turn about the
+  // upright axis alone: such a body isn't one that stands.
+  [[nodiscard]] std::optional<BodyFacing> body_facing(const proto::GameThread& gt, proto::ChrHandle who);
 
   // ---- The task's controls ----
   // The first tick: the reading thread's stack joins the stack table, reads are bound to this thread, and, for the
@@ -516,7 +537,7 @@ class ErBackend final : public proto::GameBackend {
   // they do and only from what the budget has left. False while the ask before is still being answered.
   // An ask for lines or answers with no ids makes the proofs of the sheet and the tables, and is answered once.
   // Nothing that goes wrong here counts against a group: the names never wait on the talk's words, nor fall with them.
-  // From the first ask on, the snapshot also says which entry of a talk's list was chosen last (Ui::talk_entry).
+  // From the first ask on, the snapshot also says what was chosen last in a talk (Ui::talk_entry and talk_choice).
   [[nodiscard]] bool ask_talk(const proto::TalkAsk& ask) noexcept;
   [[nodiscard]] bool talk_busy() const noexcept { return talk_busy_; }
   // What a reading had to tell; no other tells more until these are taken.
@@ -631,7 +652,7 @@ class ErBackend final : public proto::GameBackend {
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
-  [[nodiscard]] std::optional<std::uint32_t> talk_entry(const proto::GameThread& gt);
+  void read_choice(const proto::GameThread& gt, proto::Ui& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is

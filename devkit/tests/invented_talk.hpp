@@ -55,6 +55,8 @@ Bytes talk(const std::vector<TalkMachine>& machines);
 // for the number it came back with, then whether it is done, and then for what breaks it off.
 // With flag 6001 on and 6000 off they talk. At the key they say 100, then 110 as flag 10 is set; with it on 200, then 210 as
 // 11 is set. Struck, they say 700. `kind` is the call of bank 1 that speaks.
-std::vector<TalkMachine> framed(std::int32_t kind);
+// What they talk of, the machine at 5, isn't called by the frame: it is part 1000 of the script, or of the number given,
+// which the frame asks for, begins, and waits for until it says that it is over. With 0 it is called.
+std::vector<TalkMachine> framed(std::int32_t kind, std::int64_t part = 1000);
 
 }  // namespace invented

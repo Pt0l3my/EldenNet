@@ -74,8 +74,9 @@ enum class Cls : std::uint8_t {
   GripNode,
   Animation,
   Figure, FigurePose, FigureRig,
+  Windows, Window, WindowList, WindowQuestion,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::FigureRig) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::WindowQuestion) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -133,8 +134,12 @@ enum class Fld : std::uint8_t {
   FigureRigAt, RigJoints, BodyTurn,
   // The compass's heading, and a switch beside it that is LIKELY its own (round 38's tape; the owner's O280; roles.cpp).
   CompassHeading, CompassOn,
+  // The window a talk opens, a list or a question: how many lines it has, which is lit, and what was chosen (round 66's
+  // tapes; roles.cpp).
+  MenuWindows, WindowUp, WindowAt, WindowChoice, WindowKind, WindowListAt, WindowQuestionAt, ListCount, ListLit,
+  QuestionCount, QuestionLit,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::CompassOn) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::QuestionLit) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

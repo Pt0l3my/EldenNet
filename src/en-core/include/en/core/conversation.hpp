@@ -265,7 +265,6 @@ struct ConversationWorld {
   const Knowledge* world_model = nullptr;
   const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
   const TalkRows* rows = nullptr;  // what somebody's own list holds now, as offered() leaves it; null: not known
-  bool goods_screen = false;       // goods that are asked for show on the screen beside them (Behaviour::goods_screen)
   const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
@@ -347,9 +346,10 @@ struct CallNote {
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
-  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
-  // lines of the game's own that the prompt carries (proposal 0017), and `titles` the entries of the persona's own list
-  // (O285), so that no file of ours takes them.
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. WordRead (B200): the same
+  // of another word, typed with a slip; for the page alone. Sent: `text` holds the lines of the game's own that the
+  // prompt carries (proposal 0017), and `titles` the entries of the persona's own list (O285), so that no file of ours
+  // takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -361,6 +361,7 @@ struct CallNote {
     CallOut,
     Shown,
     NameRead,
+    WordRead,
   };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
@@ -370,7 +371,7 @@ struct CallNote {
   std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
                                  // Sent: the game's own lines in the prompt
-  std::string name{};            // NameRead: the name
+  std::string name{};            // NameRead and WordRead: what it was read as
   std::vector<std::string> titles{};  // Sent: the entries of the persona's own list that the prompt holds
 
   friend bool operator==(const CallNote&, const CallNote&) = default;

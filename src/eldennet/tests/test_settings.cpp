@@ -198,8 +198,10 @@ TEST_CASE("settings: a page's change leaves the player's own notes and layout in
 TEST_CASE("settings: features and range are read for the core, within its bounds; the defaults otherwise (WHY§476)") {
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
+  CHECK_FALSE(Behaviour{}.features.game_answers);  // it presses the game's keys for the player (O286)
+  CHECK_FALSE(Behaviour{}.features.turns);         // it changes a place in the game (O261)
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true, turns = true }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -218,6 +220,8 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.fight_lines);
   CHECK(b.features.game_talks);
   CHECK_FALSE(b.features.offers);
+  CHECK(b.features.game_answers);
+  CHECK(b.features.turns);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -446,9 +450,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, hi + step));
   }
   // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
-  // Conversation's five, Awareness's four, Interface's switches for the labels, a person's own menu and the game's
-  // own talks, and the fight lines' switch; the light check's switch has no row yet.
-  CHECK(seen == 70);
+  // Conversation's six, Awareness's four, Interface's switches for the labels, a person's own menu, the game's answers and
+  // the game's own talks, and the fight lines' switch; the light check's switch has no row yet.
+  CHECK(seen == 72);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {
@@ -744,7 +748,6 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
     const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
-    CHECK(s.settings.behaviour.goods_screen == (kOffersScreen[i] != kOffersNever));
   }
   for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
     CAPTURE(std::string(wrong));
@@ -755,13 +758,7 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
   REQUIRE(edited.ok);
   CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
-  // The core hears whether there is a screen at all; the key is the surfaces' all the same.
-  en::core::Behaviour b;
-  CHECK_FALSE(is_behaviour_key(kOffersKey));
-  for (const std::string_view word : kOffersScreen) {
-    CHECK(edit_behaviour(b, SettingsEdit{std::string(kOffersKey), true, false, std::string(word), false, 0}));
-    CHECK(b.goods_screen == (word != kOffersNever));
-  }
+  CHECK_FALSE(is_behaviour_key(kOffersKey));  // the surfaces' own
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {

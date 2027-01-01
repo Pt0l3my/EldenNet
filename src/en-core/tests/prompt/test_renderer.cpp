@@ -838,19 +838,6 @@ TEST_CASE("block 9's last line: what the persona's own list holds, in the game's
   REQUIRE(alone);
   CHECK(all_text(*alone).find("Here and now:\nThe Tarnished can ask of you here: \"See the lamps\".") !=
         std::string::npos);
-
-  // On the turn that asks for their goods it says that these lie open, which has its own room; with no entry, nothing.
-  const std::string told = " What you have on offer lies open before them now, each thing with its price.";
-  CHECK(all_text(*alone).find(told) == std::string::npos);
-  CHECK(prompt::estimate_tokens(told) <= kGoodsRoom);
-  c.scene.goods_open = true;
-  const auto open = prompt->render(c);
-  REQUIRE(open);
-  CHECK(all_text(*open).find("\"See the lamps\"." + told) != std::string::npos);
-  c.scene.offers.clear();
-  const auto none = prompt->render(c);
-  REQUIRE(none);
-  CHECK(all_text(*none).find(told) == std::string::npos);
 }
 
 TEST_CASE("the shipped task: a line that asks for a deed adds one sentence before the ask, any other line nothing") {

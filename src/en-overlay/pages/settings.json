@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "c4bc220a1f475dab"
+    "hash": "f40e21e61aad6dbe"
   },
   "settings": [
     {
@@ -138,6 +138,30 @@
       "locked": false
     },
     {
+      "key": "features.game_answers",
+      "type": "bool",
+      "default": false,
+      "label": "Answer the game's lists and questions in your own words",
+      "help": "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys. GraceUI asks you to allow that first. What you say, the question and its answers go to your AI models. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "options",
+        "choices",
+        "answers",
+        "question",
+        "yes",
+        "no",
+        "choose",
+        "own words",
+        "chat box",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "offers.screen",
       "type": "choice",
       "default": "talk",
@@ -160,9 +184,11 @@
         }
       ],
       "label": "Beside them in the world",
-      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once.",
       "synonyms": [
         "menu",
+        "goods",
+        "wares",
         "floating",
         "screen",
         "panel",
@@ -883,6 +909,26 @@
       ],
       "home": "behaviour.conversation",
       "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.turns",
+      "type": "bool",
+      "default": false,
+      "label": "People turn to you while you talk",
+      "help": "Someone who stands free turns their body to you as you walk round them. EldenNet sets which way they face in the running game, and nothing else of it, and lets go after the talk. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once.",
+      "synonyms": [
+        "turn",
+        "face",
+        "facing",
+        "body",
+        "attentive",
+        "look at me",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "now",
       "availability": "live",
       "locked": false
     },

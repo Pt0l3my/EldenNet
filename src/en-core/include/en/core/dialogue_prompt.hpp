@@ -104,8 +104,6 @@ inline constexpr std::uint16_t kDeedRoom = 50;
 inline constexpr std::uint16_t kAgainRoom = 60;
 // Block 9's room for each entry of the persona's own list (talk_rows.hpp; O285), and for the words before them.
 inline constexpr std::uint16_t kOfferRoom = 12;
-// And for the sentence that their goods lie open, on the turn that asked for them (goods_asked.hpp).
-inline constexpr std::uint16_t kGoodsRoom = 28;
 inline constexpr std::size_t kKeptExchanges = 2;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken",
                                                                "chant"};
@@ -147,6 +145,7 @@ class DialoguePrompt final : public PromptRenderer {
   [[nodiscard]] bool has_unasked() const noexcept;
   // And prompts/dialogue/11_taken (proposal 0018 §4): the game's own lines can be said in a person's own words.
   [[nodiscard]] bool has_taken() const noexcept;
+  [[nodiscard]] bool has_question() const noexcept;
 
   struct Impl;
 

@@ -64,6 +64,12 @@ struct Features {
   bool game_talks = false;
   // What a person's own list holds now (talk_rows.hpp; O285): told to them, and shown in the chat box.
   bool offers = true;
+  // The game's own question or list answered by what the Tarnished says (O286; game_question.hpp): the answers in the
+  // chat box, and the line that fits lit and chosen. Off until it has been seen in play.
+  bool game_answers = false;
+  // The one talked with turns to the Tarnished (O261; turning.hpp), where they are known to stand free. It is the one
+  // place in the game's memory that EldenNet changes, by a file of its own: off until a build carries that file.
+  bool turns = false;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -300,9 +306,6 @@ struct Behaviour {
   MemoryLimits memory;
   Safety safety = Safety::Faithful;
   AllowTable allow;
-  // The screen beside somebody may stand (offers.screen is not "never"): then whoever is asked for their goods is told
-  // that these lie open before the Tarnished.
-  bool goods_screen = true;
 
   // What is done with the game's own talk: nothing without the player's yes, whatever the build or debug.game_talk says.
   [[nodiscard]] TakenWay talk_way() const noexcept { return features.game_talks ? game_talk : TakenWay::Off; }

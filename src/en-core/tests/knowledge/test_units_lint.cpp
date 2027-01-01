@@ -824,7 +824,7 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   CHECK(golden == unlock_golden(*k, states));  // the files together are the one golden, section for section
   // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
   // always gives him.
-  // `fresh` is the state at which he holds the fewest, so it stands in full and the others against it.
+  // `fresh` is the state that the listing writes out in full; the others stand against it.
   const auto section = [&](const std::string& head) {
     const auto from = golden.find("== " + head + "\n");
     REQUIRE_MESSAGE(from != std::string::npos, head);

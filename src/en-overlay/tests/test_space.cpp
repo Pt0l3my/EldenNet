@@ -491,43 +491,76 @@ bool clean(const json& j) {
 
 }  // namespace
 
-TEST_CASE("space: the switch for the game's own talk is on the pages of a build that does something with it (O267)") {
-  const std::string key = "features.game_talks";
-  const auto row = [&](const Described& d) {
+TEST_CASE("space: a switch is on the pages of a build that does something with it, and there alone (O261, O267, O286)") {
+  const auto row = [](const Described& d, const std::string& key) {
     const json settings = json::parse(d.settings);
     for (const json& s : settings["settings"]) {
       if (s["key"] == key) return s["help"].get<std::string>();
     }
     return std::string();
   };
-  for (const bool closed : {false, true}) {
-    CAPTURE(closed);
-    const Described none = described(closed, GameTalk::None), tries = described(closed, GameTalk::Tries),
-                    speaks = described(closed, GameTalk::Speaks);
-    CHECK(speaks.pages == std::string(closed ? off_game_pages() : space_pages()));
-    CHECK(speaks.settings == std::string(settings_description()));
-    // A build that leaves the talk alone names it nowhere, and lacks nothing else.
-    CHECK(row(none).empty());
-    CHECK(none.pages.find("game_talk") == std::string::npos);
-    CHECK_FALSE(Space(none.settings).has_setting(key));
-    json whole = json::parse(speaks.pages);
+  // The pages without one switch's row, and without a section that held nothing else.
+  const auto without = [](const std::string& pages, const std::string& key) {
+    json whole = json::parse(pages);
     std::size_t taken = 0;
     for (json& p : whole["pages"]) {
-      if (p["id"] != "settings.interface") continue;
+      if (!p.contains("sections")) continue;
       json& sections = p["sections"];
       for (std::size_t i = sections.size(); i-- > 0;) {
-        if (sections[i]["id"] == "game_talk") sections.erase(i), ++taken;
+        if (!sections[i].contains("blocks")) continue;
+        json& blocks = sections[i]["blocks"];
+        const std::size_t before = taken;
+        for (std::size_t b = blocks.size(); b-- > 0;) {
+          if (blocks[b].value("kind", "") != "settings") continue;
+          json& keys = blocks[b]["keys"];
+          for (std::size_t k = keys.size(); k-- > 0;) {
+            if (keys[k] == key) keys.erase(k), ++taken;
+          }
+          if (keys.empty()) blocks.erase(b);
+        }
+        if (taken != before && blocks.empty()) sections.erase(i);
       }
     }
     CHECK(taken == 1);
-    CHECK(json::parse(none.pages) == whole);
-    CHECK(json::parse(none.settings)["settings"].size() + 1 == json::parse(speaks.settings)["settings"].size());
-    // One that only tries says so, and what goes to the model all the same.
-    CHECK(tries.pages == speaks.pages);
-    CHECK(row(tries).find("only tries") != std::string::npos);
-    for (const Described* d : {&tries, &speaks}) {
-      CHECK(row(*d).find("go to the AI model you use for dialogue") != std::string::npos);
-      CHECK(Space(d->settings).values().at(key) == false);  // off until the player turns it on
+    return whole;
+  };
+  const Does all{.talk = GameTalk::Speaks, .turns = true, .answers = true};
+  struct One {
+    const char* key;
+    Does lacks;
+  };
+  const One ones[] = {{"features.game_talks", {.talk = GameTalk::None, .turns = true, .answers = true}},
+                      {"features.turns", {.talk = GameTalk::Speaks, .answers = true}},
+                      {"features.game_answers", {.talk = GameTalk::Speaks, .turns = true}}};
+  for (const bool closed : {false, true}) {
+    CAPTURE(closed);
+    const Described whole = described(closed, all), none = described(closed, Does{});
+    CHECK(whole.pages == std::string(closed ? off_game_pages() : space_pages()));
+    CHECK(whole.settings == std::string(settings_description()));
+    CHECK(json::parse(none.settings)["settings"].size() + std::size(ones) ==
+          json::parse(whole.settings)["settings"].size());
+    for (const One& one : ones) {
+      const std::string key = one.key;
+      CAPTURE(key);
+      // A build that leaves the thing alone names it nowhere, and lacks nothing else.
+      const Described lacks = described(closed, one.lacks);
+      CHECK(row(lacks, key).empty());
+      CHECK(lacks.pages.find(key) == std::string::npos);
+      CHECK_FALSE(Space(lacks.settings).has_setting(key));
+      CHECK(json::parse(lacks.pages) == without(whole.pages, key));
+      CHECK(json::parse(lacks.settings)["settings"].size() + 1 == json::parse(whole.settings)["settings"].size());
+      CHECK(row(none, key).empty());
+      CHECK(none.pages.find(key) == std::string::npos);
+      CHECK(Space(whole.settings).values().at(key) == false);  // off until the player turns it on
+    }
+    // One that only tries the game's own talk says so, and what goes to the model all the same.
+    Does tries = all;
+    tries.talk = GameTalk::Tries;
+    const Described dry = described(closed, tries);
+    CHECK(dry.pages == whole.pages);
+    CHECK(row(dry, ones[0].key).find("only tries") != std::string::npos);
+    for (const Described* d : {&dry, &whole}) {
+      CHECK(row(*d, ones[0].key).find("go to the AI model you use for dialogue") != std::string::npos);
     }
   }
 }
@@ -872,6 +905,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
                 {"features.fight_lines", true},
                 {"features.game_talks", false}, {"features.offers", true}, {"offers.screen", "talk"},
+                {"features.game_answers", false}, {"features.turns", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"memory.lines", 8}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
@@ -895,11 +929,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 104);
+  CHECK(s.values().size() == 106);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 104);
+  CHECK(body["description"].size() == 106);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

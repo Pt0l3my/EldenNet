@@ -203,7 +203,13 @@ TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; 
   (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
   std::string line = "Who is malania?";
   std::vector<proto::NameRead> want{{"malania", "malenia"}};
+  std::vector<proto::NameRead> words;
   SUBCASE("a name askew") {}
+  SUBCASE("a word with a slip in it (B200)") {
+    line = "Where is the mercahnt?";
+    want.clear();
+    words = {{"mercahnt", "merchant"}};
+  }
   SUBCASE("none") {
     line = "Is the lamp yours?";
     want.clear();
@@ -214,6 +220,7 @@ TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; 
   for (const CallNote& n : o.calls) calls.note(n, 1000);
   REQUIRE(calls.view().rows.size() == 1);
   CHECK(calls.view().rows[0].names_read == want);
+  CHECK(calls.view().rows[0].words_read == words);
 }
 
 TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's camera; none without either") {

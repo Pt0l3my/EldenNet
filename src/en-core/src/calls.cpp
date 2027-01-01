@@ -120,6 +120,9 @@ void CallRecord::sent(pr::RequestId id, CallStart start, std::uint64_t at_ms) {
 void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
   if (n.what == CallNote::What::Decision) {  // ARCH §11.8: a row of its own, ended by its pick
     sent(n.request, CallStart{n.slot, pr::CallPurpose::Decision, n.speaker}, at_ms);
+    if (Entry* own = by_request(n.request); own != nullptr && !n.titles.empty()) {
+      own->game_titles.emplace_back(n.request, n.titles);  // the game's own words in it (O286), for no file
+    }
     return;
   }
   if (n.what == CallNote::What::Batch) {  // NPC §9.5: a row of its own, ended by the core's verdict on its lines
@@ -157,11 +160,12 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     settle(*e);
     return;
   }
-  if (n.what == CallNote::What::NameRead) {  // a regeneration reads the same line again: each name once
+  if (n.what == CallNote::What::NameRead || n.what == CallNote::What::WordRead) {
+    // A regeneration reads the same line again: each once.
     if (e == nullptr || n.text.empty() || n.name.empty()) return;
     pr::NameRead read{std::string(utf8_cut(n.text, pr::kCallNameMaxBytes)),
                       std::string(utf8_cut(n.name, pr::kCallNameMaxBytes))};
-    std::vector<pr::NameRead>& names = e->row.names_read;
+    std::vector<pr::NameRead>& names = n.what == CallNote::What::NameRead ? e->row.names_read : e->row.words_read;
     if (names.size() >= pr::kCallNamesRead || std::find(names.begin(), names.end(), read) != names.end()) return;
     names.push_back(std::move(read));
     settle(*e);

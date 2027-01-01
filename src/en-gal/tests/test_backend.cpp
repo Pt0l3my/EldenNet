@@ -1707,6 +1707,69 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   }
 }
 
+// The way a body faces, for the file that turns somebody (O261): where it stands, and the words that show it is theirs.
+TEST_CASE("backend: where a body's facing stands, with its guards, and nothing where it isn't a standing body's") {
+  WorldOptions wo;
+  wo.joints = true;
+  BackendOptions leads;
+  leads.joint_leads = true;
+  DiscoveryOptions dev;
+  dev.mode = LayoutMode::Dev;
+  Running r(wo, {}, leads, dev);
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  FakeMemory& mem = r.w.mem;
+  const std::uint64_t who = r.w.npcs[1];
+  const std::uint64_t parts = mem.get<std::uint64_t>(who + 0x30), motion = mem.get<std::uint64_t>(parts + 0x8);
+  const en::proto::ChrHandle handle{r.w.npc_handles[1]};
+  const auto turn = [&](std::array<float, 4> q) {
+    for (std::size_t i = 0; i < 4; ++i) mem.put<float>(motion + 4 * i, q[i]);
+  };
+  const auto gt = en::proto::GameThread::issue();
+  const auto told = [&] { return r.task.backend().body_facing(gt, handle); };
+  turn({0, 0.6f, 0, 0.8f});
+  const auto f = told();
+  REQUIRE(f.has_value());
+  CHECK(f->guard[0] == BodyFacing::Word{who + 0x8, handle.raw});
+  CHECK(f->guard[1] == BodyFacing::Word{who + 0x30, parts});
+  CHECK(f->guard[2] == BodyFacing::Word{parts + 0x8, motion});
+  CHECK(f->address == motion);
+  CHECK(f->is == std::array<float, 4>{0, 0.6f, 0, 0.8f});
+  en::proto::RenderFeed feed;
+  const en::proto::ChrHandle want[] = {handle};
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK(f->feet == feed.heads[0].pos);
+  // How high the head is: of the common body, once it has a pose, and of no other.
+  CHECK_FALSE(f->head_m.has_value());
+  const float x = f->feet[0], y = f->feet[1], z = f->feet[2];
+  const std::uint32_t model = mem.get<std::uint32_t>(who + 0x14);
+  mem.put<std::uint32_t>(who + 0x14, 0);
+  CHECK_FALSE(told()->head_m.has_value());
+  Joints j(r.w, who, x, y + 1.48f, z);
+  CHECK(told()->head_m.value_or(0) == doctest::Approx(1.48f));
+  j.row(0x60, x, y + 0.545f, z);
+  j.row(0x90, x, y + 0.65f, z);
+  CHECK(told()->head_m.value_or(0) == doctest::Approx(0.65f));
+  mem.put<std::uint32_t>(who + 0x14, model);
+  CHECK_FALSE(told()->head_m.has_value());
+
+  turn({0.5f, 0.5f, 0.5f, 0.5f});  // lying, or carried
+  CHECK_FALSE(told().has_value());
+  turn({0, 0, 0, 0});  // nothing there
+  CHECK_FALSE(told().has_value());
+  turn({0, 1, 0, 0});
+  CHECK(told().has_value());
+  CHECK_FALSE(r.task.backend().body_facing(gt, en::proto::ChrHandle{0x5151}).has_value());  // nobody the snapshot found
+  mem.put<std::uint64_t>(who + 0x8, 0x5151);  // somebody else stands there by now
+  CHECK_FALSE(told().has_value());
+  mem.put<std::uint64_t>(who + 0x8, handle.raw);
+  CHECK(told().has_value());
+  mem.release(motion);
+  CHECK_FALSE(told().has_value());
+  CHECK(r.task.backend().book().breaker_total(Group::World) == 0);  // nobody's fault
+}
+
 // Lodestar's round 60: two bodies whose rows are known in a table of the body's own axes alone. What is drawn over the
 // head needs the world's: the place in the table, turned as the body is turned and put where it stands.
 TEST_CASE("backend: a head whose place is told in the body's own axes is brought into the world by the body's turn") {
@@ -2820,7 +2883,10 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
          "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
          "menu_up = { off = 0x34, ty = \"u32\", group = \"ui\" }, "
-         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" } }");
+         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
+         "windows = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
+  layout += "\n[class.windows]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.windows.fields]\n"
+            "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n";
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
             "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
@@ -2908,6 +2974,20 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   CHECK(entry(en::proto::Ui::kNoEntry) == Entry(en::proto::Ui::kNoEntry));
   CHECK(entry(99) == Entry(99));
   CHECK(entry(0) == Entry(0));
+  // And the talk's windows have their own, behind the menus; without them neither the entry nor the menus go.
+  const std::uint64_t windows = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(menus + 0x208, windows);
+  w.mem.put<std::uint32_t>(windows + 0x178, 2);
+  CHECK(entry(99) == Entry(99));
+  CHECK(snap.ui.talk_choice == Entry(2));
+  w.mem.put<std::uint32_t>(windows + 0x178, 0xFFFF'FFFFu);
+  CHECK(entry(99) == Entry(99));
+  CHECK(snap.ui.talk_choice == Entry(en::proto::Ui::kNoEntry));
+  for (const std::uint64_t none : {std::uint64_t{0}, std::uint64_t{0x7000'0000'0000}}) {
+    w.mem.put<std::uint64_t>(menus + 0x208, none);
+    CHECK(entry(98) == Entry(98));
+    CHECK(snap.ui.talk_choice == Entry());
+  }
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

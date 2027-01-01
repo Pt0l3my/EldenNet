@@ -313,8 +313,8 @@ text    ink.mute      932, 822    9x28   clip1 glyphs 1 "•"
 text    ink.body      949, 822  891x28   clip1 glyphs 78 "You write in a box on screen, and what characters say stands over their heads. Characters only "
 text    ink.body      949, 850  300x28   clip1 glyphs 27 "talk: they take no other action."
 text    ink.mute      932, 882    9x28   clip1 glyphs 1 "•"
-text    ink.body      949, 882  862x28   clip1 glyphs 75 "EldenNet reads the game and never changes it. It writes nothing into the game, and it never "
-text    ink.body      949, 910  159x28   clip1 glyphs 15 "edits your saves."
+text    ink.body      949, 882  862x28   clip1 glyphs 74 "EldenNet reads the game and changes nothing in it, unless you turn on a switch that says it "
+text    ink.body      949, 910  300x28   clip1 glyphs 27 "does. It never edits your saves."
 text    gold          919, 965  216x28   clip1 glyphs 18 "What it does not do yet"
 text    ink.mute      932,1000    9x28   clip1 glyphs 1 "•"
 text    ink.body      949,1000  891x28   clip1 glyphs 80 "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of "
@@ -473,4 +473,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 293  510x76   r5 w3 clip1
-# 338 items, 15238 vertices, 39231 indices, 6 commands; check_draw_list: passes
+# 338 items, 15282 vertices, 39297 indices, 6 commands; check_draw_list: passes

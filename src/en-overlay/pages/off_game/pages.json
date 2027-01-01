@@ -528,7 +528,8 @@
               "kind": "settings",
               "keys": [
                 "features.offers",
-                "offers.screen"
+                "offers.screen",
+                "features.game_answers"
               ]
             }
           ]
@@ -2039,7 +2040,8 @@
             {
               "kind": "settings",
               "keys": [
-                "features.chat"
+                "features.chat",
+                "features.turns"
               ]
             }
           ]
@@ -4470,7 +4472,7 @@
               "kind": "component",
               "component": "statement",
               "props": {
-                "text": "People only talk. EldenNet reads the game and changes nothing in it, so nothing you say can cost you an item, a quest or a character."
+                "text": "People only talk. EldenNet reads the game and changes nothing in it by itself, so nothing you say can cost you an item, a quest or a character."
               }
             }
           ]

@@ -293,7 +293,7 @@
       {
         "paragraph": [
           {
-            "text": "EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you choose. It reads the game and never changes it, and works only offline, alone in your own world."
+            "text": "EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you choose. It reads the game, changes nothing in it unless you turn on a switch that says it does, and works only offline, alone in your own world."
           }
         ]
       },
@@ -495,7 +495,7 @@
           ],
           [
             {
-              "text": "EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves."
+              "text": "EldenNet reads the game and changes nothing in it, unless you turn on a switch that says it does. It never edits your saves."
             }
           ]
         ],
@@ -1618,7 +1618,7 @@
             "value": "Read"
           },
           {
-            "label": "All 104",
+            "label": "All 106",
             "value": "As shipped"
           }
         ],

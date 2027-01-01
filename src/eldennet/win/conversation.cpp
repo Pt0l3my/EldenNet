@@ -260,6 +260,10 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
       l.num("lines", n.lines).num("more", n.more).num("ms", n.ms);
       log(l);
     }
+    for (const en::core::QuestionNote& n : out.question) {  // the game's question or list (O286), in numbers alone
+      log(Line("game_question").word("what", en::core::to_string(n.what)).flag("ok", n.ok).num("id", n.id).num("n", n.n)
+              .num("ms", n.ms));
+    }
     lines_want(s, out.talk_want);
 #if EN_HAND
     hand_want(out.hide_lines);

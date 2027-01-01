@@ -547,8 +547,8 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(g.space_views == (GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER));
   CHECK(g.space_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.space_increment == std::string(kIncrement));  // 0.2 since the AI pages
-  CHECK(g.space_pages == described(false, GameTalk::None).pages);  // a build that leaves the game's own talk alone
-  CHECK(g.space_settings == described(false, GameTalk::None).settings);
+  CHECK(g.space_pages == described(false, Does{}).pages);  // a build that leaves the game's own talk alone
+  CHECK(g.space_settings == described(false, Does{}).settings);
   CHECK(std::string(r.view) == "ready");  // the rest as before
 
   // The banner path's: the game's view alone (PAGES §4.4).
@@ -593,7 +593,7 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.log_line("init state=ready", 10, LogLevel::Info);
   SpaceFacts facts;
   facts.version = {0, 1, 0};
@@ -670,7 +670,7 @@ TEST_CASE("overlay: a map's tile answered once: now with none or as a stale one,
   closed.closed = true;
   auto o = connect(g, closed, r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.set_value("debug.panel", true);
   const DevkitFacts devkit = test::devkit_fixture();
   SpaceFacts facts;
@@ -720,7 +720,7 @@ TEST_CASE("overlay: the profile editor's commands answered later, once each, wit
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   CharacterFacts characters;
   ProfileRow kale;
   kale.key = "persona.test";
@@ -762,7 +762,7 @@ TEST_CASE("overlay: the packed logs go to the browser with their answer, once, o
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
   CHECK(o->files());
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   SpaceFacts facts;
   facts.files = o->files();
   const auto press = [&](std::uint64_t now) {
@@ -794,7 +794,7 @@ TEST_CASE("overlay: a voice file from the browser comes whole with its command, 
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);
+  Space space(described(false, Does{}).settings);
   SampleFacts samples = en::overlay::test::files_world();
   SpaceFacts facts;
   facts.samples = &samples;
@@ -867,7 +867,7 @@ TEST_CASE("overlay: a space's event too large for the buffer is kept, never answ
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   SpaceFacts facts;
   // A view's command whose frame is larger than the buffer: GraceUI answers full and keeps it; the step goes on, and
   // nothing is lost or answered twice (EldenNet's own buffer is GRACEUI_FRAME_FROM_PAGE_MAX, which always suffices).
@@ -966,7 +966,7 @@ TEST_CASE("overlay: an answer within GraceUI's deadline from the command's poll,
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
   REQUIRE(std::find(g.slow_commands.begin(), g.slow_commands.end(), "profile.draft") != g.slow_commands.end());
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   CharacterFacts characters;
   ProfileRow row;
   row.key = "persona.test";
@@ -1182,7 +1182,7 @@ TEST_CASE("overlay: the dashboard with the game closed: a space's events with no
   CHECK_FALSE(g.woken());
 
   // What a tab watches and asks comes, though GraceUI names no hotkeys: they are the pages' events.
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.log_line("off_game state=open", 10, LogLevel::Info);
   SpaceFacts facts;
   facts.version = {0, 1, 0};
