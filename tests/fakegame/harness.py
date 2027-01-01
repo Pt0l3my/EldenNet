@@ -6245,16 +6245,23 @@ case("launcher-eldennet-graceui-talk-question", LGAME + ["--dll", "{eldennetdll}
 # The same windows answered by what the player says (O286's other half; "answer"): only in a build with EN_ANSWERS, as
 # the tests' DLL is. The fake game reads its keyboard as a game does, and its windows take their keys from there; each
 # answer typed is found by rule, its line lit and chosen by GraceUI's taps (ABI 1.29), and the next window comes. What
-# the player types reaches the game in no window. "in-list": the question of a yes and a no stands in the list's window,
-# where none was ever seen: it is told, and the choice is the player's, by hand. "unallowed": a player who hasn't let EldenNet answer on GraceUI's page, as it is at
-# first: nothing is pressed, and each window waits for the player's own key.
-ANSWERS = {  # what is said; the line each gives, from 1, and its number (none: by hand); the windows, their lines' numbers
+# the player types reaches the game in no window. "lit": the line asked for first is the one that is lit as the list
+# comes up: the light goes one line away and back before it is chosen, which shows that the taps arrive. "turned": the
+# right mouse button is held from before the first answer until three seconds after it: nothing is pressed meanwhile,
+# and then it is. "in-list": the question of a yes and a no stands in the list's window, where none was ever seen: it is
+# told, and the choice is the player's, by hand. "unallowed": a player who hasn't let EldenNet answer on GraceUI's page,
+# as it is at first: nothing is pressed, and each window waits for the player's own key.
+ANSWERS = {  # what is said; the line each gives, from 1, its number, and the light's moves if not the straight way there
+    # (none: by hand); the windows, their lines' numbers
     "answer": (["Ask after the ford", "Yes", "By the stones", "Leave"], [(2, 2), (1, 1), (2, 5), (3, 9)],
                "1,3,0,26,38,2,2,0,27,39,1,2,0,28,40,1,3,0,29,41", "1,2,9,1,2,4,5,1,2,9"),
+    "answer-lit": (["See the lamps", "Leave"], [(1, 1, 2), (3, 9)], "1,3,0,26,38,1,3,0,27,39", "1,2,9,1,2,9"),
+    "answer-turned": (["Ask after the ford", "Yes"], [(2, 2), (1, 1)], "1,3,0,26,38,2,2,0,27,39", "1,2,9,1,2"),
     "answer-in-list": (["Ask after the ford", "No", "Leave"], [(2, 2), None, (3, 9)],
                        "1,3,0,26,38,1,2,0,27,39,1,3,0,40,52", "1,2,9,1,2,1,2,9"),
     "answer-unallowed": (["Ask after the ford"] * 2, None,  # the same list twice, eight seconds each
                          "1,3,0,26,34,1,3,0,27,35", "1,2,9,1,2,9")}
+TURN_MS = 3000  # "turned": how long the camera is turned for, from just before the first answer is typed
 WINDOW_CLASSES = ("PhraseBook", "LobbyWarden")  # where a list's and a question's first word leads in the fake game
 
 
@@ -6315,11 +6322,21 @@ def check_talk_answer(name):
         over = [(e.get("how"), e.get("taps")) for e in ours if e.get("what") == "over"]
         if chosen:
             need([(e["what"], int(e["line"]), int(e["chosen"])) for e in ended] ==
-                 [("chosen",) + line if line else ("left", 1, 0) for line in chosen], "what was chosen: %s" % ended, failures)
-            need(moves == [line[0] - 1 if line else 0 for line in chosen], "the light's moves: %s" % moves, failures)
-            need(over == [("done", str(line[0] - 1)) for line in chosen if line], "our answers: %s" % over, failures)
+                 [("chosen",) + line[:2] if line else ("left", 1, 0) for line in chosen], "what was chosen: %s" % ended,
+                 failures)
+            way = [0 if not line else line[2] if len(line) > 2 else line[0] - 1 for line in chosen]
+            need(moves == way, "the light's moves: %s, not %s" % (moves, way), failures)
+            need(over == [("done", str(n)) for n, line in zip(way, chosen) if line], "our answers: %s" % over, failures)
             by_hand = [e for e in r.events("ELDENNET", "game_question") if e.get("what") == "by_hand"]
             need(len(by_hand) == chosen.count(None), "left to the player: %s" % by_hand, failures)
+            if name == "answer-turned":
+                turn = [e["what"] for e in r.events("FAKEGAME", "talk_turn")]
+                need(turn == ["begun", "over"], "the camera: %s" % turn, failures)
+                game = [l for l in r.lines if l.startswith("FAKEGAME talk_")]
+                over_at = next((i for i, l in enumerate(game) if " talk_turn what=over" in l), 0)
+                need(not any(" what=lit " in l or " what=chosen " in l for l in game[:over_at]),
+                     "pressed while the camera turned: %s" % game[:over_at], failures)
+                need(ended and int(ended[0]["ms"]) >= 2000 + TURN_MS, "chosen too soon: %s" % ended[:1], failures)
         else:
             need([(e["what"], e["line"], e["chosen"]) for e in ended] == [("left", "1", "0")] * 2,
                  "what was chosen: %s" % ended, failures)
@@ -6334,6 +6351,8 @@ def check_talk_answer(name):
 
 for name, what in (
         ("answer", "each line lit and chosen by GraceUI's taps, one window after the other"),
+        ("answer-lit", "a line that is lit already is chosen once the light has gone one line away and come back"),
+        ("answer-turned", "nothing is pressed while the player turns the camera, and the line is chosen right after"),
         ("answer-in-list", "a question of a yes and a no in the list's own window is told, and left to the player's hand"),
         ("answer-unallowed", "a player who hasn't allowed it has nothing pressed for them")):
     says, chosen, windows, keys = ANSWERS[name]
@@ -6341,7 +6360,7 @@ for name, what in (
          game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
               "--talk-who", "0", "--talk-spans", "22,90", "--talk-script", "22,26,81001",
               "--talk-windows", windows, "--talk-keys", keys, "--talk-says", ",".join(says),
-              frames=3600 if chosen else 3000),
+              *(("--talk-turn", "1,%d" % TURN_MS) if name == "answer-turned" else ()), frames=3600 if chosen else 3000),
          program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
          env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}"), timeout=240,
          prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,

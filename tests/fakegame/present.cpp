@@ -1234,6 +1234,12 @@ void pointer_frame(std::uint64_t frame, HWND window) {
   }
 }
 
+void turn_by_hand(bool down) {
+  if (down) inject_mouse(0, 0, MOUSEEVENTF_RIGHTDOWN);
+  for (int i = 0; i < 3; ++i) inject_mouse(down ? 4 : -4, 0, MOUSEEVENTF_MOVE);
+  if (!down) inject_mouse(0, 0, MOUSEEVENTF_RIGHTUP);
+}
+
 void pad_frame(std::uint64_t frame) {
   const Options& o = options();
   for (const Options::PadPress& pr : o.pad_at) {

@@ -1428,6 +1428,7 @@ std::vector<ClassSample> class_samples() {
 bool body_turned() { return g_body_turned; }
 void talk_keys(const ListKeys& keys) { g_windows.keys = keys; }
 const std::wstring* talk_says_now() { return g_windows.says(); }
+std::size_t talk_window_now() { return g_windows.at + 1; }
 bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
