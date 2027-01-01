@@ -11489,6 +11489,50 @@ case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
      what="What a person can be asked, on a screen beside them in the world: in a talk, and by a key that shows it and "
           "puts it away, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own menu")
+# The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
+# the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
+# clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
+BESIDE_MOUSE = "1600:hit:entry:1,1606:down,1610:up,2000:hit:entry:0,2006:down,2010:up"
+BESIDE_MOUSE_REPLIES = [["Recall: nothing\n", "It is still there, under the water."], ["Recall: nothing\n", "Look, then."]]
+
+
+def install_beside_mouse(paths):
+    install_asks(paths)
+    with_shot_folder(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(r) for r in BESIDE_MOUSE_REPLIES]
+
+
+def check_beside_mouse(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    steps = pointer_steps(r)
+    for frame in ("1600", "2000"):
+        need(steps.get(frame, {}).get("ok") == "1", "the pointer on an entry: %s" % steps.get(frame), failures)
+    chats = [(e.get("what"), e.get("frame")) for e in r.events("ELDENNET", "chat")]
+    print("the chat: %s" % chats)
+    need([w for w, _ in chats].count("page_shown") == 2, "two answers: %s" % chats, failures)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
+    for frame, held in (("1590", "1"), ("1700", "1"), ("1990", "2")):  # 2: the pointer alone, beside the box that has the rest
+        e = seen.get(frame, {})
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
+    need([t for t, in kept] == ["(asked for something on their list)"] * 2, "what the journey keeps: %s" % kept, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080",
+          "--press-keys", "1500:n,1940:b,2300:escape", "--cursor-once", "--pointer", BESIDE_MOUSE, "--hits-file", "{hits}",
+          "--grace-report", "1590,1700,1930,1990,2100,2360", "--shot-at", "1590,1700,1990,2100", "--shot-dir", "{shotdir}",
+          frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_mouse), check=check_beside_mouse,
+     what="An entry on the screen beside a person clicked with the mouse: without a chat box, and with it open")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
