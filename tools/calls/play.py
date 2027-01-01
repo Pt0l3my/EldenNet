@@ -40,7 +40,7 @@ TOLD = {
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
     "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
-    "way", "turn", "beside",
+    "way", "turn", "beside", "hand",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -304,6 +304,39 @@ def taken(run):
     return said
 
 
+def hidden(run):
+    """The game's own lines hidden while the person says them (O267): the silent sounds found in the player's own game, the
+    rows that stood hidden, and those that were the game's after all."""
+    notes = [f for k, f, _ in run if k == "hand"]
+
+    def of(what):
+        return [f for f in notes if f.get("what") == what]
+
+    said = []
+    for f in of("missing")[:1]:
+        said.append("The game's own lines could not be hidden: " +
+                    ("the file that writes isn't made for it" if f.get("why") == "kind" else
+                     f"the file that writes was not taken ({f.get('why', '?')})") + ".")
+    for f in of("sounds")[-1:]:
+        found = [number(f, k) for k in ("long_ms", "short_ms") if number(f, k)]
+        said.append("Silent sounds of the game's own: " +
+                    (" and ".join(f"{ms / 1000:.1f} s" for ms in found) if found else
+                     f"none, so no line of its was hidden ({f.get('why', f.get('how', '?'))})") + ".")
+    rows = of("rows")
+    if rows:
+        def count(key):
+            return sum(number(f, key) for f in rows)
+        s = (f"Lines of the game's that stood hidden: {count('held')}, at most {max(number(f, 'most') for f in rows)} at "
+             f"one time")
+        for key, words in (("changed", "given the other silence"), ("late", "begun before they were hidden, so the game's"),
+                           ("refused", "refused by the file that writes"), ("lost", "taken back by the game or the file")):
+            s += f"; {count(key)} {words}" if count(key) else ""
+        said.append(s + ".")
+    if of("stopped"):
+        said.append("The file that writes stopped, and put back what it had.")
+    return said
+
+
 # Why nothing is known of a person's own list (the shell's RowsReading) or of a shop's goods (Wares).
 UNREAD = {"failed": "the reader had no answer", "flags": "the game's flags not read", "late": "no answer in time",
           "unread": "the game's table not read"}
@@ -412,6 +445,15 @@ def offered(run):
                 f"{number(f, 'place')} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches, by chance "
                 f"{number(f, 'chance')})" for f in others)
         said.append(s + ".")
+    # Bytes that are the same for goods which stand together in that order, the game's thin lines LIKELY among them.
+    aparts = {}
+    for f in wares:
+        if f.get("what") == "apart":
+            aparts.setdefault((f.get("of", "?"), number(f, "by")), {})[number(f, "place")] = f
+    for (kind, by), rows in aparts.items():
+        said.append(f"Within {kind}, in order by place {by}, things that stand together share a byte at: " + ", ".join(
+            f"{place} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches of {number(f, 'rows')} rows, by chance "
+            f"{number(f, 'chance')})" for place, f in rows.items()) + ".")
     for f in wares:
         if f.get("what") == "across":
             counts = ("what", "kinds", "rows", "runs", "chance", "t", "ms")
@@ -762,6 +804,7 @@ def answer(run):
     said += aloud(run)
     said += repeated(run)
     said += taken(run)
+    said += hidden(run)
     said += offered(run)
     said += windows(run)
     said += led(run)

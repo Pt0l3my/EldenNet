@@ -596,41 +596,97 @@ TEST_CASE("open question: one that can't stand there by the way is told, and nev
 }
 
 // The merchant of the owner's round of prealpha.24: six entries, of one of which nobody knows whether it holds, and
-// five lines on the screen each time.
+// five lines on the screen each time. With six it is there, and may be chosen as the others.
 TEST_CASE("open question: a list with one entry that hangs on something unknown") {
   for (const bool there : {false, true}) {
     CAPTURE(there);
     Game g;
     g.s.ui.talk_kind = proto::Ui::Window::List;
-    g.lists = {list_of({{1, "Buy lamps", true}, {2, "Sell", true}, {3, "", false}, {4, "Ask after the ford", true},
+    g.lists = {list_of({{1, "Buy lamps", true}, {2, "Sell", true}, {3, "Show the map", false}, {4, "Ask after the ford", true},
                         {5, "Ask after the bell", true}, {9, "Leave", true}})};
     g.offer(kKeeper);
     g.up(Lines{static_cast<std::uint8_t>(there ? 6 : 5), 0});
     REQUIRE(g.known());
-    CHECK(g.words() == (there ? Words{"Buy lamps", "Sell", "", "Ask after the ford", "Ask after the bell", "Leave"}
-                              : Words{"Buy lamps", "Sell", "Ask after the ford", "Ask after the bell", "Leave"}));
-    CHECK(g.q.now()->whole == !there);  // where it stands there too, the player chooses by hand
-    // The reader left something out: then nothing is certain.
+    const auto lines = [&](const char* third) {
+      return there ? Words{"Buy lamps", "Sell", third, "Ask after the ford", "Ask after the bell", "Leave"}
+                   : Words{"Buy lamps", "Sell", "Ask after the ford", "Ask after the bell", "Leave"};
+    };
+    CHECK(g.words() == lines("Show the map"));
+    CHECK(g.q.now()->whole);
+    CHECK(std::ranges::all_of(g.q.now()->answers, &OpenQuestion::Answer::sure));
+    // The reader left something out: then nothing is certain, and nobody is told of it.
     g.choose(4);
     g.whole = false;
     g.offer(kKeeper);
     g.up(Lines{static_cast<std::uint8_t>(there ? 6 : 5), 0});
-    REQUIRE(g.known());
+    CHECK(g.words() == lines(""));
     CHECK_FALSE(g.q.now()->whole);
+    CHECK(std::ranges::count(g.q.now()->answers, false, &OpenQuestion::Answer::sure) == (there ? 1 : 0));
   }
-  // Of two such entries one may be there: nobody can tell which.
-  Game g;
-  g.s.ui.talk_kind = proto::Ui::Window::List;
-  g.lists = {list_of({{1, "Buy lamps", true}, {2, "", false}, {3, "", false}, {9, "Leave", true}})};
-  g.offer(kKeeper);
-  g.up(Lines{3, 0});
-  CHECK_FALSE(g.known());
+  // Of two such entries one may be there: nobody can tell which. None, or both, is certain.
+  for (const std::uint8_t lines : {std::uint8_t{2}, std::uint8_t{3}, std::uint8_t{4}}) {
+    CAPTURE(lines);
+    Game g;
+    g.s.ui.talk_kind = proto::Ui::Window::List;
+    g.lists = {list_of({{1, "Buy lamps", true}, {2, "Ford", false}, {3, "Bell", false}, {9, "Leave", true}})};
+    g.offer(kKeeper);
+    g.up(Lines{lines, 0});
+    CHECK(g.known() == (lines != 3));
+    CHECK((g.q.now() && g.q.now()->whole) == (lines != 3));
+  }
+}
+
+// Two lists behind the same answer that differ in their open entry alone. Where it isn't on the screen they are the same,
+// and where it is nobody can tell which of the two it is. In the other order of lists too.
+TEST_CASE("open question: two lists that differ only in an entry that hangs on something unknown") {
+  for (const bool first : {false, true}) {
+    for (const std::uint8_t lines : {std::uint8_t{3}, std::uint8_t{4}}) {
+      for (const bool open : {false, true}) {  // whether the other list has an open entry at all
+        CAPTURE(first);
+        CAPTURE(lines);
+        CAPTURE(open);
+        Game g;
+        g.s.ui.talk_kind = proto::Ui::Window::List;
+        TalkList a = list_of({{1, "Ford", true}, {2, "Bell", true}, {3, "Show the map", false}, {9, "Leave", true}});
+        TalkList b = list_of({{1, "Ford", true}, {2, "Bell", true}, {4, "Show the lamp", false}, {9, "Leave", true}});
+        if (!open) b.rows.erase(b.rows.begin() + 2);
+        a.first = b.first = true;
+        g.lists = first ? std::vector{b, a} : std::vector{a, b};
+        g.offer(kKeeper);
+        g.up(Lines{lines, 0});
+        // With four lines it can't be the one of three.
+        const bool told = lines == 3 || !open;
+        CHECK(g.known() == told);
+        if (!told) continue;
+        CHECK(g.q.now()->whole);
+        CHECK(g.words() == (lines == 3 ? Words{"Ford", "Bell", "Leave"} : Words{"Ford", "Bell", "Show the map", "Leave"}));
+      }
+    }
+  }
+}
+
+// What a yes or no is about, where nobody knows whether it holds: it stands there, so its words are right.
+TEST_CASE("open question: a question that hangs on something unknown, once it stands there") {
+  for (const bool kind : {false, true}) {
+    CAPTURE(kind);
+    Game g;
+    for (TalkList::Row& x : g.lists[1].rows) x.sure = false;
+    g.s.ui.talk_kind = kind ? std::optional(proto::Ui::Window::List) : std::nullopt;
+    g.up(Lines{3, 0});
+    g.choose(2);
+    g.s.ui.talk_kind = kind ? std::optional(proto::Ui::Window::Question) : std::nullopt;
+    g.up({}, Lines{2, 0});
+    REQUIRE(g.known());
+    CHECK_FALSE(g.q.now()->list);
+    CHECK(g.q.now()->whole == kind);
+    CHECK(g.q.now()->says == (kind ? "Shall I light the way over?" : ""));
+  }
 }
 
 // Talks made up by chance and played as a script would: what stands there is known here, and what is told is held against
 // it. Each yes or no comes in its own window, in a list's, or now this way and now that.
 TEST_CASE("open question: random talks: what may be chosen from is what stands there") {
-  long told = 0, whole = 0, boxes = 0;
+  long told = 0, whole = 0, boxes = 0, unsure = 0, by_count = 0;
   for (unsigned seed = 0; seed < 6000; ++seed) {
     CAPTURE(seed);
     std::mt19937 r(seed);
@@ -676,7 +732,10 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
       const bool known = g.known();
       bool right = known && g.q.now()->list == !t.box && g.q.now()->says == t.words && g.words().size() == shown.size();
       for (std::size_t k = 0; right && k < shown.size(); ++k) {
-        right = g.q.now()->answers[k].number == shown[k]->answer && g.words()[k] == shown[k]->words;
+        const OpenQuestion::Answer& a = g.q.now()->answers[k];
+        right = a.number == shown[k]->answer && a.words == (a.sure ? shown[k]->words : "");
+        unsure += !a.sure;
+        by_count += a.sure && !shown[k]->sure;
       }
       const bool may = known && g.q.now()->whole;
       told += known, whole += may, boxes += right && t.box && list;
@@ -703,4 +762,7 @@ TEST_CASE("open question: random talks: what may be chosen from is what stands t
   CHECK(told > 24'000);
   CHECK(whole > 10'000);
   CHECK(boxes > 500);
+  CHECK(unsure > 100);      // on the screen, and told without words
+  CHECK(by_count > 1'000);  // told by the number of lines alone
+  MESSAGE("told ", told, ", whole ", whole, ", unsure ", unsure, ", by the number of lines ", by_count);
 }

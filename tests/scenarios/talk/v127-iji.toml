@@ -1,0 +1,95 @@
+# iji: a short question after a few others (docs/lore/reviews/V127 on docs/lore). Our own scenario, invented data
+# and replies; the last turn is the one that is measured.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v127-iji"
+persona = "iji"
+overrides = "pilot-overrides"
+mock = "v127-iji.mock.toml"
+
+[world]
+param = 81426
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What happened to the manor?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "When?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "Did they get in?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+
+[[step]]
+do = "say"
+text = "Whose were they?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+
+[[step]]
+do = "say"
+text = "From where?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0

@@ -85,7 +85,7 @@ Kind open_turn(Shared& shared, Api& api) noexcept {
   g_shared = &shared;
   g_work = new (room) ledger::TurnWork{shared.memory, ledger::kPlayTurn};
   api.turn = &kTurn;
-  return {nullptr, &work, &heard, &stop, &stopped};
+  return {&work, &heard, &stop, &stopped};
 }
 
 }  // namespace en::hand

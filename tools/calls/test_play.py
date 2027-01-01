@@ -341,6 +341,8 @@ class PlayTest(unittest.TestCase):
                 "wares what=order of=weapons place=12 own=0 holds=1 "
                 "rows=64 held=64 numbers=64 sorts=20 runs=22 chance=55 back=9",
                 "wares what=across kinds=1 rows=60 runs=7 chance=40 tools=1 upgrades=3 keys=2",
+                "wares what=apart of=goods by=32 place=62 rows=60 sorts=9 runs=9 chance=47",
+                "wares what=apart of=goods by=32 place=114 rows=60 sorts=14 runs=15 chance=52",
                 "said_again what=asked conv=1 reply=2 n=1", "said_again what=anew conv=1 reply=2 n=1",
                 "said_again what=left_out conv=1 reply=2 n=1", "said_again what=kept conv=1 reply=3 n=2"]
         a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
@@ -356,6 +358,8 @@ class PlayTest(unittest.TestCase):
                   "The order of weapons: the layout's place 8 can't be sorted by, so they stand as the game's table has "
                   "them (64 of 64 rows have a number, 3 different ones; 20 sorts of things in 50 stretches, by chance 55); other "
                   "places that could be it: 12 (20 sorts in 22 stretches, by chance 55).",
+                  "Within goods, in order by place 32, things that stand together share a byte at: 62 (9 sorts in 9 stretches "
+                  "of 60 rows, by chance 47), 114 (14 sorts in 15 stretches of 60 rows, by chance 52).",
                   "The kinds by their middle numbers: tools, keys, upgrades (7 stretches in 60 rows of 1 table, by "
                   "chance 40).",
                   "Shops whose goods could not be read: the game's table not read (1).",
@@ -412,6 +416,25 @@ class PlayTest(unittest.TestCase):
         self.assertIn("The screen beside somebody: shown 2 times, from 3.4 to 8.2 m off; the camera was turned with the "
                       "right button held 2 times.", a)
         for word in ("Pages of the game's own", "beside somebody", "turned to the player"):
+            self.assertNotIn(word, answer(PLAYED))
+
+    def test_the_games_own_lines_hidden(self):
+        def told(*rows):
+            return answer(PLAYED + "".join(f"ELDENNET hand {r} t={40000 + 100 * i}\n" for i, r in enumerate(rows)))
+        sounds = "what=sounds how=%s told=2 long_ms=%d short_ms=%d starts=1 open_ms=600 took_ms=900%s"
+        row = "what=rows held=%d changed=%d refused=%d lost=%d late=%d most=%d"
+        a = told("what=loaded abi=4", sounds % ("found", 5000, 1000, ""), row % (3, 0, 0, 0, 0, 3), row % (4, 1, 2, 1, 1, 4))
+        self.assertIn("Silent sounds of the game's own: 5.0 s and 1.0 s.", a)
+        self.assertIn("Lines of the game's that stood hidden: 7, at most 4 at one time; 1 given the other silence; 1 begun "
+                      "before they were hidden, so the game's; 2 refused by the file that writes; 1 taken back by the game or "
+                      "the file.", a)
+        self.assertNotIn("put back what it had", a)
+        self.assertIn("Silent sounds of the game's own: none, so no line of its was hidden (none).", told(sounds % ("none", 0, 0, "")))
+        self.assertIn("was hidden (time).", told(sounds % ("failed", 0, 0, " why=time")))
+        self.assertIn("The file that writes stopped, and put back what it had.", told("what=stopped"))
+        self.assertIn("isn't made for it", told("what=missing why=kind"))
+        self.assertIn("was not taken (abi)", told("what=missing why=abi"))
+        for word in ("Silent sounds", "stood hidden"):
             self.assertNotIn(word, answer(PLAYED))
 
     def test_somebody_turned_to_the_player(self):

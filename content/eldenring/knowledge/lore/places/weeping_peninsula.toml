@@ -34,14 +34,15 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "castle"
   subjects = ["npc:edgar", "npc:irina"]
-  topics  = ["castle morne", "morne", "southern castle", "castle"]
-  near    = ["out of this land", "leave this land", "beyond this", "further on", "beyond here"]    # B190
+  topics  = ["castle morne", "morne", "southern castle"]
+  near    = ["castle", "out of this land", "leave this land", "beyond this", "further on", "beyond here"]    # B190
   text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
 
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
   [[entry.part]]
   id      = "rising"
   topics  = ["risen", "uprising", "the servants", "rebel", "rise against", "rose against", "rise up"]
+  near    = ["these creatures", "those creatures", "what creatures"]
   text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
 
   # B28: a landmark.
@@ -196,7 +197,7 @@ id      = "lore.places.weeping_peninsula.rule"
 when    = ["true"]
 spoiler = 0
 topics  = ["lord of the peninsula", "rules the peninsula", "rules the weeping peninsula"]
-near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
 src     = ["lore-note:places.weeping_peninsula.rule"]
 lexicon = ["Godrick", "Castle", "Morne"]
 content = "base"

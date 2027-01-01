@@ -10,7 +10,7 @@ game's menu or in the browser view while the game runs. The keys below are the d
 | F5 | None by default | Opens and closes GraceUI's menu | Whenever it is safe; GraceUI's own key |
 | B | D-pad Up, then View | Talk: opens the chat box, for whoever is near enough to hear you | Whenever it is safe |
 | Tab | None | Skip the page: shows the next page of a reply at once | While a character's reply shows |
-| N, held down | None | Shows what they can be asked, on a screen beside them | Near a character with a menu |
+| N | None | Shows what they can be asked, on a screen beside them, and puts it away | Near a character with a menu |
 | F11 | None | Opens and closes EldenNet's debug view | Only with Developer views on |
 | Pause | None | Mark (development): marks a moment, for testers | Only in test runs, or with Developer views on |
 

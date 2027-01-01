@@ -56,8 +56,9 @@ struct ShopRows {
 struct TalkList {
   struct Row {
     std::int64_t answer = 0;
-    std::string words;  // a sure one's alone; empty where there are none
-    bool sure = false;  // all that is asked on the way to it is known, and holds
+    std::string words;  // empty where there are none
+    bool sure = false;  // all that is asked on the way to it is known, and holds: only then, or where the screen tells that
+                        // it stands there, may its words be shown to anybody
     core::TalkRow::Leads leads = core::TalkRow::Leads::Unknown;
 
     friend bool operator==(const Row&, const Row&) = default;

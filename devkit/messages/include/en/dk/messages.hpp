@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 17;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 18;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -428,12 +428,14 @@ struct ChoicesFound {
   struct Row {
     std::int32_t answer = 0;           // what choosing it gives: Lines::chosen
     std::optional<std::int32_t> text;  // its text's number in the menus' tables
-    bool sure = false;  // all that is asked on the way to it is known, and holds: only then may it be shown to anybody
+    // All that is asked on the way to it is known, and holds. One that isn't sure may be shown to nobody, before something
+    // else tells that it stands there just now: the number of lines on the screen.
+    bool sure = false;
     std::vector<std::uint32_t> asks;  // what else is asked there that nobody has answered, by rising questions; a sure one
                                       // has none, and one that isn't sure and has none hangs on a flag of `needs`, or on
                                       // something in the script that can't be read
     std::vector<Opens> opens;  // up to the next list
-    std::string words;         // UTF-8; a sure one's alone, and empty where there is no text, or none that fits
+    std::string words;         // UTF-8, empty where there is no text, or none that fits; whether it is sure or not
     Leads leads = Leads::Unknown;
     friend bool operator==(const Row&, const Row&) = default;
   };

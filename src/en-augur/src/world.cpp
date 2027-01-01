@@ -14,9 +14,15 @@ float frac_of(const proto::Meter& m) noexcept {
   return m.max == 0 ? 0.0f : static_cast<float>(m.cur) / static_cast<float>(m.max);
 }
 
+// A talk's own window, a person's list or a question: nobody speaks then, and no words stand on the screen. By the
+// menus' open kinds or by its lines, for not every build tells both.
+bool talks_window(const proto::Ui& ui) noexcept {
+  return ui.talk_window == true || ((ui.talk_list || ui.talk_question) && ui.menu_page != true);
+}
+
 // Whether anything in the snapshot tells of the game's own talk.
 bool talk_up(const proto::Ui& ui) noexcept {
-  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value() || ui.subtitle;
+  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value() || ui.subtitle || talks_window(ui);
 }
 
 float distance(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept {
@@ -114,8 +120,9 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   // The persona a native talk is with, while a talk signal is up (talk_partner).
   const bool talk = talk_up(s.ui) || s.ui.hud == proto::HudState::PopupMenu;
   const bool held = world_.native_talk_since && t - world_.native_talk_off.value_or(t) < kTalkHoldMs;
-  if (talk || !held) talk_with_.reset();  // else as it was, between two parts of the talk
-  if (talk) talk_with_ = talk_partner();
+  // As it was between two parts of the talk, and while its window is up, which names nobody.
+  const bool same = held && talk_with_ && talks_window(s.ui) && !s.ui.talk_speaker;
+  if ((talk || !held) && !same) talk_with_ = talk ? talk_partner() : std::nullopt;
   // The combat state (§8.7): damage either way, a critical hit, or any engagement at the gate's confidence.
   bool signal = player_.hp_delta_valid && player_.hp_delta > 0;
   for (const Tracker& tr : trackers_) {
