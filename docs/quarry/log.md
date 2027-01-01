@@ -3563,6 +3563,10 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The reading holds:** the steps that were known beforehand, 2010's and 3200's, come out as turns of 90 and 180 degrees, eight each, within half a degree. All 64 movements whose length section 26 also reads last as long by both ways.
 - **METHOD:** the list of words that a log line mustn't hold was guessed and not worked out, though the lost and the kept lines of en-0129 were at hand.
 - **Later (2026-12-28, Lodestar 81; first-writes 9.7):** Lodestar searched nine recordings of play for 26001 to 26031, 26250 and 26050. Nobody near was ever in one, and neither was the player in the eight that hold the player's number. So whose steps they are stays LIKELY. Lodestar proposes no trial for now, only reading more first.
+- **Later (2027-01-01, Lodestar 83; round 71):** 93 half and quarter turns of the player's own, from standing, walking and
+  running, showed none of 26001 to 26031, 26050 and 26250: the heading jumps the whole way within 20 ms, in the number of
+  standing, walking or running. So at the place that Lodestar reads they aren't the player's quick turns, and whose steps they are
+  isn't known. A helper in a fight turned only within attacks, steps aside and runs.
 
 ### y1.230 A page's data over 256 KB isn't shown at all, and the Encyclopedia's list was on its way there
 
@@ -3573,3 +3577,11 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Each word once** in a row makes it 162 KB. That loses nothing where each typed word is searched by itself, and loses typed phrases where the whole text has to stand as one piece. GraceUI did the second until 0.2.199 and does the first from 0.2.200, so EldenNet asks for the version as it runs.
 - **Past the frame** the longest texts are searched by their beginnings alone, and no row is left out. If the book outgrows even that, the way is a page source: rows asked for a page at a time, and the search asked of EldenNet.
 - **METHOD:** the check had been measuring more than the page can hold (every form of a line at once), which is why its bar had already been raised once. Before a bar is raised, look at what the measure counts.
+
+### y1.231 A question inside a talk can stand in the list's window; whether its answers have words tells which call made it
+
+`2027-01-01` · FACT for the two calls (the reader's rules), LIKELY for the window · `#devkit` `#talk` · refs: O285, O286; 0013§25; round 71; Lodestar 83
+
+- **Seen (round 71):** Alexander's question, two answers, came in the list's own window and not in the one of its own that an earlier question had.
+- **The two calls:** 17 hands over one text, the question's, and its answers are always 1 and 2, with no words. 19 with 20 hands over a text for each answer. So answers in words of the person's own are a list to the game too, and LIKELY the call alone decides the window.
+- **DataPiler's counts don't say whose a question is** (DP58). EldenNet's own log does, once somebody talks to him with a build from `wip/b38`.
