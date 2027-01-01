@@ -18112,6 +18112,21 @@ def check_stamps(appdata):
     return failures
 
 
+def check_last_words(result):
+    """Under Wine a program that a signal ends outside its own code (in a driver, in the C library beneath it) is told
+    as exit code 0, the game's by the launcher too. So whoever ended well has said so itself: the launcher its `finish`,
+    the game its `end`."""
+    failures = []
+    said = lambda start: any(l.startswith(start) for l in result.lines)
+    if said("LAUNCHER "):
+        need(said("LAUNCHER finish exit=0"), "exit 0, and the launcher never said that it finished", failures)
+        if not any(l.startswith("LAUNCHER end exit_code=0x00000000 kind=clean") for l in result.lines):
+            return failures
+    if said("FAKEGAME boot"):
+        need(said("FAKEGAME end "), "a clean end, and the game never said so", failures)
+    return failures
+
+
 class Result:
     def __init__(self, code, out, err, killed, status_text=""):
         status_text = unstamped(status_text)
@@ -19212,6 +19227,10 @@ def cmd_run(args, rerun=False):
     if c.exit is not None:
         want = c.exit if args.native else c.exit & 0xFF
         need(code == want, "exit %s, wanted %s (0x%X)" % (code, want, c.exit), failures)
+    if not args.native and c.exit is not None:
+        for run in runs:
+            if run.code == 0 and not run.killed:
+                failures += check_last_words(run)
     for pattern in c.expect:
         need(any(re.search(pattern, l) for l in result.lines), "no line matches %r" % pattern, failures)
     for pattern in c.forbid:

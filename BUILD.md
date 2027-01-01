@@ -158,6 +158,9 @@ cmake --build build-cl
   dialog (with a display, an unhandled exception would otherwise wait on it for ever) and no JIT debugger. Wine
   otherwise starts the debugger that `AeDebug` names, `winedbg --auto`, which attaches to a crashing program; a crash
   that no filter of the program's own ended then exited with status 0 instead of its code in about one run in ten.
+- Exit code 0 is no proof under Wine: a program that a signal ends outside its own code (in a graphics driver, in the C
+  library beneath Wine) is told as 0. The harness asks the launcher and the stand-in game for their last line too. When
+  you run a test program by hand or in a script, go by its last line, `Status: SUCCESS!`, never by the code alone.
   `AeDebug`'s `Debugger` now names no program, so the process ends with the exception's code, as on a Windows PC with
   no JIT debugger. Every case runs under `xvfb-run -a`, no two at once (`RESOURCE_LOCK en_wine`), and starts and ends
   with `wineserver -k` and `wineserver -w`, so no case meets an earlier case's server while it shuts down.
