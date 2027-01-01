@@ -1175,6 +1175,20 @@ up_mm = [400, 1100]
 aside_mm = 400
 crown_mm = 235
 status = "lead"
+# A tall standing body that stoops. Round 71, from one visit: the two joints 218 to 221 mm apart, the head's 2,443 to
+# 2,477 mm over the feet and 162 to 244 aside, following the player by some 45 degrees each way while the body stays.
+# LIKELY the head that is drawn stands 110 to 150 mm lower than this joint and further forward, so nothing is put over
+# it here. Nobody has seen words over it yet.
+[[joints.body]]
+model = 2010
+axes = "body"
+neck = 84
+head = 85
+neck_mm = [170, 270]
+up_mm = [1700, 2900]
+aside_mm = 700
+crown_mm = 0
+status = "lead"
 
 [param_list]
 off = 0x88
