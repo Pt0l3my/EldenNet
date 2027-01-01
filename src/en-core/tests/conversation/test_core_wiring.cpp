@@ -506,6 +506,8 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
     REQUIRE(o.ui.person);
     CHECK(o.ui.person->covered == (over != 0));
   }
+  CHECK(o.ui.chat.view == proto::BoxView::Closed);  // the menu put the box away; the talk key brings it back
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
 
   o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"See the lamps"}}});
   REQUIRE(o.requests.size() == 1);

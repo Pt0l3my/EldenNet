@@ -19770,7 +19770,9 @@ def check_pack(result, job, folder):
     need(code == 0 and len(made) == 1 and archives() == sorted([made[0], made[0][:-3] + "-2.7z"]),
          "the second of the day: exit %s %s" % (code, archives()), failures)
     for no_job in ("p1-none", "..", "job-another"):
-        need(packs(["--pack-job", no_job], "--yes")[0] == 3 and len(archives()) == 2, "packed for %s" % no_job, failures)
+        code, said = packs(["--pack-job", no_job], "--yes")
+        need(code == 3 and len(archives()) == 2, "packed for %s: exit %s, %s, %s" % (no_job, code, archives(), said[-400:]),
+             failures)
     need(archives(probe) == [], "in the probe folder too: %s" % archives(probe), failures)
     code, said = packs(line, "--yes", to=os.path.join(downloads, "not there"))
     need(code == 0 and archives(probe) == made and len(archives()) == 2,
