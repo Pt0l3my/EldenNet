@@ -28,6 +28,7 @@ TurnOrder Turning::step(const In& in) {
     return nobody(!in.calm ? TurnNot::Danger : !in.may ? TurnNot::MayNot : TurnNot::NoTalk);
   }
   if (body_ && *body_ != *in.partner) return nobody(TurnNot::Another);  // the first is given back before
+  if (body_ && !in.spoke) return nobody(TurnNot::Silent);
 
   if (in.fresh == nullptr) return {body_, false};
   const proto::Chr* const c = find(*in.fresh, *in.partner);

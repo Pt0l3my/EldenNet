@@ -226,7 +226,8 @@ void GalTask::look(const GameThread& gt, const FrameCtx& frame) {
       due = backend_.render_feed(gt, backend_.tracked(), again_).has_value() && camera(seen_, again_);
       if (!due) status_.looks_torn.fetch_add(1, std::memory_order_relaxed);
       if (due) turned_us_ = now;
-    } else if (!due && !(seen_.heads == feed_.heads && seen_.self == feed_.self && seen_.self_ok == feed_.self_ok)) {
+    } else if (!due && !(seen_.heads == feed_.heads && seen_.self == feed_.self && seen_.self_ok == feed_.self_ok &&
+                         seen_.figure == feed_.figure)) {
       if (others_since_us_ == 0) others_since_us_ = now;
       due = now - others_since_us_ >= opts_.others_us && now - turned_us_ >= opts_.still_us;
     }
@@ -326,6 +327,9 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   }
   for (std::size_t i = 0; i < kJointSeen.size(); ++i) {
     status_.joint_seen[i].store(backend_.joint_seen()[i], std::memory_order_relaxed);
+  }
+  for (std::size_t i = 0; i < kFigureLooks; ++i) {
+    status_.figure_looks[i].store(backend_.figure_looks()[i], std::memory_order_relaxed);
   }
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;

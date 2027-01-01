@@ -353,6 +353,10 @@ struct Options {
   // near_left (type, team, back): that one is an invader's double: of this type and team throughout, and in the near list
   // from the world's second `back` on, as the one seen was only once it had been sent home (round 71).
   std::vector<std::uint32_t> near_left;
+  // near_visit (from, falls, back; seconds of the world): that one is an invader, as the three of round 72 were.
+  // Before, the body is loaded, of type 5 and switched off; from `from` on it is of type 21 and switched on; at `falls`
+  // it dies; at `back` it is of type 9, and a fifth of a second later in the near list, which never had it until then.
+  std::vector<std::uint32_t> near_visit;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it

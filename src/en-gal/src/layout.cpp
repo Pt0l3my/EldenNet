@@ -8,6 +8,7 @@
 #include <limits>
 
 #include "en/gal/roles.hpp"
+#include "en/proto/render.hpp"
 #include "toml_reader.hpp"
 
 namespace en::gal {
@@ -696,10 +697,11 @@ WaresLayout read_wares(const toml::table& table, Errors& errors) {
     if (const toml::table* sheet = one.table("sheet", true)) {
       read_param(*sheet, std::string(kWareThings[k]), path + ".sheet", errors, thing.sheet);
       const auto known = [&](const FieldLayout& x) {
-        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order");
+        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order" ||
+                            (x.name == "sell" && x.type == FieldType::I32));
       };
       if (!thing.sheet.field("icon") || !std::ranges::all_of(thing.sheet.fields, known)) {
-        errors.add(path + ".sheet.fields", "must be icon and, where known, group and order (whole numbers)");
+        errors.add(path + ".sheet.fields", "must be icon and, where known, group, order and sell (i32; whole numbers)");
       }
       if (thing.sheet.row_size > proto::kWareRow) errors.add(path + ".sheet.row_size", "is larger than a thing's row may be");
       if (!thing.groups.empty() && !thing.sheet.field("group") == (thing.div == 0)) {
@@ -733,6 +735,42 @@ std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool requ
     out.push_back(static_cast<std::uint32_t>(*at));
   }
   return out;
+}
+
+// A body's `rods`, six numbers each: from which joint to which, then in millimetres its radius, how far it goes on past
+// the second, and the least and the most from joint to joint.
+void read_rods(Table& r, JointBody& b, Errors& errors) {
+  const toml::array* const list = r.array("rods", false);
+  if (list == nullptr) return;
+  if (list->empty() || list->size() > proto::kFigureRods) {
+    errors.add(r.where("rods"), "must be 1 to " + std::to_string(proto::kFigureRods) + " rods");
+    return;
+  }
+  if (b.own_axes) errors.add(r.where("rods"), "need the world's axes");
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string where = toml_read::indexed(r.where("rods"), i);
+    const toml::array* const six = list->get(i)->as_array();
+    if (six == nullptr || six->size() != 6) {
+      errors.add(where, "must be six numbers: from, to, radius, past, least, most");
+      continue;
+    }
+    constexpr std::array<std::array<std::int64_t, 2>, 6> kBounds{
+        {{0, 1023}, {0, 1023}, {10, 2000}, {0, 1000}, {1, 5000}, {1, 5000}}};
+    std::array<std::int64_t, 6> v{};
+    bool all = true;
+    for (std::size_t k = 0; k < v.size(); ++k) {
+      const auto n =
+          toml_read::integer_of(*six->get(k), toml_read::indexed(where, k), errors, kBounds[k][0], kBounds[k][1]);
+      all = all && n.has_value();
+      v[k] = n.value_or(0);
+    }
+    if (!all) continue;
+    if (v[0] == v[1]) errors.add(where, "has one joint for both its ends");
+    if (v[4] >= v[5]) errors.add(where, "must have the least length before the most");
+    const auto metres = [](std::int64_t mm) { return static_cast<float>(mm) / 1000.0f; };
+    b.rods.push_back(JointRod{static_cast<std::uint32_t>(v[0]), static_cast<std::uint32_t>(v[1]), metres(v[2]),
+                              metres(v[3]), metres(v[4]), metres(v[5])});
+  }
 }
 
 // [joints]: the bodies whose neck and head are known (layout.hpp, JointBody). Lengths in the file are millimetres.
@@ -780,6 +818,7 @@ JointsLayout read_joints(const toml::table& table, Errors& errors) {
     between("up_mm", 50000, b.low_m, b.high_m);
     if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);
     if (const auto crown = r.integer("crown_mm", true, 0, 10000)) b.crown_m = metres(*crown);
+    read_rods(r, b, errors);
     b.status = read_status(r, errors).value_or(LayoutStatus::Lead);
     r.done();
     if (b.neck == b.head) errors.add(where, "has one joint for the neck and the head");
@@ -1413,6 +1452,18 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     take("pairs_len", out.pairs_len, 0, kFar, 4);
     take("most", out.most, 1, 4096, 1);
     take("summoned", out.summoned, 0, (1 << kHandleSetBits) - 1, 1);
+    if (const toml::array* types = t.array("invaders", false)) {
+      for (const toml::node& n : *types) {
+        const auto v = n.value_exact<std::int64_t>();
+        if (!v || *v < 1 || *v > 0xFF || out.invaders.size() == kMaxInvaderTypes ||
+            std::ranges::find(out.invaders, static_cast<std::uint8_t>(*v)) != out.invaders.end()) {
+          errors.add(t.where("invaders"), "must be up to " + std::to_string(kMaxInvaderTypes) +
+                                               " types from 1 to 255, each once");
+          break;
+        }
+        out.invaders.push_back(static_cast<std::uint8_t>(*v));
+      }
+    }
     out.status = read_status(t, errors).value_or(LayoutStatus::Lead);
     t.done();
     if (out.first + out.count >= (1u << kHandleSetBits)) errors.add("chr_sets", "leaves no number for the open field's set");

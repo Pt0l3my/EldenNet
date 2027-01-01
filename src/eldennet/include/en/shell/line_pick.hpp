@@ -19,6 +19,9 @@
 // - **Chosen once.** After the choice's tap was taken nothing more is pressed, whatever comes. The number that the
 //   game gives for what was chosen must be the wanted one; another one means that what is known of this window is
 //   wrong, and nothing is chosen for the player any more until the next start (`spoiled`).
+// - **Where the choice opens a page of the game's at once**, as a shop's does, its number is first seen with that page up
+//   already (the owner's round with prealpha.25: four of four). There it can only say yes: whether it may be another
+//   number for a good reason nobody has seen yet, so another is told in the log and spoils nothing.
 // - **Whatever isn't as it was ends it**: another window, another number of lines, something chosen by hand, the player
 //   pressing, the time up. Then the player chooses by hand, as without EldenNet.
 #include <cstdint>
@@ -44,6 +47,8 @@ struct WindowSeen {
   std::uint32_t lit = 0;
   std::optional<std::int64_t> chosen;  // the chosen one's own number, once something was
   std::uint64_t at = 0;                // when it was looked at
+  // Or the number that stood there once the window had given way to a page of the game's.
+  std::optional<std::int64_t> after{};
 
   friend bool operator==(const WindowSeen&, const WindowSeen&) = default;
 };
@@ -72,6 +77,9 @@ enum class PickEnd : std::uint8_t {
   Wrong,    // the game chose another line than the wanted one
 };
 [[nodiscard]] std::string_view to_string(PickEnd e) noexcept;
+// The number that the game gave after the choice: none seen, the wanted line's, or another.
+enum class PickSaid : std::uint8_t { None, Wanted, Other };
+[[nodiscard]] std::string_view to_string(PickSaid s) noexcept;
 // What the core hears of it; empty: nothing, for the window's going tells it.
 [[nodiscard]] std::optional<core::ChoiceEnd> told(PickEnd e) noexcept;
 
@@ -97,7 +105,10 @@ class LinePick {
   [[nodiscard]] bool busy() const noexcept { return want_.has_value(); }
   [[nodiscard]] bool spoiled() const noexcept { return spoiled_; }
   [[nodiscard]] bool proven() const noexcept { return proven_; }  // the light has gone where it was sent
-  [[nodiscard]] std::uint32_t taps() const noexcept { return taps_; }  // of the last one, for the log
+  // Of the last one, for the log: the moves, whether the choice's tap was taken, and the number that was there after it.
+  [[nodiscard]] std::uint32_t taps() const noexcept { return taps_; }
+  [[nodiscard]] bool chose() const noexcept { return chose_; }
+  [[nodiscard]] PickSaid said() const noexcept { return said_; }
 
  private:
   Out ended(PickEnd e);
@@ -111,6 +122,7 @@ class LinePick {
   std::uint32_t to_ = 0;        // where the last move leads
   bool moved_ = false;          // it was read, and the light hasn't been seen there yet
   std::uint32_t taps_ = 0, most_ = 0;
+  PickSaid said_ = PickSaid::None;
   bool spoiled_ = false, proven_ = false;
 };
 

@@ -171,7 +171,8 @@ struct TalkWordsLayout {
 struct WaresLayout {
   struct Thing {
     ParamLayout sheet;       // `icon`, and where they are known `group`: what sort of thing it is, by the game's number;
-                             // and `order`: where it stands among others, the lower the earlier (0 and below: nowhere)
+                             // `order`: where it stands among others, the lower the earlier (0 and below: nowhere);
+                             // and `sell`: the runes that a merchant gives for one (below 0 LIKELY: nobody takes it)
     std::uint32_t div = 0, mod = 1;  // else `by_number = [div, mod]`: the group is number / div % mod; 0: there is none
     std::uint32_t kind = 0;  // as the shop's row has it
     proto::WareTab tab = proto::WareTab::Tools;                     // `tab`: where it stands in the window, and `tabs`,
@@ -263,6 +264,8 @@ struct ChrSets {
   std::uint32_t slot_step = 0;
   std::uint32_t pairs = 0, pairs_len = 0, most = 0;  // `most`: no set of the game's has more slots, or pairs
   std::uint32_t summoned = 0;                        // the number of the set that holds the player's summoned
+  // The types (character.chr_type) that a body has while it invades, when the near list leaves it out (round 72).
+  std::vector<std::uint8_t> invaders;
   LayoutStatus status = LayoutStatus::Lead;
 };
 // The bodies whose joints the reader can tell (round 55), by the number of their model, for the words over somebody's
@@ -273,11 +276,19 @@ struct ChrSets {
 //
 // The game holds more than one such table. The common body's is read in the world's axes; for two that were met in
 // round 60 another one was found, in the body's own axes, with a count of its own: `own_axes` says it is that one.
+//
+// `rods` are the outline of such a body, where it is known: a rod with round ends from one joint to another, and on
+// past the second, with the lengths it can have from joint to joint. All of them hold, or there is no outline.
+struct JointRod {
+  std::uint32_t from = 0, to = 0;
+  float radius_m = 0, past_m = 0, least_m = 0, most_m = 0;
+};
 struct JointBody {
   std::int64_t model = 0;
   std::uint32_t neck = 0, head = 0;
   bool own_axes = false;
   float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
+  std::vector<JointRod> rods;
   LayoutStatus status = LayoutStatus::Lead;
 };
 struct JointsLayout {
@@ -288,7 +299,7 @@ struct JointsLayout {
 };
 inline constexpr std::uint32_t kMaxJointBodies = 64;
 
-inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40;
+inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40, kMaxInvaderTypes = 4;
 
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;

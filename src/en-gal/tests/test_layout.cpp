@@ -550,7 +550,13 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
-                  "must be icon and, where known, group and order (whole numbers)"));
+                  "must be icon and, where known, group, order and sell (i32; whole numbers)"));
+  const auto sums = load_layout(gated(), with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"i32\" } }"), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(sums.has_value());
+  CHECK(sums->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Goods)]->sheet.field("sell")->off == 0x14);
+  CHECK(has_error(refusal(with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"u32\" } }")),
+                  "layout.toml: wares.goods.sheet.fields", "must be icon and"));  // it has a mark below 0
   CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
   std::string twice = goods;
   while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");
@@ -778,6 +784,27 @@ TEST_CASE("layout: whose joints are the neck and the head is told by body, each 
   CHECK(has_error(refusal(with("[95, 115]", "[115, 95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("[95, 115]", "[95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("row_size = 0x30", "row_size = 0x34")), "layout.toml: joints.row_size", "of 16"));
+  // And an outline, where one is known: its rods in their order, or a word on what is wrong with one.
+  CHECK(read->joints()->of(0)->rods.empty());
+  const auto rods = [&](const std::string& list) { return with("model = 0\n", "model = 0\nrods = " + list + "\n"); };
+  const auto drawn = load_layout(gated(), rods("[[78, 79, 170, 50, 60, 160], [18, 21, 240, 0, 120, 600]]"), kNeeds,
+                                 LayoutMode::Release);
+  REQUIRE(drawn.has_value());
+  const std::vector<JointRod>& two = drawn->joints()->of(0)->rods;
+  REQUIRE(two.size() == 2);
+  CHECK(two[0].from == 78);
+  CHECK(two[0].to == 79);
+  CHECK(two[0].radius_m == doctest::Approx(0.17f));
+  CHECK(two[0].past_m == doctest::Approx(0.05f));
+  CHECK(two[1].least_m == doctest::Approx(0.12f));
+  CHECK(two[1].most_m == doctest::Approx(0.6f));
+  CHECK(has_error(refusal(rods("[]")), first + ".rods", "must be 1 to 16 rods"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170]]")), first + ".rods[0]", "must be six numbers"));
+  CHECK(has_error(refusal(rods("[[78, 78, 170, 50, 60, 160]]")), first + ".rods[0]", "one joint for both its ends"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170, 50, 160, 60]]")), first + ".rods[0]", "the least length before"));
+  CHECK(has_error(refusal(rods("[[78, 79, 9000, 50, 60, 160]]")), first + ".rods[0][2]", ""));
+  CHECK(has_error(refusal(with("model = 4711\n", "model = 4711\naxes = \"body\"\nrods = [[1, 2, 100, 0, 60, 160]]\n")),
+                  "layout.toml: joints.body[1].rods", "the world's axes"));
   for (const char* line : {"row_size = 0x30\n", "neck = 78\n", "up_mm = [250, 2200]\n", "crown_mm = 200\n"}) {
     CAPTURE(line);
     CHECK_FALSE(load_layout(gated(), with(line, ""), kNeeds, LayoutMode::Dev).has_value());
@@ -804,6 +831,18 @@ TEST_CASE("layout: the characters' sets are read whole, and a table that a reade
   CHECK(read->chr_sets()->block_step == 0x160);
   CHECK(read->chr_sets()->summoned == 0x71);
   CHECK(read->chr_sets()->most == 1500);
+  CHECK(read->chr_sets()->invaders.empty());
+  // The types of those who invade: up to four, each a type and told once.
+  const auto typed = [&](const std::string& list) {
+    return with("summoned = 0x71\n", "summoned = 0x71\ninvaders = " + list + "\n");
+  };
+  const auto two = load_layout(gated(), typed("[20, 21]"), kNeeds, LayoutMode::Release);
+  REQUIRE(two.has_value());
+  CHECK(two->chr_sets()->invaders == std::vector<std::uint8_t>{20, 21});
+  for (const char* list : {"[0]", "[256]", "[20, 20]", "[1, 2, 3, 4, 5]", "[\"20\"]", "20"}) {
+    CAPTURE(list);
+    CHECK_FALSE(refusal(typed(list)).empty());
+  }
   CHECK_FALSE(read->has_leads());
   CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: chr_sets",
                   "is a lead, which a release build refuses"));

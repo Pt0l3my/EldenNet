@@ -69,6 +69,12 @@ using JointCounts = std::array<std::uint64_t, kJointLooks>;
 inline constexpr std::array<const char*, 7> kJointSeen = {"row_a",   "row_b", "row_c",   "lean",
                                                           "neck_mm", "up_mm", "aside_mm"};
 using JointSeen = std::array<std::int32_t, kJointSeen.size()>;
+// And how a look for the Tarnished's own outline ended (figure_now): whole; no table where the layout says; a row that
+// is no place; a part that isn't as long as it can be; and a joint far from where they stand.
+enum class FigureLook : std::uint8_t { Good, NoTable, NoPlace, Length, Far };
+inline constexpr std::size_t kFigureLooks = 5;
+using FigureCounts = std::array<std::uint64_t, kFigureLooks>;
+[[nodiscard]] const char* to_string(FigureLook l) noexcept;  // "good", "no_table", "no_place", "length", "far"
 
 struct BackendOptions {
   ReadBudget budget;
@@ -195,6 +201,7 @@ class ErBackend final : public proto::GameBackend {
   // The looks for the place of somebody's head, by how each ended (JointLook), one look a frame for everybody asked for.
   [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
   [[nodiscard]] const JointSeen& joint_seen() const noexcept { return joint_seen_; }
+  [[nodiscard]] const FigureCounts& figure_looks() const noexcept { return figure_looks_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -562,8 +569,8 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t table = 0;
   };
   [[nodiscard]] TalkWordsSeen talk_words() const noexcept;
-  // The goods between two rows of the shops' table as they are now, and a thing's words (en/proto/wares_read.hpp; O285),
-  // by the layout's [wares]: as the talk's words are asked for and told, one ask at a time, behind them in a reading, and
+  // The goods between two rows of the shops' table as they are now, what things are that stand in no shop, and a thing's
+  // words (en/proto/wares_read.hpp; O285), by the layout's [wares]: as the talk's words are asked for and told, one ask at a time, behind them in a reading, and
   // again no group's fault where something can't be read.
   [[nodiscard]] bool ask_wares(const proto::WaresAsk& ask) noexcept;
   [[nodiscard]] bool wares_busy() const noexcept { return wares_busy_; }
@@ -579,11 +586,9 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t table = 0;
   };
   [[nodiscard]] WaresSeen wares_seen() const noexcept;
-  // Where the layout has the number of a thing's picture in its row, by its kind; none of a kind it doesn't know. Of any
-  // thread: the layout stays as it was read.
-  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_icons() const noexcept;
-  // And where it has the number that they are put in order by.
-  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_orders() const noexcept;
+  // Where the layout has a field of a thing's row (WaresLayout's: "icon", "order", "sell"), by its kind; none of a kind it
+  // doesn't know. Of any thread: the layout stays as it was read.
+  [[nodiscard]] std::array<std::optional<std::uint32_t>, proto::kItemKinds> ware_places(std::string_view field) const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
@@ -753,7 +758,8 @@ class ErBackend final : public proto::GameBackend {
   // Adds the body to the snapshot, with its mark, where it carries that handle. kCalled: and is called to a fight;
   // kWasCalled: and was, until the fight ended, and still stands there. kMissed: one of those near whom the list left
   // out of this reading (keep_missed), told as the list would have.
-  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed };
+  // kInvader: and invades, living or just felled.
+  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed, kInvader };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
               Follow how = Follow::kAnyone);
   // Of those near a reading tells no more than so many.
@@ -790,10 +796,24 @@ class ErBackend final : public proto::GameBackend {
     // invader's type (round 71's lead), of whom it meets half as many as it has room for.
     std::array<std::uint32_t, 8> rows{};
     std::size_t rows_n = 0, others = 0;
-    [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
-    [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
+    bool invaders = false;  // a snapshot's look for those who invade, in place of those called (read_invaders)
+    [[nodiscard]] std::size_t most() const noexcept {
+      return invaders ? kInvadersMost : wide ? 2 * kCalledMost : kCalledMost;
+    }
+    [[nodiscard]] std::uint32_t a_look() const noexcept {
+      return wide ? 4 * kSlotsALook : invaders ? 2 * kSlotsALook : kSlotsALook;
+    }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
+  // Those who invade: the near list leaves each out from the moment they come until they are sent home, for some four
+  // seconds after their fall as well (round 72, three of three), while their handle stays the same before, during and
+  // after. So a snapshot looks at sixteen bodies more of the place that the nearest stands in, or the player, first
+  // those of that block and every second pass all of the open field; and whoever is switched on and of a type of the
+  // table's (ChrSets::invaders) is told from then on, kInvadersMost at once, for as long as both hold and for
+  // kNearKeptMs more, in which the near list has them back.
+  static constexpr std::size_t kInvadersMost = 4;
+  void read_invaders(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  [[nodiscard]] bool invades(std::int64_t type) const noexcept;
   static void meet(Called& fight, std::uint64_t handle) noexcept;
   // A body's own handle, and whether it is called to a fight, by one copy; nothing where it is refused. `leads`: by
   // fields that the table doesn't call confirmed too, as a job's look may.
@@ -820,6 +840,12 @@ class ErBackend final : public proto::GameBackend {
   };
   std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet,
                                    const std::array<float, 4>& turn);
+  [[nodiscard]] bool joints_told(bool own_axes) const noexcept;
+  std::optional<std::uint64_t> joint_table(const proto::GameThread& gt, std::optional<std::uint64_t> figure,
+                                           bool own_axes);
+  // The Tarnished's own outline into `out` (RenderFeed::figure), whose body is a `model` and stands at `feet`.
+  void figure_now(const proto::GameThread& gt, std::int64_t model, const std::array<float, 3>& feet,
+                  proto::RenderFeed& out);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
@@ -887,9 +913,12 @@ class ErBackend final : public proto::GameBackend {
   void read_goods(const proto::GameThread& gt);
   void read_ware_words(const proto::GameThread& gt);
   void read_ware_rows(const proto::GameThread& gt);
+  void read_ware_things(const proto::GameThread& gt);
   PhaseA prove_wares(const proto::GameThread& gt);
   // One row told. False where a read failed and the next reading tries it again.
   bool read_good(const proto::GameThread& gt, std::uint32_t row, proto::WaresTold& out);
+  // What a thing is by itself, in a shop or out of one. False likewise.
+  bool read_thing(const proto::GameThread& gt, proto::ItemKind of, std::uint32_t number, proto::WaresTold& out);
   // The flags from `id` on, the first in the highest bit: nothing where they can't be read or stand in two groups.
   std::optional<std::uint8_t> flag_bits(const proto::GameThread& gt, std::uint32_t id);
   // The first text of these tables under that number, on one line: Read, or None, or Unread.
@@ -1028,6 +1057,12 @@ class ErBackend final : public proto::GameBackend {
   std::size_t kept_n_ = 0;
   std::uint64_t near_kept_ = 0;
   Called called_, asked_, sought_;  // the snapshot's, a job's look's, and the same look's for the rows that it names
+  Called invading_;                 // the snapshot's look for those who invade, and those it has met
+  struct Invader {
+    std::uint64_t handle = 0, seen_ms = 0;  // and when they were last seen to invade
+  };
+  std::array<Invader, kInvadersMost> invaders_{};
+  std::size_t invaders_n_ = 0;
   // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
   struct PairHint {
     std::uint64_t handle = 0;
@@ -1039,6 +1074,8 @@ class ErBackend final : public proto::GameBackend {
   std::uint64_t odd_slots_ = 0;
   JointCounts joint_looks_{};
   JointSeen joint_seen_{};
+  FigureCounts figure_looks_{};
+  bool figure_wanted_ = false;  // SetTracked::figure
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.
@@ -1130,7 +1167,7 @@ class ErBackend final : public proto::GameBackend {
   struct WareTables {
     struct Thing {
       ParamProof sheet;
-      const FieldLayout *icon = nullptr, *group = nullptr, *order = nullptr;
+      const FieldLayout *icon = nullptr, *group = nullptr, *order = nullptr, *sell = nullptr;
       const WaresLayout::Thing* layout = nullptr;
       std::uint32_t kind = 0;
       std::vector<TextProof> texts;  // the tables of its words, short and long
@@ -1145,7 +1182,8 @@ class ErBackend final : public proto::GameBackend {
   std::optional<WareTables> wares_;  // none: the layout has no [wares]
   proto::WaresAsk wares_ask_;
   bool wares_busy_ = false;
-  std::uint32_t wares_at_ = 0;    // of Goods the row's place in the table, once begun; of Words the texts told
+  std::uint32_t wares_at_ = 0;    // of Goods the row's place in the table, once begun; of Words the texts told; of Things
+                                  // those told
   bool wares_begun_ = false;
   std::uint32_t wares_told_all_ = 0;  // goods told of this ask
   std::uint8_t wares_tries_ = 0;      // of the next one

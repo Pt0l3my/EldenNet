@@ -109,6 +109,20 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
   lexicon = ["Godfrey", "Marika"]
   text    = "Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her."
 
+# B240: the lion at Godfrey's back. An entry of its own: who asks for an Elden Lord isn't told of it.
+[[entry]]
+id      = "lore.figures.golden_lineage.serosh"
+audience = ["kind:learned", "kind:far~rumour", "kind:tarnished~rumour", "kind:warrior~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["serosh", "godfrey's lion", "lion on godfrey's back", "lion on his back", "carry a lion", "carried a lion", "lord with a lion", "old lord's back", "golden lion", "beast regent"]
+src     = ["lore-note:figures.golden_lineage.serosh"]
+lexicon = ["Godfrey", "Serosh"]
+content = "base"
+drafted = "assisted"
+review  = "B240-a-hundred-plain-questions"
+text    = "Serosh was Godfrey's counsellor, a golden lion. Godfrey bore him on his back, so that the lord in him would master the fighter."
+
 # The first death among the demigods, by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"

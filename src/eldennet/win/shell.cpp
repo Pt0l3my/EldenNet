@@ -291,6 +291,15 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     any = any || n != 0;
   }
   if (any) log(seen);
+  // And how often the Tarnished's own outline was whole, for the screen that stands behind them.
+  Line figure("figure");
+  looks = 0;
+  for (std::size_t i = 0; i < en::gal::kFigureLooks; ++i) {
+    const std::uint64_t n = of(st.figure_looks[i]);
+    figure.num(en::gal::to_string(static_cast<en::gal::FigureLook>(i)), n);
+    looks += n;
+  }
+  if (looks != 0) log(figure);
   return true;
 }
 

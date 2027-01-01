@@ -1925,6 +1925,46 @@ TEST_CASE("B225: what the Tarnished tells of their own life finds nothing but th
   }
 }
 
+TEST_CASE("B239: what the Tarnished tells of their own life counts where their question means it") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) {
+        f.text = "schema = 1\nown_life = [\"my mother\", \"i grew up\"]\nown_thing = [\"i had a\"]\n"
+                 "whole_names = [\"big troll\"]\n";
+      }
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      const auto add = [&f](const std::string& id, const std::string& topics) {
+        f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  "topics = [" + topics + "]\ntext = \"Told of " + id + ".\"\n";
+      };
+      add("dogs", "\"dog\", \"stray dog\"");
+      add("trolls", "\"big troll\", \"cave troll\"");
+    }
+  });
+  const auto finds = [&](const std::string& line, const std::string& id) {
+    Moment m;
+    m.player = {line};
+    const std::string got = with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+    return got.find(id + "=") != std::string::npos;
+  };
+  for (const std::string& meant : std::vector<std::string>{
+           "I grew up with a dog. Are there any here?", "My mother kept a dog, what do they eat?",
+           "I had a dog once. What is that?", "I grew up with a dog. Have you seen one?",
+           "My mother told me of a dog. Is it real?"}) {
+    CHECK_MESSAGE(finds(meant, "dogs"), meant);
+  }
+  for (const std::string& idle : std::vector<std::string>{
+           "I grew up with a dog.", "My mother kept a dog. Was she right?", "I had a dog. Do you like them?",
+           "My mother kept a dog. Where am I?", "Is it far? My mother kept a dog."}) {
+    CHECK_FALSE_MESSAGE(finds(idle, "dogs"), idle);
+  }
+  CHECK(finds("My mother fought a big troll.", "trolls"));  // a name of several words stays, as "Stormveil" does
+  CHECK_FALSE(finds("My mother fought a cave troll.", "trolls"));
+}
+
 TEST_CASE("B228: a name made of everyday words is read whole, whoever is asked") {
   const auto world = [](const std::string& words) {
     return units_world_with([&](std::vector<ContentFile>& files) {
@@ -2070,11 +2110,23 @@ TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
   }
   CHECK(has(told("I'd like a dog, and some bread.", "Would it bite?"), "dog"));
   CHECK(has(told("Nothing smells like the bread here.", "Is it fresh?"), "bread"));
+  // What a thing looks like, or is the worst of, is what is spoken of (Engine Support's finding, B238).
+  for (const char* itself :
+       {"It looked like a dog to me.", "Sounds like a dog.", "That smells like an old dog.",
+        "It was something like a dog.", "Nothing here is worse than an old dog.", "He is louder than the dog."}) {
+    CHECK_MESSAGE(has(told(itself, "Is it old?"), "dog"), itself);
+  }
+  for (const char* likened : {"Nothing stirs. He snores louder than a dog.", "The gate looks like a dog.",
+                              "No, he snores louder than a dog."}) {
+    CHECK_FALSE_MESSAGE(has(told(likened, "Is it old?"), "dog"), likened);
+  }
   // Three words that ask about the speaker hang on nothing they said; a request does, and so does "And you?".
   for (const char* of_them : {"Who taught you?", "Are you hungry?", "Where's your home?"}) {
     CHECK_FALSE(has(told("I bake bread.", of_them), "bread"));
   }
-  for (const char* hangs : {"Can you help?", "Would you?", "How so?"}) {
+  // And what leaves its matter out means what they said (B238).
+  for (const char* hangs : {"Can you help?", "Would you?", "How so?", "Why would you?", "How could you?",
+                            "Are you certain?", "Do you remember?", "Have you any?"}) {
     CHECK(has(told("I bake bread.", hangs), "bread"));
   }
 }

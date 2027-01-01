@@ -208,6 +208,28 @@ constexpr auto kAsksLessons = std::to_array<std::string_view>({
     "^ <lessons> $|please",
 });
 
+// The player's own things, for the other to buy. Asked before the rest: "sell you" is no wish for goods.
+constexpr auto kAsksSelling = std::to_array<std::string_view>({
+    "want|wish|like|love|need|came|come|here|looking|ready|hoping to sell|sell_off|unload|offload "
+    "$|you|to_you|some|something|anything|a|an|this|that|these|those|my|it|them|things|stuff|everything|all|what|now|"
+    "please",
+    "can|could|may|might|shall i|we sell|sell_off|unload|offload "
+    "$|you|to_you|some|something|anything|a|an|this|that|these|those|my|it|them|things|stuff|everything|here|now|"
+    "please",
+    "let me|us sell $|you|to_you|some|something|a|an|this|that|these|those|my|it|them|things|stuff|now|please",
+    "^ ill|i_will|well sell you|this|that|these|those|my|it|them|some",
+    "i|we have|got|brought|carry * to_sell|for_sale|you_could_buy|you_can_buy|you_might_buy",
+    "ive|weve * to_sell|for_sale|you_could_buy|you_can_buy|you_might_buy",
+    "^ i|im|i_am|were|we_are selling $|this|that|these|those|my|some|it|them|things|stuff|today|now",
+    "^ sell $|please|now|this|that|these|those|my|some|things|stuff|something|everything",
+    "will|would|do|can|could you * buy|purchase "
+    "$|this|these|that|those|my|it|them|from_me|off_me|anything_from_me|something_from_me|things_from_me|stuff",
+    "buy|purchase|take * off_me|from_me|off_my_hands|off_our_hands",
+    "what|how_much * you * give|pay|offer me|us $|for",
+    "how_much|what * you * pay|give|offer for this|that|these|those|my|it|them",
+    "buy my|our",
+});
+
 std::vector<std::string> sentences(std::string_view line) {
   std::vector<std::string> out(1);
   for (std::size_t i = 0; i < line.size(); ++i) {
@@ -327,6 +349,9 @@ GoodsAsked goods_asked(std::string_view line) {
       words.erase(words.begin(), words.begin() + 2);
     }
     if (std::any_of(words.begin(), words.end(), [](std::string_view w) { return among(w, kSpeaking); })) continue;
+    if (asks(kAsksSelling, words) && !(words[0] == "why" || words[0] == "when" || words[0] == "where")) {
+      return GoodsAsked::Selling;
+    }
     if (std::any_of(kAbout.begin(), kAbout.end(), [&](std::string_view s) { return stands(s, words).has_value(); })) {
       continue;
     }
@@ -337,12 +362,17 @@ GoodsAsked goods_asked(std::string_view line) {
 }
 
 const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows) {
-  const auto opens = [](const TalkRow& r) { return r.leads == TalkRow::Leads::Shop; };
+  using Leads = TalkRow::Leads;
+  const auto opens = [](const TalkRow& r) { return r.leads == Leads::Shop || r.leads == Leads::Sell; };
   if (std::none_of(rows.begin(), rows.end(), opens)) return nullptr;
   const auto chosen = std::find_if(rows.begin(), rows.end(), [&](const TalkRow& r) { return r.words == line; });
   if (chosen != rows.end()) return opens(*chosen) ? &*chosen : nullptr;
   const GoodsAsked asked = goods_asked(line);
   if (asked == GoodsAsked::None) return nullptr;
+  if (asked == GoodsAsked::Selling) {
+    const auto at = std::ranges::find(rows, Leads::Sell, &TalkRow::leads);
+    return at == rows.end() ? nullptr : &*at;
+  }
   const auto teaches = [](const TalkRow& r) {
     for (const std::string& s : sentences(r.words)) {
       for (const std::string_view w : split(s, ' ')) {
@@ -352,7 +382,8 @@ const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows) {
     return false;
   };
   const auto find = [&](bool lessons) {
-    return std::find_if(rows.begin(), rows.end(), [&](const TalkRow& r) { return opens(r) && teaches(r) == lessons; });
+    return std::find_if(rows.begin(), rows.end(),
+                        [&](const TalkRow& r) { return r.leads == Leads::Shop && teaches(r) == lessons; });
   };
   auto at = find(asked == GoodsAsked::Lessons);
   // Who only teaches shows that when asked for their wares; who only sells has no lesson to show.

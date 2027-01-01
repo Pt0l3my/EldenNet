@@ -493,7 +493,7 @@ struct Rig {
 struct StanceJoint {          // a joint's place in the world (--joints): each line three numbers of its turn, one of its place
   float row[3][4];
 };
-inline constexpr std::uint32_t kStanceJoints = 84, kStanceNeck = 78, kStanceHead = 79;
+inline constexpr std::uint32_t kStanceJoints = 128, kStanceNeck = 78, kStanceHead = 79;
 struct Stance {
   std::uint8_t spare[0x28];
   StanceJoint* joints;        // 0x28: kStanceJoints of them
@@ -881,7 +881,9 @@ struct ShopRow {             // 0x34 bytes
 };
 static_assert(sizeof(ShopRow) == 0x34);
 struct GoodsRow {            // 0x40 bytes
-  std::uint8_t spare[0x20];
+  std::uint8_t spare[0x14];
+  std::int32_t sell;         // 0x14: what one sells for; -1: nobody takes it
+  std::uint8_t spare4[8];
   std::int32_t order;        // 0x20: what the goods are put in order by
   std::uint8_t spare3[12];
   std::uint16_t icon;        // 0x30

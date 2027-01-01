@@ -52,11 +52,13 @@ class Asked {
 // The list as GraceUI takes it (set_panel_list): the name over the entries, each whole within GraceUI's limits.
 [[nodiscard]] std::string list_of(const proto::PersonMenu& m);
 // The goods, which are to look at, with a button that leads to the game's own page of them (D541; the owner,
-// 2027-01-01), where EldenNet may open that page (PersonMenu::way_in), or buys the good there as well (`buys`); as they
-// were where there is no room for it.
-[[nodiscard]] std::string to_buy(std::string_view goods, bool buys);
+// 2027-01-01), where EldenNet may open that page (PersonMenu::way_in); as they were where there is no room for it.
+// `selling`: they are the player's own. `here`: the good is bought by that press (PersonMenu::buys).
+[[nodiscard]] std::string to_buy(std::string_view goods, bool selling = false, bool here = false);
 // The good whose row was pressed, by the number its shop has for it; none of another list's row.
 [[nodiscard]] std::optional<std::uint32_t> good_of(std::string_view row) noexcept;
+// The entry whose row was pressed (list_of's), from 0; none of another list's row.
+[[nodiscard]] std::optional<std::size_t> entry_of(std::string_view row) noexcept;
 
 // Whom the screen stands beside. `tall_m` is where their head ends, 0 for most people's.
 struct Who {
@@ -64,8 +66,13 @@ struct Who {
   proto::ChrHandle body;
   float tall_m = 0.0f;
   float scale = 1.0f;  // of the screen's own size in the world (offers.size)
+  // It faces the Tarnished wherever they stand: their body turns to them, or the screen is in use. Else no farther
+  // round than a head turns (kHeadTurn), so that beside somebody who sits it stands still as they do (the owner,
+  // 2027-01-01: "a sitting NPC will only have it's range of head movement").
+  bool follows = true;
   friend bool operator==(const Who&, const Who&) = default;
 };
+inline constexpr float kHeadTurn = 1.22f;  // 70 degrees to either side of where their body looks
 inline constexpr float kTallM = 1.7f;    // most people's
 inline constexpr float kLargeM = 2.2f;   // past it a body is as wide as it is tall, or nearly
 inline constexpr float kWideShare = 0.3f;  // and the screen stands clear of this share of its height

@@ -93,14 +93,13 @@ TEST_CASE("talk open: one tap where the game offers the talk, and it is open onc
 
 TEST_CASE("talk open: never with another offer, another person, or while a window is up") {
   const std::function<void(World&)> wrong[] = {
-      [](World& w) { w.offer(kTalk + 1, kWho); },                        // an item at their feet, a door, a grace
-      [](World& w) { w.offer(kTalk, kOther); },                          // somebody else is nearer
-      [](World& w) { w.ui.offer_shown = false; },                        // it stands ready, and isn't on the screen
-      [](World& w) { w.ui.offer_shown.reset(); },                        // nobody read whether it is
+      [](World& w) { w.offer(kTalk, kOther); },    // somebody else is nearer
+      [](World& w) { w.ui.offer_shown = false; },  // it stands ready, and isn't on the screen
+      [](World& w) { w.ui.offer_shown.reset(); },  // nobody read whether it is
       [](World& w) { w.no_offer(); },
       [](World& w) { w.ui.offer_at_hand.reset(); },
-      [](World& w) { w.ui.offer_talk.reset(); },                         // a build that names no number of a talk's
-      [](World& w) { w.ui.talk_list = proto::Ui::Lines{3, 0}; },         // one that was up before
+      [](World& w) { w.ui.offer_talk.reset(); },                  // a build that names no number of a talk's
+      [](World& w) { w.ui.talk_list = proto::Ui::Lines{3, 0}; },  // one that was up before
       [](World& w) { w.ui.talk_question = proto::Ui::Lines{2, 1}; },
       [](World& w) { w.ui.talk_window = true; },
   };
@@ -111,6 +110,10 @@ TEST_CASE("talk open: never with another offer, another person, or while a windo
     CHECK(end == OpenEnd::NotOffered);
     CHECK(w.taps == 0);
   }
+  World w;
+  w.offer(kTalk + 1, kWho);  // an item at their feet, a door, a grace
+  CHECK(w.run(3'000) == OpenEnd::OtherAct);
+  CHECK(w.taps == 0);
 }
 
 TEST_CASE("talk open: never on an old look, nor while the player's keys reach the game") {
@@ -146,6 +149,26 @@ TEST_CASE("talk open: what they call out by themselves is no talk, and no hindra
   CHECK_FALSE(w.run(500));
   w.no_offer();
   CHECK(w.step() == OpenEnd::Opened);
+}
+
+TEST_CASE("talk open: a call of theirs while the offer is away for a moment is no talk, and the key is pressed after it") {
+  World w;
+  w.ui.talk_speaker = kWho;
+  w.no_offer();
+  CHECK_FALSE(w.step());
+  CHECK_FALSE(w.step(100));
+  w.offer(kTalk, kWho);
+  CHECK_FALSE(w.step());
+  CHECK(w.taps == 0);
+  CHECK_FALSE(w.step());
+  CHECK(w.taps == 1);
+
+  World own;  // one that runs by itself is found all the same, and no key is pressed
+  own.ui.talk_speaker = kWho;
+  own.no_offer();
+  CHECK_FALSE(own.run(kOpenGoneMs));
+  CHECK(own.step() == OpenEnd::Opened);
+  CHECK(own.taps == 0);
 }
 
 TEST_CASE("talk open: once, whatever becomes of it") {
@@ -207,6 +230,7 @@ TEST_CASE("talk open: GraceUI's answers, and a screen of ours that went") {
 TEST_CASE("talk open: what the core is told of its end") {
   CHECK(told(OpenEnd::Opened) == core::TalkEnd::Opened);
   CHECK(told(OpenEnd::NotOffered) == core::TalkEnd::NotOffered);
+  CHECK(told(OpenEnd::OtherAct) == core::TalkEnd::OtherAct);
   for (const OpenEnd e : {OpenEnd::Refused, OpenEnd::Player, OpenEnd::Unheard}) CHECK(told(e) == core::TalkEnd::ByHand);
 }
 

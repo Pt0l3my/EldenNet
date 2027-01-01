@@ -1,0 +1,41 @@
+# corhyn: the later lands in plain words, B241 (docs/lore/reviews/V131 on docs/lore). Our own scenario, invented data
+# and replies; the last turn is the one that is measured.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v131-snow"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v131-snow.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v93_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is the castle in the snow?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Castle Sol"]
+prompt_lacks = ["Stormveil Castle"]

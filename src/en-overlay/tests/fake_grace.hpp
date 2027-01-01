@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI 3a9b9b6 (0.2.203's 1.31, a face in smaller sizes too, D548, behind its cap "face-sizes"; 0.2.182's 1.26, a
+// GraceUI 01829fc (0.2.203's 1.31, a face in smaller sizes too, D548, behind its cap "face-sizes"; 0.2.182's 1.26, a
 // face's pairs that would run into each other, D493, behind its cap "glyph-pairs"; 0.2.181's 1.25, a face's soft edges,
 // D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture";
 // 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a
@@ -277,6 +277,9 @@ struct Grace {
   void end_input(std::uint32_t why);
   // Something chosen on the holder's list (ABI 1.27, D520): GRACEUI_LIST_*, and the id of what it was.
   void choose(std::uint32_t what, const std::string& id);
+  // A row clicked on the list named by set_pointer_list (ABI 1.31, D549) while another panel holds input.
+  void click_beside(const std::string& id);
+  std::uint64_t pointer_list = 0;
   void look(bool begun);        // the camera turned with the right button held, for a holder that asked for it (D540)
   std::uint32_t sheets = 0;     // set_list_pictures' (ABI 1.28, D524, behind "list-pictures"): how often one was given
   bool sheet_there = false;     // ... and whether one is there now

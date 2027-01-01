@@ -231,6 +231,67 @@ TEST_CASE("line taps: the wrong line chosen once, nothing is ever pressed again"
   CHECK(g.asked.size() == 1);
 }
 
+// A shop's page comes up in the same moment as its line is chosen, so no look finds the list gone with its number (the
+// owner's round with prealpha.25).
+TEST_CASE("line taps: the number that stands there once the game's own page is up already") {
+  WindowLook w;
+  const WindowSeen list{3, 5, 2, std::nullopt, 1'000};
+  CHECK(w.look(window(3, Kind::List, 5, 2), 1'000) == list);
+  const auto page = w.look(gone(4, 7), 1'100);
+  REQUIRE(page);
+  CHECK(page->id == 3);
+  CHECK(page->at == 1'000);  // no tap is asked for on it
+  CHECK_FALSE(page->chosen);
+  CHECK(page->after == 7);
+  CHECK(w.look(gone(4, 7), 1'290));
+  CHECK_FALSE(w.look(gone(4, 7), 1'300));  // and not for long
+  CHECK_FALSE(w.look(gone(4, 7), 1'310));
+  // Not of a window before the last one, nor where the list was seen to close with its own number.
+  CHECK(w.look(window(5, Kind::List, 5, 2), 2'000));
+  CHECK_FALSE(w.look(gone(7, 7), 2'100));
+  CHECK(w.look(window(8, Kind::List, 5, 2), 3'000));
+  CHECK(w.look(gone(8, 1), 3'100)->chosen == 1);
+  CHECK_FALSE(w.look(gone(9, 1), 3'200));
+
+  for (const std::uint32_t number : {11u, 12u}) {
+    WindowLook look;
+    LineTaps t;
+    Grace g;
+    shown_to_work(look, t, g);
+    std::uint64_t now = 10'000;
+    const auto step = [&](const proto::Ui& ui) { return t.step(look.look(ui, now), kOurs, true, now, g.ask()); };
+    t.want({3, 0, 11}, 5, now);
+    now += 100;
+    CHECK_FALSE(step(window(3, Kind::List, 5, 0)));
+    REQUIRE(g.asked == std::vector{Tap::Choose});
+    now += 100;
+    std::optional<LineTaps::End> end = step(gone(4, number));
+    for (int i = 0; i < 60 && !end; ++i) {
+      now += 50;
+      if (i == 1) t.over({g.ticket, Tapped::Player});  // GraceUI let go of it: our box went with the page
+      end = step(gone(4, number));
+    }
+    REQUIRE(end);
+    CHECK(end->chose);
+    CHECK(end->how == (number == 11 ? PickEnd::Done : PickEnd::Gone));
+    CHECK(end->said == (number == 11 ? PickSaid::Wanted : PickSaid::Other));
+    CHECK(g.asked.size() == 1);
+    CHECK_FALSE(t.spoiled());  // not yet known to mean that
+  }
+  // Chosen by hand while the answer was on its way: nothing is pressed on the page.
+  WindowLook look;
+  LineTaps t;
+  Grace g;
+  shown_to_work(look, t, g);
+  t.want({3, 1, 12}, 5, 10'000);
+  CHECK_FALSE(t.step(look.look(window(3, Kind::List, 5, 0), 10'050), kTheirs, true, 10'050, g.ask()));
+  const auto end = t.step(look.look(gone(4, 11), 10'100), kOurs, true, 10'100, g.ask());
+  REQUIRE(end);
+  CHECK(end->how == PickEnd::Gone);
+  CHECK_FALSE(end->chose);
+  CHECK(g.asked.empty());
+}
+
 TEST_CASE("line taps: stopped, nothing more is asked for and nobody is told") {
   WindowLook w;
   LineTaps t;
@@ -529,8 +590,10 @@ TEST_CASE("line taps: random turns of the camera, short and long: never a line t
     REQUIRE(end);
     if (g.chosen) REQUIRE(*g.chosen == meant);
     CHECK(end->how != PickEnd::Wrong);
-    if (g.rare == 120) ++restless, restless_done += end->how == PickEnd::Done ? 1 : 0;
-    else ++(end->how == PickEnd::Done ? done : by_hand);
+    if (g.rare == 120)
+      ++restless, restless_done += end->how == PickEnd::Done ? 1 : 0;
+    else
+      ++(end->how == PickEnd::Done ? done : by_hand);
   }
   CAPTURE(done);
   CAPTURE(by_hand);

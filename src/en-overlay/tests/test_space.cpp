@@ -927,7 +927,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"chat.size", 100},
                 {"chat.width", 35},
                 {"chat.rows", 6},
-                {"chat.text_size", "medium"},
+                {"chat.text_size", 10},
                 {"chat.opacity", 80},
                 {"chat.times", true},
                 {"chat.stay", false},
@@ -995,11 +995,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 108);
+  CHECK(s.values().size() == 109);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 108);
+  CHECK(body["description"].size() == 109);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -4115,7 +4115,10 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   CHECK(error_of({{"key", "chat.rows"}, {"value", 17}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.rows"}, {"value", 2.5}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.opacity"}, {"value", 96}}) == "invalid_value");
-  CHECK(error_of({{"key", "chat.text_size"}, {"value", "huge"}}) == "invalid_value");
+  for (const json& no : {json("large"), json(4), json(21), json(10.5)}) {
+    CAPTURE(no.dump());
+    CHECK(error_of({{"key", "chat.text_size"}, {"value", no}}) == "invalid_value");
+  }
   CHECK(error_of({{"key", "chat.times"}, {"value", "off"}}) == "invalid_value");
   CHECK(error_of({{"key", "floating.size"}, {"value", 205}}) == "invalid_value");
   CHECK(error_of({{"key", "floating.size"}, {"value", 70}}) == "invalid_value");
@@ -4129,7 +4132,7 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   CHECK(s.take_changes().size() == 3);
   CHECK(error_of({{"key", "chat.width"}, {"value", 60}}) == "none");
   CHECK(error_of({{"key", "chat.rows"}, {"value", 12}}) == "none");
-  CHECK(error_of({{"key", "chat.text_size"}, {"value", "large"}}) == "none");
+  CHECK(error_of({{"key", "chat.text_size"}, {"value", 12}}) == "none");
   CHECK(error_of({{"key", "chat.times"}, {"value", false}}) == "none");
   CHECK(s.take_changes().size() == 4);
   // Reset place and size: the width and rows back to their defaults, as two changes, and the place home for the DLL
@@ -4145,7 +4148,7 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   CHECK(changes[2].key == "chat.place");
   CHECK(changes[2].value == "home");
   CHECK_FALSE(s.values().contains("chat.place"));
-  CHECK(s.values()["chat.text_size"] == "large");
+  CHECK(s.values()["chat.text_size"] == 12);
   CHECK(s.values()["chat.times"] == false);
   // Again: the size is home already, and the place, which the page does not know, goes home again; and while
   // settings.toml is refused, not now, in words.

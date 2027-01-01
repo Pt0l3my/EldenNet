@@ -26,6 +26,11 @@ const char* to_string(JointLook l) noexcept {
   return static_cast<std::size_t>(l) < kJointLooks ? k[static_cast<std::size_t>(l)] : "none";
 }
 
+const char* to_string(FigureLook l) noexcept {
+  static constexpr const char* k[kFigureLooks] = {"good", "no_table", "no_place", "length", "far"};
+  return static_cast<std::size_t>(l) < kFigureLooks ? k[static_cast<std::size_t>(l)] : "none";
+}
+
 const char* to_string(ReadMode m) noexcept {
   switch (m) {
     case ReadMode::Full: return "full";
@@ -184,6 +189,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       thing.icon = of->sheet.field("icon");
       thing.group = of->sheet.field("group");
       thing.order = of->sheet.field("order");
+      thing.sell = of->sheet.field("sell");
       thing.layout = &*of;
       thing.kind = of->kind;
       for (const auto* const tables : {&of->infos, &of->words}) {
@@ -483,6 +489,8 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     seen_count_ = 0;
     kept_n_ = 0;
     called_ = Called{};
+    invading_ = Called{};
+    invaders_n_ = 0;
   }
   if (mode_ == ReadMode::Full) {
     if (!in_world_ || again_) {
@@ -511,6 +519,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (mode_ == ReadMode::Full && ok(Group::World)) {
     const std::size_t near = seen_count_;
     read_followed(gt, out);
+    read_invaders(gt, out);
     keep_missed(gt, out, near);
   }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
@@ -2289,6 +2298,7 @@ Expected<void, proto::ApplyError> ErBackend::apply(const GameThread&, const prot
   if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&cmd.payload)) {
     tracked_count_ = 0;
     for (const proto::ChrHandle h : t->handles) tracked_[tracked_count_++] = h;
+    figure_wanted_ = t->figure;
     return {};
   }
   if (const auto* r = std::get_if<proto::GameCommand::ResolveText>(&cmd.payload)) {
@@ -2376,17 +2386,91 @@ std::int32_t thousandths(float v) {
 
 }  // namespace
 
+// Whether the layout tells the way to the one table of a body's joints or to the other.
+bool ErBackend::joints_told(bool own_axes) const noexcept {
+  const auto all = [&](std::initializer_list<Fld> way) {
+    return std::ranges::all_of(way,
+                               [&](Fld f) { return b_.field(f) != nullptr && (opts_.joint_leads || confirmed(f)); });
+  };
+  return own_axes ? all({Fld::ChrFigure, Fld::FigureRigAt, Fld::RigJoints, Fld::BodyTurn})
+                  : all({Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints});
+}
+
+// Where that table stands now, from a body's pointer to its figure.
+std::optional<std::uint64_t> ErBackend::joint_table(const GameThread& gt, std::optional<std::uint64_t> figure,
+                                                    bool own_axes) {
+  const auto good = [](const std::optional<std::uint64_t>& at) { return at && *at != 0 && *at % 8 == 0; };
+  const auto next = [&](const std::optional<std::uint64_t>& at, Cls c, std::size_t slot) {
+    return good(at) ? object(gt, Group::World, c, *at, slot, nullptr, false) : std::nullopt;
+  };
+  const auto f = next(figure, Cls::Figure, kRenderFigure);
+  const auto holder = !f         ? std::nullopt
+                      : own_axes ? next(f->ptr(b_.field(Fld::FigureRigAt)), Cls::FigureRig, kRenderRig)
+                                 : next(f->ptr(b_.field(Fld::FigurePoseAt)), Cls::FigurePose, kRenderPose);
+  const auto joints = holder ? holder->ptr(b_.field(own_axes ? Fld::RigJoints : Fld::PoseJoints)) : std::nullopt;
+  return good(joints) ? joints : std::nullopt;
+}
+
+// The Tarnished's own outline: every rod of their body's, or none. A rod whose joints are farther apart or nearer to
+// each other than a body's can be is no rod, and neither is one far from where they stand.
+void ErBackend::figure_now(const GameThread& gt, std::int64_t model, const std::array<float, 3>& feet,
+                           proto::RenderFeed& out) {
+  const auto& known = d_.layout().joints();
+  const JointBody* const body = known ? known->of(model) : nullptr;
+  if (body == nullptr || body->rods.empty() || body->own_axes || !joints_told(false)) return;
+  if (!opts_.joint_leads && body->status != LayoutStatus::Confirmed) return;
+  const auto none = [&](FigureLook why) {
+    ++figure_looks_[static_cast<std::size_t>(why)];
+    out.figure.clear();
+  };
+  const auto figure = reader_.copy<std::uint64_t>(gt, Group::World, main_player_ + b_.field(Fld::ChrFigure)->off);
+  const auto joints = joint_table(gt, figure ? std::optional(*figure) : std::nullopt, false);
+  if (!joints) return none(FigureLook::NoTable);
+  struct Seen {
+    std::uint32_t joint = 0;
+    std::array<float, 3> at{};
+  };
+  std::array<Seen, 2 * proto::kFigureRods> seen{};  // most rods share a joint with another
+  std::size_t count = 0;
+  const auto place = [&](std::uint32_t joint) -> std::optional<std::array<float, 3>> {
+    for (std::size_t i = 0; i < count; ++i) {
+      if (seen[i].joint == joint) return seen[i].at;
+    }
+    const auto row =
+        reader_.copy<std::array<float, 12>>(gt, Group::World, *joints + std::uint64_t{joint} * known->row_size);
+    const JointRow j = row ? joint_row(*row) : JointRow{};
+    if (!stands(j)) return std::nullopt;
+    seen[count++] = {joint, j.at};
+    return j.at;
+  };
+  constexpr float kReachM = 2.5f;  // of a joint from the feet
+  for (const JointRod& r : body->rods) {
+    const auto a = place(r.from), b = place(r.to);
+    if (!a || !b) return none(FigureLook::NoPlace);
+    std::array<float, 3> along{};
+    float whole = 0.0f, off = 0.0f;
+    for (std::size_t i = 0; i < 3; ++i) {
+      along[i] = (*b)[i] - (*a)[i];
+      whole += along[i] * along[i];
+      off += ((*b)[i] - feet[i]) * ((*b)[i] - feet[i]);
+    }
+    whole = std::sqrt(whole);
+    if (!(whole >= r.least_m && whole <= r.most_m)) return none(FigureLook::Length);
+    if (!(off <= kReachM * kReachM)) return none(FigureLook::Far);
+    proto::Rod rod{*a, *b, r.radius_m};
+    for (std::size_t i = 0; i < 3; ++i) rod.b[i] += along[i] / whole * r.past_m;
+    (void)out.figure.try_push_back(rod);
+  }
+  ++figure_looks_[static_cast<std::size_t>(FigureLook::Good)];
+}
+
 std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
                                                        const std::array<float, 3>& feet,
                                                        const std::array<float, 4>& turn) {
   const auto& known = d_.layout().joints();
   if (!known) return std::nullopt;
-  const auto usable = [&](std::initializer_list<Fld> way) {
-    return std::ranges::all_of(
-        way, [&](Fld f) { return b_.field(f) != nullptr && (opts_.joint_leads || confirmed(f)); });
-  };
-  const bool in_the_world = usable({Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints});
-  const bool in_its_own = usable({Fld::ChrFigure, Fld::FigureRigAt, Fld::RigJoints, Fld::BodyTurn});
+  const bool in_the_world = joints_told(false);
+  const bool in_its_own = joints_told(true);
   if (!in_the_world && !in_its_own) return std::nullopt;
   const auto none = [&](JointLook why) {
     ++joint_looks_[static_cast<std::size_t>(why)];
@@ -2395,17 +2479,9 @@ std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, con
   const JointBody* const body = known->of(chr.integer(b_.field(Fld::ChrModel)).value_or(-1));
   const bool told = body != nullptr && (opts_.joint_leads || body->status == LayoutStatus::Confirmed);
   if (!told || !(body->own_axes ? in_its_own : in_the_world)) return none(JointLook::OtherBody);
-  const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
-    const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
-    if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
-    return object(gt, Group::World, c, *at, slot, nullptr, false);
-  };
-  const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
   const bool own = body->own_axes;
-  const auto holder = own ? next(figure, Fld::FigureRigAt, Cls::FigureRig, kRenderRig)
-                          : next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
-  const auto joints = holder ? holder->ptr(b_.field(own ? Fld::RigJoints : Fld::PoseJoints)) : std::nullopt;
-  if (!joints || *joints == 0 || *joints % 8 != 0) return none(JointLook::NoTable);
+  const auto joints = joint_table(gt, chr.ptr(b_.field(Fld::ChrFigure)), own);
+  if (!joints) return none(JointLook::NoTable);
   const auto row = [&](std::uint32_t at) {
     return reader_.copy<std::array<float, 12>>(gt, Group::World, *joints + std::uint64_t{at} * known->row_size);
   };
@@ -2454,13 +2530,16 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   // The Tarnished's own feet, by the last snapshot's address of them; as below, no fault where they are gone since.
   out.self = {};
   out.self_ok = false;
+  out.figure.clear();
   if (main_player_ != 0) {
     const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kRenderChr, nullptr, false);
+    const std::int64_t model = p ? p->integer(b_.field(Fld::ChrModel)).value_or(-1) : -1;
     if (const auto mot = p ? motion(*p) : std::nullopt) {
       for (std::size_t i = 0; i < 3; ++i) out.self[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
       out.self_ok = finite3(out.self);
       if (!out.self_ok) out.self = {};
     }
+    if (out.self_ok && figure_wanted_) figure_now(gt, model, out.self, out);
   }
   for (const proto::ChrHandle h : want) {
     proto::Head head{h};
@@ -2477,6 +2556,9 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
           for (std::size_t i = 0; i < 4 && b_.field(Fld::BodyTurn) != nullptr; ++i) {
             turn[i] = mot->f32(b_.field(Fld::BodyTurn), i).value_or(0.0f);
           }
+          head.way_known =
+              head.present && is_turn(turn.data()) && std::fabs(turn[0]) < 0.05f && std::fabs(turn[2]) < 0.05f;
+          if (head.way_known) head.way = 2.0f * std::atan2(turn[1], turn[3]);
           if (const auto joint = head.present ? head_joint(gt, *c, head.pos, turn) : std::nullopt) {
             head.joint = joint->at;
             head.crown_m = joint->crown_m;

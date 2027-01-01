@@ -279,7 +279,7 @@ known topic fact s0 text lore.history.shattering.war#queen
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
-    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+    The war of the Shattering ended long ago. Even so, many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic fact s0 text lore.history.shattering.ruins
@@ -639,7 +639,7 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
-    Why grace was taken from the Tarnished's forebears, folk do not know.
+    Why grace was taken from the Tarnished's forebears, and why they were sent away, folk do not know.
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
@@ -886,6 +886,9 @@ known topic rumour s0 text lore.figures.golden_lineage.godfrey
     of them.
 known topic rumour s0 text lore.figures.golden_lineage.godfrey#consort
     Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
+known topic rumour s0 text lore.figures.golden_lineage.serosh
+    Serosh was Godfrey's counsellor, a golden lion. Godfrey bore him on his back, so that the lord in him would master
+    the fighter.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
@@ -1749,7 +1752,8 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    The lord of Stormveil Castle holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake.
+    Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its
+    lake.
 
 == jerren @ late_on
 = as @ fresh

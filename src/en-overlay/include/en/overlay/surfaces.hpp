@@ -68,10 +68,9 @@ inline constexpr float kHintsRowPx = 22.0f;
 inline constexpr float kInputRowPx = 42.0f;
 inline constexpr float kNamesRowPx = 24.0f;
 inline constexpr float kFootPx = 15.0f;     // the names in hearing
-inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
+inline constexpr float kSessionPx = 14.0f;  // "THIS SESSION"
 inline constexpr float kBoxHintPx = 14.0f;  // the hints row
 // The box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*, settings.toml's [chat]), applied while it is open.
-enum class TextSize : std::uint8_t { Small, Medium, Large };
 // Proposal 0012 §3.9: the edge of the screen the box is attached to on each axis, or its centre line (across), or none
 // (free: placed by its centre's fraction of the screen), so that an attached box stays on its edge at another size.
 enum class AttachX : std::uint8_t { Free, Left, Centre, Right };
@@ -80,7 +79,7 @@ struct BoxStyle {
   std::uint32_t size_pct = 100;  // chat.size: the whole box, its letters and its width (kBoxSizePct)
   std::uint32_t width_pct = 35;  // chat.width: of the screen's width at that size (kBoxWidthPct, kBoxMinWidthPx)
   std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
-  TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
+  std::uint32_t text = 10;  // chat.text_size: the words, 10 at 20 px, the box's other sizes following (kBoxText)
   std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
   bool times = true;                 // chat.times: each line's time on the game's clock
   bool stay = false;                 // chat.stay: open after a line is sent, or gone with it until the talk key
@@ -101,6 +100,8 @@ inline constexpr WholeRange kBoxSizePct{50, 200};
 inline constexpr float kBoxAtFirst = 0.75f;  // of the sizes above, what 100 is: they were too large (the owner)
 inline constexpr WholeRange kBoxWidthPct{20, 70};
 inline constexpr WholeRange kBoxRowsRange{2, 16};
+inline constexpr WholeRange kBoxText{
+    5, 20};  // in numbers (the owner, 2027-01-01): 9, 10 and 12 were small, medium and large
 inline constexpr WholeRange kBoxOpacityPct{60, 95};
 inline constexpr float kBoxMinWidthPx = 360.0f;  // at 1080 lines and scale 1.0, as the sizes above
 // The style within its bounds: a value outside one is taken to its nearer end.
@@ -114,12 +115,10 @@ struct GroundAlphas {
   float low = 0;
 };
 [[nodiscard]] GroundAlphas ground_alphas(const BoxStyle& st) noexcept;
-// How the text size scales the box's sizes: its words at 18, 20 or 24 px, so 0.9, 1 or 1.2 of Medium's.
-[[nodiscard]] constexpr float text_scale(TextSize t) noexcept {
-  return t == TextSize::Small ? 0.9f : t == TextSize::Large ? 1.2f : 1.0f;
-}
+// How the text size scales the box's sizes: 10 is 1.
+[[nodiscard]] constexpr float text_scale(std::uint32_t text) noexcept { return static_cast<float>(text) / 10.0f; }
 // 10, then at the text's scale `t` the rows, 6, the hints, 6, the input, 6 and the names, then 10: 294 px with the
-// first 6 rows at Medium.
+// first 6 rows at 10.
 [[nodiscard]] constexpr float box_height(std::size_t rows, float t = 1.0f) noexcept {
   return 10.0f +
          (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
@@ -237,7 +236,7 @@ inline constexpr float kSnapPx = 16.0f;
 inline constexpr float kCornerPx = 14.0f;
 [[nodiscard]] BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept;
 [[nodiscard]] BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept;
-[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept;
+[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, std::uint32_t text) noexcept;
 [[nodiscard]] bool at_home(const BoxStyle& style) noexcept;
 [[nodiscard]] BoxStyle homed(BoxStyle style) noexcept;  // `style` with the first place and size
 

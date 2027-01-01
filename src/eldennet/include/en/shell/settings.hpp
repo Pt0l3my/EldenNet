@@ -58,7 +58,7 @@ struct ChatBoxSettings {
   std::uint32_t size = 100;    // chat.size: per cent, the whole box
   std::uint32_t width = 35;    // chat.width: per cent of the screen's width, at that size
   std::uint32_t rows = 6;      // chat.rows: the history's rows
-  std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
+  std::uint32_t text_size = 10;  // chat.text_size: the words'
   std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
   bool times = true;           // chat.times: each line's time
   bool stay = false;           // chat.stay: open after a line is sent
@@ -76,7 +76,10 @@ inline constexpr core::WholeBounds kChatSize{50, 200};
 inline constexpr core::WholeBounds kChatWidth{20, 70};
 inline constexpr core::WholeBounds kChatRows{2, 16};
 inline constexpr core::WholeBounds kChatOpacity{60, 95};
-inline constexpr std::array<std::string_view, 3> kChatTextSizes = {"small", "medium", "large"};
+inline constexpr core::WholeBounds kChatTextSize{5, 20};
+// Its words in files of before the numbers (the owner, 2027-01-01), still read: each with its number.
+inline constexpr std::array<std::string_view, 3> kChatTextWords = {"small", "medium", "large"};
+inline constexpr std::array<std::uint32_t, 3> kChatTextOfWord = {9, 10, 12};
 inline constexpr std::array<std::string_view, 4> kChatAttachX = {"free", "left", "centre", "right"};
 inline constexpr std::array<std::string_view, 3> kChatAttachY = {"free", "top", "bottom"};
 inline constexpr core::Bounds kChatFraction{0.0f, 1.0f};

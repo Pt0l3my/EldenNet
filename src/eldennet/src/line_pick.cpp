@@ -16,6 +16,15 @@ std::string_view to_string(PickEnd e) noexcept {
   return "?";
 }
 
+std::string_view to_string(PickSaid s) noexcept {
+  switch (s) {
+    case PickSaid::None: return "none";
+    case PickSaid::Wanted: return "wanted";
+    case PickSaid::Other: return "other";
+  }
+  return "none";
+}
+
 std::optional<core::ChoiceEnd> told(PickEnd e) noexcept {
   switch (e) {
     case PickEnd::Done: return core::ChoiceEnd::Done;
@@ -32,12 +41,14 @@ std::optional<core::ChoiceEnd> told(PickEnd e) noexcept {
 
 bool LinePick::begin(const core::ChosenAnswer& wanted, std::uint32_t lines, std::uint64_t now, bool moving) {
   if (want_ || spoiled_ || lines == 0 || lines > kPickLines || wanted.index >= lines) return false;
+  if (wanted.lines != 0 && wanted.lines != lines) return false;
   want_ = wanted;
   lines_ = lines;
   since_ = now;
   over_at_ = now + (moving ? kPickSettleMs : 0);
   asked_ = Tap::None;
   chose_ = moved_ = false;
+  said_ = PickSaid::None;
   to_ = taps_ = 0;
   most_ = lines - 1 + kPickSpareTaps + (proven_ ? 0 : 2);
   return true;
@@ -80,16 +91,17 @@ LinePick::Out LinePick::step(const In& in) {
 
   const bool same = in.seen && in.seen->id == want_->id;
   if (chose_) {
-    if (same && in.seen->chosen) {
-      return ended(*in.seen->chosen == want_->number ? PickEnd::Done : PickEnd::Wrong);
-    }
+    const auto said = !same ? std::nullopt : in.seen->chosen ? in.seen->chosen : in.seen->after;
+    if (said) said_ = *said == want_->number ? PickSaid::Wanted : PickSaid::Other;
+    if (said_ == PickSaid::Wanted) return ended(PickEnd::Done);
+    if (said && in.seen->chosen) return ended(PickEnd::Wrong);
     if (in.now < over_at_ + kPickChosenMs) return {};
     return ended(same ? PickEnd::Lost : PickEnd::Gone);  // the window still waits, or went without a word
   }
 
   if (!in.seen) return ended(PickEnd::Gone);
   if (!same || in.seen->lines != lines_ || in.seen->lit >= lines_) return ended(PickEnd::Changed);
-  if (in.seen->chosen) return ended(PickEnd::Gone);  // by hand
+  if (in.seen->chosen || in.seen->after) return ended(PickEnd::Gone);  // by hand
   if (in.now >= since_ + kPickMs) return ended(PickEnd::Late);
   if (asked_ != Tap::None) return {};
 
