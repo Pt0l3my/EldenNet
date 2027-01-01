@@ -30977,6 +30977,11 @@ still names the person or the place.
   arrives. EldenNet's own press of the talk key asks for two looks in a row, and for the number, the words on the screen
   and the right person in the newer one.
 - Not known: whether the key ever did something else while 7000 stood. The recordings hold no keys. Package 78 asks.
+- *Later (2027-01-01, Lodestar 51, round 74; a thing laid down at a merchant's feet):* the number is the act that the key
+  takes. Five presses under 7000 each began a talk, and one under 2000, the picking up of a thing, picked it up: six of
+  six. Where both can be done, the game offers the picking up first, with a second line for changing the act; the player
+  changed it before each of the five. The character at hand stands there under either number, and the sign for the words
+  reads 1 under 7000 alone, in 17 stretches against 20 of 2000. So a press under 7000, in the same look, begins a talk.
 - METHOD, from the same day: a test's stand-in that passes on only the fields of the kinds it knows turns a new kind into
   an empty one. The test of a tap's end read zeros on Windows, where alone it runs, and the fault was the stand-in
   GraceUI's. A stand-in's branch for "anything else" should hand over the whole.
@@ -31353,3 +31358,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   the same pair from two looks at least 60 ms apart; so does an end that shuts the buying for the rest of the run.
 - The stand-in was too kind before: its looks were always of one moment. A made-up game has to read as badly as the real
   one may.
+- *Later (2027-01-01, Quarry):* two looks are not enough either. With numbers late by a time and not by a look (up to
+  120 ms), 8 of 60,000 courses still chose the good beside the wanted one. A late number is always the one of the place
+  before, so after each step the number must have changed as well as the place: none wrong in 300,000 courses, up to
+  400 ms late. What is known to change is a better sign than a longer wait.
