@@ -31,7 +31,7 @@ inside  = "You are an albinauric: one of a people made by hand, not born. The ol
   # B23: the second kind, as they are met.
   [[entry.part]]
   id      = "younger"
-  topics  = ["second kind", "younger albinauric", "frog-headed", "grey skin", "grey-skinned", "frog heads"]
+  topics  = ["second kind", "the younger", "younger kind", "younger ones", "younger albinauric", "frog-headed", "grey skin", "grey-skinned", "frog heads"]
   looks   = ["small", "grey", "heads", "faces", "clubs", "village", "frail", "rolling"]
   text    = "The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep the use of their legs."
   inside  = "The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs."

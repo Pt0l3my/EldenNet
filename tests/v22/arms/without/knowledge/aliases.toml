@@ -110,8 +110,8 @@ topic = "erdtree"
 
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
-         "what war", "happened to this land", "happened to the land", "happened to this world", "war that broke",
-         "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
 topic = "shattering"
 
 [[alias]]

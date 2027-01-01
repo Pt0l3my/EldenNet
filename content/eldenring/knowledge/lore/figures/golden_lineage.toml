@@ -267,7 +267,8 @@ id      = "lore.figures.golden_lineage.shardbearers"
 audience = ["tie:lore.figures.golden_lineage.shardbearers"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["shardbearer", "great rune", "hunt next", "where next", "go next"]
+topics  = ["shardbearer", "great rune", "hunt next", "where next", "go next", "go after", "who next", "who is next",
+           "fight next", "face next"]
 see     = ["lore.powers.ring_and_runes.ring"]
 src     = ["lore-note:figures.golden_lineage.shardbearers"]
 lexicon = ["Hold", "Godrick", "Radahn", "Rykard", "Mount", "Gelmir", "Morgott", "Rennala"]

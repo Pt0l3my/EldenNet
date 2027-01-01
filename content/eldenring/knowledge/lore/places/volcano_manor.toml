@@ -25,7 +25,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   id      = "lord"
   audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir"]
   topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
-  near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+  near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
     when    = ["true"]
@@ -64,7 +64,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
-  near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+  near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
     when    = ["true"]

@@ -1966,3 +1966,60 @@ TEST_CASE("B228: a name made of everyday words is read whole, whoever is asked")
   CHECK(finds(told(w, "Is there rot by the Lake of Rot?"), "swamp"));
   CHECK(finds(told(w, "A rune, a great one."), "coin"));
 }
+
+TEST_CASE("B232: a bare question, a he and a named land keep to what the talk is of") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        const auto add = [&f](const std::string& id, const std::string& keys, const std::string& text) {
+          f.text += "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    keys + "\ntext = \"" + text + "\"\n";
+        };
+        add("bread", "topics = [\"bread\", \"loaf\"]", "Bread is baked at dawn.");
+        add("baker", "topics = [\"baker\", \"the oven\"]", "The baker is a man of few words.");
+        add("me_chain", "mode = \"asked\"", "You were put in this chain long ago.");
+        add("wages", "topics = [\"rune\", \"runes\"]", "Wages are paid by the week.");
+      }
+    });
+  };
+  const auto told = [](const UnitsWorld& w, std::vector<std::string> player, std::vector<std::string> shown,
+                       std::string reply = "") {
+    Moment m;
+    m.player = std::move(player);
+    m.shown = std::move(shown);
+    m.reply = std::move(reply);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+  };
+  const auto has = [](const std::string& got, const std::string& id) { return got.find(id) != std::string::npos; };
+  const UnitsWorld w = world("back = [\"it\", \"he\"]\nself_words = [\"chain\"]\n");
+  // It asks on and names nothing: every word is a small one, or the speaker's own last.
+  for (const char* asks : {"Why?", "Against whom?", "For how long?", "And then what?", "who did", "That's sad. Why?",
+                           "Between whom?"}) {
+    CHECK(has(told(w, {asks}, {"bread"}), "bread=3"));
+  }
+  CHECK(has(told(w, {"Tear what?"}, {"bread"}, "I tear."), "bread=3"));
+  CHECK_FALSE(has(told(w, {"Tear what?"}, {"bread"}, "I wait."), "bread"));
+  // What tells, what asks after them, and what names a thing is none; nor is there one without the list `back`.
+  for (const char* other : {"No more.", "And you?", "Why the baker?", "Good morning, how goes the day?"}) {
+    CHECK_FALSE(has(told(w, {other}, {"bread"}), "bread"));
+  }
+  CHECK_FALSE(has(told(world(""), {"Why?"}, {"bread"}), "bread"));
+  // "He" is somebody: what was told of bread doesn't stay for him.
+  CHECK(has(told(w, {"Is it good?"}, {"bread", "baker"}), "bread=3"));
+  CHECK_FALSE(has(told(w, {"Is he good?"}, {"bread", "baker"}), "bread"));
+  CHECK(has(told(w, {"Is he good?"}, {"bread", "baker"}), "baker=3"));
+  // What they told of themselves stays for a question that asks on, and for nothing else.
+  CHECK(has(told(w, {"Who put you in that chain?"}, {}), "me_chain"));
+  CHECK(has(told(w, {"By whom?"}, {"me_chain"}), "me_chain"));
+  CHECK_FALSE(has(told(w, {"By whom?"}, {}), "me_chain"));
+  CHECK_FALSE(has(told(w, {"I am tired of it."}, {"me_chain"}), "me_chain"));
+  CHECK_FALSE(has(told(w, {"By whom is bread baked?"}, {"me_chain"}), "me_chain"));
+  // "Runs" is no plural of "rune".
+  CHECK(has(told(w, {"What does a rune buy?"}, {}), "wages"));
+  CHECK_FALSE(has(told(w, {"Who runs the place?"}, {}), "wages"));
+}

@@ -544,6 +544,40 @@ bool hangs_on_reply(std::span<const std::string> words) {
   return false;
 }
 
+// Whether a line is a bare question ("Why?", "Against whom?", "Hunt what?"; Lore's B232): it asks on and names nothing,
+// for every word of it is a small one or the speaker's own last. What is asked of the speaker ("And you?") is none.
+bool bare_question(std::string_view line, std::span<const std::string> words, std::span<const std::string> reply) {
+  static constexpr auto kAsking = std::to_array<std::string_view>(
+      {"who", "whom", "whose", "what", "which", "when", "where", "why", "how"});
+  static constexpr auto kSmall = std::to_array<std::string_view>(
+      {"is", "are", "was", "were", "be", "been", "do", "does", "did", "done", "has", "have", "had", "can", "could",
+       "will", "would", "should", "may", "might", "must", "a", "an", "the", "of", "to", "for", "from", "by",
+       "with", "without", "against", "about", "in", "on", "at", "into", "out", "up", "over", "and", "or", "but",
+       "so", "if", "then", "than", "that", "this", "those", "these", "there", "one", "ones", "not", "no", "never",
+       "ever", "always", "once", "twice", "again", "too", "also", "still", "yet", "already", "now", "since", "ago",
+       "before", "after", "long", "far", "many", "much", "more", "some", "any", "all", "both", "other", "others",
+       "another", "else", "only", "just", "even", "really", "exactly", "same", "like", "kind", "sort", "come",
+       "came", "go", "get", "got", "way", "next", "make", "made", "give", "given", "say", "said", "mean", "happen",
+       "happened", "i", "me", "we", "us", "between", "among", "under", "through", "off", "down", "until", "while",
+       "because", "yes", "oh", "well"});
+  const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+  const auto asking = [&](const std::string& w) { return among(kAsking, w); };
+  const auto is_small = [&](const std::string& w) {
+    return asking(w) || among(kSmall, w) || phrase_in(std::span(&w, 1), reply);
+  };
+  const std::size_t end = line.find_last_not_of(" \t\n");
+  const bool asks = (end != std::string_view::npos && line[end] == '?') || std::ranges::any_of(words, asking);
+  return asks && !words.empty() && std::ranges::all_of(words, is_small);
+}
+
+// The last sentence of a line that ends in a question mark ("That's horrible. Why?"), or the whole line without one.
+std::string_view last_asked(std::string_view line) {
+  const std::size_t to = line.rfind('?');
+  if (to == std::string_view::npos || to == 0) return line;
+  const std::size_t before = line.find_last_of(".!?;\n", to - 1);
+  return before == std::string_view::npos ? line.substr(0, to + 1) : line.substr(before + 1, to - before);
+}
+
 // Someone named by what they are to another ("Radahn's mother"): whether that makes them a woman or a man.
 enum class Kin { None, Woman, Man, Either };
 
@@ -1063,6 +1097,26 @@ bool asks_for_another(std::span<const std::string> words, const NameAt& name) {
   return !who_is_x && !who_x_is;
 }
 
+// Whether a text speaks of somebody: by what they are ("its lord", "the queen's sons"), or by the name of a person who
+// has a page in the book.
+bool tells_of_somebody(std::string_view text, const Names& names) {
+  static constexpr auto kSomebody = std::to_array<std::string_view>(
+      {"he",     "him",     "his",      "she",    "her",      "who",     "whom",   "whose",  "lord",  "lady",
+       "king",   "queen",   "prince",   "god",    "goddess",  "demigod", "son",    "daughter", "father", "mother",
+       "brother", "sister", "twin",     "husband", "wife",    "consort", "child",  "man",    "woman", "knight",
+       "general", "warrior", "champion", "smith", "sorcerer", "sorceress", "witch", "maiden", "merchant", "prophet",
+       "hunter", "giant",   "servant",  "captain", "headmaster", "someone", "somebody", "nobody"});
+  const std::vector<std::string> words = topic_words(text);
+  return std::ranges::any_of(words, [&](const std::string& w) {
+    if (std::ranges::find(kSomebody, w) != kSomebody.end()) return true;
+    if (!names.spelling.is_name(w)) return false;
+    for (std::size_t r = 0; r < names.titles.size(); ++r) {
+      if (names.records[r].kind == "person" && phrase_in(std::span(&w, 1), names.titles[r])) return true;
+    }
+    return false;
+  });
+}
+
 // The one name that the newest line points at, its article with it; empty where it points at nothing, or where two
 // could be meant: a guess would put lines on somebody else before the speaker.
 std::vector<std::string> pointed_at(std::span<const std::string> newest,
@@ -1218,7 +1272,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) {
     older.emplace_back(reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
   }
-  older.emplace_back(talk.npc_last, aliases_);
+  older.emplace_back(talk.npc_last, aliases_, &reading, leave);
   // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it,
   // as it was said: "I had a dream about my mother" is no short line, though nothing of it is left to search by.
   std::vector<std::string> as_said;
@@ -1503,8 +1557,34 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       });
     });
   }
+  // A land that the talk names is as good as at hand (B232): "Is the gate guarded?", once Stormveil is spoken of, asks
+  // for Stormveil's, whatever gates stand around here.
+  std::vector<std::string_view> named_lands;
+  if (!where) {
+    const auto names_in = [&](const Spoken& line) {
+      for (const std::string& w : line.words) {
+        if (spelling_.is_name(w)) named_lands.push_back(w);
+      }
+    };
+    names_in(newest);
+    for (const Spoken& o : older) names_in(o);
+  }
+  const auto of_named_land = [&](const OpenUnit& u) {
+    return !named_lands.empty() && std::any_of(u.subjects.begin(), u.subjects.end(), [&](const std::string& s) {
+      if (!s.starts_with("region:")) return false;
+      const std::vector<std::string> land = topic_words(std::string_view(s).substr(7));
+      return std::any_of(named_lands.begin(), named_lands.end(), [&](std::string_view n) {
+        return std::find(land.begin(), land.end(), n) != land.end();
+      });
+    });
+  };
   const auto touched = [&](const OpenUnit& u) {
     if (!a_place(u)) return said(u.topics, none_out) + (elsewhere ? 0 : of_person(u));
+    if (!in_land(u.subjects) && of_named_land(u)) {
+      int by_land = 0;
+      for (const std::string& t : u.at_hand) by_land = std::max(by_land, land_term(t).score);
+      return said(u.topics, none_out) + by_land;
+    }
     if (!on_ground) return said(u.topics, none_out);
     if (!in_land(u.subjects)) {
       return said(u.topics, [&](const Term& t) {
@@ -1707,6 +1787,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       if (same_phrase(p, std::span(newest.words).subspan(k, p.size()))) at = k;
     }
   }
+  // "Against whom?" points back as well, though it holds no such word (B232).
+  const bool names_none = std::ranges::none_of(scored, [](const Scored& s) { return s.talk >= kPickNewest; });
+  if (!back_.empty() && names_none && n > 0) {
+    const std::string_view asked = last_asked(talk.player[n - 1]);
+    if (bare_question(asked, reading.plainly(asked, leave).words, older.back().words)) at = 0;
+  }
+  const bool asks_on = names_none && at < newest.words.size() && !of_kin && !where && n > 0 &&
+                       is_question(talk.player[n - 1], newest.words);
   if (at < newest.words.size() && !of_kin && !where) {
     std::string head;
     for (std::size_t k = 0; k < at; ++k) head += newest.words[k] + " ";
@@ -1718,8 +1806,13 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
                return term.score == kPickNewest && before.holds(term.words);
              });
     });
+    // "He" and "she" mean somebody: of what was told of food nothing stays (B232).
+    const Points to = at < newest.words.size() ? points_at(newest.words[at]) : Points::Nobody;
+    const bool somebody = to == Points::He || to == Points::She;
+    const Names of{book_names_, files_.records, spelling_};
     for (Scored& s : scored) {
-      if (!held && s.talk == 0 && shown(s.unit->id)) s.talk = kPickOlder;
+      if (held || s.talk != 0 || !shown(s.unit->id)) continue;
+      if (!somebody || tells_of_somebody(s.unit->text, of)) s.talk = kPickOlder;
     }
   }
   const auto among = [](const std::vector<std::string_view>& set, std::string_view id) {
@@ -1976,7 +2069,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const bool nothing_named =
       !where && !of_kin && n > 0 && is_question(talk.player[n - 1], newest.words) &&
       std::none_of(terms.begin(), terms.end(), [](const auto& t) { return t.second.score == kPickNewest; });
-  if (!of_yourself(newest.words, self_words_, self_not_, nothing_named)) about.clear();
+  // "By whom?" asks on after what they have just told of themselves, and keeps it (B232).
+  if (!of_yourself(newest.words, self_words_, self_not_, nothing_named)) {
+    std::erase_if(about, [&](const OpenUnit* u) { return !asks_on || !shown(u->id); });
+  }
   std::stable_sort(about.begin(), about.end(),
                    [](const OpenUnit* a, const OpenUnit* b) { return a->priority > b->priority; });
   if (about.size() > kAskedLinesMax) about.resize(kAskedLinesMax);
