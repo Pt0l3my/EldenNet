@@ -307,7 +307,7 @@ text    ink.mute      365,1621  110x25   clip1 glyphs 12 "Settings file"
 text    ink.body      812,1621   34x25   clip1 glyphs 4 "Read"
 text    ink.mute      365,1659  118x25   clip1 glyphs 12 "Changed by you"
 text    ink.body      812,1659  262x25   clip1 glyphs 28 "memory.search_model = "bigger""
-text    ink.mute      365,1697  110x25   clip1 glyphs 11 "The other 105"
+text    ink.mute      365,1697  110x25   clip1 glyphs 11 "The other 107"
 text    ink.body      812,1697   84x25   clip1 glyphs 9 "As shipped"
 line    rule          365,1738 1490x1    clip1
 text    ink.mute      365,1754   66x28   clip1 glyphs 7 "Content"
