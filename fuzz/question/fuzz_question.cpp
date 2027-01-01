@@ -245,7 +245,9 @@ class Talk {
     if (!at_ || now->answers.empty()) return;  // a window just gone may be told for a look or two
     if (now->id != s_.ui.talk_window_number) fail("another window's question");
     if (as_of_ < since_) fail("told by flags read before the window came up");
-    const auto& lines = now->list || s_.ui.talk_kind == Ui::Window::List ? s_.ui.talk_list : s_.ui.talk_question;
+    // A question's may stand in the list's window: by the window's kind, or, without one, where no question's are read.
+    const bool in_list = now->list || (s_.ui.talk_kind ? s_.ui.talk_kind == Ui::Window::List : !s_.ui.talk_question);
+    const auto& lines = in_list ? s_.ui.talk_list : s_.ui.talk_question;
     if (now->answers.size() != lines->count) fail("not as many as its lines");
     if (now->whole && boxed_ && lists_[*at_].box) fail("certain, in a window where none was ever seen");
     std::vector<std::int64_t> numbers;
