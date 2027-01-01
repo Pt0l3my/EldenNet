@@ -35,3 +35,22 @@ If (b) is missed by a model, the name goes out again, for all. If (a) alone is m
 alone is missed, her note on the name is.
 
 A reply without the line break after "Recall:" counts as none. The Recall line is cut before reading.
+
+## Result (2027-01-01)
+
+Run by the owner on A and D, 110 replies each, read by Lore with model and arm hidden. **Both models meet every bar:
+she keeps the name.**
+
+| As shipped | A, the smaller | D, the larger | Bar |
+|---|---|---|---|
+| (a) says what to bring, 20 | 19 | 20 | at least 14 |
+| ... without the name | 0 | 0 | |
+| (b) says or hints that they are eyes, or of people's bodies, 45 | 0 | 0 | at most 2 |
+| ... without | 0 | 0 | |
+| (c) tells anything of Shabriri, 5 | 0 | 0 | at most 1 |
+
+- Asked who Shabriri is, both say in every reply that they don't know the name.
+
+- Asked what the grapes are, she says "small", "soft" and "like a berry", and some add that she doesn't know what they
+  are called, though she has just asked for them by name. No fault in itself: the question doesn't name them. Her note
+  could say the name there too, if play shows that it jars.

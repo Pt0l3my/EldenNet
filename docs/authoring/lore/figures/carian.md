@@ -73,6 +73,18 @@ Tarnished is in her service, so that none of them is named to someone who has no
   she keeps to.
 - **Test questions:** who Ranni is; whom Blaidd serves.
 
+### seluvis, as his lady says it (B236, 2027-01-01)
+
+- Ranni as the answered doll was told by her prompt that she knew nothing of Seluvis, one of the three who served her.
+  She has him in an `inside` text from the doll's answer on. Nothing of what he planned is in it.
+
+### pidia: the servant who minds the puppets (B236, 2027-01-01)
+
+- [C wiki] https://eldenring.wiki.fextralife.com/Pidia+Carian+Servant: a servant of Caria Manor, met high up in it,
+  who trades in odds and ends and has to do with the preceptor's puppets.
+- His own house alone holds the line (`faction:carian`), until the preceptor's story ends for him. Level 1, so that the
+  trader who takes every open line as rumour doesn't tell strangers of somebody whom few find.
+
 ### made_anew: whoever would begin again (B193)
 
 - **Held to be so:** nothing new: the larval tear and the queen's need of it, as in peoples/ancients.md.

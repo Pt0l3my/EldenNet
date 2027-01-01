@@ -56,6 +56,10 @@ call them so is our own reading (LIKELY): a foe that has kept a road for years h
 - **Leaves out:** whom it is sworn to, where it flies after the first fight, and what it guards there: that is
   another's story, of a later level.
 
+- [C wiki] https://eldenring.wiki.fextralife.com/Glintstone+Dragon+Adula (read 2027-01-01): it preyed on sorcerers,
+  was beaten by Ranni and swore itself to her. Part `sworn` (B236) is for her own house, once the Tarnished serves her
+  and while the dragon lives.
+
 ### makar: where it is met, and its name
 - **Held to be so:**
   - [WIKI s0] At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great
