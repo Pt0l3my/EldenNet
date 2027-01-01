@@ -84,3 +84,9 @@ link      = ["lore.places.caelid.swamp", "lore.places.caelid.highway", "lore.pla
 
 13 library units by these links (9 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] Once she has the needle she gives the Prosthesis-Wearer Heirloom, which raises dexterity. Her line waits
+  for the stage `at_the_shack`.
+- The segment `gave` is found only when the newest line speaks of the gift.

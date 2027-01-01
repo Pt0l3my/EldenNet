@@ -100,6 +100,13 @@ The derelict in the south is left out: it is the end of Latenna's road.
 - **Second wordings (B176, 2026-12-27):** `contender`, of level 2, once `flag('boss.vyke')` holds. Whoever was there is
   told of as gone. Neither who did it nor that anyone did is said.
 
+**B218 (2027-01-01), two more parts of `hidden_field`,** behind the same door. From the wiki's page on the snowfield:
+
+- [WIKI s3] `animals`: wolves, bears, deer and great crabs live there.
+- [WIKI s3] `peril`: archers on great wolves, who shoot from far off; by night two Night's Cavalry beside a carriage.
+  The line says "riders in black" and doesn't name the archers' people, since Latenna is one of them.
+- **Who would know it:** as the field itself. Latenna set out from there and has both by a tie.
+
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
   - [WIKI s0] A hermit who trades has a fire under the bridge south of the Stargazers' Ruins.

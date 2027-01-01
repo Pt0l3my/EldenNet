@@ -81,3 +81,9 @@ link      = ["lore.places.roundtable.hold#base", "lore.places.roundtable.hold#pe
 
 11 library units by these links (11 as fact, 0 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] Whoever she holds is given a blessing to call on, which steadies them against blows, and costs them a part
+  of their life as long as they carry it. She doesn't tell of the cost in the game, and the line leaves it out.
+- The segment `gave` is found only when the newest line speaks of the gift.

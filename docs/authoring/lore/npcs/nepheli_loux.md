@@ -110,3 +110,9 @@ questions when the file lands.
 **Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/nepheli_loux.toml`, reviewed on
 `docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
 for the stage track.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] At the Hold, after Godrick's fall, she gives the Arsenal Charm, which raises the load one can bear. Her
+  line waits for the stage `village`, after it.
+- The segment `gave` is found only when the newest line speaks of the gift.

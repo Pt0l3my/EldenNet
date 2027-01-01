@@ -35,6 +35,15 @@ the model's.
 - [GK s1] The siege of the capital; the duel in the east and the rot it loosed (with `places/caelid`).
 - [GK s1] That grace was given again to the Tarnished when the demigods failed (with `powers/grace`).
 
+### ruins: why so much lies in ruins (B216)
+
+- [LIKELY] Much of what is broken was broken in the war, whose hosts still stand in the breaches. Other ruins are
+  older: the ancient dynasty's, the towns under the lakes, and what fell from the sky, which has a line of its own
+  (`things.wayside.sky_stones`).
+- [LIKELY] Hardly anybody is seen building. So the line says that few are left to do it, and not that nobody does.
+- **Who would know it, and from when:** everybody, from the start. It is an entry of its own, with `by_name`: as a
+  part of the war it came along with every question on who broke the Elden Ring.
+
 ### caelid_battle: the battle in the east (B10)
 - **Held to be so:**
   - [F ER04§6 s1] In the Shattering, Radahn and Malenia fought in Caelid. Neither won.

@@ -68,3 +68,11 @@ A new subcategory of `peoples`.
 strips, a mantle of straw, blades that make blood flow; and the saying that the long war has driven the whole
 country mad. The second is hearsay for everyone, as the page itself has it. Read again: the page still says only
 that Yura is likely to come from there, so his hearsay stays.
+
+### no_ship: the way home (B216)
+
+- **Held to be so:** [OWN, LIKELY] no page of the wiki names a harbour, or a ship that takes anyone away, and nobody
+  there is told to have gone back over the sea. The line says what is known, not that there is no way.
+- **Leaves out:** how the Tarnished came. That stands in the lines on grace.
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** Lands, Between.
