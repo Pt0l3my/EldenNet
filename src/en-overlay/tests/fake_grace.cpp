@@ -638,6 +638,10 @@ GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* reque
     out.why = GRACEUI_NOT_NOW_NOT_READY;  // a hidden view cannot be shown holding input
   } else if (g.holding && g.holder_kind == req.kind) {
     out.answer = GRACEUI_INPUT_GRANTED;  // its own holder, granted again: the same holder, now for this panel
+    // ABI 1.31 (D550): another panel takes what this request wants; the same one keeps its wants, as before 1.31.
+    if (g.holder_panel != req.panel && std::find(g.caps.begin(), g.caps.end(), "pointer-list") != g.caps.end()) {
+      g.holder_wants = req.wants;
+    }
     g.holder_panel = req.panel;
     ++g.grants;
   } else if (g.holding) {
@@ -1061,6 +1065,16 @@ GraceUiStatus hold_back_player(GraceUiConsumer me, GraceUiTapAnswer* answer) {
   return GRACEUI_OK;
 }
 
+// ABI 1.31 (D549): the list that the mouse reaches while the mod's holder is another of its panels.
+GraceUiStatus set_pointer_list(GraceUiConsumer me, uint64_t panel) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  const auto it = g.panels.find(panel);
+  if (panel != 0 && (it == g.panels.end() || it->second.list.empty())) return GRACEUI_REFUSED;
+  g.pointer_list = panel;
+  return GRACEUI_OK;
+}
+
 // ABI 1.17's (D369): a capture of the frame under a key of 1 to 64 of a-z, 0-9, '.', '_' and '-', answered at once.
 bool picture_key(const char* key, std::uint64_t length) {
   if (key == nullptr || length < 1 || length > 64) return false;
@@ -1296,6 +1310,7 @@ Grace::Grace() {
   table.capture = &capture;
   table.tap_list = &tap_list;
   table.hold_back_player = &hold_back_player;
+  table.set_pointer_list = &set_pointer_list;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;
@@ -1371,6 +1386,20 @@ void Grace::choose(std::uint32_t what, const std::string& id) {
   m.event = event_of(GRACEUI_EVENT_LIST);
   m.event.panel_id = holder_panel;
   m.event.list_event = what;
+  m.event.frame_length = id.size();
+  m.generation = generation;
+  m.words = id;
+  mail.push_back(std::move(m));
+  wake_mod(*this);
+}
+
+void Grace::click_beside(const std::string& id) {
+  const bool there = holding && holder_kind == GRACEUI_HOLDER_PANEL && (holder_wants & GRACEUI_WANT_MOUSE) != 0;
+  if (!there || pointer_list == 0 || pointer_list == holder_panel) return;
+  Mail m;
+  m.event = event_of(GRACEUI_EVENT_LIST);
+  m.event.panel_id = pointer_list;
+  m.event.list_event = GRACEUI_LIST_ROW;
   m.event.frame_length = id.size();
   m.generation = generation;
   m.words = id;

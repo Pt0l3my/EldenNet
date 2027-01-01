@@ -182,13 +182,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // button, the tap that begins the game's own talk, each behind its cap, and a size's picture beside its slider, with
 // which the floor moves; and at 0.2.202 (ce48a2c) for what a reading of it mended (D546), the screen beside somebody
 // under a steep camera first of all: the headers and the floor stay; and at 0.2.203 (3a9b9b6, its branch's head, before
-// it is on main) for ABI 1.31's faces baked smaller too (D548, cap "face-sizes"), for the chat box's small words, and a
-// line between sorts of goods (D547), not taken yet: the headers move, the floor stays; GraceUI's desktop of windows
+// it is on main) for ABI 1.31's faces baked smaller too (D548, cap "face-sizes"), for the chat box's small words, a
+// line between sorts of goods (D547), not taken yet, and the mouse on the screen beside somebody, with the chat box
+// open and without it (D549, D550, cap "pointer-list"): the headers move, the floor stays; GraceUI's desktop of windows
 // (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22 but the pages is
 // used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file:
 // without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 201};
-inline constexpr std::string_view kCommit = "3a9b9b6";  // GraceUI's fix/after-202 (D169 to D548), GraceUI 0.2.203
+inline constexpr std::string_view kCommit = "48af6b4";  // GraceUI's fix/after-202 (D169 to D550), GraceUI 0.2.203
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
