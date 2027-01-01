@@ -515,6 +515,10 @@ struct SpaceNote {
   std::string result;  // Command: "ok" or the error code
 };
 
+// The topic of a frame of ours, as the pages declare it: a family's stands for all its members, whose own words (a
+// person's, a journey's) are not for a log. Empty for a text that is no frame.
+[[nodiscard]] std::string topic_of(std::string_view frame);
+
 class Space {
  public:
   // Reads the settings description (settings_description()); valid() is false if it fails, a defect en_overlay_tests

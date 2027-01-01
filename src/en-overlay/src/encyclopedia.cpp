@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -90,6 +91,48 @@ std::string marks_of(const proto::BookRecord& r) {
 
 }  // namespace
 
+namespace {
+
+bool mark(char c) noexcept {  // any ASCII sign but a letter or a digit
+  return static_cast<unsigned char>(c) < 0x80 && !(c >= '0' && c <= '9') && !(c >= 'A' && c <= 'Z') && !(c >= 'a' && c <= 'z');
+}
+
+// Each word of a text once, at its first place, without the signs around it: "Jar-Bairn" and "Kal\xC3\xA9's" stay whole.
+std::string once_each(std::string_view text) {
+  std::string out;
+  out.reserve(text.size());
+  std::set<std::string> said;
+  for (std::size_t at = 0; at < text.size();) {
+    const std::size_t space = std::min(text.find(' ', at), text.size());
+    std::string_view w = text.substr(at, space - at);
+    at = space + 1;
+    while (!w.empty() && mark(w.front())) w.remove_prefix(1);
+    while (!w.empty() && mark(w.back())) w.remove_suffix(1);
+    std::string small(w);
+    for (char& c : small) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    if (w.empty() || !said.insert(std::move(small)).second) continue;
+    if (!out.empty()) out += ' ';
+    out += w;
+  }
+  return out;
+}
+
+// The list cut to what a frame holds (kBookListBytes), by the texts that its rows bring for the search.
+json fitted(json body) {
+  const auto size = [&] { return body.dump(-1, ' ', false, json::error_handler_t::replace).size(); };
+  for (std::size_t most = 4096; most >= 16 && size() > kBookListBytes; most /= 2) {
+    for (json& row : body["rows"]) {
+      std::string& words = row["words"].get_ref<std::string&>();
+      if (words.size() <= most) continue;
+      const std::size_t end = words.rfind(' ', most);  // never inside a letter of more than one byte
+      words.resize(end == words.npos ? 0 : end);
+    }
+  }
+  return body;
+}
+
+}  // namespace
+
 std::string_view book_kind_words(std::string_view kind) noexcept {
   for (const KindWords& k : kKinds) {
     if (k.kind == kind) return k.words;
@@ -97,7 +140,7 @@ std::string_view book_kind_words(std::string_view kind) noexcept {
   return {};
 }
 
-json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole) {
+json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole, bool by_word) {
   json rows = json::array();
   bool later = false;
   for (const proto::BookRecord& r : book.records) {
@@ -107,6 +150,7 @@ json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole) 
       if (!words.empty()) words += ' ';
       words += l.text;
     }
+    if (by_word) words = once_each(words);
     json row{{"id", key_of(journey, r.id)}, {"title", r.title},     {"kind", book_kind_words(r.kind)},
              {"about", marks_of(r)},        {"themes", words_of(r.themes)}, {"regions", r.regions},
              {"words", std::move(words)}};
@@ -122,7 +166,7 @@ json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole) 
   if (later) title["tag"] = "later";
   json columns = json::array({std::move(title), json{{"id", "about"}, {"label", "Themes and regions"}, {"drawer", true}}});
   if (later) columns.push_back(json{{"id", "later"}, {"label", "Later in the story"}, {"drawer", true}});
-  return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
+  return fitted(json{{"columns", std::move(columns)}, {"rows", std::move(rows)}});
 }
 
 json book_record_body(const proto::Book& book, std::uint16_t journey, std::string_view number, bool whole,

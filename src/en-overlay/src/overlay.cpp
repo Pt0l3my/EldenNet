@@ -562,6 +562,8 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
         ++out.published;
       } else {
         out.page_refused = published;
+        out.refused_topic = topic_of(f);
+        out.refused_bytes = f.size();
       }
     }
   }

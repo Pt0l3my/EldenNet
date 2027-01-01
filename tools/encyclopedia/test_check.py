@@ -105,6 +105,16 @@ class Check(unittest.TestCase):
         self.assertIn("a view takes 256 in one frame", faults[-1])
         self.assertIn("the list at most 22", counts)
 
+    def test_the_list_holds_a_line_in_one_form(self):
+        forms = {"text": "Short.", "version": [{"text": "A longer form of it.", "tales": ["And a tale."]}],
+                 "part": [{"text": "Another line."}, {"version": [{"text": "One that comes later."}]}, {}]}
+        self.assertEqual(check.words(forms), ["A longer form of it. And a tale.", "Another line.", "One that comes later."])
+        record = {"title": "The mill", "themes": ["craft"], "regions": ["coast", "nameless"], "entries": ["a"]}
+        sizes = [check.list_size([record], {"a": {"text": t}}, {}, {"coast": name, "nameless": ""})
+                 for t, name in (("Grain.", "The coast"), ("Grain, and more.", "The coast"), ("Grain.", "The long coast"))]
+        self.assertEqual(sizes[1] - sizes[0], 10)
+        self.assertEqual(sizes[2] - sizes[0], 2 * 5)  # a region's name is in a row twice, as its filter and in words
+
     def test_notes(self):
         note = 'opens = "shut"\n  [[record.note]]\n  id = "flour"\n  text = "Its flour was grey."\n'
         faults, _ = self.run_on(RECORDS.replace('opens = "shut"\n', note))
