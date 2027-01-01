@@ -11620,7 +11620,9 @@ case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll
 # The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
 # the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
 # clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
-BESIDE_MOUSE = "1600:hit:entry:1,1606:down,1610:up,2000:hit:entry:0,2006:down,2010:up"
+# The person stands still long before (--ring-stops): one who goes round has their screen on the other side between a look
+# at it and the click, or out of sight.
+BESIDE_MOUSE = "1560:hit:entry:1,1606:down,1610:up,1960:hit:entry:0,2006:down,2010:up"
 BESIDE_MOUSE_REPLIES = [["Recall: nothing\n", "It is still there, under the water."], ["Recall: nothing\n", "Look, then."]]
 
 
@@ -11636,16 +11638,16 @@ def check_beside_mouse(r):
         server.close()
     failures = []
     steps = pointer_steps(r)
-    for frame in ("1600", "2000"):
+    for frame in ("1560", "1960"):
         need(steps.get(frame, {}).get("ok") == "1", "the pointer on an entry: %s" % steps.get(frame), failures)
     chats = [(e.get("what"), e.get("frame")) for e in r.events("ELDENNET", "chat")]
     print("the chat: %s" % chats)
     need([w for w, _ in chats].count("page_shown") == 2, "two answers: %s" % chats, failures)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
     print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
-    for frame, held in (("1590", "1"), ("1700", "1"), ("1990", "2")):  # 2: the pointer alone, beside the box that has the rest
+    for frame in ("1590", "1700", "1990"):  # held 2: the pointer alone, the keys the game's or the box's (GraceUI D549, D550)
         e = seen.get(frame, {})
-        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"), "the screen at %s: %s" % (frame, e), failures)
     saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
     kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
     need([t for t, in kept] == ["(asked for something on their list)"] * 2, "what the journey keeps: %s" % kept, failures)
@@ -11653,7 +11655,7 @@ def check_beside_mouse(r):
 
 
 case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080",
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "7", "--camera-follow", "--swap-size", "1920x1080",
           "--press-keys", "1500:n,1940:b,2300:escape", "--cursor-once", "--pointer", BESIDE_MOUSE, "--hits-file", "{hits}",
           "--grace-report", "1590,1700,1930,1990,2100,2360", "--shot-at", "1590,1700,1990,2100", "--shot-dir", "{shotdir}",
           frames=2420),

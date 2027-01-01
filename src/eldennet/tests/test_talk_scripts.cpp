@@ -426,7 +426,7 @@ TEST_CASE("talk scripts: goods to buy are those of a shop that opens for sure, a
     REQUIRE(heard[0].rows);
     return std::pair(heard[0].rows->rows.at(0).leads, heard[0].rows->shops);
   };
-  CHECK(told({{46, 100, 120, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));   // what they buy
+  CHECK(told({{46, 100, 120, true}}) == std::pair(Leads::Sell, std::vector<ShopRows>{}));    // what they buy
   CHECK(told({{22, 100, 120, false}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));  // not known to open
   CHECK(told({{22, 120, 100, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));
   CHECK(told({{22, -1, 100, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));

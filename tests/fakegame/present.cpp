@@ -1204,7 +1204,14 @@ void pointer_frame(std::uint64_t frame, HWND window) {
     const Options::PointerStep& st = o.pointer[g_pointer.step];
     float px = 0, py = 0;
     const bool read = grace_pointer(px, py);
-    const bool there = read && std::fabs(px - g_pointer.x) <= 1.5f && std::fabs(py - g_pointer.y) <= 1.5f;
+    // A mouse goes by the window's own pixels, each of which is several of a larger swap chain's: no nearer than half of one.
+    RECT client{};
+    GetClientRect(window, &client);
+    const auto near_by = [](std::uint32_t swap, long span) {
+      return std::max<float>(1.5f, span > 0 ? 0.5f + 0.5f * static_cast<float>(swap) / static_cast<float>(span) : 0.0f);
+    };
+    const bool there = read && std::fabs(px - g_pointer.x) <= near_by(o.swap_width, client.right - client.left) &&
+                       std::fabs(py - g_pointer.y) <= near_by(o.swap_height, client.bottom - client.top);
     if (!there && read && g_pointer.tries < 3) {
       ++g_pointer.tries;
       move_towards(window, px, py, g_pointer.x, g_pointer.y);
