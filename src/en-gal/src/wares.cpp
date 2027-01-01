@@ -33,6 +33,23 @@ constexpr std::uint32_t kGoodCopies = kTextCopies + 2 * kWalk + 8;  // and the t
 constexpr std::uint32_t kProving = 128;                         // left of a reading, or no proof goes on in it
 constexpr std::uint8_t kTries = 3;                              // readings, before what can't be read is told so
 
+// What sort of thing it is, its tab and its place among others: by its number, and by its own row where that was read.
+template <class Thing>
+void sort_out(const Thing& of, std::uint32_t number, std::span<const std::byte> row, WaresTold& out) {
+  std::optional<std::int64_t> group;
+  if (const auto div = of.layout->div; div != 0) group = number / div % of.layout->mod;
+  if (!row.empty()) {
+    const ObjView own(row);
+    if (of.group != nullptr) group = own.integer(of.group);
+    const std::int64_t order = of.order != nullptr ? own.integer(of.order).value_or(0) : 0;
+    if (order > 0 && order <= 0x7FFF'FFFF) out.order = static_cast<std::uint32_t>(order);
+  }
+  if (group && *group >= 0) out.group = static_cast<std::uint32_t>(*group);
+  const auto& groups = of.layout->groups;
+  const auto tab = std::ranges::find_if(groups, [&](const auto& g) { return group && g.first == *group; });
+  out.tab = tab != groups.end() ? tab->second : of.layout->tab;
+}
+
 }  // namespace
 
 bool ErBackend::ask_wares(const WaresAsk& ask) noexcept {
@@ -52,6 +69,16 @@ std::array<std::optional<std::uint32_t>, proto::kItemKinds> ErBackend::ware_icon
   for (std::size_t k = 0; wares && k < out.size(); ++k) {
     const FieldLayout* const icon = wares->things[k] ? wares->things[k]->sheet.field("icon") : nullptr;
     if (icon != nullptr) out[k] = static_cast<std::uint32_t>(icon->off);
+  }
+  return out;
+}
+
+std::array<std::optional<std::uint32_t>, proto::kItemKinds> ErBackend::ware_orders() const noexcept {
+  std::array<std::optional<std::uint32_t>, proto::kItemKinds> out{};
+  const auto& wares = d_.layout().wares();
+  for (std::size_t k = 0; wares && k < out.size(); ++k) {
+    const FieldLayout* const order = wares->things[k] ? wares->things[k]->sheet.field("order") : nullptr;
+    if (order != nullptr) out[k] = static_cast<std::uint32_t>(order->off);
   }
   return out;
 }
@@ -200,21 +227,17 @@ bool ErBackend::read_good(const GameThread& gt, std::uint32_t row, WaresTold& ou
   if (k != w.things.end()) {
     const auto of = static_cast<ItemKind>(k - w.things.begin());
     out.thing = of;
-    out.tab = (*k)->layout->tab;
-    std::optional<std::int64_t> group;
-    if (const auto div = (*k)->layout->div; div != 0) group = out.number / div % (*k)->layout->mod;
+    std::span<const std::byte> own_row;
     const std::uint32_t name = proto::item_name_id(of, out.number);
     if (!(*k)->off && (*k)->icon != nullptr) {
       whole = row_lookup(gt, (*k)->sheet, name, bytes, seen) && whole;
       if (seen == RowSeen::Found) {
         const std::int64_t icon = ObjView(bytes).integer((*k)->icon).value_or(0);
         if (icon > 0) out.icon = static_cast<std::uint32_t>(icon);
-        if ((*k)->group != nullptr) group = ObjView(bytes).integer((*k)->group);
+        own_row = bytes;
       }
     }
-    const auto& groups = (*k)->layout->groups;
-    const auto tab = std::ranges::find_if(groups, [&](const auto& g) { return group && g.first == *group; });
-    if (tab != groups.end()) out.tab = tab->second;
+    sort_out(**k, out.number, own_row, out);
     const auto& names = d_.layout().fmg()->item_names[static_cast<std::size_t>(of)];
     whole = ware_text(gt, names, name, out.text) != WareText::Unread && whole;
   }
@@ -223,7 +246,8 @@ bool ErBackend::read_good(const GameThread& gt, std::uint32_t row, WaresTold& ou
   return whole;
 }
 
-// The bytes of a kind's own rows, by their places in its table: as many as asked for, a constant step apart.
+// The bytes of a kind's own rows, by their places in its table, and how each would be sorted: as many as asked for, a
+// constant step apart.
 void ErBackend::read_ware_rows(const GameThread& gt) {
   const auto& thing = wares_->things[static_cast<std::size_t>(wares_ask_.thing)];
   const auto over = [&](WaresTold::Got got) {
@@ -253,6 +277,7 @@ void ErBackend::read_ware_rows(const GameThread& gt) {
     if (t.got == WaresTold::Got::Read) {
       t.bytes = static_cast<std::uint32_t>(std::min(bytes.size(), t.raw.size()));
       std::ranges::copy(bytes.first(t.bytes), t.raw.begin());
+      sort_out(*thing, row, bytes, t);
     }
     wares_at_ += static_cast<std::uint32_t>(step);
   }

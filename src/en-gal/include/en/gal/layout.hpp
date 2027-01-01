@@ -170,7 +170,8 @@ struct TalkWordsLayout {
 // asked for, each by itself: a kind that fails has no pictures, and the shops' own table costs the wares alone.
 struct WaresLayout {
   struct Thing {
-    ParamLayout sheet;       // `icon`, and where it is known `group`: what sort of thing it is, by the game's number
+    ParamLayout sheet;       // `icon`, and where they are known `group`: what sort of thing it is, by the game's number;
+                             // and `order`: where it stands among others, the lower the earlier (0 and below: nowhere)
     std::uint32_t div = 0, mod = 1;  // else `by_number = [div, mod]`: the group is number / div % mod; 0: there is none
     std::uint32_t kind = 0;  // as the shop's row has it
     proto::WareTab tab = proto::WareTab::Tools;                     // `tab`: where it stands in the window, and `tabs`,
