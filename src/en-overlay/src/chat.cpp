@@ -1450,7 +1450,9 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   goods_up_ = goods_work_ && model.person->open && !goods_list_.empty();
   if (!goods_up_) release_goods();
   const bool buys = goods_up_ && press_cap_ && model.person->way_in;
-  std::string list = buys ? beside::to_buy(goods_list_) : goods_up_ ? goods_list_ : beside::list_of(*model.person);
+  std::string list = buys        ? beside::to_buy(goods_list_, model.person->buys)
+                     : goods_up_ ? goods_list_
+                                 : beside::list_of(*model.person);
   if (list != beside_list_) {
     if (api_.set_panel_list(me_, beside_.id, list) != GRACEUI_OK) {
       ++counts_.refused;

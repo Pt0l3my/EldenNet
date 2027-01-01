@@ -537,14 +537,15 @@ TEST_CASE("space: a switch is on the pages of a build that does something with i
     }
     return std::string();
   };
-  const Does all{.talk = GameTalk::Speaks, .turns = true, .answers = true};
+  const Does all{.talk = GameTalk::Speaks, .turns = true, .answers = true, .buys = true};
   struct One {
     const char* key;
     Does lacks;
   };
-  const One ones[] = {{"features.game_talks", {.talk = GameTalk::None, .turns = true, .answers = true}},
-                      {"features.turns", {.talk = GameTalk::Speaks, .answers = true}},
-                      {"features.game_answers", {.talk = GameTalk::Speaks, .turns = true}}};
+  const One ones[] = {{"features.game_talks", {.talk = GameTalk::None, .turns = true, .answers = true, .buys = true}},
+                      {"features.turns", {.talk = GameTalk::Speaks, .answers = true, .buys = true}},
+                      {"features.game_answers", {.talk = GameTalk::Speaks, .turns = true, .buys = true}},
+                      {"features.buy_here", {.talk = GameTalk::Speaks, .turns = true, .answers = true}}};
   for (const bool closed : {false, true}) {
     CAPTURE(closed);
     const Described whole = described(closed, all), none = described(closed, Does{});
@@ -574,6 +575,9 @@ TEST_CASE("space: a switch is on the pages of a build that does something with i
     }
     // The one that chooses says beforehand that it doesn't ask again.
     CHECK(row(whole, "features.game_answers").find("some choices are for good") != std::string::npos);
+    // And so does the one that buys; with it off, what "Buy" does then is told too.
+    CHECK(row(whole, "features.buy_here").find("doesn't ask again") != std::string::npos);
+    CHECK(row(whole, "features.buy_here").find("Off, Buy opens the shop") != std::string::npos);
     // One that only tries the game's own talk says so, and what goes to the model all the same.
     Does tries = all;
     tries.talk = GameTalk::Tries;
@@ -951,8 +955,10 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"features.game_talks", false},
                 {"features.offers", true},
-                {"offers.screen", "talk"}, {"offers.size", 100},
+                {"offers.screen", "talk"},
+                {"offers.size", 100},
                 {"features.game_answers", false},
+                {"features.buy_here", false},
                 {"features.turns", false},
                 {"knowledge.lines", 10},
                 {"features.self_awareness", true},

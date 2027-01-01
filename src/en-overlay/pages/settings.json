@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "537ef67208176a6b"
+    "hash": "324ddaae617795ca"
   },
   "settings": [
     {
@@ -154,6 +154,29 @@
         "choose",
         "own words",
         "chat box",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.buy_here",
+      "type": "bool",
+      "default": false,
+      "label": "Buy from the floating screen in one go",
+      "help": "Buy on a trader's goods beside them buys one piece for you: EldenNet opens the trader's shop, goes to the thing and buys it, by the game's own keys, and doesn't ask again. Once after each start it only goes there and back, to see that it finds its way. Off, Buy opens the shop and the rest is yours. It needs the switch above, and GraceUI's leave: Installed mods. Takes effect at once.",
+      "synonyms": [
+        "buy",
+        "purchase",
+        "goods",
+        "wares",
+        "shop",
+        "trader",
+        "merchant",
+        "runes",
+        "floating",
         "features"
       ],
       "home": "settings.interface",

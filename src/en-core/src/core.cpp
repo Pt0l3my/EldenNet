@@ -521,6 +521,7 @@ void Core::take_content(ContentParts parts) {
   taken_.clear();  // it holds the old load's personas
   question_.clear();
   way_.clear();
+  purchase_.clear();
   turning_ = {};
   told_us_.reset();
   callout_.clear();
@@ -758,6 +759,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           taken_.clear();     // nor a talk of the game's
           question_.clear();
           way_.clear();
+          purchase_.clear();
           turning_ = {};
           told_us_.reset();
           rows_watch_.clear();
@@ -1058,6 +1060,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
                  [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
+                 [&](CoreInput::WaresNow& w) { purchase_.wares(std::move(w.wares)); },
+                 [&](CoreInput::BuyOver& b) { purchase_.over(b.ware, b.end, std::max(now, clock_)); },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1126,6 +1130,8 @@ Outputs Core::step(CoreInput input, Mono now) {
     out.choose.reset();
     way_.clear();
     out.open_talk.reset();
+    purchase_.clear();
+    out.buy.reset();
     taken_.clear();
     out.hide_lines.clear();
     barks_.clear();
@@ -2024,18 +2030,19 @@ void Core::ask_goods(const proto::UiEvent* ui) {
   if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
 }
 
-// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or an entry of
-// theirs that leads to another of the game's menus, by its button or in its own words. An entry that leads to lines or
-// to goods is the talk's, as ever, and so is all of it while nothing may be chosen for the player.
+// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, which may buy
+// one of them there in one go (purchase.hpp), or an entry of theirs that leads to another of the game's menus, by its
+// button or in its own words. An entry that leads to lines or to goods is the talk's, as ever, and so is all of it
+// while nothing may be chosen for the player.
 bool Core::way_asked(const proto::UiEvent& e, Mono now) {
-  const bool buy = std::holds_alternative<proto::UiEvent::Buy>(e.event);
+  const auto* const buy = std::get_if<proto::UiEvent::Buy>(&e.event);
   const auto* said = std::get_if<proto::UiEvent::Submit>(&e.event);
-  if (!buy && said == nullptr) return false;
+  if (buy == nullptr && said == nullptr) return false;
   if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || conversation_.body() != rows_->body) {
-    return buy;  // a press that comes too late is nobody's
+    return buy != nullptr;  // a press that comes too late is nobody's
   }
   const TalkRow* row = nullptr;
-  if (buy) {
+  if (buy != nullptr) {
     const auto at = std::ranges::find_if(rows_->rows, [&](const TalkRow& r) { return goods_ && r.entry == *goods_; });
     if (at != rows_->rows.end()) row = &*at;
   } else {
@@ -2044,7 +2051,10 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
     const auto at = words_meant(said->text, words, beside_);
     if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
   }
-  if (row == nullptr) return buy;
+  if (row == nullptr) return buy != nullptr;
+  const std::uint32_t runes = last_ && last_->player ? last_->player->runes_held : 0;
+  if (buy != nullptr && behaviour_.features.buy_here && !purchase_.want(rows_->body, buy->ware, runes, now))
+    return true;
   way_.want(WayIn::Wish{rows_->body, row->entry, beside_, row->words}, now);
   return true;
 }
@@ -2064,6 +2074,7 @@ void Core::person_menu(Outputs& out) {
   beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;
   m.way_in = behaviour_.features.game_answers;
+  m.buys = m.way_in && behaviour_.features.buy_here && !purchase_.shut();
   m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);

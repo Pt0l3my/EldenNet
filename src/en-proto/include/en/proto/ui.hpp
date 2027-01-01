@@ -191,6 +191,7 @@ struct PersonMenu {
   // them in the entries' place, once they are there, until the player puts them away.
   std::optional<std::int64_t> open = {};
   bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
+  bool buys = false;     // and buys the good there as well, in one go (purchase.hpp)
   bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
 
   bool operator==(const PersonMenu&) const = default;
@@ -394,7 +395,8 @@ struct UiEvent {
     friend bool operator==(const PutAway&, const PutAway&) = default;
   };
 
-  // "Buy" on a good of the open ones (PersonMenu::open), by its row's number: the game's own page opens for it.
+  // "Buy" on a good of the open ones (PersonMenu::open), by its row's number: the game's own page opens for it, and it
+  // is bought there where PersonMenu::buys says so.
   struct Buy {
     std::uint32_t ware = 0;
 

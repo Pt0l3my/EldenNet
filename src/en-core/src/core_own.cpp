@@ -274,7 +274,16 @@ void Core::run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEv
     if (met.notice) led.notice = std::move(met.notice);
   }
   if (led.notice) conversation_.notice(ToastClass::Status, proto::ToastLevel::Info, std::move(*led.notice), at);
+  for (const WayNote& n : led.notes) {
+    if (n.what != WayNote::What::Asked && n.what != WayNote::What::Opened) {
+      purchase_.led(n.what == WayNote::What::Chosen);
+    }
+  }
   out.way = std::move(led.notes);
+  Purchase::Out buys = purchase_.step(at);
+  out.buy = buys.buy;
+  out.bought = std::move(buys.notes);
+  if (buys.notice) conversation_.notice(ToastClass::Status, proto::ToastLevel::Info, std::move(*buys.notice), at);
   if (!q.decided.empty() && last_ && last_->player) {  // ARCH §11.8: each decision call's one row
     const proto::Pt pt = static_cast<proto::Pt>(last_->player->play_time_ms);
     for (const proto::DecisionPick& p : q.decided) store_.decision(p, pt);

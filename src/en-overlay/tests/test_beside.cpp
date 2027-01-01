@@ -120,16 +120,16 @@ TEST_CASE("beside: the list has the name over what they can be asked, within Gra
 
 TEST_CASE("beside: the goods get a button where the game's own page may be opened, and the row pressed is a good's") {
   const std::string goods = R"({"choose":false,"rows":[{"id":"g105","label":"Brass lamp"}],"title":"Wares"})";
-  const auto list = nlohmann::json::parse(beside::to_buy(goods));
+  const auto list = nlohmann::json::parse(beside::to_buy(goods, false));
   CHECK_FALSE(list.contains("choose"));
   CHECK(list["press"] == "Buy in the shop");
   CHECK(list["press"].get<std::string>().size() <= 24);  // GraceUI's most
   CHECK(list["rows"][0]["id"] == "g105");
-  CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
+  CHECK(beside::to_buy(R"({"title":"Wares"})", false) == R"({"title":"Wares"})");
   // Goods that fill a list whole keep it: without a button rather than refused.
   const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";
   REQUIRE(full.size() <= GRACEUI_LIST_BYTES_MAX);
-  CHECK(beside::to_buy(full) == full);
+  CHECK(beside::to_buy(full, true) == full);
   CHECK(beside::good_of("g105") == 105u);
   CHECK(beside::good_of("g0") == 0u);
   for (const char* no : {"", "g", "e1", "105", "g1x", "g-1", "g99999999999"}) {

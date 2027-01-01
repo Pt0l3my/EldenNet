@@ -52,8 +52,9 @@ class Asked {
 // The list as GraceUI takes it (set_panel_list): the name over the entries, each whole within GraceUI's limits.
 [[nodiscard]] std::string list_of(const proto::PersonMenu& m);
 // The goods, which are to look at, with a button that leads to the game's own page of them (D541; the owner,
-// 2027-01-01), where EldenNet may open that page (PersonMenu::way_in); as they were where there is no room for it.
-[[nodiscard]] std::string to_buy(std::string_view goods);
+// 2027-01-01), where EldenNet may open that page (PersonMenu::way_in), or buys the good there as well (`buys`); as they
+// were where there is no room for it.
+[[nodiscard]] std::string to_buy(std::string_view goods, bool buys);
 // The good whose row was pressed, by the number its shop has for it; none of another list's row.
 [[nodiscard]] std::optional<std::uint32_t> good_of(std::string_view row) noexcept;
 

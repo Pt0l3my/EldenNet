@@ -196,11 +196,15 @@ struct Stall {
   bool offer = true, window = false;
   std::uint32_t line = 0;
   float far_m = 2.0f;  // from the Tarnished
+  std::uint32_t runes = 1'000;
+  std::vector<BuyGood> buys;
+  std::vector<BuyNote> bought;
 
-  explicit Stall(bool on = true, const char* build = "") {
+  explicit Stall(bool on = true, const char* build = "", bool buy_here = false) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     Behaviour b;
     b.features.game_answers = on;
+    b.features.buy_here = buy_here;
     core.set_behaviour(b);
     if (*build != '\0') core.set_game_build(build);
     (void)feed(in(data_ready()));
@@ -214,6 +218,8 @@ struct Stall {
     if (last.open_talk) open_talk.push_back(last.open_talk->body);
     if (last.choose) chosen.push_back(*last.choose);
     for (const WayNote& n : last.way) way.push_back(n.what);
+    if (last.buy) buys.push_back(*last.buy);
+    bought.insert(bought.end(), last.bought.begin(), last.bought.end());
     for (const proto::Toast& x : last.ui.toasts) {
       if (std::find(toasts.begin(), toasts.end(), x.text) == toasts.end()) toasts.push_back(x.text);
     }
@@ -225,6 +231,7 @@ struct Stall {
       proto::WorldSnapshot s = test::world(t);
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
+      s.player->runes_held = runes;
       // A list of the game's hides the HUD (round 36: 0 under a list, 3 in play).
       s.ui.hud = window ? proto::HudState::HideAll : proto::HudState::Default;
       s.ui.subtitles_on = true;
@@ -394,6 +401,103 @@ TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry who
   CHECK(r.last.ui.person->open == 4);  // stays until the talk is there
   r.talk_opens();
   CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+}
+
+// ---- "Buy" in one go (purchase.hpp) ----
+
+namespace {
+
+// The goods of the keeper's first entry, open beside them.
+void at_goods(Stall& r) {
+  r.box();
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Buy lamps", {}, {}}});
+  (void)r.feed(CoreInput{CoreInput::WaresNow{{{101, 300}, {102, 1'200}, {103, 0}}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  REQUIRE(r.last.ui.person->open == 4);
+}
+
+}  // namespace
+
+TEST_CASE("\"Buy\" in one go through the core: the way in, then the shell is asked for that one good, once") {
+  Stall r(true, "", true);
+  at_goods(r);
+  CHECK(r.last.ui.person->buys);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+  CHECK(r.buys.empty());  // the shop isn't open yet
+  r.talk_opens();
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+  CHECK(r.buys == std::vector<BuyGood>{{kKeeper, 101, 300}});
+  const std::size_t before = r.calls;
+  (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
+  r.runes -= 300;
+  (void)r.feed(CoreInput{CoreInput::BuyOver{101, BuyEnd::Bought}});
+  r.look(300);
+  CHECK(r.told("Bought, for 300 runes."));
+  CHECK(r.buys.size() == 1);
+  CHECK(r.calls == before);  // nobody says anything to it
+  REQUIRE(r.bought.size() == 2);
+  CHECK(r.bought[0].what == BuyNote::What::Asked);
+  CHECK(r.bought[1].what == BuyNote::What::Over);
+  CHECK(r.bought[1].end == BuyEnd::Bought);
+}
+
+TEST_CASE(
+    "\"Buy\" in one go through the core: what the runes don't reach opens nothing, and what isn't for runes does") {
+  {
+    Stall r(true, "", true);
+    at_goods(r);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{102}});
+    r.look(200);
+    CHECK(r.open_talk.empty());
+    CHECK(r.told("You need 200 more runes for it."));
+  }
+  {
+    Stall r(true, "", true);
+    at_goods(r);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{103}});
+    r.look(200);
+    CHECK(r.open_talk.size() == 1);
+    r.talk_opens();
+    CHECK(r.chosen.size() == 1);
+    CHECK(r.buys.empty());
+    CHECK(r.told("buy it in the shop yourself"));
+  }
+}
+
+TEST_CASE("\"Buy\" in one go through the core: switched off it only leads into the shop") {
+  Stall r(true, "", false);
+  at_goods(r);
+  CHECK(r.last.ui.person->way_in);
+  CHECK_FALSE(r.last.ui.person->buys);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{102}});  // dearer than the runes held: the player's to see there
+  r.look(200);
+  r.talk_opens();
+  CHECK(r.chosen.size() == 1);
+  CHECK(r.buys.empty());
+  CHECK(r.bought.empty());
+}
+
+TEST_CASE("\"Buy\" in one go through the core: after a wrong sum the button only leads into the shop again") {
+  Stall r(true, "", true);
+  at_goods(r);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  r.talk_opens();
+  REQUIRE(r.buys.size() == 1);
+  (void)r.feed(CoreInput{CoreInput::BuyOver{101, BuyEnd::Wrong}});
+  r.look(200);
+  CHECK(r.told("look among your things"));
+  r.window = false;
+  (void)r.feed(CoreInput{CoreInput::Question{}});
+  r.offer = true;
+  r.look(8'000);
+  r.box();
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->way_in);
+  CHECK_FALSE(r.last.ui.person->buys);
 }
 
 TEST_CASE("the way in through the core: what stops it") {
