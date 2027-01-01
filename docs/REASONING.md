@@ -2202,6 +2202,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2184 | 2027-01-01 | A caller that can't wait asks, and hears later; what begins in between belongs to the other | METHOD | `#engine` `#performance` `#memory-writes` `#dialogue` |
 | 2185 | 2027-01-01 | One wrong exit code in 91 runs isn't the console's writer | FACT | `#engine` `#launcher` `#tests` |
 | 2186 | 2027-01-01 | Two numbers read one after the other can fit together and still be wrong | METHOD | `#engine` `#reader` `#dialogue` `#tests` |
+| 2187 | 2027-01-01 | What a speaker compares a thing with is no subject | FACT | `#lore` `#knowledge` |
+| 2188 | 2027-01-01 | A new subject leaves the old one's lines behind | FACT | `#lore` `#knowledge` |
+| 2189 | 2027-01-01 | Leaving the last subject's lines out costs nothing, and saves room more than it mends replies | FACT | `#lore` `#measuring` |
+| 2190 | 2027-01-01 | A player's short question back is understood with the speaker's own last line, and a cue must name its matter | FACT | `#lore` `#prompt` `#measuring` |
+| 2191 | 2027-01-01 | A direction counted from a named land still misleads whoever stands beyond it | FACT | `#lore` `#knowledge` |
+| 2192 | 2027-01-01 | A name that is not known must lead nowhere | FACT | `#lore` `#knowledge` |
+| 2193 | 2027-01-01 | Every character asked about every title shows what a prompt wrongly denies | METHOD | `#lore` `#measuring` |
 
 ## Entries
 
@@ -31343,6 +31350,12 @@ docs/proposals/0018-the-games-talk-taken-over.md
   program of the same form: 8,400 ends with the thread leaving, and 8,000 with it asleep, gave the right code each time.
   So that isn't it, and the launcher stays as it is. The cause is open; if it comes again, look at what that case alone
   has, its error window and its look for the game that Steam started.
+- Later, 2027-01-01: found by Quarry, and it is the writer after all, seen from the other side. A thread that ends
+  with 0 just as its process ends can lend it that code as Linux reads it under Wine; asked from Windows' side, as my
+  small program asked, the code is right each time, so no player ever saw a wrong one. Shown by a program of a few
+  lines: 146 wrong of 516, none of 513 once it waits for its threads. The launcher now waits for its writer when that
+  has nothing left (none wrong of 4,201). Any other case that checks an exit code may still meet it, seldom: a red
+  case with exit 0 and a right `finish` line is this.
 
 ### 2186. Two numbers read one after the other can fit together and still be wrong
 
@@ -31362,3 +31375,62 @@ docs/proposals/0018-the-games-talk-taken-over.md
   120 ms), 8 of 60,000 courses still chose the good beside the wanted one. A late number is always the one of the place
   before, so after each step the number must have changed as well as the place: none wrong in 300,000 courses, up to
   400 ms late. What is known to change is a better sign than a longer wait.
+
+### 2187. What a speaker compares a thing with is no subject
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B234, WHY§2178
+
+- With full answers in place of three-word ones the search took up "not like a dog" and "trust with a dead rat", and
+  gave hounds and vermin for the next question. Comparisons go out of the speaker's own last line before it is
+  searched by, and for "he" and "she" the words before find no beasts and no mere things.
+
+### 2188. A new subject leaves the old one's lines behind
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: V81, V84, B235, V128
+
+- In talks that go from one thing to the next, a sixth of the library lines in the later prompts belonged to the
+  subject before. Where a question names something new, points at nothing and isn't cut short, they go.
+- What the old words found stays if its text speaks of the new thing: "And Marika's?", after a question on Rennala's
+  husband, is answered by a line on Radagon. Judged by reading; V128 asks the models.
+
+### 2189. Leaving the last subject's lines out costs nothing, and saves room more than it mends replies
+
+`2027-01-01` · FACT · `#lore` `#measuring` · refs: B235, V128
+
+- 400 replies by two models, half with the old lines in sight: right 196 and 196, mixed up 1 and 2. Both models keep
+  to the new subject by themselves. Nine of ten prompts are 127 to 382 bytes shorter. In one talk the larger model
+  brought the old subject up again in 10 of 10 replies with its lines, and in none without.
+- The price: a question that leaves its noun out ("And hers?") is taken for a wider one somewhat more often.
+
+### 2190. A player's short question back is understood with the speaker's own last line, and a cue must name its matter
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: B232, B237, V127
+
+- "For whom?", "By whom?", "Who?" after what the character has just said: right 168 of 200 with the lines that the
+  speaker's own words find, 89 without, over two models. Two things undid it. A note that begins "Asked what for, you
+  say ..." was taken for the answer to "For whom?" about something else, in nearly every reply.
+- And where the line that answers "Who?" holds no name and the one beside it does, the smaller model gives the
+  neighbour's.
+
+### 2191. A direction counted from a named land still misleads whoever stands beyond it
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: WHY§2104, B237, V125
+
+- "From <land> the way is north beyond the gate" was told as the way, in all eight replies, inside the very place it
+  leads to. A way to a place is for those who haven't reached it; from there on the line says what lies there and what
+  comes after.
+
+### 2192. A name that is not known must lead nowhere
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B236, WHY§1923
+
+- Where a prompt says "You know nothing of this yourself: X", the search still brought what stands next to X in the
+  encyclopedia, and a model joins the two: the prompt had told what it says it doesn't know. Now the sentence and the
+  search ask one function. The names' test had passed for 18 characters on just such a neighbour.
+
+### 2193. Every character asked about every title shows what a prompt wrongly denies
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B221, B236
+
+- 44 characters by 401 titles, 17,644 questions, no model, 19 seconds. Held against whom each one's own files name, it
+  found a lady who was told that she knew nothing of a man who had served her, and of a creature sworn to her.
