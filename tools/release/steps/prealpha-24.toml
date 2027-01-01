@@ -1,16 +1,19 @@
 # What to test in 0.1.0-prealpha.24, drawn in the game's own picture (O265). First, somebody who stands free turns to the
 # player while a talk of ours with them is open, and back at its end (O261): the first time that EldenNet sets anything in
-# the running game, on a character made for tests, with a line of the game's while they are turned (WHY 2148). Then a
-# merchant who has offered once lets the next reply be the player's (O287). In a copy of the game without other mods
-# alone (O272). Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+# the running game, on a character made for tests, with a line of the game's while they are turned (WHY 2148). Then
+# prealpha.23's round, which this one replaces: the same question put again is answered in other words (WHY 2120), a
+# merchant who has offered once lets the next reply be the player's (O287), a memory is changed right after a talk (WHY
+# 2122), what a person can be asked and their goods with pictures (O285, proposal 0024), and the game's own talk, only
+# read (O267). In a copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and
+# none takes more than two minutes. ASCII alone.
 schema = 1
 id = "prealpha-24"
-what = "Somebody turns to you, and a merchant who listens"
+what = "Somebody turns to you, a merchant who listens, and his own list and goods beside him"
 
 [[step]]
 title = "Your test character, and the switch"
 where = "Limgrave, the grace The First Step, with a character you made for tests. Then the menu, F5: Behaviour, Conversation."
-do = "Load the test character. In the menu turn on People turn to you while you talk, and close the menu."
+do = "Load the test character and go to The First Step. In the menu turn on People turn to you while you talk, and close the menu."
 should = "The switch is gold and says On. Nothing else changes yet."
 button = "It is on"
 minutes = 1
@@ -34,7 +37,7 @@ minutes = 1
 [[step]]
 title = "Talk, stop and talk again at once"
 where = "Beside White Mask Varre, at the grace The First Step."
-do = "Stand at his side. Press B and say something, press Escape, and press B again at once, while he is still turning back. Say something more."
+do = "Stand at his side. Press B and say something. When he has turned, press B, Escape and B again, quickly one after another, so that he is still turning back. Then say something more."
 should = "He turns to you again, this time too."
 button = "Again"
 minutes = 1
@@ -42,15 +45,15 @@ minutes = 1
 [[step]]
 title = "The game's own talk in between"
 where = "Beside White Mask Varre, at the grace The First Step."
-do = "Press B and say something from his side. While he answers, use the GAME'S OWN talk key, hear the game's line out and leave his talk."
+do = "Press B and say something from his side. While he answers, use the GAME'S OWN talk key. Hear the game's line out and leave his talk."
 should = "He lets go of you as the game's line begins, and the game's talk runs as ever. Nothing jerks or hangs. Write into the note what he did with his body."
 button = "As ever"
 minutes = 2
 
 [[step]]
 title = "One who sits stays as he is"
-where = "Merchant Kale sits by the fire in the ruined church at the grace Church of Elleh, north of The First Step."
-do = "Press B from his side and say good day. Walk half round him."
+where = "Limgrave, the grace Church of Elleh, a short way north. Merchant Kale sits by the fire in the ruined church there."
+do = "Press B from his side and say good day. Walk half round him while he answers."
 should = "He stays as he sits. Nobody turns who sits, leans or lies."
 button = "He stayed"
 minutes = 1
@@ -58,9 +61,57 @@ minutes = 1
 [[step]]
 title = "He listens"
 where = "Beside Merchant Kale, at the grace Church of Elleh."
-do = "Say five things to him that have nothing to do with his goods, one after another: about the weather, a dream, your family, whatever you like. Then ask what he sells."
-should = "He may bring up his goods once. After that he speaks of what YOU said. When you ask what he sells, he tells you."
+do = "Press B and say four things to him that have nothing to do with his goods, one after another: the weather, a dream, your family, whatever you like. Then ask one of them once more in the same words."
+should = "He may bring up his goods once. After that he speaks of what YOU said. The same words asked again get another answer, which agrees with the first."
 button = "He listened"
+minutes = 2
+
+[[step]]
+title = "Matters, right after a talk"
+where = "The menu, F5: History, Memories, with Kale chosen. Go there straight from the talk, without waiting."
+do = "Press Matters on one of his memories, choose Weighty and press OK once. Then press Edit on one, change a word and press Enter once."
+should = "Each window closes at the first press, and the row shows what you chose or wrote."
+button = "At the first press"
+minutes = 1
+
+[[step]]
+title = "A screen beside him"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with no chat box open."
+do = "Hold N for ten seconds, and walk around him while you do. Then let it go."
+should = "A flat screen with what you can ask him stands beside him and turns towards you, without stutter. It goes when you let go."
+button = "It stood beside him"
+minutes = 1
+
+[[step]]
+title = "His list in the chat box"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press B. Over your line stand the entries of his own list. Take a picture with F9. Click one that is not his goods and hear him. Then press Escape, use the GAME'S OWN talk key and hold his list against what you saw."
+should = "He answers that entry in his own words. The game's list has the same entries. If it has more or fewer, write which into the note."
+button = "The same entries"
+minutes = 2
+
+[[step]]
+title = "Kale's goods, asked for in words"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the game's own list closed."
+do = "Press B and ask him in words of your own what he has for sale. Look through the first three kinds of goods with E and Q, and take a picture with F9."
+should = "His goods stand on a screen beside him with pictures, prices and how many are left, and he says something to it. Pictures may come a moment later."
+button = "Looked through them"
+minutes = 2
+
+[[step]]
+title = "The same goods in the game's own shop"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press Escape, then talk to him with the GAME'S OWN talk key and open his shop. Hold the first two kinds against what you saw. Then buy ONE piece of a thing of which he has several. Leave the shop, press B, open his goods once more and look at that thing."
+should = "The same goods, prices and numbers. After you bought one, one piece less is left. If something differs, write which thing and what into the note."
+button = "The same in both"
+minutes = 2
+
+[[step]]
+title = "The game's own talk, only read"
+where = "The menu, F5: Settings, Interface. Then Merchant Kale, at the grace Church of Elleh."
+do = "Turn on EldenNet speaks the game's talks and close the menu. Talk to him with the GAME'S OWN talk key, choose an entry that makes him speak and hear him out. Leave the list, do the same once more, then turn the switch off again."
+should = "All is as ever: his own voice, his own words, his list and his shop. EldenNet only reads along this time."
+button = "Twice, and off again"
 minutes = 2
 
 [end]

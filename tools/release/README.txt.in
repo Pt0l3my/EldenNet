@@ -36,6 +36,16 @@ game looks and sounds as it always does. With a paid provider, each such talk
 costs a few answers.
 
 {{/dry}}
+{{#turn}}
+ONE THING IN THE GAME CHANGES, once you turn it on: F5, Behaviour,
+Conversation, "People turn to you while you talk". While you talk with someone
+who stands free, EldenNet then writes into the running game which way their
+body faces, and gives it back when the talk ends, or at once when a fight
+begins. Nothing else is written. Play this with a character made for tests. If
+the game stops or someone stands wrong: turn it off, load the game again, and
+tell us.
+
+{{/turn}}
 INSTALL
 
 1. Unpack this whole download outside the game's folder. It holds one folder,
@@ -99,6 +109,10 @@ In the folder EldenNet:
 {{#play}}
 - steps.toml: what to test in this build, for the panel.
 {{/play}}
+{{#turn}}
+- eldennet-hand.dll: turns someone towards you, as said above. Without this
+  file, or with its switch off, nobody turns.
+{{/turn}}
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.
