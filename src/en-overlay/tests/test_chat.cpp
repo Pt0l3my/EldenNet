@@ -2824,11 +2824,13 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   s.g.type("X");
   (void)s.poll();
   // Ctrl: the mouse to the game (no pointer events come), the keyboard kept (Ctrl's own key edits nothing).
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.key(0x11, true);
   (void)s.poll();
   CHECK(s.g.holder_wants == kKeysPad);
   CHECK(s.g.wants_changes == 1);
   CHECK_FALSE(s.o->surfaces()->mouse());
+  CHECK(s.o->surfaces()->turns());
   s.g.key(0x11, true, true);  // its repeat changes nothing
   (void)s.poll();
   CHECK(s.g.wants_changes == 1);
@@ -2839,6 +2841,7 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   CHECK(s.g.holder_wants == kKeysMousePad);
   CHECK(s.g.wants_changes == 2);
   CHECK(s.o->surfaces()->mouse());
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.type("Y");
   (void)s.poll();
   CHECK(draft_at_close(s) == "XhelloY");

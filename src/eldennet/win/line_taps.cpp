@@ -87,6 +87,10 @@ Tapped held_of(std::uint32_t answer) noexcept {
   return answer == GRACEUI_TAP_TOO_MANY ? Tapped::Later : tapped_of(answer);
 }
 
+// Where our screen holds all that the player has in hand, "the player" can only be the camera that they turn under it, or
+// have just begun to (GraceUI's D540): the key waits for its end.
+Tapped under(const Holds& h, Tapped t) noexcept { return h.all && t == Tapped::Player ? Tapped::Later : t; }
+
 struct Answers {
   en::shell::WindowLook window;
   LineTaps taps;
@@ -194,9 +198,9 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
       const Key k = key_of(t);
       const TapSaid said = overlay_tap(s, k.action, k.key);
       if (said.answer != GRACEUI_TAP_TAKEN) a.said = said.answer;
-      return LineTaps::Asked{tapped_of(said.answer), said.ticket};
+      return LineTaps::Asked{under(holds, tapped_of(said.answer)), said.ticket};
     };
-    if (const auto end = a.taps.step(seen, holds.keys, a.stands, now, ask)) {
+    if (const auto end = a.taps.step(seen, {holds.keys, holds.turns}, a.stands, now, ask)) {
       log(Line("own_answer").word("what", "over").num("id", end->id).word("how", en::shell::to_string(end->how))
               .num("taps", end->taps).num("ms", end->ms).word("why", word_of(a.said)));
       if (const auto told = en::shell::told(end->how)) out = en::core::CoreInput::Chosen{end->id, *told};
@@ -261,7 +265,7 @@ std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::cor
         const TapSaid said = overlay_tap(s, kTalkTap, 'E');
         if (said.answer != GRACEUI_TAP_TAKEN) o.said = said.answer;
         o.ticket = said.ticket;
-        how = tapped_of(said.answer);
+        how = under(holds, tapped_of(said.answer));
       }
       if (how == Tapped::Later) {
         o.next = how;

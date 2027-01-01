@@ -672,6 +672,7 @@ struct TapSaid {
 struct Holds {
   bool keys = false;  // and the pad
   bool all = false;   // and the mouse
+  bool turns = false;  // the mouse is the game's for a while, to turn the camera under our box
 };
 [[nodiscard]] Holds overlay_holds(const Shell& s) noexcept;
 
