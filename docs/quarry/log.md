@@ -3652,3 +3652,10 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Later (2027-01-01, QY357):** built whole on `test/wares-order` a42fd50d8, from Engine's nine shelves (K1436): the goods go shelf after shelf, kind after kind, and
   within a kind by the number where it holds. FACT for invented goods: in the stand-in game the order is found two seconds after the start, 40 rows of 8 sorts with 9 runs
   where chance gives 36. Whether the places are right in the real game, only a log of prealpha.25 tells. `test/goods-order` is the same work half done, and is over.
+- **Later (2027-01-01, QY364, K1455):** FACT from the owner's picture of the first merchant's own page, "all items", 18 of 18: the game's goods go kind after kind
+  as the inventory's own tabs follow each other (tools, lasting things with pot, kit and books, arrows, shields with the torch, head, body, arms, legs, notes), and
+  what is sold out keeps its place. Whether the game sorts them so or the shop's own rows stand that way, one shop can't tell; either way it is our order. The nine shelves had
+  broken that (notes behind the tools, arrows behind the shields): mended on `test/goods-by-tab` 88ab609ed, in wip/b39. The order within a kind is still open until
+  prealpha.25's log stands beside such a picture.
+- **A trap on the way:** books and notes look alike as small pictures, and were first told the wrong way round. What a picture shows is best told by the name under it; a public
+  list of the merchant's goods, of 18 as well, gave the swap away.
