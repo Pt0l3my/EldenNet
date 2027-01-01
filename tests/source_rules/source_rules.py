@@ -18,11 +18,14 @@ src/eldennet/tests/dll_checks.py holds the rules of eldennet.dll's own sources a
 - A function that Windows calls is noexcept and starts with ffi_guard (R3).
 - No hook library is named anywhere (R12), nor the session's online switch (ARCH §5.5), nor what would write into this
   process's code or another's, but for the launcher's own injection and the one call of the trials' own writer (O268).
+- Every source and test is built: a CMakeLists.txt names it, or a glob of one does. One that nothing names still passes
+  whoever compiles it by hand, and no build runs it.
 
     source_rules.py --root <the repository>     the check
     source_rules.py --self-test                 each rule on a line that breaks it
 """
 import argparse
+import fnmatch
 import os
 import re
 import sys
@@ -63,6 +66,7 @@ ENTRY = re.compile(r"(?:\bWINAPI|\bCALLBACK)\s+(\w+)\s*\([^;{}]*?\)\s*(noexcept)
 # en_dll_entry hands on to the C++ runtime (§1.7); the other two only end their own program.
 MAY_ENTER = {("src/en-gal/src/sys/entry.cpp", "en_dll_entry"), ("src/en-launcher/src/dash/main.cpp", "now"),
              ("devkit/child/system.cpp", "crashed")}
+NAMED = re.compile(r"(?:\$\{(?:CMAKE_CURRENT_SOURCE_DIR|PROJECT_SOURCE_DIR)\}/)?([\w.*${}/-]+\.cpp)\b")
 HASHED = re.compile(r"\bstd::unordered_(?:multi)?(?:map|set)<.*>\s+(\w+)\s*(?:;|=|\{)")
 
 
@@ -154,6 +158,36 @@ def check(files):
     return bad
 
 
+def built(text, folder):
+    """The sources that a CMakeLists.txt in `folder` names, as patterns from the repository's root: a path of its own, one
+    from the root, a glob, and one whose name a loop fills in."""
+    text = re.sub(r"(?m)^([^\"#]*)#.*$", r"\1", text)
+    out = set()
+    for call in re.split(r"\)\s*\n", text):
+        deep = "GLOB_RECURSE" in call
+        for m in NAMED.finditer(call):
+            name = re.sub(r"\$\{\w+\}", "*", m.group(1))
+            at = name if m.group(0).startswith("${PROJECT_SOURCE_DIR}") else "%s/%s" % (folder, name)
+            out.add(at)
+            if deep:
+                out.add(at.rpartition("/")[0] + "/*/" + at.rpartition("/")[2])
+    return out
+
+
+def unbuilt(root):
+    names, sources = set(), []
+    for module in MODULES:
+        for folder, folders, files in os.walk(os.path.join(root, module)):
+            folders[:] = [f for f in folders if f != "third_party"]
+            at = os.path.relpath(folder, root).replace(os.sep, "/")
+            sources += ["%s/%s" % (at, n) for n in files if n.endswith(".cpp")]
+            if "CMakeLists.txt" in files:
+                with open(os.path.join(folder, "CMakeLists.txt"), encoding="utf-8") as f:
+                    names |= built(f.read(), at)
+    return ["%s: no CMakeLists.txt names it, so no build has it" % s for s in sorted(sources)
+            if s not in names and not any("*" in n and fnmatch.fnmatchcase(s, n) for n in names)]
+
+
 def self_test():
     """Each rule on a line that breaks it, and on one beside it that doesn't."""
     core, gal, overlay = "src/en-core/src/a.cpp", "src/en-gal/src/a.cpp", "src/en-overlay/src/a.cpp"
@@ -202,6 +236,12 @@ def self_test():
     ]
     wrong = ["not found: %s" % text for path, text in breaks if len(check({path: text.split("\n")})) != 1]
     wrong += ["found: %s" % text for path, text in keeps if check({path: without_blocks(text).split("\n")})]
+    names = built("add_library(a\n  ${CMAKE_CURRENT_SOURCE_DIR}/src/a.cpp  # not src/b.cpp\n  win/${kind}.cpp)\n"
+                  "file(GLOB T ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_*.cpp)\n"
+                  "file(GLOB_RECURSE D ${PROJECT_SOURCE_DIR}/src/m/deep/*.cpp)\n", "src/m")
+    if names != {"src/m/src/a.cpp", "src/m/win/*.cpp", "src/m/tests/test_*.cpp", "src/m/deep/*.cpp",
+                 "src/m/deep/*/*.cpp"}:
+        wrong.append("a CMakeLists.txt was read as %s" % sorted(names))
     return wrong
 
 
@@ -215,7 +255,7 @@ def main():
         files = read(a.root)
         if len(files) < 300:
             wrong.append("only %d sources were found" % len(files))
-        wrong += check(files)
+        wrong += check(files) + unbuilt(a.root)
     for w in wrong:
         print(w)
     print("source rules: %s" % ("%d findings" % len(wrong) if wrong else "all kept"))

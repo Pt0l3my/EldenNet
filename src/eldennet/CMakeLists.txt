@@ -46,6 +46,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/hushed.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/rows_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/open_question.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_open.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -72,6 +73,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_open.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_turn_whole.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rings.cpp
