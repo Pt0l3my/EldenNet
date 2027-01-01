@@ -26,18 +26,89 @@ std::string_view to_string(ByHand b) noexcept {
   switch (b) {
     case ByHand::None: return "none";
     case ByHand::Worn: return "worn";
+    case ByHand::MayBeWorn: return "may_be_worn";
     case ByHand::Stronger: return "stronger";
     case ByHand::Unsummed: return "unsummed";
+    case ByHand::Nothing: return "nothing";
     case ByHand::Twin: return "twin";
   }
   return "none";
 }
 
 ByHand by_hand(const Wares::Good& good) noexcept {
-  if (good.worn) return ByHand::Worn;
+  if (!good.worn) return ByHand::MayBeWorn;
+  if (*good.worn) return ByHand::Worn;
   if (good.level != 0) return ByHand::Stronger;
   if (good.price < 0) return ByHand::Unsummed;
+  if (good.price == 0) return ByHand::Nothing;
   return good.twin ? ByHand::Twin : ByHand::None;
+}
+
+void OwnList::open(std::uint64_t now_ms) {
+  if (std::exchange(open_, true)) return;
+  next_ms_ = now_ms;
+}
+
+void OwnList::close() {
+  const std::uint32_t ref = ref_;
+  const bool never = never_;
+  *this = {};
+  ref_ = ref;  // what is still under way answers nobody
+  never_ = never;
+}
+
+void OwnList::tick(std::uint64_t now_ms) {
+  if (!open_ || never_) return;
+  if (asked_) {
+    if (now_ms - asked_ms_ < kWaresLateMs) return;
+    asked_ = false;  // nobody answered: a title, a loading
+    next_ms_ = now_ms;
+  }
+  // Read once, it is looked at again only while it is to be seen.
+  if (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read)) return;
+  WaresAsk a;
+  a.kind = WaresAsk::Kind::Own;
+  ref_ = (ref_ + 1) % kListRefs | kListRefs;
+  a.ref = ref_;
+  asked_ = true;
+  asked_ms_ = now_ms;
+  coming_.clear();
+  lost_ = 0;
+  ask_ = a;
+}
+
+void OwnList::told(const WaresTold& told, std::uint64_t now_ms) {
+  if (!asked_ || told.ref != ref_) return;
+  if (told.what == WaresTold::What::Own) {
+    // Each part says how many were told before it: one that is missing makes the whole of it nothing.
+    lost_ += told.row != coming_.size() ? 1 : 0;
+    for (std::size_t i = 0; i < proto::own_count(told) && coming_.size() < proto::kOwnMost; ++i) {
+      if (const auto one = proto::own_thing(told, i)) {
+        coming_.push_back(*one);
+      } else {
+        ++lost_;
+      }
+    }
+    return;
+  }
+  if (told.what != WaresTold::What::End) return;
+  Note n;
+  n.read = told.got == WaresTold::Got::Read && lost_ == 0 && told.row == coming_.size();
+  n.miss = told.got == WaresTold::Got::Read ? proto::OwnMiss::None : static_cast<proto::OwnMiss>(told.number);
+  n.things = static_cast<std::uint32_t>(coming_.size());
+  n.ms = static_cast<std::uint32_t>(now_ms - asked_ms_);
+  n.lost = lost_;
+  over(n, now_ms);
+}
+
+void OwnList::over(Note n, std::uint64_t now_ms) {
+  asked_ = false;
+  next_ms_ = now_ms + kWaresLookMs;
+  never_ = n.miss == proto::OwnMiss::NoLayout;
+  if (n.read) list_ = std::move(coming_);
+  coming_ = {};
+  if (!noted_ || noted_->read != n.read || noted_->miss != n.miss) note_ = n;
+  noted_ = n;
 }
 
 void OwnGoods::open(std::uint64_t now_ms) {
@@ -176,7 +247,8 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
       g.price = sell && g.level == 0 ? *sell : -1;
       n.unsummed += g.price < 0 ? 1 : 0;
-      n.worn += g.worn ? 1 : 0;
+      n.worn += g.worn == true ? 1 : 0;
+      n.may_be_worn += g.worn ? 0 : 1;
       n.stronger += g.level != 0 ? 1 : 0;
       n.by_hand += by_hand(g) != ByHand::None ? 1 : 0;
       out.goods.push_back(std::move(g));

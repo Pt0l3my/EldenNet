@@ -137,6 +137,12 @@ std::optional<ShopRows> goods_of(const msg::ChoicesFound::Row& row) noexcept {
   return std::nullopt;
 }
 
+// Whether it opens the page on which the player sells, where all on the way to that holds.
+bool sells(const msg::ChoicesFound::Row& row) noexcept {
+  constexpr std::uint32_t kSelling = 46;  // the call's own number (LIKELY, QS83)
+  return std::ranges::any_of(row.opens, [](const auto& o) { return o.kind == kSelling && o.sure; });
+}
+
 core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
   using From = msg::ChoicesFound::Leads;
   using To = core::TalkRow::Leads;
@@ -185,6 +191,8 @@ RowsFound rows_of(msg::ChoicesFound& f) {
       out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
       if (const auto goods = goods_of(row); goods && out.rows.back().leads == core::TalkRow::Leads::Shop) {
         out.shops.push_back(*goods);
+      } else if (sells(row)) {
+        out.sells.push_back(row.answer);
       }
     }
     if (!out.rows.empty()) break;

@@ -166,6 +166,7 @@ void Wares::open_own(std::string title, std::uint64_t now_ms) {
 void Wares::own(std::vector<Good> goods, std::size_t carried, bool whole, std::uint64_t now_ms) {
   if (!open_ || !own_) return;
   now_ms_ = now_ms;
+  unread_ = false;
   if (whole != whole_ || carried != carried_) body_new_ = true;
   whole_ = whole;
   carried_ = carried;
@@ -177,6 +178,14 @@ void Wares::own(std::vector<Good> goods, std::size_t carried, bool whole, std::u
   if (!changed) return;
   body_new_ = true;
   if (shown_) place_cells();
+}
+
+void Wares::own_unread(std::uint64_t now_ms) {
+  if (!open_ || !own_ || std::exchange(unread_, true)) return;
+  body_new_ = body_now_ = true;
+  Note n = note("unread");
+  n.ms = static_cast<std::uint32_t>(now_ms - opened_ms_);
+  notes_.push_back(n);
 }
 
 void Wares::look(std::uint64_t now_ms) {
@@ -628,7 +637,7 @@ void Wares::make_body() {
     if (g->tab) row["kind"] = kTabs[static_cast<std::size_t>(*g->tab)].one;
     json facts = json::array();
     if (!g->runes) facts.push_back({{"label", "Paid with"}, {"value", "something else than runes"}});
-    if (g->worn) facts.push_back({{"label", "In use"}, {"value", "now"}});
+    if (g->worn != false) facts.push_back({{"label", "In use"}, {"value", g->worn ? "now" : g->twin ? "one like it is" : "not known"}});
     if (own_ && g->price < 0) facts.push_back({{"label", "Sells for"}, {"value", "not known"}});
     if (!facts.empty()) row["facts"] = std::move(facts);
     if (const auto cell = cell_of(*g)) row["picture"] = *cell;

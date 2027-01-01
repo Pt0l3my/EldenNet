@@ -46,6 +46,7 @@ void RowsReading::want(std::optional<proto::ChrHandle> body, const TalkWhose& wh
   question_.reset();
   rows_.reset();
   shops_.clear();
+  sells_.clear();
   lists_.clear();
   known_ = given_ = changed_ = hurry_ = false;
   if (body_) begin(now_ms);
@@ -140,6 +141,7 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   known_ = true;
   failed_ = 0;
   shops_ = std::move(found->shops);
+  sells_ = std::move(found->sells);
   lists_ = std::move(found->every);
   whole_ = !found->more && n.left == 0;
   as_of_ms_ = flags_ms_;
@@ -162,6 +164,10 @@ std::optional<ShopRows> RowsReading::shop_of(std::optional<std::int64_t> entry) 
   return at == shops_.end() ? std::nullopt : std::optional(*at);
 }
 
+bool RowsReading::sells(std::optional<std::int64_t> entry) const {
+  return entry ? std::ranges::find(sells_, *entry) != sells_.end() : !sells_.empty();
+}
+
 void RowsReading::fail(std::string_view why, std::uint64_t now_ms) {
   Note n;
   n.what = why;
@@ -174,6 +180,7 @@ void RowsReading::fail(std::string_view why, std::uint64_t now_ms) {
   known_ = false;
   flags_.clear();
   shops_.clear();
+  sells_.clear();
   lists_.clear();
   if (given_) give({});  // what was told before may hold no longer
   rest(now_ms);

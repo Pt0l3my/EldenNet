@@ -49,7 +49,7 @@ struct Sack {
   std::optional<WareSheet> sheet;
   bool answers = true, ready = true;
 
-  void add(const WareThing& thing, Row row, std::uint32_t many = 1, bool worn = false) {
+  void add(const WareThing& thing, Row row, std::uint32_t many = 1, std::optional<bool> worn = false) {
     tables[{thing.kind, proto::item_name_id(thing.kind, thing.number)}] = std::move(row);
     all.push_back({thing, 500 + static_cast<std::uint32_t>(all.size()), many, worn});
   }
@@ -320,6 +320,7 @@ TEST_CASE("own goods: what is left to the player's own hand, for no trader gives
   s.add(twin, {.name = "Butter knife", .tab = WareTab::Melee, .sell = 100});
   // The same number of another kind is another thing.
   s.add({ItemKind::Armour, 3'000'000}, {.name = "Tea cosy", .tab = WareTab::Head, .sell = 1});
+  s.add({ItemKind::Talisman, 4}, {.name = "Lucky thimble", .tab = WareTab::Talismans, .sell = 50}, 1, std::nullopt);
   s.open();
   std::optional<OwnGoods::News> news;
   while (const auto a = s.own.ask()) s.tell(*a);
@@ -328,11 +329,13 @@ TEST_CASE("own goods: what is left to the player's own hand, for no trader gives
   REQUIRE(news->whole);
   std::vector<ByHand> how;
   for (const Wares::Good& g : news->goods) how.push_back(by_hand(g));
-  CHECK(how == std::vector{ByHand::None, ByHand::None, ByHand::Unsummed, ByHand::Worn, ByHand::Stronger, ByHand::Twin,
-                           ByHand::Twin, ByHand::None});
+  CHECK(how == std::vector{ByHand::None, ByHand::Nothing, ByHand::Unsummed, ByHand::Worn, ByHand::Stronger, ByHand::Twin,
+                           ByHand::Twin, ByHand::None, ByHand::MayBeWorn});
   const auto note = s.own.note();
   REQUIRE(note);
-  CHECK(note->by_hand == 5);
+  CHECK(note->by_hand == 7);
+  CHECK(note->worn == 1);
+  CHECK(note->may_be_worn == 1);
   // One of the two gone: the other can be told from all else.
   s.all.erase(s.all.begin() + 5);
   s.own.carried(s.all, s.now);
@@ -340,6 +343,141 @@ TEST_CASE("own goods: what is left to the player's own hand, for no trader gives
   REQUIRE(news);
   CHECK(by_hand(news->goods.at(5)) == ByHand::None);
   CHECK(to_string(ByHand::Twin) == "twin");
+}
+
+namespace {
+
+// The list as the game's thread tells it.
+struct Asked {
+  OwnList list;
+  std::uint64_t now = 1'000;
+
+  std::optional<WaresAsk> tick(std::uint64_t ms = 0) {
+    now += ms;
+    list.tick(now);
+    return list.ask();
+  }
+  static std::vector<Carried> things(std::uint32_t n) {
+    std::vector<Carried> out;
+    for (std::uint32_t i = 0; i < n; ++i) out.push_back({tool(10 + i), 900 + i, 1 + i % 3, i % 7 == 0});
+    return out;
+  }
+  void parts(std::uint32_t ref, const std::vector<Carried>& all, std::size_t lose = ~std::size_t{0}) {
+    WaresTold t;
+    for (std::size_t at = 0, part = 0; at < all.size(); ++part) {
+      t = {};
+      t.what = WaresTold::What::Own;
+      t.ref = ref;
+      t.got = WaresTold::Got::Read;
+      t.row = static_cast<std::uint32_t>(at);
+      while (at < all.size() && proto::put_own(t, all[at])) ++at;
+      if (part != lose) list.told(t, now);
+    }
+  }
+  void end(std::uint32_t ref, std::size_t n, proto::OwnMiss miss = proto::OwnMiss::None) {
+    WaresTold t;
+    t.ref = ref;
+    t.got = miss == proto::OwnMiss::None ? WaresTold::Got::Read : WaresTold::Got::Unread;
+    t.row = static_cast<std::uint32_t>(n);
+    t.number = static_cast<std::uint32_t>(miss);
+    list.told(t, now);
+  }
+};
+
+}  // namespace
+
+TEST_CASE("own list: read once when the goods are opened, and again and again only while they are shown") {
+  Asked a;
+  CHECK_FALSE(a.tick());  // nobody wants it
+  a.list.open(a.now);
+  const auto first = a.tick();
+  REQUIRE(first);
+  CHECK(first->kind == WaresAsk::Kind::Own);
+  CHECK((first->ref & kListRefs) != 0);
+  CHECK((first->ref & kOwnRefs) == 0);
+  CHECK_FALSE(a.tick(100));  // one question at a time
+  const auto all = Asked::things(130);  // in three parts
+  a.parts(first->ref, all);
+  CHECK_FALSE(a.list.list());  // not before its end
+  a.now += 40;
+  a.end(first->ref, all.size());
+  CHECK(a.list.list() == all);
+  CHECK_FALSE(a.list.list());
+  const auto note = a.list.note();
+  REQUIRE(note);
+  CHECK(note->read);
+  CHECK(note->things == 130);
+  CHECK(note->ms == 140);
+  CHECK_FALSE(a.tick(60'000));  // nobody sees it
+  a.list.shown(true);
+  const auto second = a.tick();
+  REQUIRE(second);
+  CHECK(second->ref != first->ref);
+  a.parts(first->ref, all);  // an answer to the one before is nobody's
+  a.end(first->ref, all.size());
+  CHECK_FALSE(a.list.list());
+  a.end(second->ref, 0);  // everything sold
+  REQUIRE(a.list.list() == std::vector<Carried>{});
+  CHECK_FALSE(a.list.note());  // read as before: nothing new for the log
+  CHECK_FALSE(a.tick(kWaresLookMs - 1));
+  CHECK(a.tick(1));
+  a.list.close();
+  CHECK_FALSE(a.tick(60'000));
+}
+
+TEST_CASE("own list: one that lacks a part is none, and is asked for again") {
+  Asked a;
+  a.list.open(a.now);
+  const auto all = Asked::things(130);
+  for (const std::size_t lose : {std::size_t{0}, std::size_t{1}, std::size_t{2}}) {
+    const auto ask = a.tick(kWaresLookMs);
+    REQUIRE(ask);
+    a.parts(ask->ref, all, lose);
+    a.end(ask->ref, all.size());
+    CHECK_FALSE(a.list.list());
+    CHECK(a.list.unread());
+  }
+  const auto note = a.list.note();
+  REQUIRE(note);
+  CHECK_FALSE(note->read);
+  CHECK(note->miss == proto::OwnMiss::None);
+  CHECK(note->lost != 0);
+  const auto ask = a.tick(kWaresLookMs);
+  REQUIRE(ask);
+  a.parts(ask->ref, all);
+  a.end(ask->ref, all.size());
+  CHECK(a.list.list() == all);
+  CHECK_FALSE(a.list.unread());
+  CHECK(a.list.note()->read);
+}
+
+TEST_CASE("own list: what can't be read is asked for again, but never where nobody knows its place") {
+  Asked a;
+  a.list.open(a.now);
+  auto ask = a.tick();
+  REQUIRE(ask);
+  a.end(ask->ref, 0, proto::OwnMiss::Uncounted);
+  CHECK(a.list.unread());
+  CHECK(a.list.note()->miss == proto::OwnMiss::Uncounted);
+  CHECK_FALSE(a.tick(kWaresLookMs - 1));
+  ask = a.tick(1);
+  REQUIRE(ask);
+  a.end(ask->ref, 0, proto::OwnMiss::Uncounted);
+  CHECK_FALSE(a.list.note());  // told once
+  // Nobody answers: a loading. It is asked again after a while, and once more.
+  ask = a.tick(kWaresLookMs);
+  REQUIRE(ask);
+  CHECK_FALSE(a.tick(kWaresLateMs - 1));
+  ask = a.tick(1);
+  REQUIRE(ask);
+  a.end(ask->ref, 0, proto::OwnMiss::NoLayout);
+  CHECK(a.list.note()->miss == proto::OwnMiss::NoLayout);
+  CHECK_FALSE(a.tick(60'000));
+  a.list.close();
+  CHECK_FALSE(a.list.unread());
+  a.list.open(a.now);
+  CHECK_FALSE(a.tick(60'000));
+  CHECK(a.list.unread());  // and the screen says so at once
 }
 
 TEST_CASE("own goods: an answer about another thing than was asked for is taken for none") {

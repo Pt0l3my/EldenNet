@@ -198,7 +198,7 @@ bool Layout::has_leads() const noexcept {
   }
   if (wares_) {
     const auto lead_sheet = [&](const ParamLayout& p) { return lead(p.status) || lead_field(p.fields); };
-    if (lead(wares_->status) || lead_sheet(wares_->shop)) return true;
+    if (lead(wares_->status) || lead_sheet(wares_->shop) || (wares_->own && lead(wares_->own->status))) return true;
     if (std::ranges::any_of(wares_->things, [&](const auto& t) { return t && lead_sheet(t->sheet); })) return true;
   }
   return std::any_of(classes_.begin(), classes_.end(),
@@ -711,6 +711,39 @@ WaresLayout read_wares(const toml::table& table, Errors& errors) {
     out.things[k] = std::move(thing);
   }
   if (kinds.empty()) errors.add("wares", "names no kind of thing");
+  if (const toml::table* const t = w.table("own", false)) {
+    Table one(*t, "wares.own", errors);
+    WaresLayout::Own own;
+    const auto take = [&](std::string_view key, std::uint32_t& into, std::int64_t most, std::uint32_t whole) {
+      const auto v = one.integer(key, true, 0, most);
+      if (v && *v % whole != 0) errors.add(one.where(key), "must be a multiple of " + std::to_string(whole));
+      if (v) into = static_cast<std::uint32_t>(*v);
+    };
+    take("list", own.list, kMaxFarOffset - 8, 8);
+    take("len", own.len, kMaxFarOffset - 4, 4);
+    take("used", own.used, kMaxFarOffset - 4, 4);
+    take("step", own.step, 256, 4);
+    take("one", own.one, 252, 4);
+    take("thing", own.thing, 252, 4);
+    take("many", own.many, 252, 4);
+    const auto [least, last] = std::minmax({own.list, own.len, own.used});
+    if (last - least > WaresLayout::kOwnHead - 8) errors.add("wares.own", "has the list's head too far apart");
+    if (std::max({own.one, own.thing, own.many}) + 4 > own.step) errors.add(one.where("step"), "is less than an entry needs");
+    if (own.one == own.thing || own.one == own.many || own.thing == own.many) {
+      errors.add("wares.own", "names one place of an entry twice");
+    }
+    const std::vector<std::uint32_t> bits = read_ids(one, "kinds", errors);
+    std::vector<std::uint32_t> sorted = bits;
+    std::ranges::sort(sorted);
+    if (bits.size() != own.kinds.size() || sorted.back() > 15 || std::ranges::adjacent_find(sorted) != sorted.end()) {
+      errors.add(one.where("kinds"), "must be five different numbers below 16: of goods, weapons, armour, talismans and ashes");
+    } else {
+      std::ranges::copy(bits, own.kinds.begin());
+    }
+    own.status = read_status(one, errors).value_or(LayoutStatus::Lead);
+    one.done();
+    out.own = own;
+  }
   w.done();
   return out;
 }
@@ -1623,6 +1656,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       for (const auto& t : wares->things) {
         if (t) sheet("wares." + t->sheet.name + ".sheet", t->sheet);
       }
+      if (wares->own && wares->own->status == LayoutStatus::Lead) refuse("wares.own");
     }
     for (const ItemEntry& i : layout.items_) {
       if (i.status == LayoutStatus::Lead) refuse("item." + i.label);

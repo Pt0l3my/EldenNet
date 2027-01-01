@@ -215,7 +215,10 @@ class Shop {
         break;
       }
       case 16: {  // what they carry now
-        const std::uint32_t many = in.byte() * (1 + in.byte() % 12), step = 1 + in.byte() % 50, twice = in.byte();
+        // A list as long as the longest four times at most: each later step goes through all of it.
+        std::uint32_t many = in.byte() * (1 + in.byte() % 12);
+        const std::uint32_t step = 1 + in.byte() % 50, twice = in.byte();
+        if (many > 300 && long_lists_++ >= 4) many %= 300;
         std::vector<Carried> all;
         for (std::uint32_t i = 0; i < many; ++i) {
           Carried c;
@@ -447,6 +450,7 @@ class Shop {
   Wares w_;
   OwnGoods o_;
   std::vector<Carried> has_;         // what the player carries, while their own goods are open
+  std::uint32_t long_lists_ = 0;
   std::optional<WaresAsk> things_;   // the question for some of them
   bool open_ = false, own_ = false;
   std::uint32_t first_ = 0, last_ = 0;

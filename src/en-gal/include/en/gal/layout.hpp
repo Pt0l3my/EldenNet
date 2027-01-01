@@ -184,6 +184,19 @@ struct WaresLayout {
   // what is sold; 0: none does).
   ParamLayout shop;
   std::array<std::optional<Thing>, proto::kItemKinds> things;  // by proto::ItemKind
+  // `[wares.own]`, what the player carries: in their sheet (class.player_data) the address of the list at `list`, how many
+  // places it has at `len`, and at `used` how many of them hold a thing; and of a place, `step` bytes long, where the
+  // thing's own number is (`one`), what it is (`thing`: its number under four bits that say its kind) and how many
+  // (`many`). `kinds` names those bits' values, by proto::ItemKind.
+  struct Own {
+    std::uint32_t list = 0, len = 0, used = 0;
+    std::uint32_t step = 0, one = 0, thing = 0, many = 0;
+    std::array<std::uint32_t, proto::kItemKinds> kinds{};
+    LayoutStatus status = LayoutStatus::Lead;
+  };
+  static constexpr std::uint32_t kOwnMost = proto::kOwnMost;  // places of the list: the game's has 2,688
+  static constexpr std::uint32_t kOwnHead = 64;     // bytes of the sheet that hold its head, at most
+  std::optional<Own> own;
   LayoutStatus status = LayoutStatus::Lead;                    // of the kinds' numbers and the tables of words
 };
 

@@ -77,7 +77,7 @@ class Wares {
     std::uint32_t at = 0;              // its place in the list that they were read from
     std::uint32_t many = 0;            // how many the player has; 0: a merchant's good
     std::uint32_t level = 0;           // how often it was made stronger
-    bool worn = false;
+    std::optional<bool> worn = false;  // none: it may be
     bool twin = false;                 // another of the player's things has the same number
 
     friend bool operator==(const Good&, const Good&) = default;
@@ -121,9 +121,12 @@ class Wares {
   // `carried` is how many things the player has, and `whole` whether all that is to be known of them is.
   void open_own(std::string title, std::uint64_t now_ms);
   void own(std::vector<Good> goods, std::size_t carried, bool whole, std::uint64_t now_ms);
+  void own_unread(std::uint64_t now_ms);  // the list of them can't be read: what was known before stands
   void show(bool shown, std::uint64_t now_ms);
   void close(std::uint64_t now_ms);
   [[nodiscard]] bool is_open() const noexcept { return open_; }
+  [[nodiscard]] bool is_own() const noexcept { return own_; }
+  [[nodiscard]] bool known() const noexcept { return known_; }
   [[nodiscard]] bool shown() const noexcept { return shown_; }
 
   // One question at a time for the game's thread, and one for the reader; each given out once.

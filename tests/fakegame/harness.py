@@ -6766,6 +6766,62 @@ case("launcher-eldennet-graceui-wares", LGAME + ["--dll", "{eldennetdll}", "--co
           "pictures made by the devkit's reader beside it; in the log counts alone")
 
 
+# And the player's own goods in a shop's place (own_goods.hpp; the owner's word of 2027-01-01): the list behind the sheet read
+# whole, what its things are and sell for, and the grid on the screen; then one thing less, seen while it is open.
+SACK_SHEET = SHOP_SHEET + '''
+[wares.own]
+list = 0x418
+len = 0x414
+used = 0x420
+step = 24
+one = 0
+thing = 4
+many = 8
+kinds = [4, 0, 1, 2, 8]
+status = "lead"
+'''
+
+
+def install_wares_own(paths):
+    install_talk_reader(paths)
+    devkit_games(paths)
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SACK_SHEET)
+
+
+def check_wares_own(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    told = r.events("ELDENNET", "wares")
+    print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    lists = [e for e in told if e.get("what") in ("list", "no_list")]
+    need([(e["what"], e.get("things"), e.get("lost")) for e in lists] == [("list", "9", "0")], "the list: %s" % lists, failures)
+    # Seven have a name; one goods has none, and of the weapon nothing is known.
+    own = [e for e in told if e.get("what") == "own"]
+    need(len(own) == 2 and [(e.get("carried"), e.get("held"), e.get("unread"), e.get("nameless")) for e in own] ==
+         [("9", "7", "1", "1"), ("8", "6", "1", "1")], "the player's own: %s" % own, failures)
+    shown = [e for e in told if e.get("what") == "shown"]
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "5"),
+         "what there was to see: %s" % shown, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    need(not any(w in text for w in SHOP_WORDS), "the log holds a word of theirs", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares-own", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--wide-sheet", "--prompt", "--offer", "--talk-lines",
+          "--talk-record", "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1], "--shop",
+          "--sack", "35", frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}",
+              ELDENNET_TEST_WARES="0,0,20000"), timeout=240,
+     prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_wares_own), check=check_wares_own,
+     what="The player's own goods (the owner's word of 2027-01-01): their list read from the fake game, what each is and sells "
+          "for, as a grid with pictures; and one thing less, seen while it is open")
+
+
 # Whether the goods can be put in the game's own order (wares_order.hpp): found out in the world by itself, before anybody has
 # a shop, and with no screen for it. Of the forty goods a number puts the sorts together, which the layout names; a build that
 # looks for other places finds none that holds as well.

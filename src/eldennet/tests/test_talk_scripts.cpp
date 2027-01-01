@@ -433,6 +433,32 @@ TEST_CASE("talk scripts: goods to buy are those of a shop that opens for sure, a
         std::pair(Leads::Shop, std::vector<ShopRows>{{1, 7, 7}}));
 }
 
+TEST_CASE("talk scripts: the entry that opens the page for selling is known, where it opens for sure and sells nothing itself") {
+  const auto told = [](std::vector<msg::ChoicesFound::Opens> opens, bool sure = true) {
+    Rig r;
+    r.opened();
+    r.scripts.ask(rows_question());
+    r.step();
+    msg::ChoicesFound f = choices(1);
+    f.lists[1].rows[0].opens = {{22, 100, 120, true}};
+    f.lists[1].rows[1].opens = std::move(opens);
+    f.lists[1].rows[1].leads = msg::ChoicesFound::Leads::Calls;
+    f.lists[1].rows[1].sure = sure;
+    r.process.say(f);
+    r.step();
+    auto heard = r.scripts.take_rows();
+    REQUIRE(heard.size() == 1);
+    REQUIRE(heard[0].rows);
+    return heard[0].rows->sells;
+  };
+  CHECK(told({{46, -1, -1, true}}) == std::vector<std::int64_t>{2});
+  CHECK(told({{46, -1, -1, true}}, false).empty());  // an entry that isn't told
+  CHECK(told({{46, -1, -1, false}}).empty());
+  CHECK(told({{111, -1, -1, true}}).empty());
+  CHECK(told({{46, -1, -1, true}, {22, 7, 8, true}}).empty());  // it leads to goods to buy
+  CHECK(told({}).empty());
+}
+
 TEST_CASE("talk scripts: the lines go before a list, and each answer to its own asker") {
   Rig r;
   r.opened();

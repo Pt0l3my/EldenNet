@@ -80,6 +80,7 @@ struct Talk {
   bool lines_on = false;                     // debug.game_talk, in the world
   std::optional<en::proto::ChrHandle> rows_wanted, rows_of;  // by the core now, and as last given to `rows`
   std::vector<ShopRows> test_shops;    // of a test's file, in place of the reader's
+  std::vector<std::int64_t> test_sells;  // likewise
   bool rows_asked = false;                   // since the tests' file last answered
   bool rows_on = false;                      // the reader is wanted for them
   std::uint64_t rows_ms = 0;                 // the last wake that somebody's were wanted
@@ -383,6 +384,19 @@ std::vector<ShopRows> shops_from(const std::wstring& path, std::uint32_t row) {
   return out;
 }
 
+// And those that open the page for selling: "sells": true.
+std::vector<std::int64_t> sells_from(const std::wstring& path, std::uint32_t row) {
+  std::vector<std::int64_t> out;
+  const nlohmann::json all = json_of(path);
+  for (const nlohmann::json& p : all.at("people")) {
+    if (p.at("row").get<std::uint32_t>() != row) continue;
+    for (const nlohmann::json& e : p.at("entries")) {
+      if (e.value("sells", false)) out.push_back(e.at("entry").get<std::int64_t>());
+    }
+  }
+  return out;
+}
+
 // And the lists of their talk.
 std::vector<TalkList> lists_from(const std::wstring& path, std::uint32_t row) {
   using Leads = en::core::TalkRow::Leads;
@@ -494,6 +508,13 @@ std::optional<ShopRows> rows_shop(std::optional<std::int64_t> entry) noexcept {
   return at == test.end() ? std::nullopt : std::optional(*at);
 }
 
+bool rows_sell(std::optional<std::int64_t> entry) noexcept {
+  if (g_talk == nullptr) return false;
+  const std::vector<std::int64_t>& test = g_talk->test_sells;
+  if (g_talk->test_shops.empty() && test.empty()) return g_talk->rows.sells(entry);
+  return entry ? std::ranges::find(test, *entry) != test.end() : !test.empty();
+}
+
 std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
                                                    const en::proto::WorldSnapshot* snapshot,
                                                    std::uint64_t now) noexcept {
@@ -503,12 +524,13 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
     if (const std::wstring path = test_file(L"ELDENNET_TEST_ROWS"); !path.empty()) {
       if (g_talk != nullptr && !g_talk->rows_wanted) {
         g_talk->test_shops.clear();
+        g_talk->test_sells.clear();
         g_talk->test_lists.clear();
       }
       if (g_talk != nullptr) {
         look_question(*g_talk, s, snapshot, g_talk->rows_wanted, RowsReading::Lists{g_talk->test_lists, true, now}, now);
         // The reader for the pictures of their goods, as read_rows has it.
-        g_talk->rows_on = !g_talk->test_shops.empty();
+        g_talk->rows_on = !g_talk->test_shops.empty() || !g_talk->test_sells.empty();
         if (!g_talk->lines_on) {
           g_talk->scripts.step(g_talk->rows_on, now);
           write_notes(*g_talk);
@@ -520,6 +542,7 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
       if (!out) return;
       g_talk->rows_asked = false;
       g_talk->test_shops = shops_from(path, row);
+      g_talk->test_sells = sells_from(path, row);
       g_talk->test_lists = lists_from(path, row);
       log(Line("own_list").word("what", "known").num("row", row).num("held", out->rows.rows.size()));
       return;

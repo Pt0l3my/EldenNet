@@ -449,8 +449,8 @@ class ErBackend final : public proto::GameBackend {
   // The gear by the layout's places, a tick of its own; none without a player in the world. The numbers as they stand,
   // those of a bare place too.
   GearSeen gear_look(const proto::GameThread& gt);
-  // The goods of the list in the player's sheet, by the place the job's file gives: read by such a job alone, never in
-  // play (the owner's word; Engine's K535). `sheet`: gear_look's. False: a read was refused, or a list behind a pointer
+  // The goods of the list in the player's sheet, by the place the job's file gives: read by such a job alone. (Play reads
+  // the list by the layout's [wares.own], only to show the player what they have to sell: O285's note of 2027-01-01.) `sheet`: gear_look's. False: a read was refused, or a list behind a pointer
   // has none there.
   bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
@@ -887,6 +887,11 @@ class ErBackend final : public proto::GameBackend {
   void read_ware_rows(const proto::GameThread& gt);
   void read_ware_things(const proto::GameThread& gt);
   PhaseA prove_wares(const proto::GameThread& gt);
+  // What the player carries (own_things.cpp): the next of its list's places, as many as this reading has left for; whether
+  // all of it is there, held against the game's own count; and then what of it is told.
+  void read_own(const proto::GameThread& gt);
+  proto::OwnMiss own_places(const proto::GameThread& gt, bool& whole);
+  void mark_worn(const ObjView& sheet);
   // One row told. False where a read failed and the next reading tries it again.
   bool read_good(const proto::GameThread& gt, std::uint32_t row, proto::WaresTold& out);
   // What a thing is by itself, in a shop or out of one. False likewise.
@@ -1154,6 +1159,15 @@ class ErBackend final : public proto::GameBackend {
   std::array<proto::WaresTold, kWaresTick> wares_tolds_{};
   std::size_t wares_told_n_ = 0;
   std::atomic<std::uint32_t> wares_seen_{0};  // WaresSeen, packed
+  struct OwnHead {
+    std::uint64_t at = 0;  // the list
+    std::uint32_t len = 0, used = 0;
+    friend bool operator==(const OwnHead&, const OwnHead&) = default;
+  };
+  OwnHead own_head_;
+  std::uint32_t own_used_ = 0;          // places met with a thing in them, of those read
+  std::vector<proto::OwnThing> own_;    // as many as there can be from the start; never grown on the game's thread
+  bool own_whole_ = false;              // read whole: it is being told
   bool quiet_ = false;            // the talk's own step runs, or the wares': a fault is no group's
   bool quiet_hurt_ = false;       // and one there was
   std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed

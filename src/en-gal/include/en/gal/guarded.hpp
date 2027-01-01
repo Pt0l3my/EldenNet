@@ -95,6 +95,9 @@ class GuardedReader {
   [[nodiscard]] std::uint32_t copies_left() const noexcept {
     return spent_ || copies_ >= budget_.copies ? 0 : budget_.copies - copies_;
   }
+  [[nodiscard]] std::uint32_t bytes_left() const noexcept {
+    return spent_ || bytes_ >= budget_.bytes ? 0 : budget_.bytes - bytes_;
+  }
   // Faults by kind since the start (C13): written here, read by any thread.
   [[nodiscard]] std::uint64_t faults(FaultKind k) const noexcept {
     return faults_[static_cast<std::size_t>(k)].load(std::memory_order_relaxed);

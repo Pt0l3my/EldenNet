@@ -8,8 +8,9 @@
 // - **What can't be known isn't there**: a thing with no name, and one that the tables can't be read for. What can't be
 //   sold isn't either. One whose sum isn't known stands there without one; and whether a sum is one is known of its kind
 //   only once the game's tables were looked through for it (WaresOrder::valued).
-// - **Not everything there is sold for the player** (by_hand): no trader gives a thing back. What is worn, what was made
-//   stronger, what has no known sum, and what the game's page can't tell from another of theirs is left to their own hand.
+// - **Not everything there is sold for the player** (by_hand): no trader gives a thing back. What is worn, or may be, what
+//   was made stronger, what has no known sum, or sells for nothing, so that no rune would say that it was sold, and what
+//   the game's page can't tell from another of theirs is left to their own hand.
 //
 // Pure; T6's. Names are the game's: in memory alone, and never in a log, which has counts.
 #include <cstdint>
@@ -24,25 +25,59 @@
 namespace en::shell {
 
 inline constexpr std::uint32_t kOwnRefs = 0x2000'0000;  // its questions' numbers have this bit, a shop's never
+inline constexpr std::uint32_t kListRefs = 0x1000'0000;  // and those for the list itself this one
 // Things of the player's taken from a list: as many as the grid's tabs hold however they fall on its kinds.
 inline constexpr std::size_t kCarriedMost = 2'800;
 
-struct Carried {
-  proto::WareThing ware;
-  std::uint32_t one = 0;   // a number that no other thing of theirs has, the same for as long as they have it
-  std::uint32_t many = 1;  // how many there are of it
-  bool worn = false;       // or in a hand
-
-  friend constexpr bool operator==(const Carried&, const Carried&) = default;
-};
+using Carried = proto::OwnThing;
 
 // How often a weapon was made stronger: 0 as it was found, and for all else.
 [[nodiscard]] std::uint32_t ware_level(const proto::WareThing& ware) noexcept;
 
 // Why a thing of the player's isn't sold for them; None: it may be.
-enum class ByHand : std::uint8_t { None, Worn, Stronger, Unsummed, Twin };
+enum class ByHand : std::uint8_t { None, Worn, MayBeWorn, Stronger, Unsummed, Nothing, Twin };
 [[nodiscard]] std::string_view to_string(ByHand b) noexcept;
 [[nodiscard]] ByHand by_hand(const Wares::Good& good) noexcept;
+
+// The list itself: asked for when the goods are opened, and again every kWaresLookMs while they are shown, for the player
+// uses, buys and sells meanwhile. One that can't be read is asked for again as often; where no place of it is known, never.
+class OwnList {
+ public:
+  // For the log, when it was read for the first time, and whenever that changes: "list", or "no_list" and why.
+  struct Note {
+    bool read = false;
+    proto::OwnMiss miss = proto::OwnMiss::None;
+    std::uint32_t things = 0;
+    std::uint32_t ms = 0;     // from the question to its end
+    std::uint32_t lost = 0;   // parts that didn't come, or not in their order
+  };
+
+  void open(std::uint64_t now_ms);
+  void close();
+  void shown(bool shown) noexcept { shown_ = shown; }
+  [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
+  void told(const proto::WaresTold& told, std::uint64_t now_ms);
+  void tick(std::uint64_t now_ms);
+  // Each time that it was read whole.
+  [[nodiscard]] std::optional<std::vector<Carried>> list() { return std::exchange(list_, std::nullopt); }
+  // It can't be read now: told once, until it can.
+  [[nodiscard]] bool unread() const noexcept { return open_ && (never_ || (noted_ && !noted_->read)); }
+  [[nodiscard]] std::optional<Note> note() { return std::exchange(note_, std::nullopt); }
+
+ private:
+  void over(Note n, std::uint64_t now_ms);
+
+  bool open_ = false, shown_ = false;
+  bool never_ = false;  // for this session: the layout has no place for it
+  std::uint32_t ref_ = kListRefs;
+  std::optional<proto::WaresAsk> ask_;
+  bool asked_ = false;
+  std::uint64_t asked_ms_ = 0, next_ms_ = 0;
+  std::vector<Carried> coming_;
+  std::uint32_t lost_ = 0;
+  std::optional<std::vector<Carried>> list_;
+  std::optional<Note> noted_, note_;
+};
 
 class OwnGoods {
  public:
@@ -58,7 +93,7 @@ class OwnGoods {
     std::uint32_t kept = 0;                  // likewise, for it can't be sold
     std::uint32_t unsummed = 0;              // there, without what it is sold for
     std::uint32_t twice = 0;                 // left out, for its own number was another's too
-    std::uint32_t worn = 0, stronger = 0;    // of those to be seen
+    std::uint32_t worn = 0, may_be_worn = 0, stronger = 0;  // of those to be seen
     std::uint32_t by_hand = 0;               // likewise, and not sold for the player
     std::uint32_t asked = 0;                 // things asked of the tables since it was opened
     std::uint32_t ms = 0;                    // since it was opened, or for a later list since that came

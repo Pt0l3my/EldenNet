@@ -49,6 +49,7 @@ struct World {
     out.every = lists;
     out.rows.push_back({1, "See the lamps", Leads::Shop});
     out.shops.push_back({1, 100, 120});
+    out.sells = {3};
     if (!flag(7001)) {
       out.needs.push_back(7001);
     } else if (*flag(7001)) {
@@ -160,7 +161,11 @@ TEST_CASE("rows: the goods behind an entry are known as long as the entries that
   World w;
   w.r.want(kBody, kKeeper, w.now);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells());
   w.run();
+  CHECK(w.r.sells());
+  CHECK(w.r.sells(3));
+  CHECK_FALSE(w.r.sells(1));
   CHECK(w.r.shop_of(1) == ShopRows{1, 100, 120});
   CHECK(w.r.shop_of() == ShopRows{1, 100, 120});
   CHECK_FALSE(w.r.shop_of(2));
@@ -168,11 +173,13 @@ TEST_CASE("rows: the goods behind an entry are known as long as the entries that
   w.set = {7001};  // asked anew, and no answer
   w.run(80);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells());
   w.reader = true;
   w.run(400);
   CHECK(w.r.shop_of(1));
   w.r.want(kBody2, kOther, w.now);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells(3));
   w.run();
   CHECK(w.r.shop_of(1));
   w.r.want(std::nullopt, {}, w.now);
