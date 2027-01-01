@@ -3746,3 +3746,31 @@ after prealpha.25.
 - **The mend:** more lines than before, or a kind that can be read only now, are believed at once, and what was told is looked for anew. Fewer are believed on the second look: a window that is just going may lose its lines before its choice is read, and
   what was told of it says which choice that was. With it all 28,789 told are right, and as many as before: 21,050 of them to choose from, 5,074 entries by the number of lines alone.
 - **A gain beside it:** a window whose kind could not be read at the first look could never be chosen from, as long as it stood. Now it can once the kind is read.
+
+*Later (2027-01-01):* Support took it and mended a gap in it (ESQ96, dff095c01): the thread that looks wakes several times between two snapshots and was shown the same one each time, so "the second look" came some milliseconds after the first with nothing new
+in it. Only another snapshot counts as another look now. And the other half of the same hole, which Support saw and I had begun on: the core told the shell a line's place, and the shell took the number of lines from the newest snapshot. Should the window have
+changed in between, the place was the old list's and the number the new one's. `ChosenAnswer` names both now, and a place told of a window with another number of lines is refused.
+
+### y1.242 What a thing sells for stands LIKELY in its own row, and a shop can test it without a sale
+
+`2027-01-01` · LIKELY for the places, FACT for the public figures and the trials, SPECULATION where said · `#devkit` `#wares` `#method` · refs: K1497; QY391, QY392, ESQ98; O285, O286; `test/sell-value`
+
+- **The wish** (the owner, relayed with K1497): their own goods on EldenNet's screen as the trader's are, to sell from there. Mine of it: what a thing sells for, and whether anybody takes it.
+- **The places** are leads from memory, as those of the order within a kind were, three of which have since held in play: goods 0x14, weapons and armour 0x20, talismans 0x18, ashes 0x20 (the least sure). Below 0 LIKELY means that nobody takes it.
+- **Public figures to hold them against** (eldenring.wiki.fextralife.com, read 2027-01-01): a longsword costs 1,000 runes and sells for 100, a shield likewise, an upgrade stone costs 200 and sells for 100; a rune that is worth 200 sells for 200. The pages
+  name one sum for each weapon and say nothing of upgrades, nor of what can't be sold.
+- **Two checks that need nobody's help**, in the log as counts alone. Of a kind's rows: a sum for a good part of them or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is. Of a shop's goods: none paid for in
+  runes sells for more than it costs, or the game would give runes without end.
+- **What they don't show** is that the sum is the one given. A sale does: the runes held rise by it, and by nothing else.
+- **An upgraded weapon** has no row of its own, so what it brings isn't known, and none is told. SPECULATION: the same as a plain one.
+- **The player's own things** aren't in a shop's rows. So the game's thread can be asked now what things are by their kind and number alone, 32 at once: name, picture's number, tab, place in the order and sum. What the player carries, Lodestar looks for.
+
+### y1.243 The talismans' order does hold: a rule made for many of a sort said no where few are
+
+`2027-01-01` · FACT for the counts in play and the trials, LIKELY for the place · `#devkit` `#wares` `#method` · refs: K1497, K1498; QY391; O285; `test/sell-value`
+
+- **The case:** in the owner's round the orders of goods, weapons and armour held by the count, and the talismans' didn't: 79 rows of 73 sorts in 73 stretches, where chance would give 79. The log's `holds=0` was read as "there is none for them yet".
+- **Read again:** a talisman and its better ones are one sort, so nearly each is a sort of its own. The rule asked for 16 stretches fewer than chance gives, and here there are six at most to win. All six were won: each of the few that belong together stands beside
+  its own. By chance that happens less than once in fifty million times (six pairs of two: only every second row was looked at, so none has three). And 30 neighbours stand the other way round than in the table, so it isn't the table's order either.
+- **The mend:** where each sort is in one stretch, the rule asks how likely chance would be to do that, and takes less than one in ten million as proof. None of 600,000 tables made by chance passed.
+- **The lesson:** a count that can't say yes says nothing with its no. Each such rule should tell a third thing, or be tried on every shape of table that it will meet.
