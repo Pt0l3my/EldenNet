@@ -52,3 +52,10 @@ refs: B221, B236
 
 44 characters by 401 titles, 17,644 questions, no model, 19 seconds. Held against whom each one's own files name, it
 found a lady who was told that she knew nothing of a man who had served her, and of a creature sworn to her.
+
+**2027-01-01 · METHOD · A rule that takes something out needs a batch of its own of what must stay.** `#lore #measuring`
+refs: B234, B238
+
+The rule that cuts comparisons out of a speaker's own words was measured on talks that had comparisons to cut. Nobody
+asked what else has the same shape: "It looked like a dragon" speaks of the dragon, and "Nothing is worse than a bear"
+of the bear. A second reader found it within thirty questions, along with "Why would you?" and a beast called "he".
