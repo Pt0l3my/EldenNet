@@ -326,7 +326,7 @@ class PlayTest(unittest.TestCase):
                 "mute=1 asks=9-14", "own_list what=known row=31 lists=4 entries=9 held=4 flags=12 questions=1 ms=300 talk=2",
                 "own_list what=late row=32 lists=0 entries=0 held=0 flags=0 questions=0 ms=8000",
                 "wares what=tables state=ready",
-                "wares what=goods asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
+                "wares what=goods asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 bare=2 icons=20 "
                 "goods=25 weapons=8 armour=4 unknown=1 ms=400",
                 "wares what=unread asked=9 rows=0 held=0 unsure=0 nameless=0 strange=0 flagged=0 finite=0 odd=0 icons=0 ms=9",
                 "wares what=shown asked=40 rows=38 held=21 unsure=0 nameless=1 strange=2 flagged=12 finite=9 odd=3 icons=20 "
@@ -334,6 +334,13 @@ class PlayTest(unittest.TestCase):
                 "wares what=place of=goods place=48 own=1 looked=88 rows=64 held=64 numbers=50 pictured=49",
                 "wares what=place of=weapons place=190 own=1 looked=300 rows=64 held=64 numbers=60 pictured=3",
                 "wares what=place of=weapons place=192 own=0 looked=300 rows=64 held=64 numbers=60 pictured=58",
+                "wares what=order of=goods place=32 own=1 holds=1 "
+                "rows=64 held=60 numbers=58 sorts=9 runs=11 chance=47 back=20",
+                "wares what=order of=weapons place=8 own=1 holds=0 "
+                "rows=64 held=64 numbers=3 sorts=20 runs=50 chance=55 back=9",
+                "wares what=order of=weapons place=12 own=0 holds=1 "
+                "rows=64 held=64 numbers=64 sorts=20 runs=22 chance=55 back=9",
+                "wares what=across kinds=1 rows=60 runs=7 chance=40 tools=1 upgrades=3 keys=2",
                 "said_again what=asked conv=1 reply=2 n=1", "said_again what=anew conv=1 reply=2 n=1",
                 "said_again what=left_out conv=1 reply=2 n=1", "said_again what=kept conv=1 reply=3 n=2"]
         a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
@@ -343,7 +350,14 @@ class PlayTest(unittest.TestCase):
                   "A shop's goods read 1 time, first after 0.4 s; the fullest has 38 rows (25 goods, 8 weapons, 4 armour, 1 "
                   "unknown), 21 for sale, 9 that run out, 1 without a name, 2 paid otherwise.",
                   "Against the places in the shops' table: 3 rows where the number of pieces and the flag that counts them "
-                  "don't fit together, 1 of no known kind.",
+                  "don't fit together (2 of them run out with no flag to count them), 1 of no known kind.",
+                  "The order of goods: the layout's place 32 can be sorted by, and is (60 of 64 rows have a number, 58 "
+                  "different ones; 9 sorts of things in 11 stretches, by chance 47).",
+                  "The order of weapons: the layout's place 8 can't be sorted by, so they stand as the game's table has "
+                  "them (64 of 64 rows have a number, 3 different ones; 20 sorts of things in 50 stretches, by chance 55); other "
+                  "places that could be it: 12 (20 sorts in 22 stretches, by chance 55).",
+                  "The kinds by their middle numbers: tools, keys, upgrades (7 stretches in 60 rows of 1 table, by "
+                  "chance 40).",
                   "Shops whose goods could not be read: the game's table not read (1).",
                   "Goods were looked at 1 time, for 26 s in all, with 4 turns of the tabs; at most 18 pictures and 21 "
                   "descriptions had come, 2 had no picture.",
