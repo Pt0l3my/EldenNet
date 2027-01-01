@@ -320,7 +320,7 @@ TEST_CASE("the way in through the core: \"Sell\" opens the game's talk and its l
     CHECK(r.calls == before);                            // the person says nothing to it
     CHECK(r.last.ui.chat.view == proto::BoxView::Open);  // it holds the keys until the talk is there
     r.talk_opens();
-    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
     CHECK(r.calls == before);
     CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
     (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
@@ -348,7 +348,7 @@ TEST_CASE("the way in through the core: our talk ends as the game's begins, a li
       r.look(200);
       REQUIRE(r.open_talk.size() == 1);
       r.talk_opens(true, line_first);
-      CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+      CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
       CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
       CHECK(r.toasts.empty());
     }
@@ -408,7 +408,7 @@ TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry who
   REQUIRE(r.last.ui.person);
   CHECK(r.last.ui.person->open == 4);  // stays until the talk is there
   r.talk_opens();
-  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4, 3}});
 }
 
 // The owner, 2027-01-01: the entries on the screen beside somebody can be pressed, with no box of ours open.
