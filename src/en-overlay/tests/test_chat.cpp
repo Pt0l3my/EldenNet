@@ -2549,6 +2549,34 @@ TEST_CASE("chat: the box of a question of the game's takes the mouse though no k
   CHECK(s.g.holder_wants == kKeysPad);
 }
 
+TEST_CASE("chat: the mouse is the game's again in the frame in which its question ends by itself") {
+  proto::UiModel m = open_box();
+  m.chat.question = true;
+  {  // the game's window went away, or the person did
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.o->surfaces()->mouse());
+    const auto closed = find<proto::UiEvent::Close>(s.show(proto::UiModel{}));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::Shut);
+    CHECK_FALSE(s.g.holding);
+    CHECK_FALSE(s.o->surfaces()->holding());
+    CHECK_FALSE(s.o->surfaces()->mouse());
+  }
+  {  // another box in its place at once, which no key opened; and a question after that
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    CHECK(s.show(open_box()).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysPad);
+    CHECK_FALSE(s.o->surfaces()->mouse());
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysMousePad);
+    CHECK(s.o->surfaces()->mouse());
+  }
+}
+
 TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, the box takes no mouse, as before") {
   {
     Session s(0, true, true);
