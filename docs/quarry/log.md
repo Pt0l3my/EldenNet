@@ -3625,3 +3625,27 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   nor at the body (en-0076). If a script asks it, then at the order that calls him. To look there is a new question, with an entry first.
 - **Yura beside Nerijus:** 1043372717 and 1043372718 are set one after the other in one event. It asks 3620, 3625 or 3626, and 1043372714 on,
   and 1043372716 and 1043379262 off. So he comes only while Nerijus is there and not beaten.
+
+### y1.235 The order of a shop's goods: a place from memory, and a count in play that says whether it can be trusted
+
+`2027-01-01` · SPECULATION for the places, METHOD for the count · `#devkit` `#wares` `#method` · refs: O285; K1433, ESQ83, K1434; proposal 0024 §6
+
+- **The question:** in which order the game's shop has its goods. The shop's rows name none, and nobody of ours had read a number for it.
+  From memory, each thing's own row has one to sort by: goods +0x20, weapons +0x08, armour +0x04, talismans +0x1C. Two searches on
+  the web gave nothing to hold that against. For the ashes of war no place is known.
+- **So EldenNet finds out in play.** Once a session it looks at some 64 rows of each kind, sorts them by the number, and counts how often
+  the sort of thing changes from one to the next. What sort a thing is of comes from elsewhere: the goods' group, the class in
+  a weapon's number, a piece of armour's part, a talisman and its better ones. If the number is one to sort by, things of one sort
+  stand together far more than by chance.
+- **The rule:** half of the rows have a number, half of these differ, and the changes are at least half the way from chance to the
+  fewest there can be. Of 150,000 tables made by chance 3 passed. Of 3,000 where each of 14 sorts stood in two places all did.
+- **Where it holds,** the goods of a kind go by it. Where not, that kind stays in the table's order, as today. A wrong place that holds all
+  the same does little harm: it still puts like with like.
+- **How far it is:** built on `test/goods-order`, its own tests pass with GCC. In the stand-in game and in play it hasn't run yet.
+- **In the log** are counts and places alone: `wares what=order`, and `what=across`, which has our tabs in the order of their middle
+  numbers and tells whether one number goes across the kinds. A probe build also names up to three other places that would hold.
+- **What can't be told from it:** whether the window goes by a group first. For that one picture of a merchant's "All" is needed.
+- **Two counts looked at on the way** (K1434, a merchant's 18 rows): three rows where the number of pieces and the flag that counts them don't fit
+  together. Three of the 18 never run out, and 15 do, so it can be either the three without an end that have a flag, or three that run out
+  and have none. The log tells now which (`bare`). And the ashes' pictures: at the layout's place 39 of 44 numbers have one, at the next best
+  37 of 62, so the layout's is LIKELY right (89 against 60 in a hundred).
