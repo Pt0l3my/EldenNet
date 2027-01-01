@@ -30,3 +30,16 @@ named land's own everyday words count as well, for as long as its name stands in
 "Runs" and "runes", "wares" and "wars", "notes" and "not" counted as one word each. Of all the words of the content
 and of some 55,000 questions, 56 pairs were joined by that alone, one of them rightly. "Es" makes a plural after h, o,
 s, x and z, and is cut nowhere else now.
+
+**2027-01-01 · FACT · A name is read whole for as long as its line counts.** `#lore #knowledge` refs: B155, B228, B233
+
+The search reads the last three lines of the Tarnished. A name made of everyday words was read as one thing in the
+newest only, so a question later "a Great Rune" was a rune again and brought the coin. In twelve talks about such
+things a third of the lines in the later prompts had come in that way.
+
+**2027-01-01 · FACT · What is asked now goes before what was said earlier.** `#lore #knowledge` refs: B208, B233
+
+A line's score added up what the newest words and the older ones gave it. Three older words beat one new one, so a
+question on two people brought what had been told of the first. The newest line's own share is compared first now, and
+the rest decides only among equals.
+
