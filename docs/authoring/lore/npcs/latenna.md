@@ -83,3 +83,8 @@ from inside kept back until the entry has its texts.
 Later (2026-12-11, her own page read in order; `tracks.md` §29). She says where the other half lies at the shack, when
 her request is taken up. Her first words already speak of the token and of the Tarnished who took her wolf, by an
 epithet. She is going back to the land she set out from, not seeking it. She sits before the shack, not in it.
+
+## Common knowledge (B221, 2027-01-01)
+
+She counts among the common folk as well (`folk`), and so knows what anybody in the land knows: its beasts, its
+soldiers, the jars, the traders. Much of it is hearsay.

@@ -109,3 +109,9 @@ link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lo
 
 34 library units by these links (30 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## Common knowledge (B221, 2027-01-01)
+
+She counts among the common folk as well (`folk`), and so knows what anybody in the land knows: its beasts, its
+soldiers, the jars, the traders. Much of it is hearsay. Asked for a horse, she holds the common line that nobody sells
+one beside her own on the whistle.

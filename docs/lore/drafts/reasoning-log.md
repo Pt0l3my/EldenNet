@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2147 (2026-12-28). Three wait.
+The last numbered one is WHY 2147 (2026-12-28). Five wait.
 
 **2027-01-01 · FACT · A small call finds the answer a line gives, and can't leave it alone when there is none.**
 `#lore #prompt #data` refs: docs/lore/reviews/V124-which-answer-a-line-gives.md, tests/answers/said.toml, O286.
@@ -32,3 +32,20 @@ worked where a land has such a thing of its own, or where the thing is pointed a
 Now 47 such words find no place of another land by themselves: 21 are left. What stays empty is better so: a speaker
 with nothing on the gate in front of them speaks of what stands around. One word was taken off the list again: with no
 castle near, "the castle" is the one that both have heard of.
+
+**2027-01-01 · METHOD · The same plain questions to every main character show what one lacks by oversight.**
+`#lore #knowledge #data` refs: docs/lore/reviews/B221-common-knowledge.md, WHY 2145.
+
+346 questions of a newcomer to twelve characters, and then those that most can answer and one can't. Three of the
+twelve weren't counted among the common folk, and nobody had decided it: what anybody in the land knows was missing
+with them, and no check could say so, since a line that isn't held is no error. Counting them in filled 118 of their
+338 gaps, and no question of the 346 lost its line. The fourth stays as she is, since for her it is meant.
+
+**2027-01-01 · FACT · A list of turns of phrase helps for what stands on it, and for next to nothing else.**
+`#lore #knowledge #data` refs: docs/lore/reviews/B222-manners-of-speaking.md.
+
+"I can't bear it" found bears, and "a friend of mine" a mine: of 198 turns of phrase 64 brought a stray line to five
+speakers. With a list of such phrases, whose words are set aside before the search, 7 are left. On 100 fresh ones
+that the list had never seen it took the stray lines from 22 to 21. A rule was looked for and none found that would
+leave questions in earnest alone ("something like a wolf"). So the list holds the commonest, and a new one is a line of
+content.

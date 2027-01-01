@@ -87,3 +87,9 @@ questions when the file lands.
 - [WIKI s3] Whoever she holds is given a blessing to call on, which steadies them against blows, and costs them a part
   of their life as long as they carry it. She doesn't tell of the cost in the game, and the line leaves it out.
 - The segment `gave` is found only when the newest line speaks of the gift.
+
+## Common knowledge (B221, 2027-01-01)
+
+She counts among the common folk as well (`folk`), and so knows what anybody in the land knows: its beasts, its
+soldiers, the jars, the traders. Much of it is hearsay. Without the line on the surgeons of the battlefields, which
+holds a word that the light check keeps for her.

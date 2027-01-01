@@ -87,3 +87,8 @@ fact to him. Nothing else of B10 to B12 is his at every stage.
 
 **Landed (2026-12-05, P2).** The file is `content/eldenring/knowledge/npcs/varre.toml`, as drafted, reviewed on
 `docs/lore/reviews/P2-four-on-the-grassland.md`. This note stays as the record of what waits for his stage track.
+
+## A surgeon's knowledge (B221, 2027-01-01)
+
+He goes about in a war surgeon's mask and gown. He knows of wounds that bleed and weapons that chill, of their cures,
+and of deathblight (ties to `things.crafts.wounds` and `things.crafts.deathblight`).
