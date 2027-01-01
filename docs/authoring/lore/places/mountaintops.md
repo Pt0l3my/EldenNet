@@ -50,6 +50,8 @@ The giants' war is `peoples/giants`'.
   fallen and the snowfield reached (O207). The entry is `places.mountaintops.hidden_field`, its part `#town`.
 - **Versions:** none: the town stays empty, and "sealed against the way beyond" is told of the town, not of the
   seal's state.
+- **Later (B231, 2027-01-01):** [W, the page on Latenna] The second medallion has two halves too, as the first lift's
+  has, and the name of the Haligtree. So its two names are read whole, and aren't taken for the first.
 - **Second wordings (B208, 2026-12-28):** Once what is at the bottom of the Yelough Anix Tunnel is beaten
   (`boss.astel_dark`), the line says so.
 - **Second wordings (B208, later on 2026-12-28):** the Consecrated Snowfield Catacombs too, once the warden of the
@@ -99,6 +101,13 @@ Each place's own page:
 The derelict in the south is left out: it is the end of Latenna's road.
 - **Second wordings (B176, 2026-12-27):** `contender`, of level 2, once `flag('boss.vyke')` holds. Whoever was there is
   told of as gone. Neither who did it nor that anyone did is said.
+
+**B218 (2027-01-01), two more parts of `hidden_field`,** behind the same door. From the wiki's page on the snowfield:
+
+- [WIKI s3] `animals`: wolves, bears, deer and great crabs live there.
+- [WIKI s3] `peril`: archers on great wolves, who shoot from far off; by night two Night's Cavalry beside a carriage.
+  The line says "riders in black" and doesn't name the archers' people, since Latenna is one of them.
+- **Who would know it:** as the field itself. Latenna set out from there and has both by a tie.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

@@ -34,3 +34,6 @@ For `knowledge/lore/places/stormveil.toml` (B12). Rests on the primer's `regions
 - **Leaves out:** the way through the castle, and what bars it.
 - **Who would know it, and from when:** those of the castle and whoever has been in it; its neighbours as hearsay. From
   the start.
+
+**Later (2027-01-01, B216), `beyond#road`**: the same way as in `beyond`, for whoever asks where the road goes: down the
+cliffs behind the castle to the south shore of Liurnia's lake.

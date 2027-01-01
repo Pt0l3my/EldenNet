@@ -86,3 +86,14 @@ link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars
 
 14 library units by these links (14 as fact, 0 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## Of her own house (B219, 2027-01-01)
+
+- **She counts as one of the house of Caria** from the start (`[[belongs.also]]`): a daughter of its queen. With it
+  she has the lines on its knights and teachers by name, and what a house of that rank knows of the land.
+- **Without** the line on Seluvis that speaks of "the same lady's service": that lady is she.
+
+## As the doll (B223, 2027-01-01)
+
+From her first answer as the doll she travels with the Tarnished and sees what they see. So she counts among the
+common folk from that stage on (`kind = "folk"`, `since('doll')`), and not before it.

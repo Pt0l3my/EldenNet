@@ -114,3 +114,9 @@ their own entries and open with the first Great Rune.
 `docs/lore/reviews/P2-four-on-the-grassland.md`. The always-line `calling` was cut: his persona file says the same in
 its claims and its stage. `within` stays, with two more search words. This note stays as the record of what waits for
 his stage track.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] In the lava of Mount Gelmir he gives a jar to wear over the head, as a token of friendship. His line waits
+  for the stage `duel`, by which it is given.
+- The segment `gave` is found only when the newest line speaks of the gift.

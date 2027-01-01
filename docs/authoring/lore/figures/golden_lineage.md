@@ -96,6 +96,14 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Test questions:** where his body is; whether he can be brought back.
 - **Lexicon:** none new (Erdtree is public).
 
+### godwyn_title: the name he bears since (B229, 2027-01-01)
+- **Held to be so:** [W, the pages on Godwyn, Rogier and Fia] Since his death he is called the Prince of Death; those
+  who live in death look to him as their prince.
+- **Who would know it, and from when:** whoever studies death, as known, and the learned by hearsay, from the start: it
+  is a name that things found under Stormveil bear already. The part is `godwyn#title`.
+- **Leaves out:** that only his soul died (`godwyn_soul`), and where he lies (the depths' own line, level 3).
+- **Test questions:** who the Prince of Death is.
+
 ### godwyn_dragons: his part in the dragons' war (B19)
 - **Held to be so:**
   - [W s2, wiki/D §1 Godwyn; wiki/D §4 dragons] In the war with the ancient dragons he beat one of them on its last

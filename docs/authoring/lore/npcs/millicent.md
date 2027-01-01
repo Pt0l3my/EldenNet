@@ -43,8 +43,10 @@ What she has heard of the land she cannot walk: the swamp, the south road, the g
 
 ### Leaves out
 
-- `history.shattering.caelid_battle` and `powers.rot.scarlet_rot#coming`: who brought the rot; her tie to that one is
-  the reveal.
+- `history.shattering.caelid_battle`, `powers.rot.scarlet_rot#coming` and `figures.golden_lineage.malenia`, until she
+  stands on the Altus Plateau: who brought the rot. There she says herself that she follows that one's road from the
+  battle, and would like to meet her (B227, from the wiki's page on her, read 2027-01-01). That they are of one blood
+  she says at the tree and no sooner.
 - The sage who sends the needle: he is named by him or by her, at its stage.
 - Her road north, her sisters and her end (levels 2 and 3).
 
@@ -84,3 +86,9 @@ link      = ["lore.places.caelid.swamp", "lore.places.caelid.highway", "lore.pla
 
 13 library units by these links (9 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] Once she has the needle she gives the Prosthesis-Wearer Heirloom, which raises dexterity. Her line waits
+  for the stage `at_the_shack`.
+- The segment `gave` is found only when the newest line speaks of the gift.

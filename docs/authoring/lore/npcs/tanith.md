@@ -77,3 +77,8 @@ holds: she has no kind that walks the roads.
 Later (2026-12-11, her own page read in order; `tracks.md` §29). After the second hunt she names her lord and his
 cause. After his fall she holds that he cannot die and will return, so no line of hers calls him dead, and the
 library's line that he is dead is not hers to hold as fact.
+
+## What they gave (B217, 2027-01-01)
+
+- [WIKI s3] To one who joins her house she gives the key to the drawing room, and a reward for each hunt done.
+- The segment `gave` is found only when the newest line speaks of the gift.

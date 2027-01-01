@@ -63,6 +63,16 @@ Tarnished is in her service, so that none of them is named to someone who has no
 - **Rests on:** the wiki on Loretta, Knight of the Haligtree; read again on 2026-12-27.
 - **Who would know it:** `faction:carian`, `home:liurnia~rumour`, `kind:soldier~rumour`. The sheet is B103.
 
+### ranni: the lady herself (B229, 2027-01-01)
+- **Held to be so:** Rennala's daughter, a princess of the royal house, and Radahn's sister [W, the page on Ranni;
+  `rennala#three`].
+- **Who would know it, and from when:** her own people and Jerren, once a guest of the house, as known; the learned and
+  the sorcerers by hearsay. Level 2, from the meeting in her tower on (`ranni.met_in_tower`), where the book gives her
+  true name as well. Before that the Tarnished knows her as Renna, and nobody says otherwise.
+- **Leaves out:** the night of the knives and her part in it, how her first body died, the Fingers' choice, and where
+  she keeps to.
+- **Test questions:** who Ranni is; whom Blaidd serves.
+
 ### made_anew: whoever would begin again (B193)
 
 - **Held to be so:** nothing new: the larval tear and the queen's need of it, as in peoples/ancients.md.

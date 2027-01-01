@@ -52,3 +52,13 @@ head of each seller's own list.
   stones as well, which the line on smithing tells.
 
 - **Lexicon:** none.
+
+### selling: what a merchant takes (B216)
+
+- **Held to be so:** [WIKI] a merchant buys from the Tarnished as well, for runes: goods and materials that they no
+  longer need. Not everything can be sold, so the line says "most of".
+- **Leaves out:** what each thing brings, and what nobody takes.
+- **Who would know it, and from when:** everybody, from the start.
+- **Found by:** its own questions alone. It stood first beside "Runes as coin", and came with every question about the
+  Great Runes.
+- **Lexicon:** none.
