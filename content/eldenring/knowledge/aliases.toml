@@ -79,6 +79,15 @@ back = [
 # the line doesn't speak of such places at large as well ("many tombs like the Unsightly Catacombs").
 whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "gaol", "grotto", "ruins"]
 
+# Names made of everyday words, read whole whoever is asked (Lore's sheet B228): "a Great Rune" isn't the rune one pays
+# with, "the Lake of Rot" isn't Caelid's swamp, and Redmane Castle isn't Stormveil. A line finds them by the name.
+whole_names = [
+  "great rune", "rune of death", "rune arc", "lake of rot", "three fingers", "bloody finger", "furled finger",
+  "wizened finger", "twin maidens", "tree sentinel", "tree spirit", "erdtree avatar",
+  "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
+  "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
+]
+
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
 # "the gate", Ranni doesn't speak of Limgrave's. Not so in the regions of `every_land_but`: the Hold has no such thing
 # of its own, and Stormhill is the north of Limgrave. "Castle" isn't among them: where no castle stands, it is

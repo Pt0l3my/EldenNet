@@ -485,9 +485,10 @@ struct WholeNames {
     if (std::any_of(rest.begin(), rest.end(), [&](const Spoken& s) { return s.holds(term); })) return false;
     return phrase_in(term, line.words) || !phrase_in(term, line.typed);
   }
+  // A search word is such a name, or holds one whole ("the shore of the Lake of Rot").
   [[nodiscard]] bool is_one(std::span<const std::string> term) const {
     return std::any_of(names.begin(), names.end(),
-                       [&](const std::vector<std::string>& n) { return same_phrase(n, term); });
+                       [&](const std::vector<std::string>& n) { return phrase_in(n, term); });
   }
 };
 
@@ -1251,6 +1252,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::erase_if(places, [&](const std::vector<std::string>& name) {
     return std::any_of(shared.begin(), shared.end(), [&](const auto& o) { return same_phrase(o, name); });
   });
+  // And the names made of everyday words, whoever is asked (B228): "a Great Rune" isn't the rune one pays with, nor
+  // "the Lake of Rot" Caelid's swamp.
+  for (const std::vector<std::string>& name : whole_names_) {
+    if (phrase_in(name, newest.words)) places.push_back(name);
+  }
   const WholeNames whole(std::move(places), newest.words, whole_, aliases_);
   // What the talk gives one term; a term many units share is asked once a turn.
   struct Term {

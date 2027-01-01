@@ -116,10 +116,11 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // they find no place of another land, but in the regions of `every_land_but`. `idioms` are manners of speaking ("I
 // can't bear it"), whose words, just as they stand there, find nothing. `own_life` marks a sentence in which the
 // Tarnished tells of their own life ("my mother", "back home"): unless it asks something, only the names in it find
-// anything. After a phrase of `own_thing` ("I had a") that holds for the next two words alone.
+// anything. After a phrase of `own_thing` ("I had a") that holds for the next two words alone. `whole_names` are names
+// made of everyday words ("great rune", "lake of rot"), read whole as the names of places are, whoever is asked.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 24, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 18> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 19> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
@@ -127,6 +128,7 @@ constexpr std::array<Field, 18> kAliases = {required(integer("schema", 1, 1)), l
                                           list("every_land", 0, 64, 0, 32), list("every_land_but", 0, 8, 0, 32),
                                           list("idioms", 0, 192, 0, 32),
                                           list("own_life", 0, 96, 0, 32), list("own_thing", 0, 48, 0, 32),
+                                          list("whole_names", 0, 64, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
@@ -1190,7 +1192,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
                                  std::pair{"self_words", &k.self_words_}, std::pair{"self_not", &k.self_not_},
                                  std::pair{"back", &k.back_}, std::pair{"whole", &k.whole_},
                                  std::pair{"every_land", &k.every_land_}, std::pair{"idioms", &k.idioms_},
-                                 std::pair{"own_life", &k.own_life_}, std::pair{"own_thing", &k.own_thing_}}) {
+                                 std::pair{"own_life", &k.own_life_}, std::pair{"own_thing", &k.own_thing_},
+                                 std::pair{"whole_names", &k.whole_names_}}) {
           for (const std::string& phrase : strings_at(*t, key)) {
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }
