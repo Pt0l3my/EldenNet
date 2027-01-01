@@ -67,7 +67,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["The war of the Shattering is long past"]
+prompt_has = ["The war of the Shattering ended long ago"]
 
 [[step]]
 do = "say"

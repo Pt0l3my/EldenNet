@@ -29,7 +29,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   # B28: a landmark.
   [[entry.part]]
   id      = "dominula"
-  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant"]
+  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant", "mad women", "women with the flowers"]
   near    = ["village", "dance", "dancing"]
   lexicon = ["Dominula"]
   text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
@@ -82,7 +82,7 @@ id      = "lore.places.altus.shaded_castle"
 audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["shaded castle", "castle in the marsh", "poison marsh", "castellan's hall"]
+topics  = ["shaded castle", "castle in the marsh", "castle on the plateau", "poison marsh", "castellan's hall"]
 near    = ["castle", "into the castle", "marsh", "swamp"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]

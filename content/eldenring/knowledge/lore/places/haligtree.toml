@@ -39,7 +39,7 @@ id      = "lore.places.haligtree.tale"
 audience = ["kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["haligtree", "haligtree medallion", "hidden haven", "haven in the north"]
+topics  = ["haligtree", "haligtree medallion", "hidden haven", "haven in the north", "in the far north"]
 src     = ["lore-note:places.haligtree.tale"]
 content = "base"
 drafted = "assisted"
@@ -49,7 +49,7 @@ text    = "There is a tale of a haven hidden far to the north, and no one on the
   # B46: the Hold names it to the player once the capital is reached, long before the way there.
   [[entry.part]]
   id      = "maker"
-  topics  = ["haligtree", "miquella's haligtree", "whose haven", "miquella"]
+  topics  = ["haligtree", "miquella's haligtree", "whose haven", "miquella", "other great tree", "another great tree", "another erdtree"]
   lexicon = ["Miquella", "Haligtree"]
   text    = "The haven in the north is said to be the demigod Miquella's, who raised a tree of his own there, the Haligtree."
 

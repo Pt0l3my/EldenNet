@@ -770,7 +770,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]

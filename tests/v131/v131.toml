@@ -1,0 +1,95 @@
+# V131: do the lines that B241 finds reach the replies? docs/lore/reviews/V131 on docs/lore holds the plan and
+# its bars. The other half of the pack, `before`, is the same set exported by the engine and the content of B240.
+#   eldennet-engine eval --set tests/v131/v131.toml --jobpack <folder>
+schema = 1
+name = "v131"
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "war"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-war.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "snow"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-snow.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "nosnow"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-nosnow.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "plateau"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-plateau.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "gate"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-gate.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "giant"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-giant.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "redmane"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-redmane.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "king"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-king.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "women"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-women.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v131-the-later-lands"
+code = "buried"
+kind = "test_question"
+scenario = "../scenarios/talk/v131-buried.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
