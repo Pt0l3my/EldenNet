@@ -173,8 +173,8 @@ TEST_CASE("chat: with everything on in the game, what EldenNet says it uses stil
   auto all = connect(g, o, r);
   REQUIRE(all != nullptr);
   CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
-  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release",
-                          "list-taps"}) {
+  CHECK(g.mod_caps.size() + 20 <= GRACEUI_CAPS_MAX);  // and the next one will too
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-panels", "list-taps", "tap-talk"}) {
     CAPTURE(std::string(cap));
     CHECK(g.mod_caps.find(cap) != std::string::npos);
   }
@@ -187,8 +187,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures wake faces input holder-events "
-                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels "
-                      "list-pictures hotkey-release");
+                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);

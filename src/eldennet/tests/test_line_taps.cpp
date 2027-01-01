@@ -232,3 +232,77 @@ TEST_CASE("line taps: once the box it was said in has gone, the answer is over f
   REQUIRE(done);
   CHECK(done->how == PickEnd::Done);
 }
+
+TEST_CASE("line taps: our screen holds all of the player's input, so nothing has to be held back") {
+  HeldBack h;
+  int asked = 0;
+  const auto ask = [&] { return ++asked, Tapped::Taken; };
+  CHECK(h.now(true, true, 1'000, ask) == Tapped::Taken);
+  CHECK(h.now(true, false, 1'000, ask) == Tapped::Taken);
+  CHECK(asked == 0);
+}
+
+TEST_CASE("line taps: the mouse held back for a choice, which waits for one more look") {
+  HeldBack h;
+  int asked = 0;
+  Tapped say = Tapped::Taken;
+  const auto ask = [&] { return ++asked, say; };
+  h.look(900);
+  h.look(1'000);
+  CHECK(h.now(false, true, 1'010, ask) == Tapped::Later);  // held back now, and the light may have moved before
+  CHECK(asked == 1);
+  CHECK(h.now(false, true, 1'030, ask) == Tapped::Later);
+  CHECK(asked == 1);
+  h.look(1'100);
+  CHECK(h.now(false, true, 1'110, ask) == Tapped::Taken);
+  CHECK(asked == 1);
+  // GraceUI lets go after 150 ms, and holds nothing back again for half a second.
+  CHECK(h.now(false, true, 1'150, ask) == Tapped::Later);
+  h.look(1'600);
+  h.look(1'700);
+  CHECK(h.now(false, true, 1'709, ask) == Tapped::Later);
+  CHECK(asked == 1);
+  CHECK(h.now(false, true, 1'710, ask) == Tapped::Later);
+  CHECK(asked == 2);
+  h.look(1'800);
+  CHECK(h.now(false, true, 1'805, ask) == Tapped::Taken);
+  // What GraceUI says to it is the answer, and it may be asked again at once.
+  say = Tapped::Refused;
+  CHECK(h.now(false, true, 2'500, ask) == Tapped::Refused);
+  say = Tapped::Later;
+  CHECK(h.now(false, true, 2'501, ask) == Tapped::Later);
+  CHECK(asked == 4);
+}
+
+TEST_CASE("line taps: for the talk key no newer look is needed, and it is held back at once") {
+  HeldBack h;
+  int asked = 0;
+  const auto ask = [&] { return ++asked, Tapped::Taken; };
+  CHECK(h.now(false, false, 1'000, ask) == Tapped::Taken);
+  CHECK(h.now(false, false, 1'100, ask) == Tapped::Taken);  // still held
+  CHECK(asked == 1);
+  CHECK(h.now(false, false, 1'200, ask) == Tapped::Later);
+  CHECK(h.now(false, false, 1'700, ask) == Tapped::Taken);
+  CHECK(asked == 2);
+}
+
+TEST_CASE("line taps: with looks five a second the mouse is held back shortly before the next") {
+  for (const std::uint64_t gap : {100u, 133u, 200u, 240u}) {
+    CAPTURE(gap);
+    HeldBack h;
+    std::uint64_t from = 0;
+    std::optional<std::uint64_t> taken;
+    std::uint64_t at = 1'000;
+    for (std::uint64_t now = 1'000; now < 6'000 && !taken; now += 16) {
+      for (; at <= now; at += gap) h.look(at);
+      const std::uint64_t last = at - gap;
+      if (now > last + 150) continue;  // the picker asks on a fresh look alone
+      if (h.now(false, true, now, [&] { return from = now, Tapped::Taken; }) == Tapped::Taken) {
+        taken = now;
+        CHECK(last > from);            // on a look within it
+        CHECK(now < from + 150);       // and while GraceUI still holds
+      }
+    }
+    CHECK(taken.has_value());
+  }
+}

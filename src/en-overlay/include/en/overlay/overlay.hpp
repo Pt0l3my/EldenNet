@@ -248,10 +248,13 @@ class Overlay {
   // time either changes, and lets it go with the box; a step takes how it went.
   [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
   // One tap of one key for the game's own list or question (O286; D530, ABI 1.29, its cap "list-taps", which EldenNet
-  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, `key` the Windows
-  // virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
+  // names only where Options::does has `answers`): `action` is GRACEUI_TAP_UP, _DOWN or _CHOOSE, or the
+  // talk's (its cap "tap-talk", named likewise; refused by a GraceUI that has none), `key` the Windows virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
   // GRACEUI_NOT_YET where GraceUI takes none. T6 alone calls it. Which line is lit, and in what, is the caller's to know.
   GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept;
+  // The player's keyboard, mouse and pad held back from the game for 150 ms, and to the end of the key asked for within
+  // them: for a choice or the talk key while our own holder leaves the mouse to the game.
+  GraceUiStatus hold_back_player(GraceUiTapAnswer& answer) noexcept;
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;

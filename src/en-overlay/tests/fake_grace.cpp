@@ -1021,6 +1021,18 @@ GraceUiStatus tap_list(GraceUiConsumer me, const GraceUiListTap* tap, GraceUiTap
   return GRACEUI_OK;
 }
 
+// The player held back for it, likewise.
+GraceUiStatus hold_back_player(GraceUiConsumer me, GraceUiTapAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (answer == nullptr || answer->size < sizeof(GraceUiTapAnswer)) return GRACEUI_REFUSED;
+  ++g.held_back;
+  answer->answer = (" " + g.mod_caps + " ").find(" list-taps ") == std::string::npos
+                       ? std::uint32_t{GRACEUI_TAP_NOT_ALLOWED} : g.tap_answer;
+  answer->ticket = 0;
+  return GRACEUI_OK;
+}
+
 // ABI 1.17's (D369): a capture of the frame under a key of 1 to 64 of a-z, 0-9, '.', '_' and '-', answered at once.
 bool picture_key(const char* key, std::uint64_t length) {
   if (key == nullptr || length < 1 || length > 64) return false;
@@ -1253,6 +1265,7 @@ Grace::Grace() {
   table.set_list_pictures = &set_list_pictures;
   table.capture = &capture;
   table.tap_list = &tap_list;
+  table.hold_back_player = &hold_back_player;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;

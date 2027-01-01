@@ -7,6 +7,8 @@
 // pressed on a screen of ours (Outputs::open_talk): the same build, the same switch, the same road.
 //
 // - All of it on T6, and only while features.game_answers is on in a world: turned off, or out of it, no key is pressed.
+// - The player's own hand is out of the way of the choice and of the talk key: our screen holds it, or GraceUI holds
+//   the rest of it back for that moment (HeldBack).
 // - A window counts only where the build's layout says which kind it is (Ui::talk_kind): a page of goods is of neither,
 //   so there is never a tap on one.
 // - The keys are those the game has in its default layout, until it can be read which ones the player has.
@@ -23,6 +25,7 @@
 
 namespace eldennet {
 
+using en::shell::HeldBack;
 using en::shell::Line;
 using en::shell::LineTaps;
 using en::shell::TalkOpen;
@@ -79,9 +82,15 @@ Tapped tapped_of(std::uint32_t answer) noexcept {
   }
 }
 
+// To the asking to hold the player back: "too many" there is one within the last half second, and the next will do.
+Tapped held_of(std::uint32_t answer) noexcept {
+  return answer == GRACEUI_TAP_TOO_MANY ? Tapped::Later : tapped_of(answer);
+}
+
 struct Answers {
   en::shell::WindowLook window;
   LineTaps taps;
+  HeldBack hand;
   std::optional<en::core::ChosenAnswer> wanted;  // since the last wake
   en::proto::ConvId box = 0;  // the chat box in which it was said, and whether that one is open still
   bool stands = false;
@@ -164,6 +173,7 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
       return;
     }
     const std::optional<en::shell::WindowSeen>& seen = a.window.look(snapshot->ui, snapshot->mono_ms);
+    a.hand.look(snapshot->mono_ms);
     if (wanted) {
       a.said = GRACEUI_TAP_TAKEN;
       const std::uint32_t lines = seen && seen->id == wanted->id ? seen->lines : 0;
@@ -171,13 +181,22 @@ std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core:
               .num("lit", lines != 0 ? seen->lit : 0));
       a.taps.want(*wanted, lines, now);
     }
+    const Holds holds = overlay_holds(s);
     const auto ask = [&](Tap t) {
+      if (t == Tap::Choose) {
+        const Tapped free = a.hand.now(holds.all, true, now, [&] {
+          const std::uint32_t said = overlay_hold_back(s);
+          if (said != GRACEUI_TAP_TAKEN) a.said = said;
+          return held_of(said);
+        });
+        if (free != Tapped::Taken) return LineTaps::Asked{free, 0};
+      }
       const Key k = key_of(t);
       const TapSaid said = overlay_tap(s, k.action, k.key);
       if (said.answer != GRACEUI_TAP_TAKEN) a.said = said.answer;
       return LineTaps::Asked{tapped_of(said.answer), said.ticket};
     };
-    if (const auto end = a.taps.step(seen, overlay_holds_all(s), a.stands, now, ask)) {
+    if (const auto end = a.taps.step(seen, holds.keys, a.stands, now, ask)) {
       log(Line("own_answer").word("what", "over").num("id", end->id).word("how", en::shell::to_string(end->how))
               .num("taps", end->taps).num("ms", end->ms).word("why", word_of(a.said)));
       if (const auto told = en::shell::told(end->how)) out = en::core::CoreInput::Chosen{end->id, *told};
@@ -228,14 +247,23 @@ std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::cor
     }
     const auto who = o.open.who();
     if (!who) return;
-    TalkOpen::In in{now, &snapshot->ui, snapshot->mono_ms, overlay_holds_all(s), o.stands,
+    const Holds holds = overlay_holds(s);
+    TalkOpen::In in{now, &snapshot->ui, snapshot->mono_ms, holds.keys, o.stands,
                     std::exchange(o.next, Tapped::Nothing)};
     TalkOpen::Out step = o.open.step(in);
     if (step.tap) {
-      const TapSaid said = overlay_tap(s, kTalkTap, 'E');
-      if (said.answer != GRACEUI_TAP_TAKEN) o.said = said.answer;
-      o.ticket = said.ticket;
-      if (const Tapped how = tapped_of(said.answer); how == Tapped::Later) {
+      // The mouse changes nothing of what the game offers, so the look before the holding back does.
+      Tapped how = answers().hand.now(holds.all, false, now, [&] {
+        o.said = overlay_hold_back(s);
+        return held_of(o.said);
+      });
+      if (how == Tapped::Taken) {
+        const TapSaid said = overlay_tap(s, kTalkTap, 'E');
+        if (said.answer != GRACEUI_TAP_TAKEN) o.said = said.answer;
+        o.ticket = said.ticket;
+        how = tapped_of(said.answer);
+      }
+      if (how == Tapped::Later) {
         o.next = how;
       } else {
         in.tapped = how;

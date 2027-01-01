@@ -22,6 +22,23 @@ const std::optional<WindowSeen>& WindowLook::look(const proto::Ui& ui, std::uint
   return seen_;
 }
 
+void HeldBack::look(std::uint64_t at_ms) noexcept {
+  if (at_ms <= at_) return;
+  gap_ = at_ == 0 ? 0 : at_ms - at_;
+  at_ = at_ms;
+}
+
+Tapped HeldBack::now(bool all, bool anew, std::uint64_t now, const Ask& ask) {
+  if (all) return Tapped::Taken;
+  if (from_ == 0 || now >= from_ + kHeldMs) {
+    if (from_ != 0 && now < from_ + kAgainMs) return Tapped::Later;
+    if (anew && now + kDueMs < at_ + gap_) return Tapped::Later;  // the next look would come too late
+    if (const Tapped said = ask(); said != Tapped::Taken) return said;
+    from_ = now;
+  }
+  return !anew || at_ > from_ ? Tapped::Taken : Tapped::Later;
+}
+
 void LineTaps::want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now) {
   if (pick_.busy()) pick_.stop();
   id_ = answer.id;

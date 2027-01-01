@@ -1104,11 +1104,14 @@ TEST_CASE("overlay: a tap in the game's own list only in a build that answers it
       const auto ov = connect(g, o, r);
       REQUIRE(ov != nullptr);
       CHECK((g.mod_caps.find("list-taps") != std::string::npos) == answers);
+      CHECK((g.mod_caps.find("tap-talk") != std::string::npos) == answers);
       GraceUiTapAnswer a{};
       const GraceUiStatus st = ov->tap_list(GRACEUI_TAP_DOWN, 0x28, a);
       if (!answers || !offered) {
         CHECK(st == GRACEUI_NOT_YET);
         CHECK(g.taps.empty());
+        CHECK(ov->hold_back_player(a) == GRACEUI_NOT_YET);
+        CHECK(g.held_back == 0);
         continue;
       }
       REQUIRE(st == GRACEUI_OK);
@@ -1124,6 +1127,10 @@ TEST_CASE("overlay: a tap in the game's own list only in a build that answers it
       CHECK(ov->tap_list(GRACEUI_TAP_CHOOSE, 0x45, a) == GRACEUI_OK);
       CHECK(a.answer == GRACEUI_TAP_NOT_ALLOWED);
       CHECK(a.ticket == 0);
+      g.tap_answer = GRACEUI_TAP_TAKEN;
+      CHECK(ov->hold_back_player(a) == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_TAKEN);
+      CHECK(g.held_back == 1);
     }
   }
 }

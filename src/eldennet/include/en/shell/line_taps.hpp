@@ -28,6 +28,27 @@ class WindowLook {
   std::optional<WindowSeen> seen_;
 };
 
+// The player's own hand out of the way of the two keys that must be the only answer: the choice, and the talk key. Where
+// our screen holds the keyboard, the mouse and the pad, it is already. A box opened with the pad leaves the mouse to the
+// game: there GraceUI holds that back too, for 150 ms, and to the end of the key asked for within them (its D530).
+class HeldBack {
+ public:
+  static constexpr std::uint64_t kHeldMs = 140;     // asked for a little before GraceUI lets go
+  static constexpr std::uint64_t kAgainMs = 700;    // from one to the next: GraceUI gives none within half a second
+  static constexpr std::uint64_t kDueMs = 110;      // the next look has to come within so much of its beginning
+
+  using Ask = std::function<Tapped()>;  // GraceUI's word, at once
+
+  void look(std::uint64_t at_ms) noexcept;  // each look at the game, by its time
+  // Whether the key may be asked for now: Taken, or Later, or what GraceUI said to it. `all`: our screen holds all three.
+  // `anew`: only on a look newer than the holding back, as for a choice, whose light the mouse can have moved until then.
+  Tapped now(bool all, bool anew, std::uint64_t now, const Ask& ask);
+
+ private:
+  std::uint64_t from_ = 0;  // 0: none yet
+  std::uint64_t at_ = 0, gap_ = 0;
+};
+
 class LineTaps {
  public:
   // GraceUI's word on a tap, at once, with the number its end comes with.
@@ -51,8 +72,8 @@ class LineTaps {
   void want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now);
   // A tap is over, as GraceUI told it.
   void over(const Over& o) { news_.push_back(o); }
-  // Each wake: `seen` as WindowLook has it, `ours` while our own box holds all of the player's input. `stands`: the box
-  // in which it was said is still the core's. Once it went (a fight, Escape, another talk) the answer is over for good,
+  // Each wake: `seen` as WindowLook has it, `ours` while our own box holds the player's keys and pad. `stands`: the box in
+  // which it was said is still the core's. Once it went (a fight, Escape, another talk) the answer is over for good,
   // and no box after it brings it back; only a choice already pressed is followed to its end.
   [[nodiscard]] std::optional<End> step(const std::optional<WindowSeen>& seen, bool ours, bool stands, std::uint64_t now,
                                         const Ask& ask);

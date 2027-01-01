@@ -45,7 +45,7 @@ class TalkOpen {
     std::uint64_t now = 0;
     const proto::Ui* ui = nullptr;  // the newest look, and when it was
     std::uint64_t at = 0;
-    bool ours = false;    // our own screen holds the keyboard, the mouse and the pad
+    bool ours = false;    // our own screen holds the keyboard and the pad
     bool stands = false;  // and is the one in which it was asked for
     Tapped tapped = Tapped::Nothing;
   };

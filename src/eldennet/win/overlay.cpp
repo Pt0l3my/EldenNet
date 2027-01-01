@@ -1463,11 +1463,20 @@ TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noe
   return {a.answer, a.ticket};
 }
 
-bool overlay_holds_all(const Shell& s) noexcept {
+std::uint32_t overlay_hold_back(const Shell& s) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  GraceUiTapAnswer a{};
+  if (link == nullptr || link->lost || link->overlay->hold_back_player(a) != GRACEUI_OK) return kNoTaps;
+  return a.answer;
+}
+
+Holds overlay_holds(const Shell& s) noexcept {
   const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
   const en::overlay::Surfaces* const sf = link != nullptr && !link->lost ? link->overlay->surfaces() : nullptr;
-  if (sf == nullptr) return false;
-  return sf->goods_holding() || (sf->holding() && sf->mouse());  // with Ctrl held, or no pointer, the mouse is the game's
+  if (sf == nullptr) return {};
+  const bool goods = sf->goods_holding();
+  // With Ctrl held, or a box opened with the pad, the mouse is the game's.
+  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse())};
 }
 #endif
 

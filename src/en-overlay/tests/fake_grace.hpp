@@ -232,6 +232,7 @@ struct Grace {
   // asked for, its action and its key, and what it is answered (GRACEUI_TAP_*), a taken one with the next ticket.
   std::vector<std::pair<std::uint32_t, std::uint32_t>> taps;
   std::uint32_t tap_answer = GRACEUI_TAP_TAKEN;
+  std::uint32_t held_back = 0;  // the asks to hold the player back, answered likewise
   // The keys captured for the mod's panels too, and each picture asked for them (ABI 1.23, D434; with the cap
   // "panel-picture", not granted by default): its key, none for one let go, and its longest side; the texture's id.
   std::vector<std::string> for_panels;
