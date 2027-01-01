@@ -166,10 +166,10 @@ TEST_CASE("surfaces: the panels sit where NPC §10.1 puts them, within the displ
   const GraceUiPanelDesc box = box_panel(kHd);
   CHECK(box.layer == GRACEUI_LAYER_PANEL);
   CHECK((box.flags & GRACEUI_PANEL_TAKES_INPUT) != 0);
-  // Proposal 0012 §3.1: 0.46 W, centred, attached to the bottom edge; 6 rows of 28 px, the hints, the input and the
-  // names: 10 + 168 + 6 + 22 + 6 + 42 + 6 + 24 + 10.
+  // Proposal 0012 §3.1, 0024 §10: 0.35 W, centred, attached to the bottom edge; 6 rows of 28 px, the hints, the input
+  // and the names: 10 + 168 + 6 + 22 + 6 + 42 + 6 + 24 + 10.
   CHECK(box.anchor == GRACEUI_ANCHOR_BOTTOM);
-  CHECK(box.width == doctest::Approx(883));
+  CHECK(box.width == doctest::Approx(672));
   CHECK(box.y == 0);
   CHECK(box_height(6) == doctest::Approx(294));
   CHECK(box.height == doctest::Approx(294));
@@ -178,7 +178,7 @@ TEST_CASE("surfaces: the panels sit where NPC §10.1 puts them, within the displ
   CHECK(hint.y + 26.0f == doctest::Approx(0.68f * 1080).epsilon(0.002));
   // At 4K and a larger Menu size, the same fractions, the heights by the content scale.
   const Display uhd{3840, 2160, 2.4f, 2.4f};
-  CHECK(box_panel(uhd).width == doctest::Approx(1766));
+  CHECK(box_panel(uhd).width == doctest::Approx(1344));
   CHECK(box_panel(uhd).height == doctest::Approx(706));  // 294 × 2.4, rounded up
   CHECK(page_panel(uhd).height > page_panel(kHd).height * 2.3f);
 }
@@ -745,8 +745,8 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   crowd.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   (void)paint_box(crowd, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK_MESSAGE(valid(crowd, panel.width, panel.height, why), why);
-  // At 15 px the fake's glyphs are 7.5 px: the partner and eight watchers fit in the 857 px row, then "+21 more".
-  CHECK(quads_of(crowd, 0.83f) == hints + 8 * (1 + 7) + 1 + std::string("+21more").size());
+  // At 15 px the fake's glyphs are 7.5 px: the partner and six watchers fit in the 646 px row, then "+23 more".
+  CHECK(quads_of(crowd, 0.83f) == hints + 6 * (1 + 7) + 1 + std::string("+23more").size());
   // No one in hearing: no names, and the placeholder says so.
   box.heard_by.clear();
   Painter alone;
@@ -876,10 +876,22 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   // "T", "Speak", the dash and the name: their glyphs with ink.
   CHECK(p.glyphs() == 1 + 5 + 1 + std::string("Lantern-Keeper").size());
+  // Somebody with a menu of their own: its key beside it, and what it does. None unbound.
+  for (const bool up : {false, true}) {
+    Painter both;
+    both.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    paint_hint(both, ff.faces(), kHd, hint, "T", MenuKey{"N", up});
+    CHECK_MESSAGE(valid(both, panel.width, panel.height, why), why);
+    CHECK(both.glyphs() == p.glyphs() + 1 + std::string("Showmenu").size());  // as many letters as "Hide menu"
+    Painter unbound;
+    unbound.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    paint_hint(unbound, ff.faces(), kHd, hint, "T", MenuKey{"", up});
+    CHECK(unbound.glyphs() == p.glyphs());
+  }
   hint.verb = proto::HintVerb::Next;
   Painter n;
   n.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(n, ff.faces(), kHd, hint, "T");
+  paint_hint(n, ff.faces(), kHd, hint, "T", MenuKey{"N", false});
   CHECK(n.glyphs() == std::string("SpeaktoLantern-Keepernext").size());  // no key for "Speak to … next"
   hint.verb = proto::HintVerb::CallOut;
   hint.name = "Castle soldier";
@@ -1612,11 +1624,34 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   }
 }
 
+TEST_CASE("surfaces: the box's size: letters, rows and width together, within the screen (the owner, 2027-01-01)") {
+  const BoxStyle home;
+  CHECK(at_size(kHd, home).content_scale == doctest::Approx(0.75f));  // what was drawn until then is 133 now
+  CHECK(at_size(kHd, home).width == kHd.width);
+  const BoxRect first = box_rect(at_size(kHd, home), home);
+  CHECK(first.width == 672);
+  CHECK(first.height == doctest::Approx(0.75f * box_rect(kHd, home).height).epsilon(0.01));
+  BoxStyle half = home, twice = home;
+  half.size_pct = 50;
+  twice.size_pct = 200;
+  const BoxRect small = box_rect(at_size(kHd, half), half), large = box_rect(at_size(kHd, twice), twice);
+  CHECK(small.width == 336);
+  CHECK(large.width == 1344);  // 0.70 of the screen, and never more
+  CHECK(small.height == doctest::Approx(first.height / 2).epsilon(0.02));
+  CHECK(large.height == doctest::Approx(first.height * 2).epsilon(0.02));
+  twice.width_pct = 70;
+  CHECK(box_rect(at_size(kHd, twice), twice).width == 1344);
+  half.size_pct = 10;  // below its least
+  CHECK(clamped(half).size_pct == 50);
+  CHECK_FALSE(at_home(twice));
+  CHECK(homed(twice).size_pct == 100);
+}
+
 TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centre line, fractions, and where it snaps") {
   const BoxStyle home;
   const BoxRect at_first = box_rect(kHd, home);
-  CHECK(at_first.width == 883);  // 0.46 of 1920, as before
-  CHECK(at_first.left == std::floor((1920 - 883) / 2.0f));
+  CHECK(at_first.width == 672);  // 0.35 of 1920
+  CHECK(at_first.left == std::floor((1920 - 672) / 2.0f));
   CHECK(at_first.top + at_first.height == 1080);
   CHECK(box_panel(kHd, home).x == 0);  // the bottom anchor's offsets: none at first
   CHECK(box_panel(kHd, home).y == 0);
@@ -1630,7 +1665,7 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
   CHECK(tl.left == 0);
   CHECK(tl.top == 0);
   const GraceUiPanelDesc tl_panel = box_panel(kHd, corner);
-  CHECK(tl_panel.x == -std::floor((1920 - 883) / 2.0f));
+  CHECK(tl_panel.x == -std::floor((1920 - 672) / 2.0f));
   CHECK(tl_panel.y == 1080 - tl.height);
   const Display small{1280, 720, 720.0f / 1080.0f, 1.0f};
   BoxStyle right = home;
@@ -1820,7 +1855,7 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   const BoxRect box = box_rect(kHd, home);
   const BoxRect r = sheet_rect(kHd, home);
   CHECK(r.width == 300.0f);
-  CHECK(r.height == 20.0f + 6 * kSheetRowPx + kSheetLinkPx);
+  CHECK(r.height == 20.0f + 7 * kSheetRowPx + kSheetLinkPx);
   CHECK(r.left + r.width == box.left + box.width);
   CHECK(r.top + r.height == box.top - 6.0f);
   BoxStyle high = home;
@@ -1844,26 +1879,29 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   // Its steps, each within the setting's bounds: width and rows by 1, the text by a size, opacity by 5, Times toggled,
   // Reset the first place and size.
   BoxStyle st = home;
-  CHECK(sheet_step(st, 0, 1).width_pct == 47);
-  CHECK(sheet_step(st, 1, -1).rows == 5);
-  CHECK(sheet_step(st, 2, 1).text == TextSize::Large);
-  CHECK(sheet_step(st, 2, -1).text == TextSize::Small);
-  CHECK(sheet_step(st, 3, -1).opacity_pct == 75);
-  CHECK(sheet_step(st, 4, 1).times == !st.times);
-  CHECK(sheet_step(st, 4, -1).times == !st.times);
-  CHECK(sheet_step(st, 6, 1) == st);
+  CHECK(sheet_step(st, 0, 1).size_pct == 105);
+  CHECK(sheet_step(st, 1, 1).width_pct == 36);
+  CHECK(sheet_step(st, 2, -1).rows == 5);
+  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 3, -1).text == TextSize::Small);
+  CHECK(sheet_step(st, 4, -1).opacity_pct == 75);
+  CHECK(sheet_step(st, kSheetTimes, 1).times == !st.times);
+  CHECK(sheet_step(st, kSheetTimes, -1).times == !st.times);
+  CHECK(sheet_step(st, kSheetRows, 1) == st);
+  st.size_pct = kBoxSizePct.lo;
   st.width_pct = kBoxWidthPct.hi;
   st.rows = kBoxRowsRange.lo;
   st.text = TextSize::Large;
   st.opacity_pct = kBoxOpacityPct.hi;
-  CHECK(sheet_step(st, 0, 1).width_pct == kBoxWidthPct.hi);
-  CHECK(sheet_step(st, 1, -1).rows == kBoxRowsRange.lo);
-  CHECK(sheet_step(st, 2, 1).text == TextSize::Large);
-  CHECK(sheet_step(st, 3, 1).opacity_pct == kBoxOpacityPct.hi);
+  CHECK(sheet_step(st, 0, -1).size_pct == kBoxSizePct.lo);
+  CHECK(sheet_step(st, 1, 1).width_pct == kBoxWidthPct.hi);
+  CHECK(sheet_step(st, 2, -1).rows == kBoxRowsRange.lo);
+  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 4, 1).opacity_pct == kBoxOpacityPct.hi);
   st.attach_y = AttachY::Top;
-  CHECK(sheet_step(st, 5, 1) == homed(st));
-  CHECK(at_home(sheet_step(st, 5, 1)));
-  // Its hits: − and + for the four steppers, a button each for Times and Reset, the link only where GraceUI can open
+  CHECK(sheet_step(st, kSheetReset, 1) == homed(st));
+  CHECK(at_home(sheet_step(st, kSheetReset, 1)));
+  // Its hits: − and + for the five steppers, a button each for Times and Reset, the link only where GraceUI can open
   // the page; all within the panel.
   const auto paint = [&](const BoxStyle& s, const SheetView& v, HitMap& hits) {
     const BoxRect sr = sheet_rect(kHd, s);
@@ -1879,13 +1917,13 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   };
   HitMap hits;
   const auto [plain_v, plain_dim, plain_tint, sr] = paint(home, SheetView{}, hits);
-  CHECK(hits.count == 10);
-  for (std::size_t i = 0; i < 4; ++i) {
+  CHECK(hits.count == 12);
+  for (std::size_t i = 0; i < kSheetTimes; ++i) {
     CHECK(hits.find(HitKind::SheetDown, i).has_value());
     CHECK(hits.find(HitKind::SheetUp, i).has_value());
   }
-  CHECK(hits.find(HitKind::SheetRow, 4).has_value());
-  CHECK(hits.find(HitKind::SheetRow, 5).has_value());
+  CHECK(hits.find(HitKind::SheetRow, kSheetTimes).has_value());
+  CHECK(hits.find(HitKind::SheetRow, kSheetReset).has_value());
   CHECK_FALSE(hits.find(HitKind::SheetLink).has_value());
   for (std::size_t i = 0; i < hits.count; ++i) {
     const Hit& h = hits.hits[i];
@@ -1897,7 +1935,7 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   }
   // Each row's hits lie in its row, top to bottom.
   CHECK(hits.find(HitKind::SheetUp, 0)->y1 <= hits.find(HitKind::SheetUp, 1)->y0);
-  CHECK(hits.find(HitKind::SheetRow, 4)->y1 <= hits.find(HitKind::SheetRow, 5)->y0);
+  CHECK(hits.find(HitKind::SheetRow, kSheetTimes)->y1 <= hits.find(HitKind::SheetRow, kSheetReset)->y0);
   CHECK(plain_dim == 0);  // the defaults are at no bound
   CHECK(plain_tint == 0);
   // At its bounds a step's button is dimmed; the pointer over one tints it; the ring where the keys moved the focus.

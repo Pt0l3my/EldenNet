@@ -346,7 +346,7 @@
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When the game's list is left to you · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -381,7 +381,7 @@
       {
         "paragraph": [
           {
-            "text": "EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you choose. It reads the game and never changes it, and works only offline, alone in your own world."
+            "text": "EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you choose. It reads the game, changes nothing in it unless you turn on a switch that says it does, and works only offline, alone in your own world."
           }
         ]
       },
@@ -583,7 +583,7 @@
           ],
           [
             {
-              "text": "EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves."
+              "text": "EldenNet reads the game and changes nothing in it, unless you turn on a switch that says it does. It never edits your saves."
             }
           ]
         ],
@@ -4159,7 +4159,7 @@
             "value": "memory.search_model = \"bigger\""
           },
           {
-            "label": "The other 103",
+            "label": "The other 107",
             "value": "As shipped"
           }
         ],
@@ -4232,7 +4232,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nChanged by you:\nmemory.search_model = \"bigger\"\nThe other 103: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nChanged by you:\nmemory.search_model = \"bigger\"\nThe other 107: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "search.model": {

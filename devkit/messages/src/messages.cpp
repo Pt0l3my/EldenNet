@@ -376,7 +376,7 @@ ChoicesFound choices_of(Fields& f, std::string_view body, std::optional<Broken>&
   };
   if (const json* const lists = f.up_to(f.next("lists"), kMostLists); lists != nullptr) {
     for (const json& one : *lists) {
-      if (!one.is_array() || one.size() != 4 || !one[1].is_boolean()) {
+      if (!one.is_array() || one.size() != 5 || !one[1].is_boolean()) {
         f.wrong(Broken::Fields);
         break;
       }
@@ -386,6 +386,7 @@ ChoicesFound choices_of(Fields& f, std::string_view body, std::optional<Broken>&
       l.says = f.perhaps(&one[2]);
       if (l.says && !l.box) f.wrong(Broken::Range);
       l.words = words(one[3], l.says.has_value());
+      l.mark = f.whole(&one[4], 0, kMost32);
       a.lists.push_back(std::move(l));
     }
   }
@@ -1152,7 +1153,7 @@ std::string bytes_of(const Answer& answer) {
           std::string words;
           for (const auto& l : a.lists) {
             lists.push_back(json::array({name_of(kLists, l.box ? ListKind::Box : ListKind::List), l.first, or_null(l.says),
-                                         l.words.size()}));
+                                         l.words.size(), l.mark}));
             words += l.words;
           }
           for (std::size_t l = 0; l < a.lists.size(); ++l) {

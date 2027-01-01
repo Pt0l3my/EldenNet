@@ -1,0 +1,84 @@
+# b217: thanked for what they gave, or asked of it, somebody knows of it, and never brings it up unasked. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b217-gave-rogier"
+persona = "rogier"
+overrides = "pilot-overrides"
+mock = "b217-gave-rogier.mock.toml"
+
+[world]
+param = 81413
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v9_names_mark"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How are you today?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["your own rapier"]
+
+[[step]]
+do = "say"
+text = "Thank you for your gift."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["your own rapier"]
+
+[[step]]
+do = "say"
+text = "Where do you go from here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_lacks = ["your own rapier"]
+
+[[step]]
+do = "say"
+text = "I carry your rapier now."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["your own rapier"]

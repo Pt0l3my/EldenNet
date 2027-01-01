@@ -20,7 +20,7 @@ text    = "A Tarnished carries flasks of red and blue tears, to close wounds and
   [[entry.part]]
   id      = "seeds"
   topics  = ["golden sapling", "sapling", "golden seed"]
-  text    = "A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry."
+  text    = "A golden seed, found at the small golden saplings by the roads, adds to the flasks a Tarnished can carry."
 
 [[entry]]
 id      = "lore.things.flasks.crystal_tears"
@@ -30,8 +30,8 @@ spoiler = 0
 topics  = ["crystal tear", "crystallised tear", "crystallized tear", "mixed flask", "mix in my flask", "physick", "stone basin"]
 see     = ["lore.things.flasks.tears", "lore.powers.erdtree.tree"]
 src     = ["lore-note:things.flasks.crystal_tears"]
-lexicon = ["Erdtrees"]
+lexicon = ["Erdtrees", "Flask", "Wondrous", "Physick"]
 content = "base"
 drafted = "assisted"
 review  = "B170-things-picked-up"
-text    = "What gathers in the basins by the minor Erdtrees sets slowly into crystal tears. Two of them can be mixed in a flask made for it, for one draught between two rests at a grace."
+text    = "What gathers in the basins by the minor Erdtrees sets slowly into crystal tears. Two of them can be mixed in a flask made for it, the Flask of Wondrous Physick, for one draught between two rests at a grace."

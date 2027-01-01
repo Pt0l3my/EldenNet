@@ -1,7 +1,8 @@
 # About
 
 EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you
-choose. It reads the game and never changes it, and works only offline, alone in your own world.
+choose. It reads the game, changes nothing in it unless you turn on a switch that says it does, and works only
+offline, alone in your own world.
 
 | Part | Version |
 |---|---|

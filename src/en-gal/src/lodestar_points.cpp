@@ -190,6 +190,8 @@ struct PointsSeek::Impl {
     bool walked = false;
     bool speaks = false;  // by its kind, or by a talk that the game has offered with it
     bool past = false;  // of a world that is gone: an object at its address now is another
+    std::uint32_t walks = 0;     // made so far
+    std::uint64_t again_us = 0;  // no walk before this
     std::vector<Kept> kept;
     std::vector<Point> points;
     std::vector<Link> links;
@@ -329,6 +331,11 @@ struct PointsSeek::Impl {
     out.u8(subject);
   }
 
+  // Whether a kind's points are looked for: every kind's, or those the job names.
+  [[nodiscard]] bool named(std::uint32_t kind) const {
+    return o.only_kinds.empty() || std::find(o.only_kinds.begin(), o.only_kinds.end(), kind) != o.only_kinds.end();
+  }
+
   void choose(const proto::GameThread& gt, GuardedReader& reader) {
     const std::uint64_t manager = slot_of(o.image, o.manager_slot);
     const std::uint64_t body = manager != 0 ? pointer(gt, reader, manager + o.main_player_word) : 0;
@@ -352,6 +359,10 @@ struct PointsSeek::Impl {
     std::vector<const Near*> by;
     for (const Near& one : near) {
       if (one.at == 0 || one.at == body || one.dead || !(one.distance <= kNearTo)) continue;
+      if (!named(one.param)) {
+        learn_class(gt, reader, one.at);
+        continue;
+      }
       by.push_back(&one);
     }
     std::sort(by.begin(), by.end(), [](const Near* a, const Near* b) { return a->distance < b->distance; });
@@ -368,7 +379,7 @@ struct PointsSeek::Impl {
       }
     }
     for (const Near& one : near) {
-      if (one.param < kPeople && !(one.distance < 0)) continue;
+      if (o.only_kinds.empty() ? one.param < kPeople && !(one.distance < 0) : !named(one.param)) continue;
       for (Subject& s : subjects) {
         if (!s.past && s.body == one.at && s.handle == one.handle) s.speaks = true;
       }
@@ -530,6 +541,12 @@ struct PointsSeek::Impl {
     const std::uint32_t how = next < nodes.size() ? 2u : capped ? 0u : 1u;
     std::vector<std::uint8_t> wanted(nodes.size(), 0);
     const std::vector<Owned> all = owners();
+    if (all.size() < o.few_points && ++s.walks < kMostWalks) {  // hardly there yet: nothing is told of this walk
+      s.again_us = now_us + kAgainUs;
+      ++f.left;
+      walking = kEmpty;
+      return;
+    }
     for (const Owned& one : all) wanted[one.node] = wanted[one.second] = 1;
     std::vector<std::uint32_t> first_other(nodes.size(), 0);
     std::sort(others.begin(), others.end(), [](const Other& a, const Other& b) { return a.node < b.node; });
@@ -626,7 +643,9 @@ struct PointsSeek::Impl {
         return s.slot == 0 ? 0 : s.speaks ? 1 : 2;
       };
       for (const Slot& slot : slots) {
-        if (slot.subject == kEmpty || subjects[slot.subject].walked || slot.still < kStillLooks) continue;
+        if (slot.subject == kEmpty || slot.still < kStillLooks) continue;
+        const Subject& s = subjects[slot.subject];
+        if (s.walked || now_us < s.again_us || (s.slot == 0 && !o.only_kinds.empty())) continue;
         if (first == nullptr || turn(slot) < turn(*first)) first = &slot;
       }
       if (first == nullptr) return;

@@ -28,8 +28,8 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
 
   [[entry.part]]
   id      = "fire"
-  topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "what is burning", "what burns", "these fires"]
+  topics  = ["red soldiers", "soldiers in red", "burn the rot", "burn it back", "burning the rot", "why do they burn"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "burn the", "burn it", "what is burning", "what burns", "these fires"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
@@ -40,8 +40,8 @@ id      = "lore.places.caelid.swamp"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid", "heart of aeonia", "inner aeonia"]
-near    = ["swamp", "mire", "lake"]
+topics  = ["swamp of aeonia", "great swamp", "aeonia", "heart of caelid", "heart of aeonia", "inner aeonia"]
+near    = ["swamp", "mire", "lake", "lake of rot"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
 lexicon = ["Swamp", "Aeonia"]
@@ -64,7 +64,7 @@ id      = "lore.places.caelid.sellia"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
+topics  = ["sellia", "town of sorcery", "sealed town"]
 near    = ["town", "village"]
 see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
 src     = ["lore-note:places.caelid.sellia"]
@@ -125,7 +125,7 @@ subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle", "chamber outside the plaza"]
-near    = ["castle"]
+near    = ["castle", "into the castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
 lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]
@@ -189,13 +189,14 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
+lexicon = ["Colosseum"]
 near    = ["arena", "big jar", "giant jar"]
 see     = ["lore.customs.war.arenas"]
 src     = ["lore-note:places.caelid.arena"]
 content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
-text    = "Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof."
+text    = "Before the Caelid Colosseum, the arena in the north of Caelid, sits a jar of huge size, and whoever greets it is put to the proof."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]
@@ -220,13 +221,29 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["gaol cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Gaol", "Cave", "Fort", "Gael"]
-  text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.gaol_duellist')"]
+    spoiler = 1
+    text    = "The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east of Fort Gael, and it is full of cells."
 
   [[entry.part]]
   id      = "crystal_tunnel"
   topics  = ["sellia crystal tunnel"]
   lexicon = ["Sellia", "Crystal", "Tunnel"]
-  text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.sellia_star_beast')"]
+    spoiler = 1
+    text    = "The beast that came down with a star is gone from the bottom of the Sellia Crystal Tunnel. The tunnel is a mine in the rock near Sellia, and miners still cut crystal there beside creatures of the rot."
 
   [[entry.part]]
   id      = "caelem"
@@ -271,7 +288,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["minor erdtree catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Minor", "Erdtree", "Catacombs", "Caelid"]
-  text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.lesser_tree_cats')"]
+    spoiler = 1
+    text    = "The two great stone cats are gone from the last hall of the Minor Erdtree Catacombs. The catacombs lie under Caelid's lesser Erdtree, and imps live in them."
 
   [[entry.part]]
   id      = "war_dead"

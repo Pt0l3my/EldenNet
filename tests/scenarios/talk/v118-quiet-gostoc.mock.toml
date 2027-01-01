@@ -1,0 +1,23 @@
+# The replies of v118-quiet-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "And to you, and to you. Mind the loose step."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Taller from down here, I always say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "This and that. Whatever's asked."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That it's a big old place, and draughty."
+first_token_ms = 600
+chunk_ms = 40

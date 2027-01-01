@@ -27,6 +27,7 @@ class TalkMachines {
   explicit TalkMachines(const Talk& talk);
 
   [[nodiscard]] std::optional<std::uint32_t> of(const Talk::Call& c) const;  // in talk.machines()
+  [[nodiscard]] std::optional<std::uint32_t> numbered(std::int64_t number) const;  // likewise, by its own number
   [[nodiscard]] std::uint32_t calls() const noexcept { return calls_; }      // of one machine by another
   [[nodiscard]] std::uint32_t lost() const noexcept { return lost_; }        // of them, those that find none
 

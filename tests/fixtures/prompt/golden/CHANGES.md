@@ -5,6 +5,12 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-28 `pilot_start` fnv1a64:2be1e4219ed8bfb7: a seller's list begins with where a price stands, so that none is made
+  up (V122).
+- 2026-12-28 `pilot_start` fnv1a64:b3d7a63d53b481cc: Kalé sells to those who come for his goods, and no longer turns an
+  unwanted question toward trade (V119).
+- 2026-12-28 `pilot_middle` fnv1a64:857be7e03f8073d6: the same.
+- 2026-12-28 `pilot_late` fnv1a64:43edaea0b0cc3b39: the same.
 - 2026-12-27 `pilot_start` fnv1a64:a3ee7853c0d21075: the task asks for the spoken words "on a new line" after the
   Recall line, for the smaller model at times ran on without one (V113).
 - 2026-12-27 `pilot_middle` fnv1a64:dfbb286ca76f7b69: the same.

@@ -88,14 +88,19 @@ LIBRARY = "eldennet-devkit.dll"
 LIBRARY_FOLDER = "EldenNet-Devkit-Library"
 LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 TRIAL = "eldennet-trial.dll"  # the file that writes (O268): in the package of the trials alone
+HAND = "eldennet-hand.dll"  # the file that turns people (O261)
 READER = "eldennet-devkit.exe"  # the devkit's reader, a process of its own: the trials' package asks it for a silent sound
 TRIAL_FOLDER = "EldenNet-Trial"
 TRIAL_WORDS = tuple(w.encode(e) for w in ("eldennet-trial", "EldenNetTrial_Open") for e in ("ascii", "utf-16-le"))
 
 
 def of_trials(name, data):
-    """Whether a file is the one that writes, or a program that knows it: its name or its export in the bytes."""
-    return name.lower().endswith(TRIAL) or (name.lower().endswith((".dll", ".exe")) and any(w in data for w in TRIAL_WORDS))
+    """Whether a file is the one that writes, or a program that knows it: its name or its export in the bytes.
+
+    eldennet-hand.dll names it for one thing alone: to open nothing where it is loaded, so that never two write in one
+    game (src/en-hand/win/dll.cpp). Its export, which every program that uses it asks for, stands in no hand."""
+    words = TRIAL_WORDS[2:] if name.lower().endswith(HAND) else TRIAL_WORDS
+    return name.lower().endswith(TRIAL) or (name.lower().endswith((".dll", ".exe")) and any(w in data for w in words))
 
 
 def fail(text):
@@ -498,17 +503,24 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-compass.cmd", "p70-compass", False),
+    ("1-visit.cmd", "p77-visit", False),
+    ("2-compass.cmd", "p77-compass", False),
+    ("3-steps.cmd", "p77-steps", False),
 ]
-# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 72's (the yes of
-# 2026-12-27 for one person more): package 69's change, on lines that end in a question with two answers.
+# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 75's (the owner's
+# "Allow compass test" of 2026-12-28): the compass put away for ten seconds by its own switch, and put back.
 TRIAL_JOBS = [
-    ("1-choice.cmd", "p72-choice", False),
+    ("1-compass.cmd", "p75-compass", False),
 ]
-# Package 71's (the yes of 2026-12-27 for one more person: lines that go over into a list), package 69's (the yes of the
+# Package 74's (the owner's "Try turning people" of 2026-12-27: one person's body turned to the player and back), package
+# 72's (the yes of 2026-12-27 for one person more: package 69's change, on lines that end in a question with two
+# answers), package 71's (the yes of 2026-12-27 for one more person: lines that go over into a list), package 69's (the yes of the
 # same day: one person's voice led to a silent sound of the game's own, which the devkit's reader looks up), package 67's two that write (of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the
 # harness still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
 TRIAL_PROOF_JOBS = [
+    ("1-walk.cmd", "p74-walk", False),
+    ("1-turn.cmd", "p74-turn", False),
+    ("1-choice.cmd", "p72-choice", False),
     ("1-list.cmd", "p71-list", False),
     ("1-mute.cmd", "p69-mute", False),
     ("1-save.cmd", "p67-save", False),
@@ -517,10 +529,13 @@ TRIAL_PROOF_JOBS = [
     ("2-save.cmd", "p66-save", False),
     ("3-talk.cmd", "p66-talk", False),
 ]
-# The jobs of packages 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# The jobs of packages 73, 70, 68 and 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7). And package 67's that only read, which went with the
 # trials.
 PROOF_JOBS = [
+    ("1-list.cmd", "p73-list", False),
+    ("2-question.cmd", "p73-question", False),
+    ("1-compass.cmd", "p70-compass", False),
     ("1-voice.cmd", "p67-voice", False),
     ("1-miriel.cmd", "p65-miriel", False),
     ("2-rennala.cmd", "p65-rennala", False),

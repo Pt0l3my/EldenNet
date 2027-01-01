@@ -51,19 +51,52 @@ GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiP
 
 TEST_CASE("beside: the screen shows when the player asked for it") {
   proto::PersonMenu m = lampwright();
-  const auto all = [&](bool held) {
-    return std::vector<bool>{beside::shows(When::Near, m, held), beside::shows(When::Talk, m, held),
-                             beside::shows(When::Key, m, held), beside::shows(When::Never, m, held)};
+  const auto all = [&](std::optional<bool> asked) {
+    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Talk, m, asked),
+                             beside::shows(When::Key, m, asked), beside::shows(When::Never, m, asked)};
   };
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // some way off, and no key
+  CHECK(all({}) == std::vector<bool>{false, false, false, false});  // some way off, and no key
   CHECK(all(true) == std::vector<bool>{true, true, true, false});
   m.at_hand = true;
-  CHECK(all(false) == std::vector<bool>{true, false, false, false});
+  CHECK(all({}) == std::vector<bool>{true, false, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // put away by the key
   m.at_hand = false;
   m.talking = true;
-  CHECK(all(false) == std::vector<bool>{true, true, false, false});
+  CHECK(all({}) == std::vector<bool>{true, true, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false, false});
   m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
+  CHECK(all({}) == std::vector<bool>{true, true, true, false});
   CHECK(all(false) == std::vector<bool>{true, true, true, false});
+  m.covered = true;  // and the game's own menu
+  CHECK(all(true) == std::vector<bool>{false, false, false, false});
+}
+
+TEST_CASE("beside: the key shows it and puts it away, for as long as the person is there") {
+  beside::Asked key;
+  std::optional<proto::PersonMenu> m;
+  key.press(false);  // nobody there
+  key.look(m, 1000);
+  CHECK_FALSE(key.asked());
+  m = lampwright();
+  key.look(m, 1100);
+  CHECK_FALSE(key.asked());
+  key.press(false);
+  CHECK(key.asked() == true);
+  key.press(true);
+  CHECK(key.asked() == false);
+  key.press(false);
+  key.look(std::nullopt, 1200);  // their list read again
+  key.look(std::nullopt, 1200 + beside::Asked::kGoneMs - 200);
+  CHECK(key.asked() == true);
+  key.look(m, 1200 + beside::Asked::kGoneMs - 150);
+  CHECK(key.asked() == true);
+  key.look(std::nullopt, 60'000);  // walked off
+  key.look(m, 60'100);
+  CHECK_FALSE(key.asked());
+  key.press(false);
+  m->body = proto::ChrHandle{8};  // somebody else
+  key.look(m, 60'200);
+  CHECK_FALSE(key.asked());
 }
 
 TEST_CASE("beside: the list has the name over what they can be asked, within GraceUI's limits") {
@@ -85,11 +118,34 @@ TEST_CASE("beside: the list has the name over what they can be asked, within Gra
   CHECK(nlohmann::json::parse(beside::list_of(m))["title"] == eighty.substr(0, 79 * 2) + "\u2026");
 }
 
+TEST_CASE("beside: the goods get a button where the game's own page may be opened, and the row pressed is a good's") {
+  const std::string goods = R"({"choose":false,"rows":[{"id":"g105","label":"Brass lamp"}],"title":"Wares"})";
+  const auto list = nlohmann::json::parse(beside::to_buy(goods));
+  CHECK_FALSE(list.contains("choose"));
+  CHECK(list["press"] == "Buy in the shop");
+  CHECK(list["press"].get<std::string>().size() <= 24);  // GraceUI's most
+  CHECK(list["rows"][0]["id"] == "g105");
+  CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
+  // Goods that fill a list whole keep it: without a button rather than refused.
+  const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";
+  REQUIRE(full.size() <= GRACEUI_LIST_BYTES_MAX);
+  CHECK(beside::to_buy(full) == full);
+  CHECK(beside::good_of("g105") == 105u);
+  CHECK(beside::good_of("g0") == 0u);
+  for (const char* no : {"", "g", "e1", "105", "g1x", "g-1", "g99999999999"}) {
+    CAPTURE(std::string(no));
+    CHECK_FALSE(beside::good_of(no));
+  }
+}
+
 TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's of the same frame") {
   const proto::RenderFeed f = feed_at(42);
   const auto p = beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f});
   REQUIRE(p);
   CHECK(p->size == sizeof(GraceUiPlace));
+  CHECK(p->object_size == 1.0f);  // as large as they are, near and far
+  CHECK(beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 0.5f})->object_size ==
+        0.5f);  // the player's size for it
   CHECK(p->frame == 42);
   CHECK(p->camera[0] == 5.0f);
   CHECK(p->camera_right[2] == 1.0f);

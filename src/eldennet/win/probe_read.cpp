@@ -2889,6 +2889,21 @@ class Round {
       const auto at = discovery_->address(item);
       return at && *at >= base ? static_cast<std::uint32_t>(*at - base) : 0;
     };
+    // How a body moves is kept at every look for as long as it goes on: its heading twice, its place, and the number of
+    // what it does. (Any other word that changes at nearly every look is told at every tenth alone from then on.)
+    const auto bound = [&](roles::Fld f) { return discovery_->bound().field(f); };
+    const auto keep_moves = [&](std::uint32_t part, std::uint32_t span) {
+      const auto at = static_cast<std::uint32_t>(o.roots.size() - 1);
+      const auto keep = [&](roles::Fld holder, roles::Fld f, std::uint32_t least) {
+        const en::gal::FieldLayout *in = bound(holder), *word = bound(f);
+        if (in == nullptr || word == nullptr || in->off != part * 8) return;
+        const std::uint32_t size = std::max<std::uint32_t>(word->size, least);
+        if (word->off + size <= span) o.keep.push_back({at, word->off, size});
+      };
+      keep(roles::Fld::PartsMotion, roles::Fld::Turns, 0x20);
+      keep(roles::Fld::PartsMotion, roles::Fld::Pos, 12);
+      keep(roles::Fld::PartsAnimation, roles::Fld::AnimationNumber, 4);
+    };
     job_watch_roots_.assign(job_->watches.size(), {});
     for (std::size_t i = 0; i < job_->watches.size(); ++i) {
       const job::Watch& watch = job_->watches[i];
@@ -2944,6 +2959,7 @@ class Round {
             if (o.roots.size() < Tape::kMaxRoots) {
               o.roots.push_back({Tape::kPart, 0, 0, p, 0, watch.span, depth, share,
                                  depth != 0 && !watch.part ? Tape::kHotSelf : hot});
+              keep_moves(p, watch.span);
             }
           }
           break;
@@ -2959,6 +2975,7 @@ class Round {
               if (watch.part ? *watch.part != p : alone) continue;
               o.roots.push_back({Tape::kNearPart, 0, 0, slot, p, watch.span, depth, share,
                                  depth != 0 && !watch.part ? Tape::kHotSelf : hot});
+              keep_moves(p, watch.span);
             }
           }
           break;
@@ -3028,8 +3045,9 @@ class Round {
                 .num("marks", marks_seen_));
       }
     }
+    if (!job_->uses.empty() && !uses_told_ && image_ != nullptr) tell_uses();
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
-    if (job_->turns && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
+    if ((job_->turns || job_->marker.from != 0) && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
     if (job_->talk_words && words_ == nullptr) {
       words_ = new lodestar::WordsProof();  // lives for the process
       body_->set_words(words_);
@@ -3092,27 +3110,69 @@ class Round {
         o.reach = lodestar::PointsSeek::kWideReach;
         o.highest = lodestar::PointsSeek::kWideHighest;
       }
+      o.only_kinds = job_->points_of;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
       points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
       for (std::uint32_t m = 0; m < marks_seen_; ++m) points_->mark();
       body_->set_points(points_);
     }
-    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from),
+    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from)
+            .num("of", job_->points_of.size()),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
+  // Which of the game's functions use the places a job names (lodestar.hpp's uses()): into the log alone, a line for each
+  // function and one for each place it reaches. Read once, on this thread; nothing is run and nothing is hooked.
+  void tell_uses() {
+    static constexpr std::array<std::string_view, 4> kHow{"reads", "writes", "changes", "address"};
+    static constexpr std::array<std::string_view, lodestar::Function::kKinds> kKind{"together", "sets", "part"};
+    if (uses_ == nullptr) {
+      const std::uint64_t began = s_.sys->now_us();
+      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses));  // lives for the process
+      Line all("read");
+      all.word("stage", "uses").num("places", job_->uses.size());
+      for (std::size_t k = 0; k < kKind.size(); ++k) all.num(kKind[k], uses_->met[k]);
+      log(all.num("told", uses_->functions.size()).num("ms", (s_.sys->now_us() - began) / 1000));
+      return;
+    }
+    // Some lines at a look: the log has room for 512 that wait to be written, and drops what comes when it is full.
+    for (int lines = 0; lines < kUsesLines && uses_next_ < uses_->functions.size(); ++lines) {
+      const lodestar::Function& f = uses_->functions[uses_next_];
+      const std::size_t row = uses_row_++;
+      if (row == 0) {
+        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0)
+                .num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more).num("calls", f.calls)
+                .num("callers", f.callers.size()));
+      } else if (row <= f.uses.size()) {
+        const lodestar::Use& u = f.uses[row - 1];
+        log(Line("read").word("stage", "use").hex("fn", f.at).hex("place", u.offset).word("how", kHow[u.how]).num("size", u.size));
+      } else {
+        log(Line("read").word("stage", "caller").hex("fn", f.at).hex("from", f.callers[row - 1 - f.uses.size()]));
+      }
+      if (uses_row_ <= f.uses.size() + f.callers.size()) continue;
+      ++uses_next_;
+      uses_row_ = 0;
+    }
+    if (uses_next_ < uses_->functions.size()) return;
+    uses_told_ = true;
+    log(Line("read").word("stage", "uses_told").num("told", uses_next_));
+  }
+
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
-  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so.
+  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so. For a
+  // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading.
   void make_turns() {
     turns_tried_ = true;
     namespace roles = en::gal::roles;
+    const bool marker = job_->marker.from != 0 && !job_->turns;  // (beside the view's search: a switch's, after it)
     const std::uint64_t base = s_.sys->module_base();
     const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
                menus = discovery_->address(roles::Item::Menus);
     const en::gal::FieldLayout *sheet = discovery_->bound().field(roles::Fld::SavePlayerData),
                                *heading = discovery_->bound().field(roles::Fld::CompassHeading);
-    const bool made = save && *save >= base && hud && *hud >= base && sheet != nullptr && heading != nullptr && image_ != nullptr;
+    const bool made = save && *save >= base && sheet != nullptr && image_ != nullptr &&
+                      (marker ? menus && *menus >= base : hud && *hud >= base && heading != nullptr);
     if (made) {
       lodestar::TurnSeek::Options o;
       o.image = &s_.sys->image();
@@ -3122,8 +3182,22 @@ class Round {
         if ((part.characteristics & en::gal::kSectionWrite) == 0 || (part.characteristics & en::gal::kSectionExecute) != 0) continue;
         o.data.push_back({part.rva, part.mapped_size()});
       }
-      o.roots = {static_cast<std::uint32_t>(*hud - base), menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0};
-      o.heading_at = heading->off;
+      const std::uint32_t desk = menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0;
+      if (marker) {
+        o.roots = {desk, 0};
+        o.root_spans = {o.root_spans[1], 0};
+        o.marker = {job_->marker.from, job_->marker.at};
+      } else {
+        o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
+        o.heading_at = heading->off;
+        o.place = job_->place;
+        o.after = {job_->marker.from, job_->marker.at};
+        if (o.place[0] != 0) {
+          // Every object met is looked into: round 69 read a fifth of a million of them in 18 s.
+          o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
+          o.walk_most_us = 180'000'000;
+        }
+      }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
@@ -3132,7 +3206,7 @@ class Round {
       for (std::uint32_t m = 0; m < marks_seen_; ++m) turns_->mark();
       body_->set_turns(turns_);
     }
-    log(Line("read").word("stage", "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
+    log(Line("read").word("stage", marker ? "marker" : "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
@@ -4062,6 +4136,9 @@ class Round {
       for (std::size_t i = 0; layout_watch_ != nullptr && i < fields.size(); ++i) fields[i] = layout_watch_->moved(i);
       facts.fields = fields;
       facts.fields_by = read.looks_by;
+#if EN_TRIAL
+      if (trials_ != nullptr) facts.idle = trials_->found().idle();
+#endif
       word = en::shell::job_verdicts(*job_, facts);
       // The survey's own result, which is no step's: told on the log at each of its passes.
       if (tables_ != nullptr) {
@@ -4219,8 +4296,27 @@ class Round {
           LogLevel::Warn);
       return;
     }
+    tell_imports();
     layout_ = new en::gal::Discovery(std::move(*found));  // lives for the process
     layout_ms_ = since_ms() - t0;
+  }
+
+  // By which of Windows' functions the game may ask for the keyboard beside DirectInput: whether each of five stands in
+  // its import tables, yes or no, in one line of the log (Engine's K1396). "no" is no proof: a program can look a
+  // function up itself.
+  void tell_imports() {
+    static constexpr std::array<std::string_view, 5> kAsked = {"GetKeyState", "GetAsyncKeyState", "GetKeyboardState",
+                                                                "RegisterRawInputDevices", "GetRawInputData"};
+    const auto in = en::gal::find_imports(gated_->image, s_.sys->image(), kAsked);
+    Line line("read");
+    line.word("stage", "imports").flag("read", in.has_value());
+    if (in) {
+      const auto has = [&](unsigned i) { return (in->found >> i & 1u) != 0; };
+      line.num("modules", in->modules).num("functions", in->functions).num("unread", in->unread)
+          .flag("key_state", has(0)).flag("async_key_state", has(1)).flag("keyboard_state", has(2))
+          .flag("raw_register", has(3)).flag("raw_data", has(4));
+    }
+    log(line, LogLevel::Info);
   }
 
   void prepare_backend() {
@@ -5448,6 +5544,9 @@ class Round {
       }
       write_tape();  // the tape's new bytes, twice a second
 #if EN_TRIAL
+      if (trials_ != nullptr && trials_->struck()) {
+        log(Line("read").word("stage", "trial_stopped").word("by", "key").num("mark", marks_seen_), LogLevel::Warn);
+      }
       if (trials_ != nullptr && trials_->ask(since_ms())) {
         const Trials::Silence said = trials_->silence();
         log(Line("read").word("stage", "silence").word("how", said.how).word("why", said.why.empty() ? "none" : said.why).num("starts", said.starts)
@@ -5725,6 +5824,10 @@ class Round {
   lodestar::TurnSeek* turns_ = nullptr;  // the compass's job (O280): the numbers that turn with the view
   bool turns_tried_ = false;
   Written turns_written_{L"lodestar-turns.bin", "turns", {}};
+  static constexpr int kUsesLines = 32;
+  lodestar::UsesFound* uses_ = nullptr;
+  std::size_t uses_next_ = 0, uses_row_ = 0;  // the function told of now, and which of its lines comes next
+  bool uses_told_ = false;
   bool points_tried_ = false;                       //   and whether its making was tried (once)
   lodestar::WordsProof* words_ = nullptr;           // a job's talk_words
   std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log

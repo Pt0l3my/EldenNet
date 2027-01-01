@@ -142,7 +142,9 @@ struct Surroundings {
   bool native_near = false;    // native, and not a line called out from beyond 8 m: what keeps the key (§5.8)
   bool native_called = false;  // native, as a line alone: no pop-up, no talk camera, no menu (after S3)
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
-  bool hud_off = false;      // the game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too
+  // The game shows no HUD at all, as in a filmed scene (scene.hpp): the toasts wait too. Not so under a talk's list,
+  // which has no HUD either: what we say of that list is for then.
+  bool hud_off = false;
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
@@ -212,6 +214,10 @@ struct ConversationWorld {
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step
   bool memory_changed = false;  // the player takes away or words anew what the open talk rests on: it ends
+  // With whom a talk of the game's own runs that the player asked for (talk_watch.hpp), by our box (way_in.hpp) or by
+  // the game's key: ours with them ends at once. Neither the HUD nor a line tells it alone: a line called out reads as
+  // the first of a talk does, and a list hides the HUD and has no speaker.
+  std::optional<proto::ChrHandle> begun;
   const Directory* cast = nullptr;         // the personas; null before content is loaded
   const Predicates* predicates = nullptr;  // for the stages' `when`
   PredicateFacts facts;
@@ -346,9 +352,10 @@ struct CallNote {
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
-  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
-  // lines of the game's own that the prompt carries (proposal 0017), and `titles` the entries of the persona's own list
-  // (O285), so that no file of ours takes them.
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. WordRead (B200): the same
+  // of another word, typed with a slip; for the page alone. Sent: `text` holds the lines of the game's own that the
+  // prompt carries (proposal 0017), and `titles` the entries of the persona's own list (O285), so that no file of ours
+  // takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -360,6 +367,7 @@ struct CallNote {
     CallOut,
     Shown,
     NameRead,
+    WordRead,
   };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
@@ -369,7 +377,7 @@ struct CallNote {
   std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
                                  // Sent: the game's own lines in the prompt
-  std::string name{};            // NameRead: the name
+  std::string name{};            // NameRead and WordRead: what it was read as
   std::vector<std::string> titles{};  // Sent: the entries of the persona's own list that the prompt holds
 
   friend bool operator==(const CallNote&, const CallNote&) = default;

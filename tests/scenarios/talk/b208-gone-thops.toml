@@ -1,0 +1,105 @@
+# thops: what is told of a place whose keeper is beaten (B208; docs/lore/reviews/B208 on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b208-gone-thops"
+persona = "thops"
+overrides = "pilot-overrides"
+mock = "b208-gone-thops.mock.toml"
+
+[world]
+param = 81427
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b208_lake_after"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is in Stillwater Cave?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["who held the far end"]
+prompt_lacks = ["holds the far end"]
+
+[[step]]
+do = "say"
+text = "What is in the Academy Crystal Cave?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["The warriors made of crystal who guarded the Academy Crystal Cave are gone"]
+prompt_lacks = ["stand guard"]
+
+[[step]]
+do = "say"
+text = "What is in the Raya Lucaria Crystal Tunnel?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["The warrior made of crystal is gone"]
+prompt_lacks = ["guards the deepest part"]
+
+[[step]]
+do = "say"
+text = "What is in the Road's End Catacombs?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["The snail that called up shades"]
+prompt_lacks = ["calls up shades"]
+
+[[step]]
+do = "say"
+text = "What is in the Cliffbottom Catacombs?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["The great stone cat is gone"]
+prompt_lacks = ["guards the last hall"]

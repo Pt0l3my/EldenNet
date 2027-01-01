@@ -118,7 +118,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
                                             "voice.try", "voice.folder", "voice.hear", "voice.remove",
                                             "voice.add", "search.fetch", "search.stop", "search.remove"});
   CHECK(pages["file_commands"] == json{"voice.add"});  // a sound file of the player's own (O277)
-  CHECK(pages["minor"] == 44);  // the floor's (GraceUI 0.2.190, D511), on 1.43's to 1.8's marks
+  CHECK(pages["minor"] == 45);                         // the floor's (GraceUI 0.2.201, D543), on 1.44's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }

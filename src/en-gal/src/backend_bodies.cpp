@@ -214,7 +214,78 @@ std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, 
   const auto now = speech ? speech->u64(looks) : std::nullopt;
   if (!now) return std::nullopt;
   return LookPlace{*h, at + handle->off, speech_at, parts_at + speech_word->off, *now, speech_at + looks->off,
-                   self_handle_seen_};
+                   self_handle_seen_, chr->bit(b_.field(Fld::ChrDead)).value_or(false)};
+}
+
+std::optional<ErBackend::TurnPlace> ErBackend::turn_place(const GameThread& gt, std::uint64_t at) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_word = b_.field(Fld::ChrParts);
+  const FieldLayout* const motion_word = b_.field(Fld::PartsMotion);
+  const FieldLayout* const pos = b_.field(Fld::Pos);
+  const FieldLayout* const turns = b_.field(Fld::Turns);
+  for (const FieldLayout* f : {handle, parts_word, motion_word, pos, turns}) {
+    if (f == nullptr || f->is_far) return std::nullopt;
+  }
+  // Two headings stand in either part, each of four floats.
+  const auto two = [](const FieldLayout& f) { return f.len == 2 && f.stride == sizeof(float) * 4; };
+  if (!two(*turns)) return std::nullopt;
+  const auto chr = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+  const std::uint64_t parts_at = chr ? chr->ptr(parts_word).value_or(0) : 0;
+  const auto h = chr ? chr->u64(handle) : std::nullopt;
+  if (!h || !plausible(parts_at)) return std::nullopt;
+  const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
+  if (!parts) return std::nullopt;
+  TurnPlace out;
+  out.handle = *h;
+  out.motion = parts->ptr(motion_word).value_or(0);
+  out.motion_at = parts_at + motion_word->off;
+  out.animation = animation_of(gt, *parts);
+  if (!plausible(out.motion)) return std::nullopt;
+  const auto motion = object(gt, Group::World, Cls::Motion, out.motion, kMotion, nullptr, false);
+  if (!motion) return std::nullopt;
+  for (std::size_t i = 0; i < 3; ++i) {
+    out.pos[i] = motion->f32(pos, i).value_or(NAN);
+    if (!std::isfinite(out.pos[i])) return std::nullopt;
+  }
+  // (A body without the copies has noughts in their place: round 67, White Mask Varre.)
+  const auto take = [&](std::uint64_t place) {
+    const auto is = reader_.copy<std::array<float, 4>>(gt, Group::World, place);
+    if (!is || !std::all_of(is->begin(), is->end(), [](float x) { return std::isfinite(x); })) return false;
+    const float whole = (*is)[0] * (*is)[0] + (*is)[1] * (*is)[1] + (*is)[2] * (*is)[2] + (*is)[3] * (*is)[3];
+    if (std::abs(whole - 1.0f) > 0.01f) return false;  // no heading
+    out.at[out.copies] = place;
+    out.is[out.copies++] = *is;
+    return true;
+  };
+  if (!take(out.motion + turns->off) || !take(out.motion + turns->off + turns->stride)) return std::nullopt;
+  // The copies in the other part, where the layout and the body have them: both or neither.
+  const FieldLayout* const copies_word = b_.field(Fld::PartsTurnCopies);
+  const FieldLayout* const copied = b_.field(Fld::TurnsCopied);
+  if (copies_word == nullptr || copied == nullptr || !two(*copied)) return out;
+  const auto part = reader_.copy<std::uint64_t>(gt, Group::World, parts_at + copies_word->off);
+  if (!part || !plausible(*part)) return out;
+  out.copied = *part;
+  out.copied_at = parts_at + copies_word->off;
+  if (!take(*part + copied->off) || !take(*part + copied->off + copied->stride)) {
+    out.copies = 2;
+    out.copied = out.copied_at = 0;
+  }
+  return out;
+}
+
+std::optional<ErBackend::SwitchPlace> ErBackend::switch_place(const GameThread& gt) {
+  const FieldLayout* const on = b_.field(Fld::CompassOn);
+  const FieldLayout* const cover = b_.field(Fld::CompassCover);
+  const auto slot = d_.address(Item::Hud);
+  if (!slot || on == nullptr || cover == nullptr || on->size != 1 || cover->size != 1) return std::nullopt;
+  const auto inst = reader_.copy<std::uint64_t>(gt, Group::Ui, *slot);
+  if (!inst || !plausible(*inst)) return std::nullopt;
+  const auto hud = object(gt, Group::Ui, Cls::HudLeads, *inst, kHudLeads, nullptr, false);
+  const auto first = hud ? reader_.copy<std::uint64_t>(gt, Group::Ui, *inst) : proto::Expected<std::uint64_t, ReadFault>{};
+  if (!hud || !first || *first == 0) return std::nullopt;
+  const auto is = hud->integer(on), covered = hud->integer(cover);
+  if (!is || !covered) return std::nullopt;
+  return SwitchPlace{*inst, *slot, *first, *inst + on->off, *inst + cover->off, *is, *covered};
 }
 
 bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,

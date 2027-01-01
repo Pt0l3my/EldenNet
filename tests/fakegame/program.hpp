@@ -181,6 +181,17 @@ struct Options {
   // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
   // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
   bool look_emptied = false;
+  // turns (the owner's "Try turning people"): the third character near stands still in the middle of the player's own
+  // small circle, a metre and a half from the player, who is behind them at first and goes a quarter of a metre and more
+  // a second round them between walk_from_s and walk_to_s. Their body has its heading in four places: twice in the
+  // motion part and twice in a part of its own. In each frame the game draws the body, and brings all four up to it:
+  // 1, by the first place; 2, by a heading of its own, which nobody can change; 3, by the last place alone; 4, as 1, and
+  // noughts stand in the part of its own, as in White Mask Varre's (round 67). A line tells how far the body as drawn is
+  // turned from where it stood, at each 15 degrees and when it is back.
+  std::uint32_t turns = 0;
+  // walk_turn (with turns): the player goes round them while they are turned for the Nth time, from an eighth round on and
+  // whenever that is, and is back at the first place soon after; and stands otherwise.
+  std::uint32_t walk_turn = 0;
   // The trials' list of lines (O268), with talk_record. line_sheet: the rows of the lines' sheet have the number of a
   // voice too (at 0x8), and both numbers for the other body (at 0x0 and 0xC); the game reads the row of each line as it
   // begins and tells whether it had a text and a voice, and tells each time the sheet differs from what it was at the
@@ -208,9 +219,32 @@ struct Options {
   // read 0x101 at other times and nothing with family 1, 2 or 3 open; the eight at 0x38 read nothing at other
   // times and five in the upper half with the family's bit in the lower; the number at 0x48 is the family's; the
   // number at 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x80 always (its
-  // number at 0x58 is the family's), at 0x88 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with
-  // family 1 or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5).
+  // number at 0x58 is the family's; at 0x5C all ones with family 1 and one from family 2 on), at 0x88 only with family
+  // 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with family 1 or 2), at 0x108 always (at 0x60 the family's number,
+  // at 0x64 one with family 4 or 5).
   std::vector<std::uint32_t> families;
+  // --talk-windows: the windows of a talk, five numbers each: 1 a list or 2 a question, its lines, the number that is
+  // chosen as it goes, and from when to when it is up, in seconds of the world. In the block at the desk's 0x80: at 0x10
+  // the window's own object, which stays when it has gone and is another for each, at 0x58 one while it is up, at 0x5C
+  // all ones until the choice, whose number stands until the next. Behind the window's 0x80 a list's, behind its 0x40 a
+  // question's: at 0x18 how many lines, at 0x1C the lit one; what stands in the other kind's place can't be that. Its
+  // first word leads to the phrase book's static in the image for a list, and to the lobby warden's for a question. The
+  // HUD's state goes with them, as in the game: nothing shown under a list, a pop-up's under a question.
+  std::vector<std::uint32_t> talk_windows;
+  // --talk-keys: the windows take the keyboard, which the game reads for it once a frame as through DirectInput: Up and
+  // Down move the lit line (a list goes round, a question doesn't), E chooses it. The numbers given are the lines', one
+  // window's after the other's; the one chosen is the lit line's. A window then goes as soon as one is chosen, or after
+  // as long as it was given; the next comes a second and a half after it at the soonest.
+  // --talk-says: what the player types to each window, two seconds after it came up, with Return; "-" for nothing.
+  // --talk-waits: the first of --talk-spans begins by the player's hand alone, when E is pressed while it is offered, at
+  // the soonest six seconds before its time; all that hangs on the talk's clock then comes as much later, or earlier.
+  // With --talk-keys, which reads the key.
+  std::vector<std::uint32_t> talk_keys;
+  std::vector<std::wstring> talk_says;
+  // --talk-turn N,MS: the right mouse button goes down just before the text typed to the Nth window (from 1), moves the
+  // mouse a little, and comes up MS milliseconds later: a player who looks round while their answer is on its way.
+  std::vector<std::uint32_t> talk_turn;
+  bool talk_waits = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
@@ -248,6 +282,31 @@ struct Options {
   // holds the heading and a switch where the layout's leads say (the switch is off while the board's state is not 3), and
   // three pointers behind it lies a strip whose place goes with the heading (CompassStrip's words).
   std::vector<std::uint32_t> view_turns;
+  // compass_switch (with view_turns; package 75): how the game goes about that switch: 0 and 1, it sets it in every frame;
+  // 2, only when what it should be changes (its own menus). With 1 and 2 a byte before it (0x1068) is 1 while a menu of
+  // the game's is up, the strip's clip holds a place of its own in the picture, and a line tells when the compass, drawn
+  // by what the switch held as the frame began, comes and goes.
+  std::uint32_t compass_switch = 0;
+  // compass_menu (with compass_switch): half a second after the compass was put away for the Nth time a menu of the
+  // game's own opens, for a second.
+  std::uint32_t compass_menu = 0;
+  // hud_off (with view_turns; package 77): pairs (from, to, tenths of a second of the world): the HUD is set to Off in the
+  // game's own menu, so its switch is off and what draws the compass is put away with it: one bit of a byte (0x30) and a
+  // share (0x34) in the strip, both of which a menu of the game's own puts away too; and that menu (own_menu) is the
+  // map, by the menu desk's number of what is open.
+  std::vector<std::uint32_t> hud_off;
+  // quick_turns (package 77): pairs (from, to, tenths of a second of the world): the player stands where they are for
+  // the whole run, and in those spans turns on their feet, a little in every frame (kQuickTurn), the second of the two
+  // headings a frame behind; between them the body rests. The part that moves a body then stands in the holder where the
+  // game has it too, the thirteenth word from 0.
+  std::vector<std::uint32_t> quick_turns;
+  // list_marker (package 73): pairs (tenth of a second of the world, line, rising in time): from then on a person's list is
+  // open and its marker stands on that line, 1 to 5; 0: no list; 100: the shop, before which the list is there and not
+  // seen; 201 and 202: a question of two answers, its marker on the first or the second (package 76). The menu desk lies at
+  // the start of a block of 16 KiB, and a window that is made anew each time it opens hangs behind it (world.cpp's
+  // show_list); the windows' keeper beside it tells whether one is up, which was the last, and what was chosen there: the
+  // marked one, as the window goes. Between a list and a question there is a 0.
+  std::vector<std::uint32_t> list_marker;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
@@ -270,12 +329,15 @@ struct Options {
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
   // near_list: threes (from, to, how), frames: from the one to before the other the list of who is near stands as a
-  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it.
+  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it; 3, everybody on it, and
+  // nobody with a distance yet.
   std::vector<std::uint32_t> near_list;
   // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
   // the first character near sits all the time. The third is of a kind that can speak.
   std::vector<std::uint32_t> near_rig;
+  // near_rows (package 76): the npc rows of the first characters near, in turn, in place of the stand-in's own.
+  std::vector<std::uint32_t> near_rows;
   // joints: two seconds of the world: everybody is of the common human body (model 0) and has a table of joints, each
   // with its turn and its place in the world, the neck 0.105 m from the head. Between the two seconds the first
   // character near sits, with the head 0.65 m over its feet instead of 1.48. With a third number, 1, whoever is near is
@@ -512,6 +574,14 @@ void blocks_frame();
 void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
+// --talk-keys: the keyboard as the game reads it, once a frame: the fresh presses since the last one.
+struct ListKeys {
+  std::uint32_t up = 0, down = 0, choose = 0, other = 0;
+};
+ListKeys read_list_keys(HWND window);
+void talk_keys(const ListKeys& keys);          // ... for the window that is up, at the world's next frame
+std::size_t talk_window_now();                 // the number of the talk's window that is up, or was last (from 1)
+const std::wstring* talk_says_now();           // --talk-says: what the player types at this frame, once
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
 std::uint32_t game_chars() noexcept;
@@ -529,6 +599,8 @@ void grace_copy(std::uint64_t frame);
 void pad_chord_frame(std::uint64_t frame);
 // --pointer and --pad-at: called every frame; each step at its frame, a move checked and corrected on later frames.
 void pointer_frame(std::uint64_t frame, HWND window);
+// --talk-turn: the right mouse button, down or up, and the mouse moved a little with it.
+void turn_by_hand(bool down);
 void pad_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.
@@ -541,6 +613,8 @@ void status_open(const std::wstring& file);
 void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
+bool body_turned();    // --turns: the body is drawn turned by an eighth of a round and more
+bool compass_away();   // --compass-switch: the compass is drawn away, and not by the game
 bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------

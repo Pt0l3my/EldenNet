@@ -164,6 +164,17 @@ class Readers(unittest.TestCase):
         text = "[doctest] test cases:   80 |   78 passed | 2 failed | 0 skipped\r\n[doctest] assertions: 9 | 9 passed"
         self.assertEqual(verify.doctest_line(text), (80, 78, 2))
         self.assertIsNone(verify.doctest_line("it stopped"))
+        self.assertEqual(verify.doctest_total("[doctest] unskipped test cases passing the current filters: 1182\r\n"), 1182)
+        self.assertEqual(verify.doctest_total("it stopped"), 0)
+
+    def test_a_part_tells_its_cases_by_their_times(self):
+        text = "0.000120 s: a\r\n12.500000 s: b 3 s: c\nsays 1.0 s: no\n[doctest] test cases: 9 | 9 passed | 0 failed |"
+        self.assertEqual(verify.doctest_ran(text), 2)
+
+    def test_parts_hold_every_case_once(self):
+        for total, parts in ((1182, 4), (3, 4), (4, 4), (1, 1)):
+            held = [n for a, b in verify.parts_of(total, parts) for n in range(a, b + 1)]
+            self.assertEqual(held, list(range(1, total + 1)))
 
     def test_junit(self):
         with tempfile.TemporaryDirectory() as d:
@@ -221,6 +232,59 @@ class Steps(unittest.TestCase):
             for st in verify.STAGES:
                 verify.Run.build(run, st)
         return seen
+
+    def under_wine(self, total=10, breaks="", loses=0):
+        """The suites of a tree under Wine, one of them split: (passed, note, what was run)."""
+        ran = []
+
+        def call(run, cmd, log, **_):
+            exe, more = cmd[1], list(cmd[2:])
+            ran.append((exe, *more))
+            if more == ["--count"]:
+                pathlib.Path(log).write_text("filters: %d\n" % total if total else "")
+                return 0
+            bad = breaks != "" and breaks in " ".join([exe] + more)
+            # As doctest does: the last lines have the suite's cases, whatever part of them ran.
+            cases, times = (total, "") if more else (5, "")
+            if more:
+                self.assertEqual(more[0], "--duration=true")
+                first, last = (int(m.split("=")[1]) for m in more[1:])
+                times = "0.010000 s: a case\n" * (last - first + 1 - loses)
+            pathlib.Path(log).write_text("%stest cases: %d | %d passed | %d failed" % (times, cases, cases - bad, bad))
+            return int(bad)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(verify, "ROOT", pathlib.Path(d) / "tree"), \
+                mock.patch.object(verify, "head_state", lambda: ("a" * 40, "")), \
+                mock.patch.multiple(verify.Run, call=call, lanes=lambda run, work, todo, _: [work(0, "p", x) for x in todo]):
+            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", trial_label="t", stages="",
+                                                wine="w", xvfb="x", lanes=2, jobs=2, ccache=False, clang="c", clangxx="c++"))
+            st = next(s for s in verify.STAGES if s.name == "dbg")
+            for name in ("en_core_tests", "en_gal_tests"):
+                at = run.tree(st) / "src" / name
+                at.mkdir(parents=True)
+                (at / (name + ".exe")).write_text("")
+            return (*verify.Run.wine(run, st), ran)
+
+    def test_the_longest_suite_runs_in_parts_that_hold_every_case(self):
+        ok, note, ran = self.under_wine()
+        self.assertTrue(ok)
+        self.assertEqual(note, "2 suites, 15 cases")
+        self.assertEqual(ran, [("./en_core_tests.exe", "--count")] + [
+            ("./en_core_tests.exe", "--duration=true", "--first=%d" % a, "--last=%d" % b)
+            for a, b in ((1, 2), (3, 5), (6, 7), (8, 10))] +
+            [("./en_gal_tests.exe",)])
+
+    def test_a_part_that_fails_or_loses_a_case_fails_the_suite(self):
+        ok, note, _ = self.under_wine(breaks="--first=3")
+        self.assertFalse(ok)
+        self.assertIn("failed: en_core_tests-part2", note)
+        ok, note, _ = self.under_wine(loses=1)
+        self.assertFalse(ok)
+        self.assertIn("en_core_tests: 6 of 10 cases ran", note)
+
+    def test_a_suite_that_tells_no_count_runs_whole(self):
+        ok, _, ran = self.under_wine(total=0)
+        self.assertTrue(ok)
+        self.assertEqual(ran[1:], [("./en_core_tests.exe",), ("./en_gal_tests.exe",)])
 
     def test_only_two_trees_precompile_headers(self):
         seen = self.configured(ccache=False)

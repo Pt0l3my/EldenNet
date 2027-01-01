@@ -1,0 +1,41 @@
+# corhyn: how the great foes fight (B206; docs/lore/reviews/B206 on docs/lore). Our own scenario, invented data and
+# replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b211-gone-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "b211-gone-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b211_plateau_after"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is in the Perfumer's Grotto?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["is there no more"]
+prompt_lacks = ["keeps with them"]

@@ -426,6 +426,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
     const bool b202 = e.id == "lore.figures.the_hold.roderikas_gift";
+    const bool b206 = e.id.starts_with("lore.customs.counsel.");
+    const bool b209 = e.id == "lore.customs.trade.prices";
+    const bool b213 = e.id.starts_with("lore.powers.lessons.");
+    const bool b214 = e.id.starts_with("lore.things.wares.");
+    const bool b215 = e.id.starts_with("lore.powers.writings.");
+    const bool b216 = e.id == "lore.customs.trade.selling" || e.id == "lore.peoples.homelands.no_ship" ||
+                      e.id == "lore.places.roundtable.way_out" || e.id == "lore.things.crafts.deathblight" ||
+                      e.id == "lore.history.shattering.ruins";
+    const bool b224 = e.id == "lore.customs.war.too_strong" || e.id == "lore.things.wayside.false_walls";
+    const bool b229 = e.id == "lore.figures.carian.ranni";
+    const bool b207 =
+        e.id == "lore.history.age_of_the_tree.before_the_war" || e.id == "lore.history.age_of_the_tree.plenty";
     const bool b204 = e.id == "lore.beasts.horrors.iron_tale";
     const bool b197 = (e.id.starts_with("lore.places.") && e.id.ends_with(".animals")) ||
                       e.id == "lore.places.gelmir.heat";
@@ -442,6 +454,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.places.liurnia.way_out" || e.id == "lore.places.altus.way_out";
     const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b206 ? "B206-how-the-great-foes-fight"
+                        : b207 ? "B207-what-a-newcomer-asks"
+                        : b209 ? "B209-what-it-costs"
+                        : b213 ? "B213-what-the-lessons-do"
+                        : b214 ? "B214-what-the-wares-are-for"
+                        : b215 ? "B215-what-the-books-hold"
+                        : b216 ? "B216-what-a-newcomer-asks"
+                        : b224 ? "B224-a-players-own-words"
+                        : b229 ? "B229-the-names-they-say"
                         : b204 ? "B204-where-to-look"
                         : b202 ? "B202-what-stands-behind-a-list"
                         : b197 ? "B197-animals-heat-and-the-queen"
@@ -552,16 +573,23 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.poison_flowers", "lore.beasts.horrors.imps", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests", "lore.beasts.vermin.slugs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites",
+                   "lore.customs.counsel.bridge_warden", "lore.customs.counsel.castle_lord",
+                   "lore.customs.counsel.golden_rider", "lore.customs.counsel.gate_rider",
+                   "lore.customs.counsel.risen_lion", "lore.customs.counsel.sorcerers",
+                   "lore.customs.counsel.red_wolf", "lore.customs.counsel.general",
+                   "lore.customs.counsel.swamp_commander", "lore.customs.counsel.night_riders",
+                   "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.daily.unwelcome", "lore.customs.daily.inns", "lore.customs.daily.weather",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
                    "lore.customs.roads.heights", "lore.customs.roads.deep_water", "lore.customs.roads.climbing",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside",
-                   "lore.customs.trade.runes_won", "lore.customs.war.hosts_at_war",
+                   "lore.customs.trade.prices", "lore.customs.trade.runes_won", "lore.customs.trade.selling",
+                   "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
-                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
+                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes", "lore.customs.war.too_strong",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -574,8 +602,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.by_name.vargram", "lore.figures.by_name.wilhelm", "lore.figures.by_name.alberich",
                    "lore.figures.by_name.istvan", "lore.figures.by_name.anastasia", "lore.figures.by_name.godefroy",
                    "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
-                   "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
-                   "lore.figures.carian.seluvis",
+                   "lore.figures.carian.rennala", "lore.figures.carian.ranni", "lore.figures.carian.iji",
+                   "lore.figures.carian.blaidd", "lore.figures.carian.seluvis",
                    "lore.figures.carian.loretta", "lore.figures.carian.made_anew", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
                    "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
                    "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",
@@ -605,15 +633,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.ensha", "lore.figures.the_hold.dung_eater",
                    "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
+                   "lore.history.age_of_the_tree.before_the_war", "lore.history.age_of_the_tree.plenty",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
+                   "lore.history.shattering.ruins",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
                    "lore.peoples.ancients.beastmen", "lore.peoples.ancients.broken_city",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.commoners.miners", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
-                   "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.eochaid",
+                   "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.no_ship",
+                   "lore.peoples.homelands.eochaid",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders", "lore.peoples.merchants.bell_hunter",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
@@ -701,7 +732,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.raya_lucaria.academy",
                    "lore.places.raya_lucaria.peril",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company",
-                   "lore.places.roundtable.talk", "lore.places.stormhill.hill",
+                   "lore.places.roundtable.talk", "lore.places.roundtable.way_out", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormhill.way_out",
                    "lore.places.stormveil.within", "lore.places.stormveil.peril",
                    "lore.places.stormveil.beyond",
@@ -725,18 +756,33 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
                    "lore.powers.grace.passing", "lore.powers.grace.called_back",
+                   "lore.powers.lessons.healing",
+                   "lore.powers.lessons.warding",
+                   "lore.powers.lessons.striking",
+                   "lore.powers.lessons.against_the_dead",
+                   "lore.powers.lessons.bolts",
+                   "lore.powers.lessons.helps",
+                   "lore.powers.lessons.night",
+                   "lore.powers.lessons.blades",
+                   "lore.powers.lessons.cold",
+                   "lore.powers.lessons.stances",
+                   "lore.powers.lessons.blows",
+                   "lore.powers.lessons.pest_threads",
                    "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
                    "lore.powers.spirits.ashes",
+                   "lore.powers.writings.scrolls", "lore.powers.writings.books_of_fire",
+                   "lore.powers.writings.books_of_the_fingers", "lore.powers.writings.books_of_the_capital",
+                   "lore.powers.writings.hidden_books",
                    "lore.things.arms.storied", "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.crafts.rot_cure",
                    "lore.things.crafts.wounds",
                    "lore.things.crafts.grease",
                    "lore.things.crafts.unalloyed_gold",
-                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
+                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring", "lore.things.crafts.deathblight",
                    "lore.things.flasks.tears", "lore.things.flasks.crystal_tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
@@ -758,13 +804,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.keys_and_tokens.memory_stones", "lore.things.keys_and_tokens.rune_arcs",
                    "lore.things.keys_and_tokens.bell_bearings",
+                   "lore.things.wares.for_the_road", "lore.things.wares.for_makers", "lore.things.wares.arms",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
                    "lore.things.wayside.sword_mounds",
                    "lore.things.wayside.marker_stones", "lore.things.wayside.lights",
-                   "lore.things.wayside.stakes", "lore.things.wayside.skulls"});
+                   "lore.things.wayside.stakes", "lore.things.wayside.skulls", "lore.things.wayside.false_walls"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
@@ -900,8 +947,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
         CHECK_MESSAGE(s.mode == UnitMode::Asked, at);
         continue;
       }
-      // How they first met the Tarnished (V45): block 7's, by topic alone, so that no small talk holds it.
-      if (s.id == "met_first") {
+      // How they first met the Tarnished (V45), and what they gave them (B217): block 7's, by topic alone, so that no
+      // small talk holds it. A gift is found by its name too, in the newest line only.
+      if (s.id == "met_first" || s.id == "gave") {
+        CHECK_MESSAGE(s.wares.empty() == (s.id == "met_first"), at);
         CHECK_MESSAGE(s.block == UnitBlock::Known, at);
         CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
         continue;
@@ -1127,6 +1176,39 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
       {"own is for a world stage", kWarden, "from      = \"castle_news\"", "by        = \"own\"", "segment[6].by: own is for a world stage"},
       {"basis is flag or played", kWarden, "from      = \"castle_news\"", "basis     = \"heard\"", "segment[6].basis"},
   });
+}
+
+TEST_CASE("B212: what somebody sells is found by its own name: a segment's `wares`") {
+  const auto with = [](const char* segment) {
+    return [segment](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kStake) f.text += segment;
+      }
+    };
+  };
+  std::vector<ContentFile> files = units_files();
+  with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\ntopics = [\"trade\", \"stock\"]\n"
+       "wares = [\"brass kettle\", \"kettles\"]\ntext = \"For sale is a brass kettle.\"\n")(files);
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+  const NpcKnowledge* const npc = k->knowledge_files().npc("test_stake");
+  REQUIRE(npc != nullptr);
+  const Segment& stall = npc->segments.back();
+  CHECK(stall.topics == std::vector<std::string>{"trade", "stock"});
+  CHECK(stall.wares == std::vector<std::string>{"brass kettle", "kettles"});
+
+  // Its wares find a list; they don't stand in for the words of trade that do as well.
+  auto errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\n"
+                                  "topics = [\"trade\"]\nwares = [\"brass kettle\"]\ntext = \"Kettles for sale.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "needs at least 2 topics"), joined(errors));
+  errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\ncertainty = \"fact\"\n"
+                             "topics = [\"trade\", \"kettle\"]\nwares = [\"kettle\"]\ntext = \"Kettles for sale.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "is a search word of its unit already"), joined(errors));
+  errors = units_errors(with("\n[[segment]]\nid = \"stall\"\nwhen = [\"true\"]\nblock = \"self\"\n"
+                             "wares = [\"kettle\"]\ntext = \"You sell kettles.\"\n"));
+  CHECK_MESSAGE(any_has(errors, "wares: a known segment's only"), joined(errors));
 }
 
 TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB and 48 segments at most") {

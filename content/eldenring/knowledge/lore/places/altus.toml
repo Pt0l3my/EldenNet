@@ -9,7 +9,7 @@ id      = "lore.places.altus.plateau"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "autumn"]
+topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "like autumn", "autumn here"]
 near    = ["these trees", "those trees", "these leaves", "leaves fall", "woods"]
 see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.plateau"]
@@ -29,8 +29,8 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   # B28: a landmark.
   [[entry.part]]
   id      = "dominula"
-  topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant"]
-  near    = ["village", "dance"]
+  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant"]
+  near    = ["village", "dance", "dancing"]
   lexicon = ["Dominula"]
   text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
 
@@ -83,7 +83,7 @@ audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:le
 when    = ["true"]
 spoiler = 0
 topics  = ["shaded castle", "castle in the marsh", "poison marsh", "castellan's hall"]
-near    = ["castle", "marsh", "swamp"]
+near    = ["castle", "into the castle", "marsh", "swamp"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]
 lexicon = ["Shaded", "Castle", "Altus", "Plateau"]
@@ -162,21 +162,45 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["perfumer's grotto"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Perfumer", "Grotto", "Omen"]
-  text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.grotto_hunter')"]
+    spoiler = 1
+    text    = "The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there."
 
   [[entry.part]]
   id      = "altus_tunnel"
   topics  = ["altus tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
-  text    = "South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both kinds of smithing stone there, and two warriors made of crystal guard the end."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both kinds of smithing stone there, and two warriors made of crystal guard the end."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.altus_mine_crystals')"]
+    spoiler = 1
+    text    = "The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there."
 
   [[entry.part]]
   id      = "old_tunnel"
   topics  = ["old altus tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Old", "Altus", "Tunnel"]
-  text    = "In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of smithing stone there, and a troll holds the deepest chamber."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of smithing stone there, and a troll holds the deepest chamber."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.old_mine_troll')"]
+    spoiler = 1
+    text    = "The troll that held the deepest chamber of the Old Altus Tunnel is gone. The tunnel is an old mine in the west of Altus, and miners still dig both kinds of smithing stone there."
 
   [[entry.part]]
   id      = "sealed_tunnel"
@@ -194,7 +218,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "writheblood"
   topics  = ["writheblood ruins", "writheblood"]
   lexicon = ["Writheblood", "Ruins", "Altus", "Windmill", "Village"]
-  text    = "The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there, and a killer who works blood sorcery keeps to the cellar."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there, and a killer who works blood sorcery keeps to the cellar."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.writheblood_killer')"]
+    spoiler = 1
+    text    = "The killer who worked blood sorcery in the cellar of the Writheblood Ruins is there no more. The ruins are in the north of Altus, near the Windmill Village, and stray dogs with the rot go about there."
 
 # B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
 [[entry]]
@@ -220,7 +252,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["wyndham catacombs"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Wyndham", "Catacombs", "Ruins"]
-  text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.wyndham_cat')"]
+    spoiler = 1
+    text    = "The great stone cat is gone from the last hall of the Wyndham Catacombs. The catacombs open in the cliff at the top of the Wyndham Ruins, and the dead do not lie quiet in them."
 
   [[entry.part]]
   id      = "auriza"

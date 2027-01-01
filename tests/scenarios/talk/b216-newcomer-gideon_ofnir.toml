@@ -1,0 +1,54 @@
+# b216: asked what a newcomer asks, somebody has an answer. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b216-newcomer-gideon_ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "b216-newcomer-gideon_ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v41_roundtable"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where does the road go from here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["No road leads out of the Roundtable Hold"]
+
+[[step]]
+do = "say"
+text = "Where can I sell my things?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Merchants buy as well as sell"]

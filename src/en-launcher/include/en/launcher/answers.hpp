@@ -56,6 +56,9 @@ struct MoreButton {
 };
 // Whether nothing is left to do but to close the game: from here on F7 packs, and moves the list no longer.
 [[nodiscard]] bool at_end(const std::vector<TaskRow>& rows);
+// What the list and the console say from the moment the tester's key was struck, in a job of the trials that write.
+inline constexpr std::string_view kTrialStopped =
+    "STOPPED by the End key: nothing is changed any more. Quit the game, then start this job again.";
 // What the list says once the files are to be packed.
 inline constexpr std::string_view kPackAsked = "Your files will be packed into one as soon as the game has closed.";
 // The buttons as the panel shows them now: "wrong" and "skip" only while a step of the tester's is under way, and

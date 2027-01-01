@@ -11,6 +11,7 @@
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/talk_rows.hpp"
+#include "en/prompt/messages.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -293,6 +294,35 @@ TEST_CASE("block 11 knows a line that asks for a deed no talk can do, and by its
   ctx.rec["does"] = {"go"};
   CHECK(deed({"Come with me."}).empty());
   CHECK(deed({"Would you heal me?"}) == "heal");
+}
+
+TEST_CASE("block 11 gives the reply to the Tarnished after one that offered or asked something (O287)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\nTheirs({% if their_turn %}yes{% endif %})";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  const auto theirs = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    return r->messages.back().joined().find("Theirs(yes)") != std::string::npos;
+  };
+  CHECK_FALSE(theirs({"I had a dream about a bird."}));  // nothing said yet
+  ctx.history = {{Turn::Who::Tarnished, "Good day."}, {Turn::Who::Persona, "I've rope to sell. Want some?"}};
+  CHECK(theirs({"I had a dream about a bird."}));
+  CHECK(theirs({"How much is it?", "No matter. I had a dream about a bird."}));  // by the newest
+  CHECK_FALSE(theirs({"How much would that cost me?"}));
+  CHECK_FALSE(theirs({"Come with me."}));  // another sentence says what this turn is about
+  CHECK_FALSE(theirs({}));
+  ctx.history.push_back({Turn::Who::Tarnished, "I had a dream about a bird."});
+  CHECK(theirs({"Birds are strange things."}));  // not answered: what they said last still is the offer
+  ctx.history.push_back({Turn::Who::Persona, "I dream of the river, mostly."});
+  CHECK_FALSE(theirs({"Birds are strange things."}));
+  CHECK_FALSE(theirs({"I had a dream about a bird."}));  // put again
+  // What it would have of them counts by name.
+  ctx.rec["private"]["seeks"] = {"Have her dry boots back from the ferryman"};
+  ctx.history.back().text = "These boots let the water in.";
+  CHECK(theirs({"Birds are strange things."}));
 }
 
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {

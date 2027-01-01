@@ -63,7 +63,7 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":16})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":17})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
@@ -136,13 +136,13 @@ Choices choices_asked() {
 constexpr std::string_view kChoicesAsked =
     R"({"entity":77,"id":19,"known":[[4,-2],[9,1]],"map":1009394688,"off":[6],"on":[5,8],"row":12,"t":"choices","talk":0})";
 constexpr std::string_view kChoices =
-    R"({"asks":[[1,8],[1,47]],"id":19,"lists":[["list",true,null,0],["box",false,31,4]],"more":false,"needs":[44,45],"of":"talk","opens":[[0,22,100500,100549,true],[0,46,-1,-1,false]],"rows":[[0,1,900,true,3,"calls"],[0,2,901,false,0,"lines"],[0,99,null,true,0,"leaves"],[1,1,null,true,0,"list"],[1,2,null,true,0,"nothing"]],"t":"choices","talk":901,"under":[[1,0,1],[1,0,99]]})";
+    R"({"asks":[[1,8],[1,47]],"id":19,"lists":[["list",true,null,0,4123456789],["box",false,31,4,7]],"more":false,"needs":[44,45],"of":"talk","opens":[[0,22,100500,100549,true],[0,46,-1,-1,false]],"rows":[[0,1,900,true,3,"calls"],[0,2,901,false,0,"lines"],[0,99,null,true,0,"leaves"],[1,1,null,true,0,"list"],[1,2,null,true,0,"nothing"]],"t":"choices","talk":901,"under":[[1,0,1],[1,0,99]]})";
 constexpr std::string_view kChoicesWords = "Ay?\nBuy";
 ChoicesFound choices_found() {
   ChoicesFound a;
   a.id = 19, a.of = LinesFound::Of::Talk, a.talk = 901, a.needs = {44, 45};
   ChoicesFound::List list, box;
-  list.first = true;
+  list.first = true, list.mark = 4'123'456'789, box.mark = 7;
   using Leads = ChoicesFound::Leads;
   list.rows = {{1, 900, true, {}, {{22, 100'500, 100'549, true}, {46, -1, -1, false}}, "Buy", Leads::Calls},
                {2, 901, false, {8, 47}, {}, "", Leads::Lines}, {99, std::nullopt, true, {}, {}, "", Leads::Leaves}};
@@ -162,8 +162,8 @@ constexpr std::string_view kNoModel =
     R"({"after":null,"before":3,"has":false,"id":6,"more":0,"pieces":[],"size":[0,0,0],"t":"model","triangles":0,"why":"ok"})";
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":16})");
-  asked(NoGame{}, R"({"t":"no_game","v":16})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":17})");
+  asked(NoGame{}, R"({"t":"no_game","v":17})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -201,7 +201,7 @@ TEST_CASE("messages: every question there and back") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":16})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":17})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -543,7 +543,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":16})") == "word");
+  CHECK(answering(R"({"t":"open","v":17})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -568,9 +568,9 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   CHECK(asking(R"({"t":"no_game","v":10})") == "range");
-  CHECK(asking(R"({"t":"no_game","v":16})", "/a") == "body_length");
+  CHECK(asking(R"({"t":"no_game","v":17})", "/a") == "body_length");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":16)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":17)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -783,7 +783,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":16})";
+  const std::string open = R"({"t":"open","v":17})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");
@@ -828,13 +828,16 @@ TEST_CASE("messages: a person's lists out of their range") {
   const std::string buy = R"([0,1,900,true,3,"calls"])", leave = R"([0,99,null,true,0,"leaves"])",
                     no = R"([1,2,null,true,0,"nothing"])", yes = R"([1,1,null,true,0,"list"])";
   for (const auto& [from, to, why] : std::vector<std::array<std::string, 3>>{
-           {R"(["list",true,null,0])", R"(["list",false,null,0])", "range"},  // it comes from nowhere
-           {R"(["list",true,null,0])", R"(["list",true,5,0])", "range"},      // a list says nothing itself
-           {R"(["list",true,null,0])", R"(["lists",true,null,0])", "word"},
-           {R"(["list",true,null,0])", R"(["list",1,null,0])", "fields"},
-           {R"(["list",true,null,0])", R"(["list",true,null])", "fields"},
-           {R"(["box",false,31,4])", R"(["box",false,null,4])", "range"},     // words without a text
-           {R"(["box",false,31,4])", R"(["box",true,31,4])", "read"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",false,null,0,4123456789])", "range"},  // it comes from nowhere
+           {R"(["list",true,null,0,4123456789])", R"(["list",true,5,0,4123456789])", "range"},      // a list says nothing itself
+           {R"(["list",true,null,0,4123456789])", R"(["lists",true,null,0,4123456789])", "word"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",1,null,0,4123456789])", "fields"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",true,null,0])", "fields"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",true,null,0,-1])", "range"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",true,null,0,4294967296])", "range"},
+           {R"(["list",true,null,0,4123456789])", R"(["list",true,null,0,7])", "read"},  // the same list twice
+           {R"(["box",false,31,4,7])", R"(["box",false,null,4,7])", "range"},     // words without a text
+           {R"(["box",false,31,4,7])", R"(["box",true,31,4,7])", "read"},
            {"[[1,0,1],[1,0,99]]", "[[1,0,99],[1,0,1]]", "range"}, {"[[1,0,1],[1,0,99]]", "[[1,0,1],[1,0,1]]", "range"},
            {"[[1,0,1],[1,0,99]]", "[[1,1,1]]", "range"}, {"[[1,0,1],[1,0,99]]", "[[2,0,1]]", "range"},
            {"[[1,0,1],[1,0,99]]", "[[1,2,1]]", "range"}, {"[[1,0,1],[1,0,99]]", "[]", "range"},
@@ -862,7 +865,7 @@ TEST_CASE("messages: a person's lists out of their range") {
   // What a box says is told where one of its answers holds.
   const std::string unsure = with(with(found, yes, R"([1,1,null,false,0,"list"])"), no, R"([1,2,null,false,0,"nothing"])");
   CHECK(answering(unsure, words) == "range");
-  CHECK(answering(with(unsure, "31,4", "31,0"), "Buy") == "read");
+  CHECK(answering(with(unsure, "31,4,7", "31,0,7"), "Buy") == "read");
   // One without a talk has no list.
   const std::string none =
       R"({"asks":[],"id":4,"lists":[],"more":false,"needs":[],"of":"silent","opens":[],"rows":[],"t":"choices","talk":0,"under":[]})";

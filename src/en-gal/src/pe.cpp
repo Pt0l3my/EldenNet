@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <utility>
 
@@ -722,6 +723,58 @@ Expected<std::vector<Fixup>, PeError> read_relocations(const ImageInfo& image, c
   }
   std::sort(fixups.begin(), fixups.end(), [](const Fixup& a, const Fixup& b) { return a.rva < b.rva; });
   return fixups;
+}
+
+std::optional<Imports> find_imports(const ImageInfo& image, const ByteSource& source,
+                                    std::span<const std::string_view> names) noexcept {
+  if (names.size() > kMostAsked) return std::nullopt;
+  Imports out;
+  const auto word = [&](std::uint32_t rva, auto& to) {
+    std::array<std::byte, sizeof(to)> raw{};
+    if (!read_mapped(image, source, rva, raw)) return false;
+    std::memcpy(&to, raw.data(), sizeof(to));
+    return true;
+  };
+  // The name at `rva` against each of those asked for, letter by letter with its end: no byte past that is read.
+  const auto is = [&](std::uint32_t rva, std::string_view name) {
+    for (std::size_t i = 0; i <= name.size(); ++i) {
+      std::uint8_t letter = 0;
+      if (rva > 0xFFFFFFFFu - i || !word(rva + static_cast<std::uint32_t>(i), letter)) return false;
+      if (letter != (i < name.size() ? static_cast<std::uint8_t>(name[i]) : 0)) return false;
+    }
+    return true;
+  };
+  // A module's list of names: eight bytes each, the top bit for a function taken by its number, up to one of nought.
+  const auto list = [&](std::uint32_t rva) {
+    for (;; rva += 8) {
+      std::uint64_t entry = 0;
+      if (rva > 0xFFFFFFFFu - 16 || !word(rva, entry)) return false;
+      if (entry == 0) return true;
+      if ((entry >> 63) != 0) continue;
+      if (entry > 0x7FFFFFFFu || ++out.functions > kMostImports) return false;
+      for (std::size_t i = 0; i < names.size(); ++i) {
+        if ((out.found >> i & 1u) == 0 && is(static_cast<std::uint32_t>(entry) + 2, names[i])) out.found |= 1u << i;
+      }
+    }
+  };
+  // Both tables are rows up to one that names no module; the words count from the row's beginning.
+  // `used_at`: the list that the program calls by, which holds the names too until the loader fills it.
+  const auto table = [&](std::size_t directory, std::uint32_t row, std::uint32_t name_at, std::uint32_t list_at,
+                         std::uint32_t used_at) {
+    std::uint32_t rva = image.directories[directory].rva;
+    if (rva == 0) return true;
+    for (;; rva += row) {
+      std::uint32_t name = 0, first = 0;
+      if (rva > 0xFFFFFFFFu - 2 * row || !word(rva + name_at, name) || !word(rva + list_at, first)) return false;
+      if (name == 0) return true;
+      if (++out.modules > kMostImports) return false;
+      if (first == 0 && image.layout == ImageLayout::File && !word(rva + used_at, first)) return false;
+      if (first == 0) ++out.unread;
+      if (first != 0 && !list(first)) return false;
+    }
+  };
+  if (!table(kDirImport, 20, 12, 0, 16) || !table(kDirDelayImport, 32, 4, 16, 12)) return std::nullopt;
+  return out;
 }
 
 std::optional<bool> is_fragment(const ImageInfo& image, const ByteSource& source,

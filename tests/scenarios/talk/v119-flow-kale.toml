@@ -1,0 +1,130 @@
+# kale: what they want stands in the replies of the talk so far (V119; docs/lore/reviews on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v119-flow-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v119-flow-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is it all right if I rest here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "It's quiet today."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "I can't remember my mother's face."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "Do you ever talk to that beast of yours?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "I had a dream about a white bird."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "How much would that cost me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]
+
+[[step]]
+do = "say"
+text = "What do you sell, then?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 7
+failures = 0
+prompt_has = ["who sells plain goods to anyone who comes"]

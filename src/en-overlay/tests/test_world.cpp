@@ -29,6 +29,15 @@ TEST_CASE("world: the core's danger and the game menu's stand-in, in a world onl
   CHECK(world_flags(in) == (GRACEUI_WORLD_DANGER | GRACEUI_WORLD_GAME_MENU));
   in.danger = false;
   CHECK(world_flags(in) == GRACEUI_WORLD_GAME_MENU);
+  // A question inside a talk has the same state: our box must get the keys, or nobody can answer it in words (O286).
+  s.ui.talk_window = true;
+  CHECK(world_flags(in) == 0);
+  s.ui.talk_window = false;
+  CHECK(world_flags(in) == GRACEUI_WORLD_GAME_MENU);
+  s.ui.talk_question = en::proto::Ui::Lines{2, 0};  // by its lines, whatever the menus say of it
+  CHECK(world_flags(in) == 0);
+  s.ui.menu_page = true;  // the map's own question is none of a talk's
+  CHECK(world_flags(in) == GRACEUI_WORLD_GAME_MENU);
   in.where = Where::Title;  // at the title neither is claimed, whatever the last world showed
   in.danger = true;
   CHECK(world_flags(in) == GRACEUI_WORLD_TITLE);

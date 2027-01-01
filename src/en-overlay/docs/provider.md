@@ -76,6 +76,10 @@ request holds:
 - The entries of the character's own menu in the game, as you would see them at that moment, such as one that opens
   their wares. EldenNet reads them from your game's files. **What you can ask of them**, on Settings › Interface, turns
   this off.
+- A question of the game's that waits for your answer, and its answers, as you would see them: only in a test build,
+  with **Answer the game's lists and questions in your own words** on, on Settings › Interface. What you say then goes
+  out once more with them, in a short request that asks which answer you mean, to Target selector's provider, or else
+  to Dialogue's.
 - What the character has just seen you or others do near them, such as killing a foe, and what they just heard said.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name or its title, a length limit for the reply and similar settings for the

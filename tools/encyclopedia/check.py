@@ -26,8 +26,9 @@ TITLE_MAX = 40
 THEMES_MAX = 3
 FILE_MAX = 64 * 1024  # what the engine reads of one content file
 # The page's list goes to a view in one frame, which holds 256 KB, and each of its rows brings the words of all its open
-# texts, for the search. The bar leaves a fifth of the frame free.
-LIST_MAX = 205 * 1024
+# texts, for the search. The bar leaves an eighth of the frame free (a fifth until B213), since a player's own additions
+# come on top. Near the frame's end the page cuts the longest texts short (fitted, src/en-overlay/src/encyclopedia.cpp).
+LIST_MAX = 224 * 1024
 
 
 def holds_back(level, conditions):
@@ -55,23 +56,25 @@ def texts(entry):
 
 
 def words(entry):
-    """The words of every text `texts` gives, a line's later forms with its first."""
-    units = [entry, *entry.get("part", [])]
-    told = [v for u in units for v in (u, *u.get("version", [])) if v.get("text")]
-    return [" ".join([v["text"], *v.get("tales", [])]) for v in told]
+    """The words the page can hold of an entry at once: of each line, which has one form at a time, the longest."""
+    units = [[" ".join([v["text"], *v.get("tales", [])]) for v in (u, *u.get("version", [])) if v.get("text")]
+             for u in (entry, *entry.get("part", []))]
+    return [max(forms, key=lambda f: len(f.encode("utf-8"))) for forms in units if forms]
 
 
-def list_size(records, library, people):
-    """The bytes of the page's list with every text open, at the most (book_list_body, src/en-overlay)."""
+def list_size(records, library, people, regions):
+    """The bytes of the page's list with every text open, at the most (book_list_body, src/en-overlay). `regions` are
+    their names by key, which the rows say."""
     rows = []
     for r in records:
         said = [people.get(p.get("id"), {}).get("public", {}).get("summary", "") for p in r.get("profile", [])]
         for e in r.get("entries", []):
             said += words(library.get(e, {}))
         said += [n.get("text", "") for n in r.get("note", [])]
-        marks = r["themes"] + r.get("regions", [])
-        rows.append({"id": "00.0000000000", "title": r["title"], "kind": "Peoples and orders", "about": ", ".join(marks),
-                     "themes": r["themes"], "regions": r.get("regions", []), "words": " ".join(said), "later": "Later"})
+        places = [n for n in (regions.get(k) for k in r.get("regions", [])) if n]
+        rows.append({"id": "00.0000000000", "title": r["title"], "kind": "Peoples and orders", "themes": r["themes"],
+                     "about": ", ".join(r["themes"]) + " \u00b7 " + ", ".join(places), "regions": places,
+                     "words": " ".join(s for s in said if s), "later": "Later"})
     return len(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
@@ -103,7 +106,8 @@ def check(content):
     for path in sorted((content / "knowledge" / "lore").rglob("*.toml")):
         for entry in tomllib.loads(path.read_text("utf-8")).get("entry", []):
             library[entry["id"]] = entry
-    regions = {r["key"] for r in tomllib.loads((content / "regions.toml").read_text("utf-8"))["region"]}
+    regions = {r["key"]: r.get("name", "")
+               for r in tomllib.loads((content / "regions.toml").read_text("utf-8"))["region"]}
     themes, records = [], []
     for path in sorted((content / "encyclopedia").glob("*.toml")):
         book = tomllib.loads(path.read_text("utf-8"))
@@ -138,7 +142,7 @@ def check(content):
         t = r["themes"]
         if not 1 <= len(t) <= THEMES_MAX or len(set(t)) != len(t) or set(t) - set(themes):
             fault(f"themes: one to {THEMES_MAX}, each once, all from the list")
-        if bad := set(r.get("regions", [])) - regions:
+        if bad := set(r.get("regions", [])) - regions.keys():
             fault(f"unknown region {', '.join(sorted(bad))}")
         if not r.get("see"):
             fault("no cross-reference")
@@ -199,7 +203,7 @@ def check(content):
         faults.append(f"{e} stands in no record")
     faults += spelling(content, library, records)
     links = sum(len(r.get("see", [])) for r in records) // 2
-    size = list_size(records, library, people)
+    size = list_size(records, library, people, regions)
     if size > LIST_MAX:
         faults.append(f"the page's list is {size // 1024} KB with everything open, over {LIST_MAX // 1024}: a view takes "
                       "256 in one frame")

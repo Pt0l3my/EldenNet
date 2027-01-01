@@ -20,7 +20,7 @@ id      = "lore.customs.daily.getting_by"
 audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the", "something to drink"]
+topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the", "something to drink", "water near", "water nearby", "any water", "find water"]
 src     = ["lore-note:customs.daily.getting_by"]
 lexicon = ["Caelid"]
 content = "base"
@@ -39,7 +39,7 @@ id      = "lore.customs.daily.painters"
 audience = ["kind:learned", "kind:noble", "kind:traveller~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["painter", "painting", "picture", "artist"]
+topics  = ["painter", "painting", "this picture", "that picture", "picture on the wall", "artist"]
 src     = ["lore-note:customs.daily.painters"]
 content = "base"
 drafted = "assisted"
@@ -52,7 +52,7 @@ id      = "lore.customs.daily.unwelcome"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["people hate me", "everyone hate me", "everybody hate me", "everyone attack me", "everybody attack me", "attack me on sight", "people attack me", "hate the tarnished", "hate us"]
+topics  = ["people hate me", "everyone hate me", "everybody hate me", "everyone attack me", "everybody attack me", "attack me on sight", "people attack me", "hate the tarnished", "hate us", "here friendly", "anyone friendly", "anybody friendly"]
 src     = ["lore-note:customs.daily.unwelcome"]
 content = "base"
 drafted = "assisted"
@@ -64,12 +64,19 @@ id      = "lore.customs.daily.inns"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["tavern", "taverns", "an inn", "inns", "alehouse"]
+topics  = ["tavern", "taverns", "an inn", "inns", "alehouse", "traveller rest", "traveler rest", "stay the night", "spend the night", "place to stay"]
 src     = ["lore-note:customs.daily.inns"]
 content = "base"
 drafted = "assisted"
 review  = "B195-more-that-nobody-answered"
 text    = "No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of grace."
+
+  # B216: what a newcomer asks first of a land that looks empty.
+  [[entry.part]]
+  id      = "towns"
+  audience = ["all"]
+  topics  = ["a town near", "town near here", "town nearby", "is there a town", "any towns", "any villages", "find people", "find other people", "find anyone", "where people live", "where do people live", "people still live"]
+  text    = "Few towns and villages still have living folk in them. Most stand empty, in ruins or under water."
 
 # B195: the weather by itself. With the water and the healers in one entry, all three came for any of them.
 [[entry]]

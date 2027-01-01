@@ -86,8 +86,9 @@ spoiler   = 1
 certainty = "fact"
 priority  = 60
 topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock", "sorceries"]
+wares     = ["glintstone pebble", "pebble", "greatsword", "carian greatsword", "spinning", "spins"]
 lexicon   = ["Carian"]
-text      = "Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no scroll is read."
+text      = "The price of an art here is marked beside it in runes and never named aloud. Three are for sale, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. No sorcery is taught here, and no scroll is read."
 
 # ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
 
@@ -116,3 +117,17 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked where you were born or who your people are, you say in good humour that you would rather keep it to yourself."
+
+# What they gave the Tarnished: found only when the newest line speaks of it (B217).
+
+[[segment]]
+id        = "gave"
+when      = ["since('mark_sought')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["gift to me", "gifts of yours"]
+wares     = ["you gave me", "did you give me", "you have given me", "you've given me", "your gift", "your present",
+             "what you gave", "the rapier", "your rapier", "your sword", "your old sword", "that rapier",
+             "this rapier"]
+text      = "You have given this Tarnished your own rapier. You no longer go out to fight yourself."

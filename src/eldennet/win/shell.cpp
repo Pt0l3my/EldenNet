@@ -67,9 +67,14 @@ class Io final : public en::gal::TaskIo {
     return true;
   }
 
-#if EN_HAND
+#if EN_HAND || EN_HAND_TURN
   void after_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept override {
+#if EN_HAND
     hand_step(gt, backend, now_us);
+#endif
+#if EN_HAND_TURN
+    turn_step(gt, backend, now_us);
+#endif
   }
 #endif
 
@@ -671,10 +676,15 @@ DWORD core_loop(void* param) noexcept {
         step(en::core::CoreInput{std::move(*hidden)}, now);
       }
 #endif
+#if EN_HAND_TURN
+      turn_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr);
+#endif
       // And what the person at hand can be asked (O285).
       if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*rows)}, now);
       }
+      // And which list or question of theirs waits for an answer (O286).
+      if (auto question = question_news()) step(en::core::CoreInput{std::move(*question)}, now);
       // And a merchant's goods (O285), for the screen beside them.
       overlay_goods(s, wares_tick(s, core->state().snapshots > 0 ? latest.get() : nullptr,
                                   ui_model.person ? &*ui_model.person : nullptr, now));
@@ -777,6 +787,16 @@ DWORD core_loop(void* param) noexcept {
       memory_tick(s, *core, now,
                   timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
+#if EN_ANSWERS
+      // The answer that the Tarnished's words gave, lit and chosen in the game's own window, and how that went (O286).
+      if (const auto chosen = answer_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*chosen}, now);
+      }
+      // And the game's own talk opened by its key, when an entry of their list was pressed on our screen.
+      if (const auto opened = open_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*opened}, now);
+      }
+#endif
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);

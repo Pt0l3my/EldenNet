@@ -1,0 +1,130 @@
+# What the scrolls and prayer books hold that a teacher can read, and what each of their lessons does (B215). Asked
+# "What's in this book?", a teacher had nothing but the fact that some can read one. Small letters, as in lessons.toml,
+# so that no everyday word becomes a name. Facts from the wiki's pages, in our own words
+# (docs/authoring/lore/powers/writings.md). `by_name`: only the names find these lines. Two books are known to hardly
+# anybody: they are open to those alone who can read them, and only where a book can have been found.
+schema = 1
+
+# The three sorcery scrolls.
+[[entry]]
+id      = "lore.powers.writings.scrolls"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sorcery scroll", "the scrolls hold", "scrolls are there", "kinds of scroll"]
+by_name = true
+src     = ["lore-note:powers.writings.scrolls"]
+content = "base"
+drafted = "assisted"
+review  = "B215-what-the-books-hold"
+
+  [[entry.part]]
+  id      = "royal_house"
+  topics  = ["royal house scroll", "scroll of the royal house", "carian scroll", "glintblade phalanx", "phalanx do", "carian slicer", "slicer do"]
+  text    = "The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut after another."
+  lexicon = ["Carian"]
+
+  [[entry.part]]
+  id      = "academy"
+  topics  = ["academy scroll", "scroll of the academy", "great glintstone shard", "swift glintstone shard", "glintstone shard", "glintstone shard do"]
+  text    = "The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift glintstone shard is quicker to cast than the pebble, and strikes less hard."
+
+  [[entry.part]]
+  id      = "conspectus"
+  topics  = ["conspectus scroll", "scroll of the conspectus", "glintstone cometshard", "cometshard", "cometshard do", "star shower", "star shower do"]
+  text    = "The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever a foe goes."
+
+# The prayer books that the faithful know of: of fire, of the black flame, of the Fingers and of those who kill for them.
+[[entry]]
+id      = "lore.powers.writings.books_of_fire"
+audience = ["kind:faithful", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["the prayer books hold", "prayer books are there", "kinds of prayer book"]
+by_name = true
+src     = ["lore-note:powers.writings.books_of_fire"]
+content = "base"
+drafted = "assisted"
+review  = "B215-what-the-books-hold"
+
+  [[entry.part]]
+  id      = "fire_monks"
+  topics  = ["fire monks' prayerbook", "fire monks' prayer book", "fire monk's prayerbook", "monks' prayerbook", "monks' prayer book", "book of the fire monks", "o flame", "o flame do", "surge o flame", "surge o flame do"]
+  text    = "The fire monks' prayer book holds two prayers. O, flame lets one burst of fire out of the hand, and the longer it is held back, the bigger. Surge, o flame pours out fire for as long as the prayer is kept up."
+
+  [[entry.part]]
+  id      = "godskin"
+  topics  = ["godskin prayerbook", "godskin prayer book", "book of the apostles", "black flame do", "black flame blade", "black flame blade do", "prayer of black flame", "prayers of black flame"]
+  text    = "The godskin prayer book holds two prayers of the apostles. Black flame throws a ball of black fire, and black flame blade wraps a weapon in it. Whoever it strikes goes on losing strength for a moment after."
+
+[[entry]]
+id      = "lore.powers.writings.books_of_the_fingers"
+audience = ["kind:faithful", "faction:two_fingers", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["the prayer books hold", "prayer books are there", "kinds of prayer book"]
+by_name = true
+src     = ["lore-note:powers.writings.books_of_the_fingers"]
+content = "base"
+drafted = "assisted"
+review  = "B215-what-the-books-hold"
+
+  [[entry.part]]
+  id      = "two_fingers"
+  topics  = ["two fingers' prayerbook", "two fingers' prayer book", "fingers' prayerbook", "fingers' prayer book", "book of the two fingers", "lord's heal", "lord's heal do", "lord's aid", "lord's aid do"]
+  text    = "The Two Fingers' prayer book holds two prayers that help friends close by as well as the one who prays. Lord's heal mends even grave wounds. Lord's aid cures poison, and eases what would bring on bleeding or sleep."
+  lexicon = ["Two", "Fingers'"]
+
+  [[entry.part]]
+  id      = "assassins"
+  topics  = ["assassin's prayerbook", "assassin's prayer book", "book of the assassins", "assassin's approach", "assassin's approach do", "prayer called darkness", "prayer of darkness", "darkness do"]
+  text    = "The assassin's prayer book holds two prayers. Assassin's approach makes footsteps silent, and a fall lighter. Darkness spreads a dark veil, and whoever it touches loses sight of the one who prays for a while."
+
+# The books of the capital: the strict school's and the dragon cult's.
+[[entry]]
+id      = "lore.powers.writings.books_of_the_capital"
+audience = ["kind:faithful", "faction:golden_order", "home:leyndell", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["the prayer books hold", "prayer books are there", "kinds of prayer book"]
+by_name = true
+src     = ["lore-note:powers.writings.books_of_the_capital"]
+content = "base"
+drafted = "assisted"
+review  = "B215-what-the-books-hold"
+
+  [[entry.part]]
+  id      = "principia"
+  topics  = ["golden order principia", "principia", "book of the golden order", "radagon's rings of light", "rings of light", "rings of light do", "law of regression", "law of regression do"]
+  text    = "The Golden Order Principia is a hard book, and its two prayers ask for a scholar's learning. Radagon's rings of light sends out a golden ring that strikes many foes at once. Law of regression ends every ailment and every spell on whoever is near, and shows what goes in disguise."
+  lexicon = ["Principia", "Radagon"]
+
+  [[entry.part]]
+  id      = "dragon_cult"
+  topics  = ["dragon cult prayerbook", "dragon cult prayer book", "cult prayerbook", "book of the dragon cult", "lightning spear", "lightning spear do", "honed bolt", "honed bolt do", "electrify armament", "electrify armament do"]
+  text    = "The dragon cult's prayer book holds three prayers. Lightning spear is thrown, honed bolt comes down on a foe's head, and electrify armament puts lightning on a weapon for a minute and a half."
+
+# The two that hardly anybody knows of.
+[[entry]]
+id      = "lore.powers.writings.hidden_books"
+audience = ["tie:lore.powers.writings.books_of_the_capital"]
+when    = ["true"]
+spoiler = 1
+topics  = ["hidden prayer book", "secret prayer book", "lost prayer book"]
+by_name = true
+src     = ["lore-note:powers.writings.hidden_books"]
+content = "base"
+drafted = "assisted"
+review  = "B215-what-the-books-hold"
+
+  [[entry.part]]
+  id      = "giants"
+  when    = ["reached('mountaintops')"]
+  topics  = ["giant's prayerbook", "giant's prayer book", "giants' prayer book", "giantsflame take thee", "giantsflame take thee do", "flame fall upon them", "flame fall upon them do"]
+  text    = "The giant's prayer book holds two prayers of the fire giants, and hardly a cleric knows that there is such a book. Giantsflame take thee throws one great ball of fire. Flame, fall upon them throws a dozen small ones at once."
+
+  [[entry.part]]
+  id      = "ancient_dragons"
+  when    = ["reached('farum_azula')"]
+  topics  = ["ancient dragon prayerbook", "ancient dragon prayer book", "dragon prayerbook", "dragon prayer book", "ancient dragons' lightning spear", "dragons' lightning spear do", "dragons' lightning strike", "dragons' lightning strike do"]
+  text    = "The ancient dragon prayer book holds two prayers of red lightning. Ancient dragons' lightning spear goes into the earth, and the lightning runs out from it on every side. Ancient dragons' lightning strike reaches farther the longer the prayer is held back."

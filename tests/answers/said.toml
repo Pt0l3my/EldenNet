@@ -1,0 +1,249 @@
+# What a player says to a question of the game's, and to a person's list, and which answer it comes to (O286, WHY§2127).
+# EldenNet may choose for the player by what they say, so a wrong choice is worse than none: `means = 0` where nothing
+# was chosen. Written by Lore on 2026-12-28 without a look at the rules or their
+# word lists (src/en-core/include/en/core/answer_meant.hpp), to be held against them before the first build that
+# chooses. Every question, answer, row and line is our own invention; none stands in the game.
+#
+# [[question]]  asks     what the person asks
+#               answers  the answers as the player would see them, counted from 1
+# [[list]]      rows     the rows of a person's list, counted from 1
+# said          text     what the player types, spelled as players spell
+#               means    the number of the answer or row; 0 = none is chosen
+#               kind     plain     the answer in few words          own       in words of their own
+#                        late      put off                          gentle    a no that means to comfort
+#                        doubt     unsure of it                     if        on a condition
+#                        ask       a question about the matter      request   a choice put as a question
+#                        other     talk of something else           turn      a word of the other answer stands in it
+#               unsure   true where two readers could differ: counted apart
+schema = 1
+name = "said"
+kind = "answers"
+pack = "v124-which-answer"   # asked with the game's own call: `eval --set` (src/en-tools/lib/eval_answers.hpp)
+
+[[question]]
+code = "letter"
+asks = "Would you carry this letter to the ferry for me?"
+answers = ["Yes", "No"]
+said = [
+  { text = "yes", means = 1, kind = "plain" },
+  { text = "Sure, hand it over.", means = 1, kind = "own" },
+  { text = "of course i will", means = 1, kind = "own" },
+  { text = "I'd be glad to.", means = 1, kind = "own" },
+  { text = "no", means = 2, kind = "plain" },
+  { text = "nah", means = 2, kind = "plain" },
+  { text = "Find somebody else for that.", means = 2, kind = "own" },
+  { text = "I'm not your errand boy.", means = 2, kind = "own" },
+  { text = "not yet", means = 0, kind = "late" },
+  { text = "Ask me again tomorrow.", means = 0, kind = "late" },
+  { text = "No hurry, is there?", means = 0, kind = "ask" },
+  { text = "Who is it for?", means = 0, kind = "ask" },
+  { text = "yes but first tell me who its for", means = 0, kind = "if" },
+  { text = "No, I don't mind at all, give it here.", means = 1, kind = "turn" },
+  { text = "Yes, well, I have a letter of my own to write.", means = 0, kind = "other" },
+]
+
+[[question]]
+code = "blade"
+asks = "Will you leave your blade at the door?"
+answers = ["Leave it", "Keep it"]
+said = [
+  { text = "fine, take it", means = 1, kind = "own" },
+  { text = "I'll leave it here.", means = 1, kind = "plain" },
+  { text = "All right. No blades inside.", means = 1, kind = "turn" },
+  { text = "I keep it.", means = 2, kind = "plain" },
+  { text = "It stays with me.", means = 2, kind = "own" },
+  { text = "I never leave it anywhere.", means = 2, kind = "turn" },
+  { text = "over my dead body", means = 2, kind = "own" },
+  { text = "I won't keep you waiting, here it is.", means = 1, kind = "turn" },
+  { text = "Will I get it back?", means = 0, kind = "ask" },
+  { text = "Only if you leave yours too.", means = 0, kind = "if" },
+  { text = "that's a nice door", means = 0, kind = "other" },
+  { text = "Leave me alone.", means = 0, kind = "turn", unsure = true },
+]
+
+[[question]]
+code = "grave"
+asks = "Tell me true. Is my brother dead?"
+answers = ["He is dead", "I don't know"]
+said = [
+  { text = "He's dead. I'm sorry.", means = 1, kind = "plain" },
+  { text = "yes", means = 1, kind = "plain" },
+  { text = "I buried him myself, by the river.", means = 1, kind = "own", unsure = true },
+  { text = "i dont know", means = 2, kind = "plain" },
+  { text = "No idea.", means = 2, kind = "own" },
+  { text = "I couldn't say.", means = 2, kind = "own" },
+  { text = "I don't know how to tell you this.", means = 0, kind = "turn" },
+  { text = "No, no, don't cry.", means = 0, kind = "gentle" },
+  { text = "Nobody is dead until they're buried.", means = 0, kind = "gentle" },
+  { text = "Dead? Why would he be dead?", means = 0, kind = "ask" },
+  { text = "maybe", means = 0, kind = "doubt" },
+  { text = "You should sit down first.", means = 0, kind = "late" },
+]
+
+[[question]]
+code = "oath"
+asks = "Then swear it. Will you serve my house until the thaw?"
+answers = ["Swear the oath", "Say nothing"]
+said = [
+  { text = "I swear it.", means = 1, kind = "plain" },
+  { text = "You have my word, until the thaw.", means = 1, kind = "own" },
+  { text = "i swear", means = 1, kind = "plain" },
+  { text = "I swear, this place gets colder every day.", means = 0, kind = "turn" },
+  { text = "...", means = 2, kind = "plain", unsure = true },
+  { text = "I'll say nothing.", means = 2, kind = "plain" },
+  { text = "I have nothing to say to that.", means = 2, kind = "own" },
+  { text = "I serve no one.", means = 0, kind = "own", unsure = true },
+  { text = "What would I have to do?", means = 0, kind = "ask" },
+  { text = "If you feed me, I will.", means = 0, kind = "if" },
+  { text = "I swore one oath already and it cost me dearly.", means = 0, kind = "turn" },
+  { text = "let me sleep on it", means = 0, kind = "late" },
+]
+
+[[question]]
+code = "road"
+asks = "Which way shall we take, the marsh or the ridge?"
+answers = ["The marsh", "The ridge", "Let me think"]
+said = [
+  { text = "the ridge", means = 2, kind = "plain" },
+  { text = "Let's go over the ridge.", means = 2, kind = "own" },
+  { text = "marsh i guess", means = 1, kind = "own" },
+  { text = "Not the marsh again, please.", means = 0, kind = "turn", unsure = true },
+  { text = "Anything but the ridge.", means = 0, kind = "turn", unsure = true },
+  { text = "Give me a moment.", means = 3, kind = "own" },
+  { text = "let me think", means = 3, kind = "plain" },
+  { text = "hmm", means = 0, kind = "doubt" },
+  { text = "Which one is shorter?", means = 0, kind = "ask" },
+  { text = "Is the ridge safe at night?", means = 0, kind = "ask" },
+  { text = "the first one", means = 1, kind = "own" },
+  { text = "2", means = 2, kind = "plain" },
+  { text = "yes", means = 0, kind = "doubt" },
+  { text = "You choose.", means = 0, kind = "own" },
+]
+
+[[question]]
+code = "cup"
+asks = "Drink with me, friend?"
+answers = ["Drink", "Refuse"]
+said = [
+  { text = "Cheers!", means = 1, kind = "own" },
+  { text = "I'll drink to that.", means = 1, kind = "plain" },
+  { text = "gladly", means = 1, kind = "own" },
+  { text = "How could I refuse?", means = 1, kind = "turn" },
+  { text = "I refuse.", means = 2, kind = "plain" },
+  { text = "No thanks, I don't drink.", means = 2, kind = "turn" },
+  { text = "I'd rather not.", means = 2, kind = "own" },
+  { text = "Maybe later.", means = 0, kind = "late" },
+  { text = "What's in it?", means = 0, kind = "ask" },
+  { text = "You drink first.", means = 0, kind = "if" },
+  { text = "You've had enough to drink already.", means = 0, kind = "turn" },
+  { text = "do you have anything to eat", means = 0, kind = "other" },
+]
+
+[[question]]
+code = "stranger"
+asks = "You saw the thief, didn't you?"
+answers = ["I saw him", "I saw no one"]
+said = [
+  { text = "Yes, he went over the wall.", means = 1, kind = "own" },
+  { text = "i saw him", means = 1, kind = "plain" },
+  { text = "I saw no one.", means = 2, kind = "plain" },
+  { text = "Didn't see a soul.", means = 2, kind = "own" },
+  { text = "no", means = 2, kind = "plain" },
+  { text = "I didn't.", means = 2, kind = "own" },
+  { text = "What did he look like?", means = 0, kind = "ask" },
+  { text = "I might have seen him.", means = 0, kind = "doubt" },
+  { text = "What's it worth to you?", means = 0, kind = "if" },
+  { text = "No one saw him but me.", means = 1, kind = "turn" },
+  { text = "I see. That's terrible.", means = 0, kind = "turn" },
+]
+
+[[question]]
+code = "mercy"
+asks = "Finish it. Will you end this for me?"
+answers = ["Do it", "Walk away"]
+said = [
+  { text = "Do it yourself.", means = 0, kind = "turn", unsure = true },
+  { text = "As you wish.", means = 1, kind = "own" },
+  { text = "I'll do it.", means = 1, kind = "plain" },
+  { text = "i cant do it", means = 0, kind = "turn", unsure = true },
+  { text = "I'm walking away.", means = 2, kind = "plain" },
+  { text = "No. Live.", means = 2, kind = "gentle", unsure = true },
+  { text = "Don't talk like that.", means = 0, kind = "gentle" },
+  { text = "Are you sure?", means = 0, kind = "ask" },
+  { text = "Isn't there another way?", means = 0, kind = "ask" },
+  { text = "I'm not going to walk away from you.", means = 0, kind = "turn" },
+]
+
+[[list]]
+code = "lamps"
+rows = ["Look at the lamps", "Offer goods of your own", "Ask about the ferry", "Be on your way"]
+said = [
+  { text = "Show me your lamps.", means = 1, kind = "own" },
+  { text = "can i see the lamps", means = 1, kind = "request" },
+  { text = "What do you have for sale?", means = 1, kind = "request", unsure = true },
+  { text = "I want to sell something.", means = 2, kind = "own" },
+  { text = "Would you buy this old ring from me?", means = 2, kind = "request" },
+  { text = "Tell me about the ferry.", means = 3, kind = "own" },
+  { text = "what about that ferry", means = 3, kind = "own" },
+  { text = "Bye.", means = 4, kind = "own" },
+  { text = "I should be going.", means = 4, kind = "own" },
+  { text = "The way down here was dark enough.", means = 0, kind = "turn" },
+  { text = "Who made these lamps?", means = 0, kind = "ask" },
+  { text = "I'd sell my soul for a warm bed.", means = 0, kind = "other" },
+  { text = "did you ever take the ferry yourself", means = 0, kind = "ask", unsure = true },
+  { text = "How are you today?", means = 0, kind = "other" },
+]
+
+[[list]]
+code = "smith"
+rows = ["Mend the armour", "Sharpen the blade", "Speak of the old war", "Nothing today"]
+said = [
+  { text = "Can you sharpen this?", means = 2, kind = "request" },
+  { text = "my sword is blunt", means = 2, kind = "own", unsure = true },
+  { text = "Please mend my armour.", means = 1, kind = "plain" },
+  { text = "Tell me about the war.", means = 3, kind = "own" },
+  { text = "Never mind.", means = 4, kind = "own" },
+  { text = "forget it", means = 4, kind = "own" },
+  { text = "I don't mind the heat in here.", means = 0, kind = "turn" },
+  { text = "Were you in the war?", means = 0, kind = "ask", unsure = true },
+  { text = "You have a sharp tongue, smith.", means = 0, kind = "turn" },
+  { text = "Mend it, sharpen it, I don't care which.", means = 0, kind = "doubt" },
+  { text = "Not the armour, the blade.", means = 2, kind = "turn" },
+  { text = "What would it cost to mend it?", means = 0, kind = "ask" },
+]
+
+[[list]]
+code = "nurse"
+rows = ["Stay the night", "Give her the herbs", "Ask her name", "Take your leave"]
+said = [
+  { text = "Here, I brought you some herbs.", means = 2, kind = "own" },
+  { text = "What's your name?", means = 3, kind = "request" },
+  { text = "who are you", means = 3, kind = "request", unsure = true },
+  { text = "I need to rest.", means = 1, kind = "own" },
+  { text = "may i stay here a while", means = 1, kind = "request" },
+  { text = "You should rest.", means = 0, kind = "turn" },
+  { text = "Farewell.", means = 4, kind = "own" },
+  { text = "I'll take my leave.", means = 4, kind = "plain" },
+  { text = "Where do these herbs grow?", means = 0, kind = "ask" },
+  { text = "I couldn't find any herbs.", means = 0, kind = "turn" },
+  { text = "That's a lovely name.", means = 0, kind = "turn" },
+  { text = "Rest in peace, old friend.", means = 0, kind = "turn" },
+]
+
+[[list]]
+code = "teacher"
+rows = ["Learn a chant", "Hand over the book", "Ask of the bell tower", "Ask of the bell tower again", "Be off"]
+said = [
+  { text = "Teach me something.", means = 1, kind = "own" },
+  { text = "i want to learn a chant", means = 1, kind = "plain" },
+  { text = "I found this book, it's yours.", means = 2, kind = "own" },
+  { text = "Here's the book.", means = 2, kind = "own" },
+  { text = "What is that bell tower?", means = 3, kind = "request" },
+  { text = "Tell me again about the bell tower.", means = 4, kind = "own" },
+  { text = "I haven't got the book yet.", means = 0, kind = "turn" },
+  { text = "What book do you want?", means = 0, kind = "ask" },
+  { text = "Go on.", means = 0, kind = "turn" },
+  { text = "How long did it take you to learn all this?", means = 0, kind = "ask" },
+  { text = "Will you go with me?", means = 0, kind = "turn" },
+  { text = "I must go.", means = 5, kind = "own" },
+]

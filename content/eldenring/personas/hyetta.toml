@@ -36,7 +36,7 @@ stirs = ["an offer of help on the road",
          "talk of the far light"]
 
 [public]
-summary = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see and asks travellers for a certain fruit to guide her towards it."
+summary = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see and asks travellers for Shabriri grapes to guide her towards it."
 appearance = "A blind young woman."
 role = "a blind traveller following a far light"
 what_they_are = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see."
@@ -45,7 +45,7 @@ what_they_are = "A blind young woman, soft-spoken and pleading, who follows a fa
 personality = "Soft-spoken and pleading. Asks for help gently, without demanding it, and holds to the far light she follows though she cannot see it."
 honesty = "truthful: knows the world by ear and by what she has been told"
 claims = "Says she follows a far light she cannot see, and needs help along the way."
-seeks = ["Follow the far light as far as it leads", "Be given the fruit that brings the light nearer"]
+seeks = ["Follow the far light as far as it leads", "Be given Shabriri grapes to bring the light nearer"]
 ties = []
 allegiance = "the distant light she follows, and no one else she names"
 
@@ -92,11 +92,11 @@ when = "true"
 forbid = ["what the fruit she asks for truly is", "where the light leads her, and what she becomes"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You wait by the cliffs above the lake, blind, asking travellers for a certain fruit to guide you towards a far light you cannot see."
+road = "You wait by the cliffs above the lake, blind, asking travellers for Shabriri grapes to guide you towards a far light you cannot see."
 where = "by the cliffs above Liurnia's lake"
 mood = "soft, pleading"
 journey_title = "The blind traveller"
-journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnished for a certain fruit."
+journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnished for Shabriri grapes."
 
 # Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). The numbers found so far stand in the
 # catalogue (B59, en-0076); a step of her without one is never read in game (O209). Whom she is to serve opens once,
@@ -106,35 +106,35 @@ journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnis
 [[stages]]
 id = "following"
 when = "passed('hyetta.first_fruit')" # LIKELY (B59; tracks.md §12); kept (B59)
-road = "You follow a far light across the lake country, and need more of the fruit to go on."
+road = "You follow a far light across the lake country, and need more Shabriri grapes to go on."
 where = "on your way across Liurnia"
 mood = "hopeful, fragile"
 journey_title = "The far light"
-journey = "Given the fruit, she said it let her see a far light, and that she was following it across the lake country."
+journey = "Given the grapes, she said they let her see a far light, and that she was following it across the lake country."
 [stages.self]
-seeks = ["Be given more of the fruit, so as not to lose the light"]
+seeks = ["Be given more Shabriri grapes to keep the light in sight"]
 
 [[stages]]
 id = "told"
 when = "passed('hyetta.told')"        # B59 (tracks.md §12)
-road = "You know now what the fruit is, and you follow the light all the same, towards becoming a maiden of the Fingers."
+road = "You know now what Shabriri grapes are, and you follow the light all the same, towards becoming a maiden of the Fingers."
 where = "on your way across Liurnia"
 mood = "shaken, resolved"
-journey_title = "The fruit"
-journey = "Told that the fruit was human eyes, she was sickened, and then took it as the price of becoming a maiden of the Fingers."
+journey_title = "The grapes"
+journey = "Told that the grapes were human eyes, she was sickened, and then took it as the price of becoming a maiden of the Fingers."
 [stages.self]
-seeks = ["Go on being given the fruit, whatever it is"]
+seeks = ["Be given more Shabriri grapes, whatever they are"]
 
 [[stages]]
 id = "another_fruit"
 when = "passed('hyetta.at_bellum')" # read in the scripts (en-0076; tracks.md §12)
-road = "The light has brought you to a church in the north of the lake country, and you need a fruit of another kind to go on."
+road = "The light has brought you to a church in the north of the lake country, and you need a grape of another kind, a fingerprint grape, to go on."
 where = "at Bellum Church, in the north of Liurnia"
 mood = "patient, hopeful"
-journey_title = "Another fruit"
-journey = "At Bellum Church she asked for a fruit of another kind."
+journey_title = "Another grape"
+journey = "At Bellum Church she asked for a grape of another kind, a fingerprint grape."
 [stages.self]
-seeks = ["Be given the fruit of the other kind"]
+seeks = ["Be given a fingerprint grape"]
 
 [[stages]]
 id = "at_the_door"

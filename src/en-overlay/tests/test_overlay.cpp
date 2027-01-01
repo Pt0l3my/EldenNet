@@ -55,7 +55,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(r.outcome == Outcome::Connected);
   CHECK(g.id == "eldennet");
   CHECK(g.name == "EldenNet");
-  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 190));  // GraceUI 0.2.190: protocol 1.44's pages (D511)
+  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 201));  // GraceUI 0.2.201: protocol 1.45's pages (D543)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
@@ -547,8 +547,8 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(g.space_views == (GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER));
   CHECK(g.space_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.space_increment == std::string(kIncrement));  // 0.2 since the AI pages
-  CHECK(g.space_pages == described(false, GameTalk::None).pages);  // a build that leaves the game's own talk alone
-  CHECK(g.space_settings == described(false, GameTalk::None).settings);
+  CHECK(g.space_pages == described(false, Does{}).pages);  // a build that leaves the game's own talk alone
+  CHECK(g.space_settings == described(false, Does{}).settings);
   CHECK(std::string(r.view) == "ready");  // the rest as before
 
   // The banner path's: the game's view alone (PAGES §4.4).
@@ -573,11 +573,11 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(n->notices_only());
   CHECK(ac.register_calls == 0);
 
-  // The floor's version, GraceUI 0.2.190, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
+  // The floor's version, GraceUI 0.2.201, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
   // set_hotkey_enabled, D280): the space and the view as with the vendored header's, since EldenNet calls no slot
   // after 1.9's but behind its has_cap.
   fake::Grace floor;
-  floor.version = GRACEUI_VERSION_PACK(0, 2, 190);
+  floor.version = GRACEUI_VERSION_PACK(0, 2, 201);
   floor.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, set_hotkey_enabled));
   auto f = connect(floor, with_space(), r);
   REQUIRE(f != nullptr);
@@ -593,7 +593,7 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.log_line("init state=ready", 10, LogLevel::Info);
   SpaceFacts facts;
   facts.version = {0, 1, 0};
@@ -661,6 +661,28 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   CHECK(parsed(g.answers[orphan])["error"] == "internal");
 }
 
+TEST_CASE("overlay: a page's data that GraceUI refuses is told by its topic and its length, and by no member's name") {
+  CHECK(topic_of(R"({"v":1,"t":"state","space":"eldennet","topic":"status","rev":3,"body":{}})") == "status");
+  CHECK(topic_of(R"({"v":1,"t":"state","space":"eldennet","topic":"encyclopedia/12","rev":3,"body":{}})") == "encyclopedia");
+  CHECK(topic_of(R"({"dropped":0,"rows":[{"line":"said \"topic\":\"no\""}],"topic":"logs","v":1})") == "logs");
+  CHECK(topic_of(R"({"v":1,"body":{"topic":"of a talk"}})").empty());
+  CHECK(topic_of("{").empty());
+
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  Space space(described(false, Does{}).settings);
+  SpaceFacts facts;
+  g.watch("status");
+  g.id = "another";  // from here on GraceUI takes the frame for another mod's
+  const Overlay::Step s = o->step(status(), &space, &facts, 1000);
+  CHECK(s.published == 0);
+  CHECK(s.page_refused == GRACEUI_REFUSED);
+  CHECK(s.refused_topic == "status");
+  CHECK(s.refused_bytes > 60);
+}
+
 TEST_CASE("overlay: a map's tile answered once: now with none or as a stale one, or later with its pixels (D298)") {
   fake::Grace g;
   g.serve_only = true;
@@ -670,7 +692,7 @@ TEST_CASE("overlay: a map's tile answered once: now with none or as a stale one,
   closed.closed = true;
   auto o = connect(g, closed, r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.set_value("debug.panel", true);
   const DevkitFacts devkit = test::devkit_fixture();
   SpaceFacts facts;
@@ -720,7 +742,7 @@ TEST_CASE("overlay: the profile editor's commands answered later, once each, wit
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   CharacterFacts characters;
   ProfileRow kale;
   kale.key = "persona.test";
@@ -762,7 +784,7 @@ TEST_CASE("overlay: the packed logs go to the browser with their answer, once, o
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
   CHECK(o->files());
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   SpaceFacts facts;
   facts.files = o->files();
   const auto press = [&](std::uint64_t now) {
@@ -794,7 +816,7 @@ TEST_CASE("overlay: a voice file from the browser comes whole with its command, 
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);
+  Space space(described(false, Does{}).settings);
   SampleFacts samples = en::overlay::test::files_world();
   SpaceFacts facts;
   facts.samples = &samples;
@@ -867,7 +889,7 @@ TEST_CASE("overlay: a space's event too large for the buffer is kept, never answ
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   SpaceFacts facts;
   // A view's command whose frame is larger than the buffer: GraceUI answers full and keeps it; the step goes on, and
   // nothing is lost or answered twice (EldenNet's own buffer is GRACEUI_FRAME_FROM_PAGE_MAX, which always suffices).
@@ -966,7 +988,7 @@ TEST_CASE("overlay: an answer within GraceUI's deadline from the command's poll,
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
   REQUIRE(std::find(g.slow_commands.begin(), g.slow_commands.end(), "profile.draft") != g.slow_commands.end());
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   CharacterFacts characters;
   ProfileRow row;
   row.key = "persona.test";
@@ -1090,6 +1112,51 @@ TEST_CASE("fake GraceUI: each struct read and written as far as its size, and a 
 
 // ---- The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17).
 
+TEST_CASE("overlay: a tap in the game's own list only in a build that answers it, and its end in the step") {
+  for (const bool answers : {false, true}) {
+    for (const bool offered : {false, true}) {
+      CAPTURE(answers);
+      CAPTURE(offered);
+      fake::Grace g;
+      if (offered) g.caps.emplace_back("list-taps");
+      Options o = options(false, false);
+      o.surfaces = true;
+      o.does.answers = answers;
+      Report r;
+      const auto ov = connect(g, o, r);
+      REQUIRE(ov != nullptr);
+      CHECK((g.mod_caps.find("list-taps") != std::string::npos) == answers);
+      CHECK((g.mod_caps.find("tap-talk") != std::string::npos) == answers);
+      GraceUiTapAnswer a{};
+      const GraceUiStatus st = ov->tap_list(GRACEUI_TAP_DOWN, 0x28, a);
+      if (!answers || !offered) {
+        CHECK(st == GRACEUI_NOT_YET);
+        CHECK(g.taps.empty());
+        CHECK(ov->hold_back_player(a) == GRACEUI_NOT_YET);
+        CHECK(g.held_back == 0);
+        continue;
+      }
+      REQUIRE(st == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_TAKEN);
+      CHECK(g.taps == std::vector<std::pair<std::uint32_t, std::uint32_t>>{{GRACEUI_TAP_DOWN, 0x28}});
+      CHECK(ov->step(status()).tapped.empty());
+      g.tapped(a.ticket, GRACEUI_TAP_END_UNREAD);
+      const Overlay::Step s = ov->step(status());
+      REQUIRE(s.tapped.size() == 1);
+      CHECK(s.tapped[0].ticket == a.ticket);
+      CHECK(s.tapped[0].end == GRACEUI_TAP_END_UNREAD);
+      g.tap_answer = GRACEUI_TAP_NOT_ALLOWED;
+      CHECK(ov->tap_list(GRACEUI_TAP_CHOOSE, 0x45, a) == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_NOT_ALLOWED);
+      CHECK(a.ticket == 0);
+      g.tap_answer = GRACEUI_TAP_TAKEN;
+      CHECK(ov->hold_back_player(a) == GRACEUI_OK);
+      CHECK(a.answer == GRACEUI_TAP_TAKEN);
+      CHECK(g.held_back == 1);
+    }
+  }
+}
+
 TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in the step, its ticket and its size") {
   fake::Grace none;  // a GraceUI without the cap (0.2.135 and older)
   Report r;
@@ -1182,7 +1249,7 @@ TEST_CASE("overlay: the dashboard with the game closed: a space's events with no
   CHECK_FALSE(g.woken());
 
   // What a tab watches and asks comes, though GraceUI names no hotkeys: they are the pages' events.
-  Space space(described(false, GameTalk::None).settings);  // as the pages registered at connect
+  Space space(described(false, Does{}).settings);  // as the pages registered at connect
   space.log_line("off_game state=open", 10, LogLevel::Info);
   SpaceFacts facts;
   facts.version = {0, 1, 0};

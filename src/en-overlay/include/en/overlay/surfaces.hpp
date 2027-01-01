@@ -77,7 +77,8 @@ enum class TextSize : std::uint8_t { Small, Medium, Large };
 enum class AttachX : std::uint8_t { Free, Left, Centre, Right };
 enum class AttachY : std::uint8_t { Free, Top, Bottom };
 struct BoxStyle {
-  std::uint32_t width_pct = 46;      // chat.width: of the screen's width (kBoxWidthPct), never under kBoxMinWidthPx
+  std::uint32_t size_pct = 100;  // chat.size: the whole box, its letters and its width (kBoxSizePct)
+  std::uint32_t width_pct = 35;  // chat.width: of the screen's width at that size (kBoxWidthPct, kBoxMinWidthPx)
   std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
   TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
   std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
@@ -96,6 +97,8 @@ struct WholeRange {
   std::uint32_t lo = 0;
   std::uint32_t hi = 0;
 };
+inline constexpr WholeRange kBoxSizePct{50, 200};
+inline constexpr float kBoxAtFirst = 0.75f;  // of the sizes above, what 100 is: they were too large (the owner)
 inline constexpr WholeRange kBoxWidthPct{20, 70};
 inline constexpr WholeRange kBoxRowsRange{2, 16};
 inline constexpr WholeRange kBoxOpacityPct{60, 95};
@@ -164,11 +167,15 @@ struct Display {
   friend bool operator==(const Display&, const Display&) = default;
 };
 
+// The display as the box's own sizes take it: everything of the box, its sheet and the picture beside it is laid out
+// and drawn on this one, the other surfaces on the display as it is.
+[[nodiscard]] Display at_size(Display d, const BoxStyle& style) noexcept;
+
 // The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
 // made once and moved in place at each display where GraceUI can (ABI 1.15, D350), or to a new panel where it cannot.
 [[nodiscard]] GraceUiPanelDesc page_panel(const Display& d) noexcept;  // the lower third, hud layer, bottom centre
-// The chat box, panel layer, takes input: `style`'s width (a share of the screen, at least 360 px at the scale and at
-// most 70%) and its rows at its text's scale.
+// The chat box, panel layer, takes input: `style`'s width (a share of the screen, at its size; at least 360 px at the
+// scale and at most 70%) and its rows at its text's scale. `d` is at_size's, here and for all that follows of the box.
 [[nodiscard]] GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style = {}) noexcept;
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
 // The lower third clear of the box (proposal 0012 §3.1): where it is unless the box would cover it, then 16 px above
@@ -578,7 +585,8 @@ void paint_portrait(Painter& out, const Display& d, float width, float height, s
 // ---- Proposal 0012 §3.6: the gear's sheet, the box's settings as shortcuts ----
 // Its rows, in order: Width, History rows, Text size, Ground opacity, Times, and Place and size (Reset); then a line
 // naming their one home, Settings › Interface › Chat box (a link where GraceUI can open a page; plain words before).
-inline constexpr std::size_t kSheetRows = 6;
+inline constexpr std::size_t kSheetRows = 7;
+inline constexpr std::size_t kSheetTimes = 5, kSheetReset = 6;  // the two that are buttons, the rest steppers
 inline constexpr float kSheetWidthPx = 300.0f;
 inline constexpr float kSheetRowPx = 34.0f;
 inline constexpr float kSheetLinkPx = 30.0f;
@@ -627,8 +635,15 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé", "[B] Call out — Godrick Soldier" or "Speak to Kalé next", its key
 // boxed (`key`, the words GraceUI's describe_hotkey gives; empty, no key), under the marker's diamond.
-// v0.2's surfaces read no render feed, so both sit where NPC §10.1 puts them without a camera: (0.50 W, 0.68 H).
-void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key);
+// Beside it, for somebody with a menu of their own, its key: "[N] Show menu" (the owner, 2027-01-01), "Hide menu" while
+// it is up. v0.2's surfaces read no render feed, so both sit where NPC §10.1 puts them without a camera.
+struct MenuKey {
+  std::string key;  // as `key`; empty: nothing of it is drawn
+  bool up = false;
+  friend bool operator==(const MenuKey&, const MenuKey&) = default;
+};
+void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key,
+                const MenuKey& menu = {});
 
 // ---- The lower third over time: fades, the cross-fade, and the frame PageShown acknowledges ----
 

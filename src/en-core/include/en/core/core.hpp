@@ -38,37 +38,41 @@
 #include "en/augur/bus.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/behaviour.hpp"
-#include "en/core/content.hpp"
 #include "en/core/companions.hpp"
+#include "en/core/content.hpp"
 #include "en/core/conversation.hpp"
 #include "en/core/event_log.hpp"
+#include "en/core/fates.hpp"
+#include "en/core/game_question.hpp"
 #include "en/core/gate.hpp"
+#include "en/core/heard.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
 #include "en/core/met.hpp"
 #include "en/core/names.hpp"
-#include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/pool_path.hpp"
-#include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/scene.hpp"
-#include "en/core/situation.hpp"
 #include "en/core/seen.hpp"
-#include "en/core/fates.hpp"
+#include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
-#include "en/core/there.hpp"
 #include "en/core/taken_lines.hpp"
 #include "en/core/talk_rows.hpp"
+#include "en/core/talk_watch.hpp"
+#include "en/core/there.hpp"
 #include "en/core/triggers.hpp"
+#include "en/core/turning.hpp"
 #include "en/core/visits.hpp"
+#include "en/core/way_in.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/pools.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/ui.hpp"
 
@@ -244,6 +248,20 @@ struct CoreInput {
   struct Rows {
     TalkRows rows;
   };
+  // A window of the game's that waits for the Tarnished's answer (game_question.hpp; O286), as it comes up and whenever
+  // something of it changes; with nobody's body once none is up. While a talk of the game's runs, Outputs::rows_want
+  // names the one it is with.
+  using Question = GameQuestion;
+  // How the choice that Outputs::choose asked for ended.
+  struct Chosen {
+    std::uint32_t id = 0;  // the question's
+    ChoiceEnd end = ChoiceEnd::Done;
+  };
+  // And how the press of the talk key that Outputs::open_talk asked for ended, with whom.
+  struct TalkOpened {
+    proto::ChrHandle body;
+    TalkEnd end = TalkEnd::Opened;
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -261,7 +279,7 @@ struct CoreInput {
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
                Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
-               proto::SpeechNow, Break>
+               Question, Chosen, TalkOpened, proto::SpeechNow, Break>
       payload;
 };
 
@@ -352,6 +370,16 @@ struct Outputs {
   // would reach. None: nobody's.
   std::optional<proto::ChrHandle> rows_want;
   std::vector<TakenNote> taken;
+  // The answer that what the Tarnished said chose (O286), once: light its line in the game's window and choose it, and
+  // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
+  std::optional<ChosenAnswer> choose;
+  std::vector<QuestionNote> question;
+  // The game's own talk with somebody, to be opened by one press of its talk key, once (way_in.hpp);
+  // CoreInput::TalkOpened says how that ended. And what came of the way in, for the log.
+  std::optional<OpenTalk> open_talk;
+  std::vector<WayNote> way;
+  // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
+  TurnOrder turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
@@ -660,6 +688,10 @@ class Core {
   void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                  const proto::LlmEvent* own_llm, Outputs& out);
   void run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
+  void follow_game_talk(Mono at);
+  void run_turning(Mono at, bool fresh, Outputs& out);
+  void run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui, const proto::LlmEvent* llm,
+                    Outputs& out);
   [[nodiscard]] std::optional<TakenPerson> taken_person(proto::ChrHandle who) const;
   [[nodiscard]] std::string voice_of(std::size_t persona) const;  // the id they speak under; empty: none, or none let
   void run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext& ctx, Outputs& out);
@@ -677,7 +709,8 @@ class Core {
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as,
                                                          const UnaskedTask& task) const;
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as,
-                                                         const UnaskedTask& task, const TakenTask* taken) const;
+                                                         const UnaskedTask& task, const TakenTask* taken,
+                                                         const QuestionTask* question = nullptr) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
@@ -827,8 +860,15 @@ class Core {
   proto::SpeechNow voice_;  // the voice as the shell last told it
   HushNow hush_;            // and what of the game's own lines is hidden
   TakenLines taken_;    // the game's own talk in the person's own words (O267)
+  QuestionBox question_;   // the game's question or list that waits for an answer (O286)
+  TalkWatch rows_watch_;   // with whom a talk of the game's runs, for the list and the question
+  proto::ChrHandle game_talk_with_;  // nobody: none runs
+  Turning turning_;                  // whom the game's body is turned for (O261)
+  std::optional<std::pair<proto::ChrHandle, Mono>> told_us_;  // who spoke to the Tarnished last, and until when
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
+  std::string beside_;                 // the name on the screen beside them
+  WayIn way_;                          // "Buy" and "Sell": into the game's own page
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
@@ -838,6 +878,7 @@ class Core {
   void want_rows(Outputs& out);
   void ask_goods(const proto::UiEvent* ui);
   void person_menu(Outputs& out);
+  [[nodiscard]] bool way_asked(const proto::UiEvent& e, Mono now);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play

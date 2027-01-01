@@ -247,6 +247,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
   // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
+  s->look_cap_ = api.has_cap(GRACEUI_CAP_INPUT_LOOK);  // ABI 1.30 (D540): the camera with the right button held
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
   // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
@@ -256,6 +257,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->keyboard_cap_ = api.has_cap(GRACEUI_CAP_PAD_KEYBOARD) && GRACEUI_API1_COVERS(t, pad_keyboard);
   s->take_display(answer);
   s->describe_talk();
+  s->describe_menu();
   s->keys(false);  // the game's, until a world is there to talk in
   report.state = "ready";
   return s;
@@ -380,6 +382,20 @@ void Surfaces::take_display(const GraceUiConnectAnswer& answer) noexcept {
       static_cast<float>(answer.display_height) / 1080.0f * answer.ui_scale / answer.ui_scale_default;
 }
 
+void Surfaces::describe_menu() {
+  menu_words_.clear();
+  const GraceUiApi1* t = api_.table();
+  if (menu_ == 0 || !api_.has_cap(GRACEUI_CAP_HOTKEY_BINDINGS) || !GRACEUI_API1_COVERS(t, describe_hotkey)) return;
+  GraceUiHotkeyBinding b{};
+  b.size = sizeof b;
+  if (t->describe_hotkey(me_, menu_, &b) != GRACEUI_OK) return;
+  b.key_text[sizeof b.key_text - 1] = '\0';
+  b.chord_text[sizeof b.chord_text - 1] = '\0';
+  menu_words_ = (b.bound & GRACEUI_HOTKEY_KEY_BOUND) != 0     ? b.key_text
+                : (b.bound & GRACEUI_HOTKEY_CHORD_BOUND) != 0 ? b.chord_text
+                                                              : "";
+}
+
 void Surfaces::describe_talk() {
   const GraceUiApi1* t = api_.table();
   if (talk_ == 0 || !api_.has_cap(GRACEUI_CAP_HOTKEY_BINDINGS) || !GRACEUI_API1_COVERS(t, describe_hotkey)) return;
@@ -409,7 +425,6 @@ bool Surfaces::keys(bool live) noexcept {
   for (const std::uint32_t id : {talk_, skip_, menu_}) {
     if (id != 0 && t->set_hotkey_enabled(me_, id, live ? 1u : 0u) != GRACEUI_OK) return false;  // asked again next time
   }
-  if (!live) menu_held_ = false;  // a paused key's end may never be told
   keys_live_ = live;
   return true;
 }
@@ -435,14 +450,12 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         return true;
       }
       if (e.hotkey_id != 0 && e.hotkey_id == menu_) {
-        menu_held_ = true;
+        menu_asked_.press(menu_up_);
         return true;
       }
       return false;
     case GRACEUI_EVENT_HOTKEY_RELEASED:
-      if (e.hotkey_id == 0 || e.hotkey_id != menu_) return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_);
-      menu_held_ = false;
-      return true;
+      return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_ || e.hotkey_id == menu_);
     case GRACEUI_EVENT_LIST:
       if (beside_.id == 0 || e.panel_id != beside_.id) return false;
       if (!goods_holding_) return true;  // let go of meanwhile
@@ -451,10 +464,22 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         out.emplace_back(proto::UiEvent::PutAway{});
       } else if (e.list_event == GRACEUI_LIST_TAB && goods_tab_ && e.frame != nullptr) {
         goods_tab_(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
+      } else if (e.list_event == GRACEUI_LIST_ROW && press_cap_ && e.frame != nullptr) {
+        // A press of an older GraceUI's is passed over: its list promised nothing.
+        const auto good = beside::good_of(std::string_view(e.frame, static_cast<std::size_t>(e.frame_length)));
+        if (good) out.emplace_back(proto::UiEvent::Buy{*good});
+      }
+      return true;
+    case GRACEUI_EVENT_LOOK:  // the camera turns while the right button is held (D540), the pointer hidden
+      looking_ = e.pressed != 0;
+      if (looking_) {
+        turned_ = true;
+        ++counts_.looks;
+        rest_pointer();
       }
       return true;
     case GRACEUI_EVENT_HOTKEY_CHANGED:
-      if (e.hotkey_id != 0 && e.hotkey_id == menu_) menu_held_ = false;
+      if (e.hotkey_id != 0 && e.hotkey_id == menu_) describe_menu();
       if (e.hotkey_id != 0 && e.hotkey_id == talk_) describe_talk();
       return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_ || e.hotkey_id == menu_);
     case GRACEUI_EVENT_DISPLAY:
@@ -712,6 +737,7 @@ void Surfaces::style(const surfaces::BoxStyle& s) noexcept {
     next.times = style_.times;
   }
   if (drag_ != Drag::None || placed_) {  // the player's place and size, until the DLL has taken them
+    next.size_pct = style_.size_pct;
     next.width_pct = style_.width_pct;
     next.rows = style_.rows;
     next.x = style_.x;
@@ -750,7 +776,7 @@ surfaces::BoxRect Surfaces::box_on_screen() const noexcept { return bottom_rect(
 surfaces::BoxRect Surfaces::sheet_on_screen() const noexcept { return bottom_rect(display_, sheet_.desc); }
 
 std::optional<std::uint8_t> Surfaces::corner_at(float x, float y) const noexcept {
-  const float c = surfaces::kCornerPx * display_.content_scale;
+  const float c = surfaces::kCornerPx * surfaces::at_size(display_, style_).content_scale;
   const float w = box_.desc.width;
   const float h = box_.desc.height;
   if (x < 0 || y < 0 || x >= w || y >= h) return std::nullopt;
@@ -772,6 +798,8 @@ void Surfaces::forget_pointer() noexcept {
   let_go();
   mouse_asked_ = false;
   mouse_ = false;
+  looking_ = false;  // a holder's end ends it, with no word of its own
+  turned_ = false;
   ctrl_held_ = 0;
   shape_ = GRACEUI_POINTER_ARROW;  // each holder starts with the arrow (D374)
   press_.reset();
@@ -797,14 +825,20 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
   const std::uint32_t wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (held ? 0u : GRACEUI_WANT_MOUSE);
   if (api_.table()->set_input_wants(me_, wants) != GRACEUI_OK) return;
   mouse_ = !held;
+  turned_ = turned_ || held;
+  rest_pointer();
+  if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
+}
+
+// The camera has the mouse for a while, and the pointer is hidden.
+void Surfaces::rest_pointer() noexcept {
   press_.reset();  // a press seen before goes with the mouse: its release, if it comes, clicks nothing
   drag_y_.reset();
   let_go();  // a move or a resize ends where it is
-  if (held && hover_ != surfaces::BoxHover{}) {  // the pointer hidden, the corners' marks with it
+  if (hover_ != surfaces::BoxHover{}) {  // the corners' marks go with the pointer
     hover_ = {};
     ++hover_moves_;
   }
-  if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
 }
 
 void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now) {
@@ -845,7 +879,7 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
       surfaces::BoxRect r = at;
       r.left = from_rect_.left + sx - from_x_;
       r.top = from_rect_.top + sy - from_y_;
-      style_ = surfaces::place_of(display_, style_, r);
+      style_ = surfaces::place_of(surfaces::at_size(display_, style_), style_, r);
       return;
     }
     // From a corner, the opposite one staying: the width follows the pointer within its bounds, the rows the nearest
@@ -855,17 +889,19 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
     const float want_w = right ? sx - from_rect_.left : from_rect_.left + from_rect_.width - sx;
     const float want_h = bottom ? sy - from_rect_.top : from_rect_.top + from_rect_.height - sy;
     surfaces::BoxStyle next = style_;
-    const float pct = display_.width > 0 ? std::max(0.0f, want_w) / display_.width * 100.0f : 46.0f;
+    const surfaces::Display on = surfaces::at_size(display_, style_);
+    const float whole = on.width * static_cast<float>(next.size_pct) / 100.0f;  // what a width of 100 would be
+    const float pct = whole > 0 ? std::max(0.0f, want_w) / whole * 100.0f : static_cast<float>(next.width_pct);
     next.width_pct = std::clamp(static_cast<std::uint32_t>(std::lround(pct)), surfaces::kBoxWidthPct.lo,
                                 surfaces::kBoxWidthPct.hi);
-    next.rows = surfaces::rows_for(display_, want_h, next.text);
-    const surfaces::BoxRect size = surfaces::box_rect(display_, next);
+    next.rows = surfaces::rows_for(on, want_h, next.text);
+    const surfaces::BoxRect size = surfaces::box_rect(on, next);
     surfaces::BoxRect r;
     r.width = size.width;
     r.height = size.height;
     r.left = right ? from_rect_.left : from_rect_.left + from_rect_.width - r.width;
     r.top = bottom ? from_rect_.top : from_rect_.top + from_rect_.height - r.height;
-    style_ = surfaces::place_of(display_, next, r);
+    style_ = surfaces::place_of(on, next, r);
     return;
   }
   const surfaces::Hit over = hits_.at(e.x, e.y);
@@ -1039,7 +1075,7 @@ void Surfaces::open_sheet(bool by_keys) {
   if (sheet_.id == 0) {
     // A panel of the set, made at the first opening (a session that never opens the sheet makes no panel for it).
     Panel p;
-    p.desc = surfaces::bottom_panel(display_, surfaces::sheet_rect(display_, style_));
+    p.desc = surfaces::bottom_panel(display_, surfaces::sheet_rect(surfaces::at_size(display_, style_), style_));
     if (api_.create_panel(me_, p.desc, p.id) != GRACEUI_OK) {
       ++counts_.refused;
       return;
@@ -1079,7 +1115,8 @@ void Surfaces::sheet_do(surfaces::HitKind kind, std::size_t row) {
     return;
   }
   if (row >= surfaces::kSheetRows) return;
-  if (row == 5 && kind != K::SheetRow) return;  // Reset only by its button, Enter or A: never by a step
+  // Reset only by its button, Enter or A: never by a step.
+  if (row == surfaces::kSheetReset && kind != K::SheetRow) return;
   const int dir = kind == K::SheetDown ? -1 : 1;
   const surfaces::BoxStyle next = surfaces::sheet_step(style_, row, dir);
   if (next == style_) return;  // at its bound
@@ -1233,7 +1270,8 @@ void Surfaces::sheet_pointer(const GraceUiEvent& e, float sx, float sy) {
 void Surfaces::show_sheet(std::uint64_t now) {
   if (!sheet_open_ || sheet_.id == 0) return;
   // Beside the box wherever it is: moved in place (D350) when the box moved or its size or text did.
-  const GraceUiPanelDesc want = surfaces::bottom_panel(display_, surfaces::sheet_rect(display_, made_style_));
+  const GraceUiPanelDesc want =
+      surfaces::bottom_panel(display_, surfaces::sheet_rect(surfaces::at_size(display_, made_style_), made_style_));
   if (want.x != sheet_.desc.x || want.y != sheet_.desc.y || want.width != sheet_.desc.width ||
       want.height != sheet_.desc.height) {
     if (!bounds_cap_ || !resize(sheet_, want)) {
@@ -1251,7 +1289,8 @@ void Surfaces::show_sheet(std::uint64_t now) {
   v.hover_kind = mouse_ ? sheet_over_ : surfaces::HitKind::None;
   v.hover_index = sheet_over_index_;
   v.link = open_page_cap_;
-  surfaces::paint_sheet(sheet_.painter, faces_, display_, made_style_, v, &sheet_painted_);
+  surfaces::paint_sheet(sheet_.painter, faces_, surfaces::at_size(display_, made_style_), made_style_, v,
+                        &sheet_painted_);
   sheet_drawn_ = sheet_moves_;
   if (submit(sheet_, now, true)) {
     sheet_style_ = made_style_;
@@ -1265,12 +1304,13 @@ void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
   // The box leaves with the line sent (O253), and the answer is subtitles alone: the portrait then stands beside them.
   const bool by_words = bounds_cap_ && !box.callout && box.view == proto::BoxView::Closed && !box.portrait.empty();
   const GraceUiPanelDesc beside = by_box ? box_.desc : surfaces::page_block(display_);
+  const surfaces::Display on = by_box ? surfaces::at_size(display_, style_) : display_;
   if (!by_box && !by_words) {
     portrait_px_ = 0;
   } else if (portrait_px_ == 0 || (by_box && drag_ == Drag::None)) {
     // Asked at the box's size and kept at it beside the words, so that the picture isn't asked again as the box leaves.
-    const auto at = surfaces::portrait_panel(display_, beside);
-    const float pad = std::round(surfaces::kPortraitPadPx * display_.content_scale);
+    const auto at = surfaces::portrait_panel(on, beside);
+    const float pad = std::round(surfaces::kPortraitPadPx * on.content_scale);
     portrait_px_ = at ? static_cast<std::uint32_t>(std::clamp(std::round(at->width - 2.0f * pad), 16.0f, 512.0f)) : 0;
   }
   const bool speaking = model.page && model.page->speaker == box.partner &&
@@ -1288,8 +1328,8 @@ void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
   }
   portrait_by_words_ = !by_box;
   // The side is chosen where the box stands, and kept while the player drags or resizes it.
-  if (drag_ == Drag::None || !portrait_side_) portrait_side_ = surfaces::portrait_side(display_, beside);
-  const auto want = surfaces::portrait_panel(display_, beside, portrait_side_);
+  if (drag_ == Drag::None || !portrait_side_) portrait_side_ = surfaces::portrait_side(on, beside);
+  const auto want = surfaces::portrait_panel(on, beside, portrait_side_);
   if (!want) {
     hide(portrait_);  // no room there now
     return;
@@ -1322,7 +1362,7 @@ void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
                        portrait_alpha_ != alpha;
   if (!changed || !due(portrait_, now)) return;
   portrait_.painter.reset(portrait_.desc.width, portrait_.desc.height, white_, 0.5f, 0.5f);
-  surfaces::paint_portrait(portrait_.painter, display_, portrait_.desc.width, portrait_.desc.height, portrait_texture_,
+  surfaces::paint_portrait(portrait_.painter, on, portrait_.desc.width, portrait_.desc.height, portrait_texture_,
                            alpha);
   if (submit(portrait_, now, false)) {
     portrait_drawn_ = portrait_texture_;
@@ -1339,6 +1379,7 @@ void Surfaces::stand(beside::Stand* s) noexcept {
   s->through(t->set_panel_place, me_);
   stand_ = s;
   goods_work_ = api_.has_cap(GRACEUI_CAP_LIST_PICTURES) && GRACEUI_API1_COVERS(t, set_list_pictures);
+  press_cap_ = api_.has_cap(GRACEUI_CAP_LIST_PRESS);
 }
 
 bool Surfaces::goods_pictures(const GraceUiPictureSheet* sheet) {
@@ -1358,7 +1399,7 @@ void Surfaces::hold_goods(std::uint64_t now) {
   req.kind = GRACEUI_HOLDER_PANEL;
   req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | GRACEUI_WANT_MOUSE;
   req.panel = beside_.id;
-  req.flags = GRACEUI_INPUT_EVENTS;
+  req.flags = GRACEUI_INPUT_EVENTS | look_flag();
   GraceUiInputAnswer a{};
   if (api_.request_input(me_, req, a) != GRACEUI_OK || a.answer != GRACEUI_INPUT_GRANTED) return;
   goods_holding_ = true;
@@ -1380,7 +1421,9 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     if (beside_who_ != beside::Who{}) stand_->who(beside_who_ = {});
     hide(beside_);
   };
-  if (!model.person || !beside::shows(beside_when_, *model.person, menu_held_)) return gone();
+  menu_asked_.look(model.person, now);
+  menu_up_ = model.person && beside::shows(beside_when_, *model.person, menu_asked_.asked());
+  if (!menu_up_) return gone();
   if (beside_.id == 0) {
     // Its size and its place are GraceUI's from its first list and its first place on.
     GraceUiPanelDesc d{};
@@ -1400,7 +1443,9 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   }
   goods_up_ = goods_work_ && model.person->open && !goods_list_.empty();
   if (!goods_up_) release_goods();
-  if (std::string list = goods_up_ ? goods_list_ : beside::list_of(*model.person); list != beside_list_) {
+  const bool buys = goods_up_ && press_cap_ && model.person->way_in;
+  std::string list = buys ? beside::to_buy(goods_list_) : goods_up_ ? goods_list_ : beside::list_of(*model.person);
+  if (list != beside_list_) {
     if (api_.set_panel_list(me_, beside_.id, list) != GRACEUI_OK) {
       ++counts_.refused;
       return gone();  // GraceUI's log says what it refused
@@ -1408,7 +1453,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     beside_list_ = std::move(list);
   }
   const floating::Stature is = floating::tall_of(tall_, model.person->body);
-  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share};
+  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share, beside_scale_};
   if (who != beside_who_) stand_->who(beside_who_ = who);
   if (beside_.shown) {
     if (goods_up_) hold_goods(now);
@@ -1439,12 +1484,14 @@ GraceUiStatus Surfaces::take_input(bool mouse, GraceUiInputAnswer& a) {
   req.kind = GRACEUI_HOLDER_PANEL;
   req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD | (mouse ? GRACEUI_WANT_MOUSE : 0u);
   req.panel = box_.id;
-  req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT : 0u);
+  req.flags = GRACEUI_INPUT_EVENTS | (mouse ? GRACEUI_INPUT_POINTER_AT | look_flag() : 0u);
   if (mouse) {
     const float w = static_cast<float>(box_.desc.width);
     const float h = static_cast<float>(box_.desc.height);
     const std::optional<surfaces::Hit> in = hits_.find(surfaces::HitKind::Input);
-    const float x = in ? hits_.row_x1 - 16.0f * display_.content_scale : w * 0.5f;  // the gear's place
+    const float x = !in        ? w * 0.5f
+                    : on_line_ ? (in->x0 + in->x1) * 0.5f
+                               : hits_.row_x1 - 16.0f * surfaces::at_size(display_, style_).content_scale;  // the gear's
     const float y = in ? (in->y0 + in->y1) * 0.5f : h * 0.5f;
     req.pointer_x = std::clamp(x, 0.0f, std::max(0.0f, w - 1.0f));
     req.pointer_y = std::clamp(y, 0.0f, std::max(0.0f, h - 1.0f));
@@ -1696,7 +1743,7 @@ bool Surfaces::panels(std::uint64_t) {
   if (page_.id != 0 && display_ == made_for_ && (style_ == made_style_ || !bounds_cap_)) return true;
   if (page_.id != 0 && bounds_cap_ && display_ == made_for_) {
     // §3.9: moved alone, its size the same: its bounds, and no new list (the lower third follows in show).
-    const GraceUiPanelDesc box_at = surfaces::box_panel(display_, style_);
+    const GraceUiPanelDesc box_at = surfaces::box_panel(surfaces::at_size(display_, style_), style_);
     if (box_at.width == box_.desc.width && box_at.height == box_.desc.height &&
         surfaces::homed(style_) == surfaces::homed(made_style_)) {
       if (api_.set_panel_bounds(me_, box_.id, box_at) == GRACEUI_OK) {
@@ -1713,7 +1760,7 @@ bool Surfaces::panels(std::uint64_t) {
   if (page_.id != 0 && bounds_cap_) {
     // One set for the session (D350): each moved in place, the box even while it holds input; the lower third straight
     // to its place above the box while the box shows (proposal 0012 §3.1), so it is not moved twice.
-    const GraceUiPanelDesc box_at = surfaces::box_panel(display_, style_);
+    const GraceUiPanelDesc box_at = surfaces::box_panel(surfaces::at_size(display_, style_), style_);
     const GraceUiPanelDesc page_base = surfaces::page_panel(display_);
     const GraceUiPanelDesc page_at = box_.shown ? surfaces::page_clear_of(display_, page_base, box_at) : page_base;
     bool moved = resize(page_, page_at);
@@ -1736,7 +1783,7 @@ bool Surfaces::panels(std::uint64_t) {
   Panel box;
   Panel hint;
   page.desc = surfaces::page_panel(display_);
-  box.desc = surfaces::box_panel(display_, style_);
+  box.desc = surfaces::box_panel(surfaces::at_size(display_, style_), style_);
   hint.desc = surfaces::hint_panel(display_);
   if (api_.create_panel(me_, page.desc, page.id) != GRACEUI_OK ||
       api_.create_panel(me_, box.desc, box.id) != GRACEUI_OK ||
@@ -2155,6 +2202,12 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     last_box_.reset();
   } else {
     bool opening = false;
+    // A question's box (O286) has the mouse, and any other that opened by itself leaves it to the game: where one comes
+    // right after the other, input is let go and asked for anew.
+    if ((holding_ || away_) && box.question != for_question_) {
+      release(nullptr, std::nullopt);
+      asked_ = false;
+    }
     // §3.5: who hears, by name and id, and every name the box has shown; read again only when the model changed, not
     // on every frame.
     if (!last_box_ || *last_box_ != box) {
@@ -2202,6 +2255,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       asked_ = false;
     }
     if (opening) {
+      for_question_ = box.question;
       editor_.set(box.draft, box.max_chars, box.max_bytes);
       box_conv_ = box.conv;
       returned_ = box.returned;  // what was given back before this opening is not taken again
@@ -2291,11 +2345,10 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       box_.painter.reset(box_.desc.width, box_.desc.height, white_, 0.5f, 0.5f);
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
-      caret_ = surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha,
-                                   scroll_, history_,
+      caret_ = surfaces::paint_box(box_.painter, faces_, surfaces::at_size(display_, made_style_), made_style_, box,
+                                   edit, strip_page, strip_alpha, scroll_, history_,
                                    box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_,
-                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{},
-                                   hands_);
+                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{}, hands_);
       history_drawn_ = history_moves_;
       hover_drawn_ = hover_moves_;
       address_drawn_ = address_moves_;
@@ -2325,7 +2378,10 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         // GraceUI's pointer then starts at the input row's right end, never at the screen's centre. Opened by the pad
         // chord, or with a GraceUI before 0.2.139, no pointer shows and the mouse stays the game's, as before; and for a
         // call-out (NPC §9.7), whose box has nothing to click, while the world does not wait: the camera is the player's.
-        const bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
+        // A question's box (O286) has it however it opened, its pointer on the input row: a stray click does nothing.
+        const bool key = pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
+        const bool mouse = pointer_cap_ && (key || box.question);
+        on_line_ = !key;
         GraceUiInputAnswer a{};
         const GraceUiStatus st = take_input(mouse, a);
         if (holding_) {
@@ -2374,13 +2430,21 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
 
   // ---- The hint and its marker (not while the box is open).
   if (model.hint && box.view != proto::BoxView::Open) {
-    const bool changed = !last_hint_ || *last_hint_ != *model.hint || last_hint_words_ != key_words_ || !hint_.shown;
+    // Beside the talk key the one that shows their menu, for somebody who has one and nobody else (the owner).
+    surfaces::MenuKey menu;
+    if (stand_ != nullptr && beside_when_ != beside::When::Never && model.person && !model.person->covered &&
+        model.person->body == model.hint->target) {
+      menu = surfaces::MenuKey{menu_words_, menu_up_};
+    }
+    const bool changed = !last_hint_ || *last_hint_ != *model.hint || last_hint_words_ != key_words_ ||
+                         last_hint_menu_ != menu || !hint_.shown;
     if (changed && due(hint_, now)) {
       hint_.painter.reset(hint_.desc.width, hint_.desc.height, white_, 0.5f, 0.5f);
-      surfaces::paint_hint(hint_.painter, faces_, display_, *model.hint, key_words_);
+      surfaces::paint_hint(hint_.painter, faces_, display_, *model.hint, key_words_, menu);
       if (submit(hint_, now, false)) {
         last_hint_ = model.hint;
         last_hint_words_ = key_words_;
+        last_hint_menu_ = menu;
       }
     }
   } else {

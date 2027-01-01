@@ -41,19 +41,34 @@ Over the line you type stand the entries of the character's own menu in the game
 to say it, or ask in your own words: they know of it either way, and answer in theirs. **What you can ask of them**, on
 **Settings › Interface**, turns this off.
 
-The same entries stand on a floating screen beside them while you talk, and while you hold **N** near them. It is only
-to look at: say an entry, or click it in the chat box. **Beside them in the world**, on the same page, shows the screen
-whenever the game offers you a talk with them, only with the key, or never.
+The same entries stand on a floating screen beside them while you talk. **N** shows it near them and puts it away again,
+and the hint on the screen names both keys for those who have such a menu. It is only to look at: say an entry, or click
+it in the chat box. It goes while the game's own menu is open. **Beside them in the world**, on the same page, shows the
+screen whenever the game offers you a talk with them, only with the key, or never, and **Size beside them** sets how
+large it is.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
-are left, as they are for sale at that moment, with the words on the one you look at. They are only to look at: you buy
-in the game's own way. With **Beside them in the world** on Never, no goods are shown.
+are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
+the game's own page. With **Beside them in the world** on Never, no goods are shown.
 
 | While the goods show | Key | Pad |
 |---|---|---|
 | Look at another of the goods | The arrows, or the mouse | D-pad |
 | The next kind of goods, or the one before | E or Q | RB or LB |
+| Look around | The right mouse button, held | None |
 | Put them away | Esc | B |
+
+**Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test
+builds alone for now. With it on, the chat box opens when someone's own list or question waits for you in the game, and
+holds the answers. Say what you want, or click one: EldenNet lights the line that fits and chooses it, as if you had
+pressed the game's keys yourself. It doesn't ask again, and some choices are for good. Say nothing for twelve seconds,
+and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
+
+The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
+and an entry such as selling opens its page when you click it or ask for it. There you buy and sell as ever.
+
+Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**. Nothing is ever pressed
+on a page of goods.
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
@@ -68,7 +83,7 @@ a loading screen and when you die.
 
 Opened with **B**, the box shows a pointer:
 
-- Hold **Ctrl** to look around: the camera is yours until you let go.
+- Hold the **right mouse button**, or **Ctrl**, to look around: the camera is yours until you let go.
 - Click the name of someone who hears you, or type **@** and the first letters, to speak to them.
 - Drag the box to move it, or a corner to resize it. It stays where you leave it, and its reset button puts it back.
 - The gear opens the box's settings: its size, the text and the times.

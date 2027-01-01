@@ -1,12 +1,13 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. A character's first section is the state at which the fewest units are open, in full; each other
-# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# columns. A character's first section is the state `fresh`, in full (without one, the state at which the
+# fewest units are open); each other state says what differs from that one: + a unit open here and not there,
+# - a unit open there and not here.
 # Made by `eldennet-engine golden update --unlock`; read it, never edit it.
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== rennala @ after_godrick
+== rennala @ fresh
 known always fact s0 text bio_knows
     Your small ones are scholars born anew. Each birth leaves something amiss, so they come back. They learn by singing.
 known always fact s0 text bio_knows#line_1
@@ -14,11 +15,19 @@ known always fact s0 text bio_knows#line_1
 known always fact s0 text bio_knows#line_2
     You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
+    Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their
+    arms. They can shut a man up inside them.
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
+known topic fact s0 text lore.customs.counsel.sorcerers
+    Whoever fights with sorcery needs a moment to shape each spell, and that moment is the time to come close. A pillar
+    or a wall stops most of what they throw.
+known topic fact s0 text lore.customs.law.gaols
+    An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
+    end.
+known topic fact s0 text lore.customs.law.gaols#prisoner
+    Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 text lore.figures.by_name.moongrum
@@ -30,6 +39,16 @@ known topic fact s0 text lore.figures.by_name.miriam
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic fact s0 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
+    The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
+    great wolves.
 known topic fact s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
@@ -38,6 +57,14 @@ known topic fact s0 text lore.peoples.commoners.miners
     for glintstone, crystal has grown over them.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
+known topic fact s0 text lore.peoples.giants.trolls
+    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
+    carriages.
+known topic fact s0 text lore.peoples.giants.trolls#wild
+    Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -89,7 +116,49 @@ known topic fact s0 text lore.places.liurnia.animals
     not.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
-    to one who carries the academy's key.
+    to one who carries the academy's glintstone key.
+known topic fact s0 text lore.powers.lessons.bolts#glintstone_pebble
+    The sorcery called glintstone pebble throws one bolt of light at a foe from afar. It costs little, and most
+    sorcerers begin with it.
+known topic fact s0 text lore.powers.lessons.bolts#arc
+    The sorcery called glintstone arc sends out a wide, flat wave, which strikes several foes who stand side by side.
+known topic fact s0 text lore.powers.lessons.bolts#stars
+    The sorcery called glintstone stars throws three small bolts. They hang back for a moment, and then follow a foe who
+    dodges.
+known topic fact s0 text lore.powers.lessons.bolts#barrage
+    The sorcery called crystal barrage throws many small shards of crystal, one after another.
+known topic fact s0 text lore.powers.lessons.bolts#spiral
+    The sorcery called shard spiral throws two bolts that circle each other. They fly slowly and pass right through a
+    foe, so it does most to a big one.
+known topic fact s0 text lore.powers.lessons.helps#starlight
+    The sorcery called starlight sets a small light beside the sorcerer, which lights up dark places for some minutes,
+    as a torch does.
+known topic fact s0 text lore.powers.lessons.helps#armament
+    The sorcery called scholar's armament lays magic on the weapon in the other hand for a short while.
+known topic fact s0 text lore.powers.lessons.helps#shield
+    The sorcery called scholar's shield strengthens the shield on the arm for a short while: less gets through it, and
+    heavy blows are easier to hold.
+known topic fact s0 text lore.powers.lessons.night#night_shard
+    The sorcery called night shard throws a dark bolt, quick and hard to see, so that few foes dodge it.
+known topic fact s0 text lore.powers.lessons.night#mist
+    The sorcery called night maiden's mist leaves a cloud that wounds everyone who stands in it, the sorcerer too.
+known topic fact s0 text lore.powers.lessons.blades#magic_glintblade
+    The sorcery called magic glintblade leaves a blade of light hanging in the air. A moment later it flies at a foe by
+    itself.
+known topic fact s0 text lore.powers.lessons.blades#greatsword
+    The sorcery called Carian greatsword makes a great sword of light for a moment and swings it sideways. It can be
+    done from the saddle too.
+known topic fact s0 text lore.powers.lessons.blades#phalanx
+    The sorcery called Carian phalanx sets a row of blades of light over the sorcerer's head. They fly by themselves at
+    whoever comes close.
+known topic fact s0 text lore.powers.lessons.blades#retaliation
+    The sorcery called Carian retaliation breaks a foe's spell, if it is done just as the spell strikes, and sends
+    blades of light back.
+known topic fact s0 text lore.powers.lessons.cold#glintstone_icecrag
+    The sorcery called glintstone icecrag throws a lump of cold at a foe. Three or four of them chill most bodies until
+    they weaken.
+known topic fact s0 text lore.powers.lessons.cold#freezing_mist
+    The sorcery called freezing mist blows a cold mist out in front of the sorcerer, and chills whoever stands in it.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 text lore.powers.moon_and_stars.stars#moon
@@ -113,15 +182,38 @@ known topic fact s0 text lore.powers.sorcery.first_masters
     and the academy put them out.
 known topic fact s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
+known topic fact s0 text lore.powers.writings.scrolls#royal_house
+    The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
+    the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
+    after another.
+known topic fact s0 text lore.powers.writings.scrolls#academy
+    The academy scroll holds two sorceries. Great glintstone shard throws a bigger bolt than the pebble does. Swift
+    glintstone shard is quicker to cast than the pebble, and strikes less hard.
+known topic fact s0 text lore.powers.writings.scrolls#conspectus
+    The conspectus scroll holds two hard sorceries. Glintstone cometshard is one heavy bolt, far stronger than the
+    pebble, and stronger still when it is held back. Star shower lets six stars loose at once, and they follow wherever
+    a foe goes.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
+known topic fact s0 text lore.things.wares.arms#fine_crest
+    The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
+known topic fact s0 text lore.things.wayside.walking_tombs
+    The wandering mausoleums are great stone tombs that walk the land on legs of their own, tolling a bell as they go.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
 known topic rumour s0 text lore.beasts.horrors.creeping_hands
-    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
-    come in numbers, and the largest could hold a man.
+    About Caria Manor, and in other lonely places, great severed hands called fingercreepers go about on their own
+    fingers. The small ones come in numbers, and the largest could hold a man.
 known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
     has looked down on whoever came to him.
@@ -131,6 +223,8 @@ known topic rumour s0 v0 lore.figures.as_found.thops#seen
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
     shack near Sellia.
+known topic rumour s0 text lore.figures.golden_lineage.morgott
+    Morgott is the name given to Leyndell's unseen king.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -146,11 +240,14 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
-    of it, and went down there to look for a revelation.
+    The Claymen, slow men of clay by the rivers underground, were priests once. They served a dynasty so old that little
+    is told of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.ancients.broken_city
     One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
     and its own stars went out.
+known topic rumour s0 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its
+    flame for good.
 known topic rumour s0 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -180,7 +277,7 @@ known topic rumour s0 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
 known topic rumour s0 text lore.places.liurnia.highways#belfries
-    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are waygates among them that lead somewhere far
     off.
 known topic rumour s0 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
@@ -217,25 +314,25 @@ known topic rumour s0 text lore.places.liurnia.ruins#fringe
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
     A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
     strikes at whoever comes near.
-known topic rumour s0 text lore.places.liurnia.caves#stillwater
+known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
-known topic rumour s0 text lore.places.liurnia.caves#lakeside
+known topic rumour s0 v0 lore.places.liurnia.caves#lakeside
     The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights
     like a hound bars the far end.
-known topic rumour s0 text lore.places.liurnia.caves#academy_cave
+known topic rumour s0 v0 lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
-known topic rumour s0 text lore.places.liurnia.caves#academy_mine
+known topic rumour s0 v0 lore.places.liurnia.caves#academy_mine
     The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone
     and both kinds of smithing stone there, and a warrior made of crystal guards the deepest part.
-known topic rumour s0 text lore.places.liurnia.tombs#roads_end
+known topic rumour s0 v0 lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.
 known topic rumour s0 text lore.places.liurnia.tombs#black_knife
     The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless knight stands
     before the doors, and skeletons walk inside.
-known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
+known topic rumour s0 v0 lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
 known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
@@ -268,16 +365,22 @@ known topic rumour s0 text lore.places.liurnia.way_out
     Grand Lift of Dectus or a steep climb through the cliffs.
 known topic rumour s0 text lore.places.liurnia.wading
     Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across.
+known topic rumour s0 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
 known topic rumour s0 text lore.powers.gods.outer
-    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
-    them.
+    There are said to be outer gods, gods outside this world. They do not walk in it, but lend their power to those who
+    worship them.
 known topic rumour s0 text lore.powers.gods.outer#kinds
     The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
+== rennala @ after_godrick
+= as @ fresh
+
 == rennala @ after_mohg
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -293,7 +396,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ after_morgott
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -309,10 +412,10 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ after_radahn
-= as @ after_godrick
+= as @ fresh
 
 == rennala @ after_rykard
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -328,7 +431,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ ashen
-= as @ after_godrick
+= as @ fresh
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
@@ -347,7 +450,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
 == rennala @ capital_reached
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -363,7 +466,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ erdtree_burned
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -379,7 +482,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ festival
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -394,15 +497,18 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
     for them. In the graveyard the dead walk.
 
-== rennala @ fresh
-= as @ after_godrick
-
 == rennala @ lake_no_rune
-= as @ after_godrick
+= as @ fresh
 
 == rennala @ late_on
-= as @ after_godrick
+= as @ fresh
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
+- known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
+- known topic rumour s0 v0 lore.places.liurnia.caves#lakeside
+- known topic rumour s0 v0 lore.places.liurnia.caves#academy_cave
+- known topic rumour s0 v0 lore.places.liurnia.caves#academy_mine
+- known topic rumour s0 v0 lore.places.liurnia.tombs#roads_end
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cliffbottom
 - known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 - known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic rumour s0 v0 lore.places.liurnia.tombs#royal_grave
@@ -422,6 +528,24 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
     The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
     late.
++ known topic rumour s1 v1 lore.places.liurnia.caves#stillwater
+    The knight eaten by the scarlet rot, who held the far end of Stillwater Cave, is there no more. The cave is at the
+    foot of the cliffs in the south of Liurnia, below the path from Stormveil, and the water in it is poison.
++ known topic rumour s1 v1 lore.places.liurnia.caves#lakeside
+    The knight who fought like a hound at the far end of the Lakeside Crystal Cave is there no more. The cave is on the
+    south shore of Liurnia's lake, and demi-humans live in it.
++ known topic rumour s1 v1 lore.places.liurnia.caves#academy_cave
+    The warriors made of crystal who guarded the Academy Crystal Cave are gone, but sorcerers still work there. The cave
+    goes in under the west side of the academy's rock.
++ known topic rumour s1 v1 lore.places.liurnia.caves#academy_mine
+    The warrior made of crystal is gone from the deepest part of the Raya Lucaria Crystal Tunnel. The tunnel is a mine
+    in the cliffs on Liurnia's north-east shore, and miners still dig glintstone and both kinds of smithing stone there.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#roads_end
+    The snail that called up shades in the last hall of the Road's End Catacombs is gone. The catacombs are at the end
+    of a path in the south-west of Liurnia, past drifting jellyfish, and imps creep about in them.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cliffbottom
+    The great stone cat is gone from the last hall of the Cliffbottom Catacombs. The catacombs open at the foot of the
+    cliffs on Liurnia's east side, and imps creep about in the dark there.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
     The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
     in the west of Liurnia, north of the lesser Erdtree.
@@ -433,7 +557,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     It stands empty behind the manor in the north of Liurnia, to the east.
 
 == rennala @ midway
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
@@ -441,6 +565,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
     You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
++ known topic fact s2 text lore.figures.carian.ranni
+    Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.
@@ -457,7 +583,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     for them. In the graveyard the dead walk.
 
 == rennala @ two_runes
-= as @ after_godrick
+= as @ fresh
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1

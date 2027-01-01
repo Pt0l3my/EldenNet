@@ -35,6 +35,9 @@ en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a m
 en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
 target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
 en_fuzz_target(settings en_shell)   # the shell's settings.toml: read, and the pages' values written back into it
+en_fuzz_target(wares en_shell en_third_party)  # a merchant's goods as a grid, held to GraceUI's rules for one
+en_fuzz_target(rows en_shell)       # the order in which a person's own list is read, whatever answers
+en_fuzz_target(question en_shell)   # which list or question of a talk is open, held to invented talks that know
 en_fuzz_target(archive en_logs)     # the archive of all logs, packed and read back
 en_fuzz_target(launcher_zip en_launcher_core)  # the launcher's reader of a download's zip file, and its inflating
 en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; launcher.toml, read back
@@ -61,7 +64,7 @@ en_fuzz_target(dk_tile_mask en_devkit)  # the devkit's masks of the map's tiles
 en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number asked for, its text read
 en_fuzz_target(dk_own_words en_devkit)  # our own text against the game's, held against the plain way
 en_fuzz_target(dk_heights en_devkit)    # the ground under a sheet of the map, and the caves' floors, over any triangles
-en_fuzz_target(dk_script en_devkit)     # the devkit's event scripts, and the great fights in them
+en_fuzz_target(dk_script en_devkit_counts)  # the devkit's event scripts, and what is looked for in them
 en_fuzz_target(dk_talk en_devkit)       # the devkit's talk scripts, and the flags they set and clear
 en_fuzz_target(dk_next_lines en_devkit_next_lines)  # what follows a talk script to its next lines
 en_fuzz_target(dk_next_answer en_devkit_next_lines en_dk_messages)  # and what the reader's process answers of them
@@ -71,6 +74,7 @@ en_fuzz_target(dk_choices en_devkit_next_lines en_dk_messages)  # and of a perso
 target_sources(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/choices.cpp)
 target_include_directories(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
 en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
+en_fuzz_target(dk_movements en_devkit_counts)       # a character's movements: their tables, files and names
 en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
 en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it
 en_fuzz_target(dk_voice_file en_devkit_voice_files)  # the player's own sound files, with their decoders

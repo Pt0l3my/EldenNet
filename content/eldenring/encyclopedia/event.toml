@@ -27,14 +27,23 @@ see = [
   "beast.risen_dead", "custom.hosts_and_their_camps", "person.queen_marika", "person.godwyn",
   "event.battle_of_caelid", "people.perfumers", "people.common_folk", "people.soldiers_of_the_hosts",
   "place.mount_gelmir", "place.leyndell_the_royal_capital", "power.ancient_dragons", "power.golden_order",
-  "power.elden_ring", "event.night_of_the_black_knives",
-  "thing.sword_mounds",
+  "power.elden_ring", "event.night_of_the_black_knives", "event.the_time_before_the_war",
+  "thing.sword_mounds", "event.ruins",
 ]
 opens = "start"
 
   [[record.note]]
   id = "account"
   text = "The Elden Ring broke, and the queen who had borne it was seen no more. Her children and their kin each took up a great shard, and the power of it drove them against each other. Lords who had joined to take Leyndell fell out among themselves before its walls, and the city held, then and later. The least of them was beaten and begged for his life. The two strongest met in Caelid, and neither won. Nobody won the war. It only stopped, and every host sits there still."
+
+[[record]]
+id = "event.ruins"
+kind = "event"
+title = "Why so much lies in ruins"
+themes = ["war"]
+entries = ["lore.history.shattering.ruins"]
+see = ["event.shattering"]
+opens = "start"
 
 [[record]]
 id = "event.battle_of_caelid"
@@ -96,4 +105,13 @@ themes = ["war", "rule"]
 regions = ["weeping_peninsula", "caelid"]
 entries = ["lore.history.age_of_the_tree.godfreys_wars"]
 see = ["person.godfrey", "people.trolls", "power.tarnished", "thing.sword_mounds"]
+opens = "start"
+
+[[record]]
+id = "event.the_time_before_the_war"
+kind = "event"
+title = "The time before the war"
+themes = ["rule", "faith"]
+entries = ["lore.history.age_of_the_tree.before_the_war", "lore.history.age_of_the_tree.plenty"]
+see = ["event.shattering"]
 opens = "start"

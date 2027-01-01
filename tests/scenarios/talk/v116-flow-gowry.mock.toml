@@ -1,0 +1,28 @@
+# The replies of v116-flow-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You stop noticing, friend. A broken needle lies out in the swamp. Would you fetch it for me?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest your legs, then. The swamp isn't far, and a sick girl needs what lies in it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Dreams pass, friend. The girl's pain does not. Will you go and look for the needle?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An old man has his thoughts. They would sit easier with that needle in my hand."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A needle, friend, in the swamp. Bring me what is left of it."
+first_token_ms = 600
+chunk_ms = 40

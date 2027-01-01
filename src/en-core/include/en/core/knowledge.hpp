@@ -433,6 +433,8 @@ struct OpenUnit {
   std::vector<std::string> at_hand;    // a place's unit: its `near`, search words in its own land alone (B140); a
                                        // person's: while the person is there too (B167)
   bool left = false;                   // beside `named`: they have gone from where the text has them (KnVersion::left)
+  std::vector<std::string> wares{};    // a speaker's own list: what it sells or teaches ("telescope"). Such a word
+                                       // finds it as a search word does, where the newest line names it (B212)
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -483,9 +485,10 @@ inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and th
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
 // The pick's weights (proposal 0010 §2.2), in KnowledgeLine::score's points. A line is chosen when the talk touches
-// it, or when the situation and its entry's relations give it kPickFloor; the choice is ordered by the sum.
+// it, or when the situation and its entry's relations give it kPickFloor. What the newest line names, or the moment is
+// about, goes first (Lore's B208); beyond that the choice is ordered by the sum.
 inline constexpr int kPickNewest = 4;   // a topic term in the Tarnished's newest line
-inline constexpr int kPickOlder = 2;    // in the two lines before it, or in the NPC's last
+inline constexpr int kPickOlder = 2;    // in the two lines before it, or in the NPC's last where the newest hangs on it
 inline constexpr int kPickPrompt = 4;   // about someone in the event that prompted the line
 inline constexpr int kPickLearned = 3;  // about an affair newly learned: the since-line's items, the cue's item
 inline constexpr int kPickRecent = 2;   // about someone in an event the speaker perceived lately
@@ -920,6 +923,12 @@ class Knowledge {
   std::vector<std::vector<std::string>> kin_;
   std::vector<std::vector<std::string>> back_;
   std::vector<std::vector<std::string>> whole_;       // kinds of place whose names are read whole (B155)
+  std::vector<std::vector<std::string>> every_land_;  // what stands in every land ("gate"), which
+  std::vector<std::string> every_land_but_;           // finds no place of another alone; not so in these (B220)
+  std::vector<std::vector<std::string>> idioms_;      // manners of speaking, whose words find nothing (B222)
+  std::vector<std::vector<std::string>> own_life_;    // a sentence of the Tarnished's own life: only names count (B225)
+  std::vector<std::vector<std::string>> own_thing_;   // after these the next two words are of their own life (B225)
+  std::vector<std::vector<std::string>> whole_names_;  // names read whole, whoever is asked (B228)
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.

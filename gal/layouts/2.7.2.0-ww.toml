@@ -628,6 +628,9 @@ reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
 grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
 # The part that leads to the animation the character is in (the class `animation`, below). CONFIRMED by round 50.
 animation = { off = 0x18, ty = "ptr", group = "world", status = "confirmed" }
+# A lead (rounds 52 to 60's tapes, read again on 2026-12-27): the part at slot 24, which holds two copies of the
+# body's heading (the class `turn_copies`, below). For the trials' look alone.
+turn_copies = { off = 0xC0, ty = "ptr", far = true, group = "world", status = "lead" }
 
 # The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
 # name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
@@ -706,6 +709,23 @@ pos = { off = 0x70, ty = "vec3f", group = "world", status = "confirmed" }
 # The body's turn, as x, y, z and w. In round 52 it gave the bearing of three people who were spoken to from behind, one
 # of whom turned round. Read only to bring a table in a body's own axes into the world's ([joints]).
 turn = { off = 0x50, ty = "vec4f", group = "world", status = "lead" }
+# LEADS (rounds 52 to 60's tapes, read again on 2026-12-27; the owner's "Try turning people"): the heading of the body
+# as an upright quaternion (0, y, 0, w), twice. A heading of 0 looks along the negative third axis: whoever walks goes
+# the way of the heading turned by half a round (792 of 874 strides). While somebody turns the second is that of the same
+# look or lies behind it, three times as often as ahead: LIKELY the first leads. No snapshot reads them.
+turns = { off = 0x50, ty = "array", elem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }
+
+# One heading.
+[class.turn]
+copy_size = 0x10
+status = "lead"
+
+# Two copies more: the first is nearly always the motion part's first of the same look, the second about half the time.
+[class.turn_copies]
+copy_size = 0
+status = "lead"
+[class.turn_copies.fields]
+turns = { off = 0x3A0, ty = "array", far = true, elem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }
 
 [class.characters]
 copy_size = 0
@@ -779,9 +799,56 @@ subtitle_event = { off = 0x93, ty = "u8", group = "ui", status = "confirmed" }
 # not to be proposed again unread.
 menu_up = { off = 0xA8, ty = "u32", group = "ui" }
 npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
+# The way to the window a talk opens (round 66's tapes, below).
+windows = { off = 0x80, ty = "ptr", group = "ui" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
+
+# LEADS all, from round 66's tapes (one merchant's list of five, one question of two answers) and round 71's (another
+# trader's list and shop, and another person's question): the window a talk opens. Jobs read them, and in play the
+# snapshot (Ui::talk_choice, talk_list, talk_question, talk_kind), which tells nobody anything that they decide yet.
+# Confirmed only once this reader has read them on another list and another question.
+#   windows.up      one while a window of a talk is up, nothing otherwise. It is read before all that follows.
+#   windows.window  the window opened last: another object for each. The pointer stays when its window has gone.
+#   windows.choice  the number of the entry chosen: all ones from the opening until one is. It is the number the talk's
+#                   script gave the entry, not the line's place (the shop, first in the list, was 1; leaving, last, 0,
+#                   and 99 with another trader: no number says by itself that they took leave).
+#   window.kind     which class of window it is, told by where in the game's image its first word leads (round 71;
+#                   enum.talk_window). A question inside a talk can come in the list's window, at the foot of the screen,
+#                   with the list's class and its lines; round 66's came in one of its own, whose class was not written
+#                   down. EldenNet's log has each window's class as a number, so the next one seen in play names it.
+#   window.list     a list's lines: how many there are, and which is lit, from 0 at the top. It goes round.
+#   window.question a question's answers, the same way. It does not go round.
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x58, ty = "u32", group = "ui" }
+choice = { off = 0x178, ty = "i32", far = true, group = "ui" }
+
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
+question = { off = 0x6B8, ty = "ptr", far = true, group = "ui" }
+list = { off = 0xB00, ty = "ptr", far = true, group = "ui" }
+
+[class.window_list]
+copy_size = 0x48
+status = "lead"
+[class.window_list.fields]
+count = { off = 0x40, ty = "u32", group = "ui" }
+lit = { off = 0x44, ty = "u32", group = "ui" }
+
+[class.window_question]
+copy_size = 0x20
+status = "lead"
+[class.window_question.fields]
+count = { off = 0x18, ty = "u32", group = "ui" }
+lit = { off = 0x1C, ty = "u32", group = "ui" }
 
 # The HUD's state, as the menus' plans read it (the catalogue's hud.hud_state is the same number, below; CONFIRMED by
 # round 39 on each screen it met): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
@@ -793,12 +860,14 @@ copy_size = 0x80
 status = "lead"
 [class.hud_leads.fields]
 hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
-# LEADS (round 38's tape, read again on 2026-12-27; the owner's O280): the view's heading in degrees, 0 to 360, 0 along
-# the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and a byte
-# beside it that read nothing while the HUD was put away and through a great foe's fight, one otherwise. LIKELY it says
-# whether the compass is shown. A job reads them; nothing in play does.
-compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "lead" }
-compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "lead" }
+# The compass (the owner's O280), confirmed by round 38's tape and round 65: the view's heading in degrees, 0 to 360, 0
+# along the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and
+# whether the compass is shown, held against pictures: nothing on the map, on the System page, with the HUD at Off and
+# through a great foe's fight. A LEAD: a byte beside them that read one while a menu was open and nothing in the world
+# (round 65 alone). Jobs read them; nothing in play does.
+compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "confirmed" }
+compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "confirmed" }
+compass_cover = { off = 0x1068, ty = "u8", far = true, group = "ui", status = "lead" }
 
 # From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
 # foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The banner's
@@ -986,7 +1055,7 @@ player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat", s
 copy_size = 0x60
 status = "lead"
 [class.speech_a.fields]
-offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed" }
+offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed", enum = "offer" }
 offer_shown = { off = 0x5C, ty = "f32", group = "ui", status = "confirmed" }
 
 [class.speech_b]
@@ -1052,6 +1121,14 @@ values = { 0 = "OnFoot", 1 = "Riding" }
 values = { 0 = "B", 1 = "A" }
 [enum.hold]
 values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
+# Places counted from the start of the game's image (round 71): the main menu and the map have others, 45098768 and
+# 45295944.
+[enum.talk_window]
+values = { 45002488 = "list", 45230448 = "shop" }
+# The number of a talk offered, out of 22 recordings of play (Lodestar 47): 7000 in 204 stretches, each with its words on
+# the screen and a character at hand. A body that could only be looked at most likely had 7030, and a grace has others.
+[enum.offer]
+values = { 7000 = "talk" }
 
 # The bodies whose head EldenNet can find, in the table that `figure` leads to: a row of 0x30 bytes a joint, three times
 # four floats, the first three of each its turn and the last its place, in the axes of the
@@ -1098,6 +1175,33 @@ neck_mm = [650, 850]
 up_mm = [4500, 6500]
 aside_mm = 2000
 crown_mm = 1125
+status = "lead"
+# A small crouching body. Round 66, from one visit: the two joints 69 to 71 mm apart, the head's 652 to 771 mm over the feet
+# while he crouches and at most 239 aside, following the player by some 60 degrees each way while the body stays; the top
+# of the hat 235 mm over it at the most, by two pictures. Nobody has seen words over it yet.
+[[joints.body]]
+model = 4110
+axes = "body"
+neck = 101
+head = 102
+neck_mm = [55, 85]
+up_mm = [400, 1100]
+aside_mm = 400
+crown_mm = 235
+status = "lead"
+# A tall standing body that stoops. Round 71, from one visit: the two joints 218 to 221 mm apart, the head's 2,443 to
+# 2,477 mm over the feet and 162 to 244 aside, following the player by some 45 degrees each way while the body stays.
+# LIKELY the head that is drawn stands 110 to 150 mm lower than this joint and further forward, so nothing is put over
+# it here. Nobody has seen words over it yet.
+[[joints.body]]
+model = 2010
+axes = "body"
+neck = 84
+head = 85
+neck_mm = [170, 270]
+up_mm = [1700, 2900]
+aside_mm = 700
+crown_mm = 0
 status = "lead"
 
 [param_list]
@@ -1283,7 +1387,9 @@ rows = 2329
 row_size = 176
 type_mark = 0xA1DEC29E
 status = "lead"
-fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" } }
+# `order`, here and below: what the game's own windows LIKELY sort by. Its places are leads from memory; EldenNet counts in
+# play whether what stands there can be one (eldennet's wares_order.hpp), and goes by it only where it can.
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.weapons]
 kind = 0
@@ -1298,7 +1404,7 @@ rows = 3636
 row_size = 664
 type_mark = 0xAD399C3C
 status = "lead"
-fields = { icon = { off = 0xBE, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" } }
 
 [wares.armour]
 kind = 1
@@ -1313,11 +1419,12 @@ rows = 838
 row_size = 416
 type_mark = 0xFD38AB66
 status = "lead"
-fields = { icon = { off = 0xA6, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" } }
 
 [wares.talismans]
 kind = 2
 tab = "talismans"
+by_number = [10, 100000]  # a talisman and its better ones
 infos = [417, 317, 23]
 words = [418, 318, 27]
 [wares.talismans.sheet]
@@ -1326,7 +1433,7 @@ rows = 157
 row_size = 96
 type_mark = 0x20122D66
 status = "lead"
-fields = { icon = { off = 0x26, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" } }
 
 # The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
 [wares.ashes]

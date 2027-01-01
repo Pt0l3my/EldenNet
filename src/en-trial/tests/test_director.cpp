@@ -1,6 +1,7 @@
 // What the trials ask, and when (O268), with hands and rows of the test's own.
 #include <doctest.h>
 
+#include <limits>
 #include <map>
 #include <vector>
 
@@ -32,6 +33,36 @@ struct FakeHands final : Hands {
     if (takes) mutes = m;
     return takes;
   }
+  std::vector<TurnAsk> turned;
+  std::vector<float> aims;
+  bool turning = false;
+  std::vector<bool> backs;  // at once or not
+  std::int32_t turn(const TurnAsk& ask) noexcept override {
+    if (refuse != 0) return refuse;
+    turned.push_back(ask);
+    turning = true;
+    return static_cast<std::int32_t>(turned.size() - 1);
+  }
+  void turn_aim(float to) noexcept override { aims.push_back(to); }
+  void turn_back(bool now) noexcept override {
+    backs.push_back(now);
+    turning = false;
+  }
+  bool turn_open() noexcept override { return turning; }
+  std::vector<SwitchAsk> put_off;
+  bool away = false;
+  std::uint32_t put_back = 0;
+  std::int32_t switch_off(const SwitchAsk& ask) noexcept override {
+    if (refuse != 0) return refuse;
+    put_off.push_back(ask);
+    away = true;
+    return static_cast<std::int32_t>(put_off.size() - 1);
+  }
+  void switch_back() noexcept override {
+    ++put_back;
+    away = false;
+  }
+  bool switch_open() noexcept override { return away; }
   std::size_t of(std::uint32_t row) const {
     std::size_t n = 0;
     for (const auto& [id, a] : open_now) n += a.guard[0].value == row ? 1u : 0u;
@@ -61,8 +92,19 @@ struct Play {
   Person person;
   explicit Play(std::vector<Span> spans) : d(hands, rows, spans) {
     seen.me = kMe;
-    person = {kThem, 0x1008, 0x9000, 0x1100, 0x9030, kNobody, 150, true};
+    person = {kThem, 0x1008, 0x9000, 0x1100, 0x9030, kNobody, 150, true, {}};
+    Stance& s = person.stance;
+    s.copies = 4;
+    s.at = {0x20050, 0x20060, 0x303A0, 0x303B0};
+    s.is.fill(en::ledger::heading_of(1.0f));
+    s.guards = 2;
+    s.part = {Guard{0x5068, 0x20000, 8, 0}, Guard{0x50C0, 0x30000, 8, 0}};
+    s.place = {10.0f, 2.0f, -3.0f};
+    s.to = 2.5f;
+    s.to_told = true;
+    s.rests = false;
     seen.person = &person;
+    seen.compass = {true, {Guard{0x5000, 0x200000, 8, 0}, Guard{0x200000, 0x7000, 8, 0}}, 0x201070, 0x201068};
   }
   void press() {
     ++seen.marks;
@@ -101,6 +143,195 @@ TEST_CASE("a look: the nearest person who stands near is asked for once, for the
   CHECK(p.hands.asks.size() == 1);
   CHECK(p.d.told()[0].ended);
   CHECK(p.d.told()[0].why == Why::None);
+}
+
+TEST_CASE("the compass: put away once for its step, by one write or held, and on again when the step is over") {
+  for (const What what : {What::SwitchOff, What::SwitchHold}) {
+    Play p({{what, 1, 0, 10'000}});
+    p.press();
+    REQUIRE(p.hands.put_off.size() == 1);
+    const SwitchAsk& a = p.hands.put_off[0];
+    CHECK(a.guard[0].value == 0x200000);
+    CHECK(a.guard[1].address == 0x200000);
+    CHECK(a.address == 0x201070);
+    CHECK(a.cover == 0x201068);
+    CHECK(a.hold == (what == What::SwitchHold ? 1 : 0));
+    p.run(9'900, 77);  // whoever speaks
+    CHECK(p.hands.away);
+    p.run(200);
+    CHECK_FALSE(p.hands.away);
+    CHECK(p.hands.put_back == 1);
+    CHECK(p.hands.put_off.size() == 1);
+    CHECK(p.d.told()[0].why == Why::None);
+    CHECK(p.d.told()[0].away == 0);
+    CHECK(p.d.told()[0].opened == 1);
+    CHECK(p.d.stood().empty());
+  }
+}
+
+TEST_CASE("the compass: a danger, the hands' own end and the round's leave end it; a refusal is asked for again") {
+  const std::vector<Span> spans{{What::SwitchHold, 1, 0, 10'000}};
+  {
+    Play p(spans);
+    p.press();
+    p.seen.busy = true;
+    p.run(100);
+    CHECK(p.d.told()[0].why == Why::Busy);
+    CHECK(p.hands.put_back == 1);
+    p.seen.busy = false;
+    p.run(1'000);
+    CHECK(p.hands.put_off.size() == 1);
+  }
+  {
+    Play p(spans);
+    p.press();
+    p.hands.away = false;  // the game has put it on, or the tester's key was pressed
+    p.run(100);
+    CHECK(p.d.told()[0].why == Why::LetGo);
+    p.run(1'000);
+    CHECK(p.hands.put_off.size() == 1);
+  }
+  {
+    Play p(spans);
+    p.press();
+    p.d.leave();
+    CHECK(p.hands.put_back == 1);
+  }
+  {
+    Play p(spans);
+    p.hands.refuse = static_cast<std::int32_t>(No::NotAtRest);  // a menu is open
+    p.press();
+    p.run(2'000);
+    CHECK_FALSE(p.d.told()[0].ended);
+    p.hands.refuse = 0;
+    p.run(100);
+    CHECK(p.hands.put_off.size() == 1);
+    CHECK(p.d.told()[0].refused == static_cast<std::int32_t>(No::NotAtRest));
+  }
+  {
+    Play p(spans);
+    p.seen.compass = {};
+    p.press();
+    p.run(9'900);
+    CHECK_FALSE(p.d.told()[0].ended);
+    p.run(200);
+    CHECK(p.hands.put_off.empty());
+  }
+}
+
+TEST_CASE("a turn: the person at hand, once, with the heading's places, and softly back when the step is over") {
+  for (const What what : {What::Turn, What::TurnAll}) {
+    Play p({{what, 1, 10'000, 20'000}});
+    p.press();
+    p.run(9'900);
+    CHECK(p.hands.turned.empty());
+    p.run(200, 77);  // while they speak too
+    REQUIRE(p.hands.turned.size() == 1);
+    const TurnAsk& a = p.hands.turned[0];
+    CHECK(a.copies == (what == What::Turn ? 1 : 4));
+    CHECK(a.guards == 3);
+    CHECK(a.guard[0].value == kThem);
+    CHECK(a.guard[0].address == 0x1008);
+    CHECK(a.guard[1].value == 0x20000);
+    CHECK(a.guard[2].address == 0x50C0);
+    CHECK(a.address[0] == 0x20050);
+    CHECK(a.address[3] == 0x303B0);
+    CHECK(a.rest[0].y == en::ledger::heading_of(1.0f).y);
+    CHECK(a.to == 2.5f);
+    p.run(9'000);
+    CHECK(p.hands.turning);
+    CHECK(p.hands.backs.empty());
+    p.run(1'000);
+    CHECK(p.hands.backs == std::vector<bool>{false});
+    CHECK(p.hands.turned.size() == 1);
+    CHECK(p.hands.asks.empty());
+    CHECK(p.d.told()[0].why == Why::None);
+    CHECK(p.d.told()[0].turn == 0);
+    CHECK(p.d.told()[0].opened == 1);
+  }
+}
+
+TEST_CASE("a turn follows the Tarnished by whole steps of thirty degrees, and by none that can't be told") {
+  Play p({{What::TurnAll, 1, 0, 20'000}});
+  p.press();
+  p.run(500);
+  REQUIRE(p.hands.turned.size() == 1);
+  p.person.stance.to = 2.5f + 0.5f;  // 29 degrees
+  p.run(500);
+  CHECK(p.hands.aims.empty());
+  p.person.stance.to = 2.5f + 0.6f;
+  p.run(500);
+  CHECK(p.hands.aims == std::vector<float>{3.1f});
+  p.person.stance.to = -3.1f;  // round the other end: five degrees farther
+  p.run(500);
+  CHECK(p.hands.aims.size() == 1);
+  p.person.stance.to = 0.0f;
+  p.person.stance.to_told = false;  // the Tarnished stands in them
+  p.run(500);
+  CHECK(p.hands.aims.size() == 1);
+  p.person.stance.to_told = true;
+  p.run(500);
+  CHECK(p.hands.aims.size() == 2);
+}
+
+TEST_CASE("a turn ends at once when they move, rest, are gone or in danger, and when the hands let go") {
+  const std::vector<Span> spans{{What::TurnAll, 1, 0, 20'000}};
+  const auto ends = [&](auto change, Why why, bool at_once = true) {
+    Play p(spans);
+    p.press();
+    p.run(500);
+    REQUIRE(p.hands.turned.size() == 1);
+    change(p);
+    p.run(500);
+    CHECK(p.d.told()[0].why == why);
+    CHECK(p.d.told()[0].ended);
+    CHECK(p.hands.backs == std::vector<bool>{at_once});
+    p.run(2'000);
+    CHECK(p.hands.turned.size() == 1);
+  };
+  ends([](Play& p) { p.person.stance.place[0] += 0.4f; }, Why::Moved);
+  ends([](Play& p) { p.person.stance.place[2] += std::numeric_limits<float>::quiet_NaN(); }, Why::Moved);
+  ends([](Play& p) { p.person.stance.rests = true; }, Why::Moved);
+  ends([](Play& p) { p.person.distance_cm = 700; }, Why::Far);
+  ends([](Play& p) { p.person.fit = false; }, Why::Far);
+  ends([](Play& p) { p.person.handle = 0x99; }, Why::Far);
+  ends([](Play& p) { p.seen.person = nullptr; }, Why::Far);
+  ends([](Play& p) { p.seen.busy = true; }, Why::Busy);
+  ends([](Play& p) { p.hands.turning = false; }, Why::LetGo);
+  // The world's origin shifted by 8 m, and a look that did not read them: neither ends it.
+  Play p(spans);
+  p.press();
+  p.run(500);
+  p.person.stance.place[0] -= 16.0f;
+  p.person.stance.place[2] += 8.0f;
+  p.run(500);
+  p.person.stance.copies = 0;
+  p.run(500);
+  CHECK_FALSE(p.d.told()[0].ended);
+  p.d.leave();
+  CHECK(p.hands.backs.size() == 1);
+}
+
+TEST_CASE("nobody is turned who rests, is not read, or stands too near or too far; and a turn refused is told") {
+  const std::vector<Span> spans{{What::Turn, 1, 0, kUntilNext}};
+  const auto none = [&](auto change, Why why) {
+    Play p(spans);
+    change(p);
+    p.press();
+    p.run(9'000);
+    CHECK_FALSE(p.d.told()[0].ended);
+    p.run(2'000);
+    CHECK(p.hands.turned.empty());
+    CHECK(p.d.told()[0].why == why);
+  };
+  none([](Play& p) { p.person.stance.rests = true; }, Why::Nobody);
+  none([](Play& p) { p.person.stance.copies = 0; }, Why::Nobody);
+  none([](Play& p) { p.person.stance.to_told = false; }, Why::Nobody);
+  none([](Play& p) { p.person.distance_cm = 500; }, Why::Nobody);
+  none([](Play& p) { p.person.fit = false; }, Why::Nobody);
+  none([](Play& p) { p.person.handle = kMe; }, Why::Nobody);
+  none([](Play& p) { p.seen.person = nullptr; }, Why::Nobody);
+  none([](Play& p) { p.hands.refuse = static_cast<std::int32_t>(No::NotAtRest); }, Why::Refused);
 }
 
 TEST_CASE("a look ends when the player walks off, when somebody speaks, and in danger; nobody unfit is asked for") {

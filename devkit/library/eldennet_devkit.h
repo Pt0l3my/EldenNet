@@ -4,8 +4,10 @@
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
  *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
- *   the flags of a talk that the caller names, how many images of one kind have which form, or counts over the talk
- *   scripts, the voices' recordings, the characters' models and their colours. It never hands over a file, takes no path within the
+ *   the flags of a talk that the caller names, which movements that the caller names a character's body has, which of its
+ *   movements turn it on the spot, where a script has a body that the caller names play one, how many images of one kind
+ *   have which form, or counts over the talk scripts, the voices' recordings, the characters' models and their colours.
+ *   It never hands over a file, takes no path within the
  *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
  *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
@@ -24,7 +26,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 22u
+#define EN_DK_ABI 28u
 
 #ifdef __cplusplus
 extern "C" {
@@ -376,6 +378,105 @@ typedef struct en_dk_switch_count {
 /* `change` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_switch)(void* context, const en_dk_switch* change);
 
+/* A movement that a caller named, and what a character's body has of it (DataPiler DP66). */
+enum { EN_DK_MOVEMENTS_MOST = 64 };
+enum { /* what the tables of the character's movements say of it */
+  EN_DK_ENTRY_NONE = 0,
+  EN_DK_ENTRY_OWN = 1,     /* it stands for itself */
+  EN_DK_ENTRY_TAKES = 2,   /* it moves as another does */
+  EN_DK_ENTRY_ANOTHER = 3, /* it is another altogether */
+  EN_DK_ENTRY_UNCLEAR = 4  /* it is there, and not laid out as an entry is */
+};
+typedef struct en_dk_movement {
+  uint32_t number; /* as the caller named it: its set times a million, and its number in the set */
+  uint32_t file;   /* 1 when it has a file of its own */
+  uint32_t entry;  /* EN_DK_ENTRY_ */
+  uint32_t lasts;  /* milliseconds; 0 when no file says it */
+  uint32_t by;     /* 1 when that is how long the other lasts, which it takes or is */
+} en_dk_movement;
+
+typedef struct en_dk_movement_count {
+  uint32_t binders; /* of the character's movements, that are there */
+  uint32_t split;   /* of them, those that one is split into, and */
+  uint32_t by_set;  /* those that are split by their sets */
+  uint32_t unread;  /* of them all, those that can't be read */
+  uint32_t why;     /* the first of them: an EN_DK_ number */
+  uint32_t files;   /* of movements in these binders, whichever they are */
+  uint32_t agree;   /* of them, those whose number in the binder is their name's */
+  uint32_t tables;
+  uint32_t tables_amiss; /* that can't be read, or whose set isn't told by their name */
+  uint32_t entries; /* in the tables that can */
+  uint32_t looked;  /* files opened for how long they last */
+  uint32_t silent;  /* of these, those that don't say it as is known here */
+} en_dk_movement_count;
+
+/* `movement` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_movement)(void* context, const en_dk_movement* movement);
+
+/* A movement that turns a character's body on the spot, or that a caller named (DataPiler DP67): the way of the body as a
+ * whole, from its first moment to its last, and nothing of how its limbs move. */
+enum { /* what the movement's file says of that way */
+  EN_DK_WAY_NONE = 0,    /* there is no such movement */
+  EN_DK_WAY_STILL = 1,   /* it has none: nothing but the limbs moves */
+  EN_DK_WAY_READ = 2,
+  EN_DK_WAY_UNCLEAR = 3, /* something like it is there, and doesn't hold together */
+  EN_DK_WAY_OTHER = 4    /* the file isn't laid out as is known here */
+};
+typedef struct en_dk_turning {
+  uint32_t number;
+  uint32_t named;  /* 1 when the caller asked for it, so that it is told whatever it does */
+  uint32_t says;   /* EN_DK_WAY_; what follows is 0 but for EN_DK_WAY_READ */
+  int32_t turns;   /* tenths of a degree, those past a whole turn as well; the sign is the side */
+  uint32_t moves;  /* millimetres from where it begins to where it ends */
+  uint32_t lasts;  /* milliseconds */
+} en_dk_turning;
+
+typedef struct en_dk_turning_count {
+  uint32_t binders; /* of the character's movements, that are there */
+  uint32_t unread;  /* of them, those that can't be read */
+  uint32_t why;     /* the first of them: an EN_DK_ number */
+  uint32_t files;   /* movements that have a file, each once: the four next together */
+  uint32_t other, still, unclear, read; /* by what their files say, as in EN_DK_WAY_ */
+  uint32_t again;   /* further files of the same movements */
+  uint32_t agree;   /* of those read, as long as the curves of the limbs say */
+  uint32_t turned;  /* of those read, that turn the body by 20 degrees or more, wherever it ends */
+  uint32_t to_one[4], to_other[4]; /* of these, on the spot (it ends less than a metre away), by the side, above zero first,
+                                      and how far: below 67.5 degrees, 112.5, 157.5, and more */
+} en_dk_turning_count;
+
+/* `turning` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_turning)(void* context, const en_dk_turning* turning);
+
+/* A step in a map's event script that has a body that a caller named play a movement (DataPiler DP66). */
+typedef struct en_dk_play {
+  uint32_t body;    /* a body's own number, or that of a group, as the step names it */
+  uint32_t event;   /* the event it stands in: one of the map's, or one that every map shares */
+  uint32_t bank, kind; /* the step's own: 2003 18 plays a movement, 2004 14 turns the body to another */
+  int32_t movement; /* -1 or 0 for a turn that names none */
+  uint32_t target;  /* whom the body turns to; 0 for a step that has none */
+} en_dk_play;
+
+typedef struct en_dk_play_count {
+  uint32_t version;
+  uint32_t events, steps;
+  uint32_t amiss;
+  uint32_t shared;
+  uint32_t shared_amiss;
+  uint32_t given;
+  uint32_t runs;
+  uint32_t lost;
+  uint32_t short_of;
+  uint32_t odd;
+  uint32_t cut_short; /* these twelve as in en_dk_fight_count */
+  uint32_t played;    /* steps gone through that play a movement, whoever's, and */
+  uint32_t turned;    /* those that turn a body */
+  uint32_t named;     /* of both, those with one of the movements asked about */
+  uint32_t header[16];
+} en_dk_play_count;
+
+/* `play` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_play)(void* context, const en_dk_play* play);
+
 /* A step of a map's event script that sets one of the flags a caller named, or takes it back, with one of the flags that
  * the same event asks before it (DataPiler DP53). A step has a record for each flag asked, or one alone. */
 typedef struct en_dk_set {
@@ -487,7 +588,8 @@ enum {
                                there, maps that can't be read; of: the first refusal's EN_DK_ number */
   EN_DK_TALLY_CALL = 2,     /* of: bank, kind; n: scripts, calls, the fewest numbers that it takes, the most */
   EN_DK_TALLY_NUMBER = 3,   /* of: bank, kind, which of its numbers, from 1; n: different ones over each script, scripts with
-                               one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100 */
+                               one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100, and
+                               numbers of a machine of the script that no call leads to, but for the first */
   EN_DK_TALLY_QUESTION = 4, /* of: the question; n: scripts, the fewest numbers that it is asked with, the most, scripts that
                                were asked it before a line */
   EN_DK_TALLY_COMPARED = 5, /* of: the question, a number up to 100 that its answer is held against, -2 for one with a
@@ -508,20 +610,48 @@ enum {
                                its turn among the stirs that were followed, 0 for none, scripts that then ask what
                                they didn't ask before */
   EN_DK_TALLY_HALT = 12,    /* of: the stir, the way of the flags, why (0 over, 1 asks again, 2 comes round, 3 waits, 4 asks
-                               what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 too long, 8 odd, 9 a
-                               choice), the question; with 6 what isn't read (1 to 8, or from 128 the byte that put
-                               something not known into the words: en/dk/next_lines.hpp), with 8 the byte at which the
-                               words stop; n: scripts, those of them that said a line */
+                               what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 odd, 8 too long, 9 a
+                               choice), the question; with 6 what isn't read (1 to 10, or from 128 the byte that put
+                               something not known into the words: en/dk/next_lines.hpp), with 7 the byte at which the
+                               words stop, with 8 what there is too much of (1 steps, 2 lines, 3 machines out at once, 4
+                               words worked out, 5 answers offered); n: scripts, those of them that said a line */
   EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */
   EN_DK_TALLY_WORK = 14,    /* n: millions of bytes worked out, 1 when the search was cut short */
   EN_DK_TALLY_SETTLED = 15, /* of: a question, the answer that it has where nothing happens; n: scripts that ask it then, 1 when
                                it is another one than it had alone */
   EN_DK_TALLY_STAYS = 16,   /* What is asked where scripts stay: those that wait or come round and never came to the talk's
                                key where nothing happens, or say no line after a stir; of: the stir, 0 in the machine called last
-                               and 1 in one that waits for another, the question, a number up to 100 that its answer is held
+                               and 1 in one that waits for another, or 2 on the way from the talk's key back to it where no line
+                               is said, the question, a number up to 100 that its answer is held
                                against, -1 and -2 as in EN_DK_TALLY_COMPARED, or -3 for one that isn't known, for none and for
                                a flag; n: scripts where it is to be the same, another, above or at least, below or at most, or
                                is held against nothing */
+  EN_DK_TALLY_DONE = 17,    /* A kind of call that is done on the way from the talk's key back to it, where no line is said; of:
+                               bank, kind, which is 0 for calls of a machine; n: scripts */
+  EN_DK_TALLY_SOUGHT = 18,  /* What came of looking for the flags and answers with which those scripts say a line; of: what, and
+                               0: nothing; n: scripts, runs, scripts given up before all was tried
+                               1: 1 the key pressed later, 2 asked for again without an end; n: scripts that say a line then
+                               2: how many answers were changed, 3 for more, 4 where one is how somebody fares (gone off, dead,
+                                  struck, their health, why a talk is broken off): LIKELY no line of the talk; n: scripts that say a
+                                  line with that, 1, 2 to 5, more
+                               3: how many flags were, 8 for more; n: scripts
+                               4: a question, its answer then, -1 for one that isn't 0 to 100; n: scripts, those where no other was
+                               5: why the run ends behind the line, the question, as in EN_DK_TALLY_HALT; n: scripts */
+  EN_DK_TALLY_NEAR = 19,    /* Of those that nothing brings to a line, the place nearest to one that they come to, on a map of all
+                               ways through the script where only what can't be for somebody near and well is shut; of: what, for
+                               the flags as they stand, and 10 more for the nearest of all runs with other flags and answers, and
+                               0: the steps left, 9 for more, 10 where no way leads to a line; 0; what is shut on the map, 0 also
+                                  what flags rule out that never change, 1 how somebody fares alone, 2 words that never come out, 3
+                                  nothing; n: scripts
+                               1: a question that a branch asks which leads nearer, -1 for how the machine called stands, -2 for
+                                  none; how it is held, 0 the same, 1 another, 2 above or at least, 3 below or at most, 4 against
+                                  nothing; a number up to 100 that it is held against, and -1 to -3 as in EN_DK_TALLY_STAYS; n:
+                                  scripts, those where the branch held, didn't, and wasn't looked at
+                               2: likewise of the branch taken there instead, 3: or by a machine that had called this one
+                               4: 1 its machine came back there, 2 it was there to the end; n: scripts
+                               5: what the machine called there had come back with when a branch of 1 was looked at, up to 100,
+                                  -1 for another, -3 for none or one that isn't known, -4 while it was at it; n: scripts
+                               6: the bank of a call that is done there; 0; its kind, 0 for calls of a machine; n: scripts */
 
   /* en_dk_count_voices */
   EN_DK_TALLY_BANKS = 20,       /* n: banks, those that can't be read, those cut short, sounds that no recording holds;
@@ -855,6 +985,32 @@ EN_DK_API int32_t en_dk_bodies(en_dk_game* game, uint32_t map, const int32_t* ro
  * nothing over all the scripts. Not seen: a body that the game's program itself or a character's talk script switches. */
 EN_DK_API int32_t en_dk_switches(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                                  en_dk_take_switch take, void* context, en_dk_switch_count* count);
+
+/* Hands over, for each of the movements `wanted` in that order, what the body of the character `character` has of it, and
+ * nothing of any other movement: only how many there are. `wanted_count` is 1 to EN_DK_MOVEMENTS_MOST, `character` below
+ * 10,000. EN_DK_NOT_FOUND when none of the character's binders is there. Where they lie, how a movement is named, how a
+ * table is laid out and where a file says how long it lasts are leads: they are borne out when agree is next to files,
+ * when unread, tables_amiss and silent are next to nothing, and when no entry is EN_DK_ENTRY_UNCLEAR. A body whose binders
+ * can't all be read, or whose tables can't, may have more than is told. */
+EN_DK_API int32_t en_dk_movements(en_dk_game* game, uint32_t character, const uint32_t* wanted, uint32_t wanted_count,
+                                  en_dk_take_movement take, void* context, en_dk_movement_count* count);
+
+/* Hands over what the body of the character `character` does as a whole in each of the movements `wanted`, in that order,
+ * and then in every other of its movements that turns it on the spot, by their numbers. `wanted_count` is 0 to
+ * EN_DK_MOVEMENTS_MOST, `character` and EN_DK_NOT_FOUND as in en_dk_movements. How a movement's file is laid out and where
+ * the way stands in it are leads: they are borne out when agree is next to read, and other and unclear next to nothing.
+ * Only a movement's own file is read: one that takes another's is told by en_dk_movements. */
+EN_DK_API int32_t en_dk_turnings(en_dk_game* game, uint32_t character, const uint32_t* wanted, uint32_t wanted_count,
+                                 en_dk_take_turning take, void* context, en_dk_turning_count* count);
+
+/* Hands over every step in one map's event script that has one of the bodies or groups `wanted` play a movement or turn to
+ * another, each once, and nothing of any other body. A step of another kind is handed over when it holds one of them and
+ * one of `movements`: so that a wrong lead about the two kinds is seen. `wanted_count` is 1 to EN_DK_BODIES_MOST,
+ * `movement_count` 1 to EN_DK_MOVEMENTS_MOST. `map`, the answers and `count` as in en_dk_fights. Not seen: what the game's
+ * program itself or a character's talk script has a body play. */
+EN_DK_API int32_t en_dk_plays(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                              const uint32_t* movements, uint32_t movement_count, en_dk_take_play take, void* context,
+                              en_dk_play_count* count);
 
 /* Hands over every step in one map's event script that sets one of the flags `wanted` or takes it back, each once, with
  * the flags that the event asks before it: those of `wanted`, and besides them EN_DK_ASKS_MOST others at most, else none.

@@ -55,7 +55,8 @@ struct ProbeSettings {
 // The chat box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*), settings.toml's `[chat]`, as en-overlay's
 // BoxStyle takes them; their bounds are BoxStyle's (the DLL checks that they agree).
 struct ChatBoxSettings {
-  std::uint32_t width = 46;    // chat.width: per cent of the screen's width
+  std::uint32_t size = 100;    // chat.size: per cent, the whole box
+  std::uint32_t width = 35;    // chat.width: per cent of the screen's width, at that size
   std::uint32_t rows = 6;      // chat.rows: the history's rows
   std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
   std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
@@ -71,6 +72,7 @@ struct ChatBoxSettings {
 
   friend bool operator==(const ChatBoxSettings&, const ChatBoxSettings&) = default;
 };
+inline constexpr core::WholeBounds kChatSize{50, 200};
 inline constexpr core::WholeBounds kChatWidth{20, 70};
 inline constexpr core::WholeBounds kChatRows{2, 16};
 inline constexpr core::WholeBounds kChatOpacity{60, 95};
@@ -96,6 +98,9 @@ inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 // offers.screen's words: when the screen with what somebody can be asked stands beside them (proposal 0024 §4), in the
 // order of en-overlay's beside::When (the DLL checks that they agree).
 inline constexpr std::array<std::string_view, 4> kOffersScreen = {"near", "talk", "key", "never"};
+inline constexpr std::string_view kOffersKey = "offers.screen";
+inline constexpr std::string_view kOffersSizeKey = "offers.size";
+inline constexpr core::WholeBounds kOffersSize{50, 200};
 
 // memory.search_model's words (O284).
 inline constexpr std::array<std::string_view, 2> kSearchModels = {"small", "bigger"};
@@ -128,6 +133,7 @@ struct Settings {
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
   FloatingSettings floating;      // floating.*: Floating Text's size, height and names
   std::uint8_t offers_screen = 1;  // offers.screen, by kOffersScreen's index: in a talk, and with its key
+  std::uint32_t offers_size = 100;  // offers.size: per cent of the screen's own size in the world
   VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page

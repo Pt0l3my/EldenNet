@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.giants.trolls"
-audience = ["kind:warrior", "kind:soldier", "kind:folk~rumour"]
+audience = ["kind:warrior", "kind:soldier", "kind:folk~rumour", "faction:carian"]
 when    = ["true"]
 spoiler = 0
 topics  = ["troll", "ogre", "a giant", "the giant", "that giant", "fire giant", "any giants", "there giants", "of giants", "do giants", "about giants", "fought giants"]
@@ -53,10 +53,10 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   # here.
   [[entry.part]]
   id      = "bound"
-  audience = ["kind:learned~rumour"]
+  audience = ["kind:learned~rumour", "faction:carian~rumour"]
   topics  = ["last giant", "bound to the flame", "who bound the giant", "giant still alive", "last of the giants", "giants' forge", "forge of the giants", "bowl of fire", "fire giant"]
-  lexicon = ["Marika"]
-  text    = "No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good."
+  lexicon = ["Marika", "Fire", "Giant"]
+  text    = "No one could quench the giants' forge, so Marika charged the last giant living, the Fire Giant, with keeping its flame for good."
 
   # B23: the giants' god.
   [[entry.part]]

@@ -23,9 +23,10 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "dragon"
   topics  = ["stone dragon", "dead dragon", "gransax", "dragon lying dead", "dragon in the capital", "dragon on the roof"]
+  lexicon = ["Gransax"]
   looks   = ["petrified", "huge", "statue", "wing", "roofs", "spear", "bones", "creature", "monster", "colossal", "stone", "folded"]
   near    = ["dragon"]
-  text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
+  text    = "Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs."
 
   # B18: the unseen king; his name comes with the news of his fall, which opens it alone. What he was is level 3 and
   # is not here.

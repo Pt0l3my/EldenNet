@@ -1,0 +1,89 @@
+# corhyn: what is told of a place whose keeper is beaten (B208; docs/lore/reviews/B208 on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b208-gone-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "b208-gone-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b208_plateau_after"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is in the Altus Tunnel?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The two warriors made of crystal are gone"]
+prompt_lacks = ["guard the end"]
+
+[[step]]
+do = "say"
+text = "What is in the Old Altus Tunnel?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["The troll that held the deepest chamber"]
+prompt_lacks = ["a troll holds"]
+
+[[step]]
+do = "say"
+text = "What is in the Writheblood Ruins?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["The killer who worked blood sorcery"]
+prompt_lacks = ["keeps to the cellar"]
+
+[[step]]
+do = "say"
+text = "What is in the Wyndham Catacombs?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["The great stone cat is gone"]
+prompt_lacks = ["guards the last hall"]

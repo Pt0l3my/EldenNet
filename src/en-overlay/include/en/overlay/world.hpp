@@ -10,8 +10,9 @@
 // - anti-cheat: the Safety state's check or T10's (C14);
 // - danger: en-core's word on it (Conversation::danger), in a world: the player down, a boss, locked on, in a fight or
 //   struck a moment ago. A hostile that is only near is no danger here, though it keeps the chat box shut (NPC §5.4);
-// - a game menu: a STAND-IN until NPC §5.8's menu read: in a world, the HUD in its pop-up menu state. The game's own
-//   text entry is not read in v0.1.
+// - a game menu: a STAND-IN until NPC §5.8's menu read: in a world, the HUD in its pop-up menu state. A question inside
+//   a talk has that state too and is no such menu: our chat box takes the keys there, for the player answers it in their
+//   own words (O286). Under a talk's list the HUD has another state. The game's own text entry is not read in v0.1.
 #include <cstdint>
 
 #include "en/proto/snapshot.hpp"

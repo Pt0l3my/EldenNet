@@ -5,16 +5,19 @@
 // - **A shop is wanted, then shown.** From open() on its goods are read, over the ring to the game's thread
 //   (en/proto/wares_read.hpp), so that they are at hand when the player asks for them. Their words and their pictures
 //   are read only while it is shown, the open tab's first, and let go when it closes.
-// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its flag,
-//   and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
-// - **As the game's window has them** (what the owner showed of it, LIKELY for the rest): "All goods" and a tab for each
-//   kind, those that the merchant has nothing of too; the goods kind after kind, and within one in the table's own order.
+// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its
+//   flag, and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
+// - **By kinds**: "All goods" and a tab for each kind that the merchant has something of, fewer kinds than the
+//   game's own windows have (the owner, 2027-01-01); the goods kind after kind as the inventory's own tabs follow each
+//   other, whatever tab of ours they are under, and within one by the game's own number where a count in play says that
+//   it can be sorted by (wares_order.hpp), else in the table's own order.
 // - **A picture is asked of the devkit's reader** (a process of its own), once for each number and one after the other.
 //   Its cell stays its own while the shop is open; the sheet is given when something new is on it, at most every
 //   kWaresSheetMs, and a row names its cell from then on: until then the grid shows the good's name.
 // - **It only shows.** Nothing here buys, and nothing is asked of the game but to be read.
 //
 // Pure; T6's. Names, words and pictures are the game's: in memory alone, and never in a log, which has counts.
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -65,6 +68,7 @@ class Wares {
     std::optional<std::uint32_t> left;  // none: it never runs out
     std::uint32_t set = 1;             // how many come at once
     std::optional<std::uint32_t> icon;
+    std::optional<std::uint32_t> order;  // the game's number that LIKELY puts it among others of its kind, the lower first
 
     friend bool operator==(const Good&, const Good&) = default;
   };
@@ -89,6 +93,7 @@ class Wares {
     // What shows whether the table's places are the right ones: of the rows, those that ask for a flag, those that run
     // out, and those of either sort where the flag that counts them is there without a number or the other way about.
     std::uint32_t flagged = 0, finite = 0, odd = 0;
+    std::uint32_t bare = 0;             // of the odd ones, those that run out with no flag to count them
     std::uint32_t things[6]{};          // of each kind (proto::ItemKind), and of none that is known
     std::uint32_t words = 0, pictures = 0, blank = 0;  // of "shown": come so far; and numbers that no picture has
     std::uint32_t turns = 0;            // likewise: how often the player went to another tab
@@ -110,6 +115,10 @@ class Wares {
   // None: the game has no picture of that number, or it couldn't be read. It isn't asked for again.
   void drawn(std::uint32_t ref, std::optional<WarePicture> picture, std::uint64_t now_ms);
 
+  // The kinds of things whose goods can be put in order by their number (wares_order.hpp); the others' stay in the shop's
+  // order. Goods that are shown stay where they are until they are put away.
+  using Kinds = std::array<bool, proto::kItemKinds>;
+  void ordered(const Kinds& kinds);
   void held(std::optional<std::uint32_t> runes);  // what the player has
   void turn(std::string_view tab);                // the player turned to it (GRACEUI_LIST_TAB)
   void tick(std::uint64_t now_ms);
@@ -141,6 +150,7 @@ class Wares {
   };
   void look(std::uint64_t now_ms);
   void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
+  void put_in_order(std::vector<Good>& goods) const;
   void next_words(std::uint64_t now_ms);
   void next_picture();
   void place_cells();
@@ -168,6 +178,7 @@ class Wares {
   std::uint32_t asked_ref_ = 0;
   std::uint64_t asked_ms_ = 0;
   std::optional<proto::WaresAsk> ask_;
+  Kinds ordered_{};
   std::vector<Good> coming_;      // of the reading at hand
   Note counts_;                   // likewise
   bool known_ = false, unread_ = false;

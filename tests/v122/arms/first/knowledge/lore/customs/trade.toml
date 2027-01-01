@@ -1,0 +1,76 @@
+# V122's arm `first`: the shipped file with V121's line on prices.
+# The library: customs / trade (proposal 0006 §3; B2). Our own words, written from the research note
+# docs/authoring/lore/customs/trade.md and never from the game's text: what the land pays in, and how trade is done
+# by the road. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.trade.runes_as_coin"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["runes", "coin", "pay with", "pay for", "pay in", "pay you", "have to pay", "payment", "your price", "fair price", "good price", "name a price"]
+src     = ["lore-note:customs.trade.runes_as_coin"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "Runes are the land's coin: every price is reckoned in runes, and in nothing else."
+
+  [[entry.part]]
+  id      = "carried"
+  topics  = ["carry runes", "carries runes", "carrying runes", "runes in the dead", "where runes come from"]
+  text    = "Everything living carries runes, and they pass to whoever fells it."
+
+  [[entry.part]]
+  id      = "dropped"
+  topics  = ["lost my runes", "lost runes", "lose my runes", "lose runes", "dropped my runes", "dropped runes", "left my runes"]
+  text    = "A Tarnished who falls leaves their runes where they fell, and may find them there again, once."
+
+[[entry]]
+id      = "lore.customs.trade.wayside"
+audience = ["kind:folk", "kind:trader"]
+subjects = ["npc:kale"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trade", "trading", "haggle", "bargain"]
+src     = ["lore-note:customs.trade.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long."
+
+  [[entry.part]]
+  id      = "stock"
+  topics  = ["your wares", "stock"]
+  text    = "A road trader carries a little of most things: arrows, tools, a few oddments found on the way."
+
+  [[entry.part]]
+  id      = "no_markets"
+  topics  = ["market", "markets", "war"]
+  text    = "Since the war there are no markets. What is sold has been made, found or taken by its seller."
+
+# B209: asked what a thing costs, a seller made up a number (V119, V120), while the game shows the true one beside it.
+[[entry]]
+id      = "lore.customs.trade.prices"
+audience = ["kind:trader", "kind:teacher", "kind:crafter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["price", "cost", "how much for", "how much is", "how much are", "how much do you want", "how much do you ask", "how many runes", "discount", "cheaper", "too expensive", "lesson cost"]
+src     = ["lore-note:customs.trade.prices"]
+content = "base"
+drafted = "assisted"
+review  = "B209-what-it-costs"
+text    = "What a thing costs, be it goods, a lesson or work on a weapon, stands beside it in runes once it is looked at, the same for every buyer, and nobody names it beforehand."
+
+# B194: what is won by felling somebody, apart from what a fallen Tarnished leaves lying (V108 mixed the two).
+[[entry]]
+id      = "lore.customs.trade.runes_won"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["get for killing", "gain by killing", "reward for killing", "gain runes", "earn runes", "get more runes"]
+src     = ["lore-note:customs.trade.runes_won"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one."

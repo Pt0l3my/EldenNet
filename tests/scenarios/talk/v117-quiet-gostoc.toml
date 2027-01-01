@@ -1,0 +1,70 @@
+# gostoc: nothing of what they want has been said yet (V117; docs/lore/reviews on docs/lore). Our own scenario,
+# invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v117-quiet-gostoc"
+persona = "gostoc"
+overrides = "pilot-overrides"
+mock = "v117-quiet-gostoc.mock.toml"
+
+[world]
+param = 81412
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_castle"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["offer any stranger who comes a safer way in"]
+
+[[step]]
+do = "say"
+text = "Is it always this windy?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["offer any stranger who comes a safer way in"]
+
+[[step]]
+do = "say"
+text = "What are you doing here at the gate?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["offer any stranger who comes a safer way in"]

@@ -1,0 +1,27 @@
+{# Block 11 while the person waits for the Tarnished's answer (O286; proposal 0024 §9): the game has put their question
+   to the Tarnished, or their own list stands open, and nothing has been chosen. It replaces blocks 10 and 11. The
+   question and the answers are the game's, and either may not be known. With `said`, the Tarnished has spoken and
+   chosen nothing by it. At most 780 tokens with them. #}
+[ user ]
+{% if question.list %}
+The Tarnished has turned to you{% if not empty(question.answers) %}, and can have one of these of you: {% for a in question.answers %}{{ quote(a) }}{% if not loop.is_last %}, {% endif %}{% endfor %}{% endif %}.
+{% else %}
+{% if empty(question.asks) %}You have put a question to the Tarnished.{% else %}You have put this to the Tarnished: {{ quote(question.asks) }}{% endif %}
+{% if not empty(question.answers) %}They can answer: {% for a in question.answers %}{{ quote(a) }}{% if not loop.is_last %}, {% endif %}{% endfor %}.{% endif %}
+{% endif %}
+{% if not empty(question.said) %}
+They have just said: {{ quote(question.said) }} That chooses none of these.
+Your turn:
+Take up what they said in a few words, as far as you know anything of it. Then put the choice to them again, in words of your own: it is still theirs to make.
+{% else %}
+They have not answered yet, and you wait for their word.
+Your turn:
+{% if empty(question.answers) %}
+Tell them, in words of your own, that the word is theirs now and that you wait for it.
+{% else if question.list %}
+Ask them which it shall be, and name what there is to choose from, in words of your own.
+{% else %}
+Tell them that the choice is theirs to make, and what it lies between, in words of your own.
+{% endif %}
+{% endif %}
+Speak as {{ name }}, in {{ possessive }} own voice, in at most {{ question.most }} words.

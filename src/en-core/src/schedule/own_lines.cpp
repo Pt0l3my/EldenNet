@@ -7,6 +7,7 @@
 #include "en/core/barks.hpp"
 #include "en/core/companions.hpp"
 #include "en/core/next_speaker.hpp"
+#include "en/core/said_again.hpp"
 #include "en/core/visits.hpp"  // VisitTimes
 
 namespace en::core {
@@ -269,6 +270,17 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   if (read.kept.empty()) {
     fall_back(personas, pacer, now, "failed", out);
     return;
+  }
+  // What they opened with lately isn't said once more (WHY§2120): the rest of the line stands, else the seed, else
+  // nothing, for nobody misses a greeting they have heard.
+  if (const auto o = opened_.find(l.persona); o != opened_.end()) {
+    std::vector<Turn> said;
+    for (const std::string& line : o->second) said.push_back(Turn{Turn::Who::Persona, line});
+    std::erase_if(read.kept, [&](const Sentence& t) { return says_again(t.text, {}, said); });
+    if (read.kept.empty()) {
+      fall_back(personas, pacer, now, "again", out);
+      return;
+    }
   }
   auto pager = in.parts->pager.open(PageContext{own_words(p, l.stage_at)});
   for (Sentence& s : read.kept) {

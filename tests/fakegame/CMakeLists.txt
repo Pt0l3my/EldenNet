@@ -7,7 +7,7 @@ endif()
 enable_language(RC)
 
 add_executable(fakegame WIN32
-  asm.cpp blocks.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
+  asm.cpp blocks.cpp describe.cpp faults.cpp hub.cpp keys.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
 # d3d12.dll and dxgi.dll are loaded by name with --d3d12 alone (present.cpp), so every other case runs without them;
 # graceui_test.h (third_party/graceui-sys) for GraceUI's test exports, read through GetProcAddress, never linked.
 target_link_libraries(fakegame PRIVATE en_third_party en_graceui_sys user32 gdi32 shell32 winmm version)
@@ -91,6 +91,10 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
   if(TARGET eldennet_hand)  # the DLL that hides the game's lines and the file that writes for it (EN_HAND; O267)
     list(APPEND _en_have eldennet_hand hand_writer)
     list(APPEND _en_set --set eldennet_hand=$<TARGET_FILE:eldennet_hand> --set hand_writer=$<TARGET_FILE:eldennet-hand>)
+  endif()
+  if("turn" IN_LIST EN_HAND_PLAY)  # the file that goes with the probe build in a test package (O261)
+    list(APPEND _en_have hand_play)
+    list(APPEND _en_set --set hand_play=$<TARGET_FILE:eldennet-hand-play>)
   endif()
   if(TARGET eldennet_off_game_host)  # the tests' program in the place of the dashboard's (proposal 0014)
     list(APPEND _en_have off_game_host)

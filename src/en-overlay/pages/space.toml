@@ -700,16 +700,47 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+# A line of the game's own list, or an answer to its question, chosen by what the player says (O286; proposal 0024 §9).
+# On the pages of a build that can choose, and there alone (space.hpp's Does).
+[[setting]]
+key = "features.game_answers"
+type = "bool"
+default = false
+label = "Answer the game's lists and questions in your own words"
+help = "When someone's own list or question waits for you, say in the chat box what you want. EldenNet finds the line that fits, lights it and chooses it, by the game's own keys, and doesn't ask again: some choices are for good. Allow it first in GraceUI: Installed mods, The game's lists. What you say, the question and its answers go to your AI models. Takes effect at once."
+synonyms = ["menu", "options", "choices", "answers", "question", "yes", "no", "choose", "own words", "chat box", "features"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # When the same stands beside the person, on a screen GraceUI stands in the world (proposal 0024 §4; settings.toml's
 # `[offers]`, beside.hpp's When). The key is GraceUI's hotkey "their-menu", N at first.
 [[setting]]
 key = "offers.screen"
 type = "choice"
 default = "talk"
-choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk, or I hold its key" }, { value = "key", label = "Only while I hold its key" }, { value = "never", label = "Never" }]
+choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once."
-synonyms = ["menu", "floating", "screen", "panel", "beside", "options", "choices", "hold", "key"]
+help = "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. It goes while the game's own menu is open. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# How large that screen is, as a share of its own size in the world: it grows smaller with the person, never with the
+# display (the owner, 2027-01-01; proposal 0024 §10).
+[[setting]]
+key = "offers.size"
+type = "integer"
+default = 100
+min = 50
+max = 200
+step = 5
+unit = "%"
+label = "Size beside them"
+help = "How large the screen beside a person is. It stands in the world as they do, so it looks smaller from afar. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "size", "scale", "larger", "smaller", "ui"]
+preview = "beside"
 home = "settings.interface"
 effect = "now"
 availability = "live"
@@ -866,21 +897,37 @@ home = "voice.tts"
 effect = "now"
 availability = "live"
 
-# The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
+# The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its size, its width, history rows, text size, ground and times,
 # settings.toml's `[chat]`, their bounds the box's own (en-overlay's surfaces.hpp). Their effect is at once: the box takes
 # them at the next frame, while it is open too (GraceUI's set_panel_bounds, ABI 1.15). Width and rows will also be set
 # by dragging the box's corner, and its place by dragging the box (§3.9); the page's Reset puts both back.
 
 [[setting]]
+key = "chat.size"
+type = "integer"
+default = 100
+min = 50
+max = 200
+step = 5
+unit = "%"
+label = "Size"
+help = "How large the whole chat box is: its words, its buttons and its width together. Takes effect at once."
+synonyms = ["chat", "box", "size", "scale", "larger", "smaller", "ui"]
+preview = "box"
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
 key = "chat.width"
 type = "integer"
-default = 46
+default = 35
 min = 20
 max = 70
 step = 1
 unit = "%"
 label = "Width"
-help = "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once."
+help = "How much of the screen's width the chat box takes at a size of 100%. It never grows too narrow to read, nor wider than 70% of the screen. Takes effect at once."
 synonyms = ["chat", "box", "width", "wide", "size"]
 home = "settings.interface"
 effect = "now"
@@ -1127,6 +1174,18 @@ help = "Off, the talk key does nothing, no hint shows near anybody, and an open 
 synonyms = ["chat", "talk", "conversation", "speak", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
+availability = "live"
+
+# Who speaks to the player turns to them (O261). On the pages of a build that can turn somebody, and there alone (Does).
+[[setting]]
+key = "features.turns"
+type = "bool"
+default = false
+label = "People turn to you when they speak"
+help = "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them until the talk is over. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once."
+synonyms = ["turn", "face", "facing", "body", "attentive", "look at me", "while you talk", "features"]
+home = "behaviour.conversation"
+effect = "now"
 availability = "live"
 
 # The call-out (NPC §9.7; DESIGN §9.6; S15.1.a), beside it. Its words are drafts for the owner's review.
@@ -2337,7 +2396,7 @@ tone = "secondary"
 [[page.sections]]
 id = "chat"
 title = "Chat box"
-blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
+blocks = [{ kind = "settings", keys = ["chat.stay", "chat.size", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
 
 [[page.sections]]
 id = "lines"
@@ -2348,7 +2407,7 @@ blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floa
 [[page.sections]]
 id = "their_menu"
 title = "A person's own menu"
-blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen"] }]
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "features.game_answers"] }]
 
 [[page.sections]]
 id = "game_talk"
@@ -2997,7 +3056,7 @@ help.steps = [
 [[page.sections]]
 id = "talking"
 title = "Talking"
-blocks = [{ kind = "settings", keys = ["features.chat"] }]
+blocks = [{ kind = "settings", keys = ["features.chat", "features.turns"] }]
 
 [[page.sections]]
 id = "callout"
@@ -3829,4 +3888,4 @@ blocks = [{ kind = "component", component = "statement", props = { text = "Chara
 [[page.sections]]
 id = "now"
 title = "Until then"
-blocks = [{ kind = "component", component = "statement", props = { text = "People only talk. EldenNet reads the game and changes nothing in it, so nothing you say can cost you an item, a quest or a character." } }]
+blocks = [{ kind = "component", component = "statement", props = { text = "People only talk, and talk with them costs you nothing. But while Settings › Interface lets you answer the game's lists and questions in your own words, what you say there chooses in the game itself, as if you had pressed the key. Some of those choices are for good: they can cost you an item, a quest or a character." } }]

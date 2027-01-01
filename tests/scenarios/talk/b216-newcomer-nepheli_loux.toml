@@ -1,0 +1,55 @@
+# b216: asked what a newcomer asks, somebody has an answer. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b216-newcomer-nepheli_loux"
+persona = "nepheli_loux"
+overrides = "pilot-overrides"
+mock = "b216-newcomer-nepheli_loux.mock.toml"
+
+[world]
+param = 81414
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v41_stormveil"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where does the road go from here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["the way is the path behind it"]
+prompt_lacks = ["No road leads out of the Roundtable Hold"]
+
+[[step]]
+do = "say"
+text = "What is deathblight?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["gathers in whoever stays in the breath of a basilisk"]

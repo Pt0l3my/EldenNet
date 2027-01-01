@@ -3,7 +3,8 @@
 
 EldenNet lets characters of Elden Ring hold a conversation with you, in text on
 screen, written by an AI model that you choose. It works offline only, alone in
-your own world, without Easy Anti-Cheat. It reads the game and never changes it.
+your own world, without Easy Anti-Cheat. It reads the game and changes
+nothing in it by itself.
 
 {{#play}}
 THIS IS A TEST BUILD, for the person it was made for and nobody else. It rests
@@ -35,6 +36,35 @@ game looks and sounds as it always does. With a paid provider, each such talk
 costs a few answers.
 
 {{/dry}}
+{{#turn}}
+ONE THING IN THE GAME CHANGES, once you turn it on: F5, Behaviour,
+Conversation, "People turn to you when they speak". When someone who stands
+free speaks to you, EldenNet then writes into the running game which way their
+body faces, and gives it back when the talk ends, or at once when a fight
+begins. Nothing else is written. Play this with a character made for tests. If
+the game stops or someone stands wrong: turn it off, load the game again, and
+tell us.
+
+{{/turn}}
+{{#answers}}
+WHAT YOU SAY CAN CHOOSE IN THE GAME, once you turn it on: F5, Settings,
+Interface, "Answer the game's lists and questions in your own words". GraceUI
+passes on no such key until you allow it too: F5, GraceUI, Installed mods, The
+game's lists, EldenNet's row. When someone's list or question waits for you,
+say in the chat box what you want: EldenNet lights the line that fits and
+chooses it, as if you had pressed the keys yourself. It doesn't ask again, and
+it can take you wrong. Some choices are for good: they can cost you an item, a
+quest or a character. So play this with a character made for tests. To choose
+by hand, close the chat box first, with Esc.
+
+"Buy in the shop", beside a trader's goods, and an entry such as selling begin
+the game's own talk and open its page for you. EldenNet presses nothing on a
+page of goods: what you buy or sell there, you do yourself.
+
+It presses the game's first keys: E, and the up and down arrows. If you have
+changed those in the game, leave this off.
+
+{{/answers}}
 INSTALL
 
 1. Unpack this whole download outside the game's folder. It holds one folder,
@@ -98,6 +128,10 @@ In the folder EldenNet:
 {{#play}}
 - steps.toml: what to test in this build, for the panel.
 {{/play}}
+{{#turn}}
+- eldennet-hand.dll: turns someone towards you, as said above. Without this
+  file, or with its switch off, nobody turns.
+{{/turn}}
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.

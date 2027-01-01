@@ -15,6 +15,7 @@
 
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
+#include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_named.hpp"
 #include "en/dk/talk_ways.hpp"
 
@@ -43,11 +44,17 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   ask.rows = rows, ask.texts = rows, ask.people = people;
   ask.leads.says_bank = 1, ask.leads.says_kind = 5, ask.leads.if_bank = 5;
   ask.leads.choices = {{3, 1, 7, 8, {}}, {4, 1, 9, 0, {1, 2}}};
+  // As the game's own frame wants it, or else a script never comes to the talk's key and what is looked for behind it.
+  const TalkNow leads = talk_leads();
+  ask.leads.answers = leads.answers, ask.leads.clocks = leads.clocks, ask.leads.parts = leads.parts;
   ask.fixed = {{6000, false}, {6001, true}};
-  const TalkCountLimits limits{.max_questions = 6, .max_followed = 2, .max_run = 20'000, .max_work = 1'000'000};
+  const TalkCountLimits limits{
+      .max_questions = 6, .max_followed = 2, .max_together = 20, .max_sought = 40, .max_run = 20'000, .max_work = 3'000'000,
+      .max_seek = 1'000'000};
   const TalkCount c = count_talks(talks, ask, limits);
 
-  check(c.scripts == 2 && c.calls == 2 * talk->calls().size() && c.work <= limits.max_work);
+  check(c.scripts == 2 && c.calls == 2 * talk->calls().size());
+  check(c.work <= limits.max_work + limits.max_seek + 4 * limits.max_run);  // a run more of each script, for what it stops at
   check(c.rows == rows.size() && c.silent <= c.rows && c.silent + c.shared == c.rows);  // both speak the same rows
   check(c.spoken.of.empty() && c.spoken.within <= c.spoken.starts);
   check(std::accumulate(c.spoken.runs.begin(), c.spoken.runs.end(), 0u) == c.spoken.starts);
@@ -63,6 +70,11 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   for (const auto& a : c.answers) check(small(a.with) && a.lines <= a.runs && a.on <= a.runs);
   for (const auto& s : c.stirs) check(small(s.with) && s.scripts <= s.asked && s.on <= s.asked && s.followed <= limits.max_followed);
   std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> halted;
+  for (const auto& x : c.near) {
+    check(x.n[0] == 2 && x.n[1] + x.n[2] + x.n[3] <= x.n[0]);  // the two are alike
+    check(x.with >= TalkCount::kOther && (x.with <= 100 || x.what == TalkCount::Near::What::Calls));
+    check(x.what != TalkCount::Near::What::Steps || (x.of >= 0 && x.of <= TalkCount::kNoWay));
+  }
   for (const auto& h : c.halts) {
     check((h.stir <= limits.max_followed || h.stir == TalkCount::kBehind) && h.flags < kTalkFlagWays && h.spoke <= h.scripts);
     halted[{h.stir, h.flags}] += h.scripts;

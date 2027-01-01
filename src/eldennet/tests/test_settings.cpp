@@ -198,8 +198,10 @@ TEST_CASE("settings: a page's change leaves the player's own notes and layout in
 TEST_CASE("settings: features and range are read for the core, within its bounds; the defaults otherwise (WHY§476)") {
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
+  CHECK_FALSE(Behaviour{}.features.game_answers);  // it presses the game's keys for the player (O286)
+  CHECK_FALSE(Behaviour{}.features.turns);         // it changes a place in the game (O261)
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true, turns = true }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -218,6 +220,8 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.fight_lines);
   CHECK(b.features.game_talks);
   CHECK_FALSE(b.features.offers);
+  CHECK(b.features.game_answers);
+  CHECK(b.features.turns);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -446,9 +450,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, hi + step));
   }
   // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
-  // Conversation's five, Awareness's four, Interface's switches for the labels, a person's own menu and the game's
-  // own talks, and the fight lines' switch; the light check's switch has no row yet.
-  CHECK(seen == 70);
+  // Conversation's six, Awareness's four, Interface's switches for the labels, a person's own menu, the game's answers and
+  // the game's own talks, and the fight lines' switch; the light check's switch has no row yet.
+  CHECK(seen == 72);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {
@@ -637,21 +641,22 @@ TEST_CASE("settings: EldenNet itself, turned off and on from Settings › Genera
   }
 }
 
-TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and times (proposal 0012 §3.6)") {
+TEST_CASE("settings: chat, the chat box's size, width, rows, text size, ground and times (proposal 0012 §3.6)") {
   const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
-  CHECK(defaults == ChatBoxSettings{46, 6, 1, 80, true});
+  CHECK(defaults == ChatBoxSettings{100, 35, 6, 1, 80, true});
   LoadedSettings s = parse_settings(
-      "[chat]\nwidth = 60\nrows = 12\ntext_size = \"large\"\nopacity = 90\ntimes = false\n", false);
+      "[chat]\nsize = 125\nwidth = 60\nrows = 12\ntext_size = \"large\"\nopacity = 90\ntimes = false\n", false);
   CHECK_FALSE(s.refused);
-  CHECK(s.settings.chat == ChatBoxSettings{60, 12, 2, 90, false});
+  CHECK(s.settings.chat == ChatBoxSettings{125, 60, 12, 2, 90, false});
   CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
-        ChatBoxSettings{20, 2, 0, 60, true});
+        ChatBoxSettings{100, 20, 2, 0, 60, true});
   CHECK_FALSE(parse_settings("", false).settings.chat.stay);  // gone with the line sent, unless the player says so
   CHECK(parse_settings("chat = { stay = true }\n", false).settings.chat.stay);
-  for (const char* text : {"chat = { width = 19 }\n", "chat = { width = 71 }\n", "chat = { rows = 1 }\n",
-                           "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
-                           "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n",
-                           "chat = { times = \"on\" }\n", "chat = { stay = 1 }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
+  for (const char* text :
+       {"chat = { size = 49 }\n", "chat = { size = 205 }\n", "chat = { width = 19 }\n", "chat = { width = 71 }\n",
+        "chat = { rows = 1 }\n", "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
+        "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n", "chat = { times = \"on\" }\n",
+        "chat = { stay = 1 }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
     CAPTURE(text);
     CHECK(parse_settings(text, false).refused);
   }
@@ -663,10 +668,25 @@ TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and tim
                                      false);
   REQUIRE(written.ok);
   CHECK(written.text.find("width = 55\n") != std::string::npos);
+  CHECK(written.text.find("size = 100\n") != std::string::npos);  // beside it from now on
   const LoadedSettings back = parse_settings(written.text, false);
   CHECK_FALSE(back.refused);
-  CHECK(back.settings.chat == ChatBoxSettings{55, 6, 0, 80, false});
+  CHECK(back.settings.chat == ChatBoxSettings{100, 55, 6, 0, 80, false});
   CHECK(back.settings.behaviour.features.chat);
+  // A width of before the size (the owner, 2027-01-01) is three quarters of itself, and taken over once by any edit.
+  const char* old = "[chat]\nwidth = 46\nrows = 8\n";
+  CHECK(parse_settings(old, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  CHECK(parse_settings("chat = { width = 22 }\n", false).settings.chat.width == 20);  // never under its least
+  const auto moved = edit_settings(old, {SettingsEdit{"debug.panel", false, true, {}, false, 0}}, false);
+  REQUIRE(moved.ok);
+  CHECK(parse_settings(moved.text, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  const auto again = edit_settings(moved.text, {SettingsEdit{"chat.width", false, false, {}, true, 50.0}}, false);
+  REQUIRE(again.ok);
+  CHECK(parse_settings(again.text, false).settings.chat == ChatBoxSettings{100, 50, 8, 1, 80, true});
+  const auto rows =
+      edit_settings("[chat]\nrows = 8\n", {SettingsEdit{"chat.rows", false, false, {}, true, 9.0}}, false);
+  REQUIRE(rows.ok);
+  CHECK(rows.text.find("size") == std::string::npos);  // no width of the player's: nothing to take over
 }
 
 TEST_CASE("settings: where the player left the chat box, settings.toml's alone (proposal 0012 §3.9)") {
@@ -675,8 +695,8 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(defaults.y == 0.5f);
   CHECK(kChatAttachX[defaults.attach_x] == "centre");
   CHECK(kChatAttachY[defaults.attach_y] == "bottom");
-  LoadedSettings s =
-      parse_settings("[chat]\nx = 0.25\ny = 1\nattach_x = \"free\"\nattach_y = \"top\"\nwidth = 30\n", false);
+  LoadedSettings s = parse_settings(
+      "[chat]\nx = 0.25\ny = 1\nattach_x = \"free\"\nattach_y = \"top\"\nsize = 100\nwidth = 30\n", false);
   CHECK_FALSE(s.refused);
   CHECK(s.settings.chat.x == 0.25f);
   CHECK(s.settings.chat.y == 1.0f);
@@ -721,7 +741,7 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
     CHECK(r.problems[0].where.rfind("floating.", 0) == 0);
     CHECK(r.settings.floating == FloatingSettings{});
   }
-  const auto edited = edit_settings("[chat]\nwidth = 30\n",
+  const auto edited = edit_settings("[chat]\nsize = 100\nwidth = 30\n",
                                     {SettingsEdit{"floating.size", false, false, {}, true, 125.0},
                                      SettingsEdit{"floating.height", false, false, {}, true, 0.3},
                                      SettingsEdit{"floating.name", false, true, {}, false, 0},
@@ -745,7 +765,8 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
   }
-  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
+  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\"", "size = 49", "size = 201",
+                            "size = \"large\""}) {
     CAPTURE(std::string(wrong));
     const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
     CHECK(s.refused);
@@ -754,6 +775,14 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
   REQUIRE(edited.ok);
   CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
+  CHECK_FALSE(is_behaviour_key(kOffersKey));  // the surfaces' own
+  // Its size (the owner, 2027-01-01): per cent of its own in the world.
+  CHECK(parse_settings("", false).settings.offers_size == 100);
+  const auto sized = edit_settings("", {SettingsEdit{"offers.size", false, false, {}, true, 75}}, false);
+  REQUIRE(sized.ok);
+  CHECK(parse_settings(sized.text, false).settings.offers_size == 75);
+  CHECK(parse_settings("[offers]\nscreen = \"near\"\nsize = 200\n", false).settings.offers_size == 200);
+  CHECK_FALSE(is_behaviour_key(kOffersSizeKey));
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {
@@ -782,7 +811,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
     if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
   }
   CHECK(edits.size() == 6);
-  const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
+  const auto edited = edit_settings("[chat]\nsize = 100\nwidth = 30\n", edits, false);
   REQUIRE(edited.ok);
   CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
   VoiceSettings by_edits;
@@ -820,7 +849,8 @@ TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no
     CHECK(parse_settings(bad, false).refused);
   }
   const EditedSettings e =
-      edit_settings("schema = 2\n[chat]\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}}, false);
+      edit_settings("schema = 2\n[chat]\nsize = 100\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}},
+                    false);
   REQUIRE(e.ok);
   const LoadedSettings back = parse_settings(e.text, false);
   CHECK(back.settings.setup_done);

@@ -7,9 +7,12 @@
 //   talk_read.hpp has the order of it.
 // - Nothing of this runs, and nothing is asked of the game, while debug.game_talk is off.
 // - What a person's own list holds (O285; rows_read.hpp) goes the same ways: Outputs::rows_want, and CoreInput::Rows
-//   for an answer, while features.offers is on. The reader runs for it from the first person met until kRowsStayMs
-//   after the last. A probe build answers from the tests' file at ELDENNET_TEST_ROWS instead: {"people": [{"row": of
-//   the table of characters, "entries": [{"entry", "text", "leads"}]}]}.
+//   for an answer, while features.offers or features.game_answers is on. The reader runs for it from the first person
+//   met until kRowsStayMs after the last. A probe build answers from the tests' file at ELDENNET_TEST_ROWS instead:
+//   {"people": [{"row": of the table of characters, "entries": [{"entry", "text", "leads"}], "lists": [{"first", "box",
+//   "says", "under": [{"list", "answer"}], "rows": [{"answer", "text", "leads", "sure"}]}]}]}.
+// - Which of their lists or questions is open while their talk goes on (O286; open_question.hpp) comes of the same
+//   reading and of the talk's window, which the snapshot has once anything was asked for: CoreInput::Question.
 // - A probe build answers from the tests' file instead, at the path ELDENNET_TEST_LINES names: one person's talk, as
 //   the reader would give it, in words of the tests' own. {"roads": [{"after": [answers chosen], "lines": [{"id",
 //   "text"}], "answers": [{"answer", "text", "lines": [...]}]}]}. A road that isn't there has no lines.
@@ -23,6 +26,7 @@
 
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/open_question.hpp"
 #include "en/shell/rows_read.hpp"
 #include "en/shell/talk_read.hpp"
 #include "en/shell/talk_said.hpp"
@@ -37,8 +41,10 @@ namespace eldennet {
 
 using en::shell::Line;
 using en::shell::LogLevel;
+using en::shell::OpenQuestion;
 using en::shell::RowsReading;
 using en::shell::ShopRows;
+using en::shell::TalkList;
 using en::shell::TalkReading;
 using en::shell::TalkScripts;
 using en::shell::TalkWhose;
@@ -79,6 +85,10 @@ struct Talk {
   std::uint64_t rows_ms = 0;                 // the last wake that somebody's were wanted
   TalkWhose rows_whose;
   RowsReading rows;
+  OpenQuestion open;
+  std::optional<en::core::CoreInput::Question> question;  // what the core has yet to be told of it
+  bool window_asked = false;           // the game's thread was asked for something, and so reads the talk's window
+  std::vector<TalkList> test_lists;    // of a test's file, in place of the reader's
   Talk(std::wstring program, std::string game)
       : process(std::move(program)), scripts(process, std::string(kVersionLabel), std::move(game)) {}
 };
@@ -126,7 +136,7 @@ void write_notes(Talk& t) {
     Line l("game_lines");
     l.word("what", "said").num("named", n.named).num("said", n.said).num("first", n.first).num("in_order", n.in_order)
         .num("known_ms", n.known_ms).num("first_ms", n.first_ms).num("offers", n.offers).num("chose", n.chose)
-        .num("on_offer", n.on_offer);
+        .num("on_offer", n.on_offer).num("picked", n.picked).num("picked_on_offer", n.picked_on_offer);
     if (n.named == 0) l.word("none", t.none);
     log(l);
   }
@@ -225,6 +235,7 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   if (snapshot != nullptr && want) {
     const auto& ui = snapshot->ui;
     t.said.entry(ui.talk_entry);
+    t.said.choice(ui.talk_choice);
     t.said.line(ui.talk_speaker == want->body ? ui.talk_line.value_or(0) : 0, now);
   }
   if (on && !std::exchange(t.warmed, true)) {
@@ -249,6 +260,26 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   return lines;
 }
 
+// Which of the person's lists or questions stands on the screen (O286).
+void look_question(Talk& t, Shell& s, const en::proto::WorldSnapshot* snapshot,
+                   const std::optional<en::proto::ChrHandle>& body, const std::optional<RowsReading::Lists>& lists,
+                   std::uint64_t now) {
+  t.open.want(body);
+  if (body && !t.window_asked) {
+    en::proto::TalkAsk nothing;
+    nothing.ref = en::shell::kRowsRefs;  // no question of the reading's has it
+    nothing.kind = en::proto::TalkAsk::Kind::Flags;
+    t.window_asked = s.talk_asks.try_push(nothing);
+  }
+  if (snapshot != nullptr) t.open.look(*snapshot, now);
+  if (lists) t.open.lists(lists->all, lists->whole, lists->as_of_ms, now);
+  if (auto news = t.open.news()) t.question = std::move(news);
+  for (const OpenQuestion::Note& n : t.open.notes()) {
+    log(Line("own_list").word("what", "window").word("how", n.how).num("list", n.list).num("question", n.question)
+            .num("kind", n.kind).num("lists", n.lists).num("ms", n.ms).flag("box", n.box).word("chose", n.chose));
+  }
+}
+
 // What the person's own list holds, as the core wants it.
 std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::WorldSnapshot* snapshot, bool on,
                                                    std::uint64_t now) {
@@ -267,6 +298,8 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
   }
   const bool known = body && t.rows_whose.row != 0;
   t.rows.want(known ? body : std::nullopt, t.rows_whose, now);
+  look_question(t, s, snapshot, known ? body : std::nullopt, t.rows.lists(now), now);
+  if (t.open.waits()) t.rows.look_now();
   if (known) t.rows_ms = now;
   t.rows_on = on && (known || (t.rows_on && now - t.rows_ms < kRowsStayMs));
   if (!t.rows_on && !t.scripts.runs()) return std::nullopt;
@@ -350,6 +383,31 @@ std::vector<ShopRows> shops_from(const std::wstring& path, std::uint32_t row) {
   return out;
 }
 
+// And the lists of their talk.
+std::vector<TalkList> lists_from(const std::wstring& path, std::uint32_t row) {
+  using Leads = en::core::TalkRow::Leads;
+  std::vector<TalkList> out;
+  const nlohmann::json all = json_of(path);
+  for (const nlohmann::json& p : all.at("people")) {
+    if (p.at("row").get<std::uint32_t>() != row || !p.contains("lists")) continue;
+    for (const nlohmann::json& l : p.at("lists")) {
+      TalkList& to = out.emplace_back();
+      to.box = l.value("box", false);
+      to.first = l.value("first", false);
+      to.words = l.value("says", "");
+      if (const auto under = l.find("under"); under != l.end()) {
+        for (const nlohmann::json& u : *under) {
+          to.under.push_back({u.at("list").get<std::uint32_t>(), u.at("answer").get<std::int64_t>()});
+        }
+      }
+      for (const nlohmann::json& r : l.at("rows")) {
+        to.rows.push_back({r.at("answer").get<std::int64_t>(), r.value("text", ""), r.value("sure", true), Leads::Talk});
+      }
+    }
+  }
+  return out;
+}
+
 std::vector<en::core::GameLine> lines_of(const nlohmann::json& in) {
   std::vector<en::core::GameLine> out;
   for (const nlohmann::json& l : in) out.push_back({l.at("id").get<std::uint32_t>(), l.at("text").get<std::string>()});
@@ -424,6 +482,10 @@ void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexce
   });
 }
 
+std::optional<en::core::CoreInput::Question> question_news() noexcept {
+  return g_talk != nullptr ? std::exchange(g_talk->question, std::nullopt) : std::nullopt;
+}
+
 std::optional<ShopRows> rows_shop(std::optional<std::int64_t> entry) noexcept {
   if (g_talk == nullptr) return std::nullopt;
   const std::vector<ShopRows>& test = g_talk->test_shops;
@@ -439,8 +501,13 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
 #if EN_PROBE
     if (const std::wstring path = test_file(L"ELDENNET_TEST_ROWS"); !path.empty()) {
-      if (g_talk != nullptr && !g_talk->rows_wanted) g_talk->test_shops.clear();
-      if (g_talk != nullptr) {  // the reader for the pictures of their goods, as read_rows has it
+      if (g_talk != nullptr && !g_talk->rows_wanted) {
+        g_talk->test_shops.clear();
+        g_talk->test_lists.clear();
+      }
+      if (g_talk != nullptr) {
+        look_question(*g_talk, s, snapshot, g_talk->rows_wanted, RowsReading::Lists{g_talk->test_lists, true, now}, now);
+        // The reader for the pictures of their goods, as read_rows has it.
         g_talk->rows_on = !g_talk->test_shops.empty();
         if (!g_talk->lines_on) {
           g_talk->scripts.step(g_talk->rows_on, now);
@@ -453,12 +520,14 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
       if (!out) return;
       g_talk->rows_asked = false;
       g_talk->test_shops = shops_from(path, row);
+      g_talk->test_lists = lists_from(path, row);
       log(Line("own_list").word("what", "known").num("row", row).num("held", out->rows.rows.size()));
       return;
     }
 #endif
     const bool in_world = snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame;
-    out = read_rows(s, snapshot, s.host == nullptr && in_world && core.behaviour().features.offers, now);
+    const auto& f = core.behaviour().features;
+    out = read_rows(s, snapshot, s.host == nullptr && in_world && (f.offers || f.game_answers), now);
   });
   return out;
 }

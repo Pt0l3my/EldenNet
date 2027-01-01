@@ -39,7 +39,8 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
-    "answer_held", "own_list", "wares", "said_again",
+    "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
+    "way", "turn", "beside",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -219,11 +220,13 @@ def taken(run):
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
     stretches = [f for f in lines if f.get("what") == "said"]
-    chose = sum(number(f, "chose") for f in stretches)
-    if chose:
-        known = sum(number(f, "chose") for f in stretches if number(f, "offers"))
-        said.append(f"Choices that the game's own number showed: {chose}; the answers on offer were known for {known}, and "
-                    f"{sum(number(f, 'on_offer') for f in stretches)} of these were one of them.")
+    # Two places of the game's say what was chosen: the list's number, and the window's own, which has a question's too.
+    for count, among, whose in (("chose", "on_offer", "game's own number"), ("picked", "picked_on_offer", "window's own number")):
+        chose = sum(number(f, count) for f in stretches)
+        if chose:
+            known = sum(number(f, count) for f in stretches if number(f, "offers"))
+            said.append(f"Choices that the {whose} showed: {chose}; the answers on offer were known for {known}, and "
+                        f"{sum(number(f, among) for f in stretches)} of these were one of them.")
     heard = [f for f in stretches if number(f, "said")]
     if heard:
         firsts = [number(f, "first") for f in heard if number(f, "named")]
@@ -322,7 +325,7 @@ def offered(run):
         return ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda at: (-at[1], at[0])))
 
     known = [f for f in lists if f.get("what") == "known"]
-    if lists:
+    if any(f.get("what") != "window" for f in lists):  # windows() tells those
         by = {}
         for f in known:
             by.setdefault(number(f, "row"), []).append(f)
@@ -356,8 +359,9 @@ def offered(run):
             s += f", {number(f, key)} {word}" if number(f, key) else ""
         said.append(s + ".")
         if number(f, "odd") or number(f, "unknown"):
+            bare = (f" ({number(f, 'bare')} of them run out with no flag to count them)" if number(f, "bare") else "")
             said.append(f"Against the places in the shops' table: {number(f, 'odd')} rows where the number of pieces and "
-                        f"the flag that counts them don't fit together, {number(f, 'unknown')} of no known kind.")
+                        f"the flag that counts them don't fit together{bare}, {number(f, 'unknown')} of no known kind.")
     if unread(wares):
         said.append(f"Shops whose goods could not be read: {unread(wares)}.")
     shown = [f for f in wares if f.get("what") == "shown"]
@@ -387,6 +391,197 @@ def offered(run):
             s += ("" if own is None else "; ") + (f"the best is place {number(best, 'place')} with {number(best, 'pictured')} "
                                                   f"of {number(best, 'numbers')}")
         said.append(s + ".")
+    # Whether the goods of a kind go by the game's own number (the shell's WaresOrder), and which order the kinds have.
+    orders = {}
+    for f in wares:
+        if f.get("what") == "order":
+            orders.setdefault(f.get("of", "?"), []).append(f)
+    for kind, rows in orders.items():
+        own = next((f for f in rows if f.get("own") == "1"), None)
+        others = [f for f in rows if f.get("own") != "1"]
+        s = f"The order of {kind}: "
+        if own is not None:
+            s += (f"the layout's place {number(own, 'place')} " +
+                  ("can be sorted by, and is" if own.get("holds") == "1" else
+                   "can't be sorted by, so they stand as the game's table has them") +
+                  f" ({number(own, 'held')} of {number(own, 'rows')} rows have a number, {number(own, 'numbers')} "
+                  f"different ones; {number(own, 'sorts')} sorts of things in {number(own, 'runs')} stretches, by chance "
+                  f"{number(own, 'chance')})")
+        if others:
+            s += ("" if own is None else "; ") + "other places that could be it: " + ", ".join(
+                f"{number(f, 'place')} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches, by chance "
+                f"{number(f, 'chance')})" for f in others)
+        said.append(s + ".")
+    for f in wares:
+        if f.get("what") == "across":
+            counts = ("what", "kinds", "rows", "runs", "chance", "t", "ms")
+            tabs = sorted((int(v), k) for k, v in f.items() if k not in counts and v.isdigit())
+            n = number(f, "kinds")
+            said.append(f"The kinds by their middle numbers: {', '.join(k for _, k in tabs)} ({number(f, 'runs')} "
+                        f"stretches in {number(f, 'rows')} rows of {n} table{'' if n == 1 else 's'}, by chance "
+                        f"{number(f, 'chance')}).")
+    return said
+
+
+# How it was known which of a talk's lists or questions stood on the screen, or why it wasn't (the shell's OpenQuestion).
+WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen", "back": "the one before, or one above it",
+           "only": "no other has so many lines"}
+UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
+          "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
+# How an answer given by the game's own keys ended, and what became of a tap that didn't arrive.
+TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them", "player": "the player pressed "
+               "something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
+               "stopped": "broken off: a fight, a menu, the switch"}
+KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went first",
+              "changed": "it was another window by then", "lost": "the light didn't go where it was sent",
+              "player": "broken off: a key of the player's, the box closed, a fight",
+              "refused": "the player hasn't allowed it in GraceUI", "late": "out of time",
+              "wrong": "another line was chosen"}
+# What became of a page of the game's own that the player asked for from our screen or in words (en-core's way_in.hpp).
+WAYS_ENDED = {"chosen": "the entry found on their list and chosen", "far": "the game offers no talk from there",
+              "by_hand": "left to the player's hand", "gone": "a fight, a menu, the switch or the talk's end came "
+              "first",
+              "no_entry": "no such entry on their list"}
+# Somebody turned to the player (O261): how that ended (win/turned.cpp) and for what (en-core's turning.hpp).
+TURNS_ENDED = {"back": "as they stood before", "taken": "the game turned them itself", "gone": "their body was gone",
+               "leaving": "not yet back when told", "open": "never let go"}
+TURNS_WHY = {"none": "no reason told", "no_talk": "the talk was over", "far": "too far off",
+             "unfit": "no body to turn then", "missing": "not among who is near", "danger": "a fight or a scene",
+             "may_not": "the switch, the world or a talk of the game's", "another": "the talk went on with another",
+             "late": "EldenNet had stopped asking",
+             "body": "another body asked for", "file": "the file let go by itself"}
+TAPS_LOST = {"unread": "the game never read it", "player": "the player pressed a key first", "stopped": "GraceUI stopped it"}
+
+
+def windows(run):
+    """The windows of choices that the game put up in a talk, whether it was known which each was, and what became of the
+    player's own words to them (O286). The window's places are leads: a choice that the list told doesn't have speaks
+    against them, or against the way there."""
+    seen = [f for k, f, _ in run if k == "own_list" and f.get("what") == "window"]
+    said = []
+
+    def counts(rows, key, words):
+        n = {w: sum(f.get(key) == k for f in rows) for k, w in words.items()}
+        return ", ".join(f"{w} {c}" for w, c in n.items() if c)
+
+    if seen:
+        told = [f for f in seen if f.get("how") in WINDOWS]
+        kinds = {"lines as a list alone": sum(bool(number(f, "list")) and not number(f, "question") for f in seen),
+                 "as a question alone": sum(bool(number(f, "question")) and not number(f, "list") for f in seen),
+                 "as both": sum(bool(number(f, "list")) and bool(number(f, "question")) for f in seen)}
+        s = (f"Windows of choices that the game put up: {len(seen)} (" +
+             ", ".join(f"{w} {c}" for w, c in kinds.items() if c) + f"); which it was is known for {len(told)}")
+        if told:
+            ms = sorted(number(f, "ms") for f in told)
+            s += f" ({counts(told, 'how', WINDOWS)}), after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most"
+        said.append(s + ".")
+        # Each class by its place in the game's image: one that the build's layout doesn't name yet is named from here.
+        classes = {}
+        for f in seen:
+            if number(f, "kind"):
+                at = classes.setdefault(number(f, "kind"), {})
+                lines = " and ".join(f"{w} of {number(f, k)}" for k, w in (("list", "a list"), ("question", "a question"))
+                                     if number(f, k))
+                at[lines] = at.get(lines, 0) + 1
+        if classes:
+            said.append("The windows' classes, by their place in the game's image: " + "; ".join(
+                f"{k} (" + ", ".join(f"{w} {c}" for w, c in sorted(at.items())) + ")" for k, at in sorted(classes.items())) + ".")
+        # Nobody has seen one in play: the first is news, and until then none may be chosen from (open_question.hpp).
+        boxed = sum(f.get("box") == "1" and bool(number(f, "list")) and not number(f, "question") for f in told)
+        if boxed:
+            said.append(f"Questions of a yes and a no in a list's own window: {boxed}.")
+        if len(told) < len(seen):
+            said.append(f"Not known for {len(seen) - len(told)}: {counts(seen, 'how', UNTOLD)}.")
+        wrong = sum(f.get("chose") == "other" for f in seen)
+        said.append("What was chosen in them: " + (counts(seen, "chose", {
+            "known": "an answer that it has", "left": "left without one", "some": "an answer, where it wasn't known which it is",
+            "none": "nothing that was seen"}) or "nothing") +
+            (f"; an answer that none of the lists it could be has: {wrong}, so a wrong one was told" if wrong else "") + ".")
+
+    notes = [f for k, f, _ in run if k == "game_question"]
+    if notes:
+        n = lambda what, ok=None: sum(f.get("what") == what and (ok is None or f.get("ok") == ok) for f in notes)
+        done = sorted(number(f, "ms") for f in notes if f.get("what") == "done")
+        said.append(f"The game's choices shown with their answers: {n('opened')}, {n('opened', '1')} of them certain enough to "
+                    f"choose from. The player's own words gave an answer {times(n('said'))} ({n('said', '1')} by rule, "
+                    f"{n('said', '0')} by the model) and none {times(n('neither'))}; the person spoke of the choice "
+                    f"{times(n('told'))}" + (f", and {times(n('failed'))} no line of theirs came" if n("failed") else "") + ".")
+        if n("asked") or n("by_hand"):
+            said.append(f"Choices made for the player: {n('asked')} begun, {len(done)} came about" +
+                        (f", the slowest after {done[-1]} ms" if done else "") +
+                        f"; left to the player's own hand: {n('by_hand')}.")
+
+    keys = [f for k, f, _ in run if k == "own_answer"]
+    over = [f for f in keys if f.get("what") == "over"]
+    if keys:
+        taps, ms = [number(f, "taps") for f in over], sorted(number(f, "ms") for f in over if f.get("how") == "done")
+        s = (f"The game's own keys pressed for the player: {sum(f.get('what') == 'begun' for f in keys)} answers begun, "
+             f"the light moved {sum(taps)} times" + (f"; chosen after {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""))
+        said.append(s + "; how they ended: " + (counts(over, "how", KEYS_ENDED) or "none did") + ".")
+        lost = counts([f for f in keys if f.get("what") == "tap"], "how", TAPS_LOST)
+        if lost:
+            said.append(f"Taps that came to nothing: {lost}.")
+        if any(f.get("how") == "wrong" for f in over):
+            said.append("The game chose another line than the one that was lit for the player: what is known of its window "
+                        "is wrong, and no more was pressed until the next start.")
+
+    doors = [f for k, f, _ in run if k == "talk_key"]
+    if doors:
+        over = [dict(f, how=f.get("how", "stopped")) for f in doors if f.get("what") in ("over", "stopped")]
+        ms = sorted(number(f, "ms") for f in over if f.get("how") == "opened")
+        said.append(f"The game's own talk, opened for the player from our screen: asked for "
+                    f"{times(sum(f.get('what') == 'begun' for f in doors))}; how it ended: " +
+                    (counts(over, "how", TALKS_ENDED) or "nothing was told") +
+                    (f"; the slowest after {ms[-1]} ms" if ms else "") + ".")
+    return said
+
+
+def led(run):
+    """The pages of the game's own asked for from our screen or in words (way_in.hpp), the screen beside somebody and how
+    far it was seen from, and who was turned to the player (O261), in counts."""
+    said = []
+
+    def counts(rows, key, words):
+        n = {}
+        for f in rows:
+            n[f.get(key, "none")] = n.get(f.get(key, "none"), 0) + 1
+        order = sorted(n.items(), key=lambda at: (-at[1], at[0]))
+        return ", ".join(f"{words.get(k, k.replace('_', ' '))} {c}" for k, c in order)
+
+    ways = [f for k, f, _ in run if k == "way"]
+    over = [f for f in ways if f.get("what") in WAYS_ENDED]
+    if ways:
+        ms = sorted(number(f, "ms") for f in over if f["what"] == "chosen")
+        s = (f"Pages of the game's own asked for from our screen or in words: {len(over)}; what became of them: " +
+             (counts(over, "what", WAYS_ENDED) or "nothing was told"))
+        s += f"; from the asking to the choice {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""
+        said.append(s + ".")
+
+    screens = [f for k, f, _ in run if k == "beside"]
+    shown = [f for f in screens if f.get("state") == "shown"]
+    if screens:
+        cm = sorted(number(f, "camera_cm") for f in shown if number(f, "camera_cm"))
+        looks = max(number(f, "looks") for f in screens)
+        said.append(f"The screen beside somebody: shown {times(len(shown))}" +
+                    (f", from {cm[0] / 100:.1f} to {cm[-1] / 100:.1f} m off" if cm else "") +
+                    f"; the camera was turned with the right button held {times(looks)}.")
+
+    turns = [f for k, f, _ in run if k == "turn"]
+    if turns:
+        begun, done = ([f for f in turns if f.get("what") == w] for w in ("begun", "over"))
+        s = f"Somebody turned to the player: {times(len(begun))}"
+        if begun:
+            deg = sorted(abs(int(f["deg"])) for f in begun if re.fullmatch(r"-?\d+", f.get("deg", "")))
+            s += f", by {deg[0]} to {deg[-1]} degrees" if deg else ""
+        if done:
+            s += f"; how it ended: {counts(done, 'how', TURNS_ENDED)}; for what: {counts(done, 'why', TURNS_WHY)}"
+            other = sum(number(f, "other") for f in done)
+            s += f"; looks that found a heading neither ours nor theirs: {other}" if other else ""
+        said.append(s + ".")
+        refused, missing = (sum(f.get("what") == w for f in turns) for w in ("refused", "missing"))
+        if refused or missing:
+            said.append(f"Not turned: the file refused {times(refused)}" +
+                        (", and it wasn't there" if missing else "") + ".")
     return said
 
 
@@ -568,6 +763,8 @@ def answer(run):
     said += repeated(run)
     said += taken(run)
     said += offered(run)
+    said += windows(run)
+    said += led(run)
     said += blacked_out(run)
     said += faults
     if failed:

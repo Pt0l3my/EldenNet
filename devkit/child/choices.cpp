@@ -51,7 +51,7 @@ class Filling {
     place_.push_back(kNowhere);
     if (out_.lists.size() == messages::kMostLists) return left_out();
     ChoicesFound::List to;
-    to.box = list.box, to.first = list.first;
+    to.mark = list.mark, to.box = list.box, to.first = list.first;
     if (list.says) to.says = fits<std::int32_t>(*list.says);
     for (const auto& [other, answer] : list.under) {
       const auto its = fits<std::int32_t>(answer);

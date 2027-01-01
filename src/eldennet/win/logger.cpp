@@ -1,6 +1,6 @@
 // The scrubbed logger (dll.hpp; ARCH §1.2's T11): any thread pushes a line onto a ring of fixed lines and never waits;
 // T11 writes them to logs\eldennet.log as `[date time] ELDENNET <event> key=value ... t=<ms>` (log_stamp.hpp: when the
-// line was made, by the PC's clock), rotating it past 1 MiB (one older file kept), and the model calls' entries to
+// line was made, by the PC's clock), rotating it past its size (one older file kept), and the model calls' entries to
 // requests.log and replies.log beside it (callfiles.hpp, O240). Each file, and each start of the game in one, begins with
 // a line that names the build (`log version=...`; the owner, 2026-12-25). Lines made before the logger starts (T1's Pin and Gate)
 // wait in the ring, so a second copy, which never starts it, never writes to the shared log (ARCH §3.2's Safety). When
@@ -20,7 +20,13 @@ namespace eldennet {
 
 namespace {
 
+// The file's size before it is put aside. A round's log goes back to us whole and may hold thousands of lines more: one
+// answer of a search is a few MiB. (The launcher sends 16 MiB of a log at the most.)
+#if EN_PROBE
+constexpr std::uint64_t kRotateBytes = 8u << 20;
+#else
 constexpr std::uint64_t kRotateBytes = 1u << 20;
+#endif
 
 // Made on first use by a constant-initialised pointer and never freed (R14).
 constinit std::atomic<en::shell::LogRing*> g_ring{nullptr};

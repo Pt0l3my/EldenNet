@@ -1,52 +1,50 @@
-EldenNet, a question after silent lines: package @PACKAGE@
+EldenNet, the compass put away for ten seconds: package @PACKAGE@
 @UNDERLINE@
 
-ONE JOB beside Ranni the witch, about 7 minutes, no fight. It changes something in the game for a moment: in her own
-lines, up to the question she asks at your first meeting, the voice leads to a silent sound of the game's own, and the
-subtitle is gone. All of it goes back afterwards. You said yes to that on 27 December, and the package does nothing
-beside it.
+ONE JOB near the grace The First Step, about 4 minutes, no fight. It changes something in the game for a moment: THE
+COMPASS at the top of the screen IS PUT AWAY, ten seconds at a time, three times, and comes back. You allowed that on
+28 December ("Allow compass test"), and the package changes nothing beside it. What could go wrong, and the key that
+stops it, are below: read that part before you decide to start it.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
-steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
+steam_appid.txt, stands beside it for a moment; the launcher takes it away again.)
 
 
 Which character
 ---------------
 
-  A TEST CHARACTER, and never one you care for. It must have three things before the job, about 15 minutes of play for a
-  new one:
-    1. the grace Church of Elleh lit: the ruined church straight north of the grace The First Step;
-    2. THE WHISTLE for the steed. Rest at the graces you pass in Limgrave until Melina comes to you with her offer, as a
-       rule at the grace Gatefront, by the ruins on the road north of the church, and take the offer;
-    3. NOT been back at the church by the map since then. So after the whistle rest at no grace, and travel nowhere.
-       Quit to the title where you stand. (If Melina offers you the Roundtable Hold first, Ranni no longer comes.)
-  The test character of packages 69 and 71 will do, once it has the whistle, if Ranni has not spoken to it yet.
-  Play offline, as always with our packages.
+  A TEST CHARACTER, and never one you care for. Any of the ones from packages 69 to 74 will do, as long as the grace The
+  First Step is open to it. Play offline, as always with our packages.
 
 
 The job
 -------
 
-  1-choice.cmd      Ranni's first words and her question, unseen and unheard   about 7 minutes, no fight
+  1-compass.cmd   The compass put away three times, for ten seconds each   about 4 minutes
 
-  PACKAGE 71 FIRST, please, if you have not played it: it asks the same of Kale's list, with less to lose.
   The job starts the game, asks a few things of you, and ends when you quit the game.
 
 
 If something goes wrong
 -----------------------
 
-  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or travel, when you open the
-  System menu, when the reader falls silent for two seconds, and when the game closes. So a change MAY END EARLY, at a
-  loading screen or when you go to another window. The step then counts as not gathered, and nothing is wrong.
-  THE KEY THAT STOPS IT: End, above the arrow keys. It puts everything back at once, and nothing is changed again until
-  the game has been started anew.
+  THE KEY THAT STOPS IT: End, above the arrow keys. The compass is there again at once, and nothing is changed again
+  until the game has been started anew.
+  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or in danger, when a loading
+  screen comes, when you go to quit, when the reader falls silent for two seconds, and when the game closes. While a
+  menu is open nothing is written: then it is put back as soon as the menu is closed. So a change MAY END EARLY. The
+  step then may count as not gathered, and nothing is wrong.
+  YOU MAY SEE NOTHING AT ALL: the game may put the compass straight back on. Then I learn that, and it is no fault of
+  yours. It may also flicker.
+  THE COMPASS MAY STAY AWAY after the ten seconds. Then open the map and close it: that most likely sets it right. If it
+  does not, load the character again. Tell me in either case.
   YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
   game without that copy. How to put one back is under "If the game crashes or freezes".
   THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and a save does
-  not keep one. Send me the files all the same. (The crash as you quit is the known one, and no fault of this job.)
+  not keep one: what is changed is part of the picture alone, as far as we know. Send me the files all the same. (The
+  crash as you quit is the known one, and no fault of this job.)
 
 
 Before you start
@@ -57,8 +55,6 @@ Before you start
   - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
     program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of
     the game's window, and it cannot see a notification that Windows draws over the game.
-  - The launcher backs up your saves before each start (%APPDATA%\EldenNet\save-backups) and does not run without
-    that backup.
   - The game runs offline, without Easy Anti-Cheat. Never take a save played with mods into online play.
   - Windows or your security software may ask about an unknown publisher. Allow it only if the SHA-256 values match
     ("Check the files", below); otherwise stop and tell us.
@@ -69,143 +65,127 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-choice.cmd. The game starts. The start file runs one command, the launcher with the job's own file
+1. Double-click 1-compass.cmd. The game starts. The start file runs one command, the launcher with the job's own file
    from the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it,
    but do not change it: the launcher refuses a job file that is not the one this package was made with.
 
-2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Load no save, and begin no new game, until its
-   first row turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says
-   so on its console. Look at it before you go on: it is shot-000000000-test.jpg in the job's shots folder (step 5).
-   It must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
+2. AT THE TITLE SCREEN, WAIT. A list shows the job's steps. Load no save, and begin no new game, until its first row
+   turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its
+   console. Look at it before you go on: it is shot-000000000-test.jpg in the job's shots folder (step 5). It must show
+   the title screen and nothing else. If it shows anything you would not send, quit and tell me.
 
-3. DO THE PANEL'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
-   confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
-   of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
+   THE LIST OF STEPS is drawn in the game's own picture, by the GraceUI in your game's folder. F7 moves it to the other
+   side of the screen; at the last row F7 packs your files instead (step 4). Where no GraceUI is there, or one too old,
+   the list stands in a window of its own, and the console says which and why.
 
-     WHERE: the grace Church of Elleh in Limgrave, inside the ruined church. TRAVEL THERE BY THE MAP: on foot she does
-     not come.
-     WHO: Ranni the witch, in a wide white hat, sitting on the church's ruined wall. She calls to you. (She gives
-     another name here. Merchant Kale by his fire is not part of this job: do not talk to him.) She is not there? Press
-     F8 for each row, quit, and tell me.
-     Game sound on, voice volume up, subtitles on.
-     WHY TWICE: the program hides only words that it has heard, and she says these once. As far as we can tell, she
-     begins anew when the character is loaded again before you have answered. So you hear her, open the menu while she
-     asks, go back to the TITLE, load the same character, and talk to her again: that is the CHANGE, the same words with
-     no voice and no subtitle. Then you answer yes. DO NOT CLOSE THE GAME in between: the program would forget what it
-     heard.
-     THE MENU while she asks, and before the two answers are up: her question about the steed is the sign. If the menu
-     does not open, walk away from her before the answers come, and quit to the title from there. If the answers are up
-     already, choose none: press Pause, write ANSWERS UP, and only then try the menu. If it stays shut, answer yes,
-     press F8 for the rest, quit, and tell me: the copy of your saves has the character as it was. In the CHANGE row
-     open no menu: the System menu puts the change back.
-     WHAT I WANT TO KNOW: did you hear or see anything of her in the CHANGE? DID THE QUESTION OPEN BY ITSELF, and when:
-     at once, with some silence before it, or not at all? Did your answer count: did she go on, and give you the bell?
-     THE SILENCE LASTS LONGER THAN HER WORDS: each line stands about five seconds now, so it may be up to a minute,
-     where her words took about twenty seconds with your last new character. Nothing tells you that she speaks: stay
-     before her, and wait.
-     SHE SAYS OTHER WORDS the second time, and you hear them? Then she did not begin anew. Play on, and write OTHER
-     WORDS in the note (Scroll Lock): that is an answer too.
-     YOU HEAR ONLY HER LAST SENTENCE? Then the menu cut it off the first time. No fault: go on, and write LAST ONE.
-     NO QUESTION after 90 seconds: press the talk key once, then Pause, and write NO QUESTION in the note.
-     If the game does not answer you, press End, which puts everything back, and quit. The character may then have
-     missed her gift, a bell and some ashes: the Twin Maidens at the Roundtable Hold sell both. The copy of your saves
-     from before the job has the character as it was, so the job can be done once more with it: tell me first.
-     WHAT SHE SAYS AFTER YOUR ANSWER is heard and seen as ever: the change is over by then. No fault.
-     IF HER VOICE COMES BACK before she has finished, that is no fault either: everything goes back after 110 seconds at
-     most.
-     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, she said words that it had not heard
-     before, or you spoke to her before it had looked: it tells me by itself. Go on with the next row.
+3. DO THE LIST'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
+   confirmed with the PAUSE KEY. Each press marks a moment in the files and takes a picture of the game's window. A row
+   that begins with CHANGE is one in which something is changed; every other row only reads.
 
-   NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
-   otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
-   game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
-   step and a picture of that moment. Write no name of a person or an account in it.
-   The game reads none of the keys you type into it.
+     WHERE: a few steps off the grace The First Step, the first one in the open, in the south-west of Limgrave, on foot
+     and away from everybody.
+     THE GAME'S HUD must be at On for this job, so that your bars stand there too and you can see whether they stay. The
+     second row asks you to set it, in the game's own menu under System, and the last row to set it back as you had it.
+     THE LONG ROW, thirty seconds, only reads. Stand still and open no menu.
+     A CHANGE BEGINS WITH THE PRESS of the row before it, by itself, and ends by itself. So look at the compass before
+     you press Pause.
+     WHILE A CHANGE RUNS stand still and look: does the compass go? Do your bars, the item slots and the runes stay?
+     Does it stay away, or flicker? Press F9 once in the first and in the second: that keeps a picture of it.
+     THE THIRD CHANGE: open the map as soon as you have pressed Pause, count to three, and close it. Under the map
+     nothing is changed. I want to know whether the compass comes back as it should afterwards.
 
-   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause, or the panel's button "Went wrong". The row
-   ends as with Pause, and the box opens about it: say what happened, or press Escape to go on without words.
+   NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
+   says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
+   WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the step and a picture of that
+   moment. Write no name of a person or an account in it. The game reads none of the keys you type into it.
 
-   A STEP YOU CANNOT DO: press F8, or the button "Skip". The rest still counts, and the panel does not ask about it.
+   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause. The row ends as with Pause, and the box
+   opens about it: say what happened, or press Escape to go on without words.
 
-   A PICTURE of your own, whenever something is worth one: F9, or the button "Picture".
+   A STEP YOU CANNOT DO: press F8. The rest still counts, and the list does not ask about it.
 
-   When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer with
-   Scroll Lock, at that moment or some steps later, or not at all, and go on with the next row. The box opens by itself
-   only after F10.
+   A PICTURE of your own, whenever something is worth one: F9.
 
-   The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
+   When a row says "Not gathered", the list asks what happened. Answer with Scroll Lock, at that moment or some steps
+   later, or not at all, and go on with the next row.
+
+   For notes the game must run in a window or borderless window: in exclusive full screen it may minimise when the box
    takes the keyboard.
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
-4. Quit the game when the last row is done. The console says whether the job's files passed their check, and the start
-   file then writes a page of the job's pictures for you to look at (foes-sheet.html in the job's folder). It stays
-   on your PC.
+4. AT THE LAST ROW PRESS F7: your files will be packed into one. Then quit the game. The packing begins once the game
+   has closed, since only then are the logs whole. The console says whether the job's files passed their check, a page
+   of the job's pictures is written for you to look at (foes-sheet.html in the job's folder; it stays on your PC), and
+   the files are packed into YOUR DOWNLOADS FOLDER. It can take a minute or two. Explorer then opens with the packed
+   file chosen in it, named EldenNet-p75-compass- and the day. Forgot F7? The console asks once more after the game has
+   closed: press F7 there, or any other key to close it.
 
-5. SEND BACK the whole folder
+5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe
+     %APPDATA%\EldenNet\probe\job-p75-compass
 
-   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p72-choice in it. The older jobs' folders
-   can stay out.
+   (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
+   nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
 
-   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
-   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
-   answers.jsonl (how each row ended), and notes.txt (your notes: open it, and change or remove any line you like).
-   LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
-   foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
-   with 7-Zip. NO SAVE FILE is among them, and none is to be sent.
-   If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
+   What is in the packed file: job.toml (the job's own file), job-runs.json (which run each file came from, and how
+   the game ended), lodestar-found.json (the report), lodestar-table.toml, lodestar-tape.bin (the tape),
+   lodestar-turns.bin (where the compass's place stands), the two logs (and eldennet.1.log, the first part of a long
+   one), the shots folder with the pictures, answers.jsonl (how each row ended), and notes.txt (your notes: open it,
+   and change or remove any line you like); beside them start-files.log and launcher-last.log, and EldenNet's own
+   record if the game ended with an error. The page of the pictures is not in it, nor any save, nor any other job's
+   files.
 
    Doing the job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
-   then again-2), and the first run's stay as they are. Send both.
+   then again-2), and the first run's stay as they are.
 
-6. TELL ME IN THE CHAT, in a line for each CHANGE, what you saw and heard, whether you pressed End, and whether the game
-   stuttered.
+6. TELL ME IN THE CHAT, or in a note at the row itself (Scroll Lock), a line for each CHANGE: did the compass go, and
+   did it stay away for the ten seconds or flicker? Did anything else on the screen go with it? Was it back afterwards,
+   by itself? And did you press End, and did the game stutter?
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
-do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it
+do not try the job again, and send its folder as it is. You never need to copy a line from the console: everything it
 says is in the logs.
 
 
 What it does
 ------------
 
-  RANNI'S LINES UP TO HER QUESTION, AND THEY ALONE. Each of the game's spoken lines names its text and its voice by a
-  number. Your run of package 69 showed that a line whose voice leads to a silent sound of the game's own is not heard,
-  stands as long as that sound, and is not seen either with its text gone. Here the same is done to the lines that she
-  has just spoken, while she speaks them once more, to see whether her question still opens when they are over,
-  and whether your answer counts. The question itself is not touched, nor is what she gives. Nobody else's lines are
-  touched, and your volume is not.
-  Which sound that is, a small program of ours looks up in your own game files after her first words.
+  THE COMPASS'S SWITCH. Package 70 showed where the game keeps it: one small number beside the compass's heading, 1
+  while the compass is drawn, and 0 while the map is open or your HUD is off. In an older recording it is 0 in a great
+  foe's fight as well, while your bars stay. So it belongs to the compass alone, and not to the whole HUD.
 
-  What for: so that somebody can answer you in their own words while the game's own talk goes on unseen and unheard, as
-  you asked, for one person at a time and without touching your settings.
+  CHANGE 1 writes 0 there once, and then only looks. If the game sets it again by itself, the change is over, and I
+  learn how soon. CHANGES 2 and 3 write 0 again whenever the game has put 1 there. When the step ends, 1 is written
+  back.
+
+  What for: the setting you asked for, to hide and show the compass from GraceUI. This tells whether one write is enough
+  for it, whether it must be held, or whether it needs another way.
+
+  THE LONG ROW looks for the compass's place: which of the game's objects holds the two numbers that say where in the
+  picture it is drawn. That only reads. Moving the compass would be a package of its own, and a question to you first.
 
 
 What it reads and writes
 ------------------------
 
-  WRITES into the game's memory: in a row of the list of lines the number of the text and of the voice, for either body
-  (4 bytes each), and nothing else. Into a text's number only "none"; into a voice's only one of the two silent sounds
-  that were looked up, once, before the first write (the file could also write "none", or a number that no sound has,
-  as in the packages before; this job asks for neither). Before each write the program looks for itself: the memory is
-  the game's own data and not its code, the number that says whose place it is stands beside it, and the place holds
-  what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up. It calls nothing in the
-  game, and EldenNet itself hooks nothing.
+  WRITES into the game's memory: one byte, the compass's switch, 0 and then 1 again, and nothing else: no other part of
+  the HUD, not the compass's place, and no setting of yours. Before each write the program looks for itself: the memory
+  is the game's own data and not its code, the object is still the one that holds the HUD, the byte is 1 or our own 0,
+  and no menu is open. Otherwise it writes nothing. It calls nothing in the game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
-  which of its main objects; your character and those near you, five times a second; some 200 of the game's event flags;
-  and the numbers that say which menu or list is up. Which lines she spoke is kept in memory alone while the job runs:
-  no number of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
-  YOUR GAME'S FILES, by eldennet-devkit.exe: a program of its own that EldenNet starts beside the game for this one
-  question, and that ends when it has the answer. It reads the game's lists of sounds as they lie on your disk, writes
-  nothing, and tells EldenNet the numbers of a few silent sounds, at most eight, how long each lasts and where it lies.
-  EldenNet keeps two of them, in memory alone: no such number is in any file or log. How long those two last is in the
-  report.
+  which of its main objects; your character and those near you, five times a second; some of the game's event flags; and
+  the numbers that say which menu is up. The tape has a piece of the HUD's own memory as it changes: numbers, with no
+  text in them. The search goes through the objects behind the HUD and writes down where the compass's two numbers stand
+  and the other plain numbers beside them, no text.
   THE PICTURES: at each press while a save is loaded, when a menu changes, one each half minute otherwise, and one for
   each note. Only the game's own window, only while it is in front, and none while the main menu's system page or its
   status page is up, since both show your character's name. Other pages with the name may be in one: please look
   through them.
+
+Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
+review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, and
+nothing of your PC.
 
 
 What it never does
@@ -219,9 +199,9 @@ What it never does
     Without it the list stands in a window of its own, and nothing is hooked. The console says which, and why.
   - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
   - It never uses the network, keeps keys or sends anything anywhere, and runs nothing beside the programs listed
-    below. You send the files yourself. The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and
-    F10, and gives them back when the game ends. End is only looked at: the game gets it as always. The note box takes
-    the keyboard only while it is open.
+    below. You send the files yourself. The launcher holds six keys while the job runs, Pause, Scroll Lock, F7, F8, F9
+    and F10, and gives them back when the game ends. End is only looked at: the game gets it as always. F7 packs files
+    of this job on your PC and sends them nowhere. The note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
     or a log. Your notes are in notes.txt alone: I read them, write down what they teach me and not the words, and
     delete the file.
@@ -235,14 +215,15 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  1-choice.cmd            The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  1-compass.cmd           The job's start file. JOBS.json names it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
-                          loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
+                          loads EldenNet, lists the steps, takes the pictures, watches the game until it ends, and
+                          packs the job's files into one where you ask for it with F7.
   eldennet.dll            EldenNet in the game: the build of this package alone, which knows the next file.
   eldennet-trial.dll      The one file that can change something in the game's memory. No other package of ours has it,
                           and none of the programs you play with knows it.
-  eldennet-devkit.exe     The reader of your own game files: looks up the silent sounds, beside the game.
+  eldennet-devkit.exe     The reader of your own game files, for the packages before. This job never starts it.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.

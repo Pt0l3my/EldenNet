@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["Great stone tombs walk the land"]
+prompt_has = ["great stone tombs that walk the land"]
 
 [[step]]
 do = "esc"

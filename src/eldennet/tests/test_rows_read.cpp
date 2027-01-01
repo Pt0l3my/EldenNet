@@ -33,6 +33,7 @@ struct World {
   std::uint32_t questions = 0;
   std::uint32_t flags = 0;  // read
   std::optional<core::CoreInput::Rows> got;
+  std::vector<TalkList> lists;
 
   RowsFound answer(const RowsQuestion& q) const {
     const auto flag = [&](std::uint32_t id) -> std::optional<bool> {
@@ -45,6 +46,7 @@ struct World {
     out.lists = 2;
     out.all = 4;
     out.asks = {9, 14};
+    out.every = lists;
     out.rows.push_back({1, "See the lamps", Leads::Shop});
     out.shops.push_back({1, 100, 120});
     if (!flag(7001)) {
@@ -175,6 +177,65 @@ TEST_CASE("rows: the goods behind an entry are known as long as the entries that
   CHECK(w.r.shop_of(1));
   w.r.want(std::nullopt, {}, w.now);
   CHECK_FALSE(w.r.shop_of());
+}
+
+namespace {
+
+TalkList one_list(Leads leads) {
+  TalkList l;
+  l.first = true;
+  l.rows = {{1, "See the lamps", true, leads}};
+  return l;
+}
+
+}  // namespace
+
+TEST_CASE("rows: all the talk's lists are known as long, and since when no flag has changed them, by a look made at once") {
+  World w;
+  w.lists = {one_list(Leads::Shop)};
+  w.r.want(kBody, kKeeper, w.now);
+  CHECK_FALSE(w.r.lists(w.now));
+  w.run();
+  const auto known = w.r.lists(w.now);
+  REQUIRE(known);
+  CHECK(known->all == w.lists);
+  CHECK(known->whole);
+  CHECK(known->as_of_ms <= 1050);  // when its flags were first read
+  const std::uint64_t asked = w.now;
+  w.r.look_now();
+  w.run(2);
+  CHECK(w.r.lists(w.now)->as_of_ms == asked + 50);
+  w.run(10);
+  CHECK(w.r.lists(w.now)->as_of_ms == asked + 50);  // one look, and then as before
+  // A flag that has changed: as of the look that saw it, once the answer is there.
+  w.set = {7001};
+  w.reader = false;
+  const std::uint64_t changed = w.now;
+  w.r.look_now();
+  w.run(1);
+  CHECK_FALSE(w.r.lists(w.now));  // no answer came
+  w.reader = true;
+  w.run(400);
+  REQUIRE(w.r.lists(w.now));
+  CHECK(w.r.lists(w.now)->as_of_ms > changed);
+  w.r.want(kBody2, kOther, w.now);
+  CHECK_FALSE(w.r.lists(w.now));
+}
+
+TEST_CASE("rows: lists that hang on no flag hold up to now, and those that lack something aren't whole") {
+  RowsReading r;
+  r.want(kBody, kKeeper, 1000);
+  r.tick(1000);
+  const auto q = r.question();
+  REQUIRE(q);
+  RowsFound f;
+  f.every = {one_list(Leads::Talk)};
+  SUBCASE("nothing left out") {}
+  SUBCASE("something is") { f.more = true; }
+  r.found(q->ref, f, 1100);
+  REQUIRE(r.lists(5000));
+  CHECK(r.lists(5000)->as_of_ms == 5000);
+  CHECK(r.lists(5000)->whole == !f.more);
 }
 
 TEST_CASE("rows: while they are wanted a flag that changes asks for them anew, and nothing else does") {

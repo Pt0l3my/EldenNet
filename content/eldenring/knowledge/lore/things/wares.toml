@@ -1,0 +1,149 @@
+# What the things are good for that traders sell (B214). A seller's own list tells the names of the wares, and a player's
+# next question is what one of them does. Facts from the wiki's pages, in our own words (docs/authoring/lore/things/
+# wares.md). `by_name`: only the names find these lines.
+schema = 1
+
+# Tools and food of the road, and what the Tarnished want.
+[[entry]]
+id      = "lore.things.wares.for_the_road"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["travellers' tools", "odd wares"]
+by_name = true
+src     = ["lore-note:things.wares.for_the_road"]
+content = "base"
+drafted = "assisted"
+review  = "B214-what-the-wares-are-for"
+
+  [[entry.part]]
+  id      = "telescope"
+  topics  = ["telescope", "telescope do", "telescope for", "spyglass"]
+  text    = "A telescope brings far-off things close to the eye. It is good for looking, and for nothing else."
+
+  [[entry.part]]
+  id      = "crafting_kit"
+  topics  = ["crafting kit", "crafting kit do", "crafting kit for"]
+  text    = "A crafting kit is a bag of small tools. With it a traveller can make arrows, pots to throw and remedies out of what the land gives, as recipe books teach."
+
+  [[entry.part]]
+  id      = "clay_pot"
+  topics  = [
+    "clay pot", "clay pot do", "clay pot for", "with a clay pot", "do with a clay pot", "the clay pots",
+    "are the clay pots for", "those clay pots", "clay pot good for",
+  ]
+  text    = "The clay pots that traders sell are for throwing. A maker fills one with fire or poison, it breaks on a foe, and afterwards it is whole again."
+
+  [[entry.part]]
+  id      = "fowls_foot"
+  topics  = ["fowl's foot", "fowl's foot do", "fowl's foot for", "pickled fowl's foot"]
+  text    = "Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while."
+
+  [[entry.part]]
+  id      = "signs_herb"
+  topics  = ["herb do", "herb for", "herb you sell", "herb show", "others' signs"]
+  text    = "The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while."
+
+  [[entry.part]]
+  id      = "rotting_finger"
+  audience = ["kind:trader", "kind:tarnished", "home:stormveil"]
+  topics  = ["rotting finger", "rotting finger do", "rotting finger for"]
+  text    = "A rotting finger can take the Tarnished who uses it into another's path, once, as a red phantom, to kill them. Then the finger is spent."
+
+  [[entry.part]]
+  id      = "false_grace"
+  audience = ["kind:trader", "kind:tarnished", "home:stormveil"]
+  topics  = [
+    "false light of grace", "false light of grace do", "false light of grace for", "false light", "false grace",
+  ]
+  text    = "The false light of grace that some traders sell can be set down anywhere. It gives no rest, and its ray points just anywhere."
+
+  [[entry.part]]
+  id      = "old_notes"
+  topics  = ["old notes", "old notes for", "old notes say", "notes you sell", "an old note", "these notes"]
+  text    = "The old notes that traders sell each tell, in a line or two, of something nearby that is worth a look."
+
+# What makers of arrows and stones buy, and what nobody needs.
+[[entry]]
+id      = "lore.things.wares.for_makers"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["makers' wares", "things for makers"]
+by_name = true
+src     = ["lore-note:things.wares.for_makers"]
+content = "base"
+drafted = "assisted"
+review  = "B214-what-the-wares-are-for"
+
+  [[entry.part]]
+  id      = "hawk_feathers"
+  topics  = [
+    "storm hawks' feathers", "storm hawk's feather", "hawks' feathers for", "hawks' feathers do", "feathers good for",
+  ]
+  text    = "Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance."
+
+  [[entry.part]]
+  id      = "ruin_bits"
+  topics  = ["bits of old ruins", "bits of ruins", "bits of the ruins"]
+  text    = "The bits of old ruins that traders sell can be thrown at a foe, or worked into glowing stones to mark a path."
+
+  [[entry.part]]
+  id      = "glass_shards"
+  topics  = ["glass shard", "glass shard do", "glass shard for", "shards of glass"]
+  text    = "The glass shards that some traders sell glitter, and that is all they do."
+
+# The arms that traders sell, and the crest that the smith of the lake country keeps for a friend.
+[[entry]]
+id      = "lore.things.wares.arms"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["small arms", "side arms"]
+by_name = true
+src     = ["lore-note:things.wares.arms"]
+content = "base"
+drafted = "assisted"
+review  = "B214-what-the-wares-are-for"
+
+  [[entry.part]]
+  id      = "parrying_dagger"
+  audience = ["kind:trader", "kind:warrior", "kind:soldier", "home:stormveil"]
+  topics  = ["parrying dagger", "parrying dagger do", "parrying dagger for"]
+  text    = "A parrying dagger strikes a foe's blow aside at the right moment, and leaves the foe open."
+
+  [[entry.part]]
+  id      = "estoc"
+  topics  = ["estoc", "estoc do", "estoc for"]
+  text    = "An estoc is a long, narrow sword made for thrusting."
+
+  [[entry.part]]
+  id      = "buckler"
+  topics  = ["buckler", "buckler do", "buckler for"]
+  text    = "A buckler is a small, light shield. It strikes a blow aside quicker than a bigger one, but merely held up it stops less."
+
+  [[entry.part]]
+  id      = "fist_wrap"
+  topics  = ["fist wrap", "fist wrap do", "fist wrap for", "studded fist"]
+  text    = "Studded fist wraps are worn on both hands, and their spikes make a foe bleed."
+
+  [[entry.part]]
+  id      = "heavy_arrows"
+  topics  = ["heavy arrow", "heavy arrow do", "heavy arrow for"]
+  text    = "Heavy arrows are made for the greatest bows, and fit no other."
+
+  [[entry.part]]
+  id      = "heavy_bolts"
+  topics  = ["heavy bolt", "heavy bolt do", "heavy bolt for"]
+  text    = "Heavy bolts are made for crossbows so big that few can carry one, and fit nothing smaller."
+
+  [[entry.part]]
+  id      = "leather_shield"
+  topics  = ["leather shield", "leather shield do", "leather shield for"]
+  text    = "A large leather shield stops most of a blow, and can strike one aside at the right moment."
+
+  [[entry.part]]
+  id      = "fine_crest"
+  audience = ["faction:carian"]
+  topics  = ["crest", "crest do", "crest for"]
+  text    = "The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them."

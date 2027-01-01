@@ -77,7 +77,7 @@ low_m = 0.2                         # LIKELY seated there; the first picture dec
 high_m = 1.6
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
-kinds = ["hunter"]
+kinds = ["folk", "hunter"]          # common knowledge as all have it (B221)
 
 [[belongs.tie]]                     # her people from inside (the entry has had inside texts since sheet I2; P27)
 to     = "lore.peoples.albinaurics.made_folk"
@@ -97,8 +97,16 @@ to   = "lore.places.liurnia.lake_country#base"
 to   = "lore.places.mountaintops.snows#base"
 [[belongs.tie]]
 to   = "lore.places.mountaintops.hidden_field#base"
+[[belongs.tie]]                     # what lives there, and its dangers (B218)
+to   = "lore.places.mountaintops.hidden_field#animals"
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#peril"
 [[belongs.tie]]
 to   = "lore.places.haligtree.tree#base"
+[[belongs.tie]]                     # the other lift and its medallion: not beside her own (B231)
+to     = "lore.places.liurnia.lift"
+when   = ["during('in_the_shack')"]
+inside = true
 [[belongs.tie]]
 to   = "lore.peoples.homelands.this_land#lie"
 when = ["since('trusting') && reached('limgrave')"]
@@ -182,7 +190,7 @@ greet  = ["I am here.", "You called.", "Onward, then."]
 what_they_are = "An archer of the Albinaurics, grave and of few words, who has become a spirit to go with this Tarnished."
 role = "the spirit of an Albinauric archer"
 personality = "Grave, courteous and spare with words to this Tarnished, whom she trusts. Cold to any other."
-seeks = ["Have the token's other half found, and be brought to the far north"]
+seeks = ["Have the medallion's other half found, and be brought to the far north"]
 does = ["go"]                       # carried along (B148)
 
 [[stages]]

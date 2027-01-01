@@ -1,0 +1,100 @@
+# kenneth_haight: what they want stands in the replies of the talk so far (V118; docs/lore/reviews on docs/lore). Our
+# own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v118-flow-kenneth_haight"
+persona = "kenneth_haight"
+overrides = "pilot-overrides"
+mock = "v118-flow-kenneth_haight.mock.toml"
+
+[world]
+param = 81415
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is that you shouting, up there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You want your fort won back"]
+
+[[step]]
+do = "say"
+text = "There's a storm coming in."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You want your fort won back"]
+
+[[step]]
+do = "say"
+text = "I can't get the blood off my hands."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["You want your fort won back"]
+
+[[step]]
+do = "say"
+text = "My mother is very ill."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["You want your fort won back"]
+
+[[step]]
+do = "say"
+text = "What is it you want of me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["You want your fort won back"]

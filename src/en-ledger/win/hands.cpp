@@ -19,6 +19,14 @@ void* own_place(std::uint64_t address) noexcept { return reinterpret_cast<void*>
 std::uint64_t number(const void* at) noexcept {
   return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(at));
 }
+bool get(std::uint64_t address, void* to, SIZE_T size) noexcept {
+  SIZE_T n = 0;
+  return ReadProcessMemory(GetCurrentProcess(), place(address), to, size, &n) != 0 && n == size;
+}
+bool put(std::uint64_t address, const void* from, SIZE_T size) noexcept {
+  SIZE_T n = 0;
+  return WriteProcessMemory(GetCurrentProcess(), own_place(address), from, size, &n) != 0 && n == size;
+}
 
 }  // namespace
 
@@ -34,18 +42,24 @@ bool Process::plain(std::uint64_t address, std::uint32_t size) noexcept {
 
 bool Process::read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept {
   std::uint64_t v = 0;
-  SIZE_T n = 0;
-  if (size > sizeof v || ReadProcessMemory(GetCurrentProcess(), place(address), &v, size, &n) == 0 || n != size) {
-    return false;
-  }
+  if (size > sizeof v || !get(address, &v, size)) return false;
   value = v;
   return true;
 }
 
 bool Process::write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept {
-  SIZE_T n = 0;
-  return size <= sizeof value && WriteProcessMemory(GetCurrentProcess(), own_place(address), &value, size, &n) != 0 &&
-         n == size;
+  return size <= sizeof value && put(address, &value, size);
+}
+
+bool Process::read_heading(std::uint64_t address, Heading& value) noexcept {
+  Heading v;
+  if (!get(address, &v, sizeof v)) return false;
+  value = v;
+  return true;
+}
+
+bool Process::write_heading(std::uint64_t address, const Heading& value) noexcept {
+  return put(address, &value, sizeof value);
 }
 
 }  // namespace en::ledger

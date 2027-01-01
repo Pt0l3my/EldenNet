@@ -53,6 +53,7 @@ TalkCall back(std::int64_t with) { return {7, -1, {plain(with)}}; }
 TalkCall says(const Words& line) { return {1, kSays, {line, plain(-1)}}; }
 TalkCall says(std::int64_t line) { return says(plain(line)); }
 Words asks(std::int64_t question) { return invented::ask(question); }
+Words asks_with(std::int64_t question, const Words& given) { return invented::ask(question, given); }
 TalkCall offers(std::int64_t answer, std::int64_t text) { return {1, kOffers, {plain(answer), plain(text), plain(-1)}}; }
 TalkCall clears() { return {1, kClears}; }
 // The same call, done only when `words` hold.
@@ -321,15 +322,20 @@ TEST_CASE("the next lines: a talk that goes round, and one without an end") {
   const NextLines deep = next({{1, {does({call(0)}, {to(0, no(still_out()))})}},
                                {called(0), {does({call(0)}, {to(0, no(still_out()))})}}});
   CHECK(deep.why == TalkHalt::TooLong);
+  CHECK(deep.asks == static_cast<std::int64_t>(TalkBound::Depth));
 
   std::vector<TalkState> many;
   for (int i = 0; i < 300; ++i) many.push_back(does({says(i)}, {to(i + 1)}));
   many.push_back(does({}));
   const NextLines long_one = next({TalkMachine{1, many}}, {}, {.max_lines = 40});
   CHECK(long_one.lines.size() == 40);
-  CHECK(long_one.why == TalkHalt::TooLong);
-  CHECK(next({TalkMachine{1, many}}, {}, {.max_steps = 10}).why == TalkHalt::TooLong);
-  CHECK(next({TalkMachine{1, many}}, {}, {.max_work = 100}).why == TalkHalt::TooLong);
+  const auto bound = [](const NextLines& n) {
+    CHECK(n.why == TalkHalt::TooLong);
+    return static_cast<TalkBound>(n.asks);
+  };
+  CHECK(bound(long_one) == TalkBound::Lines);
+  CHECK(bound(next({TalkMachine{1, many}}, {}, {.max_steps = 10})) == TalkBound::Steps);
+  CHECK(bound(next({TalkMachine{1, many}}, {}, {.max_work = 100})) == TalkBound::Work);
   CHECK(next(std::vector<TalkMachine>{}).why == TalkHalt::Over);
 }
 
@@ -442,6 +448,233 @@ TEST_CASE("the next lines: a talk in the frame that the game's own have comes to
     const NextLines n = next_lines(*t, now);
     CHECK(n.why == TalkHalt::Round);
     CHECK(n.lines.empty());
+  }
+}
+
+namespace {
+
+constexpr std::int32_t kBegins = 90, kOver = 91;
+constexpr std::int64_t kThere = 220, kLast = 221;
+TalkCall begins(const Words& part) { return {1, kBegins, {part}}; }
+TalkCall over(std::int64_t part) { return {1, kOver, {plain(part)}}; }
+NextLines with_parts(const std::vector<TalkMachine>& machines, Flags flags = {}) {
+  const Bytes file = invented::talk(machines);
+  const auto t = Talk::open(file);
+  REQUIRE(t);
+  TalkNow n = now(std::move(flags));
+  n.parts = {.begins = kBegins, .over = kOver, .there = kThere, .last = kLast};
+  return next_lines(*t, n);
+}
+
+}  // namespace
+
+TEST_CASE("the next lines: a part that no call leads to is begun by its number, and waited for until it says that it is over") {
+  const Words done = no(still_out()), first_over = is(asks(kLast), 1000);
+  const TalkMachine part{1000, {does({says(1)}, {to(1, is(asks(kSpoken), 1))}), does({over(1000), back(0)})}};
+  const auto run = [&](std::vector<TalkState> frame, std::vector<TalkMachine> more = {}, Flags flags = {}) {
+    std::vector<TalkMachine> all{{1, std::move(frame)}, part};
+    all.insert(all.end(), more.begin(), more.end());
+    return with_parts(all, std::move(flags));
+  };
+  const TalkState after = does({says(2)}, {to(9, flag(99))});  // and there it stays
+  SUBCASE("by the state that waits for it") {
+    CHECK(lines(run({does({begins(plain(1000))}, {to(1, first_over)}), after})) == Lines{1, 2});
+  }
+  SUBCASE("on the way to that state") {
+    TalkBranch goes = to(1);
+    goes.calls = {begins(plain(1000))};
+    CHECK(lines(run({waits({goes}), waits({to(2, first_over)}), after})) == Lines{1, 2});
+  }
+  SUBCASE("by a state that goes on at once, and by one whose way on calls a machine that waits") {
+    CHECK(lines(run({does({begins(plain(1000))}, {to(1)}), waits({to(2, first_over)}), after})) == Lines{1, 2});
+    CHECK(lines(run({does({begins(plain(1000))}, {to(1)}), does({call(0)}, {to(2, done)}), after},
+                    {{called(0), {waits({to(1, first_over)}), does({back(0)})}}})) == Lines{1, 2});
+  }
+  SUBCASE("only where the script has it") {
+    const std::vector<TalkState> asked{waits({to(1, is(asks_with(kThere, plain(1000)), 1)), to(2)}),
+                                       does({begins(plain(1000))}, {to(3, first_over)}), does({says(3)}, {to(9, flag(99))}), after};
+    CHECK(lines(run(asked)) == Lines{1, 2});
+    CHECK(lines(with_parts({{1, asked}})) == Lines{3});
+    const NextLines none = with_parts({{1, {does({begins(plain(1000))}, {to(1, first_over)}), after}}});
+    CHECK(none.why == TalkHalt::Waits);
+    CHECK(none.lines.empty());
+  }
+  SUBCASE("another than the one that is over is waited for") {
+    const NextLines n = run({does({begins(plain(1000))}, {to(1, is(asks(kLast), 1001))}), after});
+    CHECK(n.why == TalkHalt::Waits);
+    CHECK(lines(n) == Lines{1});
+  }
+  SUBCASE("a part within a part, and the same one twice") {
+    const TalkMachine outer{1001, {does({begins(plain(1000))}, {to(1, first_over)}), does({begins(plain(1000))}, {to(2, first_over)}),
+                                   does({over(1001), back(0)})}};
+    CHECK(lines(run({does({begins(plain(1001))}, {to(1, is(asks(kLast), 1001))}), after}, {outer})) == Lines{1, 1, 2});
+  }
+  SUBCASE("a machine further out that goes on drops it") {
+    const std::vector<TalkMachine> frame{{1, {does({call(0)}, {to(1, flag(7)), to(2, done)}), after, after}},
+                                         {called(0), {does({begins(plain(1000))}, {to(1, first_over)}), does({back(0)})}},
+                                         {1000, {does({set(7), says(1)}, {to(1, is(asks(kSpoken), 1))}), does({says(5), over(1000)})}}};
+    CHECK(lines(with_parts(frame, {{7, false}})) == Lines{1, 2});
+  }
+  SUBCASE("one whose number isn't known halts it") {
+    const NextLines n = run({does({call(0, {asks(299)})}, {to(1, done)}), after},
+                            {{called(0), {does({begins(handed(0))}, {to(1, first_over)}), does({back(0)})}}});
+    CHECK(n.why == TalkHalt::Unclear);
+    CHECK(n.asks == static_cast<std::int64_t>(TalkUnclear::Part));
+  }
+}
+
+TEST_CASE("the next lines: a machine has one part out at a time, which goes on beside it") {
+  const Words done = no(still_out()), spoken = is(asks(kSpoken), 1);
+  const auto passed = [](std::int64_t seconds) { return invented::with(kAbove, asks(kLasts), plain(seconds)); };
+  const auto ends = [&](std::int64_t part) { return is(asks(kLast), part); };
+  // Two lines, and it is over.
+  const TalkMachine two{1000, {does({says(1)}, {to(1, spoken)}), does({says(2)}, {to(2, spoken)}), does({over(1000), back(0)})}};
+  const TalkMachine waiting{1000, {waits({to(1, flag(5))}), does({over(1000), back(0)})}};
+  const TalkMachine at_once{called(0), {does({back(0)})}};
+  const TalkState after = does({says(9)}, {to(9, flag(99))});
+  SUBCASE("begun again while it is out, it goes on where it is, and nothing piles up") {
+    const NextLines n = with_parts({{1, {does({begins(plain(1000))}, {to(1)}), waits({to(0)})}}, waiting}, {{5, false}});
+    CHECK(n.why == TalkHalt::Round);
+    CHECK(lines(with_parts({{1, {does({begins(plain(1000))}, {to(2, ends(1000)), to(1)}), waits({to(0)}), after}}, two})) ==
+          Lines{1, 2, 9});
+  }
+  SUBCASE("begun at every look") {
+    TalkState every = waits({to(1, ends(1000))});
+    every.lasts = {begins(plain(1000))};
+    CHECK(lines(with_parts({{1, {every, after}}, two})) == Lines{1, 2, 9});
+    CHECK(with_parts({{1, {every, after}}, waiting}, {{5, false}}).why == TalkHalt::Round);
+  }
+  SUBCASE("another comes in its place, though not in that of one that it is begun in") {
+    const TalkMachine other{1001, {does({says(3)}, {to(1, spoken)}), does({over(1001), back(0)})}};
+    const std::vector<TalkState> both_begun{does({begins(plain(1000))}, {to(1)}),
+                                            does({begins(plain(1001))}, {to(2, ends(1001)), to(3, ends(1000))}), after,
+                                            does({says(8)}, {to(9, flag(99))})};
+    CHECK(lines(with_parts({{1, both_begun}, waiting, other}, {{5, false}})) == Lines{3, 9});
+    // The one that is in place is gone, whatever it still would have done.
+    CHECK(lines(with_parts({{1, both_begun}, waiting, other}, {{5, true}})) == Lines{3, 9});
+    const TalkMachine outer{1002, {does({begins(plain(1001))}, {to(1, ends(1001))}), does({over(1002), back(0)})}};
+    CHECK(lines(with_parts({{1, {does({begins(plain(1002))}, {to(1, ends(1002))}), after}}, outer, other})) == Lines{3, 9});
+  }
+  SUBCASE("one that says it is over and begins itself begins anew") {
+    const TalkMachine again{1000, {does({says(1)}, {to(1, spoken)}), does({over(1000), begins(plain(1000))}, {to(9, flag(99))})}};
+    const NextLines n = with_parts({{1, {does({begins(plain(1000))}, {to(1, ends(7))}), after}}, again});
+    CHECK(n.why == TalkHalt::Round);
+    CHECK(lines(n) == Lines{1});
+  }
+  SUBCASE("it goes on when a machine beside it comes back, or is left") {
+    const std::vector<TalkState> calls{does({begins(plain(1000))}, {to(1)}), does({call(0)}, {to(2, done)}), waits({to(3, ends(1000))}),
+                                       after};
+    CHECK(lines(with_parts({{1, calls}, at_once, two})) == Lines{1, 2, 9});
+    CHECK(lines(with_parts({{1, calls}, {called(0), {waits({to(1)}), does({back(0)})}}, two})) == Lines{1, 2, 9});
+    // One without a way on doesn't wait for it, and what became of that one isn't known, as ever.
+    const TalkMachine slow{1000, {does({says(1)}, {to(1, passed(5))}), does({says(2)}, {to(2, spoken)}), does({over(1000), back(0)})}};
+    const NextLines n = with_parts({{1, calls}, {called(0), {does({})}}, slow});
+    CHECK(n.why == TalkHalt::Unclear);
+    CHECK(n.asks == 0xb9);
+    CHECK(lines(n) == Lines{1});
+    TalkState on_leaving = waits({to(0)}), at_every_look = waits({to(0, flag(5))});
+    on_leaving.ends = at_every_look.lasts = {back(0)};
+    for (const TalkState& comes_back : {on_leaving, at_every_look}) {
+      CHECK(lines(with_parts({{1, calls}, {called(0), {comes_back}}, slow}, {{5, false}})) == Lines{1, 2, 9});
+    }
+    std::vector<TalkState> leaves = calls;
+    leaves[1] = does({call(0)}, {to(2, flag(7))});
+    CHECK(lines(with_parts({{1, leaves}, {called(0), {waits({to(0, flag(99))})}}, two}, {{7, true}})) == Lines{1, 2, 9});
+  }
+  SUBCASE("it is dropped with the one that began it, when that comes back or is left") {
+    const TalkMachine begun{called(0), {does({begins(plain(1000))}, {to(1)}), does({back(0)})}};
+    const std::vector<TalkState> calls{does({call(0)}, {to(1, done)}), waits({to(2, ends(1000)), to(3, passed(60))}), after,
+                                       does({says(7)}, {to(9, flag(99))})};
+    CHECK(lines(with_parts({{1, calls}, begun, waiting}, {{5, true}})) == Lines{7});
+    // Nor is it another's that comes to the same place.
+    const TalkMachine stays{called(0), {does({begins(plain(1000))}, {to(0, flag(5))})}};
+    const TalkMachine slow{called(1), {waits({to(1, passed(30))}), does({back(0)})}};
+    const std::vector<TalkState> two_calls{does({call(0)}, {to(1, flag(7))}), does({call(1)}, {to(2, done)}), after};
+    CHECK(lines(with_parts({{1, two_calls}, stays, slow, two}, {{5, false}, {7, true}})) == Lines{1, 9});
+  }
+  SUBCASE("one that comes back as it begins a part leaves it to the one that called it, in place of that one's") {
+    const TalkMachine other{1001, {does({says(3), set(6)}, {to(1, spoken)}), does({over(1001), back(0)})}};
+    const TalkMachine begun{called(0), {waits({to(1)}), does({begins(plain(1001)), back(0)})}};
+    const std::vector<TalkState> calls{does({begins(plain(1000))}, {to(1)}), does({call(0)}, {to(2, done)}), waits({to(3, ends(1001))}),
+                                       after};
+    const TalkMachine gone{1000, {does({says(1)}, {to(1, flag(6))}), does({says(2)}, {to(1, flag(5))})}};
+    CHECK(lines(with_parts({{1, calls}, begun, gone, other}, {{5, false}, {6, false}})) == Lines{1, 3, 9});
+  }
+  SUBCASE("time goes on for it while the script goes round beside it") {
+    const std::vector<TalkState> round{does({begins(plain(1000))}, {to(1)}), waits({to(3, ends(1000)), to(2)}), waits({to(1)}), after};
+    const TalkMachine late{1000, {waits({to(1, passed(5))}), does({says(4)}, {to(2, spoken)}), does({over(1000), back(0)})}};
+    const NextLines n = with_parts({{1, round}, late});
+    CHECK(lines(n) == Lines{4, 9});
+    CHECK(n.seconds > 5);
+    CHECK(n.seconds < 6);
+    CHECK(with_parts({{1, round}, waiting}, {{5, false}}).why == TalkHalt::Round);
+    // Not for a clock of a state that it has left.
+    const TalkMachine left{1000, {waits({to(1, flag(6)), to(1, passed(50))}), waits({to(0, flag(5))})}};
+    const NextLines soon = with_parts({{1, {does({begins(plain(1000))}, {to(1)}), waits({to(2)}), does({set(6)}, {to(1)})}}, left},
+                                      {{5, false}, {6, false}});
+    CHECK(soon.why == TalkHalt::Round);
+    CHECK(soon.seconds < 1);
+  }
+}
+
+TEST_CASE("the next lines: parts begun and over in any order never pile up") {
+  constexpr int kMachines = 4, kPartsOf = 3, kStates = 4;  // the machines called in one order, so that none calls itself
+  std::mt19937 dice(20261228);
+  const auto roll = [&](int n) { return static_cast<int>(dice() % static_cast<std::uint32_t>(n)); };
+  std::map<TalkHalt, int> why;
+  for (int round = 0; round < 4000; ++round) {
+    std::vector<TalkMachine> all;
+    for (int m = 0; m < kMachines + kPartsOf; ++m) {
+      const bool part = m >= kMachines;
+      TalkMachine its{part ? 1000 + m - kMachines : m == 0 ? 1 : called(m), {}};
+      for (int at = 0; at < kStates; ++at) {
+        std::vector<TalkCall> calls;
+        const int does_it = roll(8), which = roll(kPartsOf);
+        if (does_it < 2) calls.push_back(begins(plain(1000 + which)));
+        if (does_it == 2) calls.push_back(over(1000 + (part ? m - kMachines : which)));
+        if (does_it == 3 && m != 0) calls.push_back(back(which));
+        if (does_it == 4) calls.push_back(says(m * 10 + at + 1));
+        // A part calls none of them: one that it begins may, and what those begin comes in the place of its own.
+        if (does_it == 5 && !part && m + 1 < kMachines) calls.push_back(call(m + 1));
+        std::vector<TalkBranch> ways;
+        for (int n = roll(3); n >= 0; --n) {
+          const int next = roll(kStates), asked = roll(6), of = roll(kPartsOf);
+          ways.push_back(asked == 0   ? to(next)
+                         : asked == 1 ? to(next, is(asks(kLast), 1000 + of))
+                         : asked == 2 ? to(next, invented::with(kAbove, asks(kLasts), plain(of + 1)))
+                         : asked == 3 ? to(next, flag(static_cast<std::uint32_t>(of)))
+                         : asked == 4 ? to(next, is(asks(kSpoken), 1))
+                                      : to(next, no(flag(static_cast<std::uint32_t>(of)))));
+        }
+        its.states.push_back(does(std::move(calls), std::move(ways)));
+      }
+      all.push_back(std::move(its));
+    }
+    const NextLines n = with_parts(all, {{0, true}, {1, false}, {2, roll(2) == 0}});
+    ++why[n.why];
+    CAPTURE(round);
+    REQUIRE(n.why != TalkHalt::TooLong);
+  }
+  CHECK(why[TalkHalt::Round] > 100);
+  CHECK(why[TalkHalt::Waits] > 100);
+}
+
+TEST_CASE("the next lines: the game's frame says the same whether it calls what they talk of or begins it as a part") {
+  for (const std::int64_t part : {0, 1000, 1101, 2000}) {
+    CAPTURE(part);
+    const Bytes file = invented::talk(invented::framed(kSays, part));
+    const auto t = Talk::open(file);
+    REQUIRE(t);
+    TalkNow now = talk_leads();
+    now.says_kind = kSays;
+    std::erase_if(now.answers, [](const TalkAnswer& a) { return a.question == kTalkKeyAsked; });
+    now.answers.push_back({kTalkKeyAsked, 1, true});
+    for (const bool on : {false, true}) {
+      now.flag = [&](std::uint32_t f) -> std::optional<bool> { return f == kFlagAlwaysOn || (f == 10 && on); };
+      const NextLines n = next_lines(*t, now);
+      CHECK(lines(n) == (on ? Lines{200, 210} : Lines{100, 110}));
+      CHECK(n.why == TalkHalt::Again);
+    }
   }
 }
 
@@ -666,7 +899,7 @@ TEST_CASE("the next lines: what one flag more is known of never changes a line, 
   // Scripts at random. What is said with some flags unknown is what is said, as far as that goes, whichever those are.
   std::mt19937 rng(7);
   const auto pick = [&](int n) { return static_cast<int>(rng() % static_cast<unsigned>(n)); };
-  int further = 0, choices = 0;
+  int further = 0, choices = 0, as_part = 0;
   for (int turn = 0; turn < 3000; ++turn) {
     const auto word = [&]() -> Words {
       const Words a = flag(1 + pick(6));
@@ -713,6 +946,17 @@ TEST_CASE("the next lines: what one flag more is known of never changes a line, 
     CHECK(std::all_of(part.begin() + static_cast<std::ptrdiff_t>(both), part.end(),
                       [&](const auto& again) { return std::find(whole.begin(), whole.end(), again) != whole.end(); }));
     further += part.size() < whole.size();
+    // As a part that a machine before it begins it says the same.
+    std::vector<TalkMachine> parted = machines;
+    const Words over_now = is(asks(kLast), 1);
+    TalkBranch goes = to(1);
+    goes.calls = {begins(plain(1))};
+    parted.insert(parted.begin(), {5'000, {turn % 2 == 0 ? waits({goes}) : does({begins(plain(1))}, {to(2, over_now)}),
+                                       waits({to(2, over_now)}), does({})}});
+    const NextLines there = with_parts(parted, all);
+    CHECK(lines(there) == whole);
+    if (known.why == TalkHalt::Choice) CHECK(there.why == TalkHalt::Choice);
+    as_part += !whole.empty();
     // Behind each answer stands what was said before the choice, and the list is the one that was up.
     const NextPassages p = passages(machines, all);
     CHECK(p.behind.empty() == (p.first.why != TalkHalt::Choice || p.first.offered.empty()));
@@ -724,5 +968,6 @@ TEST_CASE("the next lines: what one flag more is known of never changes a line, 
     }
   }
   CHECK(further > 100);  // the turns do tell them apart
+  CHECK(as_part > 1'000);
   CHECK(choices > 100);
 }

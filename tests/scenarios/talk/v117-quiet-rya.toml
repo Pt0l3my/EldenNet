@@ -1,0 +1,70 @@
+# rya: nothing of what they want has been said yet (V117; docs/lore/reviews on docs/lore). Our own scenario, invented
+# data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v117-quiet-rya"
+persona = "rya"
+overrides = "pilot-overrides"
+mock = "v117-quiet-rya.mock.toml"
+
+[world]
+param = 81430
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello there."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["ask passing travellers to get it back"]
+
+[[step]]
+do = "say"
+text = "It's a big lake."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["ask passing travellers to get it back"]
+
+[[step]]
+do = "say"
+text = "Why are you standing out here alone?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["ask passing travellers to get it back"]

@@ -79,7 +79,7 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   id      = "lie"
   subjects = ["region:limgrave"]
   audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "heard"]
-  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
+  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region", "regions"]
   lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
   text    = "Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the high Altus Plateau with the capital. East of Limgrave lies Caelid."
 
@@ -88,6 +88,21 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "leave these lands", "leave the lands between", "sail", "beyond the fog", "other countries"]
   lexicon = []
   text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
+
+# B216: the way home, asked by one who came from over the sea. An entry of its own, so that other lands bring it not.
+[[entry]]
+id      = "lore.peoples.homelands.no_ship"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["off this island", "a way off", "is there a boat", "do ships", "a ship", "any ships", "where does the sea", "the way home", "way back home", "a way home", "out of this land", "go back home"]
+src     = ["lore-note:peoples.homelands.no_ship"]
+lexicon = ["Lands", "Between"]
+by_name = true
+content = "base"
+drafted = "assisted"
+review  = "B216-what-a-newcomer-asks"
+text    = "No ship is known to sail from the Lands Between, and no one on the road can name a way back over the sea."
 
 # B50: the realm, not the man from it.
 [[entry]]

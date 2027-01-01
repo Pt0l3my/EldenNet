@@ -73,7 +73,7 @@ when      = ["true"]
 certainty = "fact"
 priority  = 60
 topics    = ["trade", "your wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "smithing stone", "somber stone"]
-text      = "For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock."
+text      = "The price of a thing here is marked beside it in runes and never named aloud. For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock."
 
 [[segment]]
 id        = "stock_for_a_friend"

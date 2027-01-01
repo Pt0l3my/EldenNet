@@ -19,7 +19,8 @@ first conversation.
 - You can add notes of your own on how a character speaks, on the same page under **Your notes**.
 - You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no
   other action.
-- EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves.
+- EldenNet reads the game and changes nothing in it, unless you turn on a switch that says it does. It never edits your
+  saves.
 
 ## What it does not do yet
 

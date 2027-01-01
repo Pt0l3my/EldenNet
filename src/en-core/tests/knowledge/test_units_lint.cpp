@@ -688,10 +688,12 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
         lint_with({{kWarden, mode, "mode      = \"asked\""}, {kWarden, "two coins for a traveller", "two coins to you from a traveller"}});
     CHECK_FALSE_MESSAGE(finds(own, {"segment[0].text"}), joined(own));  // its part is flat still
   }
-  SUBCASE("the line on how the two first met speaks to its speaker, though it is found by topic (V45)") {
+  SUBCASE("the lines on how the two first met and on a gift speak to their speaker, though found by topic (V45, B217)") {
     const std::string id = "id        = \"post\"";
-    const std::vector<std::string> flat = lint_with({{kWarden, id, "id        = \"met_first\""}});
-    CHECK_MESSAGE(finds(flat, {"KN8 error", "segment[0].text: is about its speaker, in the second person"}), joined(flat));
+    for (const char* own : {"met_first", "gave"}) {
+      const std::vector<std::string> flat = lint_with({{kWarden, id, "id        = \"" + std::string(own) + "\""}});
+      CHECK_MESSAGE(finds(flat, {"KN8 error", "segment[0].text: is about its speaker, in the second person"}), joined(flat));
+    }
   }
   SUBCASE("a news line: no witness verb, no doer, no number") {
     const std::string star = "A star came down beyond the hills, and no cart crossed the bridge that day.";
@@ -824,7 +826,7 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   CHECK(golden == unlock_golden(*k, states));  // the files together are the one golden, section for section
   // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
   // always gives him.
-  // `fresh` is the state at which he holds the fewest, so it stands in full and the others against it.
+  // `fresh` is the state that the listing writes out in full; the others stand against it.
   const auto section = [&](const std::string& head) {
     const auto from = golden.find("== " + head + "\n");
     REQUIRE_MESSAGE(from != std::string::npos, head);

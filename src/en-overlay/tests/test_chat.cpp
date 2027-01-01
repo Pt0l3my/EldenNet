@@ -112,6 +112,12 @@ surfaces::Display display_of(float width, float height, float content_scale) {
   return d;
 }
 
+// Where the box stands on it: drawn at the size that its settings say, of which 100 is three quarters (kBoxAtFirst).
+GraceUiPanelDesc box_on(const surfaces::Display& d, const surfaces::BoxStyle& style = {}) {
+  return surfaces::box_panel(surfaces::at_size(d, style), style);
+}
+constexpr int kBoxGap = 6;  // 8 px at that size: between the box and the portrait, and around the portrait in its place
+
 // A connected overlay with its surfaces, warmed up, its display known, the box opened by the talk key.
 struct Session {
   fake::Grace g;
@@ -169,10 +175,12 @@ TEST_CASE("chat: with everything on in the game, what EldenNet says it uses stil
   Options o = options();
   o.view = true;
   o.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  o.does.answers = true;
   auto all = connect(g, o, r);
   REQUIRE(all != nullptr);
   CHECK(g.mod_caps.size() <= GRACEUI_CAPS_MAX);
-  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-pictures", "hotkey-release"}) {
+  CHECK(g.mod_caps.size() + 20 <= GRACEUI_CAPS_MAX);  // and the next one will too
+  for (const char* cap : {"pages", "browser-view", "wake", "world-panels", "list-panels", "list-taps", "tap-talk"}) {
     CAPTURE(std::string(cap));
     CHECK(g.mod_caps.find(cap) != std::string::npos);
   }
@@ -185,8 +193,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures wake faces input holder-events "
-                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels "
-                      "list-pictures hotkey-release");
+                      "display pad-chords hotkey-by plain-text pointer open-page on-present world-panels list-panels");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -693,7 +700,7 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   CHECK(picture()->shown);
   const GraceUiPanelDesc box = s.g.holder()->desc;
   CHECK(picture()->desc.height == box.height);
-  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + 8));
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + kBoxGap));
   CHECK((picture()->desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
   // Its strength rises over 240 ms, then no list more is sent while nothing changes.
   for (int i = 0; i < 4; ++i) {
@@ -719,7 +726,7 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   s.now += 100;
   (void)s.show(m);
   CHECK(left_of(picture()->desc) + picture()->desc.width ==
-        doctest::Approx(1920 - s.g.holder()->desc.width - 8));
+        doctest::Approx(1920 - s.g.holder()->desc.width - kBoxGap));
   // Closed by the game's danger: gone with the box in the same show, and not back before new words.
   s.now += 100;
   (void)s.show(proto::UiModel{});
@@ -774,8 +781,11 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Ask after the ford"}};
   show(m);
   CHECK(screen() == nullptr);  // near them, and no key: nothing, and no panel made for it
-  // Its key held: the list, a place, and then the screen, which never lay on the display.
+  // Its key: the list, a place, and then the screen, which never lay on the display. Letting go of it changes nothing.
   s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  s.g.let_go("their-menu");
   (void)s.poll();
   show(m);
   REQUIRE(up());
@@ -790,8 +800,15 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   feed.heads[0].pos[2] = 2.5f;
   stand.frame(feed);
   CHECK(screen()->place->beside[2] == 2.5f);
-  // Let go: gone, and no place given any more.
-  s.g.let_go("their-menu");
+  // The game's own menu over it: gone for as long, and there again after it.
+  m.person->covered = true;
+  show(m);
+  CHECK_FALSE(up());
+  m.person->covered = false;
+  show(m);
+  CHECK(up());
+  // The key again: gone, and no place given any more.
+  s.g.press("their-menu");
   (void)s.poll();
   show(m);
   CHECK_FALSE(up());
@@ -800,9 +817,15 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   stand.frame(feed);
   CHECK(screen()->place->beside[2] == 2.5f);
 
-  // In a talk with them it stands without the key, and what has changed on the list is given.
+  // In a talk with them it stands without the key, and what has changed on the list is given. But put away is put away,
+  // until they were gone for a while.
   m.person->talking = true;
   m.person->entries.pop_back();
+  show(m);
+  CHECK_FALSE(up());
+  const proto::UiModel there = std::exchange(m, {});
+  for (int i = 0; i < 31; ++i) show(m);
+  m = there;
   show(m);
   CHECK(up());
   CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
@@ -924,6 +947,58 @@ TEST_CASE("chat: the goods stand where the entries stood, with the input, until 
   CHECK_FALSE(s.g.holding);
 }
 
+// With GraceUI 0.2.201 (the owner, 2027-01-01): a button that leads to the game's own page of the goods where EldenNet
+// may open it, and the camera while the right mouse button is held.
+TEST_CASE("chat: the goods have a button where the game's page may be opened, and the camera turns meanwhile") {
+  Session s(Session::Extra{
+      {"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause", "list-press", "input-look"}});
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  sf.keys(true);
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    for (int i = 0; i < 2; ++i) {
+      s.now += 300;
+      (void)sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+    }
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  m.person->open = 1;
+  sf.goods(R"({"choose":false,"layout":"grid","rows":[{"id":"g7","label":"Brass lamp"}],"title":"Lantern-Keeper"})");
+  show(m);
+  const auto list = [&] { return nlohmann::json::parse(s.g.panels.at(sf.beside_panel()).list); };
+  CHECK(list()["choose"] == false);  // the game's page is not EldenNet's to open: to look at alone
+  CHECK_FALSE(list().contains("press"));
+  m.person->way_in = true;
+  show(m);
+  CHECK(list()["press"] == "Buy in the shop");
+  REQUIRE(s.g.holding);
+  CHECK((s.g.last_request.flags & GRACEUI_INPUT_LOOK) != 0);
+  s.g.choose(GRACEUI_LIST_ROW, "g7");
+  const auto buy = find<proto::UiEvent::Buy>(s.poll());
+  REQUIRE(buy);
+  CHECK(buy->ware == 7);
+  CHECK(sf.goods_holding());  // the goods stay until the page has opened
+  // The camera: told by GraceUI, and nothing of it is a press.
+  CHECK(sf.counts().looks == 0);
+  s.g.look(true);
+  s.g.look(false);
+  CHECK(s.poll().empty());
+  CHECK(sf.counts().looks == 1);
+  CHECK(sf.goods_holding());
+}
+
 TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {
   Session s;
   CHECK(s.g.hotkeys.size() == 2);
@@ -993,7 +1068,8 @@ TEST_CASE("chat: with the box gone as the line is sent, the portrait stands besi
   show(m, 4);
   REQUIRE(up());
   CHECK(picture()->desc.y == s.g.holder()->desc.y);
-  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(s.g.holder()->desc) + s.g.holder()->desc.width + 8));
+  CHECK(left_of(picture()->desc) ==
+        doctest::Approx(left_of(s.g.holder()->desc) + s.g.holder()->desc.width + kBoxGap));
   // Closed with no words up: at once.
   m.chat.view = proto::BoxView::Closed;
   show(m);
@@ -1048,7 +1124,7 @@ TEST_CASE("chat: the portrait the model names is asked of GraceUI once for each 
   // Asked once with the box, at the side the box gives it, and never each frame.
   REQUIRE(g.shown.size() == 1);
   CHECK(g.shown[0].first == "j2.p.lantern_keeper");
-  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - 8);
+  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - kBoxGap);
   show(m);
   show(m);
   CHECK(g.shown.size() == 1);
@@ -2044,10 +2120,10 @@ TEST_CASE("chat: one set of panels for the session, moved in place at each displ
       CHECK(s.g.holder_panel == box);
       const surfaces::Display at =
           display_of(static_cast<float>(d.width), static_cast<float>(d.height), d.content_scale);
-      CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+      CHECK(same_bounds(s.g.panels.at(box).desc, box_on(at)));
       for (const auto& [id, p] : s.g.panels) {  // the lower third above the box (proposal 0012 §3.1)
         if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
-          CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at))));
+          CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), box_on(at))));
         }
       }
     }
@@ -2118,7 +2194,7 @@ TEST_CASE("chat: the box's settings changed while it holds: moved in place, draw
   const std::uint32_t calls = s.g.bounds_calls;
   const std::uint32_t lists = s.g.panels.at(box).lists;
   const surfaces::Display at = display_of(1920, 1080, 1.0f);
-  REQUIRE(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+  REQUIRE(same_bounds(s.g.panels.at(box).desc, box_on(at)));
   // The same settings again move nothing.
   s.o->surfaces()->style(surfaces::BoxStyle{});
   s.now += 50;
@@ -2143,11 +2219,11 @@ TEST_CASE("chat: the box's settings changed while it holds: moved in place, draw
   CHECK(s.g.panels.size() == made);
   CHECK(s.g.holding);
   CHECK(s.g.holder_panel == box);
-  CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at, st)));
+  CHECK(same_bounds(s.g.panels.at(box).desc, box_on(at, st)));
   CHECK(s.g.panels.at(box).desc.width == doctest::Approx(1344));
   for (const auto& [id, p] : s.g.panels) {
     if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
-      CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at, st))));
+      CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), box_on(at, st))));
     }
   }
   CHECK(s.g.panels.at(box).lists > lists);  // drawn again for its new size
@@ -2185,7 +2261,7 @@ TEST_CASE("chat: without panel-bounds, the box's settings wait for the next disp
   REQUIRE(s.g.panels.size() == 6);
   const surfaces::Display at = display_of(2560, 1440, 1.333f);
   bool found = false;
-  for (const auto& [id, p] : s.g.panels) found = found || same_bounds(p.desc, surfaces::box_panel(at, st));
+  for (const auto& [id, p] : s.g.panels) found = found || same_bounds(p.desc, box_on(at, st));
   CHECK(found);
   CHECK(s.g.bounds_calls == 0);
 }
@@ -2518,6 +2594,63 @@ TEST_CASE("chat: opened by the talk key, the box takes the mouse, its pointer at
   CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
 }
 
+TEST_CASE("chat: the box of a question of the game's takes the mouse though no key opened it") {
+  for (const bool pointer : {true, false}) {
+    Session s(0, true, pointer);
+    proto::UiModel m = open_box();
+    m.chat.question = true;
+    m.chat.offers = {"Carry the lamp", "Do not carry it"};
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == (pointer ? kKeysMousePad : kKeysPad));
+    CHECK(s.o->surfaces()->mouse() == pointer);
+    if (!pointer) continue;
+    REQUIRE(s.g.pointer_at.has_value());
+    const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+    const auto [px, py] = *s.g.pointer_at;
+    CHECK(px > input.x0);
+    CHECK(px < input.x1);
+    CHECK(py > input.y0);
+    CHECK(py < input.y1);
+    click(s, hit(s, surfaces::HitKind::Ask, 1));
+    const auto said = find<proto::UiEvent::Submit>(s.poll());
+    REQUIRE(said);
+    CHECK(said->text == "Do not carry it");
+  }
+  // And any other box that opened by itself leaves it to the game, as before.
+  Session s(0, true, true);
+  REQUIRE(s.show(open_box()).empty());
+  CHECK(s.g.holder_wants == kKeysPad);
+}
+
+TEST_CASE("chat: the mouse is the game's again in the frame in which its question ends by itself") {
+  proto::UiModel m = open_box();
+  m.chat.question = true;
+  {  // the game's window went away, or the person did
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.o->surfaces()->mouse());
+    const auto closed = find<proto::UiEvent::Close>(s.show(proto::UiModel{}));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::Shut);
+    CHECK_FALSE(s.g.holding);
+    CHECK_FALSE(s.o->surfaces()->holding());
+    CHECK_FALSE(s.o->surfaces()->mouse());
+  }
+  {  // another box in its place at once, which no key opened; and a question after that
+    Session s(0, true, true);
+    REQUIRE(s.show(m).empty());
+    CHECK(s.show(open_box()).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysPad);
+    CHECK_FALSE(s.o->surfaces()->mouse());
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysMousePad);
+    CHECK(s.o->surfaces()->mouse());
+  }
+}
+
 TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, the box takes no mouse, as before") {
   {
     Session s(0, true, true);
@@ -2750,11 +2883,13 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   s.g.type("X");
   (void)s.poll();
   // Ctrl: the mouse to the game (no pointer events come), the keyboard kept (Ctrl's own key edits nothing).
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.key(0x11, true);
   (void)s.poll();
   CHECK(s.g.holder_wants == kKeysPad);
   CHECK(s.g.wants_changes == 1);
   CHECK_FALSE(s.o->surfaces()->mouse());
+  CHECK(s.o->surfaces()->turns());
   s.g.key(0x11, true, true);  // its repeat changes nothing
   (void)s.poll();
   CHECK(s.g.wants_changes == 1);
@@ -2765,6 +2900,7 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   CHECK(s.g.holder_wants == kKeysMousePad);
   CHECK(s.g.wants_changes == 2);
   CHECK(s.o->surfaces()->mouse());
+  CHECK_FALSE(s.o->surfaces()->turns());
   s.g.type("Y");
   (void)s.poll();
   CHECK(draft_at_close(s) == "XhelloY");
@@ -2823,7 +2959,7 @@ TEST_CASE("chat: the box moved by a drag on its ground: its bounds alone, kept w
   REQUIRE(kept);
   CHECK(kept->attach_x == surfaces::AttachX::Free);
   CHECK(kept->attach_y == surfaces::AttachY::Free);
-  CHECK(kept->width_pct == 46);
+  CHECK(kept->width_pct == 35);
   CHECK(kept->rows == 6);
   CHECK_FALSE(s.o->surfaces()->take_placed().has_value());  // once
   // Dragged near the left edge: attached there, flush; never past it.
@@ -2859,21 +2995,21 @@ TEST_CASE("chat: the box resized from a corner, the opposite one staying; Reset 
   CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
   const std::uint64_t lists = s.g.panels.at(s.g.holder_panel).lists;
   s.g.button(3.0f, 3.0f, true);
-  s.g.pointer(3.0f - 200.0f, 3.0f - 3 * 28.0f);  // wider by about a tenth of the screen, three rows higher
+  s.g.pointer(3.0f - 200.0f, 3.0f - 3 * 21.0f);  // wider by about a tenth of the screen, three rows higher
   (void)s.poll();
   REQUIRE(redraw(s, open_box()).empty());
   const GraceUiPanelDesc grown = box_desc(s);
   CHECK(grown.width > first.width + 150.0f);
-  CHECK(grown.height == doctest::Approx(first.height + 3 * 28.0f));
+  CHECK(grown.height == doctest::Approx(first.height + 3 * 21.0f));
   CHECK(std::floor((1920.0f - grown.width) * 0.5f) + grown.x + grown.width == doctest::Approx(right).epsilon(0.002));
   CHECK(grown.y == 0);  // still on the bottom edge
   CHECK(s.g.panels.at(s.g.holder_panel).lists > lists);  // a new size, a new list
-  s.g.button(-197.0f, -81.0f, false);
+  s.g.button(-197.0f, -60.0f, false);
   (void)s.poll();
   const auto kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
   CHECK(kept->rows == 9);
-  CHECK(kept->width_pct == 56);
+  CHECK(kept->width_pct == 45);
   CHECK(kept->attach_y == surfaces::AttachY::Bottom);
   // Away from home: Reset shows at the input row's right end, and a click on it brings the box back.
   REQUIRE(redraw(s, open_box()).empty());
@@ -2908,6 +3044,54 @@ TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was
   (void)s.poll();
   CHECK(draft_at_close(s).empty());  // Esc ends the holder mid-drag
   CHECK(s.o->surfaces()->take_placed().has_value());
+}
+
+// GraceUI 0.2.201 (D540; the owner, 2027-01-01): the camera while the right button is held. The mouse stays asked for,
+// a drag ends where it is, and the line goes on.
+TEST_CASE("chat: the camera turned with the right button held: the box stays, and a drag ends") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK((s.g.last_request.flags & GRACEUI_INPUT_LOOK) == 0);  // an older GraceUI isn't asked for it
+  Session n(Session::Extra{{"input-look"}}, 0, true, true);
+  n.open();
+  REQUIRE(redraw(n, open_box()).empty());
+  REQUIRE(n.g.holding);
+  REQUIRE((n.g.last_request.flags & GRACEUI_INPUT_LOOK) != 0);
+  CHECK((n.g.last_request.flags & GRACEUI_INPUT_POINTER_AT) != 0);
+  const float gx = box_desc(n).width * 0.5f;
+  n.g.button(gx, 4.0f, true);
+  n.g.pointer(gx + 120.0f, 4.0f - 150.0f);
+  CHECK_FALSE(n.o->surfaces()->turns());
+  n.g.look(true);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->turns());  // no tap of ours meanwhile
+  CHECK(n.o->surfaces()->take_placed().has_value());
+  CHECK(n.o->surfaces()->mouse());  // GraceUI takes the pointer away by itself, and gives it back
+  CHECK(n.g.wants_changes == 0);
+  n.g.type("hi");
+  n.g.look(false);
+  (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
+  CHECK(n.o->surfaces()->counts().looks == 1);
+  // So short that it began and ended between two steps: this step knows it all the same, the next doesn't.
+  n.g.look(true);
+  n.g.look(false);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->turns());
+  (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
+  n.g.key(0x11, true);
+  n.g.key(0x11, false);
+  (void)n.poll();
+  CHECK(n.o->surfaces()->turns());  // with Ctrl too
+  CHECK(n.o->surfaces()->mouse());
+  (void)n.poll();
+  CHECK_FALSE(n.o->surfaces()->turns());
+  n.g.look(true);
+  (void)n.poll();
+  CHECK(draft_at_close(n) == "hi");
+  CHECK_FALSE(n.o->surfaces()->turns());  // the box gone in the middle of it
 }
 
 TEST_CASE("chat: the hover: a name brightens at once, its tooltip after 400 ms, a press puts it away (§3.3)") {
@@ -3010,16 +3194,16 @@ TEST_CASE("chat: the gear opens its sheet above the box's right end; each step a
   CHECK(s.g.panels.size() == panels + 1);
   CHECK(sheet_of(s).shown);
   CHECK(s.g.holder_panel != s.o->surfaces()->sheet_panel());  // the box keeps the input
-  CHECK(s.o->surfaces()->sheet_hits().count == 10);
+  CHECK(s.o->surfaces()->sheet_hits().count == 12);
   const surfaces::BoxRect box = on_screen(first);
   surfaces::BoxRect sheet = on_screen(sheet_of(s).desc);
   CHECK(sheet.left + sheet.width == box.left + box.width);
-  CHECK(sheet.top + sheet.height == box.top - 6.0f);
-  // + on Width: the box at once 47% wide, the sheet still at its right end, and the step kept as a drag's.
-  click_sheet(s, surfaces::HitKind::SheetUp, 0);
+  CHECK(sheet.top + sheet.height == doctest::Approx(box.top - 6.0f * 0.75f).epsilon(0.002));
+  // + on Width: the box at once 36% wide, the sheet still at its right end, and the step kept as a drag's.
+  click_sheet(s, surfaces::HitKind::SheetUp, 1);
   const auto wider = s.o->surfaces()->take_placed();
   REQUIRE(wider);
-  CHECK(wider->width_pct == 47);
+  CHECK(wider->width_pct == 36);
   REQUIRE(redraw(s, open_box()).empty());
   CHECK(box_desc(s).width > first.width);
   sheet = on_screen(sheet_of(s).desc);
@@ -3027,21 +3211,21 @@ TEST_CASE("chat: the gear opens its sheet above the box's right end; each step a
   CHECK(sheet.left + sheet.width == box2.left + box2.width);
   CHECK(s.o->surfaces()->sheet_open());  // a step leaves it open
   // − on Opacity, and the DLL's settings given again before it took the step do not undo it.
-  click_sheet(s, surfaces::HitKind::SheetDown, 3);
+  click_sheet(s, surfaces::HitKind::SheetDown, 4);
   s.o->surfaces()->style(*wider);  // as the DLL gives back what it kept: 80% still
   CHECK(s.o->surfaces()->style().opacity_pct == 75);
   const auto fainter = s.o->surfaces()->take_placed();
   REQUIRE(fainter);
   CHECK(fainter->opacity_pct == 75);
-  CHECK(fainter->width_pct == 47);
+  CHECK(fainter->width_pct == 36);
   // Times off; Reset brings the place and size back and leaves the rest.
   REQUIRE(redraw(s, open_box()).empty());
-  click_sheet(s, surfaces::HitKind::SheetRow, 4);
+  click_sheet(s, surfaces::HitKind::SheetRow, surfaces::kSheetTimes);
   const auto no_times = s.o->surfaces()->take_placed();
   REQUIRE(no_times);
   CHECK_FALSE(no_times->times);
   REQUIRE(redraw(s, open_box()).empty());
-  click_sheet(s, surfaces::HitKind::SheetRow, 5);
+  click_sheet(s, surfaces::HitKind::SheetRow, surfaces::kSheetReset);
   const auto home = s.o->surfaces()->take_placed();
   REQUIRE(home);
   CHECK(surfaces::at_home(*home));
@@ -3071,8 +3255,8 @@ TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A to
   REQUIRE(redraw(s, open_box()).empty());
   CHECK(sheet_of(s).shown);
   // Down to Times, A turns it off; up to Opacity, left a step down; the row walk goes round.
-  for (int i = 0; i < 4; ++i) pad_press(s, 0x0002);
-  CHECK(s.o->surfaces()->sheet_focus() == 4);
+  for (std::size_t i = 0; i < surfaces::kSheetTimes; ++i) pad_press(s, 0x0002);
+  CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetTimes);
   pad_press(s, 0x1000);  // A
   auto kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
@@ -3086,23 +3270,23 @@ TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A to
   kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
   CHECK(kept->opacity_pct == 80);
-  for (int i = 0; i < 3; ++i) pad_press(s, 0x0001);
+  for (int i = 0; i < 4; ++i) pad_press(s, 0x0001);
   CHECK(s.o->surfaces()->sheet_focus() == 0);
   pad_press(s, 0x0001);
-  CHECK(s.o->surfaces()->sheet_focus() == 5);
+  CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetReset);
   pad_press(s, 0x0004);  // a step on Reset does nothing; at home, A does nothing either
   pad_press(s, 0x1000);
   CHECK_FALSE(s.o->surfaces()->take_placed().has_value());
   // The arrows and Enter as the D-pad and A.
   s.g.key(0x28, true);
   s.g.key(0x28, false);
-  s.g.key(0x27, true);  // right on Width
+  s.g.key(0x27, true);  // right on Size
   s.g.key(0x27, false);
   (void)s.poll();
   CHECK(s.o->surfaces()->sheet_focus() == 0);
   kept = s.o->surfaces()->take_placed();
   REQUIRE(kept);
-  CHECK(kept->width_pct == 47);
+  CHECK(kept->size_pct == 105);
   // B closes the sheet and keeps the box; Y opens it again, and Y closes it.
   pad_press(s, 0x2000);
   CHECK_FALSE(s.o->surfaces()->sheet_open());
@@ -3301,7 +3485,7 @@ TEST_CASE("chat: the sheet's last line opens its settings' page in GraceUI's men
   (void)s.poll();
   REQUIRE(s.o->surfaces()->sheet_open());
   REQUIRE(redraw(s, open_box()).empty());
-  CHECK(s.o->surfaces()->sheet_hits().count == 11);  // the steps, the rows and the link
+  CHECK(s.o->surfaces()->sheet_hits().count == 13);  // the steps, the rows and the link
   // Not now (danger, loading, the game's menu): nothing changes, the sheet open and the box holding.
   s.g.open_page_answer = GRACEUI_INPUT_NOT_NOW;
   CHECK_FALSE(find<proto::UiEvent::Close>(click_link(s)).has_value());
@@ -3345,7 +3529,7 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     s.open();
     REQUIRE(redraw(s, open_box()).empty());
     pad_press(s, 0x8000);  // Y
-    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // down past Place and size
+    for (std::size_t i = 0; i < surfaces::kSheetRows; ++i) pad_press(s, 0x0002);  // down past Place and size
     CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetRows);
     REQUIRE(redraw(s, open_box()).empty());  // its ring drawn
     pad_press(s, 0x0008);                    // a step on the link does nothing
@@ -3370,9 +3554,9 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     REQUIRE(redraw(s, open_box()).empty());
     pad_press(s, 0x8000);
     REQUIRE(redraw(s, open_box()).empty());
-    CHECK(s.o->surfaces()->sheet_hits().count == 10);
+    CHECK(s.o->surfaces()->sheet_hits().count == 12);
     CHECK_FALSE(s.o->surfaces()->sheet_hits().find(surfaces::HitKind::SheetLink, 0).has_value());
-    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // six rows: round to Width
+    for (std::size_t i = 0; i < surfaces::kSheetRows; ++i) pad_press(s, 0x0002);  // round to Width
     CHECK(s.o->surfaces()->sheet_focus() == 0);
     CHECK(s.g.open_page_calls == 0);
     CHECK(s.g.holding);

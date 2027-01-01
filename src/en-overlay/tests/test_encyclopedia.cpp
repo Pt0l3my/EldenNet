@@ -100,6 +100,74 @@ TEST_CASE("encyclopedia: the list is by kind in the reader's words, and its sear
   CHECK(book_kind_words("rumour").empty());
 }
 
+TEST_CASE("encyclopedia: where each typed word is searched by itself, a row brings each of its words once") {
+  proto::Book b;
+  proto::BookRecord r;
+  r.id = "thing.jar";
+  r.kind = "thing";
+  r.title = "The jar, the jar";
+  r.themes = {"craft"};
+  r.lines = {{"The jar (a Jar-Bairn's) stands - by the road.", false},
+             {"\"The ROAD\" is Kal\xC3\xA9's; a jar's word, by the road...", true}};
+  b.records = {r};
+  const json row = book_list_body(b, 1, false, true)["rows"][0];
+  CHECK(row["words"] == "The jar a Jar-Bairn's stands by road is Kal\xC3\xA9's jar's word");
+  CHECK(row["title"] == "The jar, the jar");  // what a reader sees is whole
+  CHECK(book_list_body(b, 1, false)["rows"][0]["words"] == r.lines[0].text + " " + r.lines[1].text);
+
+  // Which of the two goes over hangs on the GraceUI that is there.
+  MemoryFacts memory;
+  memory.loaded = true;
+  memory.journeys.emplace_back();
+  memory.journeys.back().journey = 1;
+  memory.journeys.back().book = b;
+  SpaceFacts facts;
+  facts.memory = &memory;
+  const std::map<std::uint32_t, bool> versions = {{kSearchByWord - 1, false}, {kSearchByWord, true}, {3u << 12, true}};
+  CHECK(kSearchByWord == 2u * 4096 + 201);  // 0.2.201
+  for (const auto& [version, once] : versions) {
+    Space space;
+    facts.graceui = version;
+    space.watched(R"({"v":1,"t":"sub","space":"eldennet","id":0,"topic":"encyclopedia/1"})");
+    std::vector<std::string> frames;
+    space.collect(facts, 1000, frames);
+    REQUIRE(frames.size() == 1);
+    CHECK((json::parse(frames[0])["body"]["rows"][0]["words"] == row["words"]) == once);
+  }
+}
+
+TEST_CASE("encyclopedia: a list too long for a frame keeps every row, and the longest texts give up their ends") {
+  const auto size = [](const json& b) { return b.dump().size(); };
+  // 300 records: every third with a long text of two-byte letters, the others with a short one.
+  const auto book = [](std::size_t long_words) {
+    proto::Book b;
+    for (int i = 0; i < 300; ++i) {
+      proto::BookRecord r;
+      r.id = "thing.stone_" + std::to_string(i);
+      r.kind = "thing";
+      r.title = "Stone " + std::to_string(i);
+      r.themes = {"craft"};
+      std::string text = "First words of it.";
+      for (std::size_t n = 0; i % 3 == 0 && n < long_words; ++n) text += " \xC3\xA9\xC3\xA9\xC3\xA9";
+      r.lines = {{text + " The end.", false}};
+      b.records.push_back(std::move(r));
+    }
+    return b;
+  };
+  const json fits = book_list_body(book(250), 1, false);
+  CHECK(size(fits) < kBookListBytes);
+  CHECK(fits["rows"][0]["words"].get<std::string>().find("The end.") != std::string::npos);
+
+  const json over = book_list_body(book(1000), 1, false);  // 700 KB of text
+  CHECK(size(over) <= kBookListBytes);
+  REQUIRE(over["rows"].size() == 300);
+  const std::string cut = over["rows"][0]["words"];
+  CHECK(cut.size() > 1000);
+  CHECK(cut.substr(0, 19) == "First words of it. ");
+  CHECK(cut.substr(cut.size() - 7) == " \xC3\xA9\xC3\xA9\xC3\xA9");           // a whole word is its last
+  CHECK(over["rows"][1]["words"] == "First words of it. The end.");  // a short text loses nothing
+}
+
 TEST_CASE("encyclopedia: a record is its open lines, hearsay apart, what it is of, and its links") {
   const CharacterFacts c = people();
   const json r = book_record_body(whole_book(), 1, number("place.toll_bridge"), false, &c);

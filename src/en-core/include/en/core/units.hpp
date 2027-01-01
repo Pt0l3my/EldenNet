@@ -170,6 +170,8 @@ struct LoreEntry {
   std::string at;                 // "entry[i]", its key in its file
   bool shipped = true;            // from the shipped content, not from the player's own overrides
   std::vector<std::string> at_hand;  // `places` only: its `near`, for its text and its parts (KnPart::at_hand)
+  bool by_name = false;           // found by its search words alone (B213): many lines of one mould ("the prayer called
+                                  // ..."), whose everyday words neither find them nor count as said elsewhere
 
   [[nodiscard]] const KnPart* part(std::string_view id) const noexcept;
 };
@@ -204,6 +206,7 @@ struct Segment {
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
+  std::vector<std::string> wares;  // known only: what its list sells or teaches, each by its name (OpenUnit::wares)
 };
 
 // A library text as `npc` tells it: in the one of its wordings, or with the one of its tales, that is theirs, by the

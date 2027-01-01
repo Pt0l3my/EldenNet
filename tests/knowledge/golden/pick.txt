@@ -38,9 +38,9 @@ always  fact    stock_lacks
 
 == boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
 =7      fact    lore.places.liurnia.lake_country#academy
+=5      fact    lore.places.raya_lucaria.academy
 =5      fact    lore.places.liurnia.shallows
 =5      fact    lore.places.liurnia.shallows#gate_town
-=5      fact    lore.places.raya_lucaria.academy
 =5      fact    lore.places.liurnia.shallows#boilprawn
 =5      fact    lore.places.liurnia.shallows#descent
 =5      fact    lore.places.liurnia.shallows#irith
@@ -125,6 +125,7 @@ always  fact    stock_lacks
 =4      rumour  lore.peoples.misbegotten.servants
 =4      fact    lore.things.crafts.smithing
 =4      fact    lore.things.crafts.smithing#making
+=4      fact    lore.things.crafts.smithing#miners
 
 == melina_follow_up: melina at after_godrick
 =5      fact    lore.powers.grace.guidance
@@ -142,9 +143,9 @@ always  fact    stock_lacks
 == kale_asked_of_the_riders_by_their_name: kale at fresh
 always  fact    trade
 always  fact    stock_lacks
+=4      rumour  lore.customs.counsel.night_riders
 =4      rumour  lore.customs.roads.night_roads#captain
 =4      fact    lore.customs.roads.night_roads#riders
-=2      fact    lore.beasts.vermin.vermin#bats
 =2      fact    lore.customs.roads.night_roads
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
@@ -177,11 +178,11 @@ always  fact    stock_lacks
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way
-=4      rumour  lore.places.liurnia.lift
-=2      rumour  lore.places.mountaintops.snows#zamor
-=2      rumour  lore.places.liurnia.frenzy_tower
-=2      rumour  lore.places.liurnia.highways
-=2      rumour  lore.places.liurnia.highways#bellum
+=2      rumour  lore.figures.road.borealis#seen
+=2      rumour  lore.figures.road.niall
+=2      rumour  lore.peoples.giants.trolls
+=2      rumour  lore.peoples.giants.trolls#bound
+=2      rumour  lore.peoples.giants.trolls#god
 
 == merchant_asked_after_their_people: kale at fresh
 always  fact    trade

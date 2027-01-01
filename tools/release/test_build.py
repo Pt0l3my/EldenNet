@@ -197,6 +197,7 @@ class Package(unittest.TestCase):
         self.assertNotIn("--knowledge", asked)
         with zipfile.ZipFile(self.out) as z:
             self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/EldenNet/README.txt"))
+            self.assertNotIn(b"eldennet-hand", z.read("EldenNet/EldenNet/README.txt"))  # nor is it there
             self.assertIn(b"Ring the bell", z.read("EldenNet/EldenNet/steps.toml"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/EldenNet/eldennet.dll"))
 
@@ -288,13 +289,66 @@ class Package(unittest.TestCase):
         self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
         self.refused("GraceUI's alone")
         for name, why in (("eldennet-trial.dll", "knows the trial that writes to the game"),
-                          ("eldennet-hand.dll", "knows the file that hides the game's lines")):
+                          ("eldennet-hand.dll", "knows the file that changes numbers in the game, and this package has none")):
             for letters in ("ascii", "utf-16-le"):
                 self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" " + name.encode(letters))
                 self.refused(why, "play")
         self.eldennet("player", "0.1.0")
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
         self.refused("no presets")
+
+    def test_the_file_that_changes_numbers_in_the_game(self):
+        """It goes with a test build that named its kinds, and with those alone (O261); the game's own lines are hidden in
+        no package before the owner's yes to that very one (O267)."""
+        label, mark = "0.1.0-prealpha.3", b"eldennet-hand kind: %s\0"
+        knows = build.SPECIAL_BUILD + " eldennet-hand.dll".encode("utf-16-le")
+
+        def hand(*kinds, details=DETAILS):
+            write(os.path.join(self.tree, *build.HAND_AT),
+                  program(0, label.encode() + b"".join(mark % k for k in kinds), details))
+        self.eldennet("play", label, dll=knows, EN_HAND_PLAY="turn")
+        for kinds in ((), (b"lines",), (b"turn", b"lines")):
+            hand(*kinds)
+            self.refused("and its build named ['turn']", "play")
+        hand(b"turn", details=DETAILS[1:])
+        self.refused("eldennet-hand.dll doesn't say whose it is", "play")
+        hand(b"turn")
+        code, said = self.run_build("play")
+        self.assertEqual(code, 0, said)
+        with zipfile.ZipFile(self.out) as z:
+            self.assertIn("EldenNet/EldenNet/eldennet-hand.dll", z.namelist())
+            told = z.read("EldenNet/EldenNet/README.txt")
+        self.assertIn(b"ONE THING IN THE GAME CHANGES", told)
+        self.assertIn(b"- eldennet-hand.dll: turns someone", told)
+        os.remove(self.out)
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD, EN_HAND_PLAY="turn")
+        self.refused("doesn't know the file that changes numbers in the game", "play")
+        for named in ("lines", "turn;lines"):
+            self.eldennet("play", label, dll=knows, EN_HAND_PLAY=named)
+            self.refused("EN_HAND_PLAY names ['lines']", "play")
+        self.eldennet("player", "0.1.0", EN_HAND_PLAY="turn")
+        self.refused("EN_HAND_PLAY must be empty")
+
+    def test_the_keys_that_answer_the_games_lists(self):
+        """In a test package whose build named them, which tells what they can cost, and never in a player's (O286)."""
+        label = "0.1.0-prealpha.3"
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD + build.ANSWERS)
+        self.refused("eldennet.dll answers the game's own lists by keys, and its build says otherwise", "play")
+        self.eldennet("play", label, dll=build.SPECIAL_BUILD, EN_ANSWERS="ON")
+        self.refused("eldennet.dll doesn't answer the game's own lists by keys", "play")
+        for dll, options, tells in ((build.ANSWERS, {"EN_ANSWERS": "ON"}, True), (b"", {}, False)):
+            self.eldennet("play", label, dll=build.SPECIAL_BUILD + dll, **options)
+            code, said = self.run_build("play")
+            self.assertEqual(code, 0, said)
+            with zipfile.ZipFile(self.out) as z:
+                told = b" ".join(z.read("EldenNet/EldenNet/README.txt").split())
+            os.remove(self.out)
+            self.assertEqual(b"WHAT YOU SAY CAN CHOOSE IN THE GAME" in told, tells)
+            self.assertEqual(b"can cost you an item, a quest or a character" in told, tells)
+        self.eldennet("player", "0.1.0", EN_ANSWERS="ON")
+        self.refused("EN_ANSWERS must be off")
+        self.eldennet("player", "0.1.0", dll=build.ANSWERS)
+        self.refused("answers the game's own lists by keys")
 
     def test_the_wrong_graceui(self):
         self.graceui(version="0.2.1")

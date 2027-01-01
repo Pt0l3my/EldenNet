@@ -1,0 +1,16 @@
+# v42_lake, with the academy's wolf and the knight of the crystal cave beaten (B206).
+schema = 1
+state = "b206_lake_after"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"boss.academy_wolf" = true
+"boss.crystal_knight" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true

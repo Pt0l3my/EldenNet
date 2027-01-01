@@ -1,0 +1,54 @@
+# b215: asked what a book holds, somebody holds the line that tells it. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b215-books-miriel"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "b215-books-miriel.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b215_farum"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What's in the Giant's Prayerbook?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["throws one great ball of fire"]
+
+[[step]]
+do = "say"
+text = "And the Ancient Dragon Prayerbook?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["two prayers of red lightning"]

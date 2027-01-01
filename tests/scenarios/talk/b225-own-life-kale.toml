@@ -1,0 +1,69 @@
+# b225-own-life: what the Tarnished tells of their own life brings no line on the land, and what they ask does (sheet B225). Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b225-own-life-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b225-own-life-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "My mother was a tailor."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["learn speech and a trade"]
+
+[[step]]
+do = "say"
+text = "I had a dog once. I miss him."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_lacks = ["Stray hounds"]
+
+[[step]]
+do = "say"
+text = "My brother is lost in the woods, where can I find a tailor?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["learn speech and a trade"]

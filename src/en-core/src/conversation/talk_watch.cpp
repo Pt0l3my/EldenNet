@@ -16,8 +16,13 @@ TalkWatch::Now TalkWatch::look(const proto::WorldSnapshot& s, Mono now,
     const bool window = ui.talk_window == true || ui.hud == proto::HudState::PopupMenu || ui.talk_cam ||
                         ui.popup_talk_id.has_value();
     const bool again = !ui.talk_speaker && !window && ui.offer_kind && ui.offer_shown == true && ui.offer_at_hand;
-    const std::uint32_t entry = ui.talk_entry.value_or(0);
-    const bool answered = entry != 0 && entry != proto::Ui::kNoEntry && here(kNearM);
+    if (ui.talk_entry != entry_) {
+      chosen_ = entry_ && ui.talk_entry.value_or(0) != 0 && ui.talk_entry != proto::Ui::kNoEntry;
+      chosen_at_ = now;
+      entry_ = ui.talk_entry;
+    }
+    if (ui.hud != proto::HudState::Default && ui.hud != proto::HudState::ShowAll) chosen_at_ = now;
+    const bool answered = chosen_ && now - chosen_at_ < kChosenMs && here(kNearM);
     if (ui.talk_speaker || window || answered) told_at_ = now;
     if (!again && now - told_at_ < kRestMs && here(1e9f)) {
       const std::uint32_t line = ui.talk_speaker == now_.with ? ui.talk_line.value_or(0) : 0;
@@ -38,12 +43,16 @@ TalkWatch::Now TalkWatch::look(const proto::WorldSnapshot& s, Mono now,
   } else if (now_.with.raw != 0 && !here(kNearM)) {
     now_.with = {};
   }
-  // With the offer still up, a line of theirs is one in passing.
-  if (!offer && now_.with.raw != 0 && now_.with == offered_ && ui.talk_speaker == offered_ &&
-      now - offered_at_ < kOfferBeforeMs) {
+  // With the offer still up, a line of theirs is one in passing. A list may come before any line.
+  const bool says = ui.talk_speaker == offered_;
+  if (!offer && now_.with.raw != 0 && now_.with == offered_ && now - offered_at_ < kOfferBeforeMs &&
+      (says || (!ui.talk_speaker && ui.talk_window == true))) {
     now_.talking = true;
-    now_.line = ui.talk_line.value_or(0);
+    now_.line = says ? ui.talk_line.value_or(0) : 0;
     told_at_ = said_at_ = now;
+    chosen_ = false;
+  } else {
+    entry_ = ui.talk_entry;  // another talk's, for all that is known
   }
   return now_;
 }

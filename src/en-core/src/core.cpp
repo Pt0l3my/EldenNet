@@ -8,18 +8,19 @@
 #include <functional>
 #include <iterator>
 #include <new>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
-#include <nlohmann/json.hpp>
-
 #include "en/augur/audience.hpp"  // tell_alone
+#include "en/core/answer_meant.hpp"
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/goods_asked.hpp"
 #include "en/core/here.hpp"
 #include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
@@ -518,6 +519,10 @@ void Core::take_content(ContentParts parts) {
   barks_.clear();
   barks_.forget_openings();
   taken_.clear();  // it holds the old load's personas
+  question_.clear();
+  way_.clear();
+  turning_ = {};
+  told_us_.reset();
   callout_.clear();
   heard_.clear();
   deeds_.clear();
@@ -751,6 +756,12 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
           if (to == Phase::Title) barks_.forget_openings();
           taken_.clear();     // nor a talk of the game's
+          question_.clear();
+          way_.clear();
+          turning_ = {};
+          told_us_.reset();
+          rows_watch_.clear();
+          game_talk_with_ = {};
           callout_.clear();
           heard_.clear();     // nor what was heard
           deeds_.clear();     // or seen
@@ -912,6 +923,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   const proto::UiEvent* bark_ui = nullptr;  // the bark scheduler's own: BarkShown and BarkDropped
   const proto::UiEvent* own_ui = nullptr;   // an own line's page shown (no conversation)
   const proto::UiEvent* callout_ui = nullptr;  // the call-out's box's (callout.hpp)
+  const proto::UiEvent* question_ui = nullptr;  // the box's over the game's own question (game_question.hpp)
   const proto::LlmEvent* llm = nullptr;
   const proto::LlmEvent* own_llm = nullptr;  // an own line's call
   std::visit(Overloaded{
@@ -952,12 +964,16 @@ Outputs Core::step(CoreInput input, Mono now) {
                      }
                    } else if (std::holds_alternative<proto::UiEvent::PutAway>(e.event)) {
                      goods_.reset();
+                   } else if (way_asked(e, std::max(now, clock_))) {
+                     // The game's own page of it opens: nobody answers, and nothing is put in anybody's record.
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
                               std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
                      bark_ui = &e;
                    } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
                               p != nullptr && p->page.conv == 0) {
                      own_ui = &e;  // an own line's page: no conversation's
+                   } else if (question_.takes(e, std::max(now, clock_))) {
+                     question_ui = &e;
                    } else if (callout_.takes(e, std::max(now, clock_))) {
                      callout_ui = &e;
                    } else {
@@ -1037,6 +1053,11 @@ Outputs Core::step(CoreInput input, Mono now) {
                    rows_ = std::move(r.rows);
                    rows_->rows = offered(std::move(rows_->rows));
                  },
+                 [&](CoreInput::Question& q) {
+                   question_.known(q.body.raw != 0 ? std::optional(std::move(q)) : std::nullopt);
+                 },
+                 [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
+                 [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1077,6 +1098,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   if (snapshot != nullptr) {
     auto& held = std::get<std::unique_ptr<proto::WorldSnapshot>>(input.payload);
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
+    follow_game_talk(at);
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
@@ -1095,10 +1117,15 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   // Before the barks, for a page of its own keeps theirs waiting; let go with them when either fails.
   const bool remarks = contain(Part::Remarks, at, out, [&] {
+    run_question(at, question_ui, own_ui, own_llm, out);
     run_taken(at, own_ui, own_llm, out);
     run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out);
   });
   if (!remarks) {
+    question_.clear();
+    out.choose.reset();
+    way_.clear();
+    out.open_talk.reset();
     taken_.clear();
     out.hide_lines.clear();
     barks_.clear();
@@ -1106,6 +1133,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     visits_.leave();
     out.ui.barks.clear();
   }
+  run_turning(at, snapshot != nullptr, out);  // after whoever may speak on this step
   hear(at, out);
   track_barks(out);
   if (!contain(Part::Memories, at, out, [&] { run_memory(at, out); })) let_go_memories(at, out);
@@ -1386,7 +1414,7 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
     in.talking = who ? directory_.find(*who) : std::nullopt;
     if (!in.talking) in.talking = directory_.size();  // someone the content has no more
   }
-  in.other = callout_.busy() || augur_.world().world().native_talk_since.has_value();
+  in.other = callout_.busy() || question_.busy() || augur_.world().world().native_talk_since.has_value();
   in.fight = conversation_.danger();
   // She comes only where a line of hers could be said now: a model to say it, and the game as in play.
   const auto quiet = conversation_.barks_quiet_until();
@@ -1700,7 +1728,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   show_visit(out);
   show_own_portrait(out);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
-  for (const OwnSaid& s : b.own.said) own_said(s, out);
+  for (const OwnSaid& s : b.own.said) {
+    own_said(s, out);
+    if (s.to_tarnished) told_us_.emplace(s.speaker, at);
+  }
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
   if (!b.own.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
@@ -1792,7 +1823,7 @@ void Core::run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext&
     conversation_.box_elsewhere();
     in.world.epoch = conversation_.epoch();
   }
-  in.world.conversation_open = in.world.conversation_open || callout_.busy();
+  in.world.conversation_open = in.world.conversation_open || callout_.busy() || question_.busy();
   in.world.quiet_until = std::max(in.world.quiet_until, callout_.quiet_until());  // none is before every time
   callout_.show(out.ui);
   if (co.notice) conversation_.notice(co.notice->cls, co.notice->level, std::move(co.notice->text), in.world.now.mono);
@@ -1877,6 +1908,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.memory_changed = !after_talk_.empty();
+  // While a box of ours holds the keys, no key of the game's begins one but the way in's.
+  if (const auto whom = way_.asked(); whom && (way_.told() || game_talk_with_ == *whom)) {
+    w.begun = whom;
+  } else if (game_talk_with_.raw != 0 && !conversation_.box_open()) {
+    w.begun = game_talk_with_;
+  }
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   w.memory_lines = behaviour_.memory.lines;
@@ -1931,6 +1968,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   changes_after_talk(out);  // the talk they waited for has just ended, its last lines written above
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  if (const auto* shown = ui != nullptr ? std::get_if<proto::UiEvent::PageShown>(&ui->event) : nullptr;
+      shown != nullptr && out.ui.page && out.ui.page->id == shown->page && conversation_.body().raw != 0) {
+    told_us_.emplace(conversation_.body(), at);
+  }
   want_rows(out);
   ask_goods(ui);
   person_menu(out);
@@ -1956,10 +1997,15 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
 }
 
-// Whose own list is wanted now (O285): the partner's while a talk is open, else that of the one the talk key would open
-// on. What is known of anybody else's is let go: it may have changed by the time they are asked again.
+// Whose own list is wanted now (O285): the one's with whom a talk of the game's runs, the partner's while a talk of
+// ours is open, else that of the one the talk key would open on. What is known of anybody else's is let go: it may have
+// changed by the time they are asked again.
 void Core::want_rows(Outputs& out) {
-  if (behaviour_.features.offers && content_loaded_ && state_.phase == Phase::InWorld) {
+  const Features& f = behaviour_.features;
+  const bool here = content_loaded_ && state_.phase == Phase::InWorld;
+  if (here && (f.offers || f.game_answers) && game_talk_with_.raw != 0) {
+    out.rows_want = game_talk_with_;  // the game's own talk: its list and its questions, whoever began it
+  } else if (here && f.offers) {
     if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
       out.rows_want = body;
     } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
@@ -1969,29 +2015,56 @@ void Core::want_rows(Outputs& out) {
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
-// The Tarnished asked for goods by the words of an entry that opens them, as the box's button says them (O285): they
-// show once the line is the talk's. One that asks for something else leaves what is open as it is: the player puts it
-// away.
+// The Tarnished asked for goods, by the words of an entry that opens them, as the box's button says them, or in words of
+// their own (O285): they show once the line is the talk's. One that asks for something else leaves what is open as it
+// is: the player puts it away.
 void Core::ask_goods(const proto::UiEvent* ui) {
   const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  for (const TalkRow& row : rows_->rows) {
-    if (row.leads == TalkRow::Leads::Shop && row.words == said->text) goods_ = row.entry;
+  if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
+}
+
+// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or an entry of
+// theirs that leads to another of the game's menus, by its button or in its own words. An entry that leads to lines or
+// to goods is the talk's, as ever, and so is all of it while nothing may be chosen for the player.
+bool Core::way_asked(const proto::UiEvent& e, Mono now) {
+  const bool buy = std::holds_alternative<proto::UiEvent::Buy>(e.event);
+  const auto* said = std::get_if<proto::UiEvent::Submit>(&e.event);
+  if (!buy && said == nullptr) return false;
+  if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || conversation_.body() != rows_->body) {
+    return buy;  // a press that comes too late is nobody's
   }
+  const TalkRow* row = nullptr;
+  if (buy) {
+    const auto at = std::ranges::find_if(rows_->rows, [&](const TalkRow& r) { return goods_ && r.entry == *goods_; });
+    if (at != rows_->rows.end()) row = &*at;
+  } else {
+    std::vector<std::string> words;
+    for (const TalkRow& r : rows_->rows) words.push_back(r.words);
+    const auto at = words_meant(said->text, words, beside_);
+    if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
+  }
+  if (row == nullptr) return buy;
+  way_.want(WayIn::Wish{rows_->body, row->entry, beside_, row->words}, now);
+  return true;
 }
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
-// is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
+// is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
+// companion with no body has no place for one.
 void Core::person_menu(Outputs& out) {
   const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
-  if (augur_.world().world().native_talk_since) return;
+  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) return;
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;
   m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
   if (m.name.empty()) return;
+  beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;
+  m.way_in = behaviour_.features.game_answers;
+  m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
     if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;
@@ -2038,6 +2111,33 @@ Pose Core::pose_of(const proto::Chr& c) const {
   if (!content_loaded_ || c.dead || c.noticed.value_or(false)) return Pose::Stands;
   const auto bound = directory_.index().resolve(c);
   return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
+}
+
+void Core::run_turning(Mono at, bool fresh, Outputs& out) {
+  Turning::In in;
+  if (fresh && last_) in.fresh = last_.get();
+  const proto::ConvState talk = conversation_.state();
+  if (talk != proto::ConvState::Closed && talk != proto::ConvState::Ending && conversation_.body().raw != 0) {
+    in.partner = conversation_.body();
+  }
+  if (told_us_ && out.ui.page && out.ui.page->kind == proto::PageKind::Speech) told_us_->second = at;  // still said
+  if (told_us_ && in.partner != told_us_->first && at >= told_us_->second + kTurnSaidMs) told_us_.reset();
+  if (!in.partner && told_us_)
+    in.partner = told_us_->first;  // who spoke up by themselves, or has just had the last word
+  in.spoke = told_us_ && in.partner == told_us_->first;
+  in.calm = !conversation_.danger() && !scene_.on();
+  in.may = behaviour_.features.turns && content_loaded_ && state_.phase == Phase::InWorld && game_talk_with_.raw == 0;
+  // A line of the game's own from the one who is turned, whoever began it: its talk may turn them itself.
+  if (last_ && last_->ui.talk_speaker) {
+    const proto::ChrHandle says = *last_->ui.talk_speaker;
+    in.may = in.may && turning_.body() != says && in.partner != says;
+  }
+  if (in.partner && last_ && last_->player && !last_->player->riding) {
+    for (const proto::Chr& c : last_->chars) {
+      if (c.handle == *in.partner) in.free = pose_of(c) == Pose::Free;
+    }
+  }
+  out.turn = turning_.step(in);
 }
 
 std::optional<float> Core::height_of(const proto::Chr& c) const noexcept {
@@ -2475,6 +2575,12 @@ void Core::run_memory(Mono at, Outputs& out) {
   if (const std::optional<augur::Mono>& blow = augur_.world().last_combat_signal(); calm_since_ && blow) {
     calm_since_ = std::max(*calm_since_, *blow);
   }
+  // A lived record that waits to be asked for once more gives way to a talk's own memory: it is due still, and its quiet
+  // moment comes again.
+  if (memory_run_ && memory_run_->lived && memory_run_->retry_at && calm_since_ && at >= *calm_since_ + 10000 &&
+      !store_.runnable().empty()) {
+    memory_run_.reset();
+  }
   if (memory_run_) {
     if (memory_run_->retry_at && at >= *memory_run_->retry_at && calm) send_memory(at, out);
     return;
@@ -2564,7 +2670,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   // then gives way. So does it for a line somebody means to say of their own accord, and for a call-out's answer: a
   // greeting that waits behind a batch comes when the Tarnished has walked past (WHY§1841).
   const bool local_talk = net_.dialogue_local && (conversation_.state() != proto::ConvState::Closed ||
-                                                  barks_.own().busy() || callout_.busy());
+                                                  barks_.own().busy() || callout_.busy() || question_.busy());
   if (local_talk) pools_.yield(out.cancels);
   const bool allowed = out.ai_allowed && !state_.ai_paused;
   const bool fight = fighting() || (last_ && !last_->boss.bars.empty());

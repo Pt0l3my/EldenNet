@@ -107,6 +107,22 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       case Cls::PlayerData: behind(r, self(self, Cls::SaveData), Fld::SavePlayerData, c, kPlayerData); return r;
       case Cls::Settings: behind(r, self(self, Cls::SaveData), Fld::SaveSettings, c, kSettings); return r;
       case Cls::Popup: behind(r, self(self, Cls::Menus), Fld::Popup, c, kPopup); return r;
+      case Cls::Windows: behind(r, self(self, Cls::Menus), Fld::MenuWindows, c, kWindows); return r;
+      case Cls::Window: {
+        // The pointer stays when the window has gone, and what it led to may be anything by then: it is followed only
+        // while one is up.
+        const Reached& of = self(self, Cls::Windows);
+        const FieldLayout* const up = b_.field(Fld::WindowUp);
+        if (up == nullptr) return r;
+        if (of.state == LayoutValue::kRead && of.view.integer(up).value_or(0) != 1) {
+          r.state = LayoutValue::kAway;
+          return r;
+        }
+        behind(r, of, Fld::WindowAt, c, kWindow);
+        return r;
+      }
+      case Cls::WindowList: behind(r, self(self, Cls::Window), Fld::WindowListAt, c, kWindowList); return r;
+      case Cls::WindowQuestion: behind(r, self(self, Cls::Window), Fld::WindowQuestionAt, c, kWindowQuestion); return r;
       case Cls::View: behind(r, self(self, Cls::Camera), Fld::View, c, kView); return r;
       case Cls::TalkRecord: behind(r, self(self, Cls::TalkWorld), Fld::TalkRecordPtr, c, kTalkRecord); return r;
       default: break;
@@ -147,6 +163,14 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
         std::uint32_t bits = 0;
         std::memcpy(&bits, &*x, sizeof bits);
         v = {LayoutValue::kRead, LayoutValue::kFraction, bits};
+      }
+      return;
+    }
+    if (kind == Kind::Ptr && &f == b_.field(Fld::WindowKind)) {
+      const std::uint64_t image = d_.image().image_base;
+      const auto at = view.ptr(&f);
+      if (at && *at >= image && *at - image < d_.image().size_of_image) {
+        v = {LayoutValue::kRead, LayoutValue::kInImage, *at - image};
       }
       return;
     }
@@ -195,6 +219,12 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       const Reached& r = reach(reach, c);
       v.state = r.state;
       if (r.state == LayoutValue::kRead) tell(*f, r.view, v);
+      // Of a window that is of the other kind, or of neither, these are bytes of something else: a number that can be no
+      // count of lines and no line is not told.
+      if ((c == Cls::WindowList || c == Cls::WindowQuestion) && v.state == LayoutValue::kRead &&
+          v.value > proto::Ui::kMostLines) {
+        v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
+      }
       continue;
     }
     // A class that stands in an array: the array's place in its owner, and the element's by the stride.

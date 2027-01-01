@@ -39,6 +39,10 @@ LayoutRule layout_rule(Fld field) noexcept {
     case Cls::HudLeads:
     case Cls::Menus:
     case Cls::Popup:
+    case Cls::Windows:
+    case Cls::Window:
+    case Cls::WindowList:
+    case Cls::WindowQuestion:
     case Cls::Loading:
     case Cls::WorldClock:
     case Cls::Camera:

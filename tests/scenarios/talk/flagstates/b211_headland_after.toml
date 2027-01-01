@@ -1,0 +1,9 @@
+# v42_headland, with the bear in the peninsula's northern cave beaten (B211).
+schema = 1
+state = "v42_headland"
+journey = 1
+region = "weeping_peninsula"
+reached = ["limgrave", "weeping_peninsula"]
+
+[flags]
+"boss.earthbore_bear" = true

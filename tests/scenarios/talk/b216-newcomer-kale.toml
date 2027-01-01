@@ -1,0 +1,85 @@
+# b216: asked what a newcomer asks, somebody has an answer. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b216-newcomer-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b216-newcomer-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is there a town near here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Few towns and villages still have living folk"]
+
+[[step]]
+do = "say"
+text = "Is there a way home?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["No ship is known to sail from the Lands Between"]
+
+[[step]]
+do = "say"
+text = "Where should a traveller rest?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["No inn or tavern is kept along the roads"]
+
+[[step]]
+do = "say"
+text = "Tell me about the war."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["Long ago the Elden Ring was shattered"]
+prompt_lacks = ["Since the war there are no markets"]

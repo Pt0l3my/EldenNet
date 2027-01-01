@@ -1,0 +1,360 @@
+# V123's arm `without`: every entry is shut.
+# What the lessons do that are taught for runes: prayers, sorceries and arts of battle, by name (B213). Asked "What does
+# rejection do?", a teacher's list tells the name and nothing else. Small letters, as in
+# the teachers' own lists (knowledge/npcs), so that no everyday word becomes a name. Facts from the wiki's pages, in our
+# own words (docs/authoring/lore/powers/lessons.md). `by_name`: only the names find these lines.
+schema = 1
+
+# The prayers of healing.
+[[entry]]
+id      = "lore.powers.lessons.healing"
+audience = ["kind:faithful", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the prayers do", "your prayers do", "these prayers do", "kinds of prayer"]
+by_name = true
+src     = ["lore-note:powers.lessons.healing"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "heal"
+  topics  = ["urgent heal", "great heal", "healing prayer", "prayer of healing", "prayer to heal", "heal do", "heal for", "heal work"]
+  text    = "The prayer called heal closes the wounds of whoever prays it, and of friends who stand close. Great heal does the same and more. Urgent heal gives back a little, only to the one who prays, but it can be prayed while walking."
+
+  [[entry.part]]
+  id      = "cure_poison"
+  topics  = ["cure poison", "cure poison do", "cure poison for", "cure poison work"]
+  text    = "The prayer called cure poison rids whoever prays it of poison."
+
+  [[entry.part]]
+  id      = "boon"
+  topics  = ["blessing's boon", "blessing boon", "blessing's boon do", "blessing's boon for", "blessing's boon work"]
+  text    = "The prayer called blessing's boon mends wounds little by little, for a minute and a half, for whoever prays it and for friends who stand close."
+
+# The prayers that ward.
+[[entry]]
+id      = "lore.powers.lessons.warding"
+audience = ["kind:faithful", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the prayers do", "your prayers do", "these prayers do", "kinds of prayer"]
+by_name = true
+src     = ["lore-note:powers.lessons.warding"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "fortifications"
+  topics  = ["magic fortification", "flame fortification", "lightning fortification", "fortification", "fortification do", "fortification for", "fortification work"]
+  text    = "The three fortifications are prayers that ward the body for a short while: magic fortification against sorcery, flame fortification against fire, lightning fortification against lightning. Only one of them holds at a time."
+
+  [[entry.part]]
+  id      = "immutable_shield"
+  topics  = ["immutable shield", "immutable shield do", "immutable shield for", "immutable shield work"]
+  text    = "The prayer called immutable shield strengthens the shield on the arm for a short while: it holds back more fire, lightning and sorcery, and poison or cold gets through it less."
+
+# The prayers that strike.
+[[entry]]
+id      = "lore.powers.lessons.striking"
+audience = ["kind:faithful", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the prayers do", "your prayers do", "these prayers do", "kinds of prayer"]
+by_name = true
+src     = ["lore-note:powers.lessons.striking"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "rejection"
+  topics  = ["rejection", "rejection do", "rejection for", "rejection work"]
+  text    = "The prayer called rejection throws back everyone who stands close. It does them no harm, but it can break their footing."
+
+  [[entry.part]]
+  id      = "catch_flame"
+  topics  = ["catch flame", "catch flame do", "catch flame for", "catch flame work"]
+  text    = "The prayer called catch flame makes fire burst from the hand. It is quick and costs little, but it reaches only a foe close by."
+
+  [[entry.part]]
+  id      = "flame_sling"
+  topics  = ["flame sling", "flame sling do", "flame sling for", "flame sling work"]
+  text    = "The prayer called flame sling throws a ball of fire at a foe further off."
+
+  [[entry.part]]
+  id      = "discus"
+  topics  = ["discus of light", "discus", "discus of light do", "discus of light for", "discus of light work"]
+  text    = "The prayer called discus of light throws a ring of light, which flies out at a foe and comes back to the one who prayed."
+
+# The prayers against those who live in death.
+[[entry]]
+id      = "lore.powers.lessons.against_the_dead"
+audience = ["kind:faithful", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the prayers do", "your prayers do", "these prayers do", "kinds of prayer"]
+by_name = true
+src     = ["lore-note:powers.lessons.against_the_dead"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "litany_of_proper_death"
+  topics  = ["litany of proper death", "litany", "litany of proper death do", "litany of proper death for", "litany of proper death work"]
+  text    = "The prayer called litany of proper death strikes those close by with holy light. It hurts those who live in death the most, and whom it fells doesn't rise again."
+
+  [[entry.part]]
+  id      = "orders_blade"
+  topics  = ["order's blade", "order's blade do", "order's blade for", "order's blade work"]
+  text    = "The prayer called order's blade lays holy light on a weapon for a short while. It bites deep into the walking dead, and bones that it breaks stay down."
+
+# The sorceries that throw.
+[[entry]]
+id      = "lore.powers.lessons.bolts"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the sorceries do", "your sorceries do", "these sorceries do", "the spells do", "your spells do", "kinds of sorcery"]
+by_name = true
+src     = ["lore-note:powers.lessons.bolts"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "glintstone_pebble"
+  topics  = ["glintstone pebble", "glintstone pebble do", "glintstone pebble for", "glintstone pebble work"]
+  text    = "The sorcery called glintstone pebble throws one bolt of light at a foe from afar. It costs little, and most sorcerers begin with it."
+
+  [[entry.part]]
+  id      = "arc"
+  topics  = ["glintstone arc", "glintstone arc do", "glintstone arc for", "glintstone arc work"]
+  text    = "The sorcery called glintstone arc sends out a wide, flat wave, which strikes several foes who stand side by side."
+
+  [[entry.part]]
+  id      = "stars"
+  topics  = ["glintstone stars", "glintstone stars do", "glintstone stars for", "glintstone stars work"]
+  text    = "The sorcery called glintstone stars throws three small bolts. They hang back for a moment, and then follow a foe who dodges."
+
+  [[entry.part]]
+  id      = "barrage"
+  topics  = ["crystal barrage", "crystal barrage do", "crystal barrage for", "crystal barrage work"]
+  text    = "The sorcery called crystal barrage throws many small shards of crystal, one after another."
+
+  [[entry.part]]
+  id      = "spiral"
+  topics  = ["shard spiral", "shard spiral do", "shard spiral for", "shard spiral work"]
+  text    = "The sorcery called shard spiral throws two bolts that circle each other. They fly slowly and pass right through a foe, so it does most to a big one."
+
+# The sorceries that help.
+[[entry]]
+id      = "lore.powers.lessons.helps"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the sorceries do", "your sorceries do", "these sorceries do", "the spells do", "your spells do", "kinds of sorcery"]
+by_name = true
+src     = ["lore-note:powers.lessons.helps"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "starlight"
+  topics  = ["starlight", "starlight do", "starlight for", "starlight work"]
+  text    = "The sorcery called starlight sets a small light beside the sorcerer, which lights up dark places for some minutes, as a torch does."
+
+  [[entry.part]]
+  id      = "armament"
+  topics  = ["scholar's armament", "scholar's armament do", "scholar's armament for", "scholar's armament work"]
+  text    = "The sorcery called scholar's armament lays magic on the weapon in the other hand for a short while."
+
+  [[entry.part]]
+  id      = "shield"
+  topics  = ["scholar's shield", "scholar's shield do", "scholar's shield for", "scholar's shield work"]
+  text    = "The sorcery called scholar's shield strengthens the shield on the arm for a short while: less gets through it, and heavy blows are easier to hold."
+
+# The sorceries of the night.
+[[entry]]
+id      = "lore.powers.lessons.night"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the sorceries do", "your sorceries do", "these sorceries do", "the spells do", "your spells do", "kinds of sorcery"]
+by_name = true
+src     = ["lore-note:powers.lessons.night"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "night_shard"
+  topics  = ["night shard", "night shard do", "night shard for", "night shard work"]
+  text    = "The sorcery called night shard throws a dark bolt, quick and hard to see, so that few foes dodge it."
+
+  [[entry.part]]
+  id      = "mist"
+  topics  = ["night maiden's mist", "maiden's mist", "night maiden's mist do", "night maiden's mist for", "night maiden's mist work"]
+  text    = "The sorcery called night maiden's mist leaves a cloud that wounds everyone who stands in it, the sorcerer too."
+
+# The sorceries of blades.
+[[entry]]
+id      = "lore.powers.lessons.blades"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the sorceries do", "your sorceries do", "these sorceries do", "the spells do", "your spells do", "kinds of sorcery"]
+by_name = true
+src     = ["lore-note:powers.lessons.blades"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "magic_glintblade"
+  topics  = ["magic glintblade", "glintblade", "magic glintblade do", "magic glintblade for", "magic glintblade work"]
+  text    = "The sorcery called magic glintblade leaves a blade of light hanging in the air. A moment later it flies at a foe by itself."
+
+  [[entry.part]]
+  id      = "greatsword"
+  topics  = ["carian greatsword", "greatsword sorcery", "carian greatsword do", "carian greatsword for", "carian greatsword work"]
+  lexicon = ["Carian"]
+  text    = "The sorcery called Carian greatsword makes a great sword of light for a moment and swings it sideways. It can be done from the saddle too."
+
+  [[entry.part]]
+  id      = "phalanx"
+  topics  = ["carian phalanx", "phalanx", "carian phalanx do", "carian phalanx for", "carian phalanx work"]
+  lexicon = ["Carian"]
+  text    = "The sorcery called Carian phalanx sets a row of blades of light over the sorcerer's head. They fly by themselves at whoever comes close."
+
+  [[entry.part]]
+  id      = "retaliation"
+  topics  = ["carian retaliation", "carian retaliation do", "carian retaliation for", "carian retaliation work"]
+  lexicon = ["Carian"]
+  text    = "The sorcery called Carian retaliation breaks a foe's spell, if it is done just as the spell strikes, and sends blades of light back."
+
+# The sorceries of cold.
+[[entry]]
+id      = "lore.powers.lessons.cold"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the sorceries do", "your sorceries do", "these sorceries do", "the spells do", "your spells do", "kinds of sorcery"]
+by_name = true
+src     = ["lore-note:powers.lessons.cold"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "glintstone_icecrag"
+  topics  = ["glintstone icecrag", "icecrag", "glintstone icecrag do", "glintstone icecrag for", "glintstone icecrag work"]
+  text    = "The sorcery called glintstone icecrag throws a lump of cold at a foe. Three or four of them chill most bodies until they weaken."
+
+  [[entry.part]]
+  id      = "freezing_mist"
+  topics  = ["freezing mist", "freezing mist do", "freezing mist for", "freezing mist work"]
+  text    = "The sorcery called freezing mist blows a cold mist out in front of the sorcerer, and chills whoever stands in it."
+
+# The arts that brace and turn a blow.
+[[entry]]
+id      = "lore.powers.lessons.stances"
+audience = ["kind:warrior", "kind:tarnished"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the arts of battle do", "the battle arts do", "the arts do", "your arts do", "these arts do", "kinds of battle art"]
+by_name = true
+src     = ["lore-note:powers.lessons.stances"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "parry"
+  topics  = ["art of parrying", "learn to parry", "parry do", "parry for", "parry work"]
+  text    = "The art of battle called parry knocks a blow aside. Done at the right moment, it leaves the foe open."
+
+  [[entry.part]]
+  id      = "stamp"
+  topics  = ["the stamp", "art of stamping", "stamp do", "stamp for", "stamp work"]
+  text    = "The art of battle called stamp plants the feet, so that a blow doesn't throw one over, and answers it with a cut."
+
+  [[entry.part]]
+  id      = "endure"
+  topics  = ["art of endure", "art called endure", "endure do", "endure for", "endure work"]
+  text    = "The art of battle called endure braces the body for a breath or two: blows don't stagger it, and hurt it less."
+
+  [[entry.part]]
+  id      = "quickstep"
+  topics  = ["quickstep", "quick step", "quickstep do", "quickstep for", "quickstep work"]
+  text    = "The art of battle called quickstep is a fast, short step, out of a blow's way or round a foe."
+
+  [[entry.part]]
+  id      = "gambit"
+  topics  = ["assassin's gambit", "assassin's gambit do", "assassin's gambit for", "assassin's gambit work"]
+  text    = "The art of battle called assassin's gambit is paid for with a little of one's own blood. For half a minute, whoever uses it is hard to see, and their steps make no sound."
+
+# The arts that strike.
+[[entry]]
+id      = "lore.powers.lessons.blows"
+audience = ["kind:warrior", "kind:tarnished"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the arts of battle do", "the battle arts do", "the arts do", "your arts do", "these arts do", "kinds of battle art"]
+by_name = true
+src     = ["lore-note:powers.lessons.blows"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "war_cry"
+  topics  = ["war cry", "warcry", "war cry do", "war cry for", "war cry work"]
+  text    = "The art of battle called war cry strengthens whoever shouts it for a short while, and their heavy blows most of all."
+
+  [[entry.part]]
+  id      = "kick"
+  topics  = ["art of kicking", "the kick", "kick do", "kick for", "kick work"]
+  text    = "The art of battle called kick pushes a foe back. It costs nothing but breath, and does most to one who hides behind a shield."
+
+  [[entry.part]]
+  id      = "spinning_slash"
+  topics  = ["spinning slash", "spinning slash do", "spinning slash for", "spinning slash work"]
+  text    = "The art of battle called spinning slash whirls the weapon round and cuts everyone close by."
+
+  [[entry.part]]
+  id      = "impaling_thrust"
+  topics  = ["impaling thrust", "impaling thrust do", "impaling thrust for", "impaling thrust work"]
+  text    = "The art of battle called impaling thrust drives the point through a raised shield."
+
+  [[entry.part]]
+  id      = "storm_blade"
+  topics  = ["storm blade", "storm blade do", "storm blade for", "storm blade work"]
+  text    = "The art of battle called storm blade wraps a sword in wind and throws the wind, so that it cuts further than the sword reaches."
+
+  [[entry.part]]
+  id      = "eruption"
+  topics  = ["eruption", "eruption do", "eruption for", "eruption work"]
+  text    = "The art of battle called eruption is for great weapons: it slams them into the ground, and molten rock breaks out there."
+
+# A prayer of the servants of the rot.
+[[entry]]
+id      = "lore.powers.lessons.pest_threads"
+audience = ["kind:faithful", "home:caelid", "kind:tarnished~rumour"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+topics  = ["the prayers do", "your prayers do", "these prayers do", "kinds of prayer"]
+by_name = true
+src     = ["lore-note:powers.lessons.pest_threads"]
+content = "base"
+drafted = "assisted"
+review  = "B213-what-the-lessons-do"
+
+  [[entry.part]]
+  id      = "pest_threads"
+  topics  = ["pest threads", "pest thread", "pest threads do", "pest threads for", "pest threads work"]
+  text    = "The prayer called pest threads throws a bundle of threads that seek out a foe. It does most to a big one, for they pass through it and wound it again and again."

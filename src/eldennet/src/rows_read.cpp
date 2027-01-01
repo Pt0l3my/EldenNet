@@ -46,12 +46,13 @@ void RowsReading::want(std::optional<proto::ChrHandle> body, const TalkWhose& wh
   question_.reset();
   rows_.reset();
   shops_.clear();
-  known_ = given_ = changed_ = false;
+  lists_.clear();
+  known_ = given_ = changed_ = hurry_ = false;
   if (body_) begin(now_ms);
 }
 
 void RowsReading::begin(std::uint64_t now_ms) {
-  since_ms_ = now_ms;
+  since_ms_ = flags_ms_ = now_ms;
   questions_ = 0;
   read_flags(now_ms);
 }
@@ -93,7 +94,10 @@ void RowsReading::told(const TalkTold& told, std::uint64_t now_ms) {
   for (std::size_t i = 0; i < asked.ids.size(); ++i) into.emplace_back(asked.ids[i], (told.set >> i & 1u) != 0);
   if (!asks_.empty() || !awaiting_.empty()) return;
   if (!look) return put_question();
-  if (seen_ == flags_) return rest(now_ms);
+  if (seen_ == flags_) {
+    as_of_ms_ = flags_ms_;
+    return rest(now_ms);
+  }
   flags_ = std::move(seen_);
   since_ms_ = now_ms;
   questions_ = 0;
@@ -136,6 +140,9 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   known_ = true;
   failed_ = 0;
   shops_ = std::move(found->shops);
+  lists_ = std::move(found->every);
+  whole_ = !found->more && n.left == 0;
+  as_of_ms_ = flags_ms_;
   give(std::move(found->rows));
   rest(now_ms);
 }
@@ -143,6 +150,11 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
 void RowsReading::give(std::vector<core::TalkRow> rows) {
   given_ = !rows.empty();
   rows_ = core::CoreInput::Rows{core::TalkRows{*body_, std::move(rows)}};
+}
+
+std::optional<RowsReading::Lists> RowsReading::lists(std::uint64_t now_ms) const {
+  if (!known_) return std::nullopt;
+  return Lists{lists_, whole_, flags_.empty() ? now_ms : as_of_ms_};
 }
 
 std::optional<ShopRows> RowsReading::shop_of(std::optional<std::int64_t> entry) const {
@@ -162,6 +174,7 @@ void RowsReading::fail(std::string_view why, std::uint64_t now_ms) {
   known_ = false;
   flags_.clear();
   shops_.clear();
+  lists_.clear();
   if (given_) give({});  // what was told before may hold no longer
   rest(now_ms);
 }
@@ -186,8 +199,9 @@ void RowsReading::tick(std::uint64_t now_ms) {
     if (failed_ != 0 && failed_ < kRowsTries && now_ms - rested_ms_ >= kRowsAgainMs) begin(now_ms);
     return;
   }
-  if (flags_.empty() || now_ms - rested_ms_ < kTalkLookMs) return;
-  since_ms_ = now_ms;
+  if (flags_.empty() || (!hurry_ && now_ms - rested_ms_ < kTalkLookMs)) return;
+  hurry_ = false;
+  since_ms_ = flags_ms_ = now_ms;
   seen_.clear();
   std::vector<std::uint32_t> ids;
   for (const auto& [id, on] : flags_) ids.push_back(id);

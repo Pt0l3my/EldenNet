@@ -3,6 +3,8 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -31,6 +33,8 @@ struct Thing {
   bool offered = true;
   std::uint16_t set = 1;
   std::uint8_t coin = 0;
+  std::uint32_t order = 0;
+  bool counted = true;  // what runs out has a flag to count it
 };
 
 const std::vector<Thing> kStall = {
@@ -75,7 +79,8 @@ struct Stall {
         t.set = x.set;
         t.offered = x.offered;
         t.icon = x.icon;
-        if (x.amount >= 0) {
+        if (x.order != 0) t.order = x.order;
+        if (x.amount >= 0 && x.counted) {
           t.stock_flag = 5000 + x.row;
           t.sold = x.sold;
         }
@@ -166,9 +171,7 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(first.at("note") == "1,240");
   CHECK(first.at("tab") == "all");
   const std::vector<std::string> tabs = ids(first.at("tabs"));
-  REQUIRE(tabs.size() == 1 + proto::kWareTabs.size());  // those that the merchant has nothing of too
-  CHECK(tabs[0] == "all");
-  CHECK(tabs[1] == "tools");
+  CHECK(tabs == std::vector<std::string>{"all", "tools", "keys", "arrows"});  // what the merchant has something of
   // Kind after kind, and within one as the table has them.
   CHECK(ids(first.at("rows")) == std::vector<std::string>{"g101", "g103", "g106", "g102"});
   CHECK(first["rows"][0].at("label") == "Copper kettle");
@@ -199,7 +202,7 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
     const json& all = s.last().at("tabs");
     return std::ranges::find_if(all, [&](const json& t) { return t.at("id").get<std::string>() == tab; })->value("picture", -1);
   };
-  CHECK(sign("ammunition") == 3);
+  CHECK(sign("arrows") == 3);
   CHECK(sign("tools") == 0);
   CHECK(sign("keys") == -1);
   CHECK(sign("all") == -1);
@@ -220,24 +223,38 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(s.sheets.size() <= 4);
 }
 
-TEST_CASE("wares: a tab has its own goods, and one with none says so") {
+TEST_CASE("wares: a tab has its own goods, and the open one stays when its last is gone, and says so") {
   Stall s;
   s.w.open(100, 199, "Tinker's wares", s.now);
   s.w.show(true, s.now);
   s.run(1000);
   s.w.turn("nowhere");
-  s.w.turn("ammunition");
+  s.w.turn("arrows");
   s.step();
-  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(s.last().at("tab") == "arrows");
   CHECK(ids(s.last().at("rows")) == std::vector<std::string>{"g102"});
   s.things[1].offered = false;
   s.run(kWaresLookMs + 500);
-  CHECK(s.last().at("tab") == "ammunition");
+  CHECK(s.last().at("tab") == "arrows");
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing of this kind.");
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "arrows"});
+  s.w.turn("all");  // turned away from it: gone
+  s.step();
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
 }
 
-TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an empty shop says so") {
+TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to") {
+  Stall s;
+  for (auto& t : s.things) t.tab = WareTab::Head;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all"});
+  CHECK(s.last().at("rows").size() == 4);
+}
+
+TEST_CASE("wares: every kind stands on one of nine tabs, in all of them one after the other, and an empty shop says so") {
   Stall s;
   s.things.clear();
   for (std::uint32_t i = 0; i < proto::kWareTabs.size(); ++i) {  // the last kind first
@@ -248,19 +265,111 @@ TEST_CASE("wares: each kind has a tab of its own, in the window's order, and an 
   s.w.show(true, s.now);
   s.run(500);
   CHECK(s.last().at("title") == "Wares");
-  CHECK(s.last()["rows"][0].at("id") == "g117");
-  CHECK(s.last()["rows"][17].at("id") == "g100");
-  for (const std::string& id : ids(s.last().at("tabs"))) {
+  const std::vector<std::string> all = ids(s.last().at("rows")), tabs = ids(s.last().at("tabs"));
+  std::vector<std::string> by_kind;  // the tools first, the notes last
+  for (std::size_t i = proto::kWareTabs.size(); i-- > 0;) by_kind.push_back("g" + std::to_string(100 + i));
+  CHECK(all == by_kind);
+  CHECK(tabs == std::vector<std::string>{"all", "tools", "upgrades", "keys", "magic", "ashes", "weapons", "arrows",
+                                         "armour", "talismans"});
+  std::vector<std::string> on_a_tab;
+  for (const std::string& id : tabs) {
     s.w.turn(id);
     s.step();
     CHECK(s.last().at("tab") == id);
-    CHECK(s.last().at("rows").size() == (id == "all" ? 18 : 1));
+    if (id == "all") continue;
+    const std::vector<std::string> here = ids(s.last().at("rows"));
+    CHECK_FALSE(here.empty());
+    CHECK(std::ranges::is_sorted(here, std::ranges::greater{}));  // as they follow each other among all
+    std::ranges::copy(here, std::back_inserter(on_a_tab));
   }
+  std::ranges::sort(on_a_tab, std::ranges::greater{});
+  CHECK(on_a_tab == all);  // each on one of them
+  s.w.turn("armour");
+  s.step();
+  CHECK(ids(s.last().at("rows")) ==
+        std::vector<std::string>{"g105", "g104", "g103", "g102"});  // head, body, hands, legs
   s.w.turn("all");
   s.things.clear();
   s.run(kWaresLookMs + 500);
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing for sale now.");
+}
+
+TEST_CASE("wares: all goods follow each other as on the game's own page of a merchant, whatever tab of ours they are on") {
+  // The kinds of the first merchant's page, as it was seen in play (2027-01-01): three tools, five that are kept, arrows
+  // and bolts, a torch and a shield, a suit's four pieces, and the notes at the end. Here the shop has them turned round.
+  const std::vector<WareTab> page{WareTab::Tools,      WareTab::Tools,   WareTab::Tools,   WareTab::Keys, WareTab::Keys,
+                                  WareTab::Keys,       WareTab::Keys,    WareTab::Keys,    WareTab::Ammunition,
+                                  WareTab::Ammunition, WareTab::Shields, WareTab::Shields, WareTab::Head, WareTab::Body,
+                                  WareTab::Hands,      WareTab::Legs,    WareTab::Notes,   WareTab::Notes};
+  Stall s;
+  s.things.clear();
+  for (std::uint32_t i = 0; i < page.size(); ++i) {
+    s.things.push_back({.row = 100 + i, .name = "Thing " + std::to_string(i), .tab = page[page.size() - 1 - i]});
+  }
+  s.w.open(100, 199, "Someone", s.now);
+  s.w.show(true, s.now);
+  s.run(500);
+  std::vector<WareTab> shown;
+  for (const Wares::Good& g : s.w.goods()) shown.push_back(g.tab.value_or(WareTab::Upgrading));
+  CHECK(shown == page);
+}
+
+TEST_CASE("wares: in a tab the goods go by the game's number, where their kind can be put in order by it") {
+  Stall s;
+  s.things = {
+      {.row = 101, .name = "Kettle", .order = 30},
+      {.row = 102, .name = "Broom", .amount = 1, .counted = false},
+      {.row = 103, .name = "Anvil", .order = 20},
+      {.row = 104, .name = "Almanac", .tab = WareTab::Keys, .order = 5},
+      {.row = 105, .name = "Lantern", .order = 10},
+      {.row = 106, .name = "Thimble"},
+      {.row = 107, .name = "Bucket", .order = 20},
+      {.row = 108, .name = "Thread", .tab = WareTab::Crafting, .order = 1},  // on the first ones' shelf, but behind them
+  };
+  const auto rows = [&] {
+    std::vector<std::uint32_t> out;
+    for (const Wares::Good& g : s.w.goods()) out.push_back(g.row);
+    return out;
+  };
+  using Rows = std::vector<std::uint32_t>;
+  const Rows shop{101, 102, 103, 105, 106, 107, 108, 104}, game{105, 103, 107, 101, 102, 106, 108, 104};
+  Wares::Kinds goods{}, weapons{};
+  goods[static_cast<std::size_t>(ItemKind::Goods)] = true;
+  weapons[static_cast<std::size_t>(ItemKind::Weapon)] = true;
+  s.w.ordered(weapons);
+  s.w.open(101, 108, "Someone", s.now);
+  s.run(200);
+  CHECK(rows() == shop);  // theirs is not one of those
+  auto notes = s.w.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].odd == 1);
+  CHECK(notes[0].bare == 1);
+  SUBCASE("found out, and taken back") {
+    s.w.ordered(goods);
+    CHECK(rows() == game);
+    s.w.ordered(weapons);
+    CHECK(rows() == shop);
+  }
+  SUBCASE("found out before they are shown") {
+    s.w.ordered(goods);
+    CHECK(rows() == game);  // those of one number, and those with none, as the shop has them; the last behind
+    s.w.show(true, s.now);
+    s.run(1'000);
+    CHECK(rows() == game);
+    s.w.ordered({});  // what is on the screen stays there
+    CHECK(rows() == game);
+  }
+  SUBCASE("found out while they are shown") {
+    s.w.show(true, s.now);
+    s.run(1'000);
+    s.w.ordered(goods);
+    s.run(20'000);  // and read again in between
+    CHECK(rows() == shop);
+    s.w.show(false, s.now);
+    s.w.ordered(goods);
+    CHECK(rows() == game);
+  }
 }
 
 TEST_CASE("wares: what can't be known isn't told: no flag, no count, no name") {

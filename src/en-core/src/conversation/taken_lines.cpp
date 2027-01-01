@@ -4,6 +4,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "en/core/spoken_line.hpp"
+
 namespace en::core {
 namespace {
 
@@ -22,38 +24,6 @@ std::uint32_t words_in(std::string_view text) {
     in = c != ' ';
   }
   return n;
-}
-
-std::vector<Sentence> sentences_of(std::string_view text, const TakenPerson& p, const SpeechParts& parts) {
-  const OwnReading read = own_reading(*p.who, p.stage, p.name);
-  auto stream = parts.sanitizer.open(SanitizeContext{read.self});
-  std::vector<Sentence> out;
-  stream->feed(text, out);
-  stream->finish(out);
-  return out;
-}
-
-// A version's pages, every sentence of it. Its prompt held it to its length, so only what a page can be binds it.
-std::vector<Page> pages_of(std::string_view text, const TakenPerson& p, const SpeechParts& parts, Mono now) {
-  auto pager = parts.pager.open(PageContext{0xFFFF, 0xFF});
-  for (Sentence& x : sentences_of(text, p, parts)) {
-    if (pager->push(std::move(x)) != Take::Kept) break;
-  }
-  pager->end();
-  std::vector<Page> out;
-  for (Sealing x = pager->next(now); x.kind == Sealing::Kind::Page; x = pager->next(now)) {
-    if (!x.page.text.empty()) out.push_back(std::move(x.page));
-  }
-  return out;
-}
-
-std::string joined(const std::vector<Page>& pages) {
-  std::string out;
-  for (const Page& p : pages) {
-    if (!out.empty()) out += ' ';
-    out += p.text;
-  }
-  return out;
 }
 
 }  // namespace
@@ -277,7 +247,7 @@ std::string TakenLines::version(const Asked& a, const TakenIn& in, TakenOut& out
     said += s.text;
   }
   // As its pages hold it: what they have no room for isn't said either.
-  std::string text = joined(pages_of(said, a.who, *in.parts, in.now));
+  std::string text = spoken_text(spoken_pages(said, a.who, *in.parts, in.now));
   const bool whole = a.again ? tells(text, a.matter.text())
                              : lines_told(a.matter, text).size() == a.matter.lines.size();
   return whole ? text : std::string();
@@ -357,12 +327,12 @@ TakenLines::Saying TakenLines::make(std::uint32_t ref, std::string_view text, co
   s.body = now_.with;
   if (!p || in.parts == nullptr) return s;
   s.who = *p;
-  s.pages = pages_of(text, *p, *in.parts, in.now);
+  s.pages = spoken_pages(text, *p, *in.parts, in.now);
   if (in.way != TakenWay::Dry && !s.pages.empty() && !p->voice.empty()) {
     s.voiced = std::make_unique<Voiced>(voices_.last(), p->voice, s.body);
     // A sentence at a time: the first is heard while the others are still being made.
     std::string so_far;
-    for (const Sentence& x : sentences_of(joined(s.pages), *p, *in.parts)) {
+    for (const Sentence& x : spoken_sentences(spoken_text(s.pages), *p, *in.parts)) {
       so_far += (so_far.empty() ? "" : " ") + x.text;
       s.voiced->text(so_far, false);
     }

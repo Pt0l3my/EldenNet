@@ -52,6 +52,33 @@ struct ShopRows {
   friend bool operator==(const ShopRows&, const ShopRows&) = default;
 };
 
+// Any list or question of the talk, further ones too, as the reader tells them: for open_question.hpp.
+struct TalkList {
+  struct Row {
+    std::int64_t answer = 0;
+    std::string words;  // a sure one's alone; empty where there are none
+    bool sure = false;  // all that is asked on the way to it is known, and holds
+    core::TalkRow::Leads leads = core::TalkRow::Leads::Unknown;
+
+    friend bool operator==(const Row&, const Row&) = default;
+  };
+  struct Under {  // it comes up behind that answer of that list
+    std::uint32_t list = 0;  // its place among all of them
+    std::int64_t answer = 0;
+
+    friend bool operator==(const Under&, const Under&) = default;
+  };
+  std::uint32_t mark = 0;  // the same at every reading of the talk, whatever the flags are, and of the same list behind
+                           // another answer; 0: the reader gives none
+  bool box = false;      // a question with a box of its own: the answers are 1 and 2, and have no words
+  bool first = false;    // it may come up before anything was chosen
+  std::string words;     // a box's own
+  std::vector<Under> under;
+  std::vector<Row> rows;
+
+  friend bool operator==(const TalkList&, const TalkList&) = default;
+};
+
 // And from it: the entries of the list that the talk begins with, those that hold with their words.
 struct RowsFound {
   std::vector<core::TalkRow> rows;   // that hold, in the script's order
@@ -63,6 +90,7 @@ struct RowsFound {
                                      // own numbers, each once
   std::vector<std::uint32_t> needs;  // flags it hadn't been told
   bool more = false;                 // something was left out for a limit
+  std::vector<TalkList> every;       // all of them
 };
 
 class RowsReading {
@@ -93,6 +121,16 @@ class RowsReading {
   // The goods behind an entry of the person wanted, while the entries told hold; none where it leads elsewhere. Without
   // an entry: of the first that leads to any.
   [[nodiscard]] std::optional<ShopRows> shop_of(std::optional<std::int64_t> entry = std::nullopt) const;
+  // All the talk's lists while they are known, and since when no flag they hang on has changed: by the last look that
+  // was made, or up to now where they hang on none.
+  struct Lists {
+    const std::vector<TalkList>& all;
+    bool whole;  // none was left out
+    std::uint64_t as_of_ms;
+  };
+  [[nodiscard]] std::optional<Lists> lists(std::uint64_t now_ms) const;
+  // The next look at the flags is to be made at once.
+  void look_now() noexcept { hurry_ = true; }
 
  private:
   enum class Step : std::uint8_t { Idle, Flags, Asking, Look };
@@ -123,6 +161,11 @@ class RowsReading {
   std::vector<std::pair<std::uint32_t, bool>> flags_;  // as the entries were asked for
   std::vector<std::pair<std::uint32_t, bool>> seen_;   // by a look
   std::vector<ShopRows> shops_;                        // of the entries the core holds
+  std::vector<TalkList> lists_;
+  bool whole_ = false;
+  std::uint64_t flags_ms_ = 0;  // since when the flags of the step under way are read
+  std::uint64_t as_of_ms_ = 0;  // and those by which the lists were told
+  bool hurry_ = false;
   bool known_ = false;    // an answer came for this person: the flags are looked at again
   bool given_ = false;    // the core holds entries of theirs
   bool changed_ = false;

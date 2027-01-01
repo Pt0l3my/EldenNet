@@ -131,7 +131,9 @@ constexpr bool steps_hold_pause() noexcept { return false; }
 static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
               en::shell::kJourneyPictures.hi == en::overlay::Pictures::kMaxLimit);
 // The chat box's in settings.toml are the box's own (surfaces.hpp, proposal 0012 §3.6).
-static_assert(en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
+static_assert(en::shell::kChatSize.lo == en::overlay::surfaces::kBoxSizePct.lo &&
+              en::shell::kChatSize.hi == en::overlay::surfaces::kBoxSizePct.hi &&
+              en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
               en::shell::kChatWidth.hi == en::overlay::surfaces::kBoxWidthPct.hi &&
               en::shell::kChatRows.lo == en::overlay::surfaces::kBoxRowsRange.lo &&
               en::shell::kChatRows.hi == en::overlay::surfaces::kBoxRowsRange.hi &&
@@ -318,6 +320,7 @@ void fill_view(const Shell& s, const en::core::Core& core, const en::proto::Worl
 // The chat box's settings as the surfaces take them (proposal 0012 §3.6).
 en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) noexcept {
   en::overlay::surfaces::BoxStyle b;
+  b.size_pct = c.size;
   b.width_pct = c.width;
   b.rows = c.rows;
   b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
@@ -346,8 +349,20 @@ en::overlay::GameTalk talk_shown(const Shell& s) noexcept {
   return en::overlay::GameTalk::None;
 }
 
+// The parts that not every build has (O261, O286): a switch is on the pages only where something answers to it.
+en::overlay::Does does_shown(const Shell& s) noexcept {
+  return {.talk = talk_shown(s),
+#if EN_HAND_TURN
+          .turns = true,
+#endif
+#if EN_ANSWERS
+          .answers = true,
+#endif
+  };
+}
+
 struct SpaceState {
-  explicit SpaceState(en::overlay::GameTalk talk) : space(en::overlay::described(false, talk).settings) {}
+  explicit SpaceState(const en::overlay::Does& does) : space(en::overlay::described(false, does).settings) {}
 
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
@@ -357,6 +372,7 @@ struct SpaceState {
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
   std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
+  std::uint32_t offers_size = 100;  // and how large it is
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -372,7 +388,7 @@ nlohmann::json page_value(const en::shell::SettingsEdit& e) {
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
-    g_space = new SpaceState(talk_shown(s));
+    g_space = new SpaceState(does_shown(s));
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
     for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
@@ -385,6 +401,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->chat = s.settings.chat;
     g_space->floating = s.settings.floating;
     g_space->offers_screen = s.settings.offers_screen;
+    g_space->offers_size = s.settings.offers_size;
   }
   return *g_space;
 }
@@ -595,6 +612,7 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
     to = static_cast<std::uint32_t>(e.number);
     return true;
   };
+  if (e.key == "chat.size") return whole(en::shell::kChatSize, c.size);
   if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
   if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
   if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
@@ -666,6 +684,7 @@ void keep_place(SpaceState& st, std::uint64_t now) {
 // §3.6: the gear's sheet sets the same keys as their page (their one home), and they are kept as the pages' edits are.
 void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint64_t now) {
   en::shell::ChatBoxSettings& c = st.chat;
+  c.size = b.size_pct;
   c.width = b.width_pct;
   c.rows = b.rows;
   c.text_size = static_cast<std::uint8_t>(static_cast<std::uint32_t>(b.text) % en::shell::kChatTextSizes.size());
@@ -676,16 +695,18 @@ void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint6
   c.attach_x = static_cast<std::uint8_t>(b.attach_x);
   c.attach_y = static_cast<std::uint8_t>(b.attach_y);
   const std::string size(en::shell::kChatTextSizes[c.text_size]);
+  st.space.set_value("chat.size", c.size);
   st.space.set_value("chat.width", c.width);
   st.space.set_value("chat.rows", c.rows);
   st.space.set_value("chat.text_size", size);
   st.space.set_value("chat.opacity", c.opacity);
   st.space.set_value("chat.times", c.times);
-  for (const char* key : {"chat.width", "chat.rows", "chat.opacity"}) {
+  for (const auto& [key, value] : {std::pair{"chat.size", c.size}, std::pair{"chat.width", c.width},
+                                   std::pair{"chat.rows", c.rows}, std::pair{"chat.opacity", c.opacity}}) {
     en::shell::SettingsEdit e;
     e.key = key;
     e.is_number = true;
-    e.number = key[5] == 'w' ? c.width : key[5] == 'r' ? c.rows : c.opacity;
+    e.number = value;
     st.edits[key] = std::move(e);
   }
   en::shell::SettingsEdit text;
@@ -773,13 +794,22 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
-  if (e.key == "offers.screen") {  // when the screen beside somebody shows (proposal 0024 §4), likewise
+  if (e.key == en::shell::kOffersKey) {  // when the screen beside somebody shows (proposal 0024 §4), likewise
     const auto at = std::ranges::find(en::shell::kOffersScreen, std::string_view(e.text));
     if (!e.is_text || at == en::shell::kOffersScreen.end()) {
       said("refused", LogLevel::Warn);
       return false;
     }
     st.offers_screen = static_cast<std::uint8_t>(at - en::shell::kOffersScreen.begin());
+    said("now");
+    return true;
+  }
+  if (e.key == en::shell::kOffersSizeKey) {  // ...and how large it is
+    if (!e.is_number || e.number < en::shell::kOffersSize.lo || e.number > en::shell::kOffersSize.hi) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    st.offers_size = static_cast<std::uint32_t>(e.number);
     said("now");
     return true;
   }
@@ -992,7 +1022,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
                           : banner_path ? GRACEUI_VIEW_GAME
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     options.closed = off_game;
-    options.talk = talk_shown(s);
+    options.does = does_shown(s);
     options.steps_only = steps_only;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
@@ -1058,7 +1088,8 @@ std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, c
   for (const en::proto::Chr& c : w->chars) {
     fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
     switch (core.pose_of(c)) {
-      case en::core::Pose::Stands: break;
+      case en::core::Pose::Stands:
+      case en::core::Pose::Free: break;
       case en::core::Pose::Ground: is.share = fl::kGround; break;
       case en::core::Pose::Seat: is.share = fl::kSeat; break;
       case en::core::Pose::Kneels: is.share = fl::kKneels; break;
@@ -1241,8 +1272,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (en::overlay::Surfaces* sf = o.surfaces()) {
       sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
       sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
-      sf->beside(static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen
-                                                                         : s.settings.offers_screen));
+      sf->beside(
+          static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen : s.settings.offers_screen),
+          space != nullptr ? space->offers_size : s.settings.offers_size);
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
@@ -1304,7 +1336,10 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       (void)o.answer_later(space->space);
       devkit_tiles(space->space, o, now);
       if (step.page_refused != GRACEUI_OK && step.page_refused != link->page_refused) {
-        log(Line("page").word("refused", "publish_or_answer").num("status", step.page_refused), LogLevel::Warn);
+        Line said("page");
+        said.word("refused", "publish_or_answer").num("status", step.page_refused);
+        if (!step.refused_topic.empty()) said.word("topic", step.refused_topic).num("bytes", step.refused_bytes);
+        log(said, LogLevel::Warn);
       }
       link->page_refused = step.page_refused;
     }
@@ -1331,6 +1366,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         log(Line("pictures").word("ended", capture_word(c.status)));
       }
     }
+#if EN_ANSWERS
+    for (const en::overlay::Overlay::Step::Tapped& t : step.tapped) answer_over(t.ticket, t.end);
+#endif
     if (step.portrait && *step.portrait < 32 && (link->portrait_told & (1u << *step.portrait)) == 0) {
       link->portrait_told |= 1u << *step.portrait;
       log(Line("portrait").word("shown", portrait_word(*step.portrait)));
@@ -1439,6 +1477,31 @@ void overlay_goods(Shell& s, WaresNew news) noexcept {
   });
 }
 
+#if EN_ANSWERS
+TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  GraceUiTapAnswer a{};
+  if (link == nullptr || link->lost || link->overlay->tap_list(action, key, a) != GRACEUI_OK) return {};
+  return {a.answer, a.ticket};
+}
+
+std::uint32_t overlay_hold_back(const Shell& s) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  GraceUiTapAnswer a{};
+  if (link == nullptr || link->lost || link->overlay->hold_back_player(a) != GRACEUI_OK) return kNoTaps;
+  return a.answer;
+}
+
+Holds overlay_holds(const Shell& s) noexcept {
+  const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
+  const en::overlay::Surfaces* const sf = link != nullptr && !link->lost ? link->overlay->surfaces() : nullptr;
+  if (sf == nullptr) return {};
+  const bool goods = sf->goods_holding();
+  // With Ctrl held, or a box opened with the pad, the mouse is the game's.
+  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse()), !goods && sf->turns()};
+}
+#endif
+
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept {
   std::vector<en::proto::UiEvent> out;
@@ -1497,14 +1560,19 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       }
     }
     if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->beside_shown() != link->beside_shown) {
-      // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; and how many places
-      // the reader has given it in this session, some thirty a second.
+      // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; how many places the
+      // reader has given it in this session, some thirty a second; and from how far and at what angle they are seen.
       link->beside_shown = sf->beside_shown();
       const auto n = s.stand.counts();
       Line l("beside");
       l.word("state", link->beside_shown ? "shown" : "gone");
       if (model.person) l.num("entries", model.person->entries.size()).flag("talking", model.person->talking);
-      log(l.num("placed", n.placed).num("refused", n.refused));
+      const auto v = s.stand.view();
+      log(l.num("placed", n.placed)
+              .num("refused", n.refused)
+              .num("camera_cm", v.cm)
+              .num("fov_tenths", v.tenths_deg)
+              .num("looks", sf->counts().looks));  // times the camera was turned with the mouse button, so far
     }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be

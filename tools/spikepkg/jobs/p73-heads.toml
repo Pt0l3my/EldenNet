@@ -1,0 +1,92 @@
+# Package 73's third job: where the head of three more bodies is (Engine's K1321): models 2010 (Blaidd), 4490 (Alexander)
+# and 4110 (Boc). Package 68's job once more, on other people: its two rows held in play, in all 6,086 looks of prealpha.20.
+# Reading alone. The search enters the one pointer (+0x3B0) behind which the bones of every body met so far lie. The head's
+# row is told by what turns after the player as they walk half round, and by what moves as the person speaks.
+# Places: the players' wiki, read 2026-12-27, a lead until the round shows them; Boc by his grace was met in round 56.
+schema = 1
+id = "p73-heads"
+what = "where the heads of Boc, Alexander and Blaidd are"
+
+[seek]
+points = true
+points_from = 0x3B0
+fields = ["talk_record.speaker", "talk_record.line", "speech_a.offer_kind", "menus.screen_state", "menus.open_kinds",
+          "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[step]]
+do = "Go to Boc, and stand in front of him"
+detail = "12 MINUTES, no fight; leave out whom you can't reach. WHO: Boc, the small demi-human tailor. WHERE: at the grace Coastal Cave, on the west coast of Limgrave, on the ground right beside it; or, once he has his needle, kneeling at a later grace such as Lake-Facing Cliffs. DON'T talk yet. His head in view, press Pause. Not there? Press for each of his rows."
+button = "I stand before Boc"
+expect = ["looks", "points:player"]
+
+[[step]]
+wait = 45
+title = "Stay before Boc, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Boc, and back"
+detail = "From his front walk slowly to one side of him, back past his front, then to the other side, and back to his front. About 30 seconds for the whole walk. Keep about one step away. When you stand before him again, his head in view, press Pause."
+button = "I walked round Boc and back"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Boc once"
+detail = "Press the talk key and let him speak. If a list opens, change nothing and leave it. When he is silent and no list is open, press Pause."
+button = "Boc has spoken"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Go to Alexander, and stand in front of him"
+detail = "WHO: Iron Fist Alexander, the great living jar. WHERE: at first stuck in a hole in the ground, in the north of Stormhill, west of the river: from the grace Saintsbridge go west and listen for his calls. Or where he is for your character by now. DON'T free him and don't talk yet. His whole top in view, press Pause. Not there? Press for each of his rows."
+button = "I stand before Alexander"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Alexander, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Alexander, and back"
+detail = "The same walk: one side, back past his front, the other side, and back to his front, about 30 seconds. When you stand before him again, press Pause."
+button = "I walked round Alexander"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Alexander once"
+detail = "Press the talk key and let him speak. If he asks something, any answer will do. When he is silent, press Pause."
+button = "Alexander has spoken"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Go to Blaidd, and stand in front of him"
+detail = "WHO: Blaidd, the tall swordsman with the head of a wolf. WHERE: at first on top of the Mistwood Ruins, in the Mistwood in east Limgrave; he jumps down when you use the gesture Finger Snap below him (Kale teaches it once you have heard the howl). Or where he is for your character by now. DON'T talk yet. His head in view, press Pause. Not there? Press for each row."
+button = "I stand before Blaidd"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Blaidd, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Blaidd, and back"
+detail = "The same walk: one side, back past his front, the other side, and back to his front, about 30 seconds. When you stand before him again, his head in view, press Pause."
+button = "I walked round Blaidd"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Blaidd once"
+detail = "Press the talk key and let him speak. When he is silent, press Pause."
+button = "Blaidd has spoken"
+expect = ["looks", "points:talker"]

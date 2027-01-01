@@ -448,7 +448,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 16}, path_of(exe))
+        return message({"t": "open", "v": 17}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -486,7 +486,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 16, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 17, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -673,19 +673,27 @@ def main():
         return [[0, 1, 900, True, 12, "lines"], [0, 2, 901, second is not None, second or 0, "list"], [0, 3, 902, True, 7, "calls"],
                 [0, 4, 903, fourth is not None, fourth or 0, "leaves"], [0, 99, 904, True, 0, "leaves"]]
 
-    mine, shop, box = "talk", [[2, 22, 100_500, 100_549, True]], ["list", True, None, 0]
-    choices = [lists(20, mine, 712_000_010, found=[box, ["box", False, 31, 0]], under=[[1, 0, 2]], opens=shop, needs=[3_443],
+    def mark(machine, state):
+        """Where a list is put up: FNV-1a over its machine's number and the state there, which none hands anything."""
+        h = 2_166_136_261
+        for byte in struct.pack("<qq", machine, state):
+            h = (h ^ byte) * 16_777_619 & 0xFFFFFFFF
+        return h
+
+    mine, shop, box = "talk", [[2, 22, 100_500, 100_549, True]], ["list", True, None, 0, mark(1, 1)]
+    choices = [lists(20, mine, 712_000_010, found=[box, ["box", False, 31, 0, mark(1, 4)]], under=[[1, 0, 2]], opens=shop, needs=[3_443],
                      rows=[*answer_rows(None, None), [1, 1, None, False, 0, "lines"], [1, 2, None, False, 0, "nothing"]],
                      asks=[[3, 16]], words="QuillonberryHärrow", entity=77, row=12, **here_),
                lists(21, mine, 712_000_010, on=[3_443], known=[(16, 1)], opens=shop, under=[[1, 0, 2]],
-                     found=[box, ["box", False, 31, 4]],
+                     found=[box, ["box", False, 31, 4, mark(1, 4)]],
                      rows=[*answer_rows(10, 14), [1, 1, None, True, 0, "lines"], [1, 2, None, True, 0, "nothing"]],
                      words="Fen?QuillonberryWestfennelHärrowMarrow \u2014 fen", talk=712_000_010),
                lists(22, "unknown", entity=78, row=12, **here_)]
     talk("a person's lists", opening(listed) + b"".join(q for q, _ in choices),
          [lambda fields, body: fields["t"] == "ready", *(w for _, w in choices)], 0)
     # Of the other game: a talk whose texts no table has, and somebody without a talk. And one without the menus' texts.
-    choices = [lists(20, mine, 712_000_010, found=[box], rows=[[0, 1, 900, True, 0, "lines"], [0, 2, 777, True, 0, "nothing"]],
+    choices = [lists(20, mine, 712_000_010, found=[["list", True, None, 0, mark(1, 2)]],
+                     rows=[[0, 1, 900, True, 0, "lines"], [0, 2, 777, True, 0, "nothing"]],
                      talk=712_000_010),
                lists(21, "silent", row=14, **here_)]
     talk("lists without words", start + b"".join(q for q, _ in choices), [ready, *(w for _, w in choices)], 0)
@@ -788,12 +796,12 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 16})
+    alone = message({"t": "no_game", "v": 17})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 16, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 17, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
@@ -844,9 +852,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 16})),
-            ("not a full path", message({"t": "open", "v": 16}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 16}, b"/a")),
+            ("no path", message({"t": "open", "v": 17})),
+            ("not a full path", message({"t": "open", "v": 17}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 17}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),

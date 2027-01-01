@@ -1,8 +1,10 @@
 #include "en/overlay/beside.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <nlohmann/json.hpp>
+#include <numbers>
 
 #include "en/overlay/barks.hpp"
 
@@ -38,15 +40,26 @@ bool unit(const std::array<float, 16>& m, std::size_t row, float (&out)[3]) noex
 
 }  // namespace
 
-bool shows(When when, const proto::PersonMenu& m, bool held) noexcept {
-  if (m.open) return when != When::Never;  // the player asked for what they sell
-  switch (when) {
-    case When::Near: return held || m.talking || m.at_hand;
-    case When::Talk: return held || m.talking;
-    case When::Key: return held;
-    case When::Never: return false;
+bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept {
+  if (when == When::Never || m.covered) return false;
+  if (m.open) return true;  // the player asked for what they sell
+  if (asked) return *asked;
+  return m.talking ? when != When::Key : when == When::Near && m.at_hand;
+}
+
+void Asked::look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept {
+  here_ = m.has_value();
+  if (here_ && m->body != who_) {
+    who_ = m->body;
+    asked_.reset();
+  } else if (now >= seen_ms_ + kGoneMs) {
+    asked_.reset();
   }
-  return false;
+  if (here_) seen_ms_ = now;
+}
+
+void Asked::press(bool shown) noexcept {
+  if (here_) asked_ = !shown;
 }
 
 std::string list_of(const proto::PersonMenu& m) {
@@ -56,6 +69,22 @@ std::string list_of(const proto::PersonMenu& m) {
   }
   const nlohmann::json list = {{"title", within(m.name, kTitleChars)}, {"rows", std::move(rows)}, {"back", false}};
   return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+
+std::string to_buy(std::string_view goods) {
+  constexpr std::string_view kLook = "\"choose\":false", kPress = "\"press\":\"Buy in the shop\"";
+  std::string out(goods);
+  const std::size_t at = out.find(kLook);
+  if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;
+  return out.replace(at, kLook.size(), kPress);
+}
+
+std::optional<std::uint32_t> good_of(std::string_view row) noexcept {
+  if (!row.starts_with('g')) return std::nullopt;
+  std::uint32_t n = 0;
+  const char* const end = row.data() + row.size();
+  const auto [to, no] = std::from_chars(row.data() + 1, end, n);
+  return no == std::errc{} && to == end ? std::optional(n) : std::nullopt;
 }
 
 std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept {
@@ -77,6 +106,7 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   p.world_up[1] = 1.0f;
   p.beside_height = who.tall_m > 0.0f ? who.tall_m : kTallM;
   p.beside_radius = p.beside_height > kLargeM ? p.beside_height * kWideShare : 0.0f;
+  p.object_size = who.scale;  // as large as they are, and smaller with them (D539); an older GraceUI passes it over
   return p;
 }
 
@@ -90,6 +120,12 @@ bool Stand::put(const proto::RenderFeed& feed, const Who& w) noexcept {
   if (to == nullptr) return false;
   const std::optional<GraceUiPlace> p = place_of(feed, w);
   if (!p) return false;
+  const float far_m = std::hypot(p->beside[0] - p->camera[0], p->beside[1] - p->camera[1], p->beside[2] - p->camera[2]);
+  if (far_m < 1000.0f) cm_.store(static_cast<std::uint32_t>(far_m * 100.0f), std::memory_order_relaxed);
+  if (p->fov_y > 0.0f && p->fov_y < 4.0f) {
+    tenths_deg_.store(static_cast<std::uint32_t>(p->fov_y * 1800.0f / std::numbers::pi_v<float> + 0.5f),
+                      std::memory_order_relaxed);
+  }
   const bool taken = to(me_, w.panel, &*p) == GRACEUI_OK;
   (taken ? placed_ : refused_).fetch_add(1, std::memory_order_relaxed);
   return taken;
