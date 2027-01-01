@@ -67,7 +67,8 @@ and they tell you that there is a choice to make. **Esc** puts the box away, to 
 The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
 and an entry such as selling opens its page when you click it or ask for it. There you buy and sell as ever.
 
-GraceUI asks you to allow those keys first. Nothing is ever pressed on a page of goods.
+Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**. Nothing is ever pressed
+on a page of goods.
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.

@@ -13,9 +13,17 @@ what = "The screen beside them, and buying and selling"
 [[step]]
 title = "Your test character, and the switch"
 where = "Limgrave, the grace Church of Elleh, with a character you made for tests. Then the menu, F5: Settings, Interface."
-do = "Load the test character. In the menu turn on Answer the game's lists and questions in your own words. GraceUI asks whether EldenNet may press keys for you: allow it. From now on EldenNet can press the game's own keys in a talk, as if you had. The worst we expect: a wrong entry is chosen, or a talk stays open. The way out: press the keys yourself, they always come first; or turn the switch off."
+do = "Load the test character. In the menu turn on Answer the game's lists and questions in your own words. With it, EldenNet can press the game's own keys in a talk, as if you had. The worst we expect: a wrong entry is chosen, or a talk stays open. The way out: press the keys yourself, they always come first; or turn the switch off."
 should = "The switch is gold and says On."
 button = "It is on"
+minutes = 1
+
+[[step]]
+title = "And GraceUI's own yes"
+where = "The menu, F5: GraceUI, Installed mods. The part called The game's lists is further down."
+do = "In EldenNet's row, turn the switch on. Without it GraceUI refuses every key that EldenNet would press. It is off until you say so, for every mod."
+should = "The row says: up, down, choose, Talk, and Allowed."
+button = "Allowed"
 minutes = 1
 
 [[step]]
@@ -60,7 +68,7 @@ minutes = 1
 
 [[step]]
 title = "Buy in the shop"
-where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen. You need 100 runes or so; step 8 first if you have none."
+where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods on the screen. You need 100 runes or so; sell something first, two steps on, if you have none."
 do = "Click a thing once, look at its words, and press Buy in the shop. Then take your hands off the keys for three seconds. When the game's own shop is open, buy one cheap thing there yourself."
 should = "The game's talk opens, its entry for buying is chosen for you, and the game's own shop stands open. EldenNet buys nothing by itself."
 button = "The shop opened"
