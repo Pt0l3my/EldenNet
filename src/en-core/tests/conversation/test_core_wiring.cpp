@@ -476,13 +476,15 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   CHECK(o.ui.person->entries == std::vector<std::string>{"See the lamps", "Ask after the ford"});
   CHECK_FALSE(o.ui.person->talking);
   CHECK_FALSE(o.ui.person->at_hand);  // the game offers nothing with them
-  // While the game's own list or question is up, ours is not there; and it comes back once that one is gone.
-  for (const bool up : {true, false}) {
+  // While the game's own list or question is up, ours is not there. It comes back once that one is gone and the talk with
+  // it, a second later: most often their next line follows at once.
+  for (const int step : {0, 1, 2, 3, 4, 5}) {
     s.t += 250;
     proto::WorldSnapshot w = with_keeper(test::world(s.t));
-    w.ui.talk_window = up;
+    w.ui.talk_window = step < 2;
     o = s.feed(in(w));
-    CHECK(o.ui.person.has_value() == !up);
+    CAPTURE(step);
+    CHECK(o.ui.person.has_value() == (step == 5));
   }
   CHECK_FALSE(o.ui.person->covered);
   const auto tracks = std::ranges::find_if(o.game, [](const proto::GameCommand& c) {
