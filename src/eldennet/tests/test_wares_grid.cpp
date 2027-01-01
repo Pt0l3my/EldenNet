@@ -345,6 +345,12 @@ TEST_CASE("wares: in a tab the goods go by the game's number, where their kind c
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].odd == 1);
   CHECK(notes[0].bare == 1);
+  SUBCASE("found out, and taken back") {
+    s.w.ordered(goods);
+    CHECK(rows() == game);
+    s.w.ordered(weapons);
+    CHECK(rows() == shop);
+  }
   SUBCASE("found out before they are shown") {
     s.w.ordered(goods);
     CHECK(rows() == game);  // those of one number, and those with none, as the shop has them; the last behind

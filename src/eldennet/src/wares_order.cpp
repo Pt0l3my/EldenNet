@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <limits>
 #include <tuple>
+#include <utility>
 
 namespace en::shell {
 
@@ -19,6 +20,8 @@ std::optional<std::uint32_t> number_at(const std::vector<std::byte>& bytes, std:
   for (std::size_t i = 4; i-- > 0;) n = n << 8 | std::to_integer<std::uint32_t>(bytes[at + i]);
   return n == 0 || n > 0x7FFF'FFFF ? std::nullopt : std::optional(n);
 }
+
+constexpr std::uint32_t kApartLeast = 4;  // different bytes, or it is no more than a flag
 
 // At least half the way from what chance gives to each sort in one stretch, for a sort may stand in two or three places;
 // and only where chance would show. Of 150,000 tables made by chance 3 passed; of 3,000 with each of 14 sorts in two
@@ -85,7 +88,8 @@ WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
 void WaresOrder::gather() {
   const std::uint32_t at = *places_[kind_];
   notes_.push_back(look(at, true));
-  if (notes_.back().holds) {
+  const bool held = notes_.back().holds;
+  if (held) {
     held_.push_back(static_cast<ItemKind>(kind_));
     ++kinds_;
     for (const Row& r : rows_) {
@@ -103,7 +107,45 @@ void WaresOrder::gather() {
   }
   std::ranges::stable_sort(others, {}, [](const Note& n) { return std::tuple(n.runs - n.sorts, n.rows - n.held, n.held - n.numbers); });
   if (others.size() > kOrderTold) others.resize(kOrderTold);
+  if (held) {
+    apart(at, bytes);
+  } else if (!others.empty()) {
+    apart(others.front().place, bytes);
+  }
   notes_.insert(notes_.end(), others.begin(), others.end());
+}
+
+// The kind is put in order as its goods are, tab after tab and by the number; then each byte of the rows is looked at in turn.
+// One that has nothing to do with it changes as often as chance has it, a flag has too few values to tell anything, and the
+// low byte of a number that differs from thing to thing has too many.
+void WaresOrder::apart(std::uint32_t by, std::size_t bytes) {
+  struct Stands {
+    std::uint32_t tab = 0, number = 0;
+    const Row* row = nullptr;
+    std::uint32_t at = 0;
+  };
+  std::vector<Stands> of;
+  for (const Row& r : rows_) {
+    const auto number = number_at(r.bytes, by);
+    if (number && r.tab) of.push_back({static_cast<std::uint32_t>(*r.tab), *number, &r});
+  }
+  const auto where = [](const Stands& s) { return std::pair(s.tab, s.number); };
+  std::ranges::sort(of, {}, where);
+  for (std::size_t i = 1; i < of.size(); ++i) of[i].at = of[i - 1].at + (where(of[i]) != where(of[i - 1]) ? 1 : 0);
+  std::vector<Apart> found;
+  std::vector<Numbered> with;
+  for (std::uint32_t place = 0; place < bytes; ++place) {
+    if (place - by < 4) continue;  // the number itself
+    with.clear();
+    for (const Stands& s : of) with.push_back({s.at, std::to_integer<std::uint32_t>(s.row->bytes[place]), s.row->row});
+    Note n;
+    count(with, n);
+    if (n.sorts < kApartLeast || n.chance < n.sorts + 16 || (n.runs - n.sorts) * 8 > n.chance - n.sorts) continue;
+    found.push_back({static_cast<ItemKind>(kind_), by, place, n.held, n.sorts, n.runs, n.chance});
+  }
+  std::ranges::stable_sort(found, {}, [](const Apart& a) { return std::tuple(a.runs - a.sorts, ~a.sorts); });
+  if (found.size() > kApartTold) found.resize(kApartTold);
+  aparts_.insert(aparts_.end(), found.begin(), found.end());
 }
 
 void WaresOrder::finish() {

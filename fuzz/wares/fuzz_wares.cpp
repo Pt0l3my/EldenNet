@@ -384,7 +384,8 @@ void order(In in) {
   for (auto& p : places) {
     if (const std::uint32_t at = in.byte(); at % 3 != 0) p = at;
   }
-  WaresOrder o(places, in.byte() % 2 == 0);
+  const bool search = in.byte() % 2 == 0;
+  WaresOrder o(places, search);
   std::size_t own = 0, held = 0;
   bool across = false;
   for (std::size_t turn = 0;; ++turn) {
@@ -398,6 +399,12 @@ void order(In in) {
       if (n.own && !places[static_cast<std::size_t>(n.thing)]) fail("a kind that has no place");
       own += n.own ? 1 : 0;
       held += n.own && n.holds ? 1 : 0;
+    }
+    const auto aparts = o.aparts();
+    if (aparts.size() > kApartTold || (!aparts.empty() && !search)) fail("bytes looked for that aren't asked for");
+    for (const auto& a : aparts) {
+      if (a.sorts > a.runs || a.runs > a.rows || a.chance > a.rows) fail("more of a byte's than there are");
+      if (a.place >= a.by && a.place - a.by < 4) fail("the number told as what stands beside it");
     }
     for (const proto::ItemKind k : o.held()) {
       if (!places[static_cast<std::size_t>(k)] || held-- == 0) fail("a kind in order that isn't");

@@ -95,6 +95,11 @@ void write(const WaresOrder::Note& n) {
   log(l);
 }
 
+void write(const WaresOrder::Apart& a) {
+  log(Line("wares").word("what", "apart").word("of", kKinds[static_cast<std::size_t>(a.thing)]).num("by", a.by)
+          .num("place", a.place).num("rows", a.rows).num("sorts", a.sorts).num("runs", a.runs).num("chance", a.chance));
+}
+
 // The tabs by their places: the first is 1.
 void write(const WaresOrder::Across& a) {
   Line l("wares");
@@ -119,6 +124,7 @@ void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
   if (auto a = g_order->ask()) (void)s.wares_asks.try_push(*a);
   for (const en::proto::ItemKind k : g_order->held()) g_ordered[static_cast<std::size_t>(k)] = true;
   for (const auto& n : g_order->notes()) write(n);
+  for (const auto& a : g_order->aparts()) write(a);
   if (const auto a = g_order->across()) write(*a);
 }
 
