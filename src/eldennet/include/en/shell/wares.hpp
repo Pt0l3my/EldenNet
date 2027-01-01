@@ -36,6 +36,10 @@ inline constexpr std::uint64_t kWaresSheetMs = 500;
 inline constexpr std::uint32_t kWaresCell = 128;        // a cell's side in pixels
 inline constexpr std::size_t kWaresNote = 400;          // characters of a good's words, likewise
 inline constexpr std::size_t kWaresBytes = 65'536;      // of a body
+inline constexpr std::size_t kWaresRows = 200;          // and its rows
+inline constexpr std::size_t kWaresTabs = 24;           // and its tabs
+inline constexpr std::size_t kWaresCells = 256;         // of a sheet: 2,048 pixels either way
+inline constexpr std::size_t kWaresKept = 512;          // pictures kept beside the sheet's, while the goods are shown
 
 // The reader's answer to a picture's question (dk::messages::SmallDrawn's).
 struct WarePicture {
@@ -69,6 +73,11 @@ class Wares {
     std::uint32_t set = 1;             // how many come at once
     std::optional<std::uint32_t> icon;
     std::optional<std::uint32_t> order;  // the game's number that LIKELY puts it among others of its kind, the lower first
+    // Of the player's own goods (own_goods.hpp), whose `row` is the thing's own number and whose price is what it sells for.
+    std::uint32_t at = 0;              // its place in the list that they were read from
+    std::uint32_t many = 0;            // how many the player has; 0: a merchant's good
+    std::uint32_t level = 0;           // how often it was made stronger
+    bool worn = false;
 
     friend bool operator==(const Good&, const Good&) = default;
   };
@@ -98,11 +107,16 @@ class Wares {
     std::uint32_t words = 0, pictures = 0, blank = 0;  // of "shown": come so far; and numbers that no picture has
     std::uint32_t turns = 0;            // likewise: how often the player went to another tab
     std::uint32_t ms = 0;               // since it was asked for; of "shown", for how long it was
+    bool own = false;                   // the player's own goods, `asked` how many they have
     bool more = false;                  // the shop has more than are told
   };
 
   // Another shop than the one before lets go of all of that one's. `title` stands over the goods: whose they are.
   void open(std::uint32_t first, std::uint32_t last, std::string title, std::uint64_t now_ms);
+  // The player's own goods instead of a shop's. They are read elsewhere (own_goods.hpp) and told here as they come in:
+  // `carried` is how many things the player has, and `whole` whether all that is to be known of them is.
+  void open_own(std::string title, std::uint64_t now_ms);
+  void own(std::vector<Good> goods, std::size_t carried, bool whole, std::uint64_t now_ms);
   void show(bool shown, std::uint64_t now_ms);
   void close(std::uint64_t now_ms);
   [[nodiscard]] bool is_open() const noexcept { return open_; }
@@ -132,7 +146,7 @@ class Wares {
   [[nodiscard]] const std::vector<Good>& goods() const noexcept { return goods_; }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
 
-  static constexpr std::string_view kAll = "all";  // the first tab
+  static constexpr std::string_view kAll = "all";  // the first tab; of more goods than one list holds there is none
 
  private:
   enum class Asked : std::uint8_t { Nothing, Goods, Words };
@@ -148,6 +162,11 @@ class Wares {
     bool on_sheet = false;
     WarePicture picture;
   };
+  // A tab and the goods under it.
+  struct Page {
+    std::string id, label;
+    std::vector<const Good*> goods;
+  };
   void look(std::uint64_t now_ms);
   void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
   void put_in_order(std::vector<Good>& goods) const;
@@ -157,15 +176,18 @@ class Wares {
   void make_sheet();
   void make_body();
   void forget_shown();
-  // Those of a tab, by its id.
-  [[nodiscard]] std::vector<const Good*> under(std::string_view tab) const;
-  // The open tab's goods first, and then all of them.
+  // The tabs as they are now, one at least. A merchant's open one is always among them.
+  [[nodiscard]] std::vector<Page> pages() const;
+  void stay_on_a_tab();  // of the player's own goods: where the open one is gone, and while nobody has turned yet
+  // The goods in the order that their words and pictures are wanted: the open tab's first, and then the others'.
   [[nodiscard]] std::vector<const Good*> by_turn() const;
   [[nodiscard]] const Words* words_of(const Good& good) const;
   [[nodiscard]] Note note(std::string_view what) const;
   std::uint32_t next_ref() noexcept { return ++ref_ == 0 ? ++ref_ : ref_; }
 
   bool open_ = false, shown_ = false;
+  bool own_ = false, whole_ = false;  // the player's own, and all that is to be known of them is
+  std::size_t carried_ = 0;
   std::uint32_t first_ = 0, last_ = 0;
   std::string title_;
   std::uint64_t opened_ms_ = 0, shown_ms_ = 0, now_ms_ = 0;
@@ -188,6 +210,7 @@ class Wares {
   Words word_;                    // being read
 
   std::vector<Cell> cells_;
+  std::vector<Cell> kept_;        // pictures of goods that the sheet has no room for now, the oldest first
   std::uint32_t across_ = 0;      // of the sheet
   std::uint32_t picture_ref_ = 0;  // of the one asked for; 0: none
   std::optional<PictureAsk> picture_ask_;

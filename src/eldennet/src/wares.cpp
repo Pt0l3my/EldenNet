@@ -84,6 +84,16 @@ std::string figure(std::uint64_t n) {
   return out;
 }
 
+// The kind of a tab: a kind with more goods than one list holds has tabs of its own for the rest, "weapons_2" and so on.
+std::string_view kind_of(std::string_view tab) noexcept { return tab.substr(0, tab.find('_')); }
+
+template <class In, class Id>
+bool there_is(const In& in, std::string_view id, Id of) {
+  return std::ranges::any_of(in, [&](const auto& one) { return one.*of == id; });
+}
+
+constexpr std::string_view kOthers = "others";  // of no kind that is known, where there is no tab for all
+
 bool starts_character(char c) noexcept { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }
 
 }  // namespace
@@ -123,7 +133,7 @@ std::uint32_t ware_sold(std::uint8_t flags, std::uint32_t amount) noexcept {
 }
 
 void Wares::open(std::uint32_t first, std::uint32_t last, std::string title, std::uint64_t now_ms) {
-  if (open_ && first == first_ && last == last_) {
+  if (open_ && !own_ && first == first_ && last == last_) {
     if (title != title_) {
       title_ = std::move(title);
       body_new_ = true;
@@ -137,6 +147,36 @@ void Wares::open(std::uint32_t first, std::uint32_t last, std::string title, std
   title_ = std::move(title);
   opened_ms_ = looked_ms_ = now_ms;
   look(now_ms);
+}
+
+void Wares::open_own(std::string title, std::uint64_t now_ms) {
+  if (open_ && own_) {
+    if (title != title_) {
+      title_ = std::move(title);
+      body_new_ = true;
+    }
+    return;
+  }
+  close(now_ms);
+  open_ = own_ = true;
+  title_ = std::move(title);
+  opened_ms_ = looked_ms_ = now_ms;
+}
+
+void Wares::own(std::vector<Good> goods, std::size_t carried, bool whole, std::uint64_t now_ms) {
+  if (!open_ || !own_) return;
+  now_ms_ = now_ms;
+  if (whole != whole_ || carried != carried_) body_new_ = true;
+  whole_ = whole;
+  carried_ = carried;
+  put_in_order(goods);
+  const bool changed = goods != goods_;
+  goods_ = std::move(goods);
+  if (!std::exchange(known_, true)) body_now_ = true;
+  stay_on_a_tab();
+  if (!changed) return;
+  body_new_ = true;
+  if (shown_) place_cells();
 }
 
 void Wares::look(std::uint64_t now_ms) {
@@ -166,6 +206,7 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
   shown_ms_ = now_ms;
   tab_ = std::string(kAll);
   turns_ = 0;
+  stay_on_a_tab();
   body_new_ = body_now_ = true;
   place_cells();
 }
@@ -180,6 +221,7 @@ void Wares::forget_shown() {
   words_.clear();
   word_ = {};
   cells_.clear();
+  kept_.clear();
   across_ = 0;
   picture_ref_ = 0;
   picture_ask_.reset();
@@ -201,13 +243,16 @@ void Wares::close(std::uint64_t now_ms) {
   coming_.clear();
   goods_.clear();
   title_.clear();
-  known_ = unread_ = false;
+  known_ = unread_ = own_ = whole_ = false;
+  carried_ = 0;
+  counts_ = {};
 }
 
 Wares::Note Wares::note(std::string_view what) const {
   Note n = counts_;
   n.what = what;
-  n.asked = last_ - first_ + 1;
+  n.own = own_;
+  n.asked = own_ ? static_cast<std::uint32_t>(carried_) : last_ - first_ + 1;
   n.held = static_cast<std::uint32_t>(goods_.size());
   std::vector<std::uint32_t> icons;
   for (const Good& g : goods_) {
@@ -251,7 +296,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   }
   if (!*told.offered) return;
   Good g;
-  g.row = told.row;
+  g.row = g.at = told.row;
   g.thing = told.thing;
   g.tab = told.tab;
   g.number = told.number;
@@ -283,12 +328,13 @@ void Wares::ordered(const Kinds& kinds) {
 // Kind after kind, whatever shelf each stands on: in the order of the inventory's own tabs (kTabs), which a merchant's page
 // of the game goes by too, arrows before shields and notes last (the first merchant's, seen in play on 2027-01-01). What
 // has no kind stands at the end. In a kind by the game's number, where that can be told to be one to sort by; what has
-// none then stands behind, and all the rest by the shop's rows, whatever order they stood in before.
+// none then stands behind, and all the rest by the shop's rows, or as the player's own were told, whatever order they
+// stood in before.
 void Wares::put_in_order(std::vector<Good>& goods) const {
   std::ranges::sort(goods, {}, [&](const Good& g) {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
     return std::tuple(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
-                      by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.row);
+                      by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.at);
   });
 }
 
@@ -319,17 +365,50 @@ void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
 }
 
 // A cell for each picture that the goods have. Those that have one keep it; where there is no room for the new ones the
-// sheet is laid out anew.
+// sheet is laid out anew. All pictures of a shop find room on one sheet. Those of the player's own goods may not: then it
+// has the open tab's alone, and one for the sign of each other tab.
 void Wares::place_cells() {
   if (!known_) return;
-  for (const Good& g : goods_) {
-    if (g.icon && std::ranges::find(cells_, *g.icon, &Cell::icon) == cells_.end()) {
+  std::vector<std::uint32_t> icons;  // without a cell, each once
+  const auto wanted = [&](const Good& g, bool anew) {
+    if (!g.icon || std::ranges::find(icons, *g.icon) != icons.end()) return;
+    if (anew || std::ranges::find(cells_, *g.icon, &Cell::icon) == cells_.end()) icons.push_back(*g.icon);
+  };
+  const auto look_at = [&](bool anew) {
+    icons.clear();
+    if (own_) {
+      for (const Good* g : by_turn()) wanted(*g, anew);
+    } else {
+      for (const Good& g : goods_) wanted(g, anew);
+    }
+  };
+  look_at(false);
+  if (icons.empty() && across_ != 0) return;
+  const bool anew = cells_.size() + icons.size() > kWaresCells;
+  if (anew) {
+    look_at(true);
+    for (Cell& c : cells_) {
+      if (c.state != Cell::State::Wanted) kept_.push_back(std::move(c));
+    }
+    cells_.clear();
+  }
+  for (const std::uint32_t icon : icons) {
+    const auto kept = std::ranges::find(kept_, icon, &Cell::icon);
+    if (kept != kept_.end()) {
+      cells_.push_back(std::move(*kept));
+      cells_.back().on_sheet = false;
+      kept_.erase(kept);
+      sheet_new_ = true;
+    } else {
       cells_.emplace_back();
-      cells_.back().icon = *g.icon;
+      cells_.back().icon = icon;
     }
   }
+  if (kept_.size() > kWaresKept) kept_.erase(kept_.begin(), kept_.end() - static_cast<std::ptrdiff_t>(kWaresKept));
+  // A picture that is under way for a cell which is no longer there is asked for anew when it is wanted again.
+  std::erase_if(kept_, [](const Cell& c) { return c.state == Cell::State::Asked; });
   const auto across = static_cast<std::uint32_t>(std::ceil(std::sqrt(static_cast<double>(cells_.size()))));
-  if (across_ != 0 && across <= across_) return;
+  if (!anew && across_ != 0 && across <= across_) return;
   if (across_ != 0 && sheet_given_) {  // the numbers mean other cells now: the one before goes first
     sheet_ = WareSheet{};
     sheet_given_ = false;
@@ -362,24 +441,79 @@ void Wares::held(std::optional<std::uint32_t> runes) {
 }
 
 void Wares::turn(std::string_view tab) {
-  if (tab == tab_ || (tab != kAll && std::ranges::find(kShelves, tab, &ShelfWords::id) == kShelves.end())) return;
+  if (tab == tab_) return;
+  const bool there = own_ ? there_is(pages(), tab, &Page::id)
+                          : tab == kAll || there_is(kShelves, tab, &ShelfWords::id);
+  if (!there) return;
   tab_ = std::string(tab);
   ++turns_;
   body_new_ = body_now_ = true;
+  if (own_) place_cells();
 }
 
-std::vector<const Wares::Good*> Wares::under(std::string_view tab) const {
-  std::vector<const Good*> out;
+std::vector<Wares::Page> Wares::pages() const {
+  std::array<std::vector<const Good*>, kShelves.size()> on;
+  std::vector<const Good*> all, others;
   for (const Good& g : goods_) {
-    const ShelfWords* s = shelf_of(g);
-    if (tab == kAll || (s != nullptr && s->id == tab)) out.push_back(&g);
+    const ShelfWords* const s = shelf_of(g);
+    (s != nullptr ? on[static_cast<std::size_t>(s->shelf)] : others).push_back(&g);
+    all.push_back(&g);
   }
+  std::vector<Page> out;
+  const bool together = !own_ || carried_ <= kWaresRows;
+  if (together) out.push_back({std::string(kAll), "All goods", std::move(all)});
+  const auto add = [&](std::string_view id, std::string_view label, const std::vector<const Good*>& there) {
+    for (std::size_t from = 0, n = 1; from == 0 || from < there.size(); from += kWaresRows, ++n) {
+      Page p{std::string(id), std::string(label), {}};
+      if (n != 1) {
+        p.id += "_" + std::to_string(n);
+        p.label += " " + std::to_string(n);
+      }
+      p.goods.assign(there.begin() + static_cast<std::ptrdiff_t>(from),
+                     there.begin() + static_cast<std::ptrdiff_t>(std::min(there.size(), from + kWaresRows)));
+      out.push_back(std::move(p));
+    }
+  };
+  for (const ShelfWords& t : kShelves) {
+    const std::vector<const Good*>& there = on[static_cast<std::size_t>(t.shelf)];
+    // Only what holds something, and the open one, whose last good may have gone while the player looks at it. With all
+    // of it on one shelf there is nothing to turn to.
+    if (t.id != kind_of(tab_) && (there.empty() || (together && there.size() == goods_.size()))) continue;
+    add(t.id, t.label, there);
+  }
+  if (!together && !others.empty()) add(kOthers, "Other things", others);
+  if (out.empty()) out.push_back({std::string(kAll), "All goods", {}});
   return out;
 }
 
+void Wares::stay_on_a_tab() {
+  if (!own_) return;
+  const std::vector<Page> there = pages();
+  if (turns_ != 0) {
+    if (there_is(there, tab_, &Page::id)) return;
+    // The last of its kind that is left.
+    const auto of_kind = std::find_if(there.rbegin(), there.rend(), [&](const Page& p) { return kind_of(p.id) == kind_of(tab_); });
+    if (of_kind != there.rend()) {
+      tab_ = of_kind->id;
+      return;
+    }
+  }
+  tab_ = there.front().id;
+}
+
 std::vector<const Wares::Good*> Wares::by_turn() const {
-  std::vector<const Good*> out = under(tab_);
-  if (tab_ != kAll) std::ranges::copy(under(kAll), std::back_inserter(out));
+  std::vector<Page> there = pages();
+  const auto open = std::ranges::find(there, tab_, &Page::id);
+  std::vector<const Good*> out;
+  if (open != there.end()) out = open->goods;
+  if (!own_) {
+    if (tab_ != kAll) std::ranges::copy(there.front().goods, std::back_inserter(out));
+    return out;
+  }
+  for (const Page& p : there) {  // the sign of each other tab
+    const auto first = std::ranges::find_if(p.goods, [](const Good* g) { return g->icon.has_value(); });
+    if (p.id != tab_ && first != p.goods.end()) out.push_back(*first);
+  }
   return out;
 }
 
@@ -450,40 +584,48 @@ void Wares::make_body() {
     if (c == cells_.end() || !c->on_sheet) return std::nullopt;
     return static_cast<std::size_t>(c - cells_.begin());
   };
-  json at = {{"title", cut_words(title_.empty() ? std::string_view("Wares") : std::string_view(title_), 80)},
+  const std::string_view plain = own_ ? "Your goods" : "Wares";
+  json at = {{"title", cut_words(title_.empty() ? plain : std::string_view(title_), 80)},
              {"layout", "grid"},
              {"choose", false},  // to look at: nothing is bought by it (O285), and the foot doesn't promise it
-             {"empty", !known_ ? (unread_ ? "The goods can't be read." : "Looking...")
-                       : tab_ == kAll ? "Nothing for sale now."
-                                      : "Nothing of this kind."}};
+             {"empty", !known_ || (own_ && !whole_) ? (unread_ ? "The goods can't be read." : "Looking...")
+                       : tab_ != kAll ? "Nothing of this kind."
+                       : own_         ? "You have nothing to sell."
+                                      : "Nothing for sale now."}};
   if (runes_) at["note"] = figure(*runes_);
   at["tab"] = tab_;
-  json& tabs = at["tabs"] = json::array({{{"id", kAll}, {"label", "All goods"}}});
-  for (const ShelfWords& t : kShelves) {
-    const std::vector<const Good*> there = under(t.id);
-    // Only what holds something, and the open one, whose last good may have gone while the player looks at it. With all
-    // of it on one shelf there is nothing to turn to.
-    if (t.id != tab_ && (there.empty() || there.size() == goods_.size())) continue;
-    json one = {{"id", t.id}, {"label", t.label}};
-    for (const Good* g : there) {  // its sign is the first of its goods with a picture
+  json& tabs = at["tabs"] = json::array();
+  std::vector<const Good*> here;
+  for (Page& p : pages()) {
+    json one = {{"id", p.id}, {"label", p.label}};
+    for (const Good* g : p.goods) {  // its sign is the first of its goods with a picture
+      if (p.id == kAll) break;
       if (const auto cell = cell_of(*g)) {
         one["picture"] = *cell;
         break;
       }
     }
     tabs.push_back(std::move(one));
+    if (p.id == tab_) here = std::move(p.goods);
   }
   json& rows = at["rows"] = json::array();
-  for (const Good* g : under(tab_)) {
-    json row = {{"id", "g" + std::to_string(g->row)},
-                {"label", cut_words(g->set > 1 ? g->name + " (" + std::to_string(g->set) + ")" : g->name, 200)}};
+  for (const Good* g : here) {
+    std::string name = g->name;
+    if (g->level != 0) name += " +" + std::to_string(g->level);
+    if (g->set > 1) name += " (" + std::to_string(g->set) + ")";
+    json row = {{"id", "g" + std::to_string(g->row)}, {"label", cut_words(name, 200)}};
     if (g->price >= 0 && g->runes) {
       row["value"] = figure(static_cast<std::uint32_t>(g->price));
-      if (runes_ && static_cast<std::uint32_t>(g->price) > *runes_) row["dear"] = true;
+      if (!own_ && runes_ && static_cast<std::uint32_t>(g->price) > *runes_) row["dear"] = true;
     }
+    if (g->many > 1) row["value_note"] = std::to_string(g->many);
     if (g->left) row["value_note"] = std::to_string(*g->left);
     if (g->tab) row["kind"] = kTabs[static_cast<std::size_t>(*g->tab)].one;
-    if (!g->runes) row["facts"] = json::array({{{"label", "Paid with"}, {"value", "something else than runes"}}});
+    json facts = json::array();
+    if (!g->runes) facts.push_back({{"label", "Paid with"}, {"value", "something else than runes"}});
+    if (g->worn) facts.push_back({{"label", "In use"}, {"value", "now"}});
+    if (own_ && g->price < 0) facts.push_back({{"label", "Sells for"}, {"value", "not known"}});
+    if (!facts.empty()) row["facts"] = std::move(facts);
     if (const auto cell = cell_of(*g)) row["picture"] = *cell;
     if (const Words* w = words_of(*g)) {
       std::string note = cut_words(w->brief.empty() ? w->full : w->brief, kWaresNote);
@@ -524,9 +666,9 @@ void Wares::tick(std::uint64_t now_ms) {
     looked_ms_ = now_ms - kWaresLookMs;
   }
   if (asked_ == Asked::Nothing) {
-    if ((shown_ || (!known_ && !unread_)) && now_ms - looked_ms_ >= kWaresLookMs) {
+    if (!own_ && (shown_ || (!known_ && !unread_)) && now_ms - looked_ms_ >= kWaresLookMs) {
       look(now_ms);
-    } else if (shown_ && known_) {
+    } else if (shown_ && known_ && (!own_ || whole_)) {  // the player's own names go first
       next_words(now_ms);
     }
   }

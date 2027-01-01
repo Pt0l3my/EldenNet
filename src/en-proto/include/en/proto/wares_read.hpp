@@ -22,6 +22,7 @@ inline constexpr std::size_t kWaresMost = 200;   // goods of one shop told: as m
 inline constexpr std::size_t kWareSoldBits = 8;  // flags read from the one that counts what is sold
 
 inline constexpr std::size_t kWareRow = 704;     // bytes of a thing's own row, at most
+inline constexpr std::size_t kWareThings = 32;  // things of one ask, at most
 
 // Where a good stands in a shop's window, in the window's order (LIKELY that of what the player carries): by its kind, and
 // finer where the layout can tell (gal's WaresLayout). The names are EldenNet's.
@@ -50,20 +51,32 @@ inline constexpr std::array<std::string_view, 18> kWareTabs{
     "ranged", "ammunition", "shields", "head", "body", "hands", "legs", "talismans", "notes"};  // in the layout and the log
 [[nodiscard]] constexpr std::string_view to_string(WareTab t) noexcept { return kWareTabs[static_cast<std::size_t>(t)]; }
 
+// A thing by its own number, whoever has it.
+struct WareThing {
+  ItemKind kind = ItemKind::Goods;
+  std::uint32_t number = 0;
+
+  friend constexpr bool operator==(const WareThing&, const WareThing&) = default;
+};
+
 struct WaresAsk {
   // Rows: the bytes of a kind's own rows, for a probe build that finds out what stands where (eldennet's wares_census).
-  enum class Kind : std::uint8_t { Goods, Words, Rows };
+  // Things: what there is to tell of each of them, in no shop.
+  enum class Kind : std::uint8_t { Goods, Words, Rows, Things };
   std::uint32_t ref = 0;
   Kind kind = Kind::Goods;
   std::uint32_t first = 0, last = 0;  // of Goods: the shop's rows, both in it; of Rows: their places in the table
   ItemKind thing = ItemKind::Goods;   // of Words and of Rows: what it is; and its number; of Rows how many of them, spread
   std::uint32_t number = 0;
+  std::uint32_t how_many = 0;         // of Things
+  std::array<WareThing, kWareThings> some{};
 
   friend constexpr bool operator==(const WaresAsk&, const WaresAsk&) = default;
 };
 
 // The answer: to Goods one for each row that the table has, in its order, and then End; to Words the short text, the
-// long one, and then End. A text that the game doesn't have isn't told. To Rows one for each place, and End.
+// long one, and then End. A text that the game doesn't have isn't told. To Rows one for each place, and End. To Things
+// one Good for each, in the order asked, its `row` the place in the ask, and End.
 struct WaresTold {
   enum class What : std::uint8_t { Good, Short, Long, Raw, End } what = What::End;
   enum class Got : std::uint8_t { Read, Unread, More };  // of End: all of it; not readable; more rows than kWaresMost
@@ -82,6 +95,7 @@ struct WaresTold {
   std::optional<bool> offered;             // whether it is for sale at this moment: its flag is set, or it asks for none
   std::optional<std::uint8_t> sold;        // the flags from the one that counts, the first in the highest bit
   std::optional<std::uint32_t> icon;       // its picture's number
+  std::optional<std::int32_t> sell;        // what a merchant gives for one; below 0: LIKELY it can't be sold
   std::uint32_t offer_flag = 0, stock_flag = 0;  // the numbers of the two flags; 0: it has none
   // Of Good and of Raw: what sort of thing it is, by the game's own number; and its place among things that are put in
   // order, the lower the earlier, as its row has it. Whether that is one, eldennet's WaresOrder finds out in play.
