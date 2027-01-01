@@ -3813,6 +3813,7 @@ changed in between, the place was the old list's and the number the new one's. `
   (`test/sell-lead`, 57ff698b7; the core's suite 1,342 of 1,342). The older list of somebody else's lines stopped one of my additions in turn: "are you buying this?" asks whether one believes it.
 - *Later, the same day:* all suites built with `_GLIBCXX_ASSERTIONS` (natively, GCC, on feat/support 361de6c29 with wip/b41 45e586edb and the mend): nothing stopped in augur, core, devkit, gal, launcher, llm, overlay, prompt, proto, recall, shell, store and voice. So no other index past an end that a test
   reaches. The one test that failed was an older expectation (QY400).
+- *Later, the same day:* the tools' suite and the recall sets pass so too. The head named in the line above is 45e586edd; its last letter was written wrong.
 
 ### y1.247 Words that no file may take: known by comparing the whole line, so nothing may join them with others
 
@@ -3824,3 +3825,12 @@ changed in between, the place was the old list's and the number the new one's. `
   and was kept word for word. Three rarer ways of the same kind by reading: as the box moves to somebody else, behind a pick, and a line given back to the input.
 - **The mend:** an entry waits only as what it is and never becomes a draft. The last talk's entries are known too, for a line may go on to the next partner.
 - **The rule it follows from:** where something is known by equality, whatever joins, cuts or cleans the text between the place that knows it and the place that asks loses it. Each such place is to be looked at, or the thing carries its own mark.
+
+### y1.248 A sale is proved by the list of what is carried, and not by the runes alone
+
+`2027-01-01` · METHOD · `#wares` `#talk` · refs: O286; WHY§2204; round 74; [the draft](2027-01-01-a-sale-in-one-go.md)
+
+- **The draft** says what a sale does otherwise than a purchase (§11 of the plan for the key). Runes fall for nothing but a purchase. They rise for other reasons too, when something dies near by of a wound or by a summoned spirit. So what proves a sale is that the one thing is there with one piece fewer and all else is as it was; the runes only have to be up by the sum or more.
+- **In the first version** only what there are two or more of, one piece for each press, of the kind that the page opens with: no trader gives a thing back.
+- **The page for selling has empty places** (round 74): each sort begins a row of its own, and the light goes to the empty ones too. So the lock that the page for buying has opened says nothing of this one.
+- **Not known:** whether the page keeps an order that the player chose. Then ours leads nowhere, and the first step finds it out.
