@@ -5761,6 +5761,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     steps on a character made for tests: the first package that presses a key of the game's, behind two switches that are
     off. 128 cases with GraceUI and 60 on the packed files passed. What it is to show: whether the tap moves the line in
     the game's own list, whether the right page opens, and that nothing is pressed after the player's own key.
+    Later that evening (engine 5c6e96c23, WHY§2186): the second stage, a purchase from our own screen in one go, is
+    planned (the spike on a key for the player, §11), and its steps are written as pure code that nothing calls: a good
+    is chosen only as what the game itself says is lit, by its own number and by two looks, one piece, and not before the
+    light was shown to go to a good and back. It waits for two readings of the game's shop and for three more presses of
+    GraceUI's, and it will be a switch of its own, off.
 
 ### S15.2 GraceUI 0.6
 
