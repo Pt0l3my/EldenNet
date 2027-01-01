@@ -669,18 +669,40 @@ the files):
   player while a movement of that person's own plays, all out of a pose of rest, LIKELY as they get up. No step of a
   turn is named in any.
 
-**One lead is left for people:** the number that a human body shows while the game itself turns it on the spot, as a
-helper or an invader LIKELY does. The tapes of the fights with a helper (rounds 49, 51 and 53) can't tell: a word that
-never rests is given up after 24 changes, and their heading is one.
+**And the wider look** (en-0130, Quarry 92; the owner's "Allow wider look", the same day; read from the files, with
+2010 and 3200, whose steps were known, as its check): **the human body has steps for a turn after all, under numbers of
+its own.**
 
-**So, as it stands:** the human body doesn't turn by the four numbers that the others turn by. Whether it has steps under
-other numbers isn't known: the job looked for the asked ones alone, and its files hold thousands (Quarry 89, who asks
-the owner for a look at which of its movements turn the body, DP67). Until then the turn stays a turn of the body with
-as little sliding as can be (9.6). For the six other bodies real steps exist. To have one played needs the
-place where the game asks for it, or a call; both are open, and each is a question of its own to the owner (O65).
+| Number | Turn, on the spot | Length |
+| --- | --- | --- |
+| 26001, 26011 | a quarter, to one side and to the other | 0.67 s |
+| 26021, 26031 | a half, to one side and to the other | 0.73 s |
+| 26250 | a half | 1.3 s |
 
-**What is left to read**, with a later reading package and no round of its own: the heading and the number of one human
-helper or invader, at every look and never given up.
+- LIKELY the first four are the Tarnished's own quick turns, since people share that body. Which side each goes to isn't
+  known. For less than a quarter nothing was found, on any body read. The human body holds 7,953 movements, and how many
+  of them couldn't be read isn't known yet, so there may be more.
+- **How they look on somebody who rests in a pose of their own isn't known**, nor whether that person finds back to it.
+- What a talk names when it has somebody turn holds no turn, so there the game LIKELY turns the body by its own program,
+  as our first version does.
+- In nine recordings searched for these numbers (rounds 49, 51, 52, 63 and 64) nobody near was ever in one of them,
+  nor the player in the eight that hold the player's own number.
+
+**How the game has a movement begin** (the same recordings; round 52's didn't read this place). The place that asks for
+a foe's next attack (part 16, +0xF4, empty at rest) asked 104 times, on eight kinds of body. In 65 of them the body's
+own number became the one asked for within a second, in 57 within half a second. Beside attacks it asked for steps aside
+(6002, 6003) and others (9910, 9920, 20020, 20021, 90010). On people it is there and was empty in every look, 35 minutes
+in all, the helpers at Radahn's fight included: **no human body was seen to ask by it.** So whether it moves a person is
+open.
+
+**What is left to read**, with a later reading package and no round of its own:
+
+1. The player's own quick turn: which of the numbers shows, and to which side. It also shows the owner the very steps.
+2. A human foe or helper in a fight, at every look and never given up: the heading, the number, and whether +0xF4 asks.
+
+**Then a trial, if the owner wants it:** one number written once into that place, on one person of a character made for
+tests. That is a question of its own (O261), put with what could go wrong: they may stay in the plain stance until they
+are loaded anew. Until then the turn stays a turn of the body with as little sliding as can be (9.6).
 
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 
@@ -763,3 +785,22 @@ If a holder is found, its place can be tried in a package of its own, which is a
 is, the place is not kept as those two numbers behind these objects, and the setting may need another way.
 
 With the owner's yes in hand and Engine's reading of the texts, it goes out as part of the next whole check.
+
+### 10.8 Played once (round 69, 2026-12-28): nothing was written
+
+The End key was taken for struck before the first change, so all three were refused, and nothing told the tester. The
+questions of 10.6 are all still open. The search of 10.7 met its room's end with one object in five looked into: no
+holder among those says nothing of the others. The round's record is in `docs/ops/probes/2026-11-22-l5.md`. The same
+package may be played again under the same yes.
+
+### 10.9 Played again (round 70, 2026-12-28): the switch can't be held from outside
+
+| Question of 10.6 | Answer |
+|---|---|
+| Does the game write the byte at each frame? | yes: 598 times in 9.97 s; the first came 9.7 to 16.7 ms after ours |
+| Does the compass go by this byte alone? | not told: it never went. What draws it LIKELY takes the byte in the same turn in which the game writes it |
+| Is it enough to hold it from outside? | no: held for nine tenths of the time, it changed nothing in the picture |
+| Does anything else go with it? Does a menu set it right? | not told, and no longer needed |
+
+This closes the first road of the owner's wish. The next is reading alone: the drawn object behind the compass, and the
+functions that write and read the switch. Any further write, and any hook, is a new question to the owner.
