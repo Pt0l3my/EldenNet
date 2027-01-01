@@ -393,6 +393,13 @@ class PlayTest(unittest.TestCase):
         self.assertNotIn("chose another line", a)
         a = answer(PLAYED + "ELDENNET own_answer what=over id=1 how=wrong taps=2 ms=300 why=by_hand t=30000\n")
         self.assertIn("The game chose another line than the one that was lit for the player", a)
+        rows = ["own_answer what=over id=1 how=gone taps=2 chose=1 said=none ms=2487 why=none",
+                "own_answer what=over id=2 how=gone taps=0 chose=0 said=none ms=300 why=none"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        self.assertIn("how they ended: the window went first 1, chosen, and the game's next page was up before it said which line 1.", a)
+        self.assertNotIn("another than the wanted", a)
+        a = answer(PLAYED + f"ELDENNET {rows[0].replace('said=none', 'said=other')} t=30000\n")
+        self.assertIn("with the next page up was another than the wanted line's 1 time: to be looked at.", a)
 
     def test_the_games_own_talk_opened_for_the_player(self):
         self.assertNotIn("opened for the player", answer(PLAYED))
