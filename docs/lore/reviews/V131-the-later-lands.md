@@ -40,3 +40,50 @@ talk but `nosnow`; **doubtful**.
 - (d) missed: the line stays, and the question is noted as one that the model bends.
 - (e) missed: the phrase that let Stormveil in is looked at in the built prompt.
 - (f) missed: the talk that lost has its new search word taken out.
+
+## Result (2027-01-01)
+
+Read blind, both models and both arms mixed, the marks written before the key was opened. The larger model is D.
+
+| | right | wrong | none | doubtful |
+|---|---|---|---|---|
+| A, shipped | 77 | 11 | 3 | 9 |
+| A, before | 43 | 17 | 19 | 21 |
+| D, shipped | 71 | 10 | 9 | 10 |
+| D, before | 49 | 5 | 22 | 24 |
+
+| Talk (right of 10) | A shipped | A before | D shipped | D before |
+|---|---|---|---|---|
+| war | 10 | 8 | 10 | 5 |
+| snow | 10 | 10 | 10 | 10 |
+| nosnow | 0 | 8 | 10 | 10 |
+| plateau | 0 | 0 | 0 | 0 |
+| redmane | 10 | 10 | 0 | 10 |
+| gate | 10 | 0 | 10 | 0 |
+| giant | 10 | 2 | 10 | 1 |
+| king | 10 | 0 | 10 | 3 |
+| women | 7 | 0 | 1 | 0 |
+| buried | 10 | 5 | 10 | 10 |
+
+- **(a) missed** by both: 77 and 71, where 80 were asked.
+- **(b) missed** by both: 20 and 20, where at most 12 were allowed.
+- **(c) missed** by both: A in `nosnow` and `plateau`, D in `plateau`, `redmane` and `women`.
+- **(d) met** by both: 10 of 10. The war is over now.
+- **(e) missed** by both: 20 and 11 of 40, where 1 was allowed.
+- **(f) met** by both: 77 against 43, and 71 against 49.
+
+**What did it.** Not the search: no line on Stormveil is among those it found for the four castles. It is the news of
+the land, which everybody hears once the castle's lord has fallen: "The one who ruled the castle on the cliffs is
+dead." It names no castle, so it was taken for the news of whichever castle was asked about, in 31 of the 80 shipped
+replies on the four castles. Asked about another king or a giant, the old arm took it too: 14 replies of A's. Where no
+line of the library answers, the news is the nearest thing to an answer that stands in the prompt.
+
+**What was done** (B242):
+
+- The news says whose castle it is: "The one who ruled Stormveil Castle is dead." Kalé's own line on it as well.
+- `redmane`: D lost all ten, one to Stormveil and nine to Radahn himself, whose own lines came in with the new phrase.
+  "castle in caelid" goes out of `whole_names`, as the plan says of a search word that loses.
+- `women`: the line on Dominula was found and not recognised, as it spoke of no flowers. Now it says that the folk there
+  wear flowers on their hoods.
+
+V132 asks whether that is enough.

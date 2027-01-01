@@ -2226,6 +2226,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2208 | 2027-01-01 | No sanitizer sees a std::array written past its end inside another object | METHOD | `#engine` `#testing` |
 | 2209 | 2027-01-01 | A head is named to the other sessions only once it was built | METHOD | `#engine` `#process` |
 | 2210 | 2027-01-01 | The Tarnished's outline is thirteen rods, and it is whole or not there | DECIDED | `#engine` `#gal` `#overlay` |
+| 2211 | 2027-01-01 | News that names nobody is taken for the news of whatever was asked about | FACT | `#lore` `#prompt` `#measuring` |
+| 2212 | 2027-01-01 | A rule that knows the game's words by what was shown misses the first ones said | METHOD | `#engine` `#privacy` `#testing` |
 
 ## Entries
 
@@ -31632,3 +31634,26 @@ docs/proposals/0018-the-games-talk-taken-over.md
   it: a half body would cut holes into the screen that nobody could explain. The log counts how each look ended.
 - The foot's own joint isn't certain, so the leg goes on past the calf by the length that is missing.
 - It is read in the same moment as the camera and the heads, and only while the screen beside somebody is up.
+
+### 2211. News that names nobody is taken for the news of whatever was asked about
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: V131, B242, B241
+
+- Ten questions on the later lands, two models, 400 replies. Right went from 43 to 77 of 100 on one model and from 49
+  to 71 on the other. What is left comes from one line that everybody hears, on the one who ruled "the castle on the
+  cliffs".
+- Where the search brings nothing, or where nothing it brings says who lives there, the models gave that line as the
+  answer: 31 of 80 replies on other castles. A standing line has to say whose news it is, since it stands beside every
+  question. It now names the place.
+
+### 2212. A rule that knows the game's words by what was shown misses the first ones said
+
+`2027-01-01` · METHOD · `#engine` `#privacy` `#testing` · refs: O285, PAGES§4.9
+
+- The words of an entry on a person's list are the game's, and no file of ours may keep them. The rule went by the list
+  that the talk had shown so far. A talk that begins with a click on the floating screen has shown none yet, so its first
+  line was kept word for word in the journey's database, and a later request quoted it.
+- The case that found it asks the database itself after a run with the mouse. Every other case had opened the chat box
+  first.
+- An entry's words are now known as the game's before the line is taken. For a rule of this kind the test begins with the
+  shortest way to the line, with nothing shown before it.
