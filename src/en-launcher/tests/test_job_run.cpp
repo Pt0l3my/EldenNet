@@ -175,8 +175,27 @@ TEST_CASE("job run: the packed file is called what it is, with the day and no ti
   CHECK(pack_name("../else", "20261228-093001").empty());
 }
 
+TEST_CASE("job run: a log put aside goes with the run that wrote in it, and with no other") {
+  Folder probe;
+  const auto run = make_job_run(probe.path, checked(kP50Place));
+  REQUIRE(run.has_value());
+  const std::vector<std::string> two{"eldennet.log", "launcher.log"}, three{"eldennet.1.log", "eldennet.log", "launcher.log"};
+  const fs::path logs = probe.path / "logs";
+  put(logs / "eldennet.log", "new");
+  CHECK(run_logs(logs, run->folder) == two);
+  put(logs / "eldennet.1.log", "old");
+  const auto began = fs::last_write_time(run->folder / "job.toml");
+  fs::last_write_time(logs / "eldennet.1.log", began - std::chrono::hours(1));
+  CHECK(run_logs(logs, run->folder) == two);
+  fs::last_write_time(logs / "eldennet.1.log", began + std::chrono::minutes(5));
+  CHECK(run_logs(logs, run->folder) == three);
+  fs::remove(run->folder / "job.toml");  // nothing says when the run began
+  CHECK(run_logs(logs, run->folder) == two);
+}
+
 TEST_CASE("job run: of the job's folder only what the round and the launcher wrote is ours to pack") {
   for (const char* ours : {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-turns.bin", "launcher.log", "notes.txt",
+                           "eldennet.1.log", "again-1/eldennet.1.log",
                            "answers.jsonl", "shots/shot-000003125-press.jpg", "again-1/job.toml", "again-12/eldennet.log",
                            "again-2/shots/shot-000000000-test.jpg"}) {
     CHECK_MESSAGE(is_job_file(ours), ours);
