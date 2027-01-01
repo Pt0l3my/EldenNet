@@ -162,6 +162,8 @@ known topic fact s0 text lore.powers.sorcery.cast_out
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
+known topic fact s0 text lore.things.wares.arms#fine_crest
+    The fine crest of the royal house, worn as a charm, makes arts of battle take less out of whoever uses them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.

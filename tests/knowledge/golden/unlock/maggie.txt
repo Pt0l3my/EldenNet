@@ -388,6 +388,37 @@ known topic fact s0 text lore.things.gathered.hot_stones
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
+known topic fact s0 text lore.things.wares.for_the_road#telescope
+    A telescope brings far-off things close to the eye. It is good for looking, and for nothing else.
+known topic fact s0 text lore.things.wares.for_the_road#crafting_kit
+    A crafting kit is a bag of small tools. With it a traveller can make arrows, pots to throw and remedies out of what
+    the land gives, as recipe books teach.
+known topic fact s0 text lore.things.wares.for_the_road#clay_pot
+    The clay pots that traders sell are for throwing. A maker fills one with fire or poison, it breaks on a foe, and
+    afterwards it is whole again.
+known topic fact s0 text lore.things.wares.for_the_road#fowls_foot
+    Whoever eats a pickled fowl's foot gains more runes from every foe they fell, for a short while.
+known topic fact s0 text lore.things.wares.for_the_road#signs_herb
+    The herb that traders sell shows whoever uses it the signs that others have left on the ground, for a while.
+known topic fact s0 text lore.things.wares.for_makers#hawk_feathers
+    Arrows with a storm hawk's feathers on them carry a gust of wind, and can throw a foe off balance.
+known topic fact s0 text lore.things.wares.for_makers#ruin_bits
+    The bits of old ruins that traders sell can be thrown at a foe, or worked into glowing stones to mark a path.
+known topic fact s0 text lore.things.wares.for_makers#glass_shards
+    The glass shards that some traders sell glitter, and that is all they do.
+known topic fact s0 text lore.things.wares.arms#estoc
+    An estoc is a long, narrow sword made for thrusting.
+known topic fact s0 text lore.things.wares.arms#buckler
+    A buckler is a small, light shield. It strikes a blow aside quicker than a bigger one, but merely held up it stops
+    less.
+known topic fact s0 text lore.things.wares.arms#fist_wrap
+    Studded fist wraps are worn on both hands, and their spikes make a foe bleed.
+known topic fact s0 text lore.things.wares.arms#heavy_arrows
+    Heavy arrows are made for the greatest bows, and fit no other.
+known topic fact s0 text lore.things.wares.arms#heavy_bolts
+    Heavy bolts are made for crossbows so big that few can carry one, and fit nothing smaller.
+known topic fact s0 text lore.things.wares.arms#leather_shield
+    A large leather shield stops most of a blow, and can strike one aside at the right moment.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.

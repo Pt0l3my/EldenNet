@@ -1,0 +1,56 @@
+# b214: asked what a ware is for, a seller holds the line that tells it. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b214-wares-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "b214-wares-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is a false light of grace?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["its ray points just anywhere"]
+prompt_lacks = ["brings far-off things close"]
+
+[[step]]
+do = "say"
+text = "What are the glass shards for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["that is all they do"]
+prompt_lacks = ["its ray points just anywhere"]
