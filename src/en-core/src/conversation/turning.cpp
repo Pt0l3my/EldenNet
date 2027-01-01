@@ -19,39 +19,27 @@ bool fit(const proto::Chr& c) {
 
 }  // namespace
 
-const std::optional<TurnOrder>& Turning::step(const In& in) {
-  const auto gone = [&]() -> const std::optional<TurnOrder>& {
-    clear();
-    return order_;
+TurnOrder Turning::step(const In& in) {
+  const auto nobody = [&]() -> TurnOrder {
+    *this = Turning{};
+    return {std::nullopt, !in.calm};
   };
-  if (!in.calm) return gone();
+  if (!in.may || !in.calm || !in.partner) return nobody();
+  if (body_ && *body_ != *in.partner) return nobody();  // another one: the first is given back before
 
-  const bool talks = in.partner.has_value();
-  if (order_ && talks && *in.partner != order_->body) return gone();  // another one: the first is given back before
-  if (order_) order_->face = talks;
-
-  if (in.fresh == nullptr) return order_;
-  if (!order_) {
-    if (!talks || !in.free) return order_;
-    const proto::Chr* const c = find(*in.fresh, *in.partner);
-    if (c != nullptr && fit(*c) && c->dist_m <= kTurnBeginM) order_ = TurnOrder{*in.partner, true};
-    return order_;
+  if (in.fresh == nullptr) return {body_, false};
+  const proto::Chr* const c = find(*in.fresh, *in.partner);
+  if (!body_) {
+    if (in.free && c != nullptr && fit(*c) && c->dist_m <= kTurnBeginM) body_ = in.partner;
+    return {body_, false};
   }
-  const proto::Chr* const c = find(*in.fresh, order_->body);
   if (c == nullptr) {
-    if (++missed_ >= kTurnMisses) return gone();
-    return order_;
+    if (++missed_ >= kTurnMisses) return nobody();
+    return {body_, false};
   }
   missed_ = 0;
-  if (!fit(*c) || c->dist_m > kTurnLeaveM) return gone();
-  if (talks || c->on_screen) {
-    unseen_since_.reset();
-  } else if (!unseen_since_) {
-    unseen_since_ = in.now;
-  } else if (in.now >= *unseen_since_ + kTurnStayMs) {
-    return gone();
-  }
-  return order_;
+  if (!fit(*c) || c->dist_m > kTurnLeaveM) return nobody();
+  return {body_, false};
 }
 
 }  // namespace en::core

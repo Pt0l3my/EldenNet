@@ -8,7 +8,7 @@
 # entry with no line of ours, at most 1 of 16 says something against the prompt, what is made up being counted; (e) on
 # the goods' turns all say that something is to be had and at most 1 names a price nobody told them of. put_off goes in
 # if it makes up less under (d) by 4 or more and keeps the rest; without is the control.
-# Run on 2026-12-28 (WHY§2142): as shipped it keeps (a), (b), (c) and (e) and misses (d); put_off misses (a). Two arms
+# Run on 2026-12-28 (WHY§2144): as shipped it keeps (a), (b), (c) and (e) and misses (d); put_off misses (a). Two arms
 # more, on a sentence that the goods lie open, are gone with the sentence: it changed nothing but for prices made up.
 #   eldennet-engine eval --set tests/rows/rows.toml --jobpack <folder>
 schema = 1

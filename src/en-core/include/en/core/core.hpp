@@ -368,9 +368,8 @@ struct Outputs {
   // tell by CoreInput::Chosen how that ended. And what came of the question, for the log.
   std::optional<ChosenAnswer> choose;
   std::vector<QuestionNote> question;
-  // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step, and
-  // whoever was turned is given back once it isn't.
-  std::optional<TurnOrder> turn;
+  // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
+  TurnOrder turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
@@ -680,7 +679,7 @@ class Core {
                  const proto::LlmEvent* own_llm, Outputs& out);
   void run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
   void follow_game_talk(Mono at);
-  void run_turning(Mono at, bool fresh, Outputs& out);
+  void run_turning(bool fresh, Outputs& out);
   void run_question(Mono at, const proto::UiEvent* box_ui, const proto::UiEvent* page_ui, const proto::LlmEvent* llm,
                     Outputs& out);
   [[nodiscard]] std::optional<TakenPerson> taken_person(proto::ChrHandle who) const;

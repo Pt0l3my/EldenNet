@@ -10,14 +10,14 @@
 //   and no talk of the game's own.
 // - **One look without them ends nothing**: the list of who is near was missing somebody in 12 of 659 looks, while the
 //   game filled it.
-// - **At the talk's end they stay as they stand** while the Tarnished is near and has them in view, for the way back is a
-//   slide of the feet too; then they are given back.
+// - **The talk's end is the turn's**: they are given back with it, by the slide of the feet that turned them. A fight or a
+//   scene that begins while somebody is turned, or on their way back, gives them back at once: in one write, and then
+//   nothing more is written.
 //
 // Pure.
 #include <cstdint>
 #include <optional>
 
-#include "en/core/gate.hpp"
 #include "en/proto/snapshot.hpp"
 
 namespace en::core {
@@ -25,11 +25,11 @@ namespace en::core {
 inline constexpr float kTurnBeginM = 5.0f;     // the Tarnished stands so near when it begins
 inline constexpr float kTurnLeaveM = 8.0f;     // and is let go of beyond this
 inline constexpr std::uint32_t kTurnMisses = 2;  // snapshots without them, one after another, before they count as gone
-inline constexpr Mono kTurnStayMs = 1'500;  // out of view for so long, once the talk is over: given back
 
+// What is told anew with every step.
 struct TurnOrder {
-  proto::ChrHandle body;
-  bool face = false;  // turned to the Tarnished as they move; else as they stand now, until the order goes
+  std::optional<proto::ChrHandle> body;  // turned to the Tarnished as they move; none: whoever was is given back
+  bool at_once = false;                  // a fight or a scene: given back in one write, not by a slide
 
   friend bool operator==(const TurnOrder&, const TurnOrder&) = default;
 };
@@ -37,21 +37,19 @@ struct TurnOrder {
 class Turning {
  public:
   struct In {
-    Mono now = 0;
     const proto::WorldSnapshot* fresh = nullptr;  // a new one; else null
     std::optional<proto::ChrHandle> partner;      // whom a talk of ours is open with
     bool free = false;                            // their body is known to stand free
-    bool calm = false;                            // no fight, no filmed scene, no talk of the game's, in the world
+    bool may = false;                             // switched on, in the world, and no talk of the game's own
+    bool calm = false;                            // no fight and no filmed scene
   };
-  // What stands from now on; empty: nobody is turned, and whoever was is given back.
-  const std::optional<TurnOrder>& step(const In& in);
-  void clear() noexcept { *this = Turning{}; }
-  [[nodiscard]] const std::optional<TurnOrder>& order() const noexcept { return order_; }
+  TurnOrder step(const In& in);
+  // Whoever is turned now.
+  [[nodiscard]] const std::optional<proto::ChrHandle>& body() const noexcept { return body_; }
 
  private:
-  std::optional<TurnOrder> order_;
+  std::optional<proto::ChrHandle> body_;
   std::uint32_t missed_ = 0;
-  std::optional<Mono> unseen_since_;
 };
 
 }  // namespace en::core

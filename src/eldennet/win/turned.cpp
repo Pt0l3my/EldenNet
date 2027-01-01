@@ -8,8 +8,11 @@
 // - An order that T6 doesn't give again within a second is over, and so is everything out of the world.
 //
 // Where a body stands in memory is told to that file and to nobody else. The log has words, counts, angles and times.
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
+#include <cwchar>
 #include <string>
 #include <utility>
 
@@ -35,7 +38,7 @@ constexpr std::uint64_t kLookUs = 50'000;      // how often the two are looked a
 constexpr std::uint64_t kOrderUs = 1'000'000;  // an order not given again for so long is over
 
 struct Want {
-  std::optional<en::core::TurnOrder> order;
+  en::core::TurnOrder order;
   std::optional<std::array<float, 3>> self;
 };
 struct News {
@@ -94,7 +97,8 @@ void write(const News& n) {
   Line l("turn");
   if (n.over) {
     const en::ledger::TurnTold& t = n.told;
-    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end)).num("ms", t.open_ms)
+    l.word("what", "over").num("turn", static_cast<std::uint32_t>(n.id)).word("how", word_of(t.end))
+        .num("ms", t.open_ms)
         .num("back_ms", t.leaving_ms).num("aims", t.aims).num("far_deg", (t.farthest + 5) / 10).num("looks", t.looks)
         .num("writes", t.writes).num("ours", t.held[0]).num("as_before", t.at_rest[0]).num("other", t.other[0]);
   } else if (n.id >= 0) {
@@ -112,7 +116,7 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   in.order = t.want.order;
   in.self = t.want.self;
   std::optional<en::gal::BodyFacing> body;
-  if (in.order) body = backend.body_facing(gt, in.order->body);
+  if (in.order.body) body = backend.body_facing(gt, *in.order.body);
   if (body) in.body = Facing::In::Body{body->feet, body->is, body->head_m};
   in.open = t.turn.open_now() != 0;
   if (t.held >= 0 && !in.open) {
@@ -130,7 +134,9 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
       if (!body) break;  // it is asked for of a body alone
       en::ledger::TurnAsk place;
       place.guards = static_cast<std::uint32_t>(body->guard.size());
-      for (std::size_t i = 0; i < body->guard.size(); ++i) place.guard[i] = {body->guard[i].address, body->guard[i].value, 8, 0};
+      for (std::size_t i = 0; i < body->guard.size(); ++i) {
+        place.guard[i] = {body->guard[i].address, body->guard[i].value, 8, 0};
+      }
       place.copies = 1;
       place.address[0] = body->address;
       place.rest[0] = {body->is[0], body->is[1], body->is[2], body->is[3]};
@@ -138,7 +144,9 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
       News begun{.id = t.turn.open(&place)};
       begun.aside = static_cast<std::uint32_t>(
           std::lround(std::abs(en::shell::aside(en::shell::way_of(body->is), ask.to)) / en::shell::kDegree));
-      if (body->head_m && *body->head_m > 0) begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
+      if (body->head_m && *body->head_m > 0) {
+        begun.head_cm = static_cast<std::uint32_t>(std::lround(*body->head_m * 100.0f));
+      }
       (void)t.news.try_push(begun);
       if (begun.id >= 0) t.held = begun.id;
       break;
@@ -146,9 +154,31 @@ void look(Turned& t, const en::proto::GameThread& gt, ErBackend& backend) noexce
   }
 }
 
+#if EN_HAND
+// The tests' DLL alone: ELDENNET_TEST_TURN=FROM,OVER in the environment names the nearest one between these two
+// milliseconds of the world, as a talk with them would (the fake game can hold no talk of ours without GraceUI).
+void tests_order(const en::proto::WorldSnapshot& now, en::core::TurnOrder& order) {
+  static const std::array<std::uint32_t, 2> span = [] {
+    wchar_t text[32];
+    const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_TURN", text, 32);
+    if (n == 0 || n >= 32) return std::array<std::uint32_t, 2>{};
+    wchar_t* rest = nullptr;
+    const auto from = static_cast<std::uint32_t>(std::wcstoul(text, &rest, 10));
+    return std::array{from, *rest == L',' ? static_cast<std::uint32_t>(std::wcstoul(rest + 1, nullptr, 10)) : 0u};
+  }();
+  static const std::uint64_t first = now.mono_ms;
+  if (span[1] == 0) return;
+  const std::uint64_t ms = now.mono_ms - first;
+  const auto nearest = std::min_element(now.chars.begin(), now.chars.end(),
+                                        [](const auto& a, const auto& b) { return a.dist_m < b.dist_m; });
+  order = {};
+  if (ms >= span[0] && ms < span[1] && nearest != now.chars.end()) order.body = nearest->handle;
+}
+#endif
+
 }  // namespace
 
-void turn_want(const std::optional<en::core::TurnOrder>& order) noexcept {
+void turn_want(const en::core::TurnOrder& order) noexcept {
   if (Turned* const t = g_turned.load(std::memory_order_relaxed)) t->want_now.order = order;
 }
 
@@ -158,12 +188,17 @@ void turn_tick(const Shell& s, const en::core::Core& core, const en::proto::Worl
                     snapshot->player && core.state().gate_open && core.behaviour().features.turns;
     Turned* const t = on ? open_file(s) : g_turned.load(std::memory_order_relaxed);
     if (t == nullptr) return;
-    if (!on) t->want_now.order.reset();
+    if (!on) t->want_now.order = {};
     t->want_now.self.reset();
     if (on) t->want_now.self = snapshot->player->pos;
+#if EN_HAND
+    if (on) tests_order(*snapshot, t->want_now.order);
+#endif
     t->wants.publish(t->want_now);
     for (News n; t->news.try_pop(n);) write(n);
-    if (t->api.stopped() != 0 && !std::exchange(t->stopped, true)) log(Line("turn").word("what", "stopped"), LogLevel::Warn);
+    if (t->api.stopped() != 0 && !std::exchange(t->stopped, true)) {
+      log(Line("turn").word("what", "stopped"), LogLevel::Warn);
+    }
   });
 }
 
@@ -172,8 +207,8 @@ void turn_step(const en::proto::GameThread& gt, ErBackend& backend, std::uint64_
   if (t == nullptr) return;
   en::proto::ffi_guard(en::proto::Component::Task, [&] {
     if (t->wants.take(t->want)) t->want_us = now_us;
-    if (now_us - t->want_us > kOrderUs) t->want.order.reset();
-    if (!t->want.order && t->held < 0) return t->facing.clear();  // nobody, or whoever was is back: the next may come
+    if (now_us - t->want_us > kOrderUs) t->want.order = {};
+    if (!t->want.order.body && t->held < 0) return t->facing.clear();  // nobody, or whoever was is back: the next may come
     if (now_us - t->looked_us < kLookUs) return;
     t->looked_us = now_us;
     look(*t, gt, backend);

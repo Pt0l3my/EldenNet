@@ -72,6 +72,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_turn_whole.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talkevents.cpp
@@ -102,8 +103,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
-  # the speech server.
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
+  # the speech server; en_ledger for a turn's whole way to the heading.
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_ledger en_overlay en_llm en_voice en_third_party en_doctest)
   target_compile_definitions(en_shell_tests PRIVATE EN_RECALL_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/recall")
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
