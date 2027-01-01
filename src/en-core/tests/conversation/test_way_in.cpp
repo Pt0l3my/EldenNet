@@ -447,7 +447,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
     CHECK(r.calls == before);
     r.talk_opens();
-    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
     CHECK(r.calls == before);
   }
   SUBCASE("somebody else's entry came too late") {

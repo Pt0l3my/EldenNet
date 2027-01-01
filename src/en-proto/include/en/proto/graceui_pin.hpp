@@ -189,7 +189,7 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file:
 // without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 201};
-inline constexpr std::string_view kCommit = "48af6b4";  // GraceUI's fix/after-202 (D169 to D550), GraceUI 0.2.203
+inline constexpr std::string_view kCommit = "01829fc";  // GraceUI's fix/after-202 (D169 to D550), GraceUI 0.2.203
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
