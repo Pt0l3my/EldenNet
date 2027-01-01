@@ -2,7 +2,7 @@
 # (proposal 0024 section 10). The screen beside somebody is a switch of one key, keeps its size in the world and goes
 # under the game's own menus; the camera turns with the right mouse button held; the kinds of goods are few and in order;
 # and "Buy in the shop" and Sell lead into the game's own pages (O286 as widened on 2027-01-01): EldenNet presses the
-# game's talk key once and chooses the entry, through GraceUI's filter, which asks the player first. What is bought or
+# game's talk key once and chooses the entry, through GraceUI's filter, which the player allows first. What is bought or
 # sold there is the player's own press. On a character made for tests, and what can go wrong is told beforehand. In a
 # copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
 # more than two minutes. ASCII alone.
