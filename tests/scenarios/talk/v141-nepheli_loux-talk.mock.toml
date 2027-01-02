@@ -1,0 +1,23 @@
+# The replies of v141-nepheli_loux-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I am whole. That is enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Because somebody has to stand here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If we keep our heads, yes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I was taught early, and hard."
+first_token_ms = 600
+chunk_ms = 40

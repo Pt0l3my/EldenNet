@@ -1,0 +1,23 @@
+# The replies of v141-rogier-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Curiosity, mostly. It has poor manners."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Good enough to be standing here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Now and then. It passes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An answer or two, if I'm lucky."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,23 @@
+# The replies of v141-kale-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Slow. Slower since the soldiers came."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The fire's company enough, most nights."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Count my stock. Then count it again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "And do what, grow old somewhere?"
+first_token_ms = 600
+chunk_ms = 40

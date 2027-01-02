@@ -1,0 +1,23 @@
+# The replies of v141-hewg-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Rest's for them that's finished."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's what these hands are for."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Don't know you well enough for that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Never gave it a thought. Not worth it."
+first_token_ms = 600
+chunk_ms = 40
