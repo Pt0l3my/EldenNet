@@ -20,7 +20,7 @@ lexicon = ["Hewg", "Roundtable", "Hold"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working."
+text    = "Hewg is the Roundtable Hold's old smith, one of the misbegotten, set to his anvil in chains. He is rough with everyone, and never stops working."
 
   [[entry.part]]
   id      = "chain"

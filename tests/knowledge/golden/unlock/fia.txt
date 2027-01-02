@@ -678,8 +678,8 @@ known topic rumour s0 text lore.peoples.commoners.miners
     There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
     for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.giants.trolls
-    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
-    carriages.
+    Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great
+    carriages, some by a spike driven through the belly.
 known topic rumour s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
 known topic rumour s0 text lore.peoples.giants.trolls#side
@@ -714,7 +714,8 @@ known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
 known topic rumour s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
@@ -983,7 +984,8 @@ known topic rumour s0 text lore.figures.by_name.alberich
     Alberich was a sorcerer in the Roundtable Hold's early days, and kept apart from the rest. They say the others
     mocked him until he lost his mind.
 known topic fact s0 text lore.figures.the_hold.hewg
-    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
+    Hewg is the Roundtable Hold's old smith, one of the misbegotten, set to his anvil in chains. He is rough with
+    everyone, and never stops working.
 known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 known topic fact s0 text lore.figures.the_hold.enia

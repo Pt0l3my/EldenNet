@@ -158,7 +158,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.figures.the_hold.hewg
-    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
+    Hewg is the Roundtable Hold's old smith, one of the misbegotten, set to his anvil in chains. He is rough with
+    everyone, and never stops working.
 known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 known topic fact s0 text lore.figures.the_hold.enia
@@ -252,7 +253,8 @@ known topic fact s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
 known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.peoples.nobles.wandering
