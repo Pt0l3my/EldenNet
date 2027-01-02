@@ -2384,6 +2384,49 @@ TEST_CASE("B245: who rules a place told by its land alone isn't the lord of the 
   CHECK(asked(world(alias), "Who rules the grange in the snow?") == "greyred");  // without the whole name
 }
 
+TEST_CASE("B254: two words near each other tell of a topic, in any order") {
+  // `[[both]]` in aliases.toml: one of `says` and one of `with`, and none of `unless`.
+  const auto world = [](const std::string& more) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + more;
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        f.text += "\n[[segment]]\nid = \"tin_lore\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  std::string("link = [\"lore.things.test_quarry.tin\"]\n");
+      }
+      files.push_back({"knowledge/lore/things/test_quarry.toml",
+                       "schema = 1\n[[entry]]\nid = \"lore.things.test_quarry.tin\"\naudience = [\"all\"]\n"
+                       "when = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\n"
+                       "drafted = \"assisted\"\nreview = \"test\"\ntopics = [\"worth of tin\", \"tin wares\"]\n"
+                       "text = \"Told of it.\"\n",
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto found = [](const UnitsWorld& w, const std::string& line, const std::string& reply) {
+    Moment m;
+    m.player = {line};
+    m.reply = reply;
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      return all.find("lore.things.test_quarry.tin=") != std::string::npos;
+    });
+  };
+  const UnitsWorld w = world("[[both]]\nsays = [\"tin\", \"pewter mug\"]\nwith = [\"prized\", \"cost dear\"]\n"
+                             "unless = [\"tin whistle\"]\ntopic = \"worth of tin\"\n");
+  CHECK(found(w, "Why is tin prized?", ""));
+  CHECK(found(w, "What is so prized about all your tin?", ""));
+  CHECK(found(w, "Do pewter mugs cost dear?", ""));
+  // One of the two alone says nothing, nor do two that stand far apart.
+  CHECK_FALSE(found(w, "Why is it prized?", ""));
+  CHECK_FALSE(found(w, "I lost a tin.", ""));
+  CHECK_FALSE(found(w, "I lost a tin when I rode over the old bridge. Is a goat prized here?", ""));
+  CHECK_FALSE(found(w, "Is a tin whistle prized?", ""));
+  // What the speaker said themselves is not read so.
+  CHECK_FALSE(found(w, "Hm.", "Tin is prized."));
+  CHECK_FALSE(found(world(""), "Why is tin prized?", ""));
+}
+
 TEST_CASE("B246: a land told by its look is asked about, not the one at hand") {
   const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {

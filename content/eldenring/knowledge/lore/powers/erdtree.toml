@@ -87,3 +87,10 @@ content = "base"
 drafted = "assisted"
 review  = "B196-any-news"
 text    = "All that gold comes from the Erdtree, which shines over nearly every part of the land."
+
+  # B253: why gold counts for so much.
+  [[entry.part]]
+  id      = "holy"
+  topics  = ["special about gold", "love gold", "gold so important", "gold holy", "gold mean", "with you and gold", "why gold", "gold matter"]
+  lexicon = ["Erdtree", "Golden", "Order"]
+  text    = "Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy."

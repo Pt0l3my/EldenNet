@@ -588,6 +588,15 @@ struct ToldLand {
   std::vector<std::string> regions;
   std::vector<std::string> here;
 };
+
+// The same file's `[[both]]` (Lore's B254): a topic that two words tell of together, in any order. One of `says` and
+// one of `with` stand near each other, and none of `unless` stands in the line. Split by topic_words when it is loaded.
+struct BothWords {
+  std::vector<std::vector<std::string>> says;
+  std::vector<std::vector<std::string>> with;
+  std::vector<std::vector<std::string>> unless;
+  std::vector<std::string> topic;
+};
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kWordsPath = "knowledge/words.toml";  // everyday words, read as they stand (B200)
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -977,6 +986,7 @@ class Knowledge {
   std::vector<Person> people_;
   std::vector<std::size_t> person_of_;                                      // by unit; kNoPart where it is no person's
   std::vector<std::pair<std::string, std::vector<TellsOf>>> people_with_;  // by stem: each person once, ascending
+  std::vector<BothWords> both_;  // topics that two words tell of together (B254)
   void index_texts();
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word

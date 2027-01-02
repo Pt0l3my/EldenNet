@@ -467,6 +467,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b216 ? "B216-what-a-newcomer-asks"
                         : b224 ? "B224-a-players-own-words"
                         : e.id == "lore.figures.carian.manor_shade" ? "B251-who-is-the-man-with"
+                        : e.id == "lore.powers.ring_and_runes.mending" ? "B253-what-a-stranger-asks-first"
                         : b229 ? "B229-the-names-they-say"
                         : b236 ? "B236-names-nobody-knows"
                         : b240 ? "B240-a-hundred-plain-questions"
@@ -779,7 +780,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.lessons.blows",
                    "lore.powers.lessons.pest_threads",
                    "lore.powers.moon_and_stars.stars",
-                   "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
+                   "lore.powers.ring_and_runes.ring", "lore.powers.ring_and_runes.mending",
+                   "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
                    "lore.powers.spirits.ashes",

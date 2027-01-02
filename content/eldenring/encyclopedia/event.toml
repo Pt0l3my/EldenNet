@@ -113,5 +113,5 @@ kind = "event"
 title = "The time before the war"
 themes = ["rule", "faith"]
 entries = ["lore.history.age_of_the_tree.before_the_war", "lore.history.age_of_the_tree.plenty"]
-see = ["event.shattering"]
+see = ["event.shattering", "power.mending_the_ring"]
 opens = "start"

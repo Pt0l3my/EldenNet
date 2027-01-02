@@ -261,6 +261,32 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
   });
 }
 
+// Whether a `[[both]]` holds in `words` (Lore's B254): a phrase of each of its lists, at most kBetween words apart, in
+// any order, and nothing that says another thing is meant.
+bool both_in(const BothWords& b, std::span<const std::string> words) {
+  static constexpr std::size_t kBetween = 6;
+  const auto stands_at = [&](const std::vector<std::string>& p, std::size_t at) {
+    return at + p.size() <= words.size() && same_phrase(p, words.subspan(at, p.size()));
+  };
+  const auto near_by = [&](std::size_t from, std::size_t to) {
+    return std::any_of(b.with.begin(), b.with.end(), [&](const std::vector<std::string>& w) {
+      const std::size_t first = from - std::min(from, kBetween + w.size());
+      for (std::size_t at = first; at <= to + kBetween && at < words.size(); ++at) {
+        if ((at + w.size() <= from || at >= to) && stands_at(w, at)) return true;
+      }
+      return false;
+    });
+  };
+  for (const std::vector<std::string>& s : b.says) {
+    for (std::size_t at = 0; at < words.size(); ++at) {
+      if (!stands_at(s, at) || !near_by(at, at + s.size())) continue;
+      return std::none_of(b.unless.begin(), b.unless.end(),
+                          [&](const std::vector<std::string>& u) { return phrase_in(u, words); });
+    }
+  }
+  return false;
+}
+
 // How many words at the end of what is said may follow a question and leave it what it was: "Any news today?", "any
 // news for me lol", "any news around here", or a name the two call each other by (`names`), typed with no comma before
 // it: "any news kale". The first word is never one of them.
@@ -310,6 +336,7 @@ struct Reading {
   std::span<const std::vector<std::string>> own_thing{};
   std::span<const std::vector<std::string>> titles{};  // the encyclopedia's: a name may be made of everyday words
   std::span<const std::vector<std::string>> whole{};   // `whole_names`, such as "great rune"
+  std::span<const BothWords> both{};                   // topics that two words tell of together
 
   // What the Tarnished tells of their own life asks for nothing of the land (Lore's B225): of "My mother was a tailor"
   // nothing is left but the names in it, and of "I had a dog, and we fought a troll" the dog alone is taken out. What
@@ -584,6 +611,10 @@ struct Spoken {
           one_said(a, true, [&](const std::vector<std::string>& says) { return ends_in(says); })) {
         stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
       }
+    }
+    if (reading == nullptr) return;  // B254: of the Tarnished's own lines alone
+    for (const BothWords& b : reading->both) {
+      if (both_in(b, words) || both_in(b, typed)) stands.push_back(b.topic);
     }
   }
   [[nodiscard]] bool holds(std::span<const std::string> term) const {
@@ -1220,10 +1251,18 @@ void Knowledge::index_names() {
     }
     words(a.topic);
   }
-  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_, &every_land_, &idioms_}) {
-    for (const std::vector<std::string>& p : *phrases) {
+  const auto known = [&](const std::vector<std::vector<std::string>>& phrases) {
+    for (const std::vector<std::string>& p : phrases) {
       for (const std::string& w : p) spelling_.add_known(w);
     }
+  };
+  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_, &every_land_, &idioms_}) {
+    known(*phrases);
+  }
+  for (const BothWords& b : both_) {
+    known(b.says);
+    known(b.with);
+    known(b.unless);
   }
   for (const ToldLand& land : told_lands_) {
     for (const std::vector<std::string>& says : land.says) {
@@ -1668,7 +1707,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
   const std::vector<std::string> leave = words_of(talk.leave);
-  const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_, book_names_, whole_names_};
+  const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_, book_names_, whole_names_,
+                        both_};
   std::string meant;  // what the newest line tells of the Tarnished's own life, where its question points back at it
   bool back = false;  // the newest line asks about what was told before it
   const std::string line = n > 0 ? reading.of_the_land(talk.player[n - 1], &meant, &back) : std::string();
