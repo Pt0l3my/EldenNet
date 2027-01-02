@@ -1069,7 +1069,8 @@ LineRead Knowledge::line_read(std::string_view line, std::span<const std::string
 
 TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
                                 std::span<const Seen> seen, const Recall& recall,
-                                std::span<const std::string> leave, std::span<const SaidBefore> before) const {
+                                std::span<const std::string> leave, std::span<const SaidBefore> before,
+                                const std::vector<KnowledgeLine>* picked) const {
   TurnAsked out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
@@ -1099,6 +1100,27 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
   if (out.unknown.size() < kAskedMax) {
     if (auto name = name_asked(newest, held_, left, before)) out.unknown.push_back(std::move(*name));
+  }
+  // "Who lives in the castle in the marsh?" The news of another castle's lord is no answer (V133).
+  if (picked != nullptr && out.unknown.empty() && out.told.empty()) {
+    std::vector<std::string> found, own;
+    bool a_place = false;  // a line on any place at all may be the one that is meant ("the village in the snow")
+    for (const KnowledgeLine& l : *picked) {
+      if (!l.topic || l.score < kPickNewest) continue;
+      found.push_back(l.text);
+      a_place = a_place || l.id.starts_with("lore.places.");
+    }
+    const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
+    // A phrase of the content's own for another place ("castle in the marsh") is not the speaker's castle.
+    const bool known = std::any_of(whole_names_.begin(), whole_names_.end(),
+                                   [&line](const std::vector<std::string>& p) { return line.holds(p); });
+    if (!known && stage < who->stages.size()) {
+      own = {who->stages[stage].road, who->stages[stage].where};
+      for (const auto& [region, text] : who->stages[stage].where_in) own.push_back(text);
+    }
+    if (auto place = a_place ? std::nullopt : place_asked(newest, found, own, before)) {
+      out.unknown.push_back(std::move(*place));
+    }
   }
   return out;
 }

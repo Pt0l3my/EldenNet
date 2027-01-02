@@ -2358,7 +2358,7 @@ TEST_CASE("B246: a land told by its look is asked about, not the one at hand") {
                        "schema = 1\n[[entry]]\nid = \"lore.places." + file + "." + id +
                            "\"\naudience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n"
                            "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\ntopics = [\"" + id +
-                           "stone walls\", \"" + id + " gables\"]\nnear = [\"grange\", \"who rules\"]\n"
+                           " stone walls\", \"" + id + " gables\"]\nnear = [\"grange\", \"who rules\"]\n"
                            "text = \"Told of it.\"\n",
                        ContentOrigin::Shipped});
     };
