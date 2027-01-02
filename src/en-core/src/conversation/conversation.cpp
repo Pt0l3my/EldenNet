@@ -1789,7 +1789,7 @@ struct Conversation::Impl {
     for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
       std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
     }
-    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history); n != 0 && !r.regenerated) {
+    if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history, ctx.name); n != 0 && !r.regenerated) {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
     }
   }
@@ -1942,6 +1942,10 @@ struct Conversation::Impl {
         return only_courtesy(said, ctx.name);
       });
       if (courtesy) moment.line.clear(), moment.before.clear();
+      // And beside what is said it is no part of it: "Good to see you again. Who lit the lamp, friend?" (address.hpp).
+      if (const Knowledge* model = in->world.world_model; model != nullptr) {
+        moment.line = model->said_to(conv->persona, moment.line);
+      }
       moment.people = known.people;
       if (!courtesy) moment.keys = known.spoken;
       if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->place) moment.place = s->place->place_id;

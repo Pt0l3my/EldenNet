@@ -161,8 +161,13 @@ TEST_CASE("without_address leaves out what is only said to somebody, and nothing
                        Line{"Good evening, Kal\xC3\xA9.", "good evening"}, Line{"Who rules here, do you know?", "who rules here"},
                        Line{"What do you sell friend", "what do you sell"}, Line{"Hello there. Who are you?", "who are you"},
                        Line{"show me your wares, would you?", "show me your wares"},
+                       Line{"Good to see you again. Who rules here?", "who rules here"},
+                       Line{"Nice to meet you, Kal\xC3\xA9. Who rules here?", "who rules here"},
+                       Line{"Tell me, who rules here, please?", "who rules here"}, Line{"So, who rules here?", "who rules here"},
                        // and what stays
                        Line{"Is he a friend?", "is he a friend"}, Line{"Who killed my friend?", "who killed my friend"},
+                       Line{"That night, who came by?", "that night who came by"},
+                       Line{"Good to see you again.", "good to see you again"}, Line{"Tell me.", "tell me"}, Line{"No, he died", "no he died"},
                        Line{"Hello there", "hello there"}, Line{"I lost an old friend", "i lost an old friend"},
                        Line{"Kal\xC3\xA9", "kal\xC3\xA9"}, Line{"Friend?", "friend"}, Line{"", ""}, Line{"...", ""},
                        Line{"Is it Kal\xC3\xA9?", "is it kal\xC3\xA9"}, Line{"Are you Kal\xC3\xA9?", "are you kal\xC3\xA9"},
@@ -180,6 +185,7 @@ TEST_CASE("without_address leaves out what is only said to somebody, and nothing
   // A stop takes the place of the comma before what is left out, so a question stays one.
   CHECK(without_address("Who rules here, friend?") == "Who rules here?");
   CHECK(without_address("Who rules here? Thank you.") == "Who rules here?");
+  CHECK(without_address("Thank you. Who rules Limgrave?") == "Who rules Limgrave?");
 }
 
 TEST_CASE("what is asked after by name is the same with an address beside it") {

@@ -2030,7 +2030,10 @@ const std::string* words_said(const proto::UiEvent& e) noexcept {
 void Core::ask_goods(const proto::UiEvent* ui) {
   const std::string* said = ui != nullptr ? words_said(*ui) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  if (const TalkRow* row = goods_row(*said, rows_->rows)) goods_ = row->entry;
+  // "Kalé, sell" asks for what "sell" does.
+  const auto who = knowledge_.subject(conversation_.partner().value_or(std::string()));
+  const std::string plain = who ? knowledge_.said_to(*who, *said) : *said;
+  if (const TalkRow* row = goods_row(*said, rows_->rows, plain)) goods_ = row->entry;
 }
 
 // Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or an entry of

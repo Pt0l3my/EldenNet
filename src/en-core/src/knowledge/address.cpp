@@ -5,6 +5,7 @@
 #include <array>
 #include <utility>
 
+#include "en/core/courtesy.hpp"
 #include "en/core/knowledge.hpp"    // topic_words
 #include "en/core/speech_lint.hpp"  // lint_words
 #include "en/core/spelling.hpp"
@@ -19,12 +20,13 @@ constexpr auto kSaid = std::to_array<std::string_view>(
     {"all right", "alright", "bro", "buddy", "by the way", "dear friend", "dude", "excuse me", "fair enough",
      "forgive me", "friend", "friends", "good", "good day", "good evening", "good friend", "good morning", "good sir",
      "greetings", "hail", "hello", "hello there", "hey", "hey there", "hi", "hi there", "i see", "if i may",
-     "if i may ask", "if you please", "interesting", "look", "look here", "madam",
-     "man", "many thanks", "mate", "merchant", "mister", "my dear", "my friend", "my friends", "my good friend",
-     "my good sir", "my lady", "my lord", "old friend", "old man", "old woman", "one last thing", "one more thing",
-     "pal", "pardon", "pardon me", "quick question", "right", "right then", "ser", "sir", "sorry", "stranger",
-     "thank you", "thank you kindly", "thank you very much", "thanks", "thanks a lot", "traveler", "traveller",
-     "very good", "very well", "wait", "well", "well met", "well then", "well well"});
+     "if i may ask", "if you please", "interesting", "listen", "look", "look here", "madam", "man", "many thanks",
+     "mate", "merchant", "mister", "my dear", "my friend", "my friends", "my good friend", "my good sir", "my lady",
+     "my lord", "now", "oh", "ok", "okay", "old friend", "old man", "old woman", "one last thing", "one more thing",
+     "pal", "pardon", "pardon me", "please", "quick question", "right", "right then", "say", "ser", "sir", "so",
+     "sorry", "stranger", "tell me", "thank you", "thank you kindly", "thank you very much", "thanks", "thanks a lot",
+     "then", "traveler", "traveller", "very good", "very well", "wait", "well", "well met", "well then",
+     "well well"});
 // What stands beside one of them: "Oh, good sir", "Hey there, friend", "And thank you".
 constexpr auto kBeside = std::to_array<std::string_view>(
     {"ah", "and", "but", "dear", "hm", "no", "now", "oh", "ok", "okay", "please", "so", "then", "there", "yes"});
@@ -40,8 +42,8 @@ constexpr auto kAsked = std::to_array<std::string_view>(
 // Before a name, what asks after them or tells of them: "Who is Kalé?", "I'm looking for Kalé".
 constexpr auto kOfThem = std::to_array<std::string_view>(
     {"about", "am", "and", "are", "as", "be", "by", "call", "called", "find", "for", "from", "is", "know", "like",
-     "met", "my", "name", "named", "not", "of", "or", "s", "seek", "than", "that", "the", "this", "to", "was",
-     "with", "your"});
+     "met", "my", "name", "named", "not", "of", "or", "s", "seek", "than", "that", "the", "this", "to", "was", "with",
+     "your"});
 // And an address with no mark after it, where a question or a wish follows: "my friend what do you sell". "My friend
 // died" tells of one.
 constexpr auto kOpens = std::to_array<std::string_view>(
@@ -58,9 +60,11 @@ constexpr auto kOne = std::to_array<std::string_view>(
 constexpr auto kCloses = std::to_array<std::string_view>(
     {"friend", "good sir", "merchant", "old friend", "old man", "ser", "sir", "stranger"});
 constexpr auto kOneOf = std::to_array<std::string_view>(
-    {"an", "another", "any", "bad", "best", "dear", "every", "false", "good", "her", "his", "no", "old", "one", "only",
-     "our", "some", "their", "true", "which", "whose"});
-constexpr auto kSmall = std::to_array<std::string_view>({"a", "an", "and", "at", "by", "in", "of", "the", "to"});
+    {"an", "another", "any", "bad", "best", "dear", "every", "false", "good", "her", "his", "no", "old", "one",
+     "only", "our", "some", "their", "true", "which", "whose"});
+constexpr auto kSmall = std::to_array<std::string_view>(
+    {"a", "an", "and", "at", "by", "in", "of", "the", "to"});
+constexpr auto kWhen = std::to_array<std::string_view>({"all", "for", "next", "that", "the"});
 constexpr std::string_view kMarks = ".?!,;:\n";
 constexpr std::string_view kStops = ".?!\n";
 
@@ -99,8 +103,10 @@ struct Clause {
   }
 };
 
-// Whether the words are only such things, one after the other: "hey kalé my friend".
+// Whether the words are only such things, one after the other ("hey kalé my friend"), or a courtesy as a reply's rules
+// know it ("Good to see you again"). "That night, who came by?" is none: it says when.
 bool only_said(const Clause& c, const CalledBy& who) {
+  if (!c.words.empty() && !among(kWhen, c.words.front()) && only_courtesy(c.text, joined(who.words))) return true;
   bool some = false;
   for (std::size_t k = 0; k < c.words.size();) {
     std::size_t took = among(kBeside, c.words[k]) ? 1 : 0;
@@ -209,7 +215,9 @@ std::string without_address(std::string_view line, const CalledBy& who, const Na
     out.append(marks);
     any = any || !clause.words.empty();
   }
-  return any ? out : greeting.empty() ? std::string(line) : greeting;
+  if (!any) return greeting.empty() ? std::string(line) : greeting;
+  out.erase(0, out.find_first_not_of(' '));
+  return out;
 }
 
 }  // namespace en::core
