@@ -2384,10 +2384,85 @@ TEST_CASE("B246: a land told by its look is asked about, not the one at hand") {
                                  "Is there a grange in the snow?", "Who lives at the old grange in the snow?"}) {
     CHECK_MESSAGE(asked(line) == "grey", line);
   }
+  // "There" shows nothing where it only says that a thing is (B248).
+  for (const std::string line : {"They say there's a grange in the snow.", "I hear there is a grange in the snow.",
+                                 "Is that grange in the snow still there?", "There was a grange in the snow, no?",
+                                 "There's a grange in the snow, isn't there?"}) {
+    CHECK_MESSAGE(asked(line) == "grey", line);
+  }
   // No land is told where none is asked about, where both can see it, or where this land looks so itself.
   for (const std::string line : {"What is this grange?", "I spent a night in the snow. Where is the grange?",
-                                 "What is the grange up there in the snow?", "Who rules the grange by the lake?"}) {
+                                 "What is the grange up there in the snow?", "Who rules the grange by the lake?",
+                                 "What is that grange there in the snow?"}) {
     CHECK_MESSAGE(asked(line) == "red", line);
+  }
+}
+
+TEST_CASE("B249: a bare word finds nothing of this land's once another is told by its look") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&w](const std::string& line) {
+    Moment m;
+    m.region = "limgrave";
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = "limgrave";
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const std::string here = " lore.places.limgrave.";
+  CHECK(asked("Who holds the fort?").find(here + "fort_haight=") != std::string::npos);
+  CHECK(asked("Who rules the castle?").find(here + "castle=") != std::string::npos);
+  for (const std::string line : {"Who holds the fort in the red land?", "What is the fort on the plateau?",
+                                 "Who lives in the castle in the clouds?", "What is the castle in the sky?",
+                                 "How do I get from this castle to the village in the snow?"}) {
+    const std::string all = asked(line);
+    CHECK_MESSAGE(all.find(here + "fort_haight=") == std::string::npos, line, all);
+    CHECK_MESSAGE(all.find(here + "castle") == std::string::npos, line, all);
+  }
+  // A name still finds what it names.
+  CHECK(asked("Is Stormveil bigger than the castle in the snow?").find(here + "castle=") != std::string::npos);
+}
+
+TEST_CASE("B248: the king of somebody else isn't the land's own") {
+  const auto asks_for_him = [](const std::string& line) {
+    TopicAlias a;
+    a.says = {"is the king", "who is king", "about the king"};
+    a.topic = "who rules the hall";
+    return topic_in("who rules the hall", topic_words(line), std::vector<TopicAlias>{a});
+  };
+  for (const std::string line : {"Where is the king?", "Is the king dead?", "Who is king now?",
+                                 "Tell me about the king.", "Is the king of these lands dead?",
+                                 "Who is king of this land?", "Tell me about the king of all the lands.",
+                                 "Is the king of the capital ill?",
+                                 "Is the king of the trolls a friend, and where is the king?"}) {
+    CHECK_MESSAGE(asks_for_him(line), line);
+  }
+  for (const std::string line : {"Where is the king of the giants?", "Who is king of the trolls?",
+                                 "Tell me about the king of the beastmen.", "Is the king of our enemies near?"}) {
+    CHECK_FALSE_MESSAGE(asks_for_him(line), line);
+  }
+}
+
+TEST_CASE("B248: the shipped library knows a castle by the land it stands in") {
+  const UnitsWorld w = units_world();
+  for (const auto& [line, place] : std::vector<std::pair<std::string, std::string>>{
+           {"Who rules the castle in the red land?", "caelid.redmane_castle"},
+           {"Who holds the castle in the rotten lands?", "caelid.redmane_castle"},
+           {"What is the castle under the red sky?", "caelid.redmane_castle"},
+           {"Who rules the castle in Caelid?", "caelid.redmane_castle"},
+           {"Who rules the castle in the swamp?", "altus.shaded_castle"},
+           {"Who rules the castle on the peninsula?", "weeping_peninsula.headland"}}) {
+    Moment m;
+    m.region = "limgrave";
+    m.player = {line};
+    const std::string all = with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = "limgrave";
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk));
+    });
+    CHECK_MESSAGE(all.find(" lore.places." + place) != std::string::npos, line, all);
+    CHECK_MESSAGE(all.find(" lore.places.limgrave.castle") == std::string::npos, line, all);
   }
 }
 
