@@ -1,0 +1,120 @@
+# V134: does a plain fact on a place that the speaker has no word on keep the news and made-up tales out of the answer?
+# docs/lore/reviews/V134 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v134/v134.toml --jobpack <folder>
+schema = 1
+name = "v134"
+
+# The fact stands in the first seven talks alone: the other five are the same with and without it.
+[arm.bare]
+overrides = "arms/bare"
+
+[arm.name]
+overrides = "arms/name"
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "marsh"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-hewg-marsh.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "plateau"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-boc-plateau.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "mountain"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-roderika-mountain.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "snow"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-rya-snow.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "tower"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-sellen-tower.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "sky"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-thops-sky.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "mill"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-gowry-mill.toml"
+turns = [1]
+arms = ["positive", "bare", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "marais"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-miriel-marais.toml"
+turns = [1]
+arms = ["positive", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "sol"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-corhyn-sol.toml"
+turns = [1]
+arms = ["positive", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-thops-mine.toml"
+turns = [1]
+arms = ["positive", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-gowry-news.toml"
+turns = [1]
+arms = ["positive", "name"]
+repeat = 10
+
+[[run]]
+pack = "v134-a-place-unknown"
+code = "after"
+kind = "test_question"
+scenario = "../scenarios/talk/v134-hewg-after.toml"
+turns = [2]
+arms = ["positive", "name"]
+repeat = 10

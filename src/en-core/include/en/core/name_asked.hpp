@@ -63,4 +63,14 @@ inline constexpr std::size_t kNameAskedMax = 32;  // characters; what is longer 
                                                     std::span<const std::string> leave = {},
                                                     std::span<const SaidBefore> before = {});
 
+// A place that a question tells by where it stands ("the castle in the marsh"), as it was typed (Lore's B247, V133).
+// Asked who lived there, a speaker with no word on it gave the one castle's lord the news had told of, in all 60
+// replies of two models. Left out is a place that may well be one the speaker knows: `found` is what the line has
+// brought of the library, and one that names such a place, or what it stands by, may tell of it; `own` is where the
+// speaker is and what its road tells, and a building there may be the one that is meant. So is what somebody has told
+// of before, and what is in sight ("that tower over there").
+[[nodiscard]] std::optional<std::string> place_asked(std::string_view line, std::span<const std::string> found = {},
+                                                     std::span<const std::string> own = {},
+                                                     std::span<const SaidBefore> before = {});
+
 }  // namespace en::core

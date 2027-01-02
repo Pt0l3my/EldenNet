@@ -1,0 +1,18 @@
+# The replies of b247-hewg-fact.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I know of no castle in the marsh."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will find out soon enough."
+first_token_ms = 600
+chunk_ms = 40

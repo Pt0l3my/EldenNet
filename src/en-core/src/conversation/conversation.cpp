@@ -880,7 +880,8 @@ struct Conversation::Impl {
     }
     if (!player.empty()) {
       const std::vector<SaidBefore> before = said_before(ctx);
-      t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave, before);
+      t.asked =
+          model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave, before, &t.lines);
     }
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
