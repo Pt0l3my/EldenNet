@@ -12,7 +12,7 @@ can be mended.
 | `powers.ring_and_runes.mending` (new, level 0, everybody) | It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so yet. |
 | `powers.erdtree.light#holy` (new part, level 0, everybody, until the tree burns) | Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy. |
 | `customs.daily.pastimes` (new, level 0, everybody) | Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once fought one another in the great arenas. |
-| `customs.daily.inns`, `powers.erdtree.light` | two search words more each: "get drunk", "always this bright" |
+| `customs.daily.inns`, `powers.erdtree.light` | two search words more each: "get drunk", "this bright" |
 | `history.age_of_the_tree.before_the_war` | nine search words more: "ever peace", "life better before" and their like |
 | `peoples.giants.trolls#bound` | one more: "still giants" |
 | `customs.daily.unwelcome` | an alias row: "trying to kill me" and its like |

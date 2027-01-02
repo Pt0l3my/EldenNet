@@ -21,7 +21,7 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Held to be so:**
   - [seen] Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a
     side way in.
-- **Rests on:** his persona's summary and first stage.
+- **Rests on:** his persona's summary and first stage. The lost hand (B256): his persona's look and the wiki's page.
 - **Who would know it, and from when:** `home:stormveil`, `home:stormhill~rumour`, `kind:trader~rumour`; from the
   start.
 - **Versions:** none; it says what has been so or has been seen, and stays true.
@@ -85,7 +85,8 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Held to be so:**
   - [seen] An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's
     arms, and courteously told strangers to keep away from the manor.
-- **Rests on:** his persona's summary and first stage.
+- **Rests on:** his persona's summary and first stage. The book (B256): public guides, and players who ask what he may
+  be reading.
 - **Who would know it, and from when:** `home:liurnia`, `kind:trader~rumour`; once the journey is under way (one
   Great Rune held).
 - **Versions:** none; it says what has been so or has been seen, and stays true.
@@ -135,7 +136,8 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Held to be so:**
   - [seen] A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and
     sells plain goods to whoever stops there.
-- **Rests on:** his persona's summary and first stage; the church from `places.limgrave.church`.
+- **Rests on:** his persona's summary and first stage; the church from `places.limgrave.church`. The donkey (B256): his
+  persona's look, and public guides that name the beast.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller`, `home:stormhill~rumour`;
   from the start.
 - **Versions:** none; it says what has been so or has been seen, and stays true.
@@ -145,7 +147,7 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Held to be so:**
   - [seen] A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting
     Tarnished who kill their own kind, and warned travellers of the dragon there.
-- **Rests on:** his persona's summary and first stage.
+- **Rests on:** his persona's summary and first stage. The iron hat (B256): his persona's look and the wiki.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`, `kind:hunter~rumour`;
   from the start.
 - **Versions:** a second one from `yura.near_academy` on: they have left the place (B171). Whom he hunted stands before

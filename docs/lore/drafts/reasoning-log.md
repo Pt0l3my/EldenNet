@@ -54,3 +54,11 @@ their line, against 110 with phrases alone and 58 before. Of 160 that use the sa
 none found one of the six matters. Eight matters more, all with a dozen search phrases of long standing, had 126 of 384
 before and 203 with their rows. About half of a stranger's ways of asking still find nothing: they tell what happened
 and name the matter nowhere.
+
+**2027-01-02 · FACT · A line that answers a question is used when it holds a word of it, or stands alone.** `#lore
+#prompt` refs: V136, B256.
+
+Six of eight questions on a person by their looks alone were answered rightly 119 times of 120, and none of the 160
+replies named a wrong person. Two failed where the line lacked the very look that had found it: one on the smaller
+model alone, one on both, twenty times of twenty. Both prompts held other lines beside it. A line found by a list of
+search words has to hold what the search went by, or the speaker takes it for something else.

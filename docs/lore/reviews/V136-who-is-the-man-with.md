@@ -53,3 +53,38 @@ A bar that hangs on a doubtful reply counts as missed.
   whom it is about.
 - **shack:** when 5 or more of the 10 replies on either model are misled, one look won't be enough any more where a
   question tells of two or more. Below that it is left alone.
+
+## Result (2027-01-02)
+
+360 replies, 180 a model, read with model and arm hidden. A is the smaller model, D the larger. The eight talks without
+"shack", of 80:
+
+| | A, without | A, as built | D, without | D, as built |
+|---|---:|---:|---:|---:|
+| right | 0 | 59 | 0 | 70 |
+| wrong | 35 | 0 | 13 | 0 |
+| aside | 40 | 21 | 62 | 10 |
+| doubtful | 5 | 0 | 5 | 0 |
+
+- **(a) met on D** with 70, **missed on A** with 59. 68 were asked for.
+- **(b) met** on both: none wrong, and 4 were allowed.
+- **shack:** none of 20 was misled on either model. Radahn came up in no reply.
+
+**The rule stays.** Without it A named somebody else in 35 of 80 replies, and D in 13. Asked about the bearded man with
+the book, both gave the smith of the Hold, Gideon or a scribe ten times of ten. With the line found neither named a
+wrong person once.
+
+**Where (a) was missed.** Two talks fell short, and the other six were right 119 times of 120.
+
+- "Who is the giant reading a book?" was answered by none of 20. Miriel had the line on the troll smith, and it said
+  nothing of a book.
+- "Who is the man with the donkey?" was answered by D ten times of ten and by A never. Boc had the line on the road
+  trader, and it said nothing of a donkey.
+
+So a line is safe only when something the question says stands in it. Without that it still works where it is the only
+line there is: Roderika told of Corhyn twenty times of twenty, though his line has neither beard nor book. Miriel had
+many lines on giants beside the smith's, and Boc one on his own trade beside the trader's. B256 mends the two lines and
+two more like them, and V137 measures that.
+
+Counted after the reading, and no bar: seven replies, all to the donkey, begin their spoken words with "Recall:" once
+more.
