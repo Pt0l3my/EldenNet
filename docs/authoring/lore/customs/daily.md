@@ -64,3 +64,14 @@ B50 (2026-12-23): the daily life of the land, as far as the reference tells of a
 Summonwater, the Academy Gate Town and the village of the albinaurics lie in ruins or under water, and Sellia and Ordina
 are empty of townsfolk. Living folk are left in a few: the jars' village, the windmill village, the capital. So
 "few", and "most".
+
+### pastimes: what folk do for pleasure (B253)
+
+- **Held to be so:**
+  - [seen] The travelling merchants sit by their fires and play (`peoples.merchants`).
+  - [told in the game] Fights were once held in the great arenas, a rite as much as a contest (`customs.war.arenas`).
+  - That hardly anyone makes merry follows from what is told of the folk since the war (`peoples.commoners.folk`).
+- **Who would know it, and from when:** everybody, from the start.
+- **Leaves out:** Dominula's dancers, who are no merriment, and the festival at Redmane Castle, which has lines of its own.
+- **Test questions:** what people do for fun; whether anyone plays music.
+- **Lexicon:** none.

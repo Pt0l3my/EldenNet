@@ -11,12 +11,14 @@ can be mended.
 |---|---|
 | `powers.ring_and_runes.mending` (new, level 0, everybody) | It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so yet. |
 | `powers.erdtree.light#holy` (new part, level 0, everybody, until the tree burns) | Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy. |
+| `customs.daily.pastimes` (new, level 0, everybody) | Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once fought one another in the great arenas. |
+| `customs.daily.inns`, `powers.erdtree.light` | two search words more each: "get drunk", "always this bright" |
 | `history.age_of_the_tree.before_the_war` | nine search words more: "ever peace", "life better before" and their like |
 | `peoples.giants.trolls#bound` | one more: "still giants" |
 | `customs.daily.unwelcome` | an alias row: "trying to kill me" and its like |
 | `aliases.toml` | two pairs of rows with one topic are joined, so 251 rows stand where 252 did |
 
-- **What supports them:** the note `### mending` and the note `### light` in `docs/authoring/lore/powers/`. That gold is
+- **What supports them:** the notes `### mending`, `### light` and `### pastimes` in `docs/authoring/lore/`. That gold is
   holy to the faithful is LIKELY, and said so there.
 - **The mending is an entry of its own, in a record of its own.** As a part of the Ring's entry it came with every
   question on runes and crowded other lines out of 26 of the questions of the big count. Now it changes one of them, the
@@ -32,5 +34,4 @@ How far fixed phrases carry to questions nobody had read is in B254: not far.
 
 ## Left out
 
-- What folk do for fun, and where one can get drunk: nothing in the game tells it.
-- "Is it always this bright?", "What are those floating lights?": the words fit too many things.
+- "What are those floating lights?": the words fit too many things.
