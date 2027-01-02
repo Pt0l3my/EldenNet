@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI fd5c43e (0.2.203's 1.31, a face in smaller sizes too, D548, behind its cap "face-sizes"; 0.2.182's 1.26, a
+// GraceUI f197b43 (0.2.204's 1.32, what stands before a screen, D551; 0.2.203's 1.31, a face in smaller sizes too, D548, behind its cap "face-sizes"; 0.2.182's 1.26, a
 // face's pairs that would run into each other, D493, behind its cap "glyph-pairs"; 0.2.181's 1.25, a face's soft edges,
 // D491, behind its cap "face-edges"; 0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture";
 // 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a
