@@ -202,6 +202,8 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
   [[nodiscard]] const JointSeen& joint_seen() const noexcept { return joint_seen_; }
   [[nodiscard]] const FigureCounts& figure_looks() const noexcept { return figure_looks_; }
+  // The two numbers behind the camera's width, as last read: leads, for the log alone. 0 where the layout has none.
+  [[nodiscard]] const std::array<float, 2>& view_ends() const noexcept { return view_ends_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -1098,6 +1100,7 @@ class ErBackend final : public proto::GameBackend {
   JointCounts joint_looks_{};
   JointSeen joint_seen_{};
   FigureCounts figure_looks_{};
+  std::array<float, 2> view_ends_{};
   bool figure_wanted_ = false;  // SetTracked::figure
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;

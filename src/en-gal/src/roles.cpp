@@ -141,6 +141,8 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::View, "matrix", Kind::Mat4, kCamera, false},
     {Cls::View, "fov", Kind::F32, kCamera, false},
     {Cls::View, "aspect", Kind::F32, kCamera, true},
+    {Cls::View, "near", Kind::F32, kCamera, true},
+    {Cls::View, "far", Kind::F32, kCamera, true},
     {Cls::EventFlags, "divisor", Kind::Int, kFlags, false},
     {Cls::EventFlags, "map", Kind::Map, kFlags, false},
     {Cls::EventFlags, "holder_base", Kind::Ptr, kFlags, false},

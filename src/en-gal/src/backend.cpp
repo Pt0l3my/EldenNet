@@ -934,6 +934,7 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
     return;
   }
   cam_ok_ = true;
+  view_ends_ = {view->f32(b_.field(Fld::ViewNear)).value_or(0.0f), view->f32(b_.field(Fld::ViewFar)).value_or(0.0f)};
   out.camera = proto::CameraView{cam_, cam_fov_, cam_aspect_};  // the journey's pictures' crop (S14.3.e)
   if (book_.state(Group::Camera) == proto::GroupState::Untested) book_.set_ok(Group::Camera);
 }
