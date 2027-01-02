@@ -5,13 +5,13 @@
 #include <algorithm>
 #include <functional>
 #include <iterator>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
+#include "en/shell/for_sale.hpp"
 #include "en/shell/wares.hpp"
 
 using namespace en;
@@ -813,4 +813,53 @@ TEST_CASE("wares: names too long for one body leave the last goods out of it, no
   const auto rows = s.last().at("rows").size();
   CHECK(rows > 80);
   CHECK(rows < proto::kWaresMost);
+}
+
+TEST_CASE(
+    "wares: what goes in one go: of the shop all with its price, of the player's own only what they have to spare") {
+  Stall s;
+  CHECK(for_sale(s.w).empty());
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.run(1'000);
+  // The bell is paid with something else, so it has no price in runes; the note and the hood aren't for sale.
+  using Now = std::vector<core::WareNow>;
+  auto now = for_sale(s.w);  // in the order of the screen, which is no matter here
+  std::ranges::sort(now, {}, &core::WareNow::ware);
+  CHECK(now == Now{{101, 40}, {102, 5}, {103, 2000}, {106, 0}});
+  s.w.close(s.now);
+  CHECK(for_sale(s.w).empty());
+  CHECK(own_for_sale(s.w).empty());
+  s.w.open_own({}, s.now);
+  Wares::Good kettle;
+  kettle.row = 7;
+  kettle.thing = ItemKind::Goods;
+  kettle.tab = proto::WareTab::Tools;
+  kettle.name = "Copper kettle";
+  kettle.price = 4;
+  kettle.many = 2;
+  std::vector<Wares::Good> theirs{kettle};
+  const auto with = [&](std::uint32_t row, auto&& change) {
+    Wares::Good g = kettle;
+    g.row = row;
+    g.number = row;
+    change(g);
+    theirs.push_back(g);
+  };
+  with(8, [](Wares::Good& g) { g.many = 1; });
+  with(9, [](Wares::Good& g) { g.worn = std::nullopt; });
+  with(10, [](Wares::Good& g) { g.worn = true; });
+  with(11, [](Wares::Good& g) { g.twin = true; });
+  with(12, [](Wares::Good& g) { g.level = 1; });
+  with(13, [](Wares::Good& g) { g.price = 0; });
+  with(14, [](Wares::Good& g) { g.price = -1; });
+  with(15, [](Wares::Good& g) { g.tab = proto::WareTab::Melee; });
+  with(16, [](Wares::Good& g) { g.tab = std::nullopt; });
+  with(17, [](Wares::Good& g) { g.tab = proto::WareTab::Crafting; });
+  with(18, [](Wares::Good& g) { g.tab = proto::WareTab::Upgrading, g.price = 90; });
+  s.w.own(theirs, theirs.size(), true, s.now);
+  s.run(500);
+  CHECK(for_sale(s.w).empty());
+  auto own = own_for_sale(s.w);
+  std::ranges::sort(own, {}, &core::WareNow::ware);
+  CHECK(own == Now{{7, 4}, {17, 4}, {18, 90}});
 }
