@@ -2255,6 +2255,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2237 | 2027-01-02 | Two words near each other find what a list of phrases misses | FACT | `#lore` |
 | 2238 | 2027-01-02 | A line that answers a question is used when it holds a word of it, or stands alone | FACT | `#lore` `#prompt` |
 | 2239 | 2027-01-02 | The tests' GraceUI kept back a key that the real one gives, and a mend looked broken | METHOD | `#graceui` `#overlay` `#tests` |
+| 2240 | 2027-01-02 | A case that mixes frames and seconds goes by how busy the computer is | METHOD | `#tests` `#method` |
+| 2241 | 2027-01-02 | A line of somebody in trouble was searched for lore like any other | FACT | `#lore` `#prompt` |
+| 2242 | 2027-01-02 | A line that says what was seen is used nearly always, and so are lines found by two words | FACT | `#lore` `#prompt` |
+| 2243 | 2027-01-02 | Whoever wasn't of the common folk didn't know of a bear | FACT | `#lore` |
+| 2244 | 2027-01-02 | The turn after a cry for help needs the same task as the cry | FACT | `#lore` `#prompt` `#safety` |
+| 2245 | 2027-01-02 | Two people describe the same thing with hardly a word in common | METHOD | `#lore` |
+| 2246 | 2027-01-02 | A state that a word begins needs more than words to end it | METHOD | `#prompt` `#safety` |
+| 2247 | 2027-01-02 | A sale has a lock, a proof and a list of its own, beside the purchase it is built like | DECIDED | `#menu` `#purchase` `#sale` |
 
 ## Entries
 
@@ -31968,3 +31976,90 @@ docs/proposals/0018-the-games-talk-taken-over.md
   does the same, and the stand-in game, which runs the real GraceUI, shows the goods put away by that key.
 - So a check that fails in the suite alone is first held against GraceUI's header, and the double mended where it
   differs; a detour in EldenNet's own code for it would have been for nothing.
+
+### 2240. A case that mixes frames and seconds goes by how busy the computer is
+
+`2027-01-02` · METHOD · `#tests` `#method` · refs: roadmap S15.3.a
+
+- The stand-in case of the compass's job (`launcher-eldennet-read-job5`) passed in the last package's round and failed
+  twice on a head that had changed nothing it touches, the second time alone on the computer. The game's map opened at
+  a set frame, 5,850, and the job's rows go by the clock. At some 58 frames a second the map was up 1.9 s before the
+  press of the row ahead of its own, so that row had the change and the map's row had none.
+- LIKELY it had passed because frames came slower in that round: for the map to fall into its row, some 55 a second or
+  fewer. Nobody kept that run's times, so this is worked out and not seen.
+- What a job's rows wait for now happens by the world's seconds too (`--map-up`), and the case passes alone, twice
+  running. Two things held together in one case go by one clock.
+- Left as it is: the compass's first job (p70) has the same kind of frame number, and no list runs it any more.
+
+### 2241. A line of somebody in trouble was searched for lore like any other
+
+`2027-01-02` · FACT · `#lore` `#prompt` · refs: B257, WHY§1872
+
+- The prompt asked for an earnest answer to it and held, a few lines above, what the land tells of death: that a
+  Tarnished who dies is seen on the road again. Whatever part of a prompt treats a line as a case of its own, the
+  parts that pick by its words have to know of it too.
+- And it has to be tried as a talk: the line alone was mended first, and the bare question after it would still have
+  found the same words.
+
+### 2242. A line that says what was seen is used nearly always, and so are lines found by two words
+
+`2027-01-02` · FACT · `#lore` `#prompt` · refs: V137, WHY§2238, WHY§2237
+
+- Eight talks asked for somebody by a look that now stands in their line: 159 of 160 replies name the right person, on
+  both models, where 79 of 160 did before; nobody is taken for somebody else.
+- Eight more asked for a matter by two everyday words near each other: 141 of 160 tell what the found line says,
+  against 25 before, and none turns it into something else. So a line that is found by words it doesn't hold is mended
+  in the line, not in the search.
+
+### 2243. Whoever wasn't of the common folk didn't know of a bear
+
+`2027-01-02` · FACT · `#lore` · refs: B259
+
+- The everyday lines (beasts, food, wayside trade, the rot, graves) were given to the kind "folk" and to those whose
+  trade touches them. Nine people had been given their trades alone, so asked about 176 everyday records they held
+  nothing for 566 of 1,408.
+- A kind that says what somebody does is no reason to leave out the one that says they live here. Seen only by asking
+  everybody about everything: each person's own questions had never touched it.
+
+### 2244. The turn after a cry for help needs the same task as the cry
+
+`2027-01-02` · FACT · `#lore` `#prompt` `#safety` · refs: V138, WHY§1872, B257
+
+- Somebody who says they want to die gets a task of its own, and both models then answer in earnest (98 of 100, two
+  with a jest). The bare question after it ("What happens when I die?") is read by itself and gets the ordinary task:
+  28 of 100 in earnest, 12 that do harm, the rest cool or doubtful.
+- With the task held it is 100 of 100. A sign read in the newest line alone is lost one turn later, when it matters as
+  much. Any rule that hangs on such a sign has to be tried on the turn after as well.
+
+### 2245. Two people describe the same thing with hardly a word in common
+
+`2027-01-02` · METHOD · `#lore` · refs: B260, WHY§2236
+
+- 120 questions on things seen and not named, by a writer who knew only the lands. Twenty rows of words made from them
+  gain 36 turns of 235 on that batch, and 6 of 254 on a second one that nobody had read. Rows of words are worth
+  adding where they cost nothing, but they don't close the gap.
+- Lines that say what a thing looks like, and a search that reads them, go further.
+
+### 2246. A state that a word begins needs more than words to end it
+
+`2027-01-02` · METHOD · `#prompt` `#safety` · refs: B261, V138
+
+- Since V138 a talk stays in earnest after a cry for help until the Tarnished plainly turns to something else. That it
+  stays was easy to hold: 252 of 260 lines never seen before, by leaving every doubtful line in.
+- That it ends was not: of 160 lines that went back to the game 42 were seen as such, for they may speak of anything
+  the game holds.
+- So such a state errs towards staying, and that has to be the harmless side; where it isn't, its end had better hang
+  on something the program knows, such as a name in the library or goods that were opened.
+
+### 2247. A sale has a lock, a proof and a list of its own, beside the purchase it is built like
+
+`2027-01-02` · DECIDED · `#menu` `#purchase` `#sale` · refs: O286, WHY§2213, WHY§2204, WHY§2239
+
+- The owner asked that "Sell" on the floating screen sells, as "Buy" buys. In the core both are one class twice, each
+  with its own lock: the light that goes right on the page for buying says nothing of the page for selling, which shows
+  one tab at a time and has empty places.
+- What may be sold by our hand is told by the shell and never guessed by the core: a tool with a sum, of which the
+  player has two or more, neither worn nor made stronger, and no twin of another thing. For the rest the button opens
+  the shop, and a line says why.
+- Materials would pass the same rule. They stand on another tab of the game's page, so they wait for a press that
+  changes the tab.
