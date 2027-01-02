@@ -67,6 +67,12 @@ inline constexpr std::size_t kNameAskedMax = 32;  // characters; what is longer 
                                                     std::span<const std::string> leave = {},
                                                     std::span<const SaidBefore> before = {});
 
+// The same for a name made of everyday words alone, which only its capitals tell ("Who is the Ashen Widow"; Lore's
+// B266). It may be a thing of the land under another name, so it is for a line that has brought nothing of the library.
+[[nodiscard]] std::optional<std::string> title_asked(std::string_view line, const WordsHeld& held,
+                                                     std::span<const std::string> leave = {},
+                                                     std::span<const SaidBefore> before = {});
+
 // A place that a question tells by where it stands ("the castle in the marsh"), as it was typed (Lore's B247, V133).
 // Asked who lived there, a speaker with no word on it gave the one castle's lord the news had told of, in all 60
 // replies of two models. Left out is a place that may well be one the speaker knows: `found` is what the line has

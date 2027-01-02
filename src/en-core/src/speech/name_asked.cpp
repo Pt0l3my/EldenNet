@@ -38,8 +38,23 @@ constexpr auto kLeads = std::to_array<Lead>({
     {"heard of", true}, {"tell|speak me|us of|about"}, {"tell|speak of|about"}, {"what|how about"},
     {"can|could|will|would you tell me of|about"}, {"what can you tell me of|about"},
     {"can|could|will|would you tell me who|where|what is"}, {"i am looking|searching for"},
-    {"im looking|searching for"}, {"i seek"},
+    {"im looking|searching for"}, {"i seek"}, {"what happened at|in|to", true},
+    {"have you been|ever_been to", true}, {"who rules|ruled|owns|built|founded", true},
+    {"do|did you know anything|something of|about", true}, {"do|did you know the way|road to", true},
 });
+
+// A line that begins so asks, with a question mark or without one. What follows such a beginning is no lead, so that
+// only a name with its capital is looked for.
+constexpr auto kOpens = std::to_array<std::string_view>({
+    "who", "what", "where", "which", "whose", "why", "how", "whos", "whats", "wheres", "hows",
+    "when did|was|were|is|does|will", "do you|they|we|i|people", "did|does|is|are|was|were|has", "have you|they|we",
+    "can|could|will|would you|they|we|i", "any news|word|tales|rumours|idea|clue", "ever", "heard", "seen",
+    "you know|heard|seen|met|ever", "anyone|anybody|someone|somebody ever|know|knows|heard|seen", "got any|anything",
+});
+
+// What points back at a name just told of: "I found a note signed by one Fosco. Who is he?"
+constexpr auto kPoints = std::to_array<std::string_view>(
+    {"he", "her", "him", "it", "its", "she", "that", "them", "there", "they", "this"});
 
 constexpr auto kCourtesy = std::to_array<std::string_view>(
     {"ah", "and", "but", "friend", "good", "greetings", "hello", "hey", "hi", "listen", "look", "now", "oh", "ok",
@@ -90,6 +105,13 @@ constexpr auto kLooks = std::to_array<std::string_view>(
     {"abandoned", "ancient", "big", "black", "broken", "burning", "burnt", "dark", "drowned", "empty", "fallen",
      "floating", "forgotten", "golden", "great", "grey", "haunted", "hidden", "high", "huge", "large", "little",
      "lonely", "old", "red", "ruined", "small", "stone", "strange", "sunken", "tall", "white", "wooden"});
+// Somebody or something that a talk points at, and no name by itself: with a word for how it looks, the two are none
+// either, capitals or not ("the Old Man", "the Big Guy").
+constexpr auto kPlain = std::to_array<std::string_view>(
+    {"beast", "boss", "boy", "bridge", "door", "fellow", "folk", "gate", "girl", "guy", "hill", "horse", "king",
+     "knight", "knights", "lady", "lake", "land", "light", "lord", "man", "men", "merchant", "monster", "monsters",
+     "mountain", "one", "people", "place", "queen", "river", "road", "rock", "sea", "soldier", "soldiers", "statue",
+     "thing", "things", "tree", "trees", "wall", "woman", "women", "woods"});
 // What may stand before the word that a place stands by ("the village on the red mountain").
 constexpr auto kSuch = std::to_array<std::string_view>(
     {"big", "black", "blue", "burning", "burnt", "cold", "dark", "dead", "deep", "east", "eastern", "far", "frozen",
@@ -107,6 +129,7 @@ struct Piece {
   bool asks = false;     // it ends with a question mark
   bool goes_on = false;  // it follows a comma
   bool tells = false;    // ... and tells of the name before it
+  bool meant = false;    // a question after it points back, or it is a name by itself that a question follows
 };
 
 bool letter(char c) {
@@ -140,7 +163,11 @@ std::vector<Piece> pieces_of(std::string_view line) {
     t.raw = text.substr(i, end - i);
     if (Words words = topic_words(t.raw); words.size() == 1) t.word = std::move(words.front());
     t.capital = text[i] >= 'A' && text[i] <= 'Z';
+    // "Where's Cindermoor?" topic_words takes the ending for an owner's and gives "where" alone.
+    const bool is = t.raw.ends_with("'s") && (t.word == "what" || t.word == "where" || t.word == "who");
+    if (t.word == "u") t.word = "you";
     out.back().tokens.push_back(std::move(t));
+    if (is) out.back().tokens.push_back({"is", "is", false});
     i = end;
   }
   if (out.back().tokens.empty()) out.pop_back();
@@ -183,7 +210,9 @@ struct Found {
 
 class Finder {
  public:
-  Finder(const WordsHeld& held, std::span<const std::string> leave) : held_(held), leave_(leave) {}
+  // `titles`: a name made of everyday words alone counts too, by its capitals ("the Glass Orchard").
+  Finder(const WordsHeld& held, std::span<const std::string> leave, bool titles = false)
+      : held_(held), leave_(leave), titles_(titles) {}
 
   // The place a question tells by where it stands, and its two telling words: what it is, and what it stands by.
   static std::optional<Found> place_in(std::string_view line) {
@@ -235,6 +264,19 @@ class Finder {
       const std::vector<Token>& one = pieces[k - 1].tokens;
       pieces[k].tells = pieces[k - 1].tells || (one.back().capital && held_.near_name(one.back().word));
     }
+    // "The hermit spoke of Perpetua Glint. Who is she?", "Iskander Vell, hero or liar?"; but "Hobart, do you sell
+    // arrows?" calls whoever is asked by a name.
+    for (std::size_t k = 1; k < pieces.size(); ++k) {
+      const std::vector<Token>& t = pieces[k].tokens;
+      if (!pieces[k].asks && lead_of(t).first == 0 && !opens(t)) continue;
+      const std::vector<Token>& one = pieces[k - 1].tokens;
+      const bool points = std::any_of(t.begin(), t.end(), [](const Token& w) { return in(kPoints, w.word); });
+      const bool you =
+          std::any_of(t.begin(), t.end(), [](const Token& w) { return w.word == "you" || w.word == "your"; });
+      const bool alone =
+          std::all_of(one.begin(), one.end(), [](const Token& w) { return w.capital || in(kJoins, w.word); });
+      pieces[k - 1].meant = points || (alone && !you);
+    }
     for (auto p = pieces.rbegin(); p != pieces.rend(); ++p) {
       if (p->tells) continue;
       if (auto found = in_piece(*p)) return found;
@@ -285,6 +327,24 @@ class Finder {
     return {by != nullptr ? from + most : 0, by};
   }
 
+  static bool opens(const std::vector<Token>& t) {
+    std::size_t from = 0;
+    while (from < t.size() && in(kCourtesy, t[from].word)) ++from;
+    return std::any_of(kOpens.begin(), kOpens.end(), [&](std::string_view o) { return taken(o, t, from) > 0; });
+  }
+
+  // "Who is the Ashen Widow": everyday words, each with its capital, and nothing else in the line has one.
+  bool title(const std::vector<Token>& t, std::size_t at, std::size_t end, const Words& words) const {
+    if (!titles_ || end != t.size()) return false;
+    for (std::size_t k = 1; k < at; ++k) {
+      if (t[k].capital && t[k].word != "i") return false;
+    }
+    if (std::any_of(words.begin(), words.end(), [&](const std::string& w) { return left_out(w); })) return false;
+    return !std::all_of(words.begin(), words.end(), [](const std::string& w) {
+      return in(kPlain, w) || in(kPlaces, w) || in(kLooks, w) || in(kSuch, w);
+    });
+  }
+
   std::optional<Found> in_piece(const Piece& piece) const {
     const std::vector<Token>& t = piece.tokens;
     const auto [after, by] = lead_of(t);
@@ -293,7 +353,12 @@ class Finder {
     }
     // A capital within the question. In a line whose other words are mostly unknown it says nothing: it is in another
     // language.
-    if (!piece.asks && by == nullptr) return std::nullopt;
+    if (piece.meant) {
+      std::size_t n = 0;
+      while (n < t.size() && (t[n].capital || in(kJoins, t[n].word))) ++n;
+      if (n == t.size()) return name_at(t, 0, nullptr);
+    }
+    if (!piece.asks && by == nullptr && !piece.meant && !opens(t)) return std::nullopt;
     const auto others = std::count_if(t.begin(), t.end(), [](const Token& w) { return !w.capital; });
     const auto held = std::count_if(t.begin(), t.end(), [&](const Token& w) {
       return !w.capital && (w.word.size() < 4 ? in(kAfter, w.word) || in(kJoins, w.word) : held_.holds(w.word));
@@ -301,6 +366,7 @@ class Finder {
     if (others == 0 || held * 2 < others) return std::nullopt;
     for (std::size_t k = 1; k < t.size(); ++k) {
       if (!t[k].capital || t[k].word == "i" || in(kGiven, t[k - 1].word)) continue;
+      if (piece.meant && !piece.asks && t[k - 1].word == "with") continue;  // "I travel with Osric. Can he rest here?"
       const bool the = t[k - 1].word == "the" && k >= 2;
       if (auto found = name_at(t, the ? k - 1 : k, nullptr)) return found;
       while (k + 1 < t.size() && t[k + 1].capital) ++k;  // the rest of a name that was none
@@ -351,6 +417,7 @@ class Finder {
       }
       std::copy_if(words.begin(), words.end(), std::back_inserter(out.fresh),
                    [&](const std::string& w) { return w.size() >= 4 && !held_.holds(w) && !left_out(w); });
+      if (out.fresh.empty() && title(t, at, end, words)) out.fresh = words;
     } else {
       std::copy_if(words.begin(), words.end(), std::back_inserter(out.fresh),
                    [&](const std::string& w) { return is_new(w); });
@@ -379,6 +446,7 @@ class Finder {
 
   const WordsHeld& held_;
   std::span<const std::string> leave_;
+  bool titles_ = false;
 };
 
 constexpr std::size_t kLong = 7;  // letters
@@ -558,6 +626,24 @@ std::optional<std::string> name_asked(std::string_view line, const WordsHeld& he
   }
   if (std::any_of(found->fresh.begin(), found->fresh.end(), [&](const std::string& w) { return has(told, w); })) {
     return std::nullopt;
+  }
+  return std::move(found->name);
+}
+
+std::optional<std::string> title_asked(std::string_view line, const WordsHeld& held, std::span<const std::string> leave,
+                                       std::span<const SaidBefore> before) {
+  const Finder finder(held, leave, true);
+  auto found = finder.in_line(line);
+  if (!found) return std::nullopt;
+  // Told before, by whoever: the words of it in one line, for each of them by itself is an everyday one.
+  for (const SaidBefore& b : before) {
+    if (b.tarnished) {
+      if (const auto asked = finder.in_line(b.text); asked && asked->fresh == found->fresh) break;
+    }
+    const Words words = topic_words(b.text);
+    if (std::all_of(found->fresh.begin(), found->fresh.end(), [&](const std::string& w) { return has(words, w); })) {
+      return std::nullopt;
+    }
   }
   return std::move(found->name);
 }

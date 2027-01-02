@@ -605,6 +605,34 @@ TEST_CASE("B262: a name that the content holds and the speaker has no word on is
         Names{"Farum Azula"});
 }
 
+TEST_CASE("B266: a name of everyday words is unknown where the library finds nothing, and no look of its own") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  using Names = std::vector<std::string>;
+  const auto who =
+      std::find_if(pack->personas.begin(), pack->personas.end(), [](const Persona& p) { return p.id == "kale"; });
+  REQUIRE(who != pack->personas.end());
+  const std::size_t kale = static_cast<std::size_t>(who - pack->personas.begin());
+  const WorldView view = k->derive(*fs);
+  const auto asked = [&](const std::string& line) {
+    const std::vector<std::string> player{line};
+    TurnTalk talk;
+    talk.player = player;
+    const std::vector<KnowledgeLine> picked = k->knowledge_lines(kale, *fs, view, talk, {}, {});
+    return k->turn_asked(kale, *fs, view, line, {}, {}, {}, {}, &picked).unknown;
+  };
+  CHECK(asked("who is the Ashen Widow") == Names{"the Ashen Widow"});
+  CHECK(asked("where's the Amber Stair") == Names{"the Amber Stair"});
+  CHECK(asked("where's the Singing Stone").empty());  // "stone" is a word of our looks
+  CHECK(asked("who are the Two Fingers").empty());
+  CHECK(asked("is the Shrieking Bat Lady dangerous").empty());  // a player's words for what somebody may know
+  CHECK(asked("what's the Giant Golden Tree").empty());
+}
+
 TEST_CASE("B265: what the speaker knows nothing of stays so while the next lines go on about it") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
@@ -626,7 +654,7 @@ TEST_CASE("B265: what the speaker knows nothing of stays so while the next lines
   for (const char* line : {"Who is its lord?", "Who rules there?", "how old is it", "is he still alive",
                            "I was born there.", "Are you sure?", "not even a rumour?", "who would know then",
                            "did he ever come through here",
-                           "she said she was your cousin"}) {
+                           "she said she was your cousin", "Nothing at all?", "Why not?"}) {
     CAPTURE(line);
     CHECK(asked(line, never) == castle);
   }
@@ -634,7 +662,9 @@ TEST_CASE("B265: what the speaker knows nothing of stays so while the next lines
                            "Is there a smith near here?", "what time is it", "that's a shame. how is business",
                            "Who is Godrick?",
                            "do you like your work",
-                           "I'm tired.", "where can i buy arrows", "what is that light over there"}) {
+                           "I'm tired.", "where can i buy arrows", "what is that light over there",
+                           "Nothing beats a good rest.", "Why not join me?", "Any idea where I can sleep?",
+                           "My sister died. She was nine.", "I like that.", "What is this place?", "There we go."}) {
     CAPTURE(line);
     CHECK(asked(line, never).empty());
   }
