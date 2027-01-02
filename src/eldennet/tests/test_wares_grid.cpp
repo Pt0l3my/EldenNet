@@ -855,11 +855,12 @@ TEST_CASE(
   with(15, [](Wares::Good& g) { g.tab = proto::WareTab::Melee; });
   with(16, [](Wares::Good& g) { g.tab = std::nullopt; });
   with(17, [](Wares::Good& g) { g.tab = proto::WareTab::Crafting; });
-  with(18, [](Wares::Good& g) { g.tab = proto::WareTab::Upgrading, g.price = 90; });
+  with(18, [](Wares::Good& g) { g.tab = proto::WareTab::Upgrading; });
+  with(19, [](Wares::Good& g) { g.price = 90; });
   s.w.own(theirs, theirs.size(), true, s.now);
   s.run(500);
   CHECK(for_sale(s.w).empty());
   auto own = own_for_sale(s.w);
   std::ranges::sort(own, {}, &core::WareNow::ware);
-  CHECK(own == Now{{7, 4}, {17, 4}, {18, 90}});
+  CHECK(own == Now{{7, 4}, {19, 90}});
 }

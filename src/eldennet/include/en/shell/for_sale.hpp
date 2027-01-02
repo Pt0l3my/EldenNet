@@ -1,10 +1,11 @@
-// What may be bought or sold in one go from our own screen, as the core looks at it first (en-core's purchase.hpp): each
-// good's row and its sum in runes.
+// What may be bought or sold in one go from our own screen, as the core looks at it first (en-core's purchase.hpp):
+// each good's row and its sum in runes.
 //
 // - **Of the shop that is open** all that is for sale, with 0 where it is paid with something else.
 // - **Of the player's own** only what one piece can go of without harm, for no trader gives a thing back (by_hand;
-//   docs/quarry/2027-01-01-a-sale-in-one-go.md): a tool or a material, with a sum, that they have two or more of. All
-//   the rest they sell in the shop themselves.
+//   docs/quarry/2027-01-01-a-sale-in-one-go.md): a tool with a sum that they have two or more of. All the rest they
+//   sell in the shop themselves. Materials could go as well, but the game's page shows one tab at a time and opens with
+//   the tools, and there is no press of ours that changes it yet.
 #pragma once
 
 #include <algorithm>
@@ -31,9 +32,8 @@ namespace en::shell {
   std::vector<core::WareNow> out;
   if (!w.is_open() || !w.is_own()) return out;
   for (const Wares::Good& g : w.goods()) {
-    const bool spare = g.tab == proto::WareTab::Tools || g.tab == proto::WareTab::Crafting ||
-                       g.tab == proto::WareTab::Upgrading;
-    if (spare && g.many >= 2 && by_hand(g) == ByHand::None) out.push_back({g.row, static_cast<std::uint32_t>(g.price)});
+    if (g.tab == proto::WareTab::Tools && g.many >= 2 && by_hand(g) == ByHand::None)
+      out.push_back({g.row, static_cast<std::uint32_t>(g.price)});
   }
   return out;
 }

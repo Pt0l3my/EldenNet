@@ -103,9 +103,7 @@ bool Purchase::want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t run
   const auto it = std::ranges::find(wares_, ware, &WareNow::ware);
   if (selling_ && (it == wares_.end() || it->price == 0)) {
     note(BuyNote::What::ByHand, now, now);
-    notice_ =
-        "EldenNet sells only tools and materials that you have two or more of. This one is yours to sell, in the "
-        "shop.";
+    notice_ = "EldenNet sells only tools that you have two or more of. This one is yours to sell, in the shop.";
     return true;
   }
   if (it == wares_.end()) {
