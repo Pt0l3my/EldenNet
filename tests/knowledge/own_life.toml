@@ -1,0 +1,234 @@
+# Talks in which the Tarnished tells of their own life (Lore's B225, B239 and B244): what the newest line finds of the
+# library, asked of Kale and of Gideon Ofnir in Limgrave at the start of the game. "My mother was a tailor" asks for
+# nothing of the land, and "My sister has the scarlet rot. Can it be cured?" does. The talks are invented.
+#   player  the Tarnished's lines, the newest last        reply  the speaker's own last line
+#   finds   the start of an id that has to be among what is found; without it the talk finds nothing
+#   left    what stands here isn't so yet, and why. Once it is, the test asks for this line to go.
+# Read by test_pick.cpp.
+
+[[talk]]
+player = ["My sister has the scarlet rot.", "Can it be cured?"]
+reply = "I am sorry to hear it."
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["I grew up on tales of dragons.", "Are there any left?"]
+reply = "Is that so?"
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["I grew up on tales of dragons.", "Where do they live?"]
+reply = "Is that so?"
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["My father was killed by a troll.", "How do I kill one?"]
+reply = "A hard loss."
+finds = "lore.peoples.giants.trolls"
+
+[[talk]]
+player = ["I dreamed of a burning tree.", "What does it mean?"]
+reply = "A strange dream."
+
+[[talk]]
+player = ["I dreamed of a burning tree. What does that mean?"]
+
+[[talk]]
+player = ["I dreamed of a great snake. What does this mean?"]
+
+[[talk]]
+player = ["I grew up on tales of dragons. What can you tell me about them?"]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["I grew up on tales of dragons. Can you tell me more?"]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["I grew up on tales of dragons. Who was the strongest?"]
+finds = "lore.beasts.dragons.dragons"
+left = "it may as well ask about the demigods (Lore 38)"
+
+[[talk]]
+player = ["I grew up on tales of dragons. Which one is the strongest?"]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["I grew up on tales of dragons. Do such things exist?"]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["My sister has the scarlet rot. Is there a cure?"]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["My sister has the scarlet rot. Is there any cure?"]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["My sister has the scarlet rot. Can you help her?"]
+finds = "lore.powers.rot.scarlet_rot"
+left = "what ails her is asked about, by \"her\" alone"
+
+[[talk]]
+player = ["My sister has the scarlet rot. How do I heal her?"]
+finds = "lore.powers.rot.scarlet_rot"
+left = "what ails her is asked about, by \"her\" alone"
+
+[[talk]]
+player = ["My father was killed by a troll. How do I fight such a beast?"]
+finds = "lore.peoples.giants.trolls"
+left = "the lines on fighting and on beasts fill the eight"
+
+[[talk]]
+player = ["My father was killed by a troll. How do I avenge him?"]
+
+[[talk]]
+player = ["My father told me of a giant who guards the flame. Is he still alive?"]
+finds = "lore.peoples.giants"
+left = "\"he\" is the giant of the tale here, and no one of the family"
+
+[[talk]]
+player = ["My sister has the scarlet rot and I want to cure her."]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["My sister has the scarlet rot, please help."]
+finds = "lore.powers.rot.scarlet_rot"
+left = "\"please help\" is a wish as well"
+
+[[talk]]
+player = ["My mother told me of the scarlet rot and I wonder if it is real."]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["My father told me about dragons and I want to know more."]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["My father told me about dragons. I would like to hear more."]
+finds = "lore.beasts.dragons.dragons"
+left = "the wish stands in a sentence of its own"
+
+[[talk]]
+player = ["The gates of the castle have been shut for years."]
+finds = "lore.places.limgrave.castle"
+
+[[talk]]
+player = ["Trolls have pulled carriages along this road for years."]
+finds = "lore.peoples.giants.trolls"
+
+[[talk]]
+player = ["Every morning I hear a bell ring from the church."]
+finds = "lore.places.limgrave.church"
+
+[[talk]]
+player = ["I worked out that the great runes can heal."]
+finds = "lore.powers.ring_and_runes.ring#great_runes"
+
+[[talk]]
+player = ["I learned to fear the scarlet rot."]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["I used to think that dragons were gone."]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["As a child of the Erdtree I have nothing to fear."]
+finds = "lore.powers.erdtree"
+
+[[talk]]
+player = ["I had a troll chase me just now!"]
+finds = "lore.peoples.giants.trolls"
+
+[[talk]]
+player = ["I had a giant crab chase me just now!"]
+finds = "lore.beasts.shore_and_marsh"
+
+[[talk]]
+player = ["I had a bear attack me in the woods."]
+finds = "lore.beasts.bears"
+
+[[talk]]
+player = ["I had a dragon land on me at the lake."]
+finds = "lore.beasts.dragons.dragons"
+
+[[talk]]
+player = ["We had a dragon burn the whole camp."]
+finds = "lore.beasts.dragons.dragons"
+left = "taken for a dragon of their own: \"we had a\""
+
+[[talk]]
+player = ["A troll has chased me just now!"]
+finds = "lore.peoples.giants.trolls"
+
+[[talk]]
+player = ["A bear has attacked me in the woods."]
+finds = "lore.beasts.bears"
+
+[[talk]]
+player = ["The scarlet rot has my sister. Is there a cure?"]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["Is there a cure for the scarlet rot?"]
+finds = "lore.powers.rot.scarlet_rot"
+
+[[talk]]
+player = ["What does a dream of a burning tree mean?"]
+
+[[talk]]
+player = ["I had a dog.", "What was it called?"]
+reply = "A dog?"
+left = "the speaker's own \"A dog?\" names it"
+
+[[talk]]
+player = ["I had a dog.", "What was it called?"]
+reply = "Is that so?"
+
+[[talk]]
+player = ["I had a dog.", "Do you have one?"]
+reply = "Is that so?"
+
+[[talk]]
+player = ["I had a dog.", "Are there any here?"]
+reply = "Is that so?"
+finds = "lore.beasts.wolves_and_hounds"
+
+[[talk]]
+player = ["I had a dream about a wolf.", "What does it mean?"]
+reply = "Is that so?"
+finds = "lore.beasts.wolves_and_hounds"
+
+[[talk]]
+player = ["My mother was a tailor.", "Did you know her?"]
+reply = "Is that so?"
+
+[[talk]]
+player = ["My mother was a tailor.", "Have you seen one around here?"]
+reply = "Is that so?"
+finds = "lore.peoples.demi_humans"
+
+[[talk]]
+player = ["My father was a smith.", "Is there one nearby?"]
+reply = "Is that so?"
+finds = "lore.places.limgrave.church#anvil"
+
+[[talk]]
+player = ["My brother went to the Academy.", "Is it still open?"]
+reply = "Is that so?"
+finds = "lore.places.liurnia.lake_country#academy"
+
+[[talk]]
+player = ["I grew up by a lake.", "Is it true that you can fish here?"]
+reply = "Is that so?"
+
+[[talk]]
+player = ["I used to hunt boars with my father.", "Is that allowed?"]
+reply = "Is that so?"
+
+[[talk]]
+player = ["My village burned down.", "It was soldiers."]
+reply = "Is that so?"
+finds = "lore.peoples.soldiery"

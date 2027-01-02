@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <string>
+#include <toml.hpp>
 #include <vector>
 
 #include "units_rig.hpp"
@@ -2054,6 +2055,50 @@ TEST_CASE("B244: a question a line later, and a wish in the same breath, mean wh
            "Every morning I walked my dog.", "I used to have a dog.", "I had a dog like me.",
            "I had a dog. He is dead now.", "My mother kept a dog and I want to go home."}) {
     CHECK_FALSE_MESSAGE(finds({own}), own);
+  }
+}
+
+TEST_CASE("what the Tarnished tells of their own life finds what tests/knowledge/own_life.toml says") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const toml::parse_result parsed = toml::parse(test_file("tests/knowledge/own_life.toml"));
+  REQUIRE(parsed);
+  const toml::array* talks = parsed.table()["talk"].as_array();
+  REQUIRE(talks != nullptr);
+  CHECK(talks->size() >= 53);
+  for (const toml::node& node : *talks) {
+    const toml::table& at = *node.as_table();
+    Moment m;
+    m.region = "limgrave";
+    m.reply = at["reply"].value_or(std::string());
+    std::string said;
+    for (const toml::node& line : *at["player"].as_array()) {
+      m.player.push_back(line.value_or(std::string()));
+      said += m.player.back() + " ";
+    }
+    const std::string finds = at["finds"].value_or(std::string());
+    bool so = true;
+    std::string found;
+    for (const char* who : {"kale", "gideon_ofnir"}) {
+      with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+        FlagState fs = read;
+        fs.region = "limgrave";
+        bool any = false, it = false;
+        for (const KnowledgeLine& l :
+             w.knowledge.knowledge_lines(units_subject(w, who), fs, w.knowledge.derive(fs), talk)) {
+          if (l.score < 1) continue;  // what stands by itself
+          any = true;
+          it = it || (!finds.empty() && l.id.starts_with(finds));
+          found += " " + l.id;
+        }
+        so = so && (finds.empty() ? !any : it);
+        return 0;
+      });
+    }
+    if (at.contains("left")) {
+      CHECK_FALSE_MESSAGE(so, "it is so now, take `left` out: ", said);
+    } else {
+      CHECK_MESSAGE(so, said, "wants ", finds.empty() ? "nothing" : finds, ", finds", found);
+    }
   }
 }
 

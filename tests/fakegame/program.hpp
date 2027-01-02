@@ -259,6 +259,10 @@ struct Options {
   // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
+  // --sack S (with wide_sheet and shop): the sheet holds the same list, of 300 places: eight of the shop's goods with gaps
+  // between them, one of which has no name, and the weapon of its right hand. At the world's second S the first of the
+  // goods is gone: sold, or used up.
+  std::uint32_t sack_s = 0;
   // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
   // with it: how the weapons are held.
   std::vector<std::uint32_t> hands;
@@ -485,6 +489,9 @@ struct Options {
   // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
   // chat box's foot case, with "+N more".
   bool near_ring = false;
+  // --ring-stops S: from the world's second S on they stand still on their circles, about a player who walks on: what
+  // stands beside one of them keeps its place on the display.
+  std::uint32_t ring_stops_s = 0;
   // --ring-from M: the characters near circle the player at M, M + 3, M + 6 m and on: from 9, three of them hear the
   // player and none is within the talk key's 8 m (the chat box opened with nobody in it).
   std::uint32_t ring_from = 4;
@@ -596,6 +603,13 @@ std::uint32_t game_chars() noexcept;
 void type_into(HWND window, const std::wstring& text);
 // What graceui.dll's test exports say (a test build of GraceUI's, GRACEUI_TEST_EXPORTS), as one status line.
 void grace_report(std::uint64_t frame);
+// --joints: where a joint of the player's stands in the picture now, in pixels of it, and how large a ball of
+// `radius_m` metres about it is there; nothing without a table of joints or a camera, or with the joint behind the camera.
+struct InPicture {
+  bool there = false;
+  float x = 0.0f, y = 0.0f, radius = 0.0f, depth = 0.0f;
+};
+InPicture player_joint(std::uint32_t joint, float radius_m, float width, float height);
 // --grace-take-pause: another mod's connection to GraceUI and its hotkey on Pause, with one status line.
 void grace_take_pause();
 // --grace-lan: GraceUI's network listener on 127.0.0.2 alone, with one status line.

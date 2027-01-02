@@ -749,6 +749,14 @@ void FakeWorld::build_image(const WorldOptions& options) {
                       "[wares.weapons.sheet]\nslot = 2\nrows = 2\nrow_size = 0x40\nstatus = \"confirmed\"\n"
                       "fields = { icon = { off = 0x2E, ty = \"u16\" }, sell = { off = 0x30, ty = \"i32\" } }\n\n");
   }
+  if (options.own) {
+    layout.insert(layout.find("[fmg]\n"),
+                  "[wares.own]\nlist = 0x60\nlen = 0x68\nused = 0x6C\nstep = 24\none = 0\nthing = 4\nmany = 8\n"
+                  "kinds = [4, 0, 1, 2, 8]\nstatus = \"confirmed\"\n\n");
+    constexpr std::string_view worn = "armour = [2, 3, 4, 5]\n";
+    layout.insert(layout.find(worn), "bare = [110000, 10000]\n");
+  }
+  if (!options.gear) layout.erase(layout.find("[gear]\n"), layout.find("[dlrf]\n") - layout.find("[gear]\n"));
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";
     layout.replace(layout.find(rows), rows.size(), "rows = " + std::to_string(options.param_rows) + "\n");
@@ -781,6 +789,7 @@ void FakeWorld::build_image(const WorldOptions& options) {
           "\n[joints]\nrow_size = 0x30\n"
           "[[joints.body]]\nmodel = 0\nneck = 2\nhead = 3\nneck_mm = [95, 115]\nup_mm = [250, 2200]\n"
           "aside_mm = 1000\ncrown_mm = 200\nstatus = \"lead\"\n"
+          "rods = [[2, 3, 170, 50, 60, 160], [1, 2, 240, 0, 300, 700], [1, 0, 120, 210, 300, 900]]\n"
           // A giant, whose joints are counted another way.
           "[[joints.body]]\nmodel = 4711\nneck = 1\nhead = 0\nneck_mm = [900, 1000]\nup_mm = [3000, 7000]\n"
           "aside_mm = 4000\ncrown_mm = 1100\nstatus = \"lead\"\n"
@@ -896,7 +905,7 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   mem.put<std::uint64_t>(eye + 0x8, view);
   // The save data, the player's sheet and the settings; the game state; the field area.
   const std::uint64_t save = obj("save_data", 0x40, "save");
-  const std::uint64_t sheet = mem.alloc(0x80);
+  sheet = mem.alloc(0x80);
   mem.put<std::uint32_t>(sheet + 0x8, 12);
   mem.put<std::uint32_t>(sheet + 0xC, 4321);
   mem.put<std::uint8_t>(sheet + 0x10, 3);

@@ -100,10 +100,10 @@ class RowsReading {
   struct Note {
     std::string_view what;  // "known", or why nothing is: "failed" (the reader had no answer), "flags", "late"
     std::uint32_t lists = 0, all = 0, held = 0, flags = 0, questions = 0, ms = 0;
-    std::array<std::uint32_t, 5> leads{};  // of those that hold, by core::TalkRow::Leads
-    std::uint32_t mute = 0;                // as RowsFound's
-    std::uint32_t left = 0;                // flags it still asked for with its last question used up
-    std::string asks;                      // as RowsFound's, "9-14", the first few
+    std::array<std::uint32_t, core::TalkRow::kLeads> leads{};  // of those that hold, by where they lead
+    std::uint32_t mute = 0;  // as RowsFound's
+    std::uint32_t left = 0;  // flags it still asked for with its last question used up
+    std::string asks;        // as RowsFound's, "9-14", the first few
     bool changed = false;  // a flag did: asked for anew
     bool more = false;
   };
@@ -122,6 +122,8 @@ class RowsReading {
   // The goods behind an entry of the person wanted, while the entries told hold; none where it leads elsewhere. Without
   // an entry: of the first that leads to any.
   [[nodiscard]] std::optional<ShopRows> shop_of(std::optional<std::int64_t> entry = std::nullopt) const;
+  // Whether this entry of theirs, or any, opens the page on which the player sells.
+  [[nodiscard]] bool sells(std::optional<std::int64_t> entry = std::nullopt) const;
   // All the talk's lists while they are known, and since when no flag they hang on has changed: by the last look that
   // was made, or up to now where they hang on none.
   struct Lists {
@@ -162,6 +164,7 @@ class RowsReading {
   std::vector<std::pair<std::uint32_t, bool>> flags_;  // as the entries were asked for
   std::vector<std::pair<std::uint32_t, bool>> seen_;   // by a look
   std::vector<ShopRows> shops_;                        // of the entries the core holds
+  std::vector<std::int64_t> sells_;                    // likewise
   std::vector<TalkList> lists_;
   bool whole_ = false;
   std::uint64_t flags_ms_ = 0;  // since when the flags of the step under way are read

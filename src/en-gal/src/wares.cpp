@@ -144,6 +144,7 @@ void ErBackend::read_wares(const GameThread& gt) {
   // As for the talk's words: until these groups have passed their tests a table may be one still being filled.
   if (!ok(Group::Text) || !book_.phase_b(Group::Text) || !ok(Group::Params) || !room_for(kProving)) return;
   if (wares_ask_.kind == WaresAsk::Kind::Words) return read_ware_words(gt);
+  if (wares_ask_.kind == WaresAsk::Kind::Own) return read_own(gt);
   const PhaseA proved = prove_wares(gt);
   if (proved == PhaseA::Failed) return over(WaresTold::Got::Unread);
   if (proved != PhaseA::Passed) return;

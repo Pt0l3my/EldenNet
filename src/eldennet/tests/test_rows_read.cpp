@@ -29,6 +29,7 @@ struct World {
   std::set<std::uint32_t> set;
   bool reader = true;  // it answers
   bool game = true;    // its flags can be read
+  bool buys = false;   // the keeper buys too
   std::uint64_t now = 1000;
   std::uint32_t questions = 0;
   std::uint32_t flags = 0;  // read
@@ -49,6 +50,7 @@ struct World {
     out.every = lists;
     out.rows.push_back({1, "See the lamps", Leads::Shop});
     out.shops.push_back({1, 100, 120});
+    if (buys) out.rows.push_back({4, "Part with something", Leads::Sell});
     if (!flag(7001)) {
       out.needs.push_back(7001);
     } else if (*flag(7001)) {
@@ -120,7 +122,7 @@ TEST_CASE("rows: the flags the script asks about are read until none is new, the
   CHECK(notes[0].all == 4);
   CHECK(notes[0].held == 2);
   CHECK(notes[0].asks == "9-14");
-  CHECK(notes[0].leads == std::array<std::uint32_t, 5>{0, 1, 1, 0, 0});
+  CHECK(notes[0].leads == std::array<std::uint32_t, core::TalkRow::kLeads>{0, 1, 1, 0, 0, 0});
   CHECK(notes[0].flags == 2);
   CHECK(notes[0].questions == 3);
   CHECK(notes[0].left == 0);
@@ -156,11 +158,42 @@ TEST_CASE("rows: a list that asks for another flag each time is told after so ma
   CHECK(notes[0].held == 0);
 }
 
+TEST_CASE("rows: each thing an entry can lead to is counted by itself, the last of them too") {
+  RowsReading r;
+  r.want(kBody, kKeeper, 1000);
+  r.tick(1050);
+  while (const auto a = r.ask()) {
+    proto::TalkTold t;
+    t.ref = a->ref;
+    t.kind = a->kind;
+    t.got = proto::TalkTold::Got::Read;
+    r.told(t, 1050);
+  }
+  const auto q = r.question();
+  REQUIRE(q);
+  RowsFound f;
+  for (std::size_t i = 0; i < core::TalkRow::kLeads; ++i) {
+    for (std::size_t n = 0; n <= i; ++n) f.rows.push_back({1, "See the lamps", static_cast<Leads>(i)});
+  }
+  f.all = static_cast<std::uint32_t>(f.rows.size());
+  r.found(q->ref, f, 1100);
+  const std::vector<RowsReading::Note> notes = r.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].leads == std::array<std::uint32_t, core::TalkRow::kLeads>{1, 2, 3, 4, 5, 6});
+  CHECK(notes[0].mute == 0);  // what stands behind them is as it was
+  CHECK(core::to_string(static_cast<Leads>(core::TalkRow::kLeads - 1)) == "leave");
+}
+
 TEST_CASE("rows: the goods behind an entry are known as long as the entries that were told") {
   World w;
+  w.buys = true;
   w.r.want(kBody, kKeeper, w.now);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells());
   w.run();
+  CHECK(w.r.sells());
+  CHECK(w.r.sells(4));
+  CHECK_FALSE(w.r.sells(1));
   CHECK(w.r.shop_of(1) == ShopRows{1, 100, 120});
   CHECK(w.r.shop_of() == ShopRows{1, 100, 120});
   CHECK_FALSE(w.r.shop_of(2));
@@ -168,11 +201,13 @@ TEST_CASE("rows: the goods behind an entry are known as long as the entries that
   w.set = {7001};  // asked anew, and no answer
   w.run(80);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells());
   w.reader = true;
   w.run(400);
   CHECK(w.r.shop_of(1));
   w.r.want(kBody2, kOther, w.now);
   CHECK_FALSE(w.r.shop_of());
+  CHECK_FALSE(w.r.sells(4));
   w.run();
   CHECK(w.r.shop_of(1));
   w.r.want(std::nullopt, {}, w.now);

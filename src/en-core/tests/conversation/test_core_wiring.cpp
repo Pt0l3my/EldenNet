@@ -492,6 +492,7 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   });
   REQUIRE(tracks != o.game.end());  // their place is wanted in each frame, before anybody speaks
   CHECK(std::get<proto::GameCommand::SetTracked>(tracks->payload).handles[0] == proto::ChrHandle{0x500});
+  CHECK(std::get<proto::GameCommand::SetTracked>(tracks->payload).figure);  // and the Tarnished's outline before it
   o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
   REQUIRE(o.ui.person);
   CHECK(o.ui.person->talking);
