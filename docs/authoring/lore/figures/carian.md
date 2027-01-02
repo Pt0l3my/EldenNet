@@ -63,6 +63,16 @@ Tarnished is in her service, so that none of them is named to someone who has no
 - **Rests on:** the wiki on Loretta, Knight of the Haligtree; read again on 2026-12-27.
 - **Who would know it:** `faction:carian`, `home:liurnia~rumour`, `kind:soldier~rumour`. The sheet is B103.
 
+### manor_shade: the rider behind the manor (B251, 2027-01-02)
+- **Held to be so:** [WIKI, the page on Royal Knight Loretta; primer J] The spirit of a knight on horseback with a
+  polearm stands on the open ground behind Caria Manor. She has to fall before one can go on to the Three Sisters.
+- **Who would know it:** as the entry on the knight herself. Level 0; her fall, by `boss.manor_knight`, is level 1.
+- **Leaves out:** whom she guards there. The page calls that only probable, so the line says that she lets no one on to
+  the towers.
+- **An entry of its own:** as a part of the knight's entry it came with questions on the manor and on the albinaurics,
+  and took a line from them.
+- **Test questions:** who the ghostly knight behind the manor is.
+
 ### ranni: the lady herself (B229, 2027-01-01)
 - **Held to be so:** Rennala's daughter, a princess of the royal house, and Radahn's sister [W, the page on Ranni;
   `rennala#three`].

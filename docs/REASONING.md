@@ -2237,6 +2237,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2219 | 2027-01-02 | A speaker with one line on a subject gives it as the answer to any question on that subject | FACT | `#lore` `#prompt` |
 | 2220 | 2027-01-02 | A common word finds the place at hand until the question's own land takes it away | FACT | `#lore` |
 | 2221 | 2027-01-02 | A batch written after the mend finds what the mend itself breaks | METHOD | `#lore` `#method` |
+| 2222 | 2027-01-02 | A build of chosen targets leaves another program as it was, and most of its cases pass all the same | METHOD | `#engine` `#testing` `#build` |
 
 ## Entries
 
@@ -31776,3 +31777,16 @@ docs/proposals/0018-the-games-talk-taken-over.md
   worse, which looked like a matter of one land. Twelve new questions, written after the rule, had "What is that bird
   in the sky?" among them, and that one lost the birds overhead for seven speakers.
 - The phrase now counts only with a castle or a city in front of it.
+
+### 2222. A build of chosen targets leaves another program as it was, and most of its cases pass all the same
+
+`2027-01-02` · METHOD · `#engine` `#testing` `#build` · refs: WHY§2214, O261, O267
+
+- To begin the stand-in cases early, the round on 286a0565f built what they need first and the rest later. The list
+  left out the DLL with EN_HAND, a program of its own that fifteen cases put in the game's folder, so they ran with the
+  one of the package before.
+- Three failed, by the DLL's own check of its writing file ("why=release"). Twelve passed, and nothing in their output
+  said so; the version on the `boot` line of EldenNet's own log did. All fifteen passed with the right one.
+- The harness now compares the version of that DLL and of its writing file with the programs beside them, and stops
+  with the target's name (engine 88f34fc97). Two builds of one label still look alike to it, so after a merge within one
+  label the whole build comes before the cases that count.
