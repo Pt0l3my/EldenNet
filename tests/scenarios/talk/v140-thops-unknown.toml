@@ -1,0 +1,53 @@
+# v140: a line that goes on about what they never heard of. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v140-thops-unknown"
+persona = "thops"
+overrides = "pilot-overrides"
+mock = "v140-thops-unknown.mock.toml"
+
+[world]
+param = 81427
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "who is Captain Rusk"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You know nothing of this yourself: Captain Rusk"]
+
+[[step]]
+do = "say"
+text = "think hard, please, its important"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0

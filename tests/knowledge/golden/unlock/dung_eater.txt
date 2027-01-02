@@ -245,7 +245,8 @@ known topic rumour s0 text lore.places.gelmir.heat
     The heat on Mount Gelmir comes out of the mountain itself: molten rock runs down its sides, and hot springs burst
     from the ground.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs. The giant spear sunk into a building there
+    was his.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 v0 lore.places.leyndell.peril#streets

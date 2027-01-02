@@ -1,0 +1,54 @@
+# v139: a question that hangs on one they had no answer to. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v139-gowry-asks-on"
+persona = "gowry"
+overrides = "pilot-overrides"
+mock = "v139-gowry-asks-on.mock.toml"
+
+[world]
+param = 81431
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_caelid"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is Mohgwyn Palace?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You know nothing of this yourself: Mohgwyn"]
+
+[[step]]
+do = "say"
+text = "Who rules there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You know nothing of this yourself: Mohgwyn"]

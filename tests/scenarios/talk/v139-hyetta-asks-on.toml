@@ -1,0 +1,54 @@
+# v139: a line that hangs on a deed they were just refused. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v139-hyetta-asks-on"
+persona = "hyetta"
+overrides = "pilot-overrides"
+mock = "v139-hyetta-asks-on.mock.toml"
+
+[world]
+param = 81429
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b204_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Would you hold my hand?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["asks you to hold them"]
+
+[[step]]
+do = "say"
+text = "Only for a little while?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["The Tarnished asks you to hold them."]

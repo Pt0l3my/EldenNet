@@ -1391,15 +1391,15 @@ TEST_CASE("B142: of two who fit the same words, the one of the land at hand") {
   CHECK(folk_asked(w, {who}, "shadow") == "ann bet cob");
   CHECK(folk_asked(w, {who}, "shadow_legacy") == "bet ann cob");
   CHECK(folk_asked(w, {who}, "snowfield") == "cob ann bet");
-  // Words that fit many say too little of any: twice one by the root of 4 is 1, of 5 is 0.89. A third word mends it.
+  // Words that fit many say too little of any: twice one by the root of 5 is 0.89, of 6 is 0.82. A third word mends it.
   const auto many = [&](int n) {
     std::string people;
     for (int i = 0; i < n; ++i) people += fit(std::string("one") + static_cast<char>('a' + i), "shadow", kLooks);
     return folk_world(people);
   };
-  CHECK(folk_asked(many(4), {who}) == "onea oneb onec");
-  CHECK(folk_asked(many(5), {who}).empty());
-  CHECK(folk_asked(many(5), {"Who was that wimpled man with a gnomon and a quern?"}) == "onea oneb onec");
+  CHECK(folk_asked(many(5), {who}) == "onea oneb onec");
+  CHECK(folk_asked(many(6), {who}).empty());
+  CHECK(folk_asked(many(6), {"Who was that wimpled man with a gnomon and a quern?"}) == "onea oneb onec");
   // Whoever fits more of the words goes first, wherever they are.
   const UnitsWorld more = folk_world(fit("ann", "shadow", kLooks) + fit("bet", "shadow_legacy", "looks = [\"wimpled\", \"quern\"]\n"));
   CHECK(folk_asked(more, {"Was it a wimpled man with a quern and a gnomon?"}, "shadow_legacy") == "ann bet");

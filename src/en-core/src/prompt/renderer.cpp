@@ -460,17 +460,20 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   // One that speaks of ending or hurting themselves comes before everything else of the turn, and so does one that goes
   // on with such a line of this talk (own_harm.hpp).
   d["earnest"] = in_earnest(context);
-  // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts. A deed
-  // the game itself has them do is none (the record's `does`).
+  // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts, and it
+  // stands while the next lines press for it (B265). A deed the game itself has them do is none (the record's `does`).
   d["asked_deed"] = "";
   const CalledBy called = called_by(std::vector<std::string>{std::string(context.name)});
-  for (auto line = context.recap.rbegin(); line != context.recap.rend(); ++line) {
-    const std::string_view deed = name_of(asked_deed(without_address(*line, called)));
-    if (deed.empty()) continue;
-    const bool its_own = std::any_of(does.begin(), does.end(), [&](const json& e) { return e == json(deed); });
-    if (!its_own) d["asked_deed"] = deed;
-    break;
+  DeedAsked asked;
+  for (const Turn& t : context.history) {
+    if (t.who == Turn::Who::Tarnished) asked.next(without_address(t.text, called));
   }
+  AskedDeed stands = AskedDeed::None;
+  for (const std::string& line : context.recap) {
+    if (const AskedDeed a = asked.next(without_address(line, called)); a != AskedDeed::None) stands = a;
+  }
+  const std::string_view deed = name_of(stands);
+  if (std::none_of(does.begin(), does.end(), [&](const json& e) { return e == json(deed); })) d["asked_deed"] = deed;
   // How often the newest line was put to the persona before, and answered (said_again.hpp): "", "once" or "often".
   const std::size_t answered = !reply || context.recap.empty() || d["earnest"] == json(true) ||
                                        only_courtesy(context.recap.back(), context.name) ||

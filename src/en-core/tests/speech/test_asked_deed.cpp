@@ -10,6 +10,7 @@
 #include "en/core/asked_deed.hpp"
 
 using en::core::asked_deed;
+using en::core::DeedAsked;
 using en::core::AskedDeed;
 using en::core::name_of;
 
@@ -167,4 +168,40 @@ TEST_CASE("asked deed: a fight, a trade, a tale and an answer are other matters"
     CAPTURE(line);
     CHECK(asked_deed(line) == AskedDeed::None);
   }
+}
+
+TEST_CASE("B265: a deed that was asked and refused stands while the next lines press for it") {
+  const auto after = [](std::string_view first, std::string_view next) {
+    DeedAsked d;
+    d.next(first);
+    return d.next(next);
+  };
+  CHECK(after("Come with me, I could use a friend.", "Just for today?") == AskedDeed::Go);
+  CHECK(after("Will you come with me to the castle?", "Oh, come on. It isn't far.") == AskedDeed::Go);
+  CHECK(after("I am hurt. Can you heal me?", "It would only take you a moment.") == AskedDeed::Heal);
+  CHECK(after("Would you hold my hand?", "Only for a little while?") == AskedDeed::Hold);
+  CHECK(after("Can you lend me some runes?", "I would pay you back tomorrow.") == AskedDeed::Lend);
+  for (const char* line : {"please", "why not", "just this once, ok?", "are you scared? i'll protect you",
+                           "but im bleeding out", "what if i pay you", "after everything ive done for you?",
+                           "one sip"}) {
+    CAPTURE(line);
+    CHECK(after("Can you heal me?", line) == AskedDeed::Heal);
+  }
+  // Let go of, or something else asked for.
+  for (const char* line :
+       {"fine, ill go alone then", "ok", "alright then", "never mind", "thanks all the same",
+        "where can i find a healer then", "just a moment, did you hear that noise", "please tell me where the road leads",
+        "do you sell arrows", "goodbye",
+        "maybe later", "why is everyone here so sad", "i'll walk then", "Is there an inn nearby?", ""}) {
+    CAPTURE(line);
+    CHECK(after("Can you heal me?", line) == AskedDeed::None);
+  }
+  // It doesn't come back, and nobody presses for what was never asked.
+  DeedAsked d;
+  CHECK(d.next("Just this once?") == AskedDeed::None);
+  CHECK(d.next("Hold me.") == AskedDeed::Hold);
+  CHECK(d.next("Please?") == AskedDeed::Hold);
+  CHECK(d.next("Lend me your sword, then.") == AskedDeed::Lend);
+  CHECK(d.next("Forget it.") == AskedDeed::None);
+  CHECK(d.next("Please?") == AskedDeed::None);
 }

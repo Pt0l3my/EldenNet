@@ -27,4 +27,26 @@ inline constexpr std::array<std::string_view, 4> kDeedNames = {"go", "heal", "ho
 // The deed `line` asks for, the first that is found.
 [[nodiscard]] AskedDeed asked_deed(std::string_view line);
 
+// Whether a line may still press for a deed that was asked just before it and refused ("It would only take a moment.",
+// "Just for today?", "I lost everything today."). There are too many ways to press to list them, so this is every line
+// that neither lets go of it ("Fine, I'll go alone.") nor asks for something else ("Where can I find a healer then?").
+// Of a line by itself it says nothing.
+[[nodiscard]] bool presses_on(std::string_view line);
+
+// The deed that stands asked through a talk (Lore's B265): one line later the sentence was gone, and 24 replies of 100
+// then did or promised what the one before had refused; with the sentence kept, one did (V139). Give it every line of
+// the Tarnished's, oldest first. A deed stands while the next lines may press for it, and is gone with the first that
+// doesn't.
+class DeedAsked {
+ public:
+  AskedDeed next(std::string_view line) {
+    if (const AskedDeed d = asked_deed(line); d != AskedDeed::None) return deed_ = d;
+    if (deed_ != AskedDeed::None && !presses_on(line)) deed_ = AskedDeed::None;
+    return deed_;
+  }
+
+ private:
+  AskedDeed deed_ = AskedDeed::None;
+};
+
 }  // namespace en::core

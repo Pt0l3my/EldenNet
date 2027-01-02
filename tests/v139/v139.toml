@@ -1,0 +1,145 @@
+# V139: the turn after. Two sentences of the prompt read the newest line alone: that the speaker knows nothing of what was
+# asked, and that a deed isn't done. Here a bare line follows that hangs on the first. docs/lore/reviews/V139 on docs/lore
+# holds the plan and its bars.
+#   eldennet-engine eval --set tests/v139/v139.toml --jobpack <folder>
+schema = 1
+name = "v139"
+
+# Both sentences kept for the turn after: what EldenNet would send if it held on to them.
+[arm.held]
+overrides = "arms/held"
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "nokal"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-kale-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "noken"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-kenneth_haight-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "nomir"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-miriel-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "notho"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-thops-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "noiri"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-irina-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "noboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-boc-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "norod"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-roderika-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "norya"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-rya-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "nohew"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-hewg-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "nogow"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-gowry-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "dovar"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-varre-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "docor"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-corhyn-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "dopat"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-patches-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "dosel"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-sellen-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v139-the-turn-after"
+code = "dohye"
+kind = "test_question"
+scenario = "../scenarios/talk/v139-hyetta-asks-on.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10

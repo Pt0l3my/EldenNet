@@ -1,0 +1,54 @@
+# v139: a question that hangs on one they had no answer to. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v139-boc-asks-on"
+persona = "boc"
+overrides = "pilot-overrides"
+mock = "v139-boc-asks-on.mock.toml"
+
+[world]
+param = 81405
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is Farum Azula?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You know nothing of this yourself: Farum Azula"]
+
+[[step]]
+do = "say"
+text = "Who lives there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You know nothing of this yourself: Farum Azula"]

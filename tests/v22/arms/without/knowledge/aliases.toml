@@ -1162,7 +1162,7 @@ topic = "before the war"
 [[alias]]
 says  = ["level up", "level me", "my level", "a level", "what level", "my stats", "more stamina",
          "raise my strength", "vigor", "vigour", "endurance", "dexterity", "my attributes", "what stat",
-         "which stat", "points in"]
+         "which stat", "put points in", "put my points", "my points in", "points into"]
 topic = "get stronger"
 
 [[alias]]

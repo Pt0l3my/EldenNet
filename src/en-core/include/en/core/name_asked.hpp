@@ -25,6 +25,7 @@ class WordsHeld {
  public:
   void add_text(std::string_view text);
   void add_name(std::string_view name);  // a title too, or a search word of several: known as a whole as well
+  void add_listed(std::string_view word);  // a name by itself: aliases.toml's `names`
   void settle();  // once, after the last word and before the first question
 
   [[nodiscard]] bool holds(std::string_view word) const;      // as topic_words gives it; a plural's ending aside
@@ -34,6 +35,8 @@ class WordsHeld {
   // A word that is only ever written with a capital ("Stormveil", and not "castle"), or one that is no word of the
   // content's and as near to such a name as above.
   [[nodiscard]] bool near_proper(std::string_view word) const;
+  // One of the names that add_listed gave, and nowhere in the content an everyday word, written just so ("nokstella").
+  [[nodiscard]] bool listed(std::string_view word) const;
   // Whether the words together are a name that is held, or some of it, each as near to its own as above: in any order,
   // or written as one ("Round Table").
   [[nodiscard]] bool near_whole(std::span<const std::string> words) const;
@@ -44,6 +47,7 @@ class WordsHeld {
   std::vector<std::string> names_;  // sorted, their accents aside
   std::vector<std::string> small_;  // what is written small somewhere; emptied by settle
   std::vector<std::string> proper_;
+  std::vector<std::string> listed_;
   std::vector<std::vector<std::string>> wholes_;  // the names of two words or more
   std::vector<std::string> joined_;               // the same written as one, sorted
 };

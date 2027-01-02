@@ -1,0 +1,13 @@
+# The replies of v140-corhyn-unknown.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I know nothing of it, not even the name."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40
