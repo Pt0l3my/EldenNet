@@ -33,8 +33,8 @@ class WordsHeld {
   [[nodiscard]] bool near_name(std::string_view word) const;
   [[nodiscard]] bool near_word(std::string_view word) const;  // one letter off any word of five letters or more
   // A word that is only ever written with a capital ("Stormveil", and not "castle"), or one that is no word of the
-  // content's and as near to such a name as above.
-  [[nodiscard]] bool near_proper(std::string_view word) const;
+  // content's and as near to such a name as above; `closely`, a single letter off.
+  [[nodiscard]] bool near_proper(std::string_view word, bool closely = false) const;
   // One of the names that add_listed gave, and nowhere in the content an everyday word, written just so ("nokstella").
   [[nodiscard]] bool listed(std::string_view word) const;
   // Whether the words together are a name that is held, or some of it, each as near to its own as above: in any order,

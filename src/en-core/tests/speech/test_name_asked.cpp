@@ -117,6 +117,28 @@ TEST_CASE("a slip in a name the content holds is no new name") {
   CHECK(asked("who is merchent") == "");  // an everyday word with a slip in it
 }
 
+TEST_CASE("B270: beside a word that is surely new, one that is two letters off a name is no slip of it") {
+  CHECK(asked("Who is Marinda?") == "");  // by itself it may be meant for Marika
+  CHECK(asked("Who is Dorrit Marinda?") == "Dorrit Marinda");
+  CHECK(asked("have you heard of Marinda Oswell") == "Marinda Oswell");
+  // A letter off, or the name itself, and the speaker may well know who is meant.
+  CHECK(asked("Who is Marka Oswell?") == "");
+  CHECK(asked("Who is Roderika Oswell?") == "");
+  CHECK(asked("Who is the Stormvel Oswell?") == "");
+}
+
+TEST_CASE("B270: more of the ways in which a name is asked for") {
+  for (const std::string& line : std::vector<std::string>{
+           "know anything about Osbert", "heard anything about Osbert", "know of Osbert?", "know where Osbert is?",
+           "tell me more about Osbert", "seen or heard of Osbert"}) {
+    INFO(line);
+    CHECK(asked(line) == "Osbert");
+  }
+  CHECK(asked("know anything about captain merrow") == "captain merrow");
+  CHECK(asked("know where i can find a horse") == "");
+  CHECK(asked("heard something about your dinner") == "");
+}
+
 TEST_CASE("ordinary talk names nobody") {
   for (const std::string& line : std::vector<std::string>{
            "Where is everyone?", "Who are you?", "who is that", "where is the baker", "Where Is The Nearest Church?",
