@@ -707,8 +707,8 @@ are loaded anew. Until then the turn stays a turn of the body with as little sli
 **What round 71 showed (package 77, 2027-01-01).** The player's own turns go the whole way within one look, in the
 number of standing, walking or running: none of the human body's turning steps came up in 93 turns. A helper of the
 common body (Yura) turned only while an attack, a step aside or a run played, for 62 s. The invader was hardly ever in
-the near list, so how an invader turns is not known. So no number is known that could be written to have a person turn
-with real steps, and nothing is proposed. The heading stays the way, with sliding feet.
+the near list, so how an invader turns was not known (round 72: in the same way). So no number is known that could be
+written to have a person turn with real steps, and nothing is proposed. The heading stays the way, with sliding feet.
 
 ## 10. The compass put away for ten seconds (the owner's "Allow compass test", 2026-12-28)
 

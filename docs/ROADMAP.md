@@ -4291,7 +4291,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Its round, the same night: they turn while they speak, but stood turned for minutes while the box stayed open, and
     a line nobody asked for didn't turn them. For prealpha.26 (engine wip/b41): asked or unasked, whoever speaks turns,
     and is given back ten seconds after the last word (O261's note).
-    That night (engine 286a0565f, WHY§2214): in 0.1.0-prealpha.26.
+    That night (engine 286a0565f, WHY§2214): in 0.1.0-prealpha.26. In its round (2027-01-02) three people turned, and
+    all three were given back.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5784,6 +5785,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The same night (engine wip/b42, GraceUI 0.2.204): the screen is left free where the Tarnished's head, body, arms and
     legs are nearer to the camera, seen so in the stand-in game. Next to the owner with it: GraceUI's trial, off until it
     is switched on, that listens to how the game keeps its picture of near and far.
+    The owner's round with prealpha.26 (2027-01-02, WHY§2223 to 2229): eleven steps as expected, no stutter. For
+    prealpha.27 (engine wip/b43, 0024 §12): the screen and the chat box open and close each by its own key; goods stay
+    until they are put away; an entry that isn't talk isn't said aloud, and the merchant is told who sells; the hint names
+    the right mouse button; a setting turns the screen to the player always; and the list of one's own goods leaves out
+    what nobody takes, and is read and drawn once.
 
 ### S15.2 GraceUI 0.6
 

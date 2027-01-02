@@ -7192,6 +7192,13 @@ files are on the player's own PC. From prealpha.26 on an entry's words are known
 And where the player has a voice of their own, an entry they choose is said aloud with it, so its words go to their own
 speech server as every line of theirs does; that stays, for the choice is their line.
 
+*Note (2027-01-02, the owner after their round with prealpha.26).* "the player should not pronounce choices made from
+the NPC menu, unless they are conversation related." So the note before holds for an entry that is talk, and for no
+other: one that opens goods, or another page of the game's, isn't said aloud and doesn't go to the speech server.
+And what was read of the goods, the merchants' and the player's own (names, sums, words, pictures), is kept in memory
+from the first look at it to the end of the game, within a limit on its size, and no longer only while the goods are
+open. It still goes into no file, no log and no report; the first look took nine seconds and every later one the same.
+
 ## O286
 
 **May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Decided by the owner: the choice too, at once*

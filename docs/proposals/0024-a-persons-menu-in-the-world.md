@@ -491,3 +491,33 @@ What comes of it, for prealpha.26 but where it says otherwise:
 - **Text size**: the chat box's is a number from 5 to 20, 10 being the medium of before.
 - **The thing chosen here, lit there**: the game opens its page with the first thing lit. To light another we must know
   which one is lit, and that is the number package 79 looks for (§10's second stage).
+
+## 12. The owner's round with prealpha.26
+
+*2027-01-02: eleven steps, all as expected, and no stutter. The owner's word with it:*
+
+> "also can you make it so that the floating NPC menu does not open up with chatbox? those should open/close
+> separately."
+
+And from the notes: "we should also add RMB hold to move camera to the buttons hints that show up (only show RMB when
+applicable, e.g. floating NPC menu or chatbox is open)"; "the floating NPC menu faces the player at all times, but maybe
+we could add a setting for this"; "the player should not pronounce choices made from the NPC menu, unless they are
+conversation related"; "the merchant still talks about his wares being sold when opening sell menu"; "it takes a long
+time for every item icons to be rendered"; "it shows items that should not be shown for sales, like notes or paintings";
+the flicker between two things under the pointer; the goods' panel that moves up as the chat box opens; "clicking on
+selling an item will just quit the floating NPC sell menu and access the game sell menu".
+
+What comes of it, for prealpha.27 but where it says otherwise:
+
+- **The screen and the chat box are apart.** N shows the screen and puts it away, B opens the chat box and Escape closes
+  it, and neither touches the other. The setting "Beside them in the world" has three values: whenever the game offers a
+  talk, only with the key (as shipped), never. An entry clicked while the chat box is open leaves it open.
+- **The goods stay until they are put away**, whatever becomes of the talk (WHY§2227).
+- **The hint** names the right mouse button while it turns the camera, and only then.
+- **Always turned to me**, a setting, off at first (WHY§2229).
+- **An entry that isn't talk is silent** (O285's note of the day), and the merchant is told what the Tarnished does, who
+  sells and who buys (WHY§2228).
+- **The list of one's own goods** leaves out what nobody takes (WHY§2224), and it and its pictures are kept (WHY§2225).
+- **The flicker and the jump** are GraceUI's, mended in its 0.2.205 (WHY§2226).
+- **A sale in one go** waits for package 79, as §10's second stage does: until the number of the lit thing is known, the
+  button leads into the game's own page.
