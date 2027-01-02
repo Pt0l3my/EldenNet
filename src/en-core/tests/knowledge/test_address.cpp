@@ -180,3 +180,26 @@ TEST_CASE("without_address leaves out what is only said to somebody, and nothing
   CHECK(without_address("Who rules here, friend?") == "Who rules here?");
   CHECK(without_address("Who rules here? Thank you.") == "Who rules here?");
 }
+
+TEST_CASE("what is asked after by name is the same with an address beside it") {
+  const Asked a;
+  const auto asked = [&](const char* who, std::string_view line) {
+    const std::vector<std::string> leave = {std::string(a.w.pack.personas.at(units_subject(a.w, who)).names().front())};
+    const TurnAsked t = a.w.knowledge.turn_asked(units_subject(a.w, who), a.flags, a.view, line, {}, {}, leave);
+    return std::pair(t.unknown, t.told);
+  };
+  using Names = std::vector<std::string>;
+  // A name that nothing holds: the speaker is told that they know nothing of it, and it is as it was typed.
+  for (const char* line : {"Have you ever been to Halverne?", "Have you ever been to Halverne, friend?",
+                           "Have you ever been to Halverne, Kal\xC3\xA9?", "kale have you ever been to Halverne?",
+                           "My lord, have you ever been to Halverne?"}) {
+    CHECK_MESSAGE(asked("kale", line).first == Names{"Halverne"}, line);
+  }
+  CHECK(asked("kale", "what is harrow keep kale").first == asked("kale", "what is harrow keep").first);
+  CHECK(asked("kale", "Kale where is Harrow Keep").first == Names{"Harrow Keep"});
+  // And what the book has and the speaker holds.
+  const Names shaded = asked("kale", "who holds the shaded castle now").second;
+  CHECK_FALSE(shaded.empty());
+  CHECK(asked("kale", "kale who holds the shaded castle now").second == shaded);
+  CHECK(asked("kale", "who holds the shaded castle now friend").second == shaded);
+}

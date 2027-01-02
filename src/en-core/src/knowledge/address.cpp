@@ -72,11 +72,27 @@ std::string joined(Words words) {
 struct Clause {
   std::vector<std::string> words;  // as topic_words gives them
   std::vector<std::string> raw;    // and as they stand: "kalé's", "let's"
+  std::string_view text;           // as it was typed
 
-  explicit Clause(std::string_view text) : words(topic_words(text)), raw(lint_words(text)) {
+  explicit Clause(std::string_view typed) : words(topic_words(typed)), raw(lint_words(typed)), text(typed) {
     if (raw.size() != words.size()) raw = words;  // a mark that stood for a word
   }
   [[nodiscard]] bool owns(std::size_t k) const { return raw[k].ends_with("'s"); }  // "Kalé's"
+
+  // The words from `first` to before `past` as they were typed: a name that is asked after shows by its capital.
+  [[nodiscard]] std::string typed(std::size_t first, std::size_t past) const {
+    std::size_t at = 0, from = text.size(), to = 0;
+    for (std::size_t b = text.find_first_not_of(' '); b < text.size();) {
+      const std::size_t e = std::min(text.find(' ', b), text.size());
+      const std::size_t n = topic_words(text.substr(b, e - b)).size();
+      if (n > 0 && at == first) from = b;
+      at += n;
+      if (n > 0 && at == past) to = e;
+      b = text.find_first_not_of(' ', e);
+    }
+    if (at == words.size() && from < to) return std::string(text.substr(from, to - from));
+    return joined(Words(raw).subspan(first, past - first));  // "Kalé-what": no space stands there
+  }
 };
 
 // Whether the words are only such things, one after the other: "hey kalé my friend".
@@ -185,7 +201,7 @@ std::string without_address(std::string_view line, const CalledBy& who, const Na
     }
     const auto [first, past] = without_name(clause, who, names);
     const bool whole = first == 0 && past == clause.words.size();
-    out += whole ? std::string(text) : " " + joined(Words(clause.raw).subspan(first, past - first));
+    out += whole ? std::string(text) : " " + clause.typed(first, past);
     out.append(marks);
     any = any || !clause.words.empty();
   }
