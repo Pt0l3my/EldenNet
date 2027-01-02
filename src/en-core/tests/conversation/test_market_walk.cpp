@@ -118,7 +118,7 @@ class Market {
     for (const BuyNote& n : out.bought) {
       if (n.what != BuyNote::What::Over) continue;
       ++counts_[std::string(to_string(*n.end))];
-      if (!owed_ && *n.end != BuyEnd::Gone) fault("an end with no order");
+      if (!owed_ && *n.end != BuyEnd::Slow) fault("an end with no order");
       if (*n.end == BuyEnd::Wrong || *n.end == BuyEnd::Differs) shut_[n.selling ? 1 : 0] = true;
       say("over " + std::string(to_string(*n.end)));
       dealt_ = *n.end == BuyEnd::Bought || *n.end == BuyEnd::Shown;

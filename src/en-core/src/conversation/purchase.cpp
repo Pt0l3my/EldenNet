@@ -10,6 +10,7 @@ std::string_view to_string(BuyEnd e) noexcept {
     case BuyEnd::Bought: return "bought";
     case BuyEnd::Shown: return "shown";
     case BuyEnd::Gone: return "gone";
+    case BuyEnd::Slow: return "slow";
     case BuyEnd::Unsure: return "unsure";
     case BuyEnd::Differs: return "differs";
     case BuyEnd::Player: return "player";
@@ -43,6 +44,8 @@ std::string words_for(BuyEnd end, std::uint32_t price) {
       return "Found in the shop, nothing bought yet: EldenNet tries its way there once after each start. Press Buy again "
              "to buy it.";
     case BuyEnd::Gone: return "The shop closed before anything was bought.";
+    case BuyEnd::Slow:
+      return "Nothing was bought: their talk took too long. Buy it in the shop yourself, or press Buy again after it.";
     case BuyEnd::Unsure:
       return "Nothing was bought: EldenNet couldn't be sure of the right thing in the shop. You can buy it there "
              "yourself.";
@@ -71,6 +74,9 @@ std::string words_sold(BuyEnd end, std::uint32_t price) {
              "button "
              "again to sell it.";
     case BuyEnd::Gone: return "The shop closed before anything was sold.";
+    case BuyEnd::Slow:
+      return "Nothing was sold: their talk took too long. Sell it in the shop yourself, or press the button again after "
+             "it.";
     case BuyEnd::Unsure:
       return "Nothing was sold: EldenNet couldn't be sure of the right thing in the shop. You can sell it there "
              "yourself.";
@@ -151,7 +157,7 @@ Purchase::Out Purchase::step(Mono now) {
     note(BuyNote::What::Asked, at_->since, now);
   } else if (at_ && (at_->asked ? now - *at_->asked >= kAnswerMs : now - at_->since >= kMostMs)) {
     // Asked, and no answer: nobody can say what came of it. Not asked yet, and nothing was pressed in the shop.
-    ended(at_->asked ? BuyEnd::Untold : BuyEnd::Gone, now);
+    ended(at_->asked ? BuyEnd::Untold : BuyEnd::Slow, now);
   }
   out.notice = std::exchange(notice_, std::nullopt);
   out.notes = std::exchange(notes_, {});
