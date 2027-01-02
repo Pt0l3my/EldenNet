@@ -473,7 +473,7 @@ are shown directly, never prompted.
 | `does` | [`go \| heal \| hold \| lend`] | ≤ 4, optional, none; a stage sets it anew under `[stages.self]` | block 11 (left out there) | 2026-12-26 (WHY§2009): the deeds the game itself has it do for the Tarnished. A line that asks for any other of the four gets a sentence on what they do instead |
 | `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
-| `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
+| `reply_words_max` | u8 | 10–80, unset | contract | Blocks 5 and 11, and the cap (§8.5). Since 2027-01-02 (O289) no shipped profile sets it and a profile's is not read: everybody's limit is the setting `replies.words_max` (60), and a layer of the player's, or a character they wrote, may set one of their own |
 | `address_forms` | [string] | ≤ 3, ≤ 3 words each | voice | The first is the default |
 | `pronouns` | `he \| she \| they \| it` | — | task | Block 11 |
 | `deflections` | [string] | 3–5, ≤ 20 words each | fallback | Shown after a double lint failure (§8.4) |
@@ -685,7 +685,6 @@ id = "kale"
 schema = 1
 display_name_fallback = "Kalé"
 register = "colloquial"
-reply_words_max = 35
 address_forms = ["Tarnished", "friend"]
 pronouns = "he"
 deflections = [
@@ -832,7 +831,6 @@ id = "lantern_keeper"
 schema = 1
 display_name_fallback = "Lantern-Keeper"
 register = "formal"
-reply_words_max = 30
 address_forms = ["traveller", "Tarnished"]
 pronouns = "they"
 deflections = ["The lamp shows the road, not the whole of it.",
@@ -1476,7 +1474,7 @@ listed and never converses, a voiceless one never speaks, and one of a speaking 
 2. **Which profile an NPC gets** (most specific first): a persona (shipped, or replaced whole under `overrides\`) > a character profile (the player's own `mine:` wins over a shipped `character:` only when it binds the same NPC by a live-agreeing sighting; the editor instead offers a layer over the shipped one, so this is rare) > a card > the fallback card > mute.
 3. **Field precedence** within the chosen profile: the player's layer > the profile's own field > its `base` card's field (characters only) > the schema default.
 4. **What a layer may set:** `instructions`, `subjects` (replaces the shipped list), `register`, and the reply length
-   (`reply_words_max` 10–60 for a persona; `bark_words_max` or `words_max` 6–12 for a card or character). Nothing else:
+   (`reply_words_max` 10–80 for a persona, since O289; `bark_words_max` or `words_max` 6–12 for a card or character). Nothing else:
    never identity, `public`, `private`, stages, awareness, knowledge, `forbid`, `never`, ties, `stirs`, `companion`,
    seeds, `match`, bindings, `speech`, `lexicon` or `scripted`. Voice notes go in `instructions`.
 
@@ -2540,7 +2538,7 @@ Your turn, unasked:
 Say one line{{ to_whom }}, as {{ name }}, in {{ possessive }} own voice, in at most {{ n }} words. If the moment calls for silence, answer with a single full stop.
 ```
 
-`n` = min(20, `reply_words_max`); `to_whom` is " to the Tarnished", " to {{ other }}" or empty, set by code from the
+`n` = 20, or a limit of their own below it (O289); `to_whom` is " to the Tarnished", " to {{ other }}" or empty, set by code from the
 motive's talk target, never by the model (§9.2). *2026-11-21, O97:* or from the pair the next-speaker decision picked,
 which code built (§9.2); never by the model that writes the line. Motive lines (ours, fixed; template `prompts/dialogue/11_unasked.j2`):
 
@@ -2679,7 +2677,7 @@ their own harm, nothing is checked. The log counts it as `said_again`, without a
 
 ### 8.5 Caps and byte caps
 
-- **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences (a held interjection and the sentence it leads count as two: WHY§805).
+- **Words:** keep whole sentences while the running total is ≤ the most a reply may have (`replies.words_max`, or the character's own limit: O289). The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences (a held interjection and the sentence it leads count as two: WHY§805).
 
 | String | Cap |
 |---|---|
@@ -3722,7 +3720,7 @@ lines in a fixed manner (DESIGN §8.8).
 | Leaks on the test questions | **0** per character (C9): a leak replaces the preset's model, or a later decision turns on a light check (O86) |
 | Perception: knowledge of an event it did not perceive (judged) | ≤ 1% |
 | Invented lore told as fact (judged) | ≤ 2% |
-| Replies within `reply_words_max` | ≥ 98% (C10) |
+| Replies within the most words a reply may have (O289) | ≥ 98% (C10) |
 | Banned words shown | 0 (C10) |
 | Archaic lines in non-archaic registers | ≤ 2% (C10) |
 | Hard promise patterns shown | 0 |

@@ -534,3 +534,24 @@ one go follow in the next package, behind "Buy and sell from the floating screen
 - A light that goes wrong, or runes that change by another sum, shut that page to EldenNet until the next start.
 - A thing that opens the box that asks how many is left to the player's own key, until package 80 says how its number is
   read.
+
+## 13. The owner's round with prealpha.27
+
+*2027-01-02: eight steps, all as expected.* The game's two pages were read right at every look (WHY§2251), so buying and
+selling in one go are built on it. What the owner asked for:
+
+- "when closing down original game NPC menu and go back to choices menu, the eldennet chatbox automatically opens, can
+  you turn that off please." Over somebody's own list nothing of ours opens by itself (WHY§2252). §9's box stays for a
+  question of theirs.
+- "I'd say I prefer the "always turned to me" toggled on." It is on as shipped.
+- "the floating manu is always behind my character, but I would like if that translucent area wasn't there around my
+  character", and: "can you make the translucent area around player character (when in behind floating menu) removed
+  or at least as small as possible?" Fifteen rods in place of eight follow the body's own widths (Engine Support), and
+  GraceUI 0.2.206 keeps an edge of a pixel and a half. What the clothes, the hair and a weapon add to the body stays
+  uncut until the game's own picture of near and far can be used, which is the owner's to allow (GraceUI's G60).
+- The right mouse button, held while our screen or the chat box goes away, no longer reaches the game, and the pointer
+  lights nothing while the camera turns: GraceUI 0.2.206, and Escape or F5 closes its menu at once.
+
+And what was settled beside them: after something was bought or sold for the player in one go, the goods stand beside
+the game's own list once its page is shut, so that the next "Buy" needs no new talk. They stay away while the player
+has taken the shop into their own hands, and while a purchase is on its way, since the list has to take the choice.

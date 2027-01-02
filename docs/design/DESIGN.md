@@ -897,7 +897,7 @@ Personas are prose in named fields; code owns the order, headers, state and pers
 
 | Group | Fields |
 |---|---|
-| Header | `register` (`archaic-regal \| formal \| colloquial \| broken \| chant`; ER04 §5), `reply_words_max` (≤ 60, default 40), `address_forms`, `pronouns`, `display_name_fallback`, `title` (optional, kept apart from the name, O196), `tags` (`race` and `faction`, code only: words of the type catalogue's `[tags]`, O193) |
+| Header | `register` (`archaic-regal \| formal \| colloquial \| broken \| chant`; ER04 §5), `address_forms`, `pronouns`, `display_name_fallback`, `title` (optional, kept apart from the name, O196), `tags` (`race` and `faction`, code only: words of the type catalogue's `[tags]`, O193) |
 | `public` (seen; the Stranger Test) | `summary` (≤ 60 words), `appearance` (≤ 40), `role` (≤ 20: what it does), `what_they_are` (≤ 30: what it is, as a stranger sees it; the cards' field, O193) |
 | `private` (its first-meeting self) | `personality` (≤ 80), `honesty` (`truthful \| guarded \| liar` plus ≤ 25 words), `claims` (≤ 80: what it says of its past to a stranger, true or not, with any cover story spelled out), `seeks[]` (≤ 3 × 15 words: what it openly says it wants), `ties[]` (≤ 4 × 20: `"Who: feeling"`, only the people it names at a first meeting), `allegiance` (≤ 20: whom it serves, as it would say it to a stranger; the cards' field, O193). These replace `background`, `goals[]` and `relationships[]`; what the persona reveals later goes in the `self` segments of its knowledge file, each opened by `since('<stage>')` (O46; proposal 0006; MEM §5.1) |
 | Speaking up | `stirs[]` (2–6, ≤ 12 words each: what makes it speak up unasked, read by the speaker choice at shared places, §9.7) |
@@ -914,7 +914,6 @@ Predicates name catalogue aliases only. `road`, `at` and `hears` inherit from th
 ```toml
 id = "lantern_keeper"
 register = "formal"
-reply_words_max = 30
 address_forms = ["traveller", "Tarnished"]
 deflections = ["The lamp shows the road, not the whole of it.", "Ask again when the wick is longer."]
 subjects = ["the oil a lamp drinks on a long night", "travellers who pass the lamp and seldom stop", "the crossroads,
@@ -1455,7 +1454,7 @@ no record holds.
 
 ### 8.4 Output contract, sanitizer and lint
 
-**Contract:** speech only, 1–3 sentences, ≤ `reply_words_max` words. No name prefix, quotes, asterisks, stage directions, lists, emoji or reasoning.
+**Contract:** speech only, 1–3 sentences, within the most words a reply may have (60 as shipped, O289). No name prefix, quotes, asterisks, stage directions, lists, emoji or reasoning.
 
 The pipeline runs **per sentence, before display** (P3 §5.5):
 1. strip `<think>` (an unterminated tag swallows the stream);
@@ -3015,4 +3014,5 @@ table.
 | [O286](../DECISIONS.md#o286) | May EldenNet answer the game's own list or question for the player? | (b) Yes: the line that matches the player's words is lit and chosen, by GraceUI's filter; buying and the game's window left out | Decided 2026-12-28; proposal 0024 |
 | [O287](../DECISIONS.md#o287) | May the sentence against repeated offers go in, though it missed its bar by one? | Yes: for the one reply after an offer or an ask | Decided 2026-12-28; V119 |
 | [O288](../DECISIONS.md#o288) | May the sessions go on without asking? | Yes: they decide, go ahead and tell afterwards; the owner's bounds stay | Decided 2027-01-01 |
+| [O289](../DECISIONS.md#o289) | How long may a reply be, and who says so? | One limit for everybody, 60 words as shipped; a switch per character, off, for a limit of their own | Decided 2027-01-02 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

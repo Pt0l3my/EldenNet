@@ -5795,6 +5795,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     that is lit on the game's page, for buying and for selling. So a purchase and a sale in one go are built for the
     package after (engine wip/b45), each behind one switch that is off, and a step of prealpha.27 looks through the
     game's two pages first. What the box that asks how many holds is still unread: package 80.
+    The owner's round with prealpha.27 (2027-01-02, WHY§2251): eight steps as expected, and the game's pages read right
+    at every look. For prealpha.28 (engine wip/b45, 0024 §13): a purchase and a sale in one go, off as shipped; the chat
+    box stays away over somebody's own list; the screen turned to the player as shipped; a narrower cut round the
+    Tarnished; and one limit for everybody's replies, with a switch for a character's own (O289).
 
 ### S15.2 GraceUI 0.6
 

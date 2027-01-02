@@ -2264,6 +2264,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2246 | 2027-01-02 | A state that a word begins needs more than words to end it | METHOD | `#prompt` `#safety` |
 | 2247 | 2027-01-02 | A sale has a lock, a proof and a list of its own, beside the purchase it is built like | DECIDED | `#menu` `#purchase` `#sale` |
 | 2248 | 2027-01-02 | What prealpha.27 stands on, and a suite that said more than it had run | METHOD | `#engine` `#release` `#testing` |
+| 2249 | 2027-01-02 | What a prompt says of the newest line alone is lost one line later | FACT | `#prompt` `#dialogue` |
+| 2250 | 2027-01-02 | How a thing goes on, or how it ends: measure which list errs more dearly | METHOD | `#search` `#dialogue` |
+| 2251 | 2027-01-02 | prealpha.27's round: both of the game's pages were read right at every look, and what else it showed | FACT | `#engine` `#goods` `#reading` |
+| 2252 | 2027-01-02 | Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts | DECIDED | `#engine` `#chatbox` `#question` |
+| 2253 | 2027-01-02 | One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more | DECIDED | `#engine` `#prompt` `#settings` |
+| 2254 | 2027-01-02 | What is left of a reply once repeats are taken out can be less than an answer | FACT | `#engine` `#dialogue` |
 
 ## Entries
 
@@ -32076,3 +32082,76 @@ docs/proposals/0018-the-games-talk-taken-over.md
   the same minutes. The line that a run prints at its end is what gets reported, and two jobs never share a folder.
 - Single files that compile say little of a whole library: a name given twice, in two files of the shell, stood in a
   shared branch for three commits. The shell is built whole before its branch is pushed.
+
+### 2249. What a prompt says of the newest line alone is lost one line later
+
+`2027-01-02` · FACT · `#prompt` `#dialogue` · refs: V139, B265, WHY§2244
+
+- Two sentences ended faults that were measured: that the speaker knows nothing of what was asked, and that a deed
+  isn't done. Both read the newest line alone, and both were measured on that line alone.
+- Asked on in a bare line ("Who rules there?", "Just for today?") 60 of 200 replies told another thing as the answer,
+  and 24 of 100 did or promised the deed just refused; with the sentences kept it was 10 and 1. The same had been seen
+  after a cry for help.
+- So a sentence that hangs on a line of the Tarnished's is measured on the turn after as well, before it counts as a
+  mend.
+
+### 2250. How a thing goes on, or how it ends: measure which list errs more dearly
+
+`2027-01-02` · METHOD · `#search` `#dialogue` · refs: B265, B267, V140, WHY§2246
+
+- Whether a line still presses for a deed was first told by a list of the ways to press: 41 of 80 unseen lines were
+  found, for there are as many ways as there are players.
+- Turned round, a list of the ways to let go and of what opens another question, it was 36 of 40, at the price of more
+  lines kept that had let go (16 of 40, most of them remarks on the refusal itself). Which of the two is right hangs
+  on which mistake costs less, and that is to be measured, not guessed.
+- It was guessed here, and wrongly: with the sentence still standing at a remark, 37 of 60 replies refused the deed
+  once more instead of taking up what was said, and 12 of 60 without it (V140).
+
+### 2251. prealpha.27's round: both of the game's pages were read right at every look, and what else it showed
+
+`2027-01-02` · FACT · `#engine` `#goods` `#reading` · refs: O286, WHY§2247, WHY§2248, proposal 0024 §13
+
+- Eight steps, all as expected. While the player looked through the game's pages, the lit thing was one of our own list
+  at each of 473 looks at buying and 454 at selling; none was strange. So buying and selling in one go may be built on
+  it (the switch ships off).
+- The player's own goods were there 3.8 s after the first asking, and about 0.1 s after each later one.
+- The Tarnished's joints were read at every frame asked for, 621,886 of them, at 59.9 frames a second.
+- The record of a crash at quitting is the known kind: it comes after the game's window has gone (WHY§2248's list of
+  what stands open).
+- The key that puts our screen away while the right mouse button is held gave that press to the game, and the hidden
+  pointer still lit things on the screen while the camera turned. Both are GraceUI's, for its 0.2.206.
+
+### 2252. Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts
+
+`2027-01-02` · DECIDED · `#engine` `#chatbox` `#question` · refs: O286, proposal 0024 §9, proposal 0024 §13
+
+- Since prealpha.22 our chat box opened by itself wherever the game waited for an answer, somebody's own list
+  included. In the owner's round it came up five times in a quarter of an hour, each time as a shop's page was shut and
+  the list stood there again: "going back to choices menu does not mean the user wants chatbox open as well."
+- So a list only shows the hint, and the talk key opens the box; nor does anybody speak there of a choice that waits.
+  A plain question, yes or no, still opens it: it holds the talk up until it is answered.
+- An entry wished for from our screen needs the keys held while its line is lit and chosen. For that a box opens that
+  holds them and draws nothing, for as long as the choice takes.
+
+### 2253. One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more
+
+`2027-01-02` · DECIDED · `#engine` `#prompt` `#settings` · refs: O289, NPC §3.1, NPC §8.5, V141
+
+- The profiles held a number each, 10 to 45, most of them 25 to 35. In the prompt it stood as "in at most 25 words", and
+  a model took it as what is wanted: answers of three words, or two sentences with nothing between them.
+- 60 was the most that a profile could have, and no reply of the old tests that read well was longer. A reply still has
+  at most three sentences. The player's range ends at 80: with the line that recalls what is known, a longer reply would
+  reach the slot's 180 tokens and be cut there.
+- A limit of their own is a player's matter alone now, on the character's page, behind a switch that is off. In the file
+  it is the same field as before, so that an older layer with a number in it keeps its effect.
+- Whether the sentence of the task names the number at all is V141's to measure.
+
+### 2254. What is left of a reply once repeats are taken out can be less than an answer
+
+`2027-01-02` · FACT · `#engine` `#dialogue` · refs: WHY§2120, WHY§2249, O289
+
+- A sentence said before is left out later in a reply. Of "I am not. I keep the light, as I told you." that left "I am
+  not.": one of the lines that made no sense to the owner. Where fewer than five words are left, as much of what was
+  left out comes back as makes a thought of it, in its place behind them.
+- And a reply to a deed (something bought) was never held against what was said before, since no line stands there: the
+  same 27 words came twice. It is now.

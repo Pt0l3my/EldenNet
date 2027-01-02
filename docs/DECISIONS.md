@@ -7310,3 +7310,32 @@ buying, the game's own window or lines hidden) is left undone, or is built behin
 what can go wrong said beside it, so that turning it on is theirs.
 
 **Follows from.** The working rules of `CLAUDE.md`; O86, O261, O268, O286.
+
+*Note (2027-01-02, the owner after their round with prealpha.27).* Over somebody's own list our chat box no longer opens
+by itself: "when closing down original game NPC menu and go back to choices menu, the eldennet chatbox automatically
+opens, can you turn that off please. going back to choices menu does not mean the user wants chatbox open as well." The
+hint stays and the talk key opens it; a plain question still brings it up. This amends O286's signal for lists alone.
+Proposal 0024 §13, WHY§2252.
+
+## O289
+
+**How long may a reply be, and who says so?** · *2027-01-02 · Decided by the owner*
+
+**Question.** None was put: the owner found one character's replies "extremely short", "split into two separate
+sentences" that "don't always follow each other", and the task's words "in at most 25 words", a number that each profile
+had for itself (10 to 45).
+
+**Decision.** One limit for everybody. The number for a single character stays as a switch of the player's, off for
+everybody as shipped.
+
+**Owner's words.** To Lore, 2027-01-02: "remove that, we only need a global one", and: "we can keep the setting itself,
+but make it toggle, so when toggled on for an NPC, the user can set unique limit for that NPC. off by default for every
+NPC (so all of them use global limit)".
+
+**What it changes.** "Longest reply, in words" stands on the Behaviour page (Conversation), 10 to 80, 60 as shipped
+(`replies.words_max`). On a character's page a switch, "A limit of their own", and beside it the number. No shipped
+profile sets a number, nor a stage of one; where an older file has one it is passed over. A line said unasked keeps its
+20 words, or a player's own limit below that. At most three sentences, as before. Whether the prompt names the number at
+all is being measured (V141).
+
+**Follows from.** NPC §3.1 and §8.5; WHY§2253, WHY§2254.
