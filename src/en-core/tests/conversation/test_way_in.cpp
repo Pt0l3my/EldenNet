@@ -869,6 +869,43 @@ TEST_CASE(
   }
 }
 
+TEST_CASE(
+    "\"Buy\" in one go through the core: what the shell has in hand outlives new content, and is taken back where "
+    "the core's own part fails") {
+  Stall r(true, "", true);
+  at_goods(r);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  SUBCASE("new content while the shell buys: its end is told") {
+    r.talk_opens();
+    REQUIRE(r.buys.size() == 1);
+    REQUIRE(r.core.load_content(content_with_overrides(), Realm::Eval).empty());
+    r.look(200);
+    CHECK_FALSE(r.last.buy_off);
+    (void)r.feed(CoreInput{CoreInput::BuyOver{r.buys.at(0), BuyEnd::Bought}});
+    r.look(200);
+    CHECK(r.told("Bought, for 300 runes."));
+  }
+  SUBCASE("new content on the way in: nothing is asked for, and the button is free again") {
+    REQUIRE(r.core.load_content(content_with_overrides(), Realm::Eval).empty());
+    r.look(Purchase::kMostMs + 1'000);
+    CHECK(r.buys.empty());
+    CHECK_FALSE(r.told("Nothing was bought"));
+  }
+  SUBCASE("the part fails while the shell buys") {
+    r.talk_opens();
+    REQUIRE(r.buys.size() == 1);
+    (void)r.feed(CoreInput{CoreInput::Break{Part::Remarks}});
+    CHECK(r.last.buy_off);
+    CHECK_FALSE(r.last.buy);
+    (void)r.feed(CoreInput{CoreInput::BuyOver{r.buys.at(0), BuyEnd::Gone}});
+    r.look(200);
+    CHECK_FALSE(r.last.buy_off);  // said once
+    CHECK_FALSE(r.told("The shop closed"));
+    CHECK(r.buys.size() == 1);
+  }
+}
+
 TEST_CASE("\"Buy\" in one go through the core: switched off it only leads into the shop") {
   Stall r(true, "", false);
   at_goods(r);

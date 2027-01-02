@@ -521,8 +521,8 @@ void Core::take_content(ContentParts parts) {
   taken_.clear();  // it holds the old load's personas
   question_.clear();
   way_.clear();
-  purchase_.clear();
-  sale_.clear();
+  purchase_.lose_way();
+  sale_.lose_way();
   turning_ = {};
   told_us_.reset();
   callout_.clear();
@@ -1139,6 +1139,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     out.choose.reset();
     way_.clear();
     out.open_talk.reset();
+    out.buy_off = purchase_.busy() || sale_.busy();
     purchase_.clear();
     sale_.clear();
     out.buy.reset();

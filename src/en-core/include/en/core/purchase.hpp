@@ -106,6 +106,10 @@ class Purchase {
   };
   [[nodiscard]] Out step(Mono now);
   void clear() noexcept { at_.reset(); }  // another world: the shell has stopped by itself
+  // The way in is gone, with new content for one. What the shell has in hand already goes on, and its end is told.
+  void lose_way() noexcept {
+    if (at_ && !at_->asked) at_.reset();
+  }
 
   [[nodiscard]] bool busy() const noexcept { return at_.has_value(); }
   [[nodiscard]] bool shut() const noexcept { return shut_; }

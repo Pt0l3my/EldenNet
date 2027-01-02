@@ -392,6 +392,9 @@ struct Outputs {
   // One good to be bought on the page that the way in has just opened, once (purchase.hpp); CoreInput::BuyOver says how
   // that ended. And what came of "Buy", for the log.
   std::optional<BuyGood> buy;
+  // What was asked for in an earlier step is taken back: nothing is pressed for it any more. Once it is chosen it is
+  // followed to its end as ever, and its BuyOver is passed over here.
+  bool buy_off = false;
   std::vector<BuyNote> bought;
   // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
   TurnOrder turn;

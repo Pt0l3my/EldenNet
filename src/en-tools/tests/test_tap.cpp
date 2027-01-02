@@ -105,7 +105,8 @@ TEST_CASE("run_speech: one reply on its own, with a turn's context, as the conve
         "The lamp burns all night and the oil runs low by dawn, most days of the year, for the glass is old and the "
         "stand is older. I trim the wick at dusk and again near midnight, and I wipe the glass with my sleeve until "
         "the "
-        "road shows clear below it. Then I wait for the light, and I count the travellers who pass by the crossroads.";
+        "road shows clear below it. Then I wait for the light, and I count the travellers who pass by the crossroads, "
+        "one for each bead on the string, and I ask them for the news of the road.";
     const SpeechPass p = run_speech(**tap, ctx, longer);
     CHECK(p.model_words > ctx.words_max);
     CHECK(p.cut_by_pager);
