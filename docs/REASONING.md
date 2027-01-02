@@ -2245,6 +2245,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2227 | 2027-01-02 | What belongs to the screen must not hang on the talk | FACT | `#engine` `#overlay` |
 | 2228 | 2027-01-02 | One word of the game's tells a model nothing about who sells | FACT | `#engine` `#prompt` |
 | 2229 | 2027-01-02 | Seventy degrees to either side looks like a screen that always faces you | FACT | `#overlay` |
+| 2230 | 2027-01-02 | A store that forgets all at once also forgets what is on the screen | FACT | `#engine` `#overlay` |
+| 2231 | 2027-01-02 | Deliberate faults prove nothing against tests that fail already | METHOD | `#method` `#tests` |
 
 ## Entries
 
@@ -31859,3 +31861,23 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - The bound on the screen's turning worked in every look of the log, and the owner still saw a menu that "faces the
   player at all times": from most places a player stands in, the bound isn't reached.
 - They called either way "a matter of preference", so it is a setting now, off at first, and the bound stays.
+
+### 2230. A store that forgets all at once also forgets what is on the screen
+
+`2027-01-02` · FACT · `#engine` `#overlay` · refs: O285, WHY§2224, WHY§2225
+
+- What was read of goods is kept to the game's end now, within bounds (feat/support c51d7c997). The words had the
+  plainest one: when full, drop them all. A test with eleven shops of 200 goods showed the fault: the words of the
+  goods just shown went too, and were read anew in front of the player. Those of the open list stay now.
+- Whether a kind's things have sums is found out by a count that takes some seconds. Listing them before that shows
+  notes and flasks first and takes them away after. They wait for the count instead, twelve seconds at most.
+- In the unit tests a second opening has every name, word and picture of the first in its first list. The times with the
+  real game's tables aren't known yet.
+
+### 2231. Deliberate faults prove nothing against tests that fail already
+
+`2027-01-02` · METHOD · `#method` `#tests` · refs: WHY§2230
+
+- A round of 71 deliberate faults told "caught" for all but one. One new test failed on the sound code too, so each
+  fault ended in a failure and looked caught. The same round against passing tests let ten through.
+- The script now runs the tests on the code as it stands first, and stops when they fail.
