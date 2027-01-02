@@ -79,11 +79,15 @@ struct Sack {
         give(t);
       }
     } else {
-      WaresTold t;
-      t.what = WaresTold::What::Short;
-      t.ref = a.ref;
-      REQUIRE(t.text.try_assign("Words."));
-      give(t);
+      REQUIRE(a.how_many != 0);
+      for (std::uint32_t i = 0; i < a.how_many; ++i) {
+        WaresTold t;
+        t.what = WaresTold::What::Short;
+        t.ref = a.ref;
+        t.row = i;
+        REQUIRE(t.text.try_assign("Words of " + std::to_string(a.some[i].number) + "."));
+        give(t);
+      }
     }
     give(end);
   }
@@ -390,9 +394,11 @@ TEST_CASE("own goods: what was read once stands there at once the next time, and
   }
   s.run(3'000);
   CHECK(s.last().at("rows").size() == 91);
-  REQUIRE(s.asks.size() == asks + 3);  // the two things, and the words of each
+  REQUIRE(s.asks.size() == asks + 2);  // the two things, and then their words
   CHECK(s.asks[asks].kind == WaresAsk::Kind::Things);
   CHECK(s.asks[asks].how_many == 2);
+  CHECK(s.asks[asks + 1].kind == WaresAsk::Kind::Words);
+  CHECK(s.asks[asks + 1].how_many == 2);
   CHECK(s.pictures.size() == pictures + 1);
   CHECK(s.pictures.back() == 400);
 }

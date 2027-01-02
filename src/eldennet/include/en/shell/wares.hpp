@@ -237,8 +237,7 @@ class Wares {
   std::uint64_t looked_ms_ = 0;
   std::vector<Good> goods_;       // for sale, in the shop's order
   std::map<Thing, Words> words_;  // read since the game began
-  Thing word_of_{};               // the thing whose words are being read, and what has come of them
-  Words word_;
+  std::vector<std::pair<Thing, Words>> reading_;  // whose words are being read, and what has come of them
 
   std::vector<Cell> cells_;
   std::uint32_t across_ = 0;      // of the sheet

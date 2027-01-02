@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -139,7 +140,9 @@ class Shop {
       case 8: {
         WaresTold t;
         t.ref = ref(in);
-        t.what = in.byte() % 2 == 0 ? WaresTold::What::Short : WaresTold::What::Long;
+        const std::uint32_t how = in.byte();
+        t.what = how % 2 == 0 ? WaresTold::What::Short : WaresTold::What::Long;
+        t.row = how / 2 % 40;
         (void)t.text.try_assign(words(in, proto::kWareText));
         w_.told(t, now_);
         break;
@@ -190,7 +193,7 @@ class Shop {
             t.ref = asked_->ref;
             t.what = WaresTold::What::Short;
             (void)t.text.try_assign(said);
-            w_.told(t, now_);
+            for (; t.row < asked_->how_many; ++t.row) w_.told(t, now_);
             t.what = WaresTold::What::End;
             w_.told(t, now_);
             asked_.reset();
@@ -402,6 +405,13 @@ class Shop {
         if (own_) fail("a shop's rows asked for, and there is no shop");
         coming_.clear();
         told_n_ = 0;
+      } else if (a->how_many == 0 || a->how_many > a->some.size()) {
+        fail("a question for no thing's words, or for too many");
+      } else {
+        for (std::uint32_t i = 0; i < a->how_many; ++i) {
+          const auto before = std::span(a->some).first(i);
+          if (std::ranges::find(before, a->some[i]) != before.end()) fail("a thing's words asked for twice");
+        }
       }
     }
     while (const auto p = w_.picture()) {

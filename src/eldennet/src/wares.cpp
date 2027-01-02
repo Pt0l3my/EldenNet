@@ -230,7 +230,7 @@ void Wares::forget_shown() {
     asked_ = Asked::Nothing;
     ask_.reset();
   }
-  word_ = {};
+  reading_.clear();
   cells_.clear();
   std::erase_if(pictures_, [](const auto& p) { return p.second.of.rgba.empty(); });
   std::erase_if(words_, [](const auto& w) { return w.second.brief.empty() && w.second.full.empty(); });
@@ -285,8 +285,11 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   now_ms_ = now_ms;
   using What = WaresTold::What;
   if (asked_ == Asked::Words) {
-    if (told.what == What::Short) word_.brief = std::string(told.text.view());
-    if (told.what == What::Long) word_.full = std::string(told.text.view());
+    if (told.row < reading_.size()) {
+      Words& words = reading_[told.row].second;
+      if (told.what == What::Short) words.brief = std::string(told.text.view());
+      if (told.what == What::Long) words.full = std::string(told.text.view());
+    }
     if (told.what != What::End) return;
     asked_ = Asked::Nothing;
     if (words_.size() >= kWaresWords) {  // those on the screen stay
@@ -296,7 +299,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
       }
       std::erase_if(words_, [&](const auto& w) { return !seen.contains(w.first); });
     }
-    words_.insert_or_assign(word_of_, std::exchange(word_, {}));
+    for (auto& [thing, words] : std::exchange(reading_, {})) words_.insert_or_assign(thing, std::move(words));
     body_words_ = true;
     return;
   }
@@ -581,22 +584,25 @@ const Wares::Good* Wares::chosen(std::string_view id) const {
   return at == goods_.end() ? nullptr : &*at;
 }
 
+// As many things' as one question takes.
 void Wares::next_words(std::uint64_t now_ms) {
+  WaresAsk ask;
+  ask.kind = WaresAsk::Kind::Words;
+  reading_.clear();
   for (const Good* g : by_turn()) {
+    if (ask.how_many == ask.some.size()) break;
     if (!g->thing || words_of(*g) != nullptr) continue;
-    WaresAsk ask;
-    ask.ref = next_ref();
-    ask.kind = WaresAsk::Kind::Words;
-    ask.thing = *g->thing;
-    ask.number = g->number;
-    word_of_ = {*g->thing, g->number};
-    word_ = {};
-    asked_ = Asked::Words;
-    asked_ref_ = ask.ref;
-    asked_ms_ = now_ms;
-    ask_ = ask;
-    return;
+    const Thing thing{*g->thing, g->number};
+    if (std::ranges::find(reading_, thing, &std::pair<Thing, Words>::first) != reading_.end()) continue;
+    reading_.push_back({thing, {}});
+    ask.some[ask.how_many++] = {*g->thing, g->number};
   }
+  if (ask.how_many == 0) return;
+  ask.ref = next_ref();
+  asked_ = Asked::Words;
+  asked_ref_ = ask.ref;
+  asked_ms_ = now_ms;
+  ask_ = ask;
 }
 
 void Wares::next_pictures() {

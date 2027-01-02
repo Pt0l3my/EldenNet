@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <functional>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -57,6 +59,9 @@ struct Stall {
   std::vector<json> bodies;
   std::vector<WareSheet> sheets;
   bool answers = true, draws = true, words = true;
+  std::uint32_t slow = 0;  // steps that an answer takes more than one
+  std::optional<WaresAsk> waiting;
+  std::uint32_t waits = 0;
   std::uint32_t side = 64;                // of the reader's pictures
   std::size_t at_once = 100;              // that it makes in one step
   std::vector<Wares::PictureAsk> queue;  // what it has yet to make
@@ -93,12 +98,17 @@ struct Stall {
         w.told(t, now);
       }
     } else if (words) {
-      t.what = WaresTold::What::Short;
-      REQUIRE(t.text.try_assign("Words of " + std::to_string(a.number) + "."));
-      if (a.number % 2 != 0) w.told(t, now);
-      t.what = WaresTold::What::Long;
-      REQUIRE(t.text.try_assign("The long tale of " + std::to_string(a.number) + "."));
-      w.told(t, now);
+      REQUIRE(a.how_many != 0);
+      REQUIRE(a.how_many <= a.some.size());
+      for (t.row = 0; t.row < a.how_many; ++t.row) {
+        const std::uint32_t number = a.some[t.row].number;
+        t.what = WaresTold::What::Short;
+        REQUIRE(t.text.try_assign("Words of " + std::to_string(number) + "."));
+        if (number % 2 != 0) w.told(t, now);
+        t.what = WaresTold::What::Long;
+        REQUIRE(t.text.try_assign("The long tale of " + std::to_string(number) + "."));
+        w.told(t, now);
+      }
     }
     t = {};
     t.ref = a.ref;
@@ -108,8 +118,10 @@ struct Stall {
     now += ms;
     if (const auto a = w.ask()) {
       asks.push_back(*a);
-      if (answers) answer(*a);
+      if (answers) waiting = *a;
+      waits = slow;
     }
+    if (waiting && waits-- == 0) answer(*std::exchange(waiting, std::nullopt));
     while (const auto p = w.picture()) {
       pictures.push_back(*p);
       queue.push_back(*p);
@@ -125,6 +137,12 @@ struct Stall {
   }
   void run(std::uint64_t ms) {
     for (const std::uint64_t end = now + ms; now < end;) step();
+  }
+  // Things whose words were asked for.
+  [[nodiscard]] std::size_t worded() const {
+    std::size_t n = 0;
+    for (const WaresAsk& a : asks) n += a.kind == WaresAsk::Kind::Words ? a.how_many : 0;
+    return n;
   }
   const json& last() {
     REQUIRE_FALSE(bodies.empty());
@@ -482,8 +500,7 @@ TEST_CASE("wares: once closed the pictures leave the screen, and stand there at 
   CHECK(notes[1].blank == 1);
   CHECK(notes[1].turns == 0);
   // Shown again, all of it is there with the first body, and only what didn't come is asked for again.
-  const auto words = [&] { return std::ranges::count(s.asks, WaresAsk::Kind::Words, &WaresAsk::kind); };
-  const auto read = words();
+  const std::size_t read = s.worded();
   s.w.show(true, s.now);
   s.step();
   const std::size_t bodies = s.bodies.size();
@@ -497,7 +514,7 @@ TEST_CASE("wares: once closed the pictures leave the screen, and stand there at 
   CHECK(s.bodies.size() == bodies);
   CHECK(s.pictures.size() == asked + 1);
   CHECK(s.pictures.back().icon == 11);
-  CHECK(words() == read);
+  CHECK(s.worded() == read);
   // Another merchant's same things, likewise.
   s.w.open(101, 103, "Another stall", s.now);
   s.w.show(true, s.now);
@@ -597,14 +614,13 @@ TEST_CASE("wares: a thing of which no words came is asked for once more the next
   s.w.open(101, 103, "Stall", s.now);
   s.w.show(true, s.now);
   s.run(3000);
-  const auto asked = [&] { return std::ranges::count(s.asks, WaresAsk::Kind::Words, &WaresAsk::kind); };
-  CHECK(asked() == 3);
+  CHECK(s.worded() == 3);
   CHECK_FALSE(s.last().at("rows")[0].contains("note"));
   s.w.show(false, s.now);
   s.words = true;
   s.w.show(true, s.now);
   s.run(3000);
-  CHECK(asked() == 6);
+  CHECK(s.worded() == 6);
   for (const json& row : s.last().at("rows")) CHECK(row.contains("note"));
 }
 
@@ -640,19 +656,22 @@ TEST_CASE("wares: while nothing comes but words the list is told anew once in a 
   Stall s;
   s.things.clear();
   for (std::uint32_t i = 0; i < 2'200; ++i) s.things.push_back({.row = 1'000 + i, .name = "Thing"});
-  const auto look = [&](std::uint32_t shop) {
-    const auto asked = [&] { return std::ranges::count(s.asks, WaresAsk::Kind::Words, &WaresAsk::kind); };
+  const auto look = [&](std::uint32_t shop, std::uint32_t slow = 0) {
     s.w.open(1'000 + 200 * shop, 1'199 + 200 * shop, "Stall", s.now);
     s.run(200);
+    s.slow = slow;
     s.w.show(true, s.now);
-    const auto before = asked();
-    s.run(12'000);
+    const std::size_t before = s.worded();
+    s.run(6'000);
     for (const json& row : s.last().at("rows")) REQUIRE(row.contains("note"));
-    return asked() - before;
+    s.slow = 0;
+    return s.worded() - before;
   };
-  CHECK(look(0) == 200);
-  CHECK(s.bodies.size() >= 10);  // 200 words, one each 50 ms
-  CHECK(s.bodies.size() <= 13);
+  CHECK(look(0, 7) == 200);
+  // As many things' as one question takes, and a body each second for answers that come each 400 ms.
+  CHECK(std::ranges::count(s.asks, WaresAsk::Kind::Words, &WaresAsk::kind) == 7);
+  CHECK(s.bodies.size() >= 4);
+  CHECK(s.bodies.size() <= 6);
   CHECK(look(1) == 200);
   CHECK(look(0) == 0);
   for (std::uint32_t i = 2; i < 10; ++i) CHECK(look(i) == 200);
@@ -684,9 +703,10 @@ TEST_CASE("wares: the pictures kept have a bound: those longest not wanted go, a
   CHECK(look(2) == 0);
   CHECK(look(0) == 0);
   CHECK(look(1) == 600 - kRoom);  // the one longest away
-  CHECK(look(1) == 0);
   CHECK(look(0) == 0);
-  CHECK(look(2) == 600 - kRoom);
+  CHECK(look(1) == 0);
+  CHECK(look(2) == 600 - kRoom);  // for which the first's had to go, though the second's came in later
+  CHECK(look(1) == 0);
 }
 
 TEST_CASE("wares: another merchant's pictures never stand under the numbers of the one before") {
@@ -763,7 +783,7 @@ TEST_CASE("wares: a body is never longer than GraceUI takes, and a word's cut st
       t.ref = a->ref;
       t.what = WaresTold::What::Long;
       REQUIRE(t.text.try_assign(std::string(390, 'w')));
-      s.w.told(t, s.now);
+      for (t.row = 0; t.row < a->how_many + 1; ++t.row) s.w.told(t, s.now);  // one of them about nothing that was asked
       t.what = WaresTold::What::End;
       s.w.told(t, s.now);
     } else if (a) {
