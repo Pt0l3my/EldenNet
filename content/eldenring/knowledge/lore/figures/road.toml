@@ -21,7 +21,7 @@ lexicon = ["Jerren", "Redmane", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B30-people-met-on-the-road"
-text    = "Jerren is the old swordsman who calls the fighters together at Redmane Castle, loud and plain-spoken."
+text    = "Jerren is the old swordsman in gaudy clothes who calls the fighters together at Redmane Castle, loud and plain-spoken."
 
 [[entry]]
 id      = "lore.figures.road.alexander_festival"
@@ -135,7 +135,7 @@ lexicon = ["Nepheli", "Loux", "Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B30-people-met-on-the-road"
-text    = "Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warrior, steady and sparing of words."
+text    = "Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warrior who fights with two axes, steady and sparing of words."
 
 [[entry]]
 id      = "lore.figures.road.kenneth"
@@ -167,7 +167,7 @@ lexicon = ["Gostoc", "Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B30-people-met-on-the-road"
-text    = "Gostoc kept Stormveil Castle's gate under its last lord. He stands in the new lord's court now, and still has goods to sell."
+text    = "Gostoc, tall, stooped and one-handed, kept Stormveil Castle's gate under its last lord. He stands in the new lord's court now, and still has goods to sell."
 
 [[entry]]
 id      = "lore.figures.road.jar_bairn"
@@ -201,7 +201,7 @@ lexicon = ["Diallos", "House", "Hoslow", "Jarburg"]
 content = "base"
 drafted = "assisted"
 review  = "B30-people-met-on-the-road"
-text    = "Diallos, a knight of House Hoslow, has come to Jarburg to tend its jars, and is gentle with them."
+text    = "Diallos, a knight of House Hoslow in silver armour, has come to Jarburg to tend its jars, and is gentle with them."
 
 [[entry]]
 id      = "lore.figures.road.alexander_jarburg"

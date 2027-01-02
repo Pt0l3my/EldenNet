@@ -8,8 +8,24 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == devin @ fresh
+known topic fact s0 text lore.beasts.bears.bears
+    Bears keep to the deep woods; a grown one can kill a horse with a blow.
+known topic fact s0 text lore.beasts.bears.bears#great
+    Runebears are bears grown to a monstrous size, and nothing else in the woods will face one.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
+known topic fact s0 text lore.beasts.grazers.herds
+    Sheep, deer and boar run wild over the open country, and no one herds them.
+known topic fact s0 text lore.beasts.grazers.herds#wary
+    The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.grazers.herds#horses
+    The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
+    mount to sell.
+known topic fact s0 text lore.beasts.grazers.herds#hares
+    Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take
+    them for their meat and their thin bones.
 known topic fact s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -48,9 +64,20 @@ known topic fact s0 text lore.beasts.the_dead.risen#live_in_death
 known topic fact s0 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone, the Tibia Mariners, have been seen adrift on shallow water, calling up the dead around them, and
     they are said to carry Deathroot.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Scarabs are beetles that roll a shining ball before them. They flee from travellers, and leave something of worth
     behind when caught.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
 known topic fact s0 text lore.beasts.wolves_and_hounds.lions
     Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
@@ -143,6 +170,12 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.trade.selling
@@ -245,14 +278,36 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
 known topic fact s0 text lore.peoples.ancients.beastmen
     Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
     land, but their home is said to lie high above it.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic fact s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic fact s0 text lore.peoples.commoners.folk#work
+    Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their
+    posts.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
+known topic fact s0 text lore.peoples.commoners.folk#looks
+    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
 known topic fact s0 text lore.peoples.commoners.folk#boards
     Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
     on to show their faith.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text lore.peoples.giants.trolls
-    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
-    carriages.
+    Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great
+    carriages, some by a spike driven through the belly.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
 known topic fact s0 text lore.peoples.giants.trolls#side
@@ -667,6 +722,11 @@ known topic fact s0 text lore.things.wayside.skulls
 known topic fact s0 text lore.things.wayside.false_walls
     In old tombs and halls a wall is sometimes only the likeness of one. Strike it once and it is gone, and the way
     behind it lies open.
+known topic rumour s0 text lore.beasts.dragons.dragons
+    Dragons still live in the land, and each keeps a hunting ground of its own.
+known topic rumour s0 text lore.beasts.dragons.dragons#hearts
+    Some warriors eat a dragon's heart to take its power, which is called dragon communion, and are said to lose their
+    own shape for it in the end.
 known topic rumour s0 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are wormfaces, tall cloaked things with worms where a face should be. Their breath is
     death.
@@ -676,6 +736,15 @@ known topic rumour s0 text lore.beasts.horrors.revenants
 known topic rumour s0 text lore.beasts.horrors.revenants#bells
     Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever
     is in sight.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#tubes
+    Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic rumour s0 text lore.beasts.vermin.pests
     The pests are pale creatures like prawns as tall as a man. They crawl about the lands touched by the scarlet rot,
     with spears in their many arms. They make those spears themselves, so they are no mere beasts.
@@ -699,6 +768,11 @@ known topic rumour s0 text lore.customs.faith.saint_trina
     little else.
 known topic rumour s0 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
+known topic rumour s0 text lore.customs.law.gaols
+    An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
+    end.
+known topic rumour s0 text lore.customs.law.gaols#prisoner
+    Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the Night's Cavalry once had an omen for their captain, and were the death of many a great
     warrior.
@@ -826,12 +900,6 @@ known topic rumour s0 text lore.peoples.clergy.godskins#queen
     sealed away the black flame lost its power to kill gods.
 known topic rumour s0 text lore.peoples.clergy.pale_skins
     Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
-known topic rumour s0 text lore.peoples.commoners.folk#few
-    Few folk are left along the roads since the war, and most of those no longer know themselves.
-known topic rumour s0 text lore.peoples.commoners.folk#children
-    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
-known topic rumour s0 text lore.peoples.commoners.folk#looks
-    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
 known topic rumour s0 text lore.peoples.commoners.miners
     There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
     for glintstone, crystal has grown over them.
@@ -860,11 +928,27 @@ known topic rumour s0 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.peoples.merchants.road_traders
+    Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
+known topic rumour s0 text lore.peoples.merchants.road_traders#people
+    The road traders are all of one people, alike in dress and in their music, and they say little of themselves.
+known topic rumour s0 text lore.peoples.merchants.road_traders#routes
+    The road traders are found wherever a road reaches, and seem to know each other's routes.
+known topic rumour s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome the road traders, and the traders do not ask to be welcomed.
 known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
 known topic rumour s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
+known topic rumour s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic rumour s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic rumour s0 text lore.peoples.nobles.wandering#pages
+    Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters
+    with a thin sword and a crossbow.
 known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
@@ -873,9 +957,21 @@ known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
     done.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic rumour s0 text lore.peoples.sorcerers.academy_folk#battlemages
     When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting:
     one goes off like a cannon, another falls like a great hammer.
+known topic rumour s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
 known topic rumour s0 v0 lore.places.altus.talk#now
     The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees.
 known topic rumour s0 text lore.places.altus.animals
@@ -941,6 +1037,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic rumour s0 v0 lore.places.limgrave.talk#now
     The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
     down whole.
@@ -1038,6 +1136,17 @@ known topic rumour s0 text lore.powers.lessons.cold#glintstone_icecrag
     they weaken.
 known topic rumour s0 text lore.powers.lessons.cold#freezing_mist
     The sorcery called freezing mist blows a cold mist out in front of the sorcerer, and chills whoever stands in it.
+known topic rumour s0 text lore.powers.rot.scarlet_rot
+    The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
+    not heal.
+known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
+known topic rumour s0 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
+known topic rumour s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
 known topic rumour s0 text lore.powers.writings.scrolls#royal_house
     The royal house scroll holds two Carian sorceries. Glintblade phalanx sets a row of bright blades in the air above
     the caster, where they wait until a foe is near. Carian slicer gives the caster a sword of light for one fast cut
@@ -1052,12 +1161,23 @@ known topic rumour s0 text lore.powers.writings.scrolls#conspectus
 known topic rumour s0 text lore.things.crafts.unalloyed_gold
     Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
     it is held to shut out the will of powers from beyond.
+known topic rumour s0 text lore.things.from_the_land.berries
+    Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
+    fowl from spoiling.
+known topic rumour s0 text lore.things.from_the_land.herbs
+    A small herb, faintly shining, grows in every thicket and stays green all year. Travellers gather it for their
+    remedies.
+known topic rumour s0 text lore.things.from_the_land.mushrooms
+    Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh.
 known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
     fell.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
+known topic rumour s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 
 == devin @ after_godrick
 = as @ fresh
@@ -1134,6 +1254,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1189,6 +1315,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1263,6 +1395,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == devin @ ashen
 = as @ fresh
@@ -1326,6 +1464,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
@@ -1364,6 +1508,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == devin @ erdtree_burned
 = as @ fresh
@@ -1430,6 +1580,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
@@ -1470,6 +1626,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == devin @ lake_no_rune
 = as @ fresh
@@ -1565,6 +1727,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
@@ -1600,6 +1768,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     battle.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == devin @ two_runes
 = as @ fresh
@@ -1629,3 +1803,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.

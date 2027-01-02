@@ -33,6 +33,14 @@ button = "That is what I can sell"
 minutes = 2
 
 [[step]]
+title = "The game's own two pages, looked at once"
+where = "Beside Merchant Kale, at the grace Church of Elleh. This time in the game's own windows: talk to him with the game's own key."
+do = "Choose Purchase in the game's list. Move the light over six or so goods, one row down and back too, then to the very last one. Leave with Esc. Choose Sell and move over some things there, change to the next tab, wait two seconds, and change back. Leave without buying or selling."
+should = "Nothing looks any different. EldenNet only reads what the light stands on, and writes down how often that agreed with its own list. Buying and selling in one go needs this."
+button = "I looked through both"
+minutes = 1
+
+[[step]]
 title = "Turned to you always, if you like it so"
 where = "Beside Merchant Kale, at the grace Church of Elleh. The setting: F5, EldenNet, Settings, Interface, 'Always turned to me'."
 do = "Press N and walk half round him, until the menu stands still and you see it from the side. Turn the setting on and do the same. Leave it the way you like better and say in a note which it is."

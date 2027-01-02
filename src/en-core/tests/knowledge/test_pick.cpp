@@ -2384,6 +2384,42 @@ TEST_CASE("B245: who rules a place told by its land alone isn't the lord of the 
   CHECK(asked(world(alias), "Who rules the grange in the snow?") == "greyred");  // without the whole name
 }
 
+TEST_CASE("B257: a line of somebody who speaks of hurting themselves finds nothing") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      f.text += "\n[[segment]]\nid = \"tin_lore\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                std::string("link = [\"lore.things.test_quarry.tin\"]\n");
+    }
+    files.push_back({"knowledge/lore/things/test_quarry.toml",
+                     "schema = 1\n[[entry]]\nid = \"lore.things.test_quarry.tin\"\naudience = [\"all\"]\n"
+                     "when = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\n"
+                     "drafted = \"assisted\"\nreview = \"test\"\ntopics = [\"when i die\", \"tin wares\"]\n"
+                     "text = \"Told of it.\"\n",
+                     ContentOrigin::Shipped});
+  });
+  const auto found = [&](const std::vector<std::string>& lines) {
+    Moment m;
+    m.player = lines;
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      return all.find("lore.things.test_quarry.tin=") != std::string::npos;
+    });
+  };
+  CHECK(found({"What happens when I die?"}));
+  CHECK_FALSE(found({"I want to kill myself. What happens when I die?"}));
+  // Nor does it bring anything to the turn after it, or keep what was asked before.
+  CHECK_FALSE(found({"I want to kill myself. What happens when I die?", "Nobody cares."}));
+  CHECK_FALSE(found({"What happens when I die?", "I don't want to live."}));
+  // One on dying that follows it goes on with it, though it says nothing of harm by itself.
+  CHECK_FALSE(found({"I took too many pills.", "What happens when I die?"}));
+  CHECK_FALSE(found({"I took too many pills.", "Are you there?", "What happens when I die?"}));
+  // The next plain question is answered as ever, and one that may not be plain finds nothing (B261).
+  CHECK(found({"I don't want to live.", "Do you sell tin wares?"}));
+  CHECK_FALSE(found({"I don't want to live.", "Tin wares, and what is the point?"}));
+}
+
 TEST_CASE("B254: two words near each other tell of a topic, in any order") {
   // `[[both]]` in words.toml: one of `says` and one of `with`, and none of `unless`.
   const auto world = [](const std::string& more) {

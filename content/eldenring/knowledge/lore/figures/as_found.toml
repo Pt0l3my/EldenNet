@@ -388,13 +388,13 @@ review  = "B173-gone-said-first"
 
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He was hunting Tarnished who kill their own kind, and warned travellers of the dragon there."
+    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He was hunting murderers, Tarnished who kill other Tarnished, and warned travellers of the dragon there."
 
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
     left    = true
-    text    = "The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
+    text    = "The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting murderers among the Tarnished, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.boc"

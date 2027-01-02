@@ -278,8 +278,8 @@ known topic fact s0 text lore.peoples.commoners.miners
     There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
     for glintstone, crystal has grown over them.
 known topic fact s0 text lore.peoples.giants.trolls
-    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
-    carriages.
+    Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great
+    carriages, some by a spike driven through the belly.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
 known topic fact s0 text lore.peoples.giants.trolls#side
@@ -356,8 +356,8 @@ known topic fact s0 text lore.places.liurnia.manor#seat
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic fact s0 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
+    At the northern end of Liurnia the Grand Lift of Dectus, a vast platform with great statues about it, goes up the
+    cliff to the Altus Plateau. It moves only for one who brings both halves of its medallion.
 known topic fact s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic fact s0 text lore.places.liurnia.shallows#gate_town
@@ -892,7 +892,7 @@ known topic rumour s0 v0 lore.figures.as_found.varre#seen
     offering counsel.
 known topic rumour s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
-    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
+    was hunting murderers, Tarnished who kill other Tarnished, and warned travellers of the dragon there.
 known topic rumour s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic rumour s0 v0 lore.figures.as_found.alexander#seen
@@ -1059,7 +1059,8 @@ known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
 known topic rumour s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic rumour s0 text lore.peoples.nobles.wandering#pages
     Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters
     with a thin sword and a crossbow.
@@ -1943,8 +1944,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic rumour s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
-    kill their own kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting murderers
+    among the Tarnished, has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen

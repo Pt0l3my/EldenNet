@@ -1,0 +1,54 @@
+# b258: the look that finds a thing stands in its line. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b258-miriel-looks"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "b258-miriel-looks.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why is there a giant with a hole in his belly pulling a cart?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["some by a spike driven through the belly"]
+
+[[step]]
+do = "say"
+text = "What is that huge platform between the statues?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["a vast platform with great statues about it"]

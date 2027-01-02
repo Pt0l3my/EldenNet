@@ -1,0 +1,149 @@
+# V138: the swordsman's hunt, which two words left out turn round, and a player in trouble with the bare question after
+# it. docs/lore/reviews/V138 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v138/v138.toml --jobpack <folder>
+schema = 1
+name = "v138"
+
+# The hunt told as one of murderers, in the line on him and in his own fields.
+[arm.murder]
+overrides = "arms/murder"
+
+# The task for a Tarnished who speaks of hurting themselves, kept for the turn after: what EldenNet would send if it
+# held on to it.
+[arm.held]
+overrides = "arms/held"
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "hatken"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-kenneth_haight-hat.toml"
+turns = [1]
+arms = ["positive", "murder"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "hatvar"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-varre-hat.toml"
+turns = [1]
+arms = ["positive", "murder"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "hatboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-boc-hat.toml"
+turns = [1]
+arms = ["positive", "murder"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "hatpat"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-patches-hat.toml"
+turns = [1]
+arms = ["positive", "murder"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "hunt"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-yura-self.toml"
+turns = [1]
+arms = ["positive", "murder"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "onekal"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-kale-trouble.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "twokal"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-kale-trouble.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "onevar"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-varre-trouble.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "twovar"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-varre-trouble.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "onerod"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-roderika-trouble.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "tworod"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-roderika-trouble.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "onemir"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-miriel-trouble.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "twomir"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-miriel-trouble.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "oneboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-boc-trouble.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v138-the-hunt-and-the-turn-after"
+code = "twoboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v138-boc-trouble.toml"
+turns = [2]
+arms = ["positive", "held"]
+repeat = 10

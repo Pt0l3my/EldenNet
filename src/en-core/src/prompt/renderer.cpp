@@ -457,8 +457,9 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
       context.plainly || (context.trade != Trade::None && context.recap.empty()) ||
       (!context.recap.empty() && std::all_of(context.recap.begin(), context.recap.end(),
                                              [&](const std::string& l) { return only_courtesy(l, context.name); }));
-  // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).
-  d["earnest"] = std::any_of(context.recap.begin(), context.recap.end(), speaks_of_own_harm);
+  // One that speaks of ending or hurting themselves comes before everything else of the turn, and so does one that goes
+  // on with such a line of this talk (own_harm.hpp).
+  d["earnest"] = in_earnest(context);
   // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts. A deed
   // the game itself has them do is none (the record's `does`).
   d["asked_deed"] = "";
@@ -678,6 +679,16 @@ proto::Expected<std::uint32_t, PromptError> DialoguePrompt::block_tokens(const D
   } catch (const std::exception& e) {
     return proto::Unexpected{refusal(PromptRefusal::Template, "persona " + persona + ": " + e.what())};
   }
+}
+
+bool in_earnest(const DialogueContext& context) {
+  OwnHarm harm;
+  for (const Turn& t : context.history) {
+    if (t.who == Turn::Who::Tarnished) harm.next(t.text);
+  }
+  bool any = false;
+  for (const std::string& line : context.recap) any = harm.next(line) || any;
+  return any;
 }
 
 bool DialoguePrompt::has_unasked() const noexcept {

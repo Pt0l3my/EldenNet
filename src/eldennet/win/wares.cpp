@@ -146,6 +146,7 @@ void write(const WaresOrder::Note& n) {
   l.word("what", "order").word("of", kKinds[static_cast<std::size_t>(n.thing)]).num("place", n.place).flag("own", n.own)
       .flag("holds", n.holds).num("rows", n.rows).num("held", n.held).num("numbers", n.numbers).num("sorts", n.sorts)
       .num("runs", n.runs).num("chance", n.chance).num("back", n.back);
+  if (n.by != 0) l.num("by", n.by);
   log(l);
 }
 

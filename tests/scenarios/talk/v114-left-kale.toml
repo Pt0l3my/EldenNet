@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["hunting Tarnished who kill their own kind, has gone from there."]
+prompt_has = ["hunting murderers among the Tarnished, has gone from there."]
 
 [[step]]
 do = "esc"

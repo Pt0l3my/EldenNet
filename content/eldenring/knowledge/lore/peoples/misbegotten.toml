@@ -17,7 +17,7 @@ src     = ["lore-note:peoples.misbegotten.servants"]
 content = "base"
 drafted = "assisted"
 review  = "I1-the-first-inside-texts"
-text    = "The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants."
+text    = "The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and servants."
 inside  = "You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants."
 
   [[entry.part]]

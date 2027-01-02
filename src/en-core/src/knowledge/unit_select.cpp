@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "word_forms.hpp"
+#include "en/core/own_harm.hpp"
 #include "en/core/speech_lint.hpp"  // lint_words: accents folded, lower case, cut at anything but letters and digits
 
 namespace en::core {
@@ -1164,7 +1165,11 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const Spoken line(plain, aliases_, &reading, left);
   out.read = line.read;
   out.slips = line.slips;
-  if (files_.records.empty()) return out;
+  OwnHarm harm;
+  for (const SaidBefore& b : before) {
+    if (b.tarnished) harm.next(b.text);
+  }
+  if (files_.records.empty() || harm.next(newest)) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
   const bool asks = is_question(plain, line.words) ||
@@ -1682,7 +1687,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
   std::vector<std::string> player;
-  for (const std::string& line : given.player) player.push_back(said_to(subject, line));
+  // Somebody who speaks of ending or hurting themselves asks nothing of the land (own_harm.hpp; Lore's B257): "What
+  // happens when I die?" would be told that a Tarnished wakes again. Such a line finds nothing, in its own turn or in
+  // those after it, nor does one that goes on with it, and its own turn holds the standing lines alone.
+  OwnHarm harm;
+  bool in_trouble = false;  // the last one read
+  for (const std::string& line : given.player) {
+    in_trouble = harm.next(line);
+    player.push_back(in_trouble ? std::string() : said_to(subject, line));
+  }
   TurnTalk talk = given;
   talk.player = player;
 
@@ -2731,7 +2744,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // place the caller took from the talk's (the cue's own line) comes off the room.
   const std::size_t taken = kTopicLinesMax - std::min(talk.topic_slots, kTopicLinesMax);
   const std::size_t held = out.size() + taken;
-  const std::size_t room = talk.lines > held ? talk.lines - held : 0;
+  const std::size_t room = talk.lines > held && !in_trouble ? talk.lines - held : 0;
   if (topic.size() > room) topic.erase(topic.begin() + static_cast<std::ptrdiff_t>(room), topic.end());
   // What neither the talk nor the moment found only fills a short turn up (kPickFill): the last of it goes first. A
   // line that holds a rare word of the question's stays ("Who was the queen's husband?"; "road" and "castle" stand in too

@@ -147,7 +147,7 @@ known topic fact s0 text lore.figures.as_found.kale
     road, and sells plain goods to whoever stops there.
 known topic fact s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
-    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
+    was hunting murderers, Tarnished who kill other Tarnished, and warned travellers of the dragon there.
 known topic fact s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -158,7 +158,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.figures.the_hold.hewg
-    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
+    Hewg is the Roundtable Hold's old smith, one of the misbegotten, set to his anvil in chains. He is rough with
+    everyone, and never stops working.
 known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 known topic fact s0 text lore.figures.the_hold.enia
@@ -243,7 +244,7 @@ known topic fact s0 text lore.peoples.homelands.no_ship
 known topic fact s0 text lore.peoples.merchants.road_traders
     Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
 known topic fact s0 text lore.peoples.merchants.road_traders#people
-    The road traders are one people, alike in dress and in their music, and they say little of themselves.
+    The road traders are all of one people, alike in dress and in their music, and they say little of themselves.
 known topic fact s0 text lore.peoples.merchants.road_traders#routes
     The road traders are found wherever a road reaches, and seem to know each other's routes.
 known topic fact s0 text lore.peoples.merchants.road_traders#welcome
@@ -252,7 +253,8 @@ known topic fact s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
 known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.peoples.nobles.wandering
@@ -1143,8 +1145,8 @@ known topic rumour s0 text lore.things.crafts.deathblight
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
-    kill their own kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting murderers
+    among the Tarnished, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left

@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.giants.trolls"
-audience = ["kind:warrior", "kind:soldier", "kind:folk~rumour", "faction:carian"]
+audience = ["kind:warrior", "kind:soldier", "kind:folk~rumour", "kind:learned~rumour", "kind:noble~rumour", "faction:carian"]
 when    = ["true"]
 spoiler = 0
 topics  = ["troll", "ogre", "a giant", "the giant", "that giant", "fire giant", "any giants", "there giants", "of giants", "do giants", "about giants", "fought giants"]
@@ -17,7 +17,7 @@ src     = ["lore-note:peoples.giants.trolls"]
 content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
-text    = "Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great carriages."
+text    = "Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great carriages, some by a spike driven through the belly."
 inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your people in chains, yoked to their great carriages."
 
   [[entry.part]]

@@ -1,0 +1,84 @@
+# b260: things seen and not named find their line. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b260-seen-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b260-seen-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "whats the giant walking stone castle thing with legs"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The wandering mausoleums are great stone tombs"]
+
+[[step]]
+do = "say"
+text = "there are red glowing signs on the floor, what are they"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["A sign of gold left on the ground"]
+
+[[step]]
+do = "say"
+text = "i opened a chest and it sent me somewhere else"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Some chests are snares"]
+
+[[step]]
+do = "say"
+text = "I was walking to the church when it began to rain."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_lacks = ["The wandering mausoleums are great stone tombs"]

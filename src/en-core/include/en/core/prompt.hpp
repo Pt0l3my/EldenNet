@@ -161,6 +161,11 @@ struct DialogueContext {
   const QuestionTask* question = nullptr;
 };
 
+// Whether the line to be answered, or one sent with it, speaks of the Tarnished's own harm, or goes on with one of this
+// talk that did (own_harm.hpp's OwnHarm): block 11 has a task of its own for it, and the same may be said again. Never
+// by what the persona has said, and never where nothing new was said.
+[[nodiscard]] bool in_earnest(const DialogueContext& context);
+
 struct RenderedPrompt {
   std::vector<proto::Message> messages;  // in order, consecutive roles merged, the cache marks on their parts
   std::uint32_t tokens = 0;              // the estimate, ceil(bytes / 3.6 × 1.15) (§7.1), after any trim
