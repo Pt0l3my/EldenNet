@@ -3920,3 +3920,25 @@ changed in between, the place was the old list's and the number the new one's. `
   the accent of Kalé's name or Varré's, and two readers took a name as it is written alone: that of courtesies, so the
   memories were searched for a greeting and the prompt didn't say that it asks for nothing, and that of the game's own
   answers ("yes kale", "kale, sell"). The tests of both name people without accents, so none could find it.
+
+### y1.253 A rule that wanted a quarter of the goods to have a sum, and a bound set for a place the reading had left
+
+`2027-01-02` · FACT for the counts in play and the trials, LIKELY for what follows from them · `#devkit` `#wares` `#method` ·
+refs: K1508, K1509; QY415, QY416, QY417, ESQ114; O285; y1.242, y1.243; `test/few-sums`, `test/more-at-once`
+
+- **The owner's round with prealpha.26:** their notes, flasks and spells stood in the list of what they could sell, and
+  190 of 305 things had no sum. What marks a thing as not for sale is its sum below 0, and the list leaves such things
+  out, but only of a kind whose place for the sums is believed. The goods' wasn't.
+- **Why:** the rule looks at some 64 rows of a kind and wanted a sum for a quarter of them. Weapons, armour, talismans and
+  ashes have one nearly everywhere (60 of 65, 76 of 81). Of the goods 9 of 65 have one, 55 the mark for none and 1 a 0:
+  spells, notes and each step of a spirit are rows of that table too. A test of ours even said that "hardly any has one"
+  can't be right.
+- **The mend:** where the first rows are too few to say it, more are asked for, 64 at a time and at most twelve times. A
+  kind is believed too where at least 24 have a sum and most of the others the mark for none, and then up to three in four
+  of the sums may differ (7 of 9 did in play). Whether the goods pass now, the next round's log shows.
+- **The same lesson as y1.243:** a rule made on tables of one shape says no to the next shape. Both times the no was read
+  as a fact about the game.
+- **And why 305 things took 8.8 s:** the reader gave four answers a reading, a bound from when it ran within the game's own
+  frame. Since it runs on a thread of ours there are ten readings a second, each with eight times the room, and nobody had
+  looked at the bound again. It is twelve now, with a share of a reading's copies as its limit. The words of 160 things
+  went one thing a reading, LIKELY some 16 s; a question may name up to 32 things now, as one for what they are.
