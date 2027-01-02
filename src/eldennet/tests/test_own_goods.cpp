@@ -427,6 +427,27 @@ TEST_CASE("own list: read once when the goods are opened, and again and again on
   CHECK_FALSE(a.tick(60'000));
 }
 
+TEST_CASE("own list: once more, seen or not, and told with the time at which its reading began") {
+  Asked a;
+  a.list.open(a.now);
+  const auto first = a.tick();
+  REQUIRE(first);
+  const std::uint64_t at = a.now;
+  a.list.again();  // while one is under way: after it
+  CHECK_FALSE(a.tick(200));
+  a.end(first->ref, 0);
+  CHECK(a.list.begun_ms() == at);
+  const auto second = a.tick();
+  REQUIRE(second);
+  const std::uint64_t then = a.now;
+  CHECK(then > at);
+  a.now += 90;
+  CHECK(a.list.begun_ms() == at);  // the newest that was read whole
+  a.end(second->ref, 0);
+  CHECK(a.list.begun_ms() == then);
+  CHECK_FALSE(a.tick(60'000));  // once, for nobody sees it
+}
+
 TEST_CASE("own list: an answer that comes too late, in part or whole, is nobody's") {
   Asked a;
   a.list.open(a.now);
