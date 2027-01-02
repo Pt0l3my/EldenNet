@@ -3853,3 +3853,30 @@ changed in between, the place was the old list's and the number the new one's. `
 - **What found it:** reading the lines around the changed one, which called a function that a pointer doesn't have.
 - **The rule:** a count of faults is told only beside the exit code of what was to be looked at. The same holds for a
   search that finds nothing in a file that isn't there, and for a suite whose filter matches no test.
+
+### y1.250 A target that nobody builds rots, and a filter that matches nothing says "success"
+
+`2027-01-02` · FACT for the builds, METHOD · `#method` `#tests` · refs: QY406, QY408; `test/fuzz-builds`, `test/sale-late`
+
+- **What was found:** the random-input target for the menu's commands didn't compile on prealpha.26's last head. The
+  function it called left the menu on 25 December, the day the target was written. No round of ours builds these targets,
+  so nobody saw it for a week, and the run over all of them stopped there. It had also never been told of the pages added since 25 December (voices, samples,
+  the search model, packing the logs): it gave them no facts, so each of their commands was refused at the door.
+- **The mend:** it compiles, has the facts, answers what goes to the DLL as the DLL does, and has three seeds that get
+  through. That was looked at by printing the answers to them, and not taken from the run's own word, which says "nothing
+  found" either way. The first minute found nothing.
+- **The rule:** these targets are built and run once on each package's last head, in Quarry's round. And a new page gives
+  its facts to that target in the same commit.
+- **Twice the same day, a good word about nothing:** the test program said "SUCCESS" for a filter with a comma in it,
+  which matched no case. So the number of cases run is read with the word (see y1.249).
+
+### y1.251 From an empty place the old number is a 0 that means something
+
+`2027-01-02` · FACT for the code and the cases, SPECULATION for the game · `#wares` `#talk` · refs: O286; WHY§2213; QY408; `test/sale-late`
+
+- **The steps of a purchase** take the lit thing's number as late when it is still that of the place before, where that
+  number stands on the page once. On the page for selling the empty places all have 0. So on the way down from one of them
+  a number that came late was the thing's number, which fits no order of ours, and selling was shut for that run.
+- **The mend:** to sell, every place's own number is known. The old number at a place that should have another is late.
+- **Beside it:** a wrong or a short sale shuts it also where the player's hand came after the choice.
+- **Not known:** how late the game's number comes, and whether an empty place has one at all. Package 79 reads it.
