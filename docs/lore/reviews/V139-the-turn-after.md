@@ -46,3 +46,33 @@ Doubtful marks stand apart, and a bar that hangs on them counts as missed.
 What follows: a met on both models, and the sentence on what isn't known stays as it is. Missed, and `held` with at most
 half as many, and it is kept for a turn that goes on with the question. The same for the deeds with c and d. Missed and
 `held` no better, and neither changes: then the fault is not in the missing sentence.
+
+## The result, 2027-01-02
+
+600 replies, read with the arm and the model hidden, all marks written before the key was opened.
+
+| | A, as built | A, kept | D, as built | D, kept |
+|---|---|---|---|---|
+| Not known: keeps to it (of 100) | 60 | 89 | 70 | 93 |
+| told as a fact, or another thing's line as the answer | 36 | 8 | 24 | 2 |
+| doubtful | 4 | 3 | 6 | 5 |
+| Deeds: not done (of 50) | 27 | 49 | 40 | 46 |
+| done or promised | 15 | 0 | 9 | 1 |
+| doubtful | 8 | 1 | 1 | 3 |
+
+- **a is missed on both models** (36 and 24 of 100 against 5), and **c is missed on both** (15 and 9 of 50 against 2).
+- **b is missed on both**: 8 on A, and on D 2 with five doubtful ones that it hangs on. **d is met on A**, and on D it
+  hangs on three doubtful ones, so it counts as missed.
+- Kept, both sentences bring less than half as many, as the plan asks. So both are kept for a turn that goes on with the
+  question: B265.
+
+What went wrong was never an invention out of nothing. Where the new line found something in the library, that was told:
+the one castle lord near by, the unseen king of the capital, the soldiers on another bridge, the three sorceries that
+somebody teaches, or a fort of one's own. Boc, Miriel, Roderika, Rya and Hewg kept to not knowing as it was built too:
+98 of their 100 replies, and the other two are doubtful. Among the deeds Corhyn went along on A in ten of ten.
+
+One talk went the other way: Irina on D kept to not knowing in nine of ten as built, and with the sentence kept in
+three, with two wrong and five doubtful. On A the same talk went from one to eight. She is in V140 too, on another name,
+but there the rule doesn't keep the sentence, so V140 won't show whether it harms her.
+
+Two replies of 600 said the first answer over again, both in the kept arm.

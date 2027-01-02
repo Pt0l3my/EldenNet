@@ -4002,3 +4002,31 @@ Lodestar 92, 93 (rounds 75, 76, package 79); y1.242, y1.243, y1.253; `test/stron
 - **The handle and the place of what was sold stay the same** where one of several is sold, which is what the proof of a
   sale goes by. At an empty place no number of a thing was found.
 - **Its groups are our tabs, in our order,** all eighteen. The page names a key that sorts it otherwise; not tried yet.
+
+### y1.257 Where the kinds are wrong, a right place shows nothing either
+
+`2027-01-02` · METHOD, with a LIKELY on the ashes of war · `#devkit` `#wares` · refs: O285; y1.243, y1.253; K1509,
+K1512; WaresOrder, `test/ashes-order`
+
+- **The owner's round of prealpha.26:** at the layout's place for the ashes' order nothing stood that fits (held for 0 of
+  81), and no other place of the row fitted either.
+- **The look could not have found it.** It asks of each place whether its numbers keep the things of one kind together,
+  and takes the kind from the layout's own byte. Is that byte the wrong one, every place fails alike, the right one too.
+  That all of them fail says LIKELY that the kind is wrong, not that there is no order.
+- **So where nothing fits, both are looked for at once:** each place with numbers to sort by against each byte as the
+  kind, and the six best pairs go to the log as two offsets and two counts. Only in a probe build, and nothing is put in
+  order by it. Rows of 96 bytes take 4 ms, the longest 191 ms, once in a start.
+- **The general lesson:** a search with one thing held fast can say "not here" and never "the thing held fast is wrong".
+  It should say which of the two it means.
+
+### y1.258 Two places for one thing, and a test that changed one of them
+
+`2027-01-02` · FACT (a random-input target's one report among 56, replayed step by step) · `#devkit` `#tests` · refs:
+O286; OpenQuestion, `fuzz/question`, `test/stronger-sum` (d4ed85d1d)
+
+- **The report:** a question of yes or no was called certain in a window where none was ever seen. In play that would be
+  a wrong line chosen for the player, so it was replayed before anything else.
+- **It was the test's own.** A list that a talk reaches two ways stands twice in the reader's answer, as one list. The
+  test changed a flag for one of the two alone. What it then put on its screen no script can show.
+- **Mended by changing both,** and the input is kept: 646,000 runs since, no report. A target that plays a made-up world
+  has to keep that world's rules, or its reports cost the time of real ones.
