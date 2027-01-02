@@ -312,6 +312,7 @@ struct Options {
   // marked one, as the window goes. Between a list and a question there is a 0.
   // And package 79: 301 and on a shop's page for buying, 401 and on the one for selling, with the cell 0 and on lit: a
   // window of its own kind (world.cpp's show_page). A page opens from nothing and closes to nothing: a 0 stands between.
+  // 501 and on: a page for buying as well, of goods that the near people's own shop has (its sheet's rows 100 to 107).
   std::vector<std::uint32_t> list_marker;
   // amount_box (with list_marker): pairs (tenth of a second of the world, number): the box over the page that asks how many
   // pieces is up with that number from then on; 0: it is gone.

@@ -100,7 +100,9 @@ constexpr std::array<Carried, 8> kThings{{{12, 0xB000'0834, 0x4000'0834, 14},
 constexpr std::size_t kInHand = 6, kOnHead = 7;  // of kThings: worn, and on no page that sells
 // The selling page's cells: three of the first kind, two empty ones to the row's end, and the weapons.
 constexpr std::array<std::int8_t, 8> kOnPage{0, 1, 2, -1, -1, 3, 4, 5};
-constexpr std::uint32_t kBuying = 301, kSelling = 401;  // --list-marker's lines for a page's first cell
+constexpr std::uint32_t kBuying = 301, kSelling = 401, kStallPage = 501;  // --list-marker's lines for a page's first cell
+// The page that shows goods of make_table_vault's first eight, which a person has for sale: by their place among them.
+constexpr std::array<std::uint32_t, 5> kOnStall{0, 1, 2, 7, 3};
 
 struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
@@ -2572,22 +2574,25 @@ namespace {
 // what the player carries.
 void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
   using fakegame::kBuying, fakegame::kSelling, fakegame::kOnPage, fakegame::kThings, fakegame::Carried;
-  const bool sells = line >= kSelling;
-  const std::uint32_t cell = line - (sells ? kSelling : kBuying), cells = sells ? static_cast<std::uint32_t>(kOnPage.size()) : 18;
+  using fakegame::kOnStall, fakegame::kStallPage;
+  const bool stall = line >= kStallPage, sells = line >= kSelling && !stall;
+  const std::uint32_t cell = line - (stall ? kStallPage : sells ? kSelling : kBuying);
+  const std::uint32_t cells = static_cast<std::uint32_t>(stall ? kOnStall.size() : sells ? kOnPage.size() : 18);
   auto& w = fakegame::state();
   const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
   // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
   const auto address = [](const void* p) { return reinterpret_cast<std::uintptr_t>(p); };
   struct Shown {
     std::uintptr_t at = 0;
-    std::uint32_t number = 0, thing = 0;
+    std::uint32_t number = 0, thing = 0, many = 0;
   };
   const auto shown = [&](std::uint32_t c) {
     Shown one;
-    if (!sells) return Shown{0, 300 + 7 * (42 + c), 0x4000'0000 + 2100 + 42 + c};  // (make_table_vault's shops)
+    if (stall) return c < cells ? Shown{0, 100 + kOnStall[c], 0x4000'0000 + 2100 + kOnStall[c], 1} : one;
+    if (!sells) return Shown{0, 300 + 7 * (42 + c), 0x4000'0000 + 2100 + 42 + c, 1};  // (make_table_vault's shops)
     if (c >= cells || kOnPage[c] < 0) return one;
     const Carried& thing = kThings[static_cast<std::size_t>(kOnPage[c])];
-    return Shown{address(w.bag + 24 * std::size_t{thing.row}), thing.handle, thing.number};
+    return Shown{address(w.bag + 24 * std::size_t{thing.row}), thing.handle, thing.number, thing.many};
   };
   std::uint8_t *const goods = window + 0x500, *const lit = window + 0x580, *const kinds = window + 0x700, *const row = window + 0x740,
                       *const list = window + 0x900;
@@ -2599,6 +2604,10 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
     put(window + 0x48, address(kinds));
     put(kinds + 0x8, address(row));
     put(window + 0x60, address(list));
+    put(goods + 0x20, address(window + 0x600));  // and the list's head: where it begins and where it ends
+    put(window + 0x618, address(list));
+    put(window + 0x620, address(list + std::size_t{0x20} * cells));
+    put(lit + 0x24, cells);
     put(lit + 0x1C, 5u);
     put(lit + 0x20, 5u);
     put(row + 0x8, 5u);
@@ -2607,6 +2616,7 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
       put(list + std::size_t{0x20} * c, one.at);
       put(list + std::size_t{0x20} * c + 0x8, one.number);
       put(list + std::size_t{0x20} * c + 0x10, one.thing);
+      put(list + std::size_t{0x20} * c + 0x14, one.many);
     }
   }
   const Shown one = shown(cell);
@@ -2668,6 +2678,8 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
       const std::uintptr_t to = reinterpret_cast<std::uintptr_t>(window);
       const std::uint32_t up = 1;
       const std::int32_t none = -1;
+      const std::uint32_t entry = line >= fakegame::kSelling && line < fakegame::kStallPage ? 2 : 1;
+      std::memcpy(desk + 0x210, &entry, sizeof entry);  // which entry of the person's list led here
       std::memcpy(keeper + 0x10, &to, sizeof to);
       std::memcpy(keeper + 0x40, &up, sizeof up);
       if (made) std::memcpy(keeper + 0x48, &none, sizeof none);
