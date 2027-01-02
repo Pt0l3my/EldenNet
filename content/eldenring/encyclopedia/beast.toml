@@ -207,6 +207,16 @@ opens = "part"
   id = "adula"
 
 [[record]]
+id = "beast.manor_shade"
+kind = "beast"
+title = "The shade behind the manor"
+themes = ["war", "danger"]
+regions = ["liurnia"]
+entries = ["lore.figures.carian.manor_shade"]
+see = ["place.three_sisters"]
+opens = "part"
+
+[[record]]
 id = "beast.agheel"
 kind = "beast"
 title = "Agheel"

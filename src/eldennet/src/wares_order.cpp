@@ -54,16 +54,36 @@ bool side_by_side(std::uint32_t held, std::uint32_t sorts, std::uint32_t runs, s
 void WaresOrder::told(const WaresTold& told) {
   if (now_ != Now::Rows || told.ref != ref_) return;
   if (told.what == WaresTold::What::Raw && told.got == WaresTold::Got::Read) {
+    // Once more, for the sums: a small table gives the same rows again.
+    if (more_ != 0 && std::ranges::find(rows_, told.row, &Row::row) != rows_.end()) return;
     Row r{told.row, told.order, told.group, told.tab, told.sell, {}};
     if (search_) r.bytes.assign(told.raw.begin(), told.raw.begin() + static_cast<std::ptrdiff_t>(told.bytes));
     rows_.push_back(std::move(r));
   }
   if (told.what != WaresTold::What::End) return;
-  if (worths_[kind_]) gather_worth();
-  if (places_[kind_]) gather_order();
-  rows_.clear();
-  ++kind_;
   now_ = Now::Begin;
+  if (more_ == 0 && places_[kind_]) gather_order();
+  if (worths_[kind_]) {
+    const bool others = rows_.size() > had_;  // the last question brought rows that weren't there
+    if (others && more_ + 1 < kWorthAsks && few_sums()) {
+      had_ = rows_.size();
+      ++more_;
+      return;
+    }
+    gather_worth();
+  }
+  rows_.clear();
+  had_ = 0;
+  more_ = 0;
+  ++kind_;
+}
+
+// Whether the rows say neither yes nor no about the sums, and more of them may: too few have a sum to say that it is the
+// same few over and over, the others have the mark for none, and nothing speaks against it.
+bool WaresOrder::few_sums() const {
+  const Worth w = look_worth(*worths_[kind_], true);
+  return w.rows >= kOrderLeast && !w.holds && w.odd == 0 && w.none * 2 >= w.rows - w.some &&
+         w.some < 4 * kOrderLeast;
 }
 
 std::uint64_t WaresOrder::count(std::vector<Numbered>& of, Note& out) {
@@ -128,7 +148,12 @@ WaresOrder::Worth WaresOrder::look_worth(std::uint32_t place, bool own) const {
   w.some = static_cast<std::uint32_t>(sums.size());
   std::ranges::sort(sums);
   w.sums = static_cast<std::uint32_t>(std::ranges::unique(sums).begin() - sums.begin());
-  w.holds = w.rows >= kOrderLeast && w.odd == 0 && w.some * 4 >= w.rows && w.sums >= 2 && w.sums * 2 <= w.some &&
+  // Of weapons nearly each has a sum. Of the goods few do, for the spells, the notes and each step of a spirit are rows
+  // of their table too: then enough must have one, and most of the others the mark for none.
+  // That speaks for the place already, so it takes more different sums too: 7 of 9 in play (2027-01-02).
+  const bool marked = w.some >= kOrderLeast && w.none * 2 >= w.rows - w.some;
+  const bool again = w.sums * 2 <= w.some || (marked && w.sums * 4 <= w.some * 3);
+  w.holds = w.rows >= kOrderLeast && w.odd == 0 && (w.some * 4 >= w.rows || marked) && w.sums >= 2 && again &&
             w.round * 4 >= w.some * 3;
   return w;
 }
@@ -247,6 +272,7 @@ bool WaresOrder::step() {
   ask.ref = ++ref_;
   ask.kind = WaresAsk::Kind::Rows;
   ask.thing = static_cast<ItemKind>(kind_);
+  ask.first = more_;  // the rows are some way apart: each question takes those beside the last one's
   ask.last = std::numeric_limits<std::uint32_t>::max();
   ask.number = kOrderRows;
   ask_ = ask;

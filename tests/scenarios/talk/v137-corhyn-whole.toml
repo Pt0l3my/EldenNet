@@ -1,0 +1,38 @@
+# v137: a look that stands in the line, and what a stranger asks first. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v137-corhyn-whole"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v137-corhyn-whole.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v93_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Can the Ring ever be made whole?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0

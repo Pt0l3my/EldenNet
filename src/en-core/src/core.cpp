@@ -2088,14 +2088,16 @@ void Core::person_menu(Outputs& out) {
   m.way_in = behaviour_.features.game_answers;
   m.leads = way_.body() == m.body;
   m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
+  m.fight = conversation_.danger();
   m.turns = behaviour_.features.turns &&
             std::any_of(last_->chars.begin(), last_->chars.end(),
                         [&](const proto::Chr& c) { return c.handle == m.body && pose_of(c) == Pose::Free; });
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
     const bool own = row.leads == TalkRow::Leads::Sell;
-    // They stay as the talk ends: the chat box has nothing to do with this screen (the owner, 2027-01-02).
-    if (!open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
+    // They stay as the talk ends: the chat box has nothing to do with this screen (the owner, 2027-01-02). A fight puts
+    // them away, or their screen would take the player's keys once it is over.
+    if (!open || m.fight || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
     goods_ = m.open = open;
     m.selling = own;
   }

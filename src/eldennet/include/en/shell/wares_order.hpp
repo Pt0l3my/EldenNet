@@ -11,7 +11,8 @@
 // same for those that stand together. No place is known for it, so a build that looks for places looks for that one too.
 //
 // And whether the place where LIKELY stands what a thing sells for can hold that: a sum of runes for a good part of the
-// things or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is.
+// things or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is. Of a
+// kind of which only few things are ever sold, more rows are asked for, until there are enough with a sum.
 // That it is the sum a merchant gives shows only a sale (and, the other way about, a shop: nothing sells for more than it
 // costs, which wares.hpp counts).
 //
@@ -33,6 +34,7 @@ inline constexpr std::uint32_t kOrderLeast = 24;  // read, or nothing is said of
 inline constexpr std::uint32_t kOrderRefs = 0x4000'0000;  // its questions' numbers have this bit, a shop's never
 inline constexpr std::size_t kOrderTold = 3;  // other places that could be it, the best first, where they are looked for
 inline constexpr std::size_t kApartTold = 5;  // bytes that could be what the lines are drawn by, likewise
+inline constexpr std::uint32_t kWorthAsks = 12;  // questions of kOrderRows each at most, for the sums of one kind
 inline constexpr std::size_t kWorthTold = 3;  // places that could be what things sell for, likewise
 inline constexpr std::int32_t kWorthMost = 1'000'000;  // runes: more than any one thing brings
 
@@ -120,6 +122,7 @@ class WaresOrder {
   [[nodiscard]] Worth look_worth(std::uint32_t place, bool own) const;
   void gather_order();
   void gather_worth();
+  [[nodiscard]] bool few_sums() const;
   void apart(std::uint32_t by, std::size_t bytes);
   void finish();
 
@@ -130,6 +133,8 @@ class WaresOrder {
   std::uint32_t ref_ = kOrderRefs;
   std::optional<proto::WaresAsk> ask_;
   std::vector<Row> rows_;
+  std::uint32_t more_ = 0;  // questions after the first for this kind, and how many rows there were before the last
+  std::size_t had_ = 0;
   std::vector<Numbered> all_;  // of the kinds that hold, with their tabs for sorts
   std::uint32_t kinds_ = 0;
   std::vector<proto::ItemKind> held_, valued_;

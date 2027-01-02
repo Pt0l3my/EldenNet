@@ -28,7 +28,7 @@ minutes = 1
 title = "Sell: what you carry, sooner and without the notes"
 where = "Beside Merchant Kale, at the grace Church of Elleh."
 do = "Press N and click Sell. Count slowly until the pictures are there. Look through the tabs for notes and paintings. Hold the mouse over several things. Put the list away with Esc, open it again the same way."
-should = "Your character does not say 'Sell' aloud, and Kale answers as the one who buys. The list is there in about three seconds, and at once the second time. It holds only what he would take, each with its price."
+should = "Your character does not say 'Sell' aloud, and Kale answers as the one who buys. The list is there in about five seconds, and at once the second time. It holds only what he would take, each with its price."
 button = "That is what I can sell"
 minutes = 2
 

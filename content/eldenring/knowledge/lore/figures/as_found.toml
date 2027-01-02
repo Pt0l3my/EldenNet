@@ -48,16 +48,16 @@ audience = ["home:stormveil", "home:stormhill~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:stormveil"]
-topics  = ["gostoc", "gatekeeper", "keeper of the gate", "man at the gate"]
+topics  = ["gostoc", "gatekeeper", "keeper of the gate", "man at the gate", "man with one hand", "missing a hand", "missing hand", "lost his hand", "one armed man", "man with one arm"]
 named   = "Gostoc"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
-looks   = ["thin", "skinny", "sly", "shifty", "arm", "one", "armed", "armless", "lame", "stooped", "watching", "hunched", "opening", "sneaky", "selling"]
+looks   = ["thin", "skinny", "sly", "shifty", "arm", "one", "armed", "armless", "handless", "lame", "stooped", "watching", "hunched", "opening", "sneaky", "selling"]
 src     = ["lore-note:figures.as_found.gostoc"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers of a side way in."
+text    = "Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner, who tells strangers of a side way in."
 
 [[entry]]
 id      = "lore.figures.as_found.kenneth"
@@ -66,7 +66,7 @@ audience = ["home:limgrave", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:limgrave"]
-topics  = ["kenneth", "haight", "nobleman", "man on the ruin", "calling from a ruin"]
+topics  = ["kenneth", "haight", "nobleman", "man on the ruin", "calling from a ruin", "shouting from", "shouts from", "yelling from", "calling from"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.kenneth"]
 lexicon = ["Haight", "Limgrave"]
@@ -131,7 +131,7 @@ audience = ["home:stormhill", "home:limgrave~rumour", "home:stormveil~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:stormhill", "region:limgrave"]
-topics  = ["roderika", "that girl", "woman in the shack", "stormhill shack"]
+topics  = ["roderika", "that girl", "woman in the shack", "stormhill shack", "girl in the shack", "sitting in the shack"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 see     = ["lore.places.stormhill.hill#shack"]
 src     = ["lore-note:figures.as_found.roderika"]
@@ -232,7 +232,7 @@ audience = ["home:liurnia", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:liurnia"]
-topics  = ["iji", "old smith", "troll smith", "smith by the road", "find a smith"]
+topics  = ["iji", "old smith", "troll smith", "smith by the road", "find a smith", "giant by the road", "giant smith", "giant sitting", "friendly giant", "giant with the helmet", "giant with a helmet"]
 named   = "Iji"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "smith around", "anyone live near", "anyone here who can"]
 looks   = ["giant", "huge", "blacksmith", "hooded", "helmet", "mirror", "book", "reading", "sitting", "road", "roadside", "kind", "gentle", "weapons", "strengthens"]
@@ -242,7 +242,7 @@ lexicon = ["Caria", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
+text    = "A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor, often reading a book. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
 
   # B202: whoever knew him when he was the royal house's smith; `inside` is the old guest's.
   [[entry.part]]
@@ -336,7 +336,7 @@ review  = "B173-gone-said-first"
   [[entry.part]]
   id      = "seen"
   named   = "Varré"
-  looks   = ["pale", "white", "robe", "mask", "masked", "bloodstained", "flowers", "roadside", "polite", "smooth", "voice", "insulting", "mocking", "bouquet"]
+  looks   = ["pale", "white", "robe", "mask", "masked", "bloodstained", "flowers", "roadside", "polite", "smooth", "voice", "insulting", "mocking", "bouquet", "greeted", "smiling"]
 
     [[entry.part.version]]
     when    = ["true"]
@@ -358,13 +358,13 @@ subjects = ["region:limgrave"]
 topics  = ["kalé", "kale", "merchant", "trader", "sells things", "buy arrows", "supplies"]
 named   = "Kalé"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
-looks   = ["pedlar", "red", "hood", "hooded", "bearded", "mule", "donkey", "pack", "fire", "campfire", "lute", "selling"]
+looks   = ["pedlar", "red", "hood", "hooded", "bearded", "mule", "donkey", "pack", "fire", "campfire", "lute", "selling", "man"]
 src     = ["lore-note:figures.as_found.kale"]
 lexicon = ["Church", "Elleh", "Limgrave"]
 content = "base"
 drafted = "assisted"
 review  = "B63-the-people-on-the-road"
-text    = "A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells plain goods to whoever stops there."
+text    = "A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells plain goods to whoever stops there."
 
 [[entry]]
 id      = "lore.figures.as_found.yura"
@@ -373,7 +373,7 @@ audience = ["home:limgrave", "kind:trader", "kind:traveller~rumour", "kind:hunte
 when    = ["true"]
 spoiler = 0
 subjects = ["region:limgrave"]
-topics  = ["yura", "iron hat", "warned me of a dragon", "man under the bridge", "camping under", "camped by the lake"]
+topics  = ["yura", "iron hat", "warned me of a dragon", "man under the bridge", "camping under", "camped by the lake", "under the bridge"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.yura"]
 lexicon = ["Agheel", "Lake", "Tarnished"]
@@ -388,13 +388,13 @@ review  = "B173-gone-said-first"
 
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who kill their own kind, and warned travellers of the dragon there."
+    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He was hunting Tarnished who kill their own kind, and warned travellers of the dragon there."
 
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
     left    = true
-    text    = "The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
+    text    = "The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.boc"
@@ -403,7 +403,7 @@ audience = ["home:limgrave", "kind:trader~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:limgrave"]
-topics  = ["boc", "from a bush", "from the bush", "from the bushes", "in the bushes", "voice by the road", "talking bush"]
+topics  = ["boc", "from a bush", "from the bush", "from the bushes", "in the bushes", "voice by the road", "talking bush", "is a bush", "like a bush", "bush that talks", "bush talked", "bush speaks"]
 src     = ["lore-note:figures.as_found.boc"]
 lexicon = ["Agheel", "Lake"]
 content = "base"
@@ -442,7 +442,7 @@ audience = ["home:limgrave~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:weeping_peninsula"]
-topics  = ["irina", "blind woman", "blind girl", "woman in the rain"]
+topics  = ["irina", "blind woman", "blind girl", "woman in the rain", "closed eyes", "eyes closed", "eyes shut", "covered eyes", "eyes covered"]
 named   = "Irina"
 looks   = ["young", "blind", "sightless", "blindfold", "bandaged", "eyes", "girl", "lady", "white", "rain", "road", "roadside", "letter", "father", "crying"]
 src     = ["lore-note:figures.as_found.irina"]
@@ -459,7 +459,7 @@ audience = ["home:stormhill", "kind:trader", "home:limgrave~rumour", "kind:trave
 when    = ["true"]
 spoiler = 0
 subjects = ["region:stormhill", "region:limgrave"]
-topics  = ["alexander", "giant jar", "big jar", "jar stuck", "jar in the ground"]
+topics  = ["alexander", "giant jar", "big jar", "jar stuck", "jar in the ground", "stuck in the ground", "stuck in a hole"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.alexander"]
 lexicon = ["Stormhill"]
@@ -546,7 +546,7 @@ audience = ["home:liurnia", "kind:sorcery~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:liurnia"]
-topics  = ["thops", "poor student", "poor scholar", "looking for a key", "scholar in the ruined church"]
+topics  = ["thops", "poor student", "poor scholar", "looking for a key", "scholar in the ruined church", "sorcerer in the church", "sorcerer in the ruined church", "sorcerer in the little church", "man in the ruined church"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.thops"]
 lexicon = ["Church", "Irith"]
@@ -642,7 +642,7 @@ audience = ["home:liurnia"]
 when    = ["passed('irina.letter_taken') && reached('liurnia')"]
 spoiler = 0
 subjects = ["region:liurnia"]
-topics  = ["hyetta", "blind woman", "blind girl", "asked for a fruit"]
+topics  = ["hyetta", "blind woman", "blind girl", "asked for a fruit", "closed eyes", "eyes closed", "eyes shut", "covered eyes", "eyes covered"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.hyetta"]
 lexicon = ["Liurnia"]
@@ -653,7 +653,7 @@ review  = "B173-gone-said-first"
   [[entry.part]]
   id      = "seen"
   named   = "Hyetta"
-  looks   = ["young", "blind", "sightless", "bandaged", "eyes", "girl", "lady", "white", "grapes", "fruit", "eat", "road", "sweet", "begging"]
+  looks   = ["young", "blind", "sightless", "bandaged", "eyes", "girl", "lady", "white", "grapes", "fruit", "eat", "road", "sweet", "begging", "blindfold"]
 
     [[entry.part.version]]
     when    = ["true"]

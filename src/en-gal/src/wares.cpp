@@ -141,6 +141,7 @@ void ErBackend::read_wares(const GameThread& gt) {
     tell_ware(WaresTold::What::End).got = got;
     wares_busy_ = false;
   };
+  wares_from_ = reader_.copies();
   if (!wares_ || wares_->off || !book_.live(Group::Text) || !book_.live(Group::Params)) {
     return over(WaresTold::Got::Unread);
   }
@@ -198,6 +199,11 @@ PhaseA ErBackend::shops_alone(const GameThread& gt, std::vector<ShopRow>& out) {
   return PhaseA::Passed;
 }
 
+// Whether one more answer, which may take `need` copies, is begun in this reading.
+bool ErBackend::wares_room(std::uint32_t need) const noexcept {
+  return room_for(need) && reader_.copies() - wares_from_ < kWaresShare;
+}
+
 void ErBackend::read_goods(const GameThread& gt) {
   const std::vector<std::uint32_t>& ids = wares_->shop.ids;
   if (!wares_begun_) {
@@ -213,7 +219,7 @@ void ErBackend::read_goods(const GameThread& gt) {
     }
     // The flags are read as long as their group stands; until it has passed its tests they wait.
     if (book_.live(Group::Flags) && (!ok(Group::Flags) || !book_.phase_b(Group::Flags))) return;
-    if (!room_for(kGoodCopies)) return;
+    if (!wares_room(kGoodCopies)) return;
     WaresTold& t = tell_ware(WaresTold::What::Good);
     quiet_hurt_ = false;
     if (!read_good(gt, ids[wares_at_], t) && ++wares_tries_ < kTries) {
@@ -301,7 +307,7 @@ void ErBackend::read_ware_things(const GameThread& gt) {
       wares_busy_ = false;
       return;
     }
-    if (!room_for(kGoodCopies)) return;
+    if (!wares_room(kGoodCopies)) return;
     const proto::WareThing thing = wares_ask_.some[wares_at_];
     WaresTold& t = tell_ware(WaresTold::What::Good);
     t.row = wares_at_;
@@ -340,7 +346,7 @@ void ErBackend::read_ware_rows(const GameThread& gt) {
   const std::size_t step = std::max<std::size_t>(1, n / std::max(1u, wares_ask_.number));
   while (wares_told_n_ < kWaresTick) {
     if (wares_at_ >= to) return over(WaresTold::Got::Read);
-    if (!room_for(kGoodCopies)) return;
+    if (!wares_room(kGoodCopies)) return;
     std::span<const std::byte> bytes;
     RowSeen seen = RowSeen::Unread;
     const std::uint32_t row = thing->sheet.ids[wares_at_];
@@ -404,36 +410,45 @@ ErBackend::WareText ErBackend::ware_text(const GameThread& gt, const std::vector
   return WareText::None;
 }
 
-// A thing's short text, its long one, and the end. The tables are proved first, some of them a reading; one that is not
-// in the form is left out.
+// A thing's short text, its long one, and the end; or those of each of the things asked for, as many a reading as fit.
+// The tables are proved first, some of them a reading; one that is not in the form is left out.
 void ErBackend::read_ware_words(const GameThread& gt) {
-  auto& thing = wares_->things[static_cast<std::size_t>(wares_ask_.thing)];
   const auto over = [&](WaresTold::Got got) {
     tell_ware(WaresTold::What::End).got = got;
     wares_busy_ = false;
   };
-  if (!thing) return over(WaresTold::Got::Unread);
+  const bool many = wares_ask_.how_many != 0;
+  const std::size_t all = many ? std::min<std::size_t>(wares_ask_.how_many, wares_ask_.some.size()) : 1;
   std::uint32_t read = 0;
-  for (TextProof& p : thing->texts) {
-    if (p.refused) continue;
-    TextMiss why = TextMiss::None;
-    const TextStep step = prove_table(gt, p, read, why);
-    if (step == TextStep::Running) return;
-    p.refused = step == TextStep::Missed;
-  }
-  const auto& of = *d_.layout().wares()->things[static_cast<std::size_t>(wares_ask_.thing)];
-  const std::uint32_t id = proto::item_name_id(wares_ask_.thing, wares_ask_.number);
-  for (; wares_at_ < 2; ++wares_at_) {
-    if (!room_for(kTextCopies)) return;
-    std::vector<std::uint32_t> const& all = wares_at_ == 0 ? of.infos : of.words;
-    WaresTold& t = tell_ware(wares_at_ == 0 ? WaresTold::What::Short : WaresTold::What::Long);
-    const WareText got = ware_text(gt, all, id, t.text);
-    if (got == WareText::Read) continue;
-    --wares_told_n_;
+  while (wares_at_ < 2 * all) {
+    const proto::WareThing of =
+        many ? wares_ask_.some[wares_at_ / 2] : proto::WareThing{wares_ask_.thing, wares_ask_.number};
+    const auto kind = static_cast<std::size_t>(of.kind);
+    if (kind >= wares_->things.size() || !wares_->things[kind]) {
+      if (!many) return over(WaresTold::Got::Unread);
+      wares_at_ = (wares_at_ / 2 + 1) * 2;  // nothing is told of it
+      continue;
+    }
+    for (TextProof& p : wares_->things[kind]->texts) {
+      if (p.refused) continue;
+      TextMiss why = TextMiss::None;
+      const TextStep step = prove_table(gt, p, read, why);
+      if (step == TextStep::Running) return;
+      p.refused = step == TextStep::Missed;
+    }
+    if (wares_told_n_ == kWaresTick || !wares_room(kTextCopies)) return;
+    const bool brief = wares_at_ % 2 == 0;
+    const auto& layout = *d_.layout().wares()->things[kind];
+    WaresTold& t = tell_ware(brief ? WaresTold::What::Short : WaresTold::What::Long);
+    t.row = wares_at_ / 2;
+    const std::uint32_t id = proto::item_name_id(of.kind, of.number);
+    const WareText got = ware_text(gt, brief ? layout.infos : layout.words, id, t.text);
+    if (got != WareText::Read) --wares_told_n_;
     if (got == WareText::Unread && ++wares_tries_ < kTries) return;
     wares_tries_ = 0;
+    ++wares_at_;
   }
-  over(WaresTold::Got::Read);
+  if (wares_told_n_ < kWaresTick) over(WaresTold::Got::Read);
 }
 
 }  // namespace en::gal

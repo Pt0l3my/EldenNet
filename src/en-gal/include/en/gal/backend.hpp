@@ -926,6 +926,7 @@ class ErBackend final : public proto::GameBackend {
   // The wares' step of a reading (wares.cpp).
   struct WareTables;
   void read_wares(const proto::GameThread& gt);
+  [[nodiscard]] bool wares_room(std::uint32_t need) const noexcept;
   void read_goods(const proto::GameThread& gt);
   void read_ware_words(const proto::GameThread& gt);
   void read_ware_rows(const proto::GameThread& gt);
@@ -1195,7 +1196,10 @@ class ErBackend final : public proto::GameBackend {
   std::size_t talk_told_n_ = 0;
   bool talk_alone_ = false;       // talk_look's: no snapshot, and so no group's tests to wait for
   // The wares: the shops' table and the things', by the layout's [wares]; proved once one asks.
-  static constexpr std::size_t kWaresTick = 4;  // answers a reading, at most
+  // Answers a reading, at most. It was four for the game's own frame; at ten readings a second the 305 things that a
+  // player carried took 8.8 s so (the owner's round of 2027-01-02). wares_room keeps a reading short all the same.
+  static constexpr std::size_t kWaresTick = 12;
+  static constexpr std::uint32_t kWaresShare = 320;  // copies of a reading after which no further answer is begun
   struct WareTables {
     struct Thing {
       ParamProof sheet;
@@ -1214,6 +1218,7 @@ class ErBackend final : public proto::GameBackend {
   std::optional<WareTables> wares_;  // none: the layout has no [wares]
   proto::WaresAsk wares_ask_;
   bool wares_busy_ = false;
+  std::uint32_t wares_from_ = 0;  // the reading's copies before the wares' own
   std::uint32_t wares_at_ = 0;    // of Goods the row's place in the table, once begun; of Words the texts told; of Things
                                   // those told
   bool wares_begun_ = false;

@@ -1098,11 +1098,41 @@ TEST_CASE("chat: the mouse chooses on the screen beside somebody, and the keys s
   show(m);
   CHECK(sf.goods_shown());
   CHECK(s.g.holder_wants == kKeysMousePad);
+  // So they do where the camera has looked elsewhere for as long as GraceUI lets a hold stand unseen.
+  s.g.end_input(GRACEUI_CLOSED_NO_RENDER);
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));
+  show(m);
+  CHECK(sf.goods_shown());
+  CHECK(s.g.holder_wants == kKeysMousePad);
   s.g.end_input(GRACEUI_CLOSED_DANGER);
   CHECK(find<proto::UiEvent::PutAway>(s.poll()));
   m.person->open.reset();
   show(m);
   CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+
+  // A fight puts the screen away, and what was asked for with it: where it stands by its key alone, it takes nothing
+  // once the fight is over, until the key is pressed again.
+  sf.beside(beside::When::Key);
+  show(m);
+  CHECK_FALSE(s.g.holding);
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  REQUIRE(s.g.holding);
+  m.person->fight = true;
+  show(m);
+  CHECK_FALSE(s.g.holding);
+  m.person->fight = false;
+  (void)s.poll();
+  show(m);
+  CHECK_FALSE(s.g.holding);
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK(s.g.holding);
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+  sf.beside(beside::When::Near);
+  show(m);
 
   // The player's own way out of any hold: the screen goes, or the mouse would be taken again at once.
   s.g.end_input(GRACEUI_CLOSED_PLAYER);

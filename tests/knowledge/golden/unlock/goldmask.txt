@@ -776,6 +776,9 @@ known topic fact s1 text lore.customs.counsel.gate_rider
 known topic fact s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
+known topic fact s0 text lore.customs.daily.pastimes
+    Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once
+    fought one another in the great arenas.
 known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
@@ -1089,6 +1092,8 @@ known topic fact s0 text lore.powers.erdtree.tree#keepers
     nobody near.
 known topic fact s0 text lore.powers.erdtree.light
     All that gold comes from the Erdtree, which shines over nearly every part of the land.
+known topic fact s0 text lore.powers.erdtree.light#holy
+    Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.
@@ -1169,6 +1174,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     again.
 known topic fact s0 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
+known topic fact s0 text lore.powers.ring_and_runes.mending
+    It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so
+    yet.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.writings.books_of_fire#fire_monks
@@ -1493,6 +1501,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1649,6 +1658,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1826,6 +1836,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

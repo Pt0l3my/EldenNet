@@ -10,8 +10,8 @@
 // - The goods are put in the game's own order where it can be told that they can (wares_order.hpp).
 // - A probe build shows one shop by itself for a test, ELDENNET_TEST_WARES="first,last,ms", once the reader is open;
 //   with 0 for both, the player's own goods.
-// - Names, words and pictures are the game's: in memory alone, gone when the shop closes, never in a log. The log has
-//   counts alone: which shop it was isn't told either.
+// - Names, words and pictures are the game's: in memory alone, where what was read once stays until the game ends (the
+//   owner, 2027-01-02), and never in a file or a log. The log has counts alone: which shop it was isn't told either.
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -50,6 +50,7 @@ constinit WaresOrder* g_order = nullptr;  // never destroyed
 constinit bool g_order_over = false;
 constinit Wares::Kinds g_ordered{};  // the kinds whose goods can be put in the game's order
 constinit Wares::Kinds g_valued{};   // those whose sums are known to be ones
+constinit Wares::Kinds g_judged{};   // those of which it is known by now whether they are
 // What the player carries, from when somebody at hand buys from them: T6's alone, never destroyed.
 struct Own {
   en::shell::OwnList list;
@@ -121,7 +122,7 @@ void write(const en::shell::OwnGoods::Note& n) {
   log(Line("wares").word("what", "own").num("carried", n.carried).num("held", n.held).num("unread", n.unread)
           .num("nameless", n.nameless).num("kept", n.kept).num("unsummed", n.unsummed).num("twice", n.twice)
           .num("worn", n.worn).num("may_be_worn", n.may_be_worn).num("stronger", n.stronger).num("by_hand", n.by_hand)
-          .num("asked", n.asked).num("ms", n.ms));
+          .num("unjudged", n.unjudged).num("asked", n.asked).num("ms", n.ms));
 }
 
 void write_pictures(en::shell::TalkScripts& reader) {
@@ -175,7 +176,11 @@ void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
   if (auto a = g_order->ask()) (void)s.wares_asks.try_push(*a);
   for (const en::proto::ItemKind k : g_order->held()) g_ordered[static_cast<std::size_t>(k)] = true;
   for (const en::proto::ItemKind k : g_order->valued()) g_valued[static_cast<std::size_t>(k)] = true;
-  for (const auto& w : g_order->worths()) write(w);
+  for (const auto& w : g_order->worths()) {
+    write(w);
+    if (w.own) g_judged[static_cast<std::size_t>(w.thing)] = true;
+  }
+  if (g_order_over) g_judged.fill(true);
   for (const auto& n : g_order->notes()) write(n);
   for (const auto& a : g_order->aparts()) write(a);
   if (const auto a = g_order->across()) write(*a);
@@ -196,7 +201,7 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   own.list.open(now);
   own.list.shown(shown);
   own.goods.open(now);
-  own.goods.valued(g_valued, now);
+  own.goods.valued(g_valued, g_judged, now);
   for (const en::proto::WaresTold& told : tolds) {
     own.list.told(told, now);
     own.goods.told(told, now);
@@ -336,6 +341,8 @@ void test_shop(Wares& w, const en::shell::TalkScripts* reader, std::uint64_t now
 
 }  // namespace
 
+unsigned long wares_wait() noexcept { return g_wares != nullptr && g_wares->soon() ? 10 : 100; }
+
 void wares_turn(std::string_view tab) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_wares != nullptr) g_wares->turn(tab);
@@ -394,7 +401,7 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     }
     w.tick(now);
     if (auto ask = w.ask()) (void)s.wares_asks.try_push(*ask);  // one that finds no room is late, and asked again
-    if (const auto p = w.picture()) {
+    while (const auto p = w.picture()) {
       if (reader != nullptr && reader->open()) {
         reader->ask(*p);
       } else {

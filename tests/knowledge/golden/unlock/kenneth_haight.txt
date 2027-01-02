@@ -70,6 +70,9 @@ known topic fact s0 text lore.customs.daily.getting_by#healing
 known topic fact s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
+known topic fact s0 text lore.customs.daily.pastimes
+    Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once
+    fought one another in the great arenas.
 known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
@@ -152,11 +155,11 @@ known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic fact s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic fact s0 v0 lore.figures.as_found.yura#seen
-    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
-    kill their own kind, and warned travellers of the dragon there.
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
+    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
 known topic fact s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -451,6 +454,8 @@ known topic fact s0 text lore.powers.erdtree.tree#keepers
     nobody near.
 known topic fact s0 text lore.powers.erdtree.light
     All that gold comes from the Erdtree, which shines over nearly every part of the land.
+known topic fact s0 text lore.powers.erdtree.light#holy
+    Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.
@@ -531,6 +536,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     again.
 known topic fact s0 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
+known topic fact s0 text lore.powers.ring_and_runes.mending
+    It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so
+    yet.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.writings.books_of_fire#fire_monks
@@ -1911,6 +1919,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
@@ -2106,6 +2115,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
@@ -2303,6 +2313,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic fact s0 v0 lore.places.limgrave.talk#now
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
@@ -2364,8 +2375,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
-    kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
+    kill their own kind, has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

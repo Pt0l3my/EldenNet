@@ -1,0 +1,54 @@
+# b251: nobody told of by a look is named to who never heard of them. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b251-kenneth_haight-gazebo"
+persona = "kenneth_haight"
+overrides = "pilot-overrides"
+mock = "b251-kenneth_haight-gazebo.mock.toml"
+
+[world]
+param = 81415
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the pale girl in the gazebo?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["You know nothing of this yourself"]
+
+[[step]]
+do = "say"
+text = "Who is Rya?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You know nothing of this yourself: Rya"]
