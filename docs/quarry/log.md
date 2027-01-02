@@ -4058,3 +4058,17 @@ note of 2027-01-01); GoodsDeal, LineTaps, Purchase; `test/deal-wait` (ff20536f1)
 - **Two bounds with two jobs.** The waits for the page now begin once the line is through. And one bound holds from the
   order to the choice, fifteen seconds, for the core stops waiting at twenty-five: without it a longer wait would only
   have moved the fault to where the core says "can't tell" while there is still a press to come.
+
+### y1.261 The line that said "again", and no button to press again
+
+`2027-01-02` · FACT (played through the core, with and without the mend) · `#devkit` `#tests` · refs: O286 (its note of
+2027-01-01), proposal 0024 §12, the plan of 2026-12-28 §11 step 8; `test/goods-stay` (5b668c523)
+
+- **What happened.** The goods that were open on the screen beside somebody were forgotten as soon as a talk of the
+  game's own began, and a purchase in one go begins one. So the screen didn't come back after it, and the first press of
+  a start told the player to press "Buy" again where there was none.
+- **How it was found.** Not by a test, but by reading the plan's last step beside the code, after a walk of 1,263
+  random courses had found nothing: the walk asked only whether an order was right, and not what the player is left with.
+  It asks both now.
+- **The mend:** what was open is kept beside while the game's talk runs, and is open again after it. It is the player who
+  puts it away.
