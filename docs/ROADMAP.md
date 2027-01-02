@@ -839,8 +839,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
 - g DataPiler's replay harness: recordings replayed through EldenNet's engine outside the game, with the owner's model services [planned]
   - needs: f, S8
   - refs: O74, WHY§1556
-  - gives: a question for the owner first. Recommended (K389, QY32): DataPiler gains no network, and live runs stay
-    jobpacks for LLM Jobrunner, which the engine's own tool writes and reads back.
+  - gives: decided on 2027-01-01 (DataPiler's DP69, under DP68): DataPiler makes no call over the network, and live runs
+    stay jobpacks for LLM Jobrunner, which the engine's own tool writes and reads back. What is left waits for
+    recordings (f).
 - h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36) [done]
   - needs: S10.1.a
   - refs: O89, O73
@@ -5780,6 +5781,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     That night (engine 286a0565f, WHY§2214): 0.1.0-prealpha.26, with GraceUI 0.2.203, has the player's own things as a
     list too, and reads and counts the Tarnished's outline. The screen is cut by it from GraceUI 0.2.204 on. A purchase
     and a sale from our own screen wait for package 79's answers; the steps of both are written, and nothing calls them.
+    The same night (engine wip/b42, GraceUI 0.2.204): the screen is left free where the Tarnished's head, body, arms and
+    legs are nearer to the camera, seen so in the stand-in game. Next to the owner with it: GraceUI's trial, off until it
+    is switched on, that listens to how the game keeps its picture of near and far.
 
 ### S15.2 GraceUI 0.6
 

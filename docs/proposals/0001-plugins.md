@@ -50,6 +50,9 @@ hook-based event sources of O49 (ARCH §8.11) and the save redirect of DESIGN §
     `ResizeBuffers`, `ResizeBuffers1` and `SetColorSpace1`, the DXGI factory's `CreateSwapChain` and
     `CreateSwapChainForHwnd`, the command queue's `ExecuteCommandLists`, the game's window procedure,
     DirectInput's `GetDeviceState` and XInput's `XInputGetState`; ER02 §7.1, GraceUI D69);
+    *Later (2027-01-02, GraceUI 0.2.204, its D552, a trial the owner allowed in its G59):* two more, hooked only once
+    the player has turned GraceUI's "Listen to the depth picture" on: `ID3D12Device::CreateDepthStencilView` and
+    `ID3D12GraphicsCommandList::ResourceBarrier`;
   - each hook installed once, after `connect` has answered (so GraceUI's are in place), chained, and never removed,
     as R12 already says for GraceUI's;
   - each hook still needs its own spike and the owner's approval before it ships, because patching game code is

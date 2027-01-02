@@ -313,3 +313,20 @@ found five cases more; with looks taken while the light moves, the courses found
 Quarry then let the numbers come late by a time and not by a look, and two looks were not enough: after each step the
 number must have changed as well as the place. A page that doesn't tell how many things it has isn't pressed on. It is
 called by nothing yet. What the page shows, and the presses, come to it once they can be read and made.
+
+## 12. A sale from our own screen, in one go
+
+*2027-01-02. On paper, with its pure steps written (`src/eldennet/src/sale.cpp`) and called by nothing. In full in
+[Quarry's sheet](../../quarry/2027-01-01-a-sale-in-one-go.md); what differs from a purchase (§11):*
+
+- **Only what there are two or more of,** one piece a press, and only tools and materials at first. So nothing there is
+  one of can go by our hand. For everything else the button stays the way into the game's own page, and our screen says
+  which of the two it is before it is pressed: "Sell one for 100", or "Sell in the shop".
+- **The proof is the list of what the player carries,** read after the choice: one piece fewer of this thing and all the
+  rest as it was. The runes alone prove nothing, for they rise for other reasons too (WHY§2213).
+- **The page has empty places,** so the steps go by places, and an empty one has to have no number. The order on the
+  page may be the player's own; nobody has looked at that yet.
+- **A lock of its own.** That the light went right on the page for buying proves nothing here. The wrong thing gone, or
+  a sum too small, shuts selling until the next start.
+- **It waits for the same answer as §11,** the lit thing's own number (package 79), and comes after the purchase has gone
+  right once in the game.

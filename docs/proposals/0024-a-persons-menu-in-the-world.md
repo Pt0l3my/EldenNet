@@ -475,8 +475,10 @@ What comes of it, for prealpha.26 but where it says otherwise:
 - **Its place in the world** (2), in two steps. First the player's own outline: where they stand nearer to the camera
   than the screen, the screen is cut away behind them. It takes joints of the body that Lodestar is asked to find, and a
   call of GraceUI's (a list of rods with round ends, beside the camera). In prealpha.26 the outline is read and counted
-  (WHY§2210); the screen is cut by it with the GraceUI after that one. Walls, trees and other people need the game's
-  own picture of depth, and for that GraceUI would need two hooks more, which it puts to the owner itself (its G59).
+  (WHY§2210); the screen is cut by it with the GraceUI after that one (built on 2027-01-02 with GraceUI 0.2.204, engine
+  wip/b42: in the stand-in game the head and the shoulder stand free of the screen). Walls, trees and other people need
+  the game's own picture of depth, and for that GraceUI would need two hooks more, which it puts to the owner itself
+  (its G59; the owner allowed a trial that only listens, on 2027-01-01, and GraceUI 0.2.204 has it, off at first).
 - **Selling** (3): a list of the player's own things, as the merchant's are shown, and a button that sells. First the
   things have to be found in the game's memory, by reading alone (O285's note of the day); what each brings is known
   from the tables, save for weapons that were made stronger. The sale is O286's, by the purchase's road.
