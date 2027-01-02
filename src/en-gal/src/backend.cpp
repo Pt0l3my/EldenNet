@@ -1262,7 +1262,7 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   if (*all == 0 || page.listed != page.cells) return;
   const FieldLayout *const many = b_.field(Fld::ThingMany), *const thing = b_.field(Fld::ThingNumber),
                     *const handle = b_.field(Fld::ThingHandle);
-  count_page(gt, *first, page, step);
+  read_page(gt, *things, *first, *end, step, out);
   std::array<std::byte, 0x100> room{};
   const auto& wares = d_.layout().wares();
   if (many == nullptr || thing == nullptr || handle == nullptr || step > room.size() || !wares || !wares->own) return;
@@ -1287,36 +1287,77 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   page.many = n;
 }
 
-// How many entries of the page's list hold a thing: looked through a piece a snapshot, over and over while the page is
-// up, and told from the first time on that all were, as long as the list stands where it stood and has as many.
-void ErBackend::count_page(const GameThread& gt, std::uint64_t first, proto::Ui::Page& page, std::uint32_t step) {
-  const FieldLayout* const thing = b_.field(Fld::ThingNumber);
-  constexpr std::size_t kPiece = 0x1000;
+// The page's whole list, looked through a stretch a snapshot, over and over while the page is up. How many of its entries
+// hold a thing is told from the first time on that all were. What stands in each cell is told once every entry has read
+// the same twice in a row, and no longer as soon as one doesn't: a list that is sorted anew or filled for another tab
+// meanwhile is never told half old and half new. An entry of a kind that no list has is never told, nor is its list.
+void ErBackend::read_page(const GameThread& gt, std::uint64_t things, std::uint64_t first, std::uint64_t end,
+                          std::uint32_t step, proto::Ui& out) {
+  const FieldLayout *const thing = b_.field(Fld::ThingNumber), *const handle = b_.field(Fld::ThingHandle),
+                    *const begins = b_.field(Fld::ThingsFirst), *const ends = b_.field(Fld::ThingsEnd);
+  constexpr std::size_t kPiece = 0x1000, kPieces = 4, kLeft = 128u << 10;
   if (thing == nullptr || step > kPiece) return;
-  PageCount& c = page_count_;
-  if (c.first != first || c.listed != page.listed || c.tab != page.tab || c.window != window_number_) {
-    c = {first, window_number_, page.listed, page.tab};
+  proto::ShopPage& page = *out.shop_page;
+  PageList& l = page_list_;
+  if (l.first != first || l.listed != page.listed || l.tab != page.tab || l.window != window_number_) {
+    l = {};
+    l.first = first;
+    l.window = window_number_;
+    l.listed = page.listed;
+    l.tab = page.tab;
   }
-  std::array<std::byte, kPiece> piece{};
-  const auto n = std::min<std::uint32_t>(static_cast<std::uint32_t>(kPiece / step), c.listed - c.at);
-  const std::span<std::byte> bytes = std::span(piece).first(std::size_t{n} * step);
-  if (n == 0 || !reader_.copy_into(gt, Group::Ui, first + std::uint64_t{c.at} * step, bytes, 8)) {
-    c = {};  // from the beginning
+  const auto& wares = d_.layout().wares();
+  const auto read = [&](const ObjView& entry) -> std::optional<proto::PageThing> {
+    const auto is = static_cast<std::uint32_t>(entry.integer(thing).value_or(0));
+    if (is == 0 || is == 0xFFFF'FFFFu) return proto::PageThing{};
+    ++l.filling;
+    if (handle == nullptr || !wares || !wares->own || (is & 0x0FFF'FFFFu) == 0) return std::nullopt;
+    const auto sort = std::ranges::find(wares->own->kinds, is >> 28);
+    if (sort == wares->own->kinds.end()) return std::nullopt;
+    return proto::PageThing{
+        proto::page_thing(static_cast<proto::ItemKind>(sort - wares->own->kinds.begin()), is & 0x0FFF'FFFFu),
+        static_cast<std::uint32_t>(entry.integer(handle).value_or(0))};
+  };
+  std::array<std::byte, kPiece> room{};
+  for (std::size_t piece = 0; piece < kPieces; ++piece) {
+    if (piece != 0 && reader_.bytes_left() < kLeft) break;  // what is read after the menus comes first
+    const auto n = std::min<std::uint32_t>(static_cast<std::uint32_t>(kPiece / step), l.listed - l.at);
+    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * step);
+    if (!reader_.copy_into(gt, Group::Ui, first + std::uint64_t{l.at} * step, bytes, 8)) {
+      l = {};  // from the beginning
+      return;
+    }
+    for (std::uint32_t i = 0; i < n; ++i) {
+      const auto is = read(ObjView(bytes.subspan(std::size_t{i} * step, step)));
+      const std::uint32_t at = l.at + i;
+      if (at >= l.things.size()) continue;  // no list as long is told
+      l.same = is == l.things[at] ? std::min<std::uint32_t>(l.same + 1, l.listed) : 0;
+      l.things[at] = is;
+    }
+    l.at += n;
+    if (l.at < l.listed) continue;
+    l.filled = static_cast<std::uint16_t>(l.filling);
+    l.counted = true;
+    l.at = l.filling = 0;
+    break;  // once round at the most
+  }
+  // (The list may have gone to another place meanwhile, and what was read there may be anything.)
+  const auto now = [&](const FieldLayout* f) {
+    return reader_.copy<std::uint64_t>(gt, Group::Ui, things + f->off).value_or(0);
+  };
+  if (begins == nullptr || ends == nullptr || now(begins) != first || now(ends) != end) {
+    l = {};
     return;
   }
-  for (std::uint32_t i = 0; i < n; ++i) {
-    const ObjView entry(bytes.subspan(std::size_t{i} * step, step));
-    const auto is = static_cast<std::uint32_t>(entry.integer(thing).value_or(0));
-    if (is != 0 && is != 0xFFFF'FFFFu) ++c.filling;
+  page.filled = l.filled;
+  page.counted = l.counted;
+  if (l.same < l.listed || l.listed > l.things.size()) return;
+  for (std::uint32_t i = 0; i < l.listed; ++i) {
+    if (!l.things[i] || !out.page_things.try_push_back(*l.things[i])) {
+      out.page_things.clear();
+      return;
+    }
   }
-  c.at += n;
-  if (c.at == c.listed) {
-    c.filled = static_cast<std::uint16_t>(c.filling);
-    c.counted = true;
-    c.at = c.filling = 0;
-  }
-  page.filled = c.filled;
-  page.counted = c.counted;
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {

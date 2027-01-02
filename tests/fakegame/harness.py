@@ -7089,11 +7089,11 @@ def check_wares_page(r):
     failures = []
     pages = [e for e in r.events("ELDENNET", "wares") if e.get("what") == "page"]
     print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
-    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "lit", "ours", "in_order", "empty",
-                                     "strange", "unheld", "tabs", "boxes")) for e in pages]
-    need(told == [("buy", "4", "4", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
-                  ("buy", "5", "4", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
-                  ("sell", "8", "308", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "orders", "orders_ours", "lit", "ours",
+                                     "in_order", "empty", "strange", "unheld", "tabs", "boxes")) for e in pages]
+    need(told == [("buy", "4", "4", "1", "1", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "4", "1", "0", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+                  ("sell", "8", "308", "2", "0", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
     return failures + en_log_is_clean(r)
 
@@ -21842,14 +21842,15 @@ JOB_CASES = {
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
     # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
-    # thirteenth's and as it was in the fifteenth's; the map is up in the last, whose presses fall near 90 and 96 s.)
+    # thirteenth's and as it was in the fifteenth's; the map is up in the middle of the last, by the world's clock as the
+    # rows go: by frames a slow program had it up after the row, and a quick one before.)
     "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--compass-switch", "1", "--hud-off", "470,590,710,830", "--map-up", "930,940"], 7600, job_drawn),
     "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1",
                         "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--own-menu", "2870,2930"], 5400, job_compass),
+                          "--map-up", "370,380"], 5400, job_compass),
     # (--near-rig as well: everybody stands still, and nobody who moves is walked.)
     "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901",

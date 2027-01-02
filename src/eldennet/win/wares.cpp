@@ -67,6 +67,9 @@ struct Own {
   OwnRead newest;     // the newest list itself, which the game's page is held against
   bool read = false;  // it was read since they are open
   bool keep = false;  // one of them is being sold: read on, whoever is at hand
+  // What each tab of the game's page should show of it, in our order: of the newest whole news, by those kinds' numbers.
+  std::vector<en::shell::PageCheck::Row> rows;
+  std::optional<Wares::Kinds> rows_by;
 };
 constinit Own* g_own = nullptr;
 constinit en::shell::PageCheck* g_page = nullptr;  // the game's own page of goods: made with the first, never destroyed
@@ -76,7 +79,8 @@ void write(const en::shell::PageCheck::Note& n) {
   log(Line("wares").word("what", "page")
           .word("side", n.side == Side::Buy ? "buy" : n.side == Side::Sell ? "sell" : "unknown").num("looks", n.looks)
           .num("untold", n.untold).num("cells", n.cells).num("things", n.things)
-          .num("counted", n.counted).num("count_ours", n.count_ours).num("lit", n.lit).num("ours", n.ours)
+          .num("counted", n.counted).num("count_ours", n.count_ours).num("orders", n.orders)
+          .num("orders_ours", n.orders_ours).num("lit", n.lit).num("ours", n.ours)
           .num("in_order", n.in_order).num("empty", n.empty).num("strange", n.strange).num("unheld", n.unheld)
           .num("tabs", n.tabs).num("boxes", n.boxes).num("ms", n.ms));
 }
@@ -239,6 +243,7 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   if (auto ask = own.goods.ask()) (void)s.wares_asks.try_push(*ask);
   if (auto news = own.goods.news()) {
     own.news = std::move(news);
+    own.rows_by.reset();
     own.given = false;
   }
   if (!w.is_open() || !w.is_own()) {
@@ -270,10 +275,16 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
   if (side == PageCheck::Side::Sell && g_own != nullptr) {
     ours = {g_own->read, g_own->newest.things};
     if (g_own->news && g_own->news->whole) {
-      auto& by_tab = ours.by_tab.emplace();
-      for (const Wares::Good& g : g_own->news->goods) {
-        if (g.tab) ++by_tab[static_cast<std::size_t>(*g.tab)];
+      if (g_own->rows_by != g_ordered) {
+        g_own->rows_by = g_ordered;
+        g_own->rows.clear();
+        std::vector<Wares::Good> in_order = g_own->news->goods;
+        Wares::put_in_order(in_order, g_ordered);
+        for (const Wares::Good& g : in_order) {
+          if (g.tab && g.thing) g_own->rows.push_back({static_cast<std::uint8_t>(*g.tab), {*g.thing, g.number}, g.row});
+        }
       }
+      ours.rows = g_own->rows;
     }
   } else if (side == PageCheck::Side::Buy && w != nullptr && w->is_open() && !w->is_own() && w->known()) {
     for (const Wares::Good& g : w->goods()) {
