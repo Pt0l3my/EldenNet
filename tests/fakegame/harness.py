@@ -1759,6 +1759,22 @@ def of_version(data, change):
     return data[:at] + now.encode("utf-16-le") + data[end:], now
 
 
+def take_hand(paths, writer=False):
+    """EldenNet's DLL with EN_HAND in the game's folder, and the file that writes beside it. Both are programs of their own,
+    which a build of a few targets leaves as they were: with an older label the DLL refuses the writer ("why=release"), or a
+    case passes that says nothing of this head. The label is all that is looked at; two builds of one label look alike."""
+    def version(path):
+        with open(path, "rb") as f:
+            return of_version(f.read(), lambda was: was)[1]
+
+    newest = version(paths["eldennet_probe"])
+    for name, to in (("eldennet_hand", paths["eldennetdll"]),
+                     ("hand_writer", os.path.join(paths["endir"], "eldennet-hand.dll")))[:2 if writer else 1]:
+        was = version(paths[name])
+        assert was == newest, "%s is of %s, and the build beside it of %s: build that target too" % (name, was, newest)
+        shutil.copy2(paths[name], to)
+
+
 class FakeReleases:
     """GitHub's list of releases stood in for on this PC, with what it was asked. `slow`: it takes the question and
     answers nothing for longer than the launcher waits, or answers after that many seconds."""
@@ -6320,7 +6336,7 @@ def window_classes(paths):
 def install_talk_answer(allowed):
     def then(paths):
         install_talk_question(paths)
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        take_hand(paths)
         # Which kind a window is, by where its first word leads in the image.
         layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
         with open(layout) as f:
@@ -6443,8 +6459,7 @@ def install_talk_hidden(sounds):
             f.write(LINE_SHEET)
         with open(paths["lines"], "w", encoding="utf-8") as f:
             json.dump({"roads": [{"after": [], "ends": True, "lines": [{"id": i, "text": t} for i, t in HIDDEN_LINES]}]}, f)
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
-        shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        take_hand(paths, writer=True)
         (silent_game if sounds else no_silent_game)(paths)
         if not sounds:
             shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
@@ -6577,9 +6592,7 @@ TURN_ON = "schema = 2\n[features]\nturns = true\n"
 
 def install_turn(writer):
     def then(paths):
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
-        if writer:
-            shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        take_hand(paths, writer=writer)
     return then
 
 
