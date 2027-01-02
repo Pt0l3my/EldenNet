@@ -1,0 +1,54 @@
+# rya: which manor "the manor" is, B243 (docs/lore/reviews/B243 on docs/lore). Our own scenario, invented data and
+# replies. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b243-rya"
+persona = "rya"
+overrides = "pilot-overrides"
+mock = "b243-rya.mock.toml"
+
+[world]
+param = 81430
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b243_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How do I get to the manor?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+failures = 0
+prompt_has = ["Volcano Manor stands high on Mount Gelmir"]
+prompt_lacks = ["Caria Manor stands on the heights"]
+
+[[step]]
+do = "say"
+text = "Is this manor a good place to sleep?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+failures = 0
+prompt_has = ["Volcano Manor stands high on Mount Gelmir"]
+prompt_lacks = ["Caria Manor stands on the heights"]

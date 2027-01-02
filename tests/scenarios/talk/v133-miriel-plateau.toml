@@ -1,0 +1,39 @@
+# v133: does naming the dead lord keep the news in its place? Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v133-miriel-plateau"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "v133-miriel-plateau.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who lives in the castle on the plateau?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["House Marais"]

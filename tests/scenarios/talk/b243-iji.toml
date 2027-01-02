@@ -1,0 +1,39 @@
+# iji: which manor "the manor" is, B243 (docs/lore/reviews/B243 on docs/lore). Our own scenario, invented data and
+# replies. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b243-iji"
+persona = "iji"
+overrides = "pilot-overrides"
+mock = "b243-iji.mock.toml"
+
+[world]
+param = 81426
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the lord of the manor?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+failures = 0
+prompt_has = ["Caria Manor stands on the heights"]
+prompt_lacks = ["Volcano Manor stands high on Mount Gelmir"]
