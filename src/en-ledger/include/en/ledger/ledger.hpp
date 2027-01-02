@@ -87,6 +87,10 @@ struct Rules {
   std::uint64_t silent_us = 0;   // of the caller
   std::uint64_t leave_us = 0;    // that a look may take to empty itself
   std::uint64_t row_every_us = 0;  // how often a row is looked at
+  // How long the system's word stands that a stretch of memory is the game's plain data; 0: it is asked each time. The
+  // question took some 3 ms in the running game (2027-01-01; turn.hpp says why), and all rows lie in one stretch. The
+  // guards are read each time either way, and a read or a write that fails ends the word at once.
+  std::uint64_t plain_us = 0;
 };
 [[nodiscard]] constexpr std::uint32_t bit_of(Place place) noexcept {
   return size_of(place) == 0 ? 0u : 1u << static_cast<std::uint32_t>(place);
@@ -118,7 +122,8 @@ inline constexpr Rules kTalkRules{.kinds = kLineKinds,
                                   .row_us = 1'800'000'000,
                                   .silent_us = 1'000'000,
                                   .leave_us = 0,
-                                  .row_every_us = 50'000};
+                                  .row_every_us = 50'000,
+                                  .plain_us = 250'000};
 
 // What may be put into a row's number under these rules: none for a text, and never another text; for a voice one of
 // the silent sounds given, and where the rules have it none, or a number of the soundless kind, which ends in 999 (or
@@ -196,6 +201,13 @@ class Memory {
   virtual ~Memory() = default;
   // Committed, private to the process, readable and writable, and neither the program's code nor a guard page.
   [[nodiscard]] virtual bool plain(std::uint64_t address, std::uint32_t size) noexcept = 0;
+  // The same, and how far around it that holds.
+  [[nodiscard]] virtual bool plain_around(std::uint64_t address, std::uint32_t size, std::uint64_t& from,
+                                          std::uint64_t& to) noexcept {
+    from = address;
+    to = address + size;
+    return plain(address, size);
+  }
   [[nodiscard]] virtual bool read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept = 0;
   virtual bool write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept = 0;
   // A heading whole, in one copy each: for the Turner alone, and never there where nobody is turned.
@@ -255,6 +267,9 @@ class Ledger {
   [[nodiscard]] Slot* slot(std::int32_t id) noexcept;
   [[nodiscard]] Slot* free_slot() noexcept;
   [[nodiscard]] bool guarded(const Ask& ask) noexcept;
+  // The place read, if it is the game's plain data still.
+  [[nodiscard]] bool read_plain(const Ask& ask, std::uint64_t& value, std::uint64_t now_us) noexcept;
+  [[nodiscard]] bool write(const Ask& ask, std::uint64_t value) noexcept;
   void look_at(Slot& s, std::uint64_t now_us) noexcept;
   void put_back(Slot& s, std::uint64_t now_us) noexcept;
   void let_go(Slot& s, std::uint64_t now_us, bool now) noexcept;
@@ -267,6 +282,7 @@ class Ledger {
   std::uint32_t taken_ = 0;
   Mutes mutes_;
   std::uint64_t heard_us_ = 0;
+  std::uint64_t plain_from_ = 0, plain_to_ = 0, plain_at_us_ = 0;  // Rules::plain_us
   bool stopped_ = false;
 };
 

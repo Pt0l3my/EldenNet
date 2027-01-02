@@ -477,6 +477,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--summons-apart") o.summons_apart = true;
     else if (n == L"--near-apart") ok = p.number(o.near_apart);
+    else if (n == L"--near-left") ok = p.numbers(o.near_left) && o.near_left.size() == 3 && o.near_left[1] < 256;
+    else if (n == L"--near-visit") {
+      const std::vector<std::uint32_t>& v = o.near_visit;
+      ok = p.numbers(o.near_visit) && v.size() == 3 && 0 < v[0] && v[0] < v[1] && v[1] < v[2];
+    }
     else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
@@ -521,6 +526,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--items") o.items = true;
     else if (n == L"--bag") ok = p.numbers(o.bag) && o.bag.size() == 2;
+    else if (n == L"--sack") ok = p.number(o.sack_s) && o.sack_s != 0;
     else if (n == L"--hands") ok = p.numbers(o.hands) && o.hands.size() % 2 == 0;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
@@ -718,6 +724,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
     else if (n == L"--near-ring") o.near_ring = true;
+    else if (n == L"--ring-stops") ok = p.number(o.ring_stops_s) && o.ring_stops_s != 0;
     else if (n == L"--ring-from") ok = p.number(o.ring_from);
     else if (n == L"--block-at-frame") ok = p.number(o.block_at_frame);
     else if (n == L"--pointer") {
@@ -832,7 +839,7 @@ void print_usage() {
       "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --near-rows ROW[,...]  --joints S,E[,1]  --look-emptied  --line-sheet  --shop  --talk-run LINE,MS[,...]  --sounds VOICE,MS[,...]  --talk-press-ms T[,...]  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --near-rows ROW[,...]  --joints S,E[,1]  --look-emptied  --line-sheet  --shop  --talk-run LINE,MS[,...]  --sounds VOICE,MS[,...]  --talk-press-ms T[,...]  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --sack S  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
       "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
@@ -847,7 +854,8 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
-      "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO",
+      "  --one-block  --near-ring  --ring-from M  --ring-stops S  --block-at-frame F  --near-apart WHO  --near-left TYPE,TEAM,S",
+      "  --near-visit FROM,FALLS,BACK",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
       "  --quick-turns T,T[,T,T...]",

@@ -33,6 +33,8 @@ struct WorldOptions {
   bool talk_voices = false;  // with talk_words: the sheet's row has its other three numbers too
   bool talk_words = false;  // and for the talk's sheet of six rows (entry 7) and its texts (tables 9 and 8, answers 10)
   bool wares = false;       // and for the shops' table (entry 4), two kinds of things (1 and 2) and their words (11 to 14)
+  bool own = false;         // with wares: and for the list of what the player carries (its head in their sheet, at 0x60)
+  bool gear = true;         // and for the places of the gear
   std::uint32_t ware_rows = 9;   // and the rows its layout gives the shops' table
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
@@ -88,6 +90,8 @@ class FakeWorld {
   std::vector<std::uint64_t> npcs;
   std::vector<std::uint64_t> npc_handles;
   std::uint64_t player_handle = 0;
+  std::uint64_t sheet = 0;     // the player's, and with `own` the head of their list in it
+  static constexpr std::uint32_t kOwnList = 0x60, kOwnLen = 0x68, kOwnUsed = 0x6C;
   std::uint64_t near = 0;      // the near list's array
   std::uint64_t view = 0;      // the camera's view: its transform, its field of view at 0x40
   // Another copy of the param table's block, its header, references and rows all as they should be.

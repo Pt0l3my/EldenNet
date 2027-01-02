@@ -92,7 +92,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["The one who ruled the castle on the cliffs is dead."]
+prompt_has = ["The one who ruled Stormveil Castle is dead."]
 
 [[step]]
 do = "esc"

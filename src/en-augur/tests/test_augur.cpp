@@ -458,6 +458,42 @@ TEST_CASE("a subtitle of the game's own is a talk signal, and the talk lasts unt
   CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 500 + kTalkHoldMs);
 }
 
+TEST_CASE("a talk is not over while its list or its question stands, however long the player reads") {
+  for (const int told_by : {0, 1, 2}) {  // the menus' open kinds, the list's lines, the question's
+    CAPTURE(told_by);
+    Rig r;
+    r.step(snap(0));
+    proto::WorldSnapshot s = snap(250);
+    s.ui.talk_speaker = ChrHandle{0x777};
+    s.ui.talk_line = 41001;
+    r.step(s);
+    for (Mono t = 500; t <= 20'000; t += 250) {
+      s = snap(t);
+      if (told_by == 0) s.ui.talk_window = true;
+      if (told_by == 1) s.ui.talk_list = proto::Ui::Lines{5, 0};
+      if (told_by == 2) s.ui.talk_question = proto::Ui::Lines{2, 0};
+      r.step(s);
+    }
+    s = snap(20'250);
+    s.ui.talk_speaker = ChrHandle{0x777};  // the words of what was chosen
+    r.step(s);
+    CHECK(r.of<NativeTalkEnded>().empty());
+    r.step(snap(20'500));
+    r.step(snap(20'500 + kTalkHoldMs));
+    REQUIRE(r.of<NativeTalkStarted>().size() == 1);
+    REQUIRE(r.of<NativeTalkEnded>().size() == 1);
+    CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 20'250);
+  }
+  // A page of the game's menus may leave anything where the lines are read.
+  Rig r;
+  r.step(snap(0));
+  proto::WorldSnapshot s = snap(250);
+  s.ui.talk_list = proto::Ui::Lines{5, 0};
+  s.ui.menu_page = true;
+  r.step(s);
+  CHECK(r.of<NativeTalkStarted>().empty());
+}
+
 TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line before and starts the new one") {
   const RuleFile probe{std::string(kProbeRuleFile), std::string(kProbeRules), false};
   std::vector<RuleFile> files = test::shipped_files();

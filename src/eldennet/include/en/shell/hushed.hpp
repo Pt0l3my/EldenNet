@@ -8,6 +8,8 @@
 //   refuses is the game's, and the core hears so.
 // - **Never a row that is being said.** The game has read it, so hiding it changes nothing of this line and could be
 //   found by another; whoever says it. One that is held and said keeps its silence.
+// - **Held once the hand says so,** which writes a little later, on a thread of its own (en-ledger's rows_post.hpp). A
+//   line that begins before is the game's: nobody can tell whether it read the row as it was, so the order is taken back.
 // - **Without a silent sound, nothing:** a line whose voice is none has no length, and the talk would rush by.
 // - **Everything goes back** as soon as the core names it no more, no order came for kTakenLeaseMs, or the hand stops.
 //   The hand puts back by itself when nobody calls it any longer.
@@ -61,14 +63,24 @@ struct HushTold {
 
 class RowHand {
  public:
+  struct Now {
+    enum class At : std::uint8_t {
+      Gone,   // refused, or the game or the hand's own guards took it back: no longer one of ours
+      Asked,  // not written yet
+      Held,   // all of it stands as it was written
+    };
+    At at = At::Gone;
+    std::uint32_t sound = 0;  // held: the one that it has
+    bool busy = false;        // another was asked for, and isn't written yet
+  };
   virtual ~RowHand() = default;
-  // Hides the row of a line, with that sound for a voice: its number (0 and up) for the calls below, or below zero.
+  // The row of a line is to be hidden, with that sound for a voice: its number (0 and up) for the calls below, or below
+  // zero where that can't be.
   virtual std::int32_t hold(std::uint32_t line, std::uint32_t sound) noexcept = 0;
-  // Another silence for a row that is held. False: it stays as it is.
-  virtual bool change(std::int32_t id, std::uint32_t sound) noexcept = 0;
+  // Another silence for it. Where that can't be written it stays as it is.
+  virtual void change(std::int32_t id, std::uint32_t sound) noexcept = 0;
   virtual void let_go(std::int32_t id) noexcept = 0;
-  // Whether all of the row still stands as it was written; false once the game or the hand's own guards took it back.
-  [[nodiscard]] virtual bool stands(std::int32_t id) noexcept = 0;
+  [[nodiscard]] virtual Now now(std::int32_t id) noexcept = 0;
   // Once a step, whatever there is to do: somebody still calls.
   virtual void heard() noexcept = 0;
   [[nodiscard]] virtual bool stopped() noexcept = 0;  // it takes no order any more
@@ -98,11 +110,13 @@ class Hushed {
  private:
   struct Row {
     std::uint32_t line = 0, ms = 0;
-    std::int32_t id = -1;            // below 0: not held
-    std::uint32_t has_ms = 0;        // held: the silence it has now
-    std::uint64_t again_ms = 0;      // of one refused
+    std::int32_t id = -1;            // below 0: nothing asked of the hand
+    std::uint32_t asked = 0;         // the sound asked for last
+    std::uint32_t has = 0;           // held: the one that it has, as it was told last; 0: not held yet
+    std::uint64_t again_ms = 0;      // of an order refused
     bool wanted = false, late = false;
   };
+  void look(Row& row, std::uint32_t said, std::uint64_t now_ms, HushCount& count) noexcept;
   [[nodiscard]] std::uint32_t sound_of(std::uint32_t ms) const noexcept;
   [[nodiscard]] std::span<Row> rows() noexcept { return {rows_.data(), used_}; }
 

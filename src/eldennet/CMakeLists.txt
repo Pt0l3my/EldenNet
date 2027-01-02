@@ -9,7 +9,7 @@
 #   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
 #   read for the engine (talk_read.hpp, rows_read.hpp, talk_scripts.hpp), its list answered for the player
-#   (line_pick.hpp), whom one talks to turned to them (facing.hpp), its people's recordings (recordings.hpp), and the
+#   (line_pick.hpp) and a good bought for them (goods_pick.hpp), whom one talks to turned to them (facing.hpp), its people's recordings (recordings.hpp), and the
 #   bigger search model as the player's choice (search_model.hpp). en-tools links it for the lint's recording and
 #   spike_run vocabularies; the read-only round's report is en-gal's offline part's (lodestar.hpp), so that the launcher
 #   lints it without en-core.
@@ -38,6 +38,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/line_pick.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/goods_pick.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/line_taps.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/facing.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
@@ -50,6 +51,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/own_goods.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_census.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/wares_order.cpp
@@ -72,6 +74,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_open.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
@@ -96,6 +99,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_own_goods.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_grid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_census.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_wares_order.cpp

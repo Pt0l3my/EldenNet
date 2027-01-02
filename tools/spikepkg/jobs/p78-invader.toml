@@ -1,0 +1,113 @@
+# Package 78: somebody who invades, from the moment they come until they have gone.
+#   1. Which of the game's lists holds an invader. In round 71 the list of who is near had Nerijus only once the game
+#      had sent him home; through the whole fight it left him out. So the program looks for these people by their
+#      rows, by the type such a fighter had then (9), and by whom the player's lock names: in the open field's list of
+#      bodies and in the game's four small sets, near or not. It tells when each is found, where, and their type, team
+#      and health by time.
+#   2. How they turn and fight: of each, the three parts that say which way a body faces, what it does, what was asked
+#      of it.
+#   3. Whether the game lets them come again: of each, three event flags of the map's own (Quarry's reading of the
+#      scripts; what each stands for is LIKELY: called, over for this visit, beaten for good), with a fourth that
+#      Nerijus's asks for, and for Yura two of his own and his stage.
+#   4. Beside it, as no package goes out for it alone: which whole function each piece that uses the compass's three
+#      places belongs to, and which functions set the byte 0x38 of the part at 0x1038. Places, lengths and counts.
+# Whom and where: the players' wiki (its pages on the three, on Summonwater Village and on the Smoldering Church), read
+# 2027-01-01, a lead until the round shows it; the rows are from our own census of the maps. Reading alone.
+schema = 1
+id = "p78-invader"
+what = "invaders, from their coming to their going"
+
+[seek]
+bodies = true
+# Nerijus, and Yura who helps against him; the one before the arena in Limgrave; Anastasia before the church.
+bodies_of = [543430010, 543430000, 523430000, 533181010, 543690010, 543690000, 523690000, 523530040]
+uses = [0x1068, 0x1070, 0x1074]
+part = [0x1038, 0x38]
+flags = [[3620, 3620], [3625, 3626], [1042390180, 1042390180], [1042392181, 1042392182], [1043372714, 1043372718], [1043379262, 1043379262],
+         [1046400180, 1046400180], [1046402181, 1046402182]]
+fields = ["player_character.locked_on", "character.switched_on", "characters.summon_count", "vitals.noticed",
+          "animation.number", "talk_record.speaker", "talk_record.line", "menus.screen_state", "menus.open_kinds",
+          "boss_bar.handle[0]"]
+
+[[watch]]
+object = "parts"
+span = 0x400
+part = 13
+
+[[watch]]
+object = "near_parts"
+span = 0x100
+part = 3
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 16
+
+[[step]]
+do = "Load a character who has not met all three"
+detail = "ABOUT 15 MINUTES, three short fights you may lose. WHO COMES: Bloody Finger Nerijus, Recusant Henricus and Anastasia, each only once for a character. One of the three is enough, and a new character will do. BRING: a shield, your flasks, your horse. WHERE: any grace in Limgrave. Stand still there, then press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+do = "NERIJUS: lock on to him, then press Pause"
+detail = "WHERE: travel to the grace Agheel Lake North, go down to the water and up the stream to the NORTH-EAST, into the narrow valley towards Murkwater Cave. A line on the screen says that Bloody Finger Nerijus has invaded. Lock on to him as soon as you see him. Nobody by the cave? Then press F8 here and at his next two rows."
+button = "I am locked on to Nerijus"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 40
+mark = true
+title = "Keep Nerijus in view"
+detail = "Stay 5 to 15 metres from him and walk in a circle round him, so that he has to turn after you. Yura comes to help: let him fight. Defend yourself as you like."
+expect = ["looks"]
+
+[[step]]
+do = "Nerijus has gone: press Pause"
+detail = "Beat him, or let Yura do it. When the line says that he has fallen, count to five, then press Pause. If you died: press Pause when you stand in the world again, and write DIED in a note (Scroll Lock)."
+button = "Nerijus has gone"
+expect = ["looks"]
+
+[[step]]
+do = "HENRICUS: lock on to him, then press Pause"
+detail = "WHERE: the round arena in the north of Stormhill, the Limgrave Colosseum. Travel to the grace Warmaster's Shack and go NORTH over the empty high ground to the arena's gates. A line says that Recusant Henricus has invaded: helmet, and a great mace in his hand. Lock on to him. Nobody at the gates? Then press F8 here and at his next two rows."
+button = "I am locked on to Henricus"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 40
+mark = true
+title = "Keep Henricus in view"
+detail = "You are alone with him. His blows are heavy and slow: stay 5 to 15 metres away and walk in a circle round him, so that he has to turn after you."
+expect = ["looks"]
+
+[[step]]
+do = "Henricus has gone: press Pause"
+detail = "Beat him if you can. When the line says that he has fallen, count to five, then press Pause. If you died: press Pause when you stand in the world again, and write DIED in a note (Scroll Lock)."
+button = "Henricus has gone"
+expect = ["looks"]
+
+[[step]]
+do = "ANASTASIA: lock on to her, then press Pause"
+detail = "WHERE: the Smoldering Church, on the border to Caelid. Travel to the grace Third Church of Marika, take the road NORTH to Summonwater Village, then the main road EAST until the ground turns red: the church is beside the road. Before it a line says that Anastasia, Tarnished-Eater has invaded: a white robe, a great knife. Lock on to her. Nobody there? Then press F8 here and at her next two rows."
+button = "I am locked on to Anastasia"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 40
+mark = true
+title = "Keep Anastasia in view"
+detail = "Stay 5 to 15 metres away and walk in a circle round her, so that she has to turn after you. Defend yourself as you like."
+expect = ["looks"]
+
+[[step]]
+do = "Anastasia has gone: press Pause"
+detail = "Beat her if you can. When the line says that she has fallen, count to five, then press Pause. If you died: press Pause when you stand in the world again, and write DIED in a note (Scroll Lock). That was the last one."
+button = "Anastasia has gone"
+expect = ["looks"]

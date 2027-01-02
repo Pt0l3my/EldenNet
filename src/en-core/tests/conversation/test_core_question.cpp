@@ -147,7 +147,7 @@ TEST_CASE("the game's question through the core: the box, a plain word, the choi
   CHECK(r.last.ui.chat.history[0].text == kAsk);
   CHECK_FALSE(r.last.ui.hint);
   r.types("Carry the lamp");
-  CHECK(r.chosen == std::vector<ChosenAnswer>{{3, 0, 1}});
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{3, 0, 1, 2}});
   CHECK(r.requests.empty());
   (void)r.feed(CoreInput{CoreInput::Chosen{3, ChoiceEnd::Done}});
   r.window = false;

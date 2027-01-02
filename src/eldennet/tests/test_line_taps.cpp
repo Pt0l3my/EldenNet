@@ -231,6 +231,67 @@ TEST_CASE("line taps: the wrong line chosen once, nothing is ever pressed again"
   CHECK(g.asked.size() == 1);
 }
 
+// A shop's page comes up in the same moment as its line is chosen, so no look finds the list gone with its number (the
+// owner's round with prealpha.25).
+TEST_CASE("line taps: the number that stands there once the game's own page is up already") {
+  WindowLook w;
+  const WindowSeen list{3, 5, 2, std::nullopt, 1'000};
+  CHECK(w.look(window(3, Kind::List, 5, 2), 1'000) == list);
+  const auto page = w.look(gone(4, 7), 1'100);
+  REQUIRE(page);
+  CHECK(page->id == 3);
+  CHECK(page->at == 1'000);  // no tap is asked for on it
+  CHECK_FALSE(page->chosen);
+  CHECK(page->after == 7);
+  CHECK(w.look(gone(4, 7), 1'290));
+  CHECK_FALSE(w.look(gone(4, 7), 1'300));  // and not for long
+  CHECK_FALSE(w.look(gone(4, 7), 1'310));
+  // Not of a window before the last one, nor where the list was seen to close with its own number.
+  CHECK(w.look(window(5, Kind::List, 5, 2), 2'000));
+  CHECK_FALSE(w.look(gone(7, 7), 2'100));
+  CHECK(w.look(window(8, Kind::List, 5, 2), 3'000));
+  CHECK(w.look(gone(8, 1), 3'100)->chosen == 1);
+  CHECK_FALSE(w.look(gone(9, 1), 3'200));
+
+  for (const std::uint32_t number : {11u, 12u}) {
+    WindowLook look;
+    LineTaps t;
+    Grace g;
+    shown_to_work(look, t, g);
+    std::uint64_t now = 10'000;
+    const auto step = [&](const proto::Ui& ui) { return t.step(look.look(ui, now), kOurs, true, now, g.ask()); };
+    t.want({3, 0, 11}, 5, now);
+    now += 100;
+    CHECK_FALSE(step(window(3, Kind::List, 5, 0)));
+    REQUIRE(g.asked == std::vector{Tap::Choose});
+    now += 100;
+    std::optional<LineTaps::End> end = step(gone(4, number));
+    for (int i = 0; i < 60 && !end; ++i) {
+      now += 50;
+      if (i == 1) t.over({g.ticket, Tapped::Player});  // GraceUI let go of it: our box went with the page
+      end = step(gone(4, number));
+    }
+    REQUIRE(end);
+    CHECK(end->chose);
+    CHECK(end->how == (number == 11 ? PickEnd::Done : PickEnd::Gone));
+    CHECK(end->said == (number == 11 ? PickSaid::Wanted : PickSaid::Other));
+    CHECK(g.asked.size() == 1);
+    CHECK_FALSE(t.spoiled());  // not yet known to mean that
+  }
+  // Chosen by hand while the answer was on its way: nothing is pressed on the page.
+  WindowLook look;
+  LineTaps t;
+  Grace g;
+  shown_to_work(look, t, g);
+  t.want({3, 1, 12}, 5, 10'000);
+  CHECK_FALSE(t.step(look.look(window(3, Kind::List, 5, 0), 10'050), kTheirs, true, 10'050, g.ask()));
+  const auto end = t.step(look.look(gone(4, 11), 10'100), kOurs, true, 10'100, g.ask());
+  REQUIRE(end);
+  CHECK(end->how == PickEnd::Gone);
+  CHECK_FALSE(end->chose);
+  CHECK(g.asked.empty());
+}
+
 TEST_CASE("line taps: stopped, nothing more is asked for and nobody is told") {
   WindowLook w;
   LineTaps t;
@@ -310,11 +371,31 @@ TEST_CASE("line taps: the mouse held back for a choice, which waits for one more
   h.look(1'800);
   CHECK(h.now(false, true, 1'805, ask) == Tapped::Taken);
   // What GraceUI says to it is the answer, and it may be asked again at once.
+  h.look(2'380);
+  h.look(2'480);
   say = Tapped::Refused;
   CHECK(h.now(false, true, 2'500, ask) == Tapped::Refused);
   say = Tapped::Later;
   CHECK(h.now(false, true, 2'501, ask) == Tapped::Later);
   CHECK(asked == 4);
+}
+
+TEST_CASE("line taps: a look too soon after the mouse was held back isn't one to choose by") {
+  HeldBack h;
+  int asked = 0;
+  const auto ask = [&] { return ++asked, Tapped::Taken; };
+  h.look(900);
+  h.look(1'000);
+  CHECK(h.now(false, true, 1'060, ask) == Tapped::Later);  // the next look comes in 40 ms: not held back for that
+  CHECK(asked == 0);
+  h.look(1'100);
+  CHECK(h.now(false, true, 1'120, ask) == Tapped::Later);
+  CHECK(asked == 1);
+  h.look(1'165);  // sooner than it was due
+  CHECK(h.now(false, true, 1'166, ask) == Tapped::Later);
+  h.look(1'200);
+  CHECK(h.now(false, true, 1'201, ask) == Tapped::Taken);
+  CHECK(asked == 1);
 }
 
 TEST_CASE("line taps: for the talk key no newer look is needed, and it is held back at once") {
@@ -368,11 +449,13 @@ TEST_CASE("line taps: while the player turns the camera nothing is asked, and th
   CHECK_FALSE(at(18'000, kTurns, 3));  // long past the five seconds that an answer has
   CHECK_FALSE(at(18'100, kOurs, 2));  // over: the mouse may have moved the light after this very look
   CHECK(g.asked.size() == 1);
-  CHECK_FALSE(at(18'200, kOurs, 3));
+  CHECK_FALSE(at(18'200, kOurs, 2));  // nor is a look so soon after it believed: the game may show the light late
+  CHECK(g.asked.size() == 1);
+  CHECK_FALSE(at(18'300, kOurs, 3));
   REQUIRE(g.asked == std::vector{Tap::Down, Tap::Up});
   t.over({g.ticket, Tapped::Given});
-  CHECK_FALSE(at(18'250, kOurs, 3));
-  CHECK_FALSE(at(18'350, kOurs, 2));
+  CHECK_FALSE(at(18'350, kOurs, 3));
+  CHECK_FALSE(at(18'450, kOurs, 2));
   CHECK(g.asked == std::vector{Tap::Down, Tap::Up, Tap::Choose});
 }
 
@@ -422,6 +505,8 @@ namespace {
 struct Turned {
   std::mt19937 rng;
   std::uint32_t lines = 4, lit = 0, rare = 120;  // how seldom a turn begins: one in so many milliseconds
+  std::uint32_t shown = 0, late = 0;             // where the game shows the light, so much later than it moved
+  std::vector<std::pair<std::uint64_t, std::uint32_t>> moves;
   std::optional<std::uint32_t> chosen;
   std::optional<Tap> under_way;
   std::uint64_t ticket = 0, reads_at = 0;
@@ -436,13 +521,18 @@ struct Turned {
     news.push_back({ticket, how});
     under_way.reset();
   }
+  void move(std::uint32_t to, std::uint64_t now) {
+    lit = to;
+    moves.emplace_back(now + late, to);
+  }
   void pass(std::uint64_t now) {
+    for (; !moves.empty() && now >= moves.front().first; moves.erase(moves.begin())) shown = moves.front().second;
     if (under_way && !read && now >= reads_at) {
       read = true;
       if (*under_way == Tap::Choose) {
         chosen = lit;
       } else {
-        lit = (lit + (*under_way == Tap::Down ? 1 : lines - 1)) % lines;
+        move((lit + (*under_way == Tap::Down ? 1 : lines - 1)) % lines, now);
       }
     }
     if (until == 0 && of(rare) == 0) {
@@ -451,7 +541,7 @@ struct Turned {
       if (under_way) over(Tapped::Player);
     }
     if (until != 0) {
-      if (of(4) == 0 && !chosen) lit = of(lines);
+      if (of(4) == 0 && !chosen) move(of(lines), now);
       if (now >= until) until = 0;
     }
     if (under_way && read && now >= reads_at + 30) over(of(40) == 0 ? Tapped::Unread : Tapped::Given);
@@ -468,12 +558,13 @@ struct Turned {
 }  // namespace
 
 TEST_CASE("line taps: random turns of the camera, short and long: never a line that wasn't meant, and nearly always chosen") {
-  std::uint32_t done = 0, by_hand = 0;
+  std::uint32_t done = 0, by_hand = 0, restless = 0, restless_done = 0;  // restless: the camera hardly stands still
   for (std::uint32_t seed = 0; seed < 3'000; ++seed) {
     Turned g(seed);
     g.lines = 2 + g.of(6);
-    g.lit = g.of(g.lines);
+    g.lit = g.shown = g.of(g.lines);
     if (g.of(4) != 0) g.rare = 1'500;
+    g.late = g.of(4) * 30;  // up to five frames and more
     const std::uint32_t meant = g.of(g.lines);
     const std::uint64_t looks = g.of(4) == 0 ? 200 : 100, wakes = 10 + g.of(60);
     WindowLook w;
@@ -486,7 +577,7 @@ TEST_CASE("line taps: random turns of the camera, short and long: never a line t
       g.pass(now);
       if (now >= looked + looks) {
         looked = now;
-        proto::Ui ui = window(3, Kind::List, static_cast<std::uint8_t>(g.lines), static_cast<std::uint8_t>(g.lit));
+        proto::Ui ui = window(3, Kind::List, static_cast<std::uint8_t>(g.lines), static_cast<std::uint8_t>(g.shown));
         if (g.chosen) ui = gone(3, 20 + *g.chosen);
         seen = &w.look(ui, now);
       }
@@ -499,9 +590,43 @@ TEST_CASE("line taps: random turns of the camera, short and long: never a line t
     REQUIRE(end);
     if (g.chosen) REQUIRE(*g.chosen == meant);
     CHECK(end->how != PickEnd::Wrong);
-    ++(end->how == PickEnd::Done ? done : by_hand);
+    if (g.rare == 120)
+      ++restless, restless_done += end->how == PickEnd::Done ? 1 : 0;
+    else
+      ++(end->how == PickEnd::Done ? done : by_hand);
   }
   CAPTURE(done);
   CAPTURE(by_hand);
-  CHECK(done > 2'700);
+  CAPTURE(restless);
+  CAPTURE(restless_done);
+  CHECK(done > 2'200);
+  CHECK(restless_done > 300);
+}
+
+TEST_CASE("line taps: a mouse that moves the light until it is held back: chosen only where the light really is") {
+  std::mt19937 rng(7);
+  const auto of = [&](std::uint32_t n) { return static_cast<std::uint32_t>(rng() % n); };
+  std::uint32_t chosen = 0;
+  for (std::uint32_t round = 0; round < 2'000; ++round) {
+    const std::uint64_t gap = 60 + of(140), wakes = 8 + of(20), late = of(45);
+    HeldBack h;
+    std::uint64_t held = 0, moved = 0, looked = 1'000;
+    std::uint32_t lit = 0, before = 0, seen = 0;  // `before`: what the game shows until `moved + late`
+    for (std::uint64_t now = 1'000; now < 9'000; ++now) {
+      const bool holds = held != 0 && now < held + 150;
+      if (!holds && of(12) == 0) before = now >= moved + late ? lit : before, lit = of(5), moved = now;
+      if (now >= looked + gap) {
+        looked = now;
+        seen = now >= moved + late ? lit : before;
+        h.look(now);
+      }
+      if (now % wakes != 0 || seen != 2 || now > looked + 150) continue;  // the second line is wanted
+      if (h.now(false, true, now, [&] { return held = now, Tapped::Taken; }) != Tapped::Taken) continue;
+      REQUIRE(lit == 2);
+      ++chosen;
+      break;
+    }
+  }
+  CAPTURE(chosen);
+  CHECK(chosen > 1'300);
 }

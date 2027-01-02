@@ -578,6 +578,111 @@ proto::HistoryLine said(proto::HistoryLine::Who who, std::string speaker, std::s
 
 }  // namespace
 
+TEST_CASE("surfaces: small words are drawn with the face's cut nearest to their size, and measured as ever") {
+  // Cuts at 0.7, 0.5 and 0.35 of a face of 20 px, each at its own place in the atlas.
+  const FakeFace whole;
+  const auto cut = [](float share, float u0) {
+    FakeFace f(true, 1, u0);
+    f.table.pixel_height *= share;
+    for (GraceUiGlyph& g : f.glyphs) {
+      for (float* v : {&g.advance, &g.x0, &g.y0, &g.x1, &g.y1}) *v *= share;
+    }
+    return f;
+  };
+  const std::array<FakeFace, 3> cuts = {cut(0.7f, 0.3f), cut(0.5f, 0.5f), cut(0.35f, 0.7f)};
+  const Face bare = Face::of(whole.table);
+  Face face = bare;
+  for (std::size_t i = 0; i < cuts.size(); ++i) {
+    GraceUiGlyphTable t = cuts[i].table;
+    t.glyphs = cuts[i].glyphs.data();
+    face = face.with_smaller(i, t);
+  }
+  const auto drawn = [&](const Face& f, float px) {
+    Painter p;
+    p.reset(400, 60, kWhite, 0.5f, 0.5f);
+    const float end = p.text(f, px, 3, 5, U"Esc li", kTextInk);
+    const GraceUiDrawList l = p.view();
+    std::vector<GraceUiDrawVert> v(l.vertices, l.vertices + l.vertex_count);
+    return std::pair(end, v);
+  };
+  for (const auto& [px, u] : {std::pair(30.0f, 0.1f),
+                              {20.0f, 0.1f},
+                              {17.5f, 0.1f},
+                              {15.0f, 0.3f},
+                              {12.5f, 0.3f},
+                              {11.0f, 0.5f},
+                              {9.0f, 0.5f},
+                              {8.0f, 0.7f},
+                              {4.0f, 0.7f}}) {
+    CAPTURE(px);
+    const auto [end, with] = drawn(face, px);
+    const auto [as_ever, without] = drawn(bare, px);
+    CHECK(end == as_ever);
+    REQUIRE(with.size() == without.size());
+    REQUIRE(!with.empty());
+    for (std::size_t i = 0; i < with.size(); ++i) {  // the same places, another part of the atlas
+      CHECK(with[i].x == doctest::Approx(without[i].x));
+      CHECK(with[i].y == doctest::Approx(without[i].y));
+    }
+    CHECK(with.front().u == doctest::Approx(u));
+  }
+  // Another atlas's or generation's, or a larger one, is no cut of this face; edges are drawn as they are.
+  GraceUiGlyphTable other = cuts[0].table;
+  other.glyphs = cuts[0].glyphs.data();
+  other.generation = 2;
+  CHECK(bare.with_smaller(0, other).smaller[0].glyphs.empty());
+  other.generation = 1;
+  other.pixel_height = 21;
+  CHECK(bare.with_smaller(0, other).smaller[0].glyphs.empty());
+  CHECK(bare.with_smaller(Face::kCuts, cuts[0].table).smaller[0].glyphs.empty());
+  CHECK(face.edge().smaller[0].glyphs.empty());
+}
+
+TEST_CASE(
+    "surfaces: the input row's two buttons at every size: in their row, side by side, the sign inside its button") {
+  // At 32 px and above as proposal 0012 §3.3 has them; 18 px with no frame where a frame would leave the sign no room.
+  CHECK(box_button(1.0f).side == 32.0f);
+  CHECK(box_button(1.0f).framed);
+  CHECK(box_button(2.0f).unit == 2.0f);
+  CHECK(box_button(0.75f).side == 24.0f);
+  CHECK(box_button(0.75f).framed);
+  CHECK_FALSE(box_button(0.42f).framed);
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A"};
+  BoxStyle away;
+  away.attach_x = AttachX::Left;
+  float scroll = 0;
+  HistoryView view;
+  for (int i = 25; i <= 300; i += 5) {
+    const float u = static_cast<float>(i) / 100.0f;
+    CAPTURE(u);
+    const BoxButton b = box_button(u);
+    CHECK(b.side >= 1.0f);
+    CHECK(b.side <= kInputRowPx * u);
+    CHECK(b.side == std::round(b.side));
+    CHECK(16.0f * b.unit + (b.framed ? 6.0f : 0.0f) <= b.side);
+    const Display d{1920.0f * u, 1080.0f * u, u, 1.0f};
+    const GraceUiPanelDesc panel = box_panel(d, away);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    HitMap hits;
+    (void)paint_box(p, f, d, away, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, &hits);
+    std::string why;
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    const Hit gear = *hits.find(HitKind::Gear);
+    const Hit reset = *hits.find(HitKind::Reset);
+    const Hit input = *hits.find(HitKind::Input);
+    CHECK(gear.x1 - gear.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 - reset.x0 == doctest::Approx(b.side));
+    CHECK(reset.x1 < gear.x0);
+    CHECK(input.x1 < reset.x0);
+  }
+}
+
 TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiBold, the words; the session's rule") {
   // Proposal 0012 §3.2. The strip view alone, so only the rows draw glyphs.
   using Who = proto::HistoryLine::Who;
@@ -1250,12 +1355,25 @@ TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and 
   rows.rows = 1;
   CHECK(box_panel(kHd, rows).height == doctest::Approx(182));
   BoxStyle large;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(box_panel(kHd, large).height == doctest::Approx(349));  // 10 + 274 × 1.2 + 10, rounded up
   BoxStyle small;
-  small.text = TextSize::Small;
+  small.text = 9;
   CHECK(box_panel(kHd, small).height == doctest::Approx(267));  // 10 + 274 × 0.9 + 10, rounded up
   CHECK(box_panel(kHd, BoxStyle{}).height == box_panel(kHd).height);
+  // In numbers from 5 to 20 (the owner, 2027-01-01), each a little higher than the one before.
+  float was = 0;
+  for (std::uint32_t n = kBoxText.lo; n <= kBoxText.hi; ++n) {
+    BoxStyle st2;
+    st2.text = n;
+    CHECK(box_panel(kHd, st2).height > was);
+    was = box_panel(kHd, st2).height;
+  }
+  CHECK(was == doctest::Approx(568));  // 10 + 274 × 2 + 10
+  small.text = 0;
+  CHECK(clamped(small).text == 5);
+  small.text = 99;
+  CHECK(clamped(small).text == 20);
 
   // Painted: as many rows as asked are shown; with the times off, no time is drawn and the words start at the left.
   const FourFaces ff;
@@ -1647,6 +1765,32 @@ TEST_CASE("surfaces: the box's size: letters, rows and width together, within th
   CHECK(homed(twice).size_pct == 100);
 }
 
+TEST_CASE("surfaces: no size, number of rows and size of the letters together make a box taller than the screen") {
+  for (const auto& [width, height] : {std::pair{1920.0f, 1080.0f}, std::pair{1280.0f, 800.0f}, std::pair{3840.0f, 2160.0f},
+                                      std::pair{3440.0f, 1440.0f}}) {
+    Display d = kHd;
+    d.width = width;
+    d.height = height;
+    d.content_scale = height / 1080.0f;
+    for (std::uint32_t size = kBoxSizePct.lo; size <= kBoxSizePct.hi; size += 25) {
+      for (std::uint32_t text = kBoxText.lo; text <= kBoxText.hi; ++text) {
+        float before = 0;
+        for (std::uint32_t rows = kBoxRowsRange.lo; rows <= kBoxRowsRange.hi; ++rows) {
+          BoxStyle st;
+          st.size_pct = size;
+          st.text = text;
+          st.rows = rows;
+          const BoxRect r = box_rect(at_size(d, st), st);
+          REQUIRE(r.top >= 0);
+          REQUIRE(r.top + r.height <= height + 1.0f);
+          REQUIRE(r.height >= before);  // more rows never make it smaller
+          before = r.height - 1.0f;
+        }
+      }
+    }
+  }
+}
+
 TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centre line, fractions, and where it snaps") {
   const BoxStyle home;
   const BoxRect at_first = box_rect(kHd, home);
@@ -1709,10 +1853,10 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
   CHECK(past.attach_y == AttachY::Bottom);
   CHECK(at_home(homed(past)));
   // The rows whose height is nearest, within their range.
-  CHECK(rows_for(kHd, box_height(9), TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, box_height(9) + 10.0f, TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, 0, TextSize::Medium) == 2);
-  CHECK(rows_for(kHd, 1e5f, TextSize::Medium) == 16);
+  CHECK(rows_for(kHd, box_height(9), 10) == 9);
+  CHECK(rows_for(kHd, box_height(9) + 10.0f, 10) == 9);
+  CHECK(rows_for(kHd, 0, 10) == 2);
+  CHECK(rows_for(kHd, 1e5f, 10) == 16);
   // The lower third: a box in the top-left corner leaves it where it is; at home it goes above the box.
   const GraceUiPanelDesc page = page_panel(kHd);
   CHECK(page_clear_of(kHd, page, tl_panel).y == page.y);
@@ -1866,8 +2010,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   REQUIRE(hb.top < hr.height);
   CHECK(hr.top == hb.top + hb.height + 6.0f);
   BoxStyle large = home;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.hi;  // and no larger with the largest words, nor too small to read with the smallest
+  CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.lo;
+  CHECK(sheet_rect(kHd, large).width == 270.0f);
   // Its panel: the bottom anchor's offsets for that rectangle.
   const GraceUiPanelDesc panel = bottom_panel(kHd, r);
   CHECK(panel.anchor == GRACEUI_ANCHOR_BOTTOM);
@@ -1882,8 +2030,8 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   CHECK(sheet_step(st, 0, 1).size_pct == 105);
   CHECK(sheet_step(st, 1, 1).width_pct == 36);
   CHECK(sheet_step(st, 2, -1).rows == 5);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
-  CHECK(sheet_step(st, 3, -1).text == TextSize::Small);
+  CHECK(sheet_step(st, 3, 1).text == 11);
+  CHECK(sheet_step(st, 3, -1).text == 9);
   CHECK(sheet_step(st, 4, -1).opacity_pct == 75);
   CHECK(sheet_step(st, kSheetTimes, 1).times == !st.times);
   CHECK(sheet_step(st, kSheetTimes, -1).times == !st.times);
@@ -1891,12 +2039,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   st.size_pct = kBoxSizePct.lo;
   st.width_pct = kBoxWidthPct.hi;
   st.rows = kBoxRowsRange.lo;
-  st.text = TextSize::Large;
+  st.text = kBoxText.hi;
   st.opacity_pct = kBoxOpacityPct.hi;
   CHECK(sheet_step(st, 0, -1).size_pct == kBoxSizePct.lo);
   CHECK(sheet_step(st, 1, 1).width_pct == kBoxWidthPct.hi);
   CHECK(sheet_step(st, 2, -1).rows == kBoxRowsRange.lo);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 3, 1).text == kBoxText.hi);
   CHECK(sheet_step(st, 4, 1).opacity_pct == kBoxOpacityPct.hi);
   st.attach_y = AttachY::Top;
   CHECK(sheet_step(st, kSheetReset, 1) == homed(st));

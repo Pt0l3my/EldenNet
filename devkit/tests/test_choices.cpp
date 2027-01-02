@@ -97,7 +97,7 @@ std::vector<TalkState> merchant() {
 
 }  // namespace
 
-TEST_CASE("choices: a person's list with the words of what is sure, and the flags to look at") {
+TEST_CASE("choices: a person's list with its words, what of it is sure, and the flags to look at") {
   Asked a = answer(merchant());
   CHECK(a.found.needs == Numbers{700});
   CHECK(!a.found.more);
@@ -108,13 +108,14 @@ TEST_CASE("choices: a person's list with the words of what is sure, and the flag
   CHECK(!list.says);
   CHECK(list.rows == std::vector<Found::Row>{{1, 26, true, {}, {}, "aaaaa", Leads::Lines},
                                              {2, 27, true, {}, {{22, 100'500, 100'549, true}}, "bbbbb", Leads::Calls},
-                                             {3, 28, false, {}, {}, "", Leads::List},
+                                             {3, 28, false, {}, {}, "ccccc", Leads::List},
                                              {99, 404, true, {}, {}, "", Leads::Leaves}});
-  // Nothing of the question is sure as long as the flag isn't known, and no words of it are looked up.
+  // Nothing of the question is sure as long as the flag isn't known. Its words are there for when the screen tells of it.
   CHECK(a.found.lists[1].box);
   CHECK(a.found.lists[1].says == 31);
-  CHECK(a.found.lists[1].words.empty());
-  CHECK(a.texts == std::vector<std::int32_t>{26, 27, 404});
+  CHECK(a.found.lists[1].words == "fffff");
+  CHECK(std::ranges::none_of(a.found.lists[1].rows, &Found::Row::sure));
+  CHECK(a.texts == std::vector<std::int32_t>{26, 27, 28, 404, 31});
 
   messages::Choices q;
   q.on = {700};

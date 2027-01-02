@@ -10,7 +10,7 @@ game's menu or in the browser view while the game runs. The keys below are the d
 | F5 | None by default | Opens and closes GraceUI's menu | Whenever it is safe; GraceUI's own key |
 | B | D-pad Up, then View | Talk: opens the chat box, for whoever is near enough to hear you | Whenever it is safe |
 | Tab | None | Skip the page: shows the next page of a reply at once | While a character's reply shows |
-| N, held down | None | Shows what they can be asked, on a screen beside them | Near a character with a menu |
+| N | None | Shows what they can be asked, on a screen beside them, and puts it away | Near a character with a menu |
 | F11 | None | Opens and closes EldenNet's debug view | Only with Developer views on |
 | Pause | None | Mark (development): marks a moment, for testers | Only in test runs, or with Developer views on |
 
@@ -42,14 +42,18 @@ to say it, or ask in your own words: they know of it either way, and answer in t
 **Settings › Interface**, turns this off.
 
 The same entries stand on a floating screen beside them while you talk. **N** shows it near them and puts it away again,
-and the hint on the screen names both keys for those who have such a menu. It is only to look at: say an entry, or click
-it in the chat box. It goes while the game's own menu is open. **Beside them in the world**, on the same page, shows the
-screen whenever the game offers you a talk with them, only with the key, or never, and **Size beside them** sets how
-large it is.
+and the hint on the screen names both keys for those who have such a menu. While it is up you have the mouse pointer:
+click an entry, with the chat box open or without it. Your keys still move you, and the right mouse button, held, turns
+the camera. The screen stands on the side they can look to, so walk round to them if you have lost sight of it. It goes
+while the game's own menu is open. **Beside them in the world**, on the same page, shows the screen whenever the game
+offers you a talk with them, only with the key, or never, and **Size beside them** sets how large it is.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
 are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
 the game's own page. With **Beside them in the world** on Never, no goods are shown.
+
+Click an entry to sell something, or ask whether they would buy from you, and the screen shows what you have instead:
+how many of each, what one brings where EldenNet can tell, and what you use now. Nothing is sold there either.
 
 | While the goods show | Key | Pad |
 |---|---|---|
@@ -65,7 +69,8 @@ pressed the game's keys yourself. It doesn't ask again, and some choices are for
 and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
 
 The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
-and an entry such as selling opens its page when you click it or ask for it. There you buy and sell as ever.
+and your own have **Sell in the shop**. Any other entry that has a page in the game opens it when you click it or ask
+for it. There you buy and sell as ever.
 
 Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**. Nothing is ever pressed
 on a page of goods.

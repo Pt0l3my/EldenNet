@@ -3,9 +3,10 @@
 # true` with its evidence, and an item of evidence starting "ci:" holds in the eval's realm alone; anything missing or
 # not verified is unknown, and unknown means held. S3's observer has passed (2026-12-24): the game's record of a talk
 # named the right speaker for every line there was, and with the subtitle's own place it tells when the line is over; a
-# filmed scene, which no field tells of, is told by the camera (scene.hpp). Every other entry waits for its spike: S3
+# filmed scene, which no field tells of, is told by the camera (scene.hpp). S1's invader has passed too (2027-01-01): the
+# game gives somebody who invades a type of their own for as long as they do. Every other entry waits for its spike: S3
 # (each kind's scripted-line detector), S7 (an NPC attacker's last_hit_by, the team-pair table, turned), S8 (each status, each
-# kind's sleep or senseless signal), the concealment reads, and S1 (the invader and spirit-summon signals, with the
+# kind's sleep or senseless signal), the concealment reads, and S1's other half (the spirit-summon signal, with the
 # chr_type values it found).
 schema = 1
 build = "2.7.2.0-ww"
@@ -28,5 +29,5 @@ crouching = { verified = false, evidence = [] }
 invisible = { verified = false, evidence = [] }
 
 [s1]
-invader = { verified = false, chr_type = [], evidence = [] }
+invader = { verified = true, chr_type = [20, 21], evidence = ["l5 round 72: 3 of 3 invaders, 1 by 20 and 2 by 21, in every look from coming to going and in none before or after"] }
 spirit_summon = { verified = false, chr_type = [], evidence = [] }

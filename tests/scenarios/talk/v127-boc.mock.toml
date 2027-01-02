@@ -1,0 +1,18 @@
+# The replies of v127-boc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I had to leave the place where I lived."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I was, and it still hurts."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

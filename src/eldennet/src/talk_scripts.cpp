@@ -137,6 +137,12 @@ std::optional<ShopRows> goods_of(const msg::ChoicesFound::Row& row) noexcept {
   return std::nullopt;
 }
 
+// Whether it opens the page on which the player sells, where all on the way to that holds.
+bool sells(const msg::ChoicesFound::Row& row) noexcept {
+  constexpr std::uint32_t kSelling = 46;  // the call's own number (LIKELY, QS83)
+  return std::ranges::any_of(row.opens, [](const auto& o) { return o.kind == kSelling && o.sure; });
+}
+
 core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
   using From = msg::ChoicesFound::Leads;
   using To = core::TalkRow::Leads;
@@ -145,7 +151,7 @@ core::TalkRow::Leads leads_of(const msg::ChoicesFound::Row& row) noexcept {
     case From::List: return To::Talk;
     case From::Leaves:
     case From::Nothing: return To::Leave;  // the talk ends there: nothing to offer
-    case From::Calls: return goods_of(row) ? To::Shop : To::Other;
+    case From::Calls: return goods_of(row) ? To::Shop : sells(row) ? To::Sell : To::Other;
     case From::Unknown: break;
   }
   return To::Unknown;

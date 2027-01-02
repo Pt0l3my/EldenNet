@@ -1,0 +1,102 @@
+# What to test in 0.1.0-prealpha.26, drawn in the game's own picture (O265): the owner's five points on prealpha.25 and
+# their notes on it (proposal 0024 section 11). The screen beside somebody is clicked with the mouse, whether the chat
+# box is open or not, and faces the player only as far as the person can; what the player has to sell shows there; people
+# turn for every line they say and back after ten seconds; the size of text is a number. What it can't do yet, stand
+# behind things, begins with the Tarnished's outline, which is only counted in the log. On a character made for tests, in
+# a copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
+# more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-26"
+what = "The mouse on the screen beside them, and your own goods"
+
+[[step]]
+title = "Your test character, and two switches"
+where = "Limgrave, the grace Church of Elleh, with a character you made for tests. Then the menu, F5: Settings, Interface; and Behaviour, Conversation."
+do = "Load the test character. In the menu see that Answer the game's lists and questions in your own words is on, and under Conversation People turn to you when they speak. With the first, EldenNet can press the game's own keys in a talk, as last time. The worst we expect: a wrong entry is chosen, or a talk stays open. Your own keys always come first."
+should = "Both switches are gold and say On. GraceUI's own yes from last time still holds."
+button = "Both are on"
+minutes = 1
+
+[[step]]
+title = "The chat box's text, as a number"
+where = "Beside Merchant Kale, who sits by the fire in the ruined church, at the grace Church of Elleh. First the menu, F5: Settings, Interface."
+do = "Under Chat box, Text size is a number now, from 5 to 20, and 10 is the Medium you had. Set 20, close the menu, go up to him and press B. Look at the whole box. Then do the same with the size you like best."
+should = "At 20 the words are twice as large, and the box still fits on the screen, with the line you type on in view. Nothing is cut off or laid over something else."
+button = "I have my size"
+minutes = 1
+
+[[step]]
+title = "The mouse on the screen beside him"
+where = "Beside Merchant Kale, at the grace Church of Elleh. The chat box is closed."
+do = "Go up to him and press N, so that the screen stands beside him. Move the mouse: a pointer is there. Click an entry that is a question to him. Then hold the right mouse button and turn the camera."
+should = "The entry lights up under the pointer, and a click asks it at once, with no chat box. He answers. The camera turns only while you hold the right button, and you can still walk."
+button = "I clicked it"
+minutes = 1
+
+[[step]]
+title = "And while the chat box is open"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
+do = "Press B, type half a line and leave it there. Click an entry on the screen beside him. The box goes with the click, unless you set it to stay: then press B again. Go on with your line and send it."
+should = "The click works with the box open as well. Your half line stands in the box again, every letter of it."
+button = "Both work"
+minutes = 1
+
+[[step]]
+title = "It faces you only as far as he can"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
+do = "Walk once round him, slowly, and look at the screen on the way. Take a picture with F9 from his side and one from behind."
+should = "The screen stays next to him and turns with you only as far as his head could turn, for he sits. From behind him you see its edge or its back, not its front."
+button = "It stops with his head"
+minutes = 1
+
+[[step]]
+title = "A note does not close his goods"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Click the entry that opens his goods. Press Scroll Lock, write a word into the note and send it with Enter."
+should = "His goods still stand there after the note, and your keys and the mouse work on them again."
+button = "Still there"
+minutes = 1
+
+[[step]]
+title = "What you have to sell"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods put away."
+do = "Click Sell on the screen beside him, or say to him that you want to sell him something. Go through the kinds with E and Q. Take a picture with F9 of the first one."
+should = "Your own things stand there, with their pictures, how many you have and what he pays for one. Write into the note what is missing, or there and not yours, or has a wrong price. If it says The goods can't be read., write just that and go on."
+button = "They are my things"
+minutes = 2
+
+[[step]]
+title = "Sell in the shop"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with your own things on the screen."
+do = "Press Sell in the shop, and take your hands off the keys until the game's own page is open, half a minute at most. Look whether the prices there are the same as on our screen. Sell one thing you do not need."
+should = "The game's own page for selling opens. EldenNet sells nothing by itself. Write down one thing whose price is not the same, if there is one."
+button = "The page opened"
+minutes = 2
+
+[[step]]
+title = "He turns when he speaks, and back"
+where = "Limgrave, beside White Mask Varre, a few steps from the grace The First Step."
+do = "Stand to his side, press B, and wait a moment. Send him a line. While he answers, walk a little round him. Then stand still, say nothing more, and count from his last word."
+should = "The chat box alone does not turn him. With his first words he turns to you, and about ten seconds after the last one he turns back."
+button = "There and back"
+minutes = 2
+
+[[step]]
+title = "And when he begins, more than once"
+where = "Beside White Mask Varre, a few steps from the grace The First Step, with the chat box closed."
+do = "Stay near him, to his side, and say nothing for up to two minutes. If he says something by himself, let him turn back and wait for a second time. If he says nothing in that time, go on."
+should = "He turns to you each time that he speaks, and back about ten seconds after each line."
+button = "Each time"
+minutes = 2
+
+[[step]]
+title = "The screen of one who stands"
+where = "Beside White Mask Varre, a few steps from the grace The First Step."
+do = "Press N, so that the screen stands beside him, and say something to him. Walk round him while he answers. If he has no such screen, write that, and go on."
+should = "He turns with you, and the screen beside him goes along, further than it did beside Kale."
+button = "It goes along"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F7 now, then close the game. Everything of this round is packed into one file in your Downloads folder: send me that one. No voice file of yours is in it, nor its name."

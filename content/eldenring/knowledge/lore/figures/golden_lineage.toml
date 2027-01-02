@@ -90,7 +90,7 @@ review  = "B10-the-queens-house"
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
 about   = "godfrey"
-audience = ["kind:learned", "kind:far~rumour"]
+audience = ["kind:learned", "kind:far~rumour", "kind:tarnished~rumour", "kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["godfrey", "first elden lord", "first lord", "first king", "first tarnished"]
@@ -109,13 +109,27 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
   lexicon = ["Godfrey", "Marika"]
   text    = "Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her."
 
+# B240: the lion at Godfrey's back. An entry of its own: who asks for an Elden Lord isn't told of it.
+[[entry]]
+id      = "lore.figures.golden_lineage.serosh"
+audience = ["kind:learned", "kind:far~rumour", "kind:tarnished~rumour", "kind:warrior~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["serosh", "godfrey's lion", "lion on godfrey's back", "lion on his back", "carry a lion", "carried a lion", "lord with a lion", "old lord's back", "golden lion", "beast regent"]
+src     = ["lore-note:figures.golden_lineage.serosh"]
+lexicon = ["Godfrey", "Serosh"]
+content = "base"
+drafted = "assisted"
+review  = "B240-a-hundred-plain-questions"
+text    = "Serosh was Godfrey's counsellor, a golden lion. Godfrey bore him on his back, so that the lord in him would master the fighter."
+
 # The first death among the demigods, by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned", "heard"]   # B134: the first of all the deaths that folk tell of
 when    = ["true"]
 spoiler = 0
-topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod", "golden prince", "prince killed", "murdered prince", "prince that got", "prince who was"]
+topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod", "golden prince", "prince killed", "murdered prince", "prince that got", "prince who was", "the prince"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]
@@ -154,7 +168,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   [[entry.part]]
   id      = "dragons"
   audience = ["kind:learned", "home:leyndell~rumour"]
-  topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult", "fortissax"]
+  topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult", "fortissax", "peace with the dragons", "fought the dragons"]
   text    = "In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to honour dragons after it."
 
   # B38: left out of B10 for want of a source.
@@ -183,7 +197,7 @@ id      = "lore.figures.golden_lineage.half_siblings"
 audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["radahn and malenia", "malenia and radahn", "malenia radahn", "radahn malenia", "malenia and general radahn", "general radahn and malenia"]
+topics  = ["radahn and malenia", "malenia and radahn", "malenia radahn", "radahn malenia", "malenia and general radahn", "general radahn and malenia", "radahn's sister", "radahn's brother", "malenia's sister", "malenia's brother", "malenia brother and sister", "radahn brother and sister"]
 src     = ["lore-note:figures.golden_lineage.half_siblings"]
 lexicon = ["Radahn", "Malenia", "Radagon", "Rennala", "Marika"]
 content = "base"
@@ -245,7 +259,7 @@ text    = "Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She wa
   [[entry.part]]
   id      = "why"
   audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour", "tie:lore.figures.golden_lineage.malenia"]
-  topics  = ["why did malenia", "malenia fight radahn", "malenia attack", "malenia come against", "malenia march"]
+  topics  = ["why did malenia", "malenia fight radahn", "malenia attack", "malenia come against", "malenia came against", "malenia march"]
   lexicon = ["Malenia", "Radahn"]
   text    = "Why Malenia came against Radahn was never made known."
   tales   = ["Some say she wanted his Great Rune.", "Some say she wanted a match for her blade."]   # B68
@@ -267,7 +281,8 @@ id      = "lore.figures.golden_lineage.shardbearers"
 audience = ["tie:lore.figures.golden_lineage.shardbearers"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["shardbearer", "great rune", "hunt next", "where next", "go next"]
+topics  = ["shardbearer", "great rune", "hunt next", "where next", "go next", "go after", "who next", "who is next",
+           "fight next", "face next"]
 see     = ["lore.powers.ring_and_runes.ring"]
 src     = ["lore-note:figures.golden_lineage.shardbearers"]
 lexicon = ["Hold", "Godrick", "Radahn", "Rykard", "Mount", "Gelmir", "Morgott", "Rennala"]

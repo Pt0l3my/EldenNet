@@ -1,0 +1,100 @@
+# rogier: four of the hundred plain questions, and one turn of phrase (docs/lore/reviews/B240 on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b240-plain-rogier"
+persona = "rogier"
+overrides = "pilot-overrides"
+mock = "b240-plain-rogier.mock.toml"
+
+[world]
+param = 81413
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v29_castle"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "If that thing kills me, where do I wake?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["wakes again after death, beside the grace where they last rested"]
+
+[[step]]
+do = "say"
+text = "Who was Godfrey's lion?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Serosh was Godfrey's counsellor, a golden lion"]
+
+[[step]]
+do = "say"
+text = "How long has the war lasted?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["The war of the Shattering ended long ago"]
+
+[[step]]
+do = "say"
+text = "Why were my people banished?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["Why grace was taken from the Tarnished's forebears"]
+
+[[step]]
+do = "say"
+text = "When I fall asleep I dream of her."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_lacks = ["Folk do not like it"]

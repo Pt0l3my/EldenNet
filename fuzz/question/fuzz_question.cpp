@@ -62,6 +62,7 @@ class Talk {
     const std::uint32_t kinds = in_.byte();
     kind_ = kinds % 2 == 1;
     boxed_ = kind_ && kinds / 2 % 3 == 2;  // this game puts a question of yes or no into a list's window
+    again_ = kinds / 6 % 2 == 1;
     const std::uint32_t n = 1 + in_.below(6);
     for (std::uint32_t i = 0; i < n; ++i) {
       List l;
@@ -144,7 +145,9 @@ class Talk {
 
   void look() {
     now_ += 100;
+    s_.mono_ms = now_;
     q_.look(s_, now_);
+    if (again_) q_.look(s_, now_ + 1);  // the engine's thread has one snapshot for several of its wakes
     q_.lists(told_lists_, whole_, as_of_, now_);
     if (q_.waits() && !in_.one_in(4)) read();
     check();
@@ -206,6 +209,17 @@ class Talk {
     s_.ui.talk_choice = Ui::kNoEntry;
     ++s_.ui.talk_window_number;
     since_ = now_ + 100;
+    if (lines.count > 1 && in_.one_in(6)) {  // seen before all its lines are there, and perhaps before its kind is read
+      (box ? s_.ui.talk_question : s_.ui.talk_list)->count = static_cast<std::uint8_t>(1 + in_.below(lines.count - 1u));
+      const auto kind = s_.ui.talk_kind;
+      if (in_.one_in(4)) s_.ui.talk_kind.reset();
+      filling_ = true;
+      for (std::uint32_t looks = 1 + in_.below(3); looks != 0; --looks) look();
+      filling_ = false;
+      (box ? s_.ui.talk_question : s_.ui.talk_list) = lines;
+      s_.ui.talk_kind = kind;
+      look();
+    }
     for (std::uint32_t looks = in_.below(5); looks != 0; --looks) look();
   }
 
@@ -249,11 +263,11 @@ class Talk {
     const bool in_list = now->list || (s_.ui.talk_kind ? s_.ui.talk_kind == Ui::Window::List : !s_.ui.talk_question);
     const auto& lines = in_list ? s_.ui.talk_list : s_.ui.talk_question;
     if (now->answers.size() != lines->count) fail("not as many as its lines");
-    if (now->whole && boxed_ && lists_[*at_].box) fail("certain, in a window where none was ever seen");
+    if (now->whole && boxed_ && lists_[*at_].box && !filling_) fail("certain, in a window where none was ever seen");
     std::vector<std::int64_t> numbers;
     for (const OpenQuestion::Answer& a : now->answers) numbers.push_back(a.number);
     const bool right = numbers == screen_ && now->list != lists_[*at_].box;
-    if (right || !marked_) return;
+    if (right || !marked_ || filling_) return;  // with too few lines nobody can tell
     if (now->whole) fail("certain, and not the one on the screen");
     if (by_script_ && !left_out_ && !boxed_) fail("not the one on the screen, though the talk went as its script says");
   }
@@ -267,6 +281,7 @@ class Talk {
   std::vector<std::int64_t> screen_;
   std::optional<std::pair<std::size_t, std::int64_t>> before_;  // the one before it, and what was chosen
   bool marked_ = false, kind_ = false, boxed_ = false, whole_ = true, by_script_ = true, left_out_ = false;
+  bool filling_ = false, again_ = false;
   std::uint64_t now_ = 1'000, as_of_ = 0, since_ = 0;
 };
 

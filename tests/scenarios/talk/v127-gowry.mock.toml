@@ -1,0 +1,23 @@
+# The replies of v127-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Not at all. It was good land once."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There was a battle here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "None was greater."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

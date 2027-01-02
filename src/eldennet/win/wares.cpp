@@ -3,9 +3,13 @@
 // reader beside the game, which makes their pictures (talk_scripts.hpp; its process is game_lines.cpp's), and the screen
 // beside the merchant, which overlay_goods gives what wares_tick hands out.
 //
-// - Nothing is asked of the game before somebody at hand has a shop, and nothing is bought here.
+// - Nothing is asked of the game before somebody at hand has a shop, or buys from the player, and nothing is bought or
+//   sold here.
+// - The player's own goods (own_goods.hpp; the owner, 2027-01-01) stand in a shop's place when they are asked for. What the
+//   player carries is read from the game's own list, over the same rings.
 // - The goods are put in the game's own order where it can be told that they can (wares_order.hpp).
-// - A probe build shows one shop by itself for a test, ELDENNET_TEST_WARES="first,last,ms", once the reader is open.
+// - A probe build shows one shop by itself for a test, ELDENNET_TEST_WARES="first,last,ms", once the reader is open;
+//   with 0 for both, the player's own goods.
 // - Names, words and pictures are the game's: in memory alone, gone when the shop closes, never in a log. The log has
 //   counts alone: which shop it was isn't told either.
 #include <algorithm>
@@ -17,6 +21,7 @@
 
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/own_goods.hpp"
 #include "en/shell/wares_order.hpp"
 
 namespace eldennet {
@@ -43,12 +48,22 @@ constinit bool g_body = false;       // the screen has a list of ours
 constinit WaresOrder* g_order = nullptr;  // never destroyed
 constinit bool g_order_over = false;
 constinit Wares::Kinds g_ordered{};  // the kinds whose goods can be put in the game's order
+constinit Wares::Kinds g_valued{};   // those whose sums are known to be ones
+// What the player carries, from when somebody at hand buys from them: T6's alone, never destroyed.
+struct Own {
+  en::shell::OwnList list;
+  en::shell::OwnGoods goods;
+  std::optional<en::shell::OwnGoods::News> news;  // the newest, for the screen whenever it opens
+  bool given = false;                             // the screen that is open has it
+};
+constinit Own* g_own = nullptr;
 
 void write(const Wares::Note& n) {
   Line l("wares");
   l.word("what", n.what).num("asked", n.asked).num("rows", n.rows).num("held", n.held)
       .num("unsure", n.unsure).num("nameless", n.nameless).num("strange", n.strange).num("flagged", n.flagged)
-      .num("finite", n.finite).num("odd", n.odd).num("bare", n.bare).num("icons", n.icons);
+      .num("finite", n.finite).num("odd", n.odd).num("bare", n.bare).num("icons", n.icons).num("sells", n.sells)
+      .num("dear", n.dear);
   for (std::size_t k = 0; k < std::size(n.things); ++k) {
     constexpr std::string_view kNames[] = {"goods", "weapons", "armour", "talismans", "ashes", "unknown"};
     static_assert(std::size(kNames) == std::size(Wares::Note{}.things));
@@ -80,6 +95,21 @@ void write_tables(const Shell& s) {
   log(l, seen.state == Seen::State::Off ? LogLevel::Warn : LogLevel::Info);
 }
 
+void write(const en::shell::OwnList::Note& n) {
+  Line l("wares");
+  l.word("what", n.read ? "list" : "no_list");
+  if (n.miss != en::proto::OwnMiss::None) l.word("why", to_string(n.miss));
+  l.num("things", n.things).num("lost", n.lost).num("ms", n.ms);
+  log(l, n.read ? LogLevel::Info : LogLevel::Warn);
+}
+
+void write(const en::shell::OwnGoods::Note& n) {
+  log(Line("wares").word("what", "own").num("carried", n.carried).num("held", n.held).num("unread", n.unread)
+          .num("nameless", n.nameless).num("kept", n.kept).num("unsummed", n.unsummed).num("twice", n.twice)
+          .num("worn", n.worn).num("may_be_worn", n.may_be_worn).num("stronger", n.stronger).num("by_hand", n.by_hand)
+          .num("asked", n.asked).num("ms", n.ms));
+}
+
 void write_pictures(en::shell::TalkScripts& reader) {
   if (const auto n = reader.take_picture_count()) {
     log(Line("wares").word("what", "pictures").num("drawn", n->drawn).num("blank", n->blank).num("missing", n->missing)
@@ -93,6 +123,12 @@ void write(const WaresOrder::Note& n) {
       .flag("holds", n.holds).num("rows", n.rows).num("held", n.held).num("numbers", n.numbers).num("sorts", n.sorts)
       .num("runs", n.runs).num("chance", n.chance).num("back", n.back);
   log(l);
+}
+
+void write(const WaresOrder::Worth& w) {
+  log(Line("wares").word("what", "worth").word("of", kKinds[static_cast<std::size_t>(w.thing)]).num("place", w.place)
+          .flag("own", w.own).flag("holds", w.holds).num("rows", w.rows).num("none", w.none).num("zero", w.zero)
+          .num("some", w.some).num("odd", w.odd).num("sums", w.sums).num("round", w.round));
 }
 
 void write(const WaresOrder::Apart& a) {
@@ -116,16 +152,58 @@ void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
   if (g_order == nullptr) {
     const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
     if (task == nullptr) return;
-    g_order = new WaresOrder(task->backend().ware_orders(), kSearch);
+    const auto& backend = task->backend();
+    g_order = new WaresOrder(backend.ware_places("order"), kSearch, backend.ware_places("sell"));
   }
   for (const en::proto::WaresTold& t : tolds) g_order->told(t);
   if (s.wares_asks.size() != 0) return;  // a shop's question goes first
   g_order_over = g_order->step();
   if (auto a = g_order->ask()) (void)s.wares_asks.try_push(*a);
   for (const en::proto::ItemKind k : g_order->held()) g_ordered[static_cast<std::size_t>(k)] = true;
+  for (const en::proto::ItemKind k : g_order->valued()) g_valued[static_cast<std::size_t>(k)] = true;
+  for (const auto& w : g_order->worths()) write(w);
   for (const auto& n : g_order->notes()) write(n);
   for (const auto& a : g_order->aparts()) write(a);
   if (const auto a = g_order->across()) write(*a);
+}
+
+// The player's own goods: read while `open`, and on the screen `w`, which is theirs then, while `shown`.
+void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds, bool open, bool shown, std::uint64_t now) {
+  if (!open) {
+    if (g_own == nullptr) return;
+    g_own->list.close();
+    g_own->goods.close();
+    g_own->news.reset();
+    return;
+  }
+  if (g_own == nullptr) g_own = new Own;
+  Own& own = *g_own;
+  own.list.open(now);
+  own.list.shown(shown);
+  own.goods.open(now);
+  own.goods.valued(g_valued, now);
+  for (const en::proto::WaresTold& told : tolds) {
+    own.list.told(told, now);
+    own.goods.told(told, now);
+  }
+  own.list.tick(now);
+  own.goods.tick(now);
+  if (auto all = own.list.list()) own.goods.carried(std::move(*all), now);
+  if (const auto n = own.list.note()) write(*n);
+  if (const auto n = own.goods.note()) write(*n);
+  // One that finds no room is late, and asked again.
+  if (auto ask = own.list.ask()) (void)s.wares_asks.try_push(*ask);
+  if (auto ask = own.goods.ask()) (void)s.wares_asks.try_push(*ask);
+  if (auto news = own.goods.news()) {
+    own.news = std::move(news);
+    own.given = false;
+  }
+  if (!w.is_open() || !w.is_own()) {
+    own.given = false;
+    return;
+  }
+  if (own.news && !std::exchange(own.given, true)) w.own(own.news->goods, own.news->carried, own.news->whole, now);
+  if (!own.news && own.list.unread()) w.own_unread(now);
 }
 
 #if EN_PROBE
@@ -155,7 +233,7 @@ void census_step(Shell& s, en::shell::TalkScripts& reader, const std::vector<en:
   if (!c.census) {
     const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
     if (task == nullptr) return;
-    c.census.emplace(task->backend().ware_icons());
+    c.census.emplace(task->backend().ware_places("icon"));
   }
   c.over = c.census->step();
   if (auto a = c.census->ask()) (void)s.wares_asks.try_push(*a);
@@ -164,14 +242,16 @@ void census_step(Shell& s, en::shell::TalkScripts& reader, const std::vector<en:
 }
 
 // The tests' own shop: open while in the world, and shown for some seconds from when its pictures can be made.
-void test_shop(Wares& w, const en::shell::TalkScripts* reader, std::uint64_t now) {
+// `own`: it is the player's own goods.
+void test_shop(Wares& w, const en::shell::TalkScripts* reader, std::uint64_t now, bool& own) {
   static constinit std::uint64_t from = 0;
   static constinit unsigned first = 0, last = 0, ms = 0;
+  own = ms != 0 && last == 0;
   if (from != 0) {
     if (now - from >= ms) w.show(false, now);
     return;
   }
-  if (last == 0) {
+  if (ms == 0) {
     wchar_t wide[64];
     const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_WARES", wide, static_cast<DWORD>(std::size(wide)));
     if (n == 0 || n >= std::size(wide)) return;
@@ -185,7 +265,12 @@ void test_shop(Wares& w, const en::shell::TalkScripts* reader, std::uint64_t now
       at = past + 1;  // the comma
     }
   }
-  w.open(first, last, "A test's shop", now);
+  own = last == 0;
+  if (own) {
+    w.open_own({}, now);
+  } else {
+    w.open(first, last, "A test's shop", now);
+  }
   if (reader == nullptr || !reader->open()) return;
   w.show(true, now);
   from = now;
@@ -218,21 +303,30 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     const bool wanted = in_world && person != nullptr && person->open;
     std::optional<en::shell::ShopRows> shop = wanted ? rows_shop(person->open) : std::nullopt;
     const bool shown = shop.has_value();
-    if (!shop && in_world) shop = rows_shop();
-    if (shop && g_wares == nullptr) g_wares = new Wares;
+    bool own = wanted && !shown && rows_sell(person->open);  // theirs to see
+    const bool sells = own || (in_world && rows_sell());
+    if (!shop && !own && in_world) shop = rows_shop();
+    if ((shop || sells) && g_wares == nullptr) g_wares = new Wares;
     if (g_wares == nullptr) return;
     Wares& w = *g_wares;
     w.ordered(g_ordered);
     if (shop) {
       w.open(shop->first, shop->last, person != nullptr ? person->name : std::string(), now);
       w.show(shown, now);
+    } else if (own) {
+      w.open_own({}, now);
+      w.show(true, now);
     } else if (g_open || !in_world) {
       w.close(now);
     }
-    g_open = shop.has_value();
+    g_open = shop || own;
 #if EN_PROBE
-    if (in_world) test_shop(w, reader, now);
+    bool test = false;
+    if (in_world) test_shop(w, reader, now, test);
+    own = own || test;
 #endif
+    // A merchant's goods are read first, where the same person has both.
+    own_step(s, w, tolds, own || (sells && (!shop || w.known())), own, now);
     if (snapshot != nullptr) {
       w.held(snapshot->player ? std::optional(snapshot->player->runes_held) : std::nullopt);
     }

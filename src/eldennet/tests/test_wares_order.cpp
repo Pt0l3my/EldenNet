@@ -5,6 +5,7 @@
 #include <array>
 #include <cstring>
 #include <functional>
+#include <optional>
 #include <random>
 #include <vector>
 
@@ -27,8 +28,13 @@ struct Thing {
 };
 using Table = std::function<Thing(std::uint32_t)>;  // of the row's place, from 0
 
-// Rows of 24 bytes: the row's own number at 0, `order` at 4, its double at 8, a price at 12, and `mark` at 16.
+// Rows of 24 bytes: the row's own number at 0, `order` at 4, its double at 8, a price at 12, `mark` at 16, and at 20 what
+// it sells for.
 struct Game {
+  std::function<std::int32_t(std::uint32_t)> sells;
+  bool told_sells = true;  // else its bytes alone have it
+  std::vector<ItemKind> valued;
+  std::vector<WaresOrder::Worth> worths;
   std::array<Table, proto::kItemKinds> tables;
   std::function<std::uint32_t(std::uint32_t)> told_order;  // else the table's
   std::uint32_t rows = kOrderRows;
@@ -44,6 +50,8 @@ struct Game {
       for (const Note& n : o.notes()) notes.push_back(n);
       for (const ItemKind k : o.held()) held.push_back(k);
       for (const auto& a : o.aparts()) aparts.push_back(a);
+      for (const ItemKind k : o.valued()) valued.push_back(k);
+      for (const auto& w : o.worths()) worths.push_back(w);
       if (auto a = o.across()) across = std::move(a);
       if (through) return;
       const auto a = o.ask();
@@ -73,6 +81,8 @@ struct Game {
       put(8, 2 * x.order);
       put(12, 50 + i * 37 % 64);
       put(16, x.mark);
+      if (sells) put(20, static_cast<std::uint32_t>(sells(i)));
+      if (sells && told_sells) t.sell = sells(i);
       o.told(t);
     }
     t = {};
@@ -287,12 +297,108 @@ TEST_CASE("wares order: each kind by itself, and then whether one number goes ac
   }
 }
 
+TEST_CASE("wares order: a place that can hold what things sell for, told for a kind with no number to sort by too") {
+  Game g;
+  g.tables[4] = [](std::uint32_t i) { return Thing{0, i % 8}; };
+  g.sells = [](std::uint32_t i) { return std::array{100, 500, -1, 100, 0, 1000, 25, 100}[i % 8]; };
+  WaresOrder o({}, false, only(ItemKind::Ash, 20));
+  g.run(o);
+  REQUIRE(g.asks.size() == 1);
+  CHECK(g.asks[0].thing == ItemKind::Ash);
+  CHECK(g.valued == std::vector{ItemKind::Ash});
+  CHECK(g.worths == std::vector<WaresOrder::Worth>{{.thing = ItemKind::Ash, .place = 20, .own = true, .rows = 64, .none = 8,
+                                                    .zero = 8, .some = 48, .odd = 0, .sums = 4, .round = 40, .holds = true}});
+  CHECK(g.notes.empty());
+  CHECK(g.held.empty());
+  CHECK_FALSE(g.across);
+}
+
+TEST_CASE("wares order: what can't be what things sell for, and the place that can, where it is looked for") {
+  Game g;
+  g.tables[0] = sorted;
+  std::uint32_t found = 0;
+  SUBCASE("a number that names each thing") {
+    g.sells = [](std::uint32_t i) { return static_cast<std::int32_t>(1000 + 10 * i); };
+  }
+  SUBCASE("one that is no sum at all, a fraction's bits say") {
+    g.sells = [](std::uint32_t i) { return i == 40 ? 0x3F80'0000 : 100 * static_cast<std::int32_t>(1 + i % 3); };
+  }
+  SUBCASE("below the mark for none") {
+    g.sells = [](std::uint32_t i) { return i == 40 ? -2 : 100 * static_cast<std::int32_t>(1 + i % 3); };
+  }
+  SUBCASE("hardly any has one") {
+    g.sells = [](std::uint32_t i) { return i % 8 == 0 ? 100 : -1; };
+  }
+  SUBCASE("none is round") {
+    g.sells = [](std::uint32_t i) { return 101 + static_cast<std::int32_t>(i % 3); };
+  }
+  SUBCASE("it is one and the same") {
+    g.sells = [](std::uint32_t) { return 100; };
+  }
+  SUBCASE("too few rows") {
+    g.sells = [](std::uint32_t i) { return 100 * static_cast<std::int32_t>(1 + i % 3); };
+    g.rows = kOrderLeast - 1;
+  }
+  SUBCASE("it isn't read, but stands elsewhere in the row") {
+    // The layout's place has nothing; the bytes at 20 have the sums.
+    g.sells = [](std::uint32_t i) { return 100 * static_cast<std::int32_t>(1 + i % 3); };
+    g.told_sells = false;
+    found = 1;
+  }
+  WaresOrder o(only(ItemKind::Goods), true, only(ItemKind::Goods, found == 0 ? 20 : 16));
+  g.run(o);
+  REQUIRE(g.worths.size() == 1 + found);
+  CHECK(g.worths[0].own);
+  if (found == 0) {
+    CHECK_FALSE(g.worths[0].holds);
+    CHECK(g.valued.empty());
+  } else {
+    CHECK_FALSE(g.worths[1].own);
+    CHECK(g.worths[1].holds);
+    CHECK(g.worths[1].place == 20);
+    CHECK(g.worths[1].sums == 3);
+  }
+  // It has nothing to do with the order.
+  CHECK(g.held == (g.rows < kOrderLeast ? std::vector<ItemKind>{} : std::vector{ItemKind::Goods}));
+}
+
+// As the talismans were in play: nearly each a sort of its own, and the few that belong together side by side.
+TEST_CASE("wares order: where nearly every thing is a sort of its own, those of one sort side by side say it") {
+  Game g;
+  std::uint32_t pairs = 6;
+  bool apart = false, held = true;
+  SUBCASE("six that are two of a kind") {}
+  SUBCASE("too few of them to tell") {
+    pairs = 3;
+    held = false;
+  }
+  SUBCASE("one pair stands apart") {
+    apart = true;
+    held = false;
+  }
+  g.rows = 79;
+  // The table has the two of a sort one after the other; by the number the sorts go the other way round.
+  g.tables[3] = [&](std::uint32_t i) {
+    const std::uint32_t sort = i < 2 * pairs ? i / 2 : i - pairs;
+    return Thing{apart && i == 1 ? 5 : 10 * (100 - sort) + i % 2, sort};
+  };
+  WaresOrder o(only(ItemKind::Talisman), false);
+  g.run(o);
+  REQUIRE(g.notes.size() == 1);
+  CHECK(g.notes[0].sorts == 79 - pairs);
+  CHECK(g.notes[0].runs == 79 - pairs + (apart ? 1 : 0));
+  CHECK(g.notes[0].chance == 79);
+  CHECK(g.notes[0].holds == held);
+  CHECK(g.held.size() == (held ? 1 : 0));
+}
+
 TEST_CASE("wares order: numbers by chance are never taken for an order") {
   std::mt19937 engine(20270101);
   const auto rng = [&] { return static_cast<std::uint32_t>(engine()); };
   std::uint32_t taken = 0, kept = 0;
   for (int round = 0; round < 2'000; ++round) {
-    const std::uint32_t sorts = 2 + rng() % 20;
+    const bool many = round % 4 == 3;  // sorts, so that only a few things belong together
+    const std::uint32_t sorts = many ? 40 + rng() % 200 : 2 + rng() % 20;
     std::vector<Thing> things;
     for (std::uint32_t i = 0; i < kOrderRows; ++i) things.push_back({1 + rng() % 100'000, rng() % sorts});
     Game g;
@@ -300,6 +406,7 @@ TEST_CASE("wares order: numbers by chance are never taken for an order") {
     WaresOrder by_chance(only(ItemKind::Goods), false);
     g.run(by_chance);
     taken += static_cast<std::uint32_t>(g.held.size());
+    if (many) continue;
     // And the same things once their numbers go by their sort, each in two places, but for one in sixteen.
     for (Thing& x : things) {
       if (rng() % 16 != 0) x.order = 1'000'000 * (1 + (x.group + 20 * (x.order % 2)) * 7 % 41) + x.order;
@@ -311,6 +418,6 @@ TEST_CASE("wares order: numbers by chance are never taken for an order") {
     kept += static_cast<std::uint32_t>(h.held.size());
   }
   CHECK(taken == 0);
-  MESSAGE("taken by their sort: " << kept << " of 2000");
-  CHECK(kept > 1'900);
+  MESSAGE("taken by their sort: " << kept << " of 1500");
+  CHECK(kept > 1'425);
 }

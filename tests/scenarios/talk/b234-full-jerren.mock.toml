@@ -1,0 +1,33 @@
+# The replies of b234-full-jerren.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A fight, and a fine one. We light the candles and call the champions, and every one of them rides out against the strongest general who ever lived."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "For his honour. He's been eaten hollow by the rot, and there's nothing left of him but his strength. A warrior ought to die in battle, and not like a dog."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He'd have asked, if he'd had a tongue left to ask with. I served him, and I knew him. That'll have to do."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A woman with a blade for an arm, who never lost a fight in her life. She didn't lose that one either. She let the rot bloom, and it took the whole land with it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Carried off north, by one of her own knights, or so they say. I saw the flower open from the castle wall and I've never looked at one since."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think about that. Ask me again when the fire is lit."
+first_token_ms = 600
+chunk_ms = 40

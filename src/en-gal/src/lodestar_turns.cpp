@@ -1571,7 +1571,9 @@ void TurnSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
   }
 }
 
-std::uint32_t TurnSeek::stage() const noexcept { return impl_->reached.load(std::memory_order_acquire); }
+std::uint32_t TurnSeek::stage() const noexcept {
+  return impl_->o.stage_from + impl_->reached.load(std::memory_order_acquire);
+}
 
 TurnsFound TurnSeek::found() const {
   const std::lock_guard lock(impl_->mutex);

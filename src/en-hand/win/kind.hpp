@@ -1,6 +1,6 @@
-// What the kinds of eldennet-hand.dll share (hand.hpp): the game's memory, one lock round everything, and the file's own
-// thread, which looks at what they hold (dll.cpp). Each kind is a source of its own beside this one, in the file only
-// where the build chose it (EN_HAND_LINES, EN_HAND_TURN).
+// What the kinds of eldennet-hand.dll share (hand.hpp): the game's memory, the lock under which the callers and the
+// file's own thread leave each other copies, and that thread, which alone looks and writes (dll.cpp). Each kind is a
+// source of its own beside this one, in the file only where the build chose it (EN_HAND_LINES, EN_HAND_TURN).
 #pragma once
 
 #include <windows.h>
@@ -13,7 +13,7 @@
 namespace en::hand {
 
 struct Shared {
-  ledger::Process memory;
+  ledger::Process memory;  // the thread's alone
   SRWLOCK lock = SRWLOCK_INIT;
   HANDLE wake = nullptr;  // set after a call that made something to look at
   std::int64_t per_second = 1;
@@ -39,10 +39,9 @@ class Held {
 
 // Called under the lock, all but `work`.
 struct Kind {
-  // Its look at what it holds: in how many ms the next one is due, and INFINITE while it holds nothing. `work` in place
-  // of `tick` where the caller's frame is not to wait for it: under no lock, which it takes itself for what the two
-  // sides share, and never while it looks at the game's memory.
-  DWORD (*tick)(std::uint64_t now_us) noexcept = nullptr;
+  // The orders carried out, and a look at what it holds: in how many ms the next one is due, 0 for at once, and INFINITE
+  // while it holds nothing. Under no lock, which it takes itself for what the two sides share, and never while it looks
+  // at the game's memory: the caller is the game's own frame.
   DWORD (*work)(std::uint64_t now_us) noexcept = nullptr;
   void (*heard)(std::uint64_t now_us) noexcept = nullptr;
   void (*stop)(std::uint64_t now_us) noexcept = nullptr;

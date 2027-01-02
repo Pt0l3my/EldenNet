@@ -2287,6 +2287,48 @@ case("launcher-eldennet-followed", LGAME + ["--dll", "{eldennetdll}", "--console
      check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_followed(r),
      what="characters the game's near list leaves out, followed by their handles: the fallen foe, one on the set of the "
           "summoned and one called to the fight stand in the snapshots, marked, each once (K767.2, K771)")
+
+
+def check_invader(r):
+    """The recording's snapshots of one who invades (--near-visit): nobody while the body is switched off, then told in
+    every snapshot and once in each, from the coming past the fall to the going home, by one and the same handle;
+    followed for as long as the near list hasn't them, and of the type the game gives them."""
+    failures = []
+    files = [f for f in en_recordings(r) if f.endswith(".jsonl")]
+    need(len(files) == 1, "%d recordings" % len(files), failures)
+    told = []  # of each snapshot with a player: what it has of them
+    for path in files:
+        with open(path, encoding="utf-8") as f:
+            snaps = [d for d in (json.loads(l) for l in f if l.strip()) if d["k"] == "snap"]
+        told += [[c for c in d["chars"] if c["param"] == 81100] for d in snaps if d.get("chars")]
+    need(all(len(t) < 2 for t in told), "they stand twice in a snapshot", failures)
+    first = next((n for n, t in enumerate(told) if t), len(told))
+    seen = told[first:]
+    need(first >= 50 and len(seen) >= 200, "%d snapshots before them and %d with them" % (first, len(seen)), failures)
+    gaps = [n for n, t in enumerate(seen) if not t]
+    need(len(gaps) == 0, "missing in %d snapshots after their coming: %s" % (len(gaps), gaps[:5]), failures)
+    them = [t[0] for t in seen if t]
+    need(len({c["handle"] for c in them}) == 1, "they went by %d handles" % len({c["handle"] for c in them}), failures)
+    stages = []
+    for c in them:
+        stage = (c["kind"], bool(c["dead"]), bool(c.get("followed")))
+        if not stages or stages[-1] != stage:
+            stages.append(stage)
+    print("before them %d, with them %d, stages %s" % (first, len(seen), stages))
+    # (The fifth of a second between the going home and the near list may fall between two snapshots.)
+    need([s for s in stages if s != (9, True, True)] == [(21, False, True), (21, True, True), (9, True, False)],
+         "the stages: %s" % stages, failures)
+    return failures
+
+
+case("launcher-eldennet-invader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--sets", "2", "--actors", "8", "--near-apart", "1", "--near-visit", "10,24,28", "--press-pause-at", "300",
+          frames=2400),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
+     prepare=install_eldennet(EN_RECORD, gal_change=chr_sets_confirmed),
+     check=lambda r: check_en_ready("world")(r) + check_recordings(20)(r) + check_invader(r),
+     what="one who invades, whom the game's near list never has: told from the coming on, past the fall, until they "
+          "are back at home, once a snapshot and by one handle (K1491, round 72)")
 case("launcher-eldennet-late", LGAME + ["--dll", "{eldennetdll}", "--console", "--inject-at", "title",
                                         "--title-wait", "1"] + game("--stay-title", frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
@@ -4735,8 +4777,10 @@ TALK_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2460"
 # channel, which the fake game's ground (16, 40, 32) and the box's are far from.
 TALK_PAGE_PROBE = "144,362,816,432,232,226,208,72"
 # The box's input row (proposal 0012 §3.1: 0.46 W, attached to the bottom edge, 147 px tall at this scale; its input
-# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words, which are within 72 too.
-TALK_BOX_PROBE = "262,499,698,521,232,226,208,72"
+# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words. In 540 lines the box's
+# letters are small enough for GraceUI's smaller face, whose thin strokes stay darker than the ink: within 72 stands the
+# caret alone, within 130 the words, and the box's ground is further off still.
+TALK_BOX_PROBE = "262,499,698,521,232,226,208,130"
 # The box kept open after a line is sent (chat.stay), so that a case can send another, or close it itself; as shipped it
 # goes with the line, which the case talk-goes holds.
 STAYS = "chat = { stay = true }\n"
@@ -6711,7 +6755,7 @@ rows = 40
 row_size = 0x40
 type_mark = 0xF09D9A79
 status = "confirmed"
-fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" } }
+fields = { icon = { off = 0x30, ty = "u16" }, group = { off = 0x3E, ty = "u8" }, order = { off = 0x20, ty = "i32" }, sell = { off = 0x14, ty = "i32" } }
 '''
 SHOP_WORDS = ("kettle", "storm lantern", "almanac", "letter", "loaf", "parcel", "tongue", "harbours", "ferries")
 
@@ -6735,9 +6779,10 @@ def check_wares(r):
     # Eight rows: one whose flag isn't set, one that is sold, and two with no name to tell (one of no kind that is known).
     need(len(goods) == 1 and {k: goods[0].get(k) for k in
                               ("asked", "rows", "held", "unsure", "nameless", "strange", "flagged", "finite", "odd", "icons",
-                               "goods", "unknown")} ==
+                               "sells", "dear", "goods", "unknown")} ==
          {"asked": "8", "rows": "8", "held": "4", "unsure": "0", "nameless": "2", "strange": "1",
-          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "goods": "7", "unknown": "1"}, "the shop: %s" % goods, failures)
+          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "sells": "5", "dear": "0", "goods": "7", "unknown": "1"},
+         "the shop: %s" % goods, failures)
     shown = [e for e in told if e.get("what") == "shown"]
     need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
          "what there was to see: %s" % shown, failures)
@@ -6765,6 +6810,63 @@ case("launcher-eldennet-graceui-wares", LGAME + ["--dll", "{eldennetdll}", "--co
           "pictures made by the devkit's reader beside it; in the log counts alone")
 
 
+# And the player's own goods in a shop's place (own_goods.hpp; the owner's word of 2027-01-01): the list behind the sheet read
+# whole, what its things are and sell for, and the grid on the screen; then one thing less, seen while it is open.
+SACK_SHEET = SHOP_SHEET + '''
+[wares.own]
+list = 0x418
+len = 0x414
+used = 0x420
+step = 24
+one = 0
+thing = 4
+many = 8
+kinds = [4, 0, 1, 2, 8]
+status = "lead"
+'''
+
+
+def install_wares_own(paths):
+    install_talk_reader(paths)
+    devkit_games(paths)
+    with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+        f.write(SACK_SHEET)
+
+
+def check_wares_own(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    told = r.events("ELDENNET", "wares")
+    print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    lists = [e for e in told if e.get("what") in ("list", "no_list")]
+    need([(e["what"], e.get("things"), e.get("lost")) for e in lists] == [("list", "9", "0")], "the list: %s" % lists, failures)
+    # Six are shown; one of the goods is a thing of the story's and stays out, one has no name, and of the weapon nothing
+    # is known (the fake game has no table of weapons).
+    own = [e for e in told if e.get("what") == "own"]
+    need([tuple(e.get(k) for k in ("carried", "held", "kept", "nameless", "unread")) for e in own] ==
+         [("9", "6", "1", "1", "1"), ("8", "5", "1", "1", "1")], "the player's own: %s" % own, failures)
+    shown = [e for e in told if e.get("what") == "shown"]
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "4"),
+         "what there was to see: %s" % shown, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+    need(not any(w in text for w in SHOP_WORDS), "the log holds a word of theirs", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares-own", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--wide-sheet", "--prompt", "--offer", "--talk-lines",
+          "--talk-record", "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1], "--shop",
+          "--sack", "35", frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}",
+              ELDENNET_TEST_WARES="0,0,20000"), timeout=240,
+     prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_wares_own), check=check_wares_own,
+     what="The player's own goods (the owner's word of 2027-01-01): their list read from the fake game, what each is and sells "
+          "for, as a grid with pictures; and one thing less, seen while it is open")
+
+
 # Whether the goods can be put in the game's own order (wares_order.hpp): found out in the world by itself, before anybody has
 # a shop, and with no screen for it. Of the forty goods a number puts the sorts together, which the layout names; a build that
 # looks for other places finds none that holds as well.
@@ -6782,6 +6884,12 @@ def check_wares_order(r):
                                                               "runs")} ==
          {"of": "goods", "place": "32", "own": "1", "holds": "1", "rows": "40", "held": "40", "numbers": "40", "sorts": "8",
           "runs": "9"}, "the goods' order: %s" % orders, failures)
+    # And the place of what they sell for can hold that; no other can.
+    worths = [{k: v for k, v in e.items() if k not in ("t", "what")} for e in told if e.get("what") == "worth"]
+    need(len(worths) == 1 and {k: worths[0].get(k) for k in ("of", "place", "own", "holds", "rows", "none", "zero", "some", "odd",
+                                                              "sums", "round")} ==
+         {"of": "goods", "place": "20", "own": "1", "holds": "1", "rows": "40", "none": "5", "zero": "5", "some": "30", "odd": "0",
+          "sums": "4", "round": "25"}, "what the goods sell for: %s" % worths, failures)
     across = [e for e in told if e.get("what") == "across"]
     need(len(across) == 1 and (across[0].get("kinds"), across[0].get("rows")) == ("1", "40"), "across: %s" % across, failures)
     need(not any(e.get("what") == "goods" for e in told), "a shop was read", failures)
@@ -6800,25 +6908,30 @@ case("launcher-eldennet-wares-order", LGAME + ["--dll", "{eldennetdll}", "--cons
 # with the input; Escape puts them away, the entries stand there again, and the talk goes on.
 WARES_ASK = [dict(entry=e, text=t, leads=l, **({"goods": [100, 107]} if l == "shop" else {}))
              for e, t, l in ((1, "See what the lamps are worth", "shop"), (2, "Ask after the drowned ford", "talk"))]
+SELL_ASK = [{"entry": 1, "text": "Part with something", "leads": "sell"}, WARES_ASK[1]]
 WARES_REPLY = ["Recall: nothing\n", "Look as long as you like. "]
 WARES_SETTINGS = TALK_SETTINGS.replace(STAYS, "")
 assert WARES_SETTINGS != TALK_SETTINGS
 
 
-def install_wares_beside(paths):
+def install_wares_beside(paths, asks=WARES_ASK, sheet=SHOP_SHEET):
     install_chatbox(paths)
     TALK_RUNS[paths["case"]].scripted = [list(WARES_REPLY)]
     with_shot_folder(paths)
     paths["rows"] = os.path.join(paths["case"], "rows.json")
     with open(paths["rows"], "w", encoding="utf-8") as f:
-        json.dump({"people": [{"row": 81100, "entries": WARES_ASK}]}, f)
+        json.dump({"people": [{"row": 81100, "entries": asks}]}, f)
     devkit_games(paths)
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
     with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
-        f.write(SHOP_SHEET)
+        f.write(sheet)
 
 
-def check_wares_beside(r, said=False):
+def install_wares_sell(paths):
+    install_wares_beside(paths, SELL_ASK, SACK_SHEET)
+
+
+def check_wares_beside(r, said=False, own=False):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
         server.close()
@@ -6828,17 +6941,27 @@ def check_wares_beside(r, said=False):
         need(step.get("ok") == "1", "the pointer on the shop's entry: %s" % step, failures)
     told = r.events("ELDENNET", "wares")
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
-    goods = [e for e in told if e.get("what") == "goods"]
-    need(goods and goods[0].get("held") == "4", "the shop, read ahead: %s" % goods, failures)
     shown = [e for e in told if e.get("what") == "shown"]
-    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
-         "what there was to see: %s" % shown, failures)
+    if own:
+        need([(e.get("things"), e.get("lost")) for e in told if e.get("what") == "list"] == [("9", "0")],
+             "the player's list, read ahead and once", failures)
+        held = [(e.get("carried"), e.get("held")) for e in told if e.get("what") == "own"]
+        need(held == [("9", "6")], "the player's own: %s" % held, failures)
+        need(not any(e.get("what") in ("goods", "no_list") for e in told), "a shop's goods, or no list", failures)
+        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("6", "2", "4"),
+             "what there was to see: %s" % shown, failures)
+    else:
+        goods = [e for e in told if e.get("what") == "goods"]
+        need(goods and goods[0].get("held") == "4", "the shop, read ahead: %s" % goods, failures)
+        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
+             "what there was to see: %s" % shown, failures)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
     print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
     for frame, held in (("1900", "1"), ("2000", "1"), ("2100", "0")):
         e = seen.get(frame, {})
         need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
-    need(shown and shown[0].get("turns") == "1", "the tabs turned to by E: %s" % shown, failures)
+    # The player's own are all of one kind here, so there is no tab to turn to.
+    need(shown and shown[0].get("turns") == ("0" if own else "1"), "the tabs turned to by E: %s" % shown, failures)
     closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
     need("escape" not in closes, "Escape was the goods' alone: %s" % closes, failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
@@ -6858,6 +6981,20 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_beside), check=check_wares_beside,
      what="A merchant's goods as a player comes to them (O285): their entry pressed in the chat box, then the goods with "
           "their pictures on the screen beside the merchant, with the input, until Escape")
+# And what the player has to sell, where an entry of theirs leads to that (the owner's word of 2027-01-01).
+case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--wide-sheet", "--sack", "600",
+          "--swap-size", "1920x1080", "--press-keys", "1500:b,1840:e,2040:escape",
+          "--cursor-once", "--pointer", "1600:hit:ask:0,1640:down,1644:up", "--hits-file", "{hits}",
+          "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
+          "--shot-dir", "{shotdir}", frames=2160),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_sell),
+     check=lambda r: check_wares_beside(r, own=True),
+     what="What the player has to sell, as they come to it: the merchant's entry for that pressed in the chat box, then "
+          "their own goods on the screen beside the merchant, with their pictures and with the input, until Escape")
 # And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
 case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
@@ -8018,7 +8155,7 @@ case("launcher-eldennet-graceui-talk-portrait-goes", LGAME + ["--dll", "{eldenne
 
 
 # The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
-VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,72"
+VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,130"
 
 case("launcher-eldennet-graceui-talk-visit", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-flag", "%d,15" % VISIT_FLAG,
@@ -8067,9 +8204,10 @@ case("launcher-eldennet-graceui-talk-after-fight", LGAME + ["--dll", "{eldennetd
 BARK_HIT = 1500
 BARK_REPORTS = "1440,1530,1560,1620,1700,1920"
 # The feed on the frame (960 by 540, a content scale of 0.5): from 0.03 W (29 px), its bottom at 0.70 H (378 px), its
-# lines EB Garamond at 10 px: the line's ink, #E8E2D0, within 72 a channel; the name's gold, #C8B27A, within 60 (the
-# ink is 86 from it in blue, the fake game's ground (16, 40, 32) far from both).
-BARK_INK_PROBE = "24,340,330,384,232,226,208,72"
+# lines EB Garamond at 10 px, in its smaller face: the line's ink, #E8E2D0, within 85 a channel, as far as it can go
+# before the gold counts as well; the name's gold, #C8B27A, within 60 (the ink is 86 from it in blue, the fake game's
+# ground (16, 40, 32) far from both).
+BARK_INK_PROBE = "24,340,330,384,232,226,208,85"
 BARK_GOLD_PROBE = "24,340,330,384,200,178,122,60"
 BARK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false }\n'
 BARK_GAME = ("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", str(BARK_HIT), "--grace-report", BARK_REPORTS,
@@ -11433,8 +11571,8 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
 # The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: in a
-# talk the list stands beside them without a key, turned to the player, while the box has the keyboard; closed, it goes
-# with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
+# talk the list stands beside them without a key, turned to the player, while the box has the keyboard and the screen the
+# pointer alone (held 2); closed, it goes with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
 # gone, and it stands again once that is closed.
 BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:n"
 BESIDE_MENU = "1900,1960"
@@ -11452,7 +11590,7 @@ def check_beside(r):
     need(sorted(seen, key=int) == list(talk + by_key), "a screen beside them at frames %s" % sorted(seen, key=int),
          failures)
     for frame, e in seen.items():
-        need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"),
              "the screen at %s: %s" % (frame, e), failures)
     # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
     # fades: by the key and in the talk it is there to be read in one of the pictures at least.
@@ -11482,6 +11620,52 @@ case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
      what="What a person can be asked, on a screen beside them in the world: in a talk, and by a key that shows it and "
           "puts it away, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own menu")
+# The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
+# the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
+# clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
+# The person stands still long before (--ring-stops): one who goes round has their screen on the other side between a look
+# at it and the click, or out of sight.
+BESIDE_MOUSE = "1560:hit:entry:1,1606:down,1610:up,1960:hit:entry:0,2006:down,2010:up"
+BESIDE_MOUSE_REPLIES = [["Recall: nothing\n", "It is still there, under the water."], ["Recall: nothing\n", "Look, then."]]
+
+
+def install_beside_mouse(paths):
+    install_asks(paths)
+    with_shot_folder(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(r) for r in BESIDE_MOUSE_REPLIES]
+
+
+def check_beside_mouse(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    steps = pointer_steps(r)
+    for frame in ("1560", "1960"):
+        need(steps.get(frame, {}).get("ok") == "1", "the pointer on an entry: %s" % steps.get(frame), failures)
+    chats = [(e.get("what"), e.get("frame")) for e in r.events("ELDENNET", "chat")]
+    print("the chat: %s" % chats)
+    need([w for w, _ in chats].count("page_shown") == 2, "two answers: %s" % chats, failures)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
+    for frame in ("1590", "1700", "1990"):  # held 2: the pointer alone, with no chat box and beside one, which has the rest
+        e = seen.get(frame, {})
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"), "the screen at %s: %s" % (frame, e), failures)
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
+    need([t for t, in kept] == ["(asked for something on their list)"] * 2, "what the journey keeps: %s" % kept, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "7", "--camera-follow", "--swap-size", "1920x1080",
+          "--press-keys", "1500:n,1940:b,2300:escape", "--cursor-once", "--pointer", BESIDE_MOUSE, "--hits-file", "{hits}",
+          "--grace-report", "1590,1700,1930,1990,2100,2360", "--shot-at", "1590,1700,1990,2100", "--shot-dir", "{shotdir}",
+          frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_mouse), check=check_beside_mouse,
+     what="An entry on the screen beside a person clicked with the mouse: without a chat box, and with it open")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
@@ -13858,7 +14042,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 57, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 58, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -14504,7 +14688,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -14639,7 +14823,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -14777,7 +14961,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -14911,7 +15095,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -15066,7 +15250,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -15205,7 +15389,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -15390,7 +15574,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -15559,7 +15743,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -15725,7 +15909,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -15943,7 +16127,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -16345,7 +16529,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -17119,6 +17303,7 @@ pairs = 0x2B0
 pairs_len = 0x2A0
 most = 64
 summoned = 0x71
+invaders = [20, 21]
 status = "lead"
 '''
 
@@ -17760,7 +17945,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 57,
+    need(d["report"] == "lodestar" and d["schema"] == 58,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -19695,7 +19880,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
+                "p78-buy": [1] * 13, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19775,8 +19961,10 @@ def check_read_job(file, more, gathered=None, also=()):
             want_files.add("lodestar-tape.bin")
         if parsed.get("seek", {}).get("points"):
             want_files.add("lodestar-points.bin")
-        if parsed.get("seek", {}).get("turns") or parsed.get("seek", {}).get("marker"):
+        marker = parsed.get("seek", {}).get("marker")
+        if parsed.get("seek", {}).get("turns") or marker:
             want_files.add("lodestar-turns.bin")
+        want_files |= {"lodestar-turns-%d.bin" % (i + 1) for i in range(1, len(marker) if isinstance(marker, list) else 0)}
         # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
         if 2 in want_gathered:
             want_files.add("notes.txt")
@@ -19785,7 +19973,7 @@ def check_read_job(file, more, gathered=None, also=()):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 57, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 58, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -20509,7 +20697,8 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 def job_bodies(d, family):
     """The characters asked for by their handles: each row by its column, by how it came to be asked for (1 a bar, 2 the
-    talk, 3 the set of the summoned, 4 called to a fight); and of the eight nearest every one found at the near list's
+    talk, 3 the set of the summoned, 4 called to a fight, 6 the job names their row or their type is an invader's, 7 the
+    player's lock); and of the eight nearest every one found at the near list's
     own address, all of them in the one family (0 a place with a set of its own, 1 the open field)."""
     f, failures = d.get("layout_reads") or {}, []
     columns = ("who", "how", "state", "near", "kind", "entity", "type", "team", "dead", "health", "on",
@@ -20527,7 +20716,7 @@ def job_bodies(d, family):
     ash = [r for r in rows if r["how"] == 3]
     need(ash and {(r["who"], r["near"], r["kind"]) for r in ash} == {(ash[0]["who"], 0, 81700)},
          "who stands on the set of the summoned: %s" % ash, failures)
-    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
+    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5, 6, 7)}
 
 
 def called_of(by):
@@ -20760,6 +20949,58 @@ def job_marker(job, presses, reads, after):
     return judged
 
 
+def job_shop(job, presses, searches):
+    # `searches`: of each, where its marker went from the first line on, how often the list was there, and its stage.
+    def judged(result, d, foes, pictured, folder):
+        failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
+        tool, path = tape_tool("turns")
+        told = d.get("view_turns") or {}
+        for i, (after, opened, stage) in enumerate(searches):
+            name = "lodestar-turns%s.bin" % ("-%d" % (i + 1) if i else "")
+            file = os.path.join(folder, name)
+            done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+            need(done.returncode == 0, "%s: exit %d %s" % (name, done.returncode, done.stdout[-300:]), failures)
+            if done.returncode != 0:
+                continue
+            with open(file, "rb") as f:
+                data = f.read()
+            f = tool.File(data)
+            need(f.schema == 2 and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
+                 "%s: the passes: %s" % (name, f.passes), failures)
+            need(sorted(f.stages) == list(range(stage + 1)), "%s: the stages: %s" % (name, f.stages), failures)
+            by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
+            lit = by.get((LIST_CONTROL, 0x40, 1))
+            need(lit is not None and list(lit.read) == [0, 1, 2, 0] and lit.values == after, "%s: the marked line: %s, wanted %s" % (
+                name, (lit.read, lit.values) if lit else sorted(by)[:12], after), failures)
+            need(not [k for k in by if k[0] == LIST_WINDOW], "%s: the words beside the list: %s" % (name, sorted(by)[:12]), failures)
+            held = [s for node, s in f.stands.items() if f.way(node) == LIST_CONTROL]
+            need(len(held) == 1 and len(held[0]) == opened and
+                 all([r for r in rows if r[0] in (0x54, 0x88)] == [(0x54, tool.BYTES, 5), (0x88, tool.APART_BY, 5 * 64)]
+                     for _, _, rows in held[0]), "%s: how many entries: %s" % (name, held), failures)
+            if i + 1 == len(searches):  # the report's counts are the last one's
+                need(told.get("turn_by_marks") is True and told.get("turn_missed") is False and told.get("turn_stage") == stage and
+                     told.get("turn_bytes") == len(data) and told.get("turn_followed") == len(f.numbers) and told.get("turn_full") is False,
+                     "the last search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+            print("    %s: stages %s, %d numbers, the marked line %s" % (
+                name, {s: at / 1000 for s, at in f.stages.items()}, len(f.numbers), lit.values if lit else None))
+        with open(os.path.join(folder, "eldennet.log")) as f:
+            lines = f.read().splitlines()
+        made = [re.search(r"search=(\d+) made=(\w+)", line).groups() for line in lines if "stage=marker " in line]
+        ended = [re.search(r"search=(\d+) reached=(\d+) missed=(\w+)", line).groups() for line in lines if "stage=marker_ended " in line]
+        need(made == [(str(i + 1), "1") for i in range(len(searches))] and
+             ended == [(str(i + 1), str(s[2]), "0") for i, s in enumerate(searches[:-1])], "the log: made %s, ended %s" % (made, ended),
+             failures)
+        kinds = {s[7] for s in stands.get("window.kind", []) if s[5] == 3}
+        need(len(kinds) == 1, "the kinds of window: %s" % kinds, failures)
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        return failures + check_pack(result, job, folder)
+
+    judged.__doc__ = """A shop's page (package 78): two searches for a marked line, one after another, each with its own four
+    presses, its own stages and a file of its own; the first follows its line until the second begins, and the log
+    tells how it ended."""
+    return judged
+
+
 def job_compass(result, d, foes, pictured, folder):
     """The compass (package 70): the search comes to a stage a step, by the heading alone; it finds the strip three pointers
     behind the HUD's object, by its way, and that its place goes with the heading at four units a degree and begins again
@@ -20799,6 +21040,16 @@ def job_compass(result, d, foes, pictured, folder):
          "the switch: %s" % stands["hud_leads.compass_on"], failures)
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_pack(result, "p70-compass", folder)
+
+
+def build_type(path):
+    """The build type of the tree that a program stands in, by its CMakeCache.txt ("Release", "Debug"); "" if none tells."""
+    for folder in pathlib.Path(path).resolve().parents:
+        cache = folder / "CMakeCache.txt"
+        if cache.is_file():
+            m = re.search(r"^CMAKE_BUILD_TYPE:\w+=(.*)$", cache.read_text(encoding="utf-8", errors="replace"), re.M)
+            return m.group(1).strip() if m else ""
+    return ""
 
 
 def compass_users(result):
@@ -20912,6 +21163,51 @@ def job_steps(result, d, foes, pictured, folder):
     failures += kept_turns(os.path.join(folder, "lodestar-tape.bin"))
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_pack(result, "p77-steps", folder)
+
+
+def job_invader(result, d, foes, pictured, folder):
+    """Somebody who invades (package 78): the near list leaves them out until they are sent home; the look finds them all the
+    while, by their row, in the open field's list of bodies, with their type and their team, and so does the player's lock;
+    the report says in which set they stand; the tape names them from the first look on and follows them; who helps, whom
+    the near list has, is told by their row too; and the log has the functions that set the byte of the board's part."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p78-invader")[0].decode())
+    more, by = job_bodies(d, 1)
+    failures += more
+    sought = [(r["kind"], r["near"], r["type"], r["team"], r["dead"]) for r in by[6]]
+    need(sorted(sought) == [(533181010, 1, 2, 12, 0), (543430010, 0, 9, 27, 0), (543430010, 1, 9, 27, 0)],
+         "who was looked for by their rows: %s" % by[6], failures)
+    foe = [r for r in by[6] if r["kind"] == 543430010]
+    need(len({r["who"] for r in foe}) == 1 and all(r["looks"] > 50 for r in foe), "the invader's looks: %s" % foe, failures)
+    need({r["who"] for r in by[7]} == {r["who"] for r in foe} and [r["near"] for r in by[7]] == [0, 1],
+         "whom the lock names: %s" % by[7], failures)
+    sets = (d.get("layout_reads") or {}).get("bodies_sets") or []
+    need(foe and len(sets) >= foe[0]["who"] and sets[foe[0]["who"] - 1] == 0x73, "the sets: %s" % sets, failures)
+    failures += compass_users(result)
+    told = [e for e in result.events("ELDENNET", "read") if e.get("stage") in ("part", "setter")]
+    # A Debug build's function keeps what it is handed on the stack and reads it back from there, which no optimised one
+    # does (the game's are) and the survey doesn't follow: of that build it is asked that the function was gone through.
+    if build_type(result.paths["exe"]) == "Debug":
+        followed = bool(told) and int(told[0].get("takers", 0)) > 0 and int(told[0].get("handed", 0)) > 0
+    else:
+        followed = any(e["how"] == "writes" and e["depth"] == "1" for e in told[1:])
+    need(told and told[0]["stage"] == "part" and int(told[0]["setters"]) == len(told) - 1 and followed,
+         "who sets the part's byte: %s" % told, failures)
+    tool, _ = load_tape_tool()
+    with open(os.path.join(folder, "lodestar-tape.bin"), "rb") as f:
+        tape = tool.Tape(f.read())
+    flags, handle = [], None
+    for record in tape.records():
+        if record[0] != tool.NEAR:
+            continue
+        for one in record[1]:
+            if one[3] == 543430010:
+                handle = one[0]
+                flags.append(one[5] & (8 | 16))
+    need(flags and flags[0] == 24 and flags[-1] == 16 and sorted(flags, reverse=True) == flags,
+         "the invader in the tape's list: %s ... %s" % (flags[:3], flags[-3:]), failures)
+    need(handle is None or handle >> 20 & 0xFF == 0x73, "the invader's handle names another set", failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_pack(result, "p78-invader", folder)
 
 
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
@@ -21074,6 +21370,18 @@ JOB_CASES = {
                                                          [0, 4, 0, 1, 2, 3, 4, 0, None, 0, 1, None])),
     "p73-question": ("4", ["--list-marker", "45,1,125,2,205,1,285,2,370,1,410,0,440,1,452,2,490,0"], 4000,
                      job_marker("p73-question", 9, (1, 2, 1, 2), [1, 0, None, 0, 1, None])),
+    # (Presses fall near 3, 8, 13 and so on to 48 s of the world; the lock is on before the second, the fifth and the eighth.)
+    "p78-invader": ("5", ["--sets", "2", "--near-apart", "1", "--near-left", "9,27,30", "--near-rows", "543430010,533181010",
+                          "--lock-spans", "5,10,20,25,35,40", "--view-turns", "0,100", "--compass-switch", "1",
+                          "--quick-turns", ",".join(map(str, [50, 60] + QUICK_TURNS))], 5700, job_invader),
+    # (A row takes 4 s, as in p73-list: presses fall near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 43.2, 47.3, 55.5, 63.5, 71.5, 79.5
+    # and 83.5 s of the world. The list stands for the shop's goods, and opened anew for the box that asks how many.)
+    "p78-buy": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,350,2,360,3,370,4,400,0,415,1,445,0,455,1,535,2,615,3,690,2,700,1,"
+                      "750,2,760,1,775,100,815,0"], 6200,
+                job_shop("p78-buy", 13, [([0, 1, 2, 3, None, 0, None, 0], 3, 5), ([0, 1, 0, None], 1, 5)])),
+    # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 47.3, 55.5, 63.5, 71.5, 75.5 and 79.5 s.)
+    "p78-sell": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,340,2,350,0,360,1,435,2,520,3,595,2,605,1,690,3,740,100,780,0"],
+                 7400, job_shop("p78-sell", 15, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
@@ -21194,7 +21502,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -21214,8 +21522,9 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job == "p77-visit" else
-                                  read_steps_gal if job == "p77-steps" else read_drawn_gal if job.startswith("p77-") else
+                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell") else
+                                  read_steps_gal if job in ("p77-steps", "p78-invader") else
+                                  read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,
                                   then=with_job_file(job)),
          check=check_read_job(job, more),

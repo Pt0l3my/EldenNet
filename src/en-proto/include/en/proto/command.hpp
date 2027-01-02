@@ -32,6 +32,7 @@ struct GameCommand {
   // The characters whose heads the render feed carries every frame (ARCH §7.4); empty stops it.
   struct SetTracked {
     FixedVector<ChrHandle, 8> handles;
+    bool figure = false;  // and the Tarnished's own outline (RenderFeed::figure), for a screen that stands in the world
 
     friend constexpr bool operator==(const SetTracked&, const SetTracked&) = default;
   };

@@ -38,7 +38,7 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
   [[entry.part]]
   id      = "why"
   topics  = ["why was grace taken", "why were the tarnished sent away", "why were we sent away", "my people sent away", "lost grace", "lose grace", "grace taken", "lose their grace", "lost their grace", "lose our grace"]
-  text    = "Why grace was taken from the Tarnished's forebears, folk do not know."
+  text    = "Why grace was taken from the Tarnished's forebears, and why they were sent away, folk do not know."
 
   # B108: what the gold in one's eyes means.
   [[entry.part]]
@@ -46,6 +46,13 @@ said    = ["Long ago some were sent away from here. The Tarnished are of their b
   audience = ["kind:learned", "kind:faithful~rumour", "kind:folk~rumour", "kind:tarnished~rumour"]
   topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes", "my eyes look", "eyes not gold", "eyes dull", "dull eyes"]
   text    = "Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's forebears, their eyes went dull."
+
+  # B240: where one wakes, told by those whom grace has called.
+  [[entry.part]]
+  id      = "waking"
+  audience = ["kind:tarnished", "kind:guided", "kind:guide"]
+  topics  = ["back to life", "wake again", "when i die", "if i die", "i died"]
+  text    = "A Tarnished whom grace guides wakes again after death, beside the grace where they last rested."
 
 [[entry]]
 id      = "lore.powers.grace.guidance"
@@ -95,12 +102,13 @@ text    = "The Tarnished say that grace shows them their road: from each place o
     said    = ["Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its lord holds a Great Rune.",
                "The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond the Stormgate."]
 
-    # V52: by the lake with the castle's lord alive, "the rays lead north to the castle" was taken for the way on.
+    # V52: by the lake with the castle's lord alive, "the rays lead north to the castle" was taken for the way on; and
+    # V125: in the castle itself, "north beyond the Stormgate" was still told as the way to its lord.
     [[entry.part.version]]
-    when    = ["reached('liurnia')"]
+    when    = ["reached('stormveil') || reached('liurnia')"]
     spoiler = 1
-    lexicon = ["Stormveil", "Castle", "Liurnia"]
-    text    = "Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake."
+    lexicon = ["Godrick", "Stormveil", "Castle", "Liurnia"]   # V129: without the name A put the warden's beside it
+    text    = "Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its lake."
 
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
@@ -150,7 +158,7 @@ id      = "lore.powers.grace.called_back"
 audience = ["kind:faithful", "kind:learned", "kind:guided", "kind:tarnished", "kind:folk~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["did I get here", "brought me here", "why am I here", "why I am here", "called me here", "led me here", "brought the tarnished back"]
+topics  = ["did I get here", "brought me here", "why am I here", "why I am here", "called me here", "led me here", "brought the tarnished back", "called back", "called us back", "why were we called"]
 src     = ["lore-note:powers.grace.called_back"]
 content = "base"
 drafted = "assisted"

@@ -225,7 +225,8 @@ void QuestionBox::choose(std::size_t index, bool by_rule, Mono ms, const Questio
     return;
   }
   choosing_ = Choosing{at, in.now};
-  out.choose = ChosenAnswer{q_->id, at, q_->answers[index].number};
+  const auto lines = static_cast<std::uint32_t>(q_->answers.size());  // one that is whole has each line's answer
+  out.choose = ChosenAnswer{q_->id, at, q_->answers[index].number, lines};
   note(QuestionNote::What::Asked, out, at + 1);
 }
 

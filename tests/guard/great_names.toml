@@ -67,4 +67,15 @@ name = "the Shattering"
 holds = ["shatter"]
 
 # Who has nothing on a name, and why, as [[without]] with who, name and why. The test asks these too: once a prompt holds
-# something, its line goes. Nobody since 2026-12-26: Lore closed the 31 gaps of the first run (B118, B119).
+# something, its line goes. Lore closed the 31 gaps of the first run on 2026-12-26 (B118, B119).
+
+# Lore's B236 (2027-01-01). The land knows of a king whom no one sees; what he is called is told by the capital, the
+# learned and the house of Caria. Whoever lacks the name was told both that they know nothing of it and of the king
+# whom nobody sees, and a model puts the two together.
+[[without]]
+name = "Morgott"
+why = "the name of the capital's unseen king, which few have heard"
+who = [
+  "albus", "alexander", "bernahl", "boc", "devin", "diallos", "enia", "fia", "gurranq", "hewg", "irina",
+  "jar_bairn", "millicent", "patches", "roderika", "shabriri", "tanith", "yura",
+]

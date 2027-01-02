@@ -8,7 +8,10 @@ namespace en::core {
 std::array<std::string_view, 3> forms(std::string_view w) {
   std::array<std::string_view, 3> out = {w, w, w};
   if (w.size() > 3 && w.back() == 's') out[1] = w.substr(0, w.size() - 1);
-  if (w.size() > 4 && w.substr(w.size() - 2) == "es") out[2] = w.substr(0, w.size() - 2);
+  // "es" makes the plural of "torch", "box", "glass" and "hero" alone: "runes" aren't runs, nor "wares" wars (B232).
+  if (w.size() > 4 && w.ends_with("es") && std::string_view("hosxz").find(w[w.size() - 3]) != std::string_view::npos) {
+    out[2] = w.substr(0, w.size() - 2);
+  }
   return out;
 }
 

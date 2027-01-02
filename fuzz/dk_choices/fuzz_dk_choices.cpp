@@ -1,6 +1,6 @@
 // The reader's answer about a person's lists (devkit/child/choices.hpp), out of arbitrary bytes for the script: the
-// messages' own rules hold for it, or whoever asked would end the talk with the reader. And no words but a sure row's or a
-// box's are looked up.
+// messages' own rules hold for it, or whoever asked would end the talk with the reader. And no words but those of
+// the rows and boxes that it tells of are looked up, each once at most.
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -41,7 +41,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     std::size_t may = 0;
     for (const auto& list : found.lists) {
       may += list.says.has_value();
-      for (const auto& row : list.rows) may += row.sure && row.text;
+      for (const auto& row : list.rows) may += row.text.has_value();
     }
     check(looked_up <= may);
     const messages::Answer answer = found;

@@ -40,7 +40,7 @@ TOLD = {
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
     "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
-    "way", "turn", "beside",
+    "way", "turn", "beside", "hand",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -304,6 +304,39 @@ def taken(run):
     return said
 
 
+def hidden(run):
+    """The game's own lines hidden while the person says them (O267): the silent sounds found in the player's own game, the
+    rows that stood hidden, and those that were the game's after all."""
+    notes = [f for k, f, _ in run if k == "hand"]
+
+    def of(what):
+        return [f for f in notes if f.get("what") == what]
+
+    said = []
+    for f in of("missing")[:1]:
+        said.append("The game's own lines could not be hidden: " +
+                    ("the file that writes isn't made for it" if f.get("why") == "kind" else
+                     f"the file that writes was not taken ({f.get('why', '?')})") + ".")
+    for f in of("sounds")[-1:]:
+        found = [number(f, k) for k in ("long_ms", "short_ms") if number(f, k)]
+        said.append("Silent sounds of the game's own: " +
+                    (" and ".join(f"{ms / 1000:.1f} s" for ms in found) if found else
+                     f"none, so no line of its was hidden ({f.get('why', f.get('how', '?'))})") + ".")
+    rows = of("rows")
+    if rows:
+        def count(key):
+            return sum(number(f, key) for f in rows)
+        s = (f"Lines of the game's that stood hidden: {count('held')}, at most {max(number(f, 'most') for f in rows)} at "
+             f"one time")
+        for key, words in (("changed", "given the other silence"), ("late", "begun before they were hidden, so the game's"),
+                           ("refused", "refused by the file that writes"), ("lost", "taken back by the game or the file")):
+            s += f"; {count(key)} {words}" if count(key) else ""
+        said.append(s + ".")
+    if of("stopped"):
+        said.append("The file that writes stopped, and put back what it had.")
+    return said
+
+
 # Why nothing is known of a person's own list (the shell's RowsReading) or of a shop's goods (Wares).
 UNREAD = {"failed": "the reader had no answer", "flags": "the game's flags not read", "late": "no answer in time",
           "unread": "the game's table not read"}
@@ -412,6 +445,15 @@ def offered(run):
                 f"{number(f, 'place')} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches, by chance "
                 f"{number(f, 'chance')})" for f in others)
         said.append(s + ".")
+    # Bytes that are the same for goods which stand together in that order, the game's thin lines LIKELY among them.
+    aparts = {}
+    for f in wares:
+        if f.get("what") == "apart":
+            aparts.setdefault((f.get("of", "?"), number(f, "by")), {})[number(f, "place")] = f
+    for (kind, by), rows in aparts.items():
+        said.append(f"Within {kind}, in order by place {by}, things that stand together share a byte at: " + ", ".join(
+            f"{place} ({number(f, 'sorts')} sorts in {number(f, 'runs')} stretches of {number(f, 'rows')} rows, by chance "
+            f"{number(f, 'chance')})" for place, f in rows.items()) + ".")
     for f in wares:
         if f.get("what") == "across":
             counts = ("what", "kinds", "rows", "runs", "chance", "t", "ms")
@@ -429,16 +471,19 @@ WINDOWS = {"first": "the first of the talk", "behind": "behind what was chosen",
 UNTOLD = {"none": "none of the lists it knows fits", "several": "more than one could be it", "unsure": "a line hangs on "
           "something nobody knows", "late": "gone before that was known", "doubt": "a wrong one was told before"}
 # How an answer given by the game's own keys ended, and what became of a tap that didn't arrive.
-TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them", "player": "the player pressed "
-               "something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
+TALKS_ENDED = {"opened": "the talk began", "not_offered": "the game offered none with them",
+               "other_act": "the game offered something else there first",
+               "player": "the player pressed something, or the screen went", "refused": "GraceUI gave no key", "unheard": "the game did nothing with the key",
                "stopped": "broken off: a fight, a menu, the switch"}
 KEYS_ENDED = {"done": "chosen, and the game said so", "gone": "the window went first",
               "changed": "it was another window by then", "lost": "the light didn't go where it was sent",
               "player": "broken off: a key of the player's, the box closed, a fight",
               "refused": "the player hasn't allowed it in GraceUI", "late": "out of time",
-              "wrong": "another line was chosen"}
+              "wrong": "another line was chosen",
+              "page": "chosen, and the game's next page was up before it said which line"}
 # What became of a page of the game's own that the player asked for from our screen or in words (en-core's way_in.hpp).
 WAYS_ENDED = {"chosen": "the entry found on their list and chosen", "far": "the game offers no talk from there",
+              "other_act": "the game offers something else there first",
               "by_hand": "left to the player's hand", "gone": "a fight, a menu, the switch or the talk's end came "
               "first",
               "no_entry": "no such entry on their list"}
@@ -448,7 +493,7 @@ TURNS_ENDED = {"back": "as they stood before", "taken": "the game turned them it
 TURNS_WHY = {"none": "no reason told", "no_talk": "the talk was over", "far": "too far off",
              "unfit": "no body to turn then", "missing": "not among who is near", "danger": "a fight or a scene",
              "may_not": "the switch, the world or a talk of the game's", "another": "the talk went on with another",
-             "late": "EldenNet had stopped asking",
+             "late": "EldenNet had stopped asking", "silent": "silent for a while, the talk still open",
              "body": "another body asked for", "file": "the file let go by itself"}
 TAPS_LOST = {"unread": "the game never read it", "player": "the player pressed a key first", "stopped": "GraceUI stopped it"}
 
@@ -513,6 +558,8 @@ def windows(run):
 
     keys = [f for k, f, _ in run if k == "own_answer"]
     over = [f for f in keys if f.get("what") == "over"]
+    # A shop's page is up in the same moment as its line is chosen: the list's window went, and no line was seen chosen.
+    over = [dict(f, how="page") if f.get("how") == "gone" and f.get("chose") == "1" else f for f in over]
     if keys:
         taps, ms = [number(f, "taps") for f in over], sorted(number(f, "ms") for f in over if f.get("how") == "done")
         s = (f"The game's own keys pressed for the player: {sum(f.get('what') == 'begun' for f in keys)} answers begun, "
@@ -521,6 +568,10 @@ def windows(run):
         lost = counts([f for f in keys if f.get("what") == "tap"], "how", TAPS_LOST)
         if lost:
             said.append(f"Taps that came to nothing: {lost}.")
+        other = sum(f.get("how") == "page" and f.get("said") == "other" for f in over)
+        if other:
+            said.append(f"The number that stood there with the next page up was another than the wanted line's {times(other)}: "
+                        "to be looked at.")
         if any(f.get("how") == "wrong" for f in over):
             said.append("The game chose another line than the one that was lit for the player: what is known of its window "
                         "is wrong, and no more was pressed until the next start.")
@@ -762,6 +813,7 @@ def answer(run):
     said += aloud(run)
     said += repeated(run)
     said += taken(run)
+    said += hidden(run)
     said += offered(run)
     said += windows(run)
     said += led(run)

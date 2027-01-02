@@ -884,6 +884,10 @@ class Body final : public en::gal::TaskBody {
         }
         // And the characters that a job asks for by their handles, near or not (package 61).
         if (leads_watch != nullptr && leads_watch->wants_bodies()) {
+          if (const auto* rows = bodies_of_.load(std::memory_order_acquire); rows != nullptr && !bodies_sought_) {
+            backend->seek_bodies(*rows);
+            bodies_sought_ = true;
+          }
           const std::uint64_t bodies_began = quiet_.now_us();
           backend->bodies_look(gt, alone, bodies_seen_);
           leads_watch->bodies(frame.qpc_now_us, bodies_seen_, backend->odd_slots(), quiet_.now_us() - bodies_began);
@@ -1120,6 +1124,8 @@ class Body final : public en::gal::TaskBody {
   void set_trials(Trials* trials) noexcept { trials_.store(trials, std::memory_order_release); }
 #endif
   void set_layout_watch(lodestar::LayoutWatch* watch) noexcept { layout_watch_.store(watch, std::memory_order_release); }
+  // The npc rows that the job's look goes after; the list lives for the process, and the layout watch is set after it.
+  void set_bodies_of(const std::vector<std::uint32_t>& rows) noexcept { bodies_of_.store(&rows, std::memory_order_release); }
   // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
   // T2 only ever tries): kinds never seen are left out.
   [[nodiscard]] lodestar::SummonsFound summons_read() const {
@@ -1293,6 +1299,8 @@ class Body final : public en::gal::TaskBody {
   std::array<en::gal::LayoutFelled, en::gal::ErBackend::WorldAlone::kNearOnes> layout_felled_{};
   std::array<en::gal::LayoutNearLead, en::gal::ErBackend::WorldAlone::kNearOnes> layout_leads_{};
   en::gal::BodiesSeen bodies_seen_;
+  std::atomic<const std::vector<std::uint32_t>*> bodies_of_{nullptr};  // the npc rows that the job names, for good
+  bool bodies_sought_ = false;  // the backend has them
   std::size_t layout_near_n_ = 0;
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
@@ -1307,6 +1315,12 @@ class Body final : public en::gal::TaskBody {
   en::proto::WorldSnapshot snapshot_;  // the backend's, of which only the flags are filled
   bool backend_bound_ = false;
   std::uint64_t backend_at_us_ = 0;
+
+  // Whether the job names this npc row ([seek] bodies_of).
+  [[nodiscard]] bool named(std::uint32_t row) const noexcept {
+    const auto* rows = bodies_of_.load(std::memory_order_acquire);
+    return rows != nullptr && std::find(rows->begin(), rows->end(), row) != rows->end();
+  }
 
   // One frame of the world reader, counted by the marks so far. Nothing is allocated here: the lists were sized
   // when the body was made. The position stays on this thread: only whether it moved is kept.
@@ -1510,7 +1524,20 @@ class Body final : public en::gal::TaskBody {
           const auto& one = a.near_ones[i];
           nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance,
                              static_cast<std::uint8_t>((one.on_screen ? 1u : 0u) | (one.dead ? 2u : 0u) |
-                                                       (one.summoned ? 4u : 0u))};
+                                                       (one.summoned ? 4u : 0u) | (named(one.param) ? 16u : 0u))};
+        }
+        // And those that the job's look found and the near list leaves out (round 71: an invader).
+        for (std::size_t i = 0; i < bodies_seen_.n && near_n < nears.size(); ++i) {
+          const en::gal::BodySeen& one = bodies_seen_.ones[i];
+          const bool after = one.how == en::gal::BodySeen::kSought || one.how == en::gal::BodySeen::kLocked;
+          const auto told = nears.begin() + static_cast<std::ptrdiff_t>(near_n);
+          if (!after || one.near_too || one.at == 0 ||
+              std::any_of(nears.begin(), told, [&](const auto& o) { return o.handle == one.handle; })) {
+            continue;
+          }
+          nears[near_n++] = {one.handle, one.at, one.entity, one.kind, one.distance,
+                             static_cast<std::uint8_t>(8u | (one.dead ? 2u : 0u) |
+                                                       (named(one.kind) || one.how == en::gal::BodySeen::kLocked ? 16u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
@@ -3047,7 +3074,9 @@ class Round {
     }
     if (!job_->uses.empty() && !uses_told_ && image_ != nullptr) tell_uses();
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
-    if ((job_->turns || job_->marker.from != 0) && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
+    // (The first as soon as it can be; each search for a marker after it at the first of its own presses.)
+    if ((job_->turns || !job_->markers.empty()) && turns_tried_ == 0 && discovery_ != nullptr) make_turns(0);
+    for (std::size_t i = turns_tried_; i != 0 && i < job_->markers.size() && marks_seen_ >= job_->markers[i].from; ++i) make_turns(i);
     if (job_->talk_words && words_ == nullptr) {
       words_ = new lodestar::WordsProof();  // lives for the process
       body_->set_words(words_);
@@ -3129,11 +3158,23 @@ class Round {
     static constexpr std::array<std::string_view, lodestar::Function::kKinds> kKind{"together", "sets", "part"};
     if (uses_ == nullptr) {
       const std::uint64_t began = s_.sys->now_us();
-      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses));  // lives for the process
+      std::optional<lodestar::PartByte> part;
+      if (job_->part) part = lodestar::PartByte{(*job_->part)[0], (*job_->part)[1]};
+      uses_ = new lodestar::UsesFound(lodestar::uses(*image_, s_.sys->image(), ".text", job_->uses, part));  // for the process
       Line all("read");
       all.word("stage", "uses").num("places", job_->uses.size());
       for (std::size_t k = 0; k < kKind.size(); ++k) all.num(kKind[k], uses_->met[k]);
       log(all.num("told", uses_->functions.size()).num("ms", (s_.sys->now_us() - began) / 1000));
+      if (part) {
+        const lodestar::SettersFound& p = uses_->part;
+        log(Line("read").word("stage", "part").hex("place", part->part).hex("byte", part->byte).num("takers", p.takers)
+                .num("handed", p.handed).num("tables", p.tables).num("indirect", p.indirect).num("setters", p.setters.size())
+                .num("more", p.more));
+        for (const lodestar::Setter& o : p.setters) {  // (64 at most: the log has room for 512)
+          log(Line("read").word("stage", "setter").hex("fn", o.at).num("bytes", o.length).hex("whole", o.whole).word("how", kHow[o.how])
+                  .num("depth", o.depth).num("table", o.from_table ? 1 : 0).hex("from", o.from));
+        }
+      }
       return;
     }
     // Some lines at a look: the log has room for 512 that wait to be written, and drops what comes when it is full.
@@ -3141,7 +3182,7 @@ class Round {
       const lodestar::Function& f = uses_->functions[uses_next_];
       const std::size_t row = uses_row_++;
       if (row == 0) {
-        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0)
+        log(Line("read").word("stage", "user").hex("fn", f.at).word("kind", kKind[f.kind]).num("fragment", f.fragment ? 1 : 0).hex("whole", f.whole)
                 .num("bytes", f.length).num("uses", f.uses.size()).num("more", f.more).num("calls", f.calls)
                 .num("callers", f.callers.size()));
       } else if (row <= f.uses.size()) {
@@ -3161,11 +3202,12 @@ class Round {
 
   // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
   // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so. For a
-  // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading.
-  void make_turns() {
-    turns_tried_ = true;
+  // list's marker (Engine's K1321) it goes behind the menus' object alone, and needs no heading. A job's second marker
+  // (Engine's K1433: a shop's cells, then the number of pieces) has a search and a file of its own, and ends the first's.
+  void make_turns(std::size_t which) {
+    turns_tried_ = which + 1;
     namespace roles = en::gal::roles;
-    const bool marker = job_->marker.from != 0 && !job_->turns;  // (beside the view's search: a switch's, after it)
+    const bool marker = !job_->markers.empty() && !job_->turns;  // (beside the view's search: a switch's, after it)
     const std::uint64_t base = s_.sys->module_base();
     const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
                menus = discovery_->address(roles::Item::Menus);
@@ -3186,12 +3228,13 @@ class Round {
       if (marker) {
         o.roots = {desk, 0};
         o.root_spans = {o.root_spans[1], 0};
-        o.marker = {job_->marker.from, job_->marker.at};
+        o.marker = {job_->markers[which].from, job_->markers[which].at};
+        o.stage_from = static_cast<std::uint32_t>(which) * en::gal::job::kTurnStages;
       } else {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
         o.heading_at = heading->off;
         o.place = job_->place;
-        o.after = {job_->marker.from, job_->marker.at};
+        if (!job_->markers.empty()) o.after = {job_->markers[0].from, job_->markers[0].at};
         if (o.place[0] != 0) {
           // Every object met is looked into: round 69 read a fifth of a million of them in 18 s.
           o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
@@ -3202,12 +3245,25 @@ class Round {
       o.sheet_word = sheet->off;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
-      turns_ = new lodestar::TurnSeek(std::move(o));  // lives for the process
+      if (turns_ != nullptr) tell_turns();
+      turns_ = new lodestar::TurnSeek(std::move(o));  // lives for the process: the reader's thread may be in the one before
       for (std::uint32_t m = 0; m < marks_seen_; ++m) turns_->mark();
+      turnings_[which].seek = turns_;
       body_->set_turns(turns_);
     }
-    log(Line("read").word("stage", marker ? "marker" : "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
+    log(Line("read").word("stage", marker ? "marker" : "turns").num("search", which + 1).flag("made", made)
+            .flag("menus", menus.has_value()).num("marks", marks_seen_),
         made ? LogLevel::Info : LogLevel::Warn);
+  }
+
+  // The report has the counts of the last search alone: those of one that the next one ends go into the log.
+  void tell_turns() {
+    const lodestar::TurnsFound f = turns_->found();
+    turns_missed_ = turns_missed_ || f.missed;
+    log(Line("read").word("stage", "marker_ended").num("search", turns_tried_ - 1).num("reached", f.stage).flag("missed", f.missed)
+            .num("followed", f.followed).num("holders", f.holders).num("stirs", f.stirs).num("looks", f.looks).num("bytes", f.bytes)
+            .flag("full", f.full),
+        f.missed || f.full ? LogLevel::Warn : LogLevel::Info);
   }
 
   // The thirtieth round's tape (plan 12, "the narrow tape"; the owner's words of 2026-12-07, Engine's K81 and K82).
@@ -3494,7 +3550,9 @@ class Round {
   void write_tape() {
     if (tape_ != nullptr) write_more(tape_written_, tape_->drain());
     if (points_ != nullptr) write_more(points_written_, points_->drain());
-    if (turns_ != nullptr) write_more(turns_written_, turns_->drain());
+    for (Turning& t : turnings_) {
+      if (t.seek != nullptr) write_more(t.written, t.seek->drain());
+    }
   }
   void write_more(Written& to, const std::vector<std::byte>& more) {
     if (more.empty() && to.waiting.empty()) return;
@@ -4413,9 +4471,10 @@ class Round {
         }
         layout_watch_ = new lodestar::LayoutWatch(job_->fields, en::shell::job_late_ms(*job_), job_->bodies);  // for the process
         for (std::uint32_t m = 0; m < marks_seen_; ++m) layout_watch_->mark();
+        if (!job_->bodies_of.empty()) body_->set_bodies_of(job_->bodies_of);
         body_->set_layout_watch(layout_watch_);
         log(Line("read").word("stage", "job_fields").num("fields", job_->fields.size()).num("placed", placed)
-                .num("marks", marks_seen_).flag("bodies", job_->bodies)
+                .num("marks", marks_seen_).flag("bodies", job_->bodies).num("bodies_of", job_->bodies_of.size())
                 .flag("sets", discovery_->layout().chr_sets().has_value()));
       }
       body_->set_backend(backend_);
@@ -5138,7 +5197,10 @@ class Round {
     if (tables_ != nullptr) found_.tables = tables_->found();
     if (small_ != nullptr) found_.small = small_->found();
     if (points_ != nullptr) found_.points = points_->found();
-    if (turns_ != nullptr) found_.turns = turns_->found();
+    if (turns_ != nullptr) {
+      found_.turns = turns_->found();
+      found_.turns->missed = found_.turns->missed || turns_missed_;
+    }
     if (words_ != nullptr) found_.words = words_->found();
 #if EN_TRIAL
     if (trials_ != nullptr) found_.trials = trials_->found();
@@ -5821,9 +5883,19 @@ class Round {
 #endif
   lodestar::PointsSeek* points_ = nullptr;          // the head's job (Engine's K915): the points that move with a body
   Written points_written_{L"lodestar-points.bin", "points", {}};
-  lodestar::TurnSeek* turns_ = nullptr;  // the compass's job (O280): the numbers that turn with the view
-  bool turns_tried_ = false;
-  Written turns_written_{L"lodestar-turns.bin", "turns", {}};
+  // The compass's job (O280): the numbers that turn with the view; or a job's searches for a marker, one after another,
+  // each with its file. turns_ is the one at work.
+  struct Turning {
+    lodestar::TurnSeek* seek = nullptr;
+    Written written;
+  };
+  std::array<Turning, en::gal::job::kMaxMarkers> turnings_{{{nullptr, {L"lodestar-turns.bin", "turns", {}}},
+                                                   {nullptr, {L"lodestar-turns-2.bin", "turns", {}}},
+                                                   {nullptr, {L"lodestar-turns-3.bin", "turns", {}}},
+                                                   {nullptr, {L"lodestar-turns-4.bin", "turns", {}}}}};
+  lodestar::TurnSeek* turns_ = nullptr;
+  std::size_t turns_tried_ = 0;  // how many of them were made, or could not be
+  bool turns_missed_ = false;    // a press came too soon for one that has ended
   static constexpr int kUsesLines = 32;
   lodestar::UsesFound* uses_ = nullptr;
   std::size_t uses_next_ = 0, uses_row_ = 0;  // the function told of now, and which of its lines comes next

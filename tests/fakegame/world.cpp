@@ -779,6 +779,7 @@ FG::TableVaultImp* make_table_vault() {
       // The stall's own stand in the table's order; the others are of six groups, and the last group comes first.
       row->group = static_cast<std::uint8_t>(i == 2 ? 12 : i < 8 ? 0 : 20 + i % 6);
       row->order = static_cast<std::int32_t>(i < 8 ? 1 + i : 1000 * (6 - i % 6) + i);
+      row->sell = std::array{10, 20, -1, 10, 0, 50, 5, 10}[i % 8];
     }
     put(FG::kGoodsSlot, goods);
   }
@@ -824,6 +825,22 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.parts = parts;
 }
 
+// --near-visit: the body of one who invades, as it is at this second of the world.
+void visit(FG::ActorFields& a) {
+  const std::vector<std::uint32_t>& at = options().near_visit;
+  const auto past = [&](std::size_t i) { return state().world_s >= static_cast<float>(at[i]); };
+  const std::int32_t type = past(2) ? 9 : past(0) ? 21 : 5;
+  if (a.chr_type != type) status("near_visit type=%d", type);
+  a.chr_type = type;
+  a.team = type == 21 ? 16 : 27;
+  const auto on = static_cast<std::uint8_t>(1u << FG::kActorOnBit);
+  a.flags = static_cast<std::uint8_t>(past(0) ? a.flags | on : a.flags & ~on);
+  if (past(1)) {
+    a.parts->vitals->hp = 0;
+    a.flags = static_cast<std::uint8_t>(a.flags | (1u << FG::kActorDeadBit));
+  }
+}
+
 // `how`: --near-list's (program.hpp); 0, the list as the game leaves it.
 void rebuild_near(std::uint32_t how = 0) {
   WorldState& w = state();
@@ -842,9 +859,20 @@ void rebuild_near(std::uint32_t how = 0) {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+      const bool apart = index + 1 == options().near_apart;
+      const std::vector<std::uint32_t>& invader = options().near_left;
+      if (apart && !invader.empty()) {
+        npc->a.chr_type = static_cast<std::int32_t>(invader[0]);
+        npc->a.team = static_cast<std::uint8_t>(invader[1]);
+      }
+      const bool visits = apart && !options().near_visit.empty();
+      if (visits) visit(npc->a);
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
-      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
-                                                    index + 1 == options().near_apart);
+      const auto before = [&](const std::vector<std::uint32_t>& who, float later) {
+        return who.empty() || w.world_s < static_cast<float>(who[2]) + later;
+      };
+      const bool away = apart && (visits ? before(options().near_visit, 0.2f) : before(invader, 0.0f));
+      const bool left_out = options().sets != 0 && (index == 6 || (fallen && !options().bar_span.empty()) || away);
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }
@@ -880,6 +908,35 @@ void pose_rig(FG::Actor& actor, bool sits) {
   const float* pos = actor.a.parts->motion->pos;
   float* at = actor.a.rig->mark->at;
   at[0] = pos[0] + 0.05f, at[1] = pos[1] + head + 0.1f, at[2] = pos[2] + 0.02f, at[3] = 1.0f;
+}
+
+// The player's limbs, which their outline is read from: how far to the right of the middle and how high over the feet.
+struct Limb {
+  std::uint32_t joint;
+  float aside, up;
+};
+constexpr std::array<Limb, 14> kLimbs{{{18, 0.0f, 0.95f},
+                                       {21, 0.0f, 1.17f},
+                                       {23, -0.18f, 1.3f},
+                                       {27, -0.27f, 1.03f},
+                                       {29, -0.3f, 0.8f},
+                                       {51, 0.18f, 1.3f},
+                                       {55, 0.27f, 1.03f},
+                                       {57, 0.3f, 0.8f},
+                                       {99, -0.1f, 0.9f},
+                                       {102, -0.1f, 0.46f},
+                                       {104, -0.1f, 0.22f},
+                                       {112, 0.1f, 0.9f},
+                                       {115, 0.1f, 0.46f},
+                                       {117, 0.1f, 0.22f}}};
+void place_limbs(FG::Actor& actor, float turn) {
+  const float* pos = actor.a.parts->motion->pos;
+  const float c = std::cos(turn), s = std::sin(turn);
+  for (const Limb& l : kLimbs) {
+    actor.a.figure->stance->joints[l.joint] = {{{c, 0.0f, s, pos[0] + 0.03f + c * l.aside},
+                                                {0.0f, 1.0f, 0.0f, pos[1] + l.up},
+                                                {-s, 0.0f, c, pos[2] + 0.02f - s * l.aside}}};
+  }
 }
 
 // --joints: where a body's joints are in the world now, the table made at the first call.
@@ -1253,6 +1310,23 @@ void world_create_singletons() {
       std::memcpy(sheet + 0x420, &counts[1], 4);
     }
   }
+  if (options().wide_sheet && options().shop && options().sack_s != 0) {  // --sack
+    constexpr std::uint32_t kRoom = 300, kGoods = 4u << 28;
+    constexpr std::array<std::uint32_t, 3> kHas[] = {{3, kGoods | 2100, 3},  {4, kGoods | 2101, 1},   {7, kGoods | 2102, 1},
+                                                     {8, 1100000, 1},        {20, kGoods | 2103, 12}, {21, kGoods | 2104, 2},
+                                                     {22, kGoods | 2105, 1}, {180, kGoods | 2106, 1}, {299, kGoods | 2107, 1}};
+    auto* const sack = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+    std::memset(sack, 0, std::size_t{24} * kRoom);
+    for (const auto& [place, thing, many] : kHas) {
+      const std::uint32_t entry[3] = {0x8080'0100u + place, thing, many};
+      std::memcpy(sack + 24 * std::size_t{place}, entry, sizeof entry);
+    }
+    auto* const sheet = reinterpret_cast<std::uint8_t*>(hero);
+    const std::uint32_t counts[2] = {kRoom, static_cast<std::uint32_t>(std::size(kHas))};
+    std::memcpy(sheet + 0x414, &counts[0], 4);
+    std::memcpy(sheet + 0x418, &sack, sizeof sack);
+    std::memcpy(sheet + 0x420, &counts[1], 4);
+  }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -1605,6 +1679,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
           const std::uint32_t left = k == 0 ? 10 : 5;
           std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
+        }
+      }
+      // --sack: the first of its goods is gone.
+      if (t.sack_s != 0 && t.shop && t.wide_sheet && crossed(t.sack_s)) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto* const sheet = reinterpret_cast<std::uint8_t*>(ledger->f.hero);
+          std::uint8_t* sack = nullptr;
+          std::memcpy(&sack, sheet + 0x418, sizeof sack);
+          std::memset(sack + 24 * 3, 0, 24);
+          std::uint32_t used = 0;
+          std::memcpy(&used, sheet + 0x420, 4);
+          --used;
+          std::memcpy(sheet + 0x420, &used, 4);
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.
@@ -2215,7 +2302,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
+    const bool stopped = o.ring_stops_s != 0 && w.world_s >= static_cast<float>(o.ring_stops_s);
+    if (o.near_rig.empty() && !stopped) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell
@@ -2262,6 +2350,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   if (!o.joints.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.joints[0]) && w.world_s < static_cast<float>(o.joints[1]);
     fakegame::place_joints(*w.player, false, w.world_s);
+    fakegame::place_limbs(*w.player, w.world_s);
     for (std::size_t i = 0; i < w.npcs.size(); ++i) {
       const auto place = o.joints.size() == 3 && o.joints[2] == 1 ? fakegame::place_frame : fakegame::place_joints;
       place(*w.npcs[i], sits && i == 0, w.world_s);
@@ -2319,6 +2408,13 @@ void FG::SettleTask::run(const FrameInfo* frame) {
 
 namespace {
 
+// --compass-switch 1: the switch once more, by way of the part of the board that it lies in (0x38 in the one at 0x1038),
+// from a function of its own, as the game LIKELY sets it: what a survey that follows a part's address is to find.
+__declspec(noinline) void set_part(std::uint8_t* part, std::uint8_t on) {
+  volatile std::uint8_t* const at = part + 0x38;
+  *at = on;
+}
+
 // --view-turns: the heading at this second of the world, the switch, and the strip's place: four units a degree, from 640
 // on, beginning again after a whole turn; and something small beside it that counts on whatever the view does.
 void turn_the_view(float world_s, bool shown) {
@@ -2359,6 +2455,7 @@ void turn_the_view(float world_s, bool shown) {
     std::memcpy(w.compass + 0x1068, &covered, 1);
   }
   if (how != 2 || on != wanted) std::memcpy(w.compass + 0x1070, &on, 1);
+  if (how == 1) set_part(w.compass + 0x1038, on);
   wanted = on;
   std::memcpy(w.strip + 0x20, &place, sizeof place);
   if (!off.empty()) {

@@ -71,21 +71,44 @@ std::string list_of(const proto::PersonMenu& m) {
   return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
-std::string to_buy(std::string_view goods) {
-  constexpr std::string_view kLook = "\"choose\":false", kPress = "\"press\":\"Buy in the shop\"";
+std::string to_buy(std::string_view goods, bool selling) {
+  constexpr std::string_view kLook = "\"choose\":false";
+  const std::string_view kPress = selling ? "\"press\":\"Sell in the shop\"" : "\"press\":\"Buy in the shop\"";
   std::string out(goods);
   const std::size_t at = out.find(kLook);
   if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;
   return out.replace(at, kLook.size(), kPress);
 }
 
-std::optional<std::uint32_t> good_of(std::string_view row) noexcept {
-  if (!row.starts_with('g')) return std::nullopt;
+namespace {
+
+// The number after a row's letter.
+std::optional<std::uint32_t> number_of(std::string_view row, char letter) noexcept {
+  if (!row.starts_with(letter)) return std::nullopt;
   std::uint32_t n = 0;
   const char* const end = row.data() + row.size();
   const auto [to, no] = std::from_chars(row.data() + 1, end, n);
   return no == std::errc{} && to == end ? std::optional(n) : std::nullopt;
 }
+
+}  // namespace
+
+std::optional<std::uint32_t> good_of(std::string_view row) noexcept { return number_of(row, 'g'); }
+std::optional<std::size_t> entry_of(std::string_view row) noexcept { return number_of(row, 'e'); }
+
+namespace {
+
+// The point the screen turns to: the Tarnished's place, or the nearest way to it that a head turns.
+std::array<float, 3> faced(const proto::Head& head, const std::array<float, 3>& self) noexcept {
+  const float x = head.pos[0] - self[0], z = head.pos[2] - self[2], far_m = std::hypot(x, z);
+  if (!head.way_known || !(far_m > 0.4f)) return self;  // so near no way can be told
+  const float aside = std::remainder(std::atan2(x, z) - head.way, 2.0f * std::numbers::pi_v<float>);
+  if (!(std::fabs(aside) > kHeadTurn)) return self;
+  const float way = head.way + std::copysign(kHeadTurn, aside);
+  return {head.pos[0] - far_m * std::sin(way), self[1], head.pos[2] - far_m * std::cos(way)};
+}
+
+}  // namespace
 
 std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept {
   if (who.panel == 0 || !feed.camera_ok || !feed.self_ok) return std::nullopt;
@@ -97,10 +120,11 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   if (!unit(feed.view, 0, p.camera_right) || !unit(feed.view, 4, p.camera_up) || !unit(feed.view, 8, p.camera_forward)) {
     return std::nullopt;
   }
+  const std::array<float, 3> faces = who.follows ? feed.self : faced(*head, feed.self);
   for (std::size_t i = 0; i < 3; ++i) {
     p.camera[i] = feed.view[12 + i];
     p.beside[i] = head->pos[i];
-    p.faces[i] = feed.self[i];
+    p.faces[i] = faces[i];
   }
   p.fov_y = feed.fov_rad;
   p.world_up[1] = 1.0f;

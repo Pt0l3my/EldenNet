@@ -124,7 +124,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         const std::string words = e != nullptr ? (*e)["words"].value_or(std::string()) : std::string();
         const std::string leads = e != nullptr ? (*e)["leads"].value_or(std::string()) : std::string();
         core::TalkRow row{static_cast<std::int64_t>(s.list.size()) + 1, words, Leads::Leave};
-        for (const Leads l : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Other}) {
+        for (const Leads l : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Sell, Leads::Other}) {
           if (leads == core::to_string(l)) row.leads = l;
         }
         if (words.empty() || row.leads == Leads::Leave) {

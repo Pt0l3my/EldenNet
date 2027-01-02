@@ -608,6 +608,31 @@ TEST_CASE("personas: a native talk is with whom the game's record names, never w
   CHECK(partners(0x999, 8, 6, false) == Who{0});         // somebody not seen here
 }
 
+TEST_CASE("personas: a talk is with the one who spoke while its list stands, though another is nearer") {
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.persona(kKeeper, 1);
+  const std::vector<proto::Chr> all{chr(kKale, {1.5f, 0, 0}, 1), chr(kKeeper, {2.5f, 0, 0}, 1)};
+  Mono t = 0;
+  for (; t <= 1000; t += 250) rig.step(with(t, all));
+  for (; t <= 6000; t += 250) {
+    auto s = with(t, all);
+    if (t <= 2000) s.ui.talk_speaker = ChrHandle{kKeeper};
+    if (t > 2000) s.ui.talk_window = true;
+    rig.step(s);
+  }
+  for (; t <= 6000 + 2 * kTalkHoldMs; t += 250) rig.step(with(t, all));
+  const auto who = [](const std::vector<Event>& events, auto kind) {
+    std::vector<std::uint32_t> out;
+    for (const Event& e : events) {
+      if (const auto p = std::get<decltype(kind)>(e.kind).persona) out.push_back(p->index);
+    }
+    return out;
+  };
+  CHECK(who(rig.of<NativeTalkStarted>(), NativeTalkStarted{}) == std::vector<std::uint32_t>{1});
+  CHECK(who(rig.of<NativeTalkEnded>(), NativeTalkEnded{}) == std::vector<std::uint32_t>{1});
+}
+
 TEST_CASE("visible_to: the journey in view, the persona's own row, and nothing for the reserved kinds") {
   proto::StoredEvent ev;
   ev.id = (std::int64_t{1} << 33) + 5;

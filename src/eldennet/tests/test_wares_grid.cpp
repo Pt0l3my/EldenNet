@@ -35,6 +35,7 @@ struct Thing {
   std::uint8_t coin = 0;
   std::uint32_t order = 0;
   bool counted = true;  // what runs out has a flag to count it
+  std::optional<std::int32_t> sell{};
 };
 
 const std::vector<Thing> kStall = {
@@ -80,6 +81,7 @@ struct Stall {
         t.offered = x.offered;
         t.icon = x.icon;
         if (x.order != 0) t.order = x.order;
+        t.sell = x.sell;
         if (x.amount >= 0 && x.counted) {
           t.stock_flag = 5000 + x.row;
           t.sold = x.sold;
@@ -155,6 +157,22 @@ TEST_CASE("wares: read ahead, and nothing shown, no word and no picture asked fo
   CHECK(notes[0].flagged == 0);
   CHECK(notes[0].things[static_cast<std::size_t>(ItemKind::Goods)] == 6);
   CHECK_FALSE(notes[0].more);
+}
+
+TEST_CASE("wares: what the goods sell for is counted, and where it would be more than they cost") {
+  Stall s;
+  s.things[0].sell = 40;   // as much as it costs is not more
+  s.things[1].sell = 1;    // ten of them for five runes
+  s.things[2].sell = -1;
+  s.things[3].sell = 0;
+  s.things[4].sell = 100;  // one that isn't for sale now counts too: it has a price
+  s.things[5].sell = 100;  // paid with something else than runes
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.run(1'000);
+  const auto notes = s.w.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].sells == 4);
+  CHECK(notes[0].dear == 2);
 }
 
 TEST_CASE("wares: the goods at once by their names, then their pictures and their words") {

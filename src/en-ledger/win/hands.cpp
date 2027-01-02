@@ -31,13 +31,19 @@ bool put(std::uint64_t address, const void* from, SIZE_T size) noexcept {
 }  // namespace
 
 bool Process::plain(std::uint64_t address, std::uint32_t size) noexcept {
+  std::uint64_t from = 0, to = 0;
+  return plain_around(address, size, from, to);
+}
+
+bool Process::plain_around(std::uint64_t address, std::uint32_t size, std::uint64_t& from, std::uint64_t& to) noexcept {
   MEMORY_BASIC_INFORMATION m{};
   if (VirtualQuery(place(address), &m, sizeof m) == 0 || m.State != MEM_COMMIT || m.Type != MEM_PRIVATE ||
       m.Protect != PAGE_READWRITE) {
     return false;
   }
-  const auto from = number(m.BaseAddress);
-  return address >= from && address + size <= from + m.RegionSize;
+  from = number(m.BaseAddress);
+  to = from + m.RegionSize;
+  return address >= from && address + size <= to;
 }
 
 bool Process::read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept {

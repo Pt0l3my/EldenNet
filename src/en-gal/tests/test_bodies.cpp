@@ -32,12 +32,14 @@ std::string sets_text(const char* status, const char* more = "") {
 // A world with four others near and the manager's sets, all empty at first.
 struct Sets {
   // `switched`: the status of the mark for who is switched on; none: the table doesn't place it.
-  explicit Sets(const char* status = "confirmed", const BackendOptions& options = {}, const char* switched = nullptr) {
+  // `more`: what else the sets' table says. `actors`: the others near.
+  explicit Sets(const char* status = "confirmed", const BackendOptions& options = {}, const char* switched = nullptr,
+                const char* more = "", std::uint32_t actors = 4) {
     WorldOptions o;
     o.far_roster = true;  // the manager's object is large enough for the sets
-    o.actors = 4;
+    o.actors = actors;
     w = std::make_unique<FakeWorld>(o);
-    w->layout += sets_text(status);
+    w->layout += sets_text(status, more);
     if (switched != nullptr) {
       const std::string before = "on_screen = { off = 0x21, ty = \"bit\", bit = 1, group = \"world\" }\n";
       const std::size_t at = w->layout.find(before);
@@ -58,7 +60,7 @@ struct Sets {
     for (std::uint32_t n = 0x6F; n < 0x73; ++n) record(kRecords + (n - 0x6F) * 0x58, n, 0xFFFF'FFFFu, 80);
     (void)backend->first_tick(gt, false);
     for (int i = 0; i < 12; ++i) (void)look();
-    REQUIRE(look().chars.size() == 4);
+    REQUIRE(look().chars.size() == actors);
   }
   // A set's record, with slots of its own, all empty.
   std::uint64_t record(std::uint32_t at, std::uint32_t number, std::uint32_t block, std::uint32_t len) {
@@ -584,6 +586,7 @@ TEST_CASE("bodies: a job's look asks for each by its handle, through a lead as w
                                                            1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1,     1, 200, 200});
   CHECK(watch.found().bodies_near == std::vector<std::uint32_t>{0, 0, 0, 0, 0, 0, 0, 0, 24, 0});
   CHECK(watch.found().bodies_looks == 3);
+  CHECK(watch.found().bodies_sets == std::vector<std::uint32_t>{0});  // one character, of the place's own set
   CHECK(watch.found().bodies_odd == 2);
   CHECK(watch.found().bodies_most_us == 60);
 }
@@ -631,6 +634,313 @@ TEST_CASE("bodies: a job finds the called in any block of the open field, and th
   CHECK(r.one(here) != nullptr);
   CHECK(r.one(helper) == nullptr);
   CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: a job finds those of the rows it names, and of an invader's type, in whatever set they stand") {
+  constexpr std::uint32_t kRow = 543'430'010;
+  Sets r;
+  const auto row = [&](std::size_t npc, std::uint32_t of) { r.w->mem.put<std::uint32_t>(r.w->npcs[npc] + 0x10, of); };
+  const std::uint64_t first = kField | 0x1730'0040u, invader = (kField - (0x100ull << 32)) | 0x1730'0000u;
+  const std::uint64_t typed = kField | 0x1730'0200u, small = 0xFFFF'FFFFull << 32 | 0x1720'0003u;
+  r.rename(0, first);
+  r.rename(1, invader);
+  r.rename(2, typed);
+  r.rename(3, small);
+  r.stands(1, 27, true, 9);
+  r.stands(2, 27, true, 9);
+  r.stands(3, 2, true);
+  row(1, kRow);
+  row(3, kRow);
+  std::vector<std::array<std::uint64_t, 2>> all{{first, r.w->npcs[0]}, {invader, r.w->npcs[1]}, {typed, r.w->npcs[2]}};
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    all.push_back({(kField + ((i % 5 * 0x100ull) << 32)) | (0x1730'0000u + 0x300 + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  r.w->mem.put<std::uint64_t>(r.slots_of(0x72) + 0x30, r.w->npcs[3]);
+  // The near list has the first alone.
+  const auto alone = std::make_unique<ErBackend::WorldAlone>();
+  alone->near_one_n = 1;
+  alone->near_ones[0].handle = first;
+  alone->near_ones[0].at = r.w->npcs[0];
+  alone->pos = std::array<float, 3>{0.0f, 0.0f, 0.0f};
+  BodiesSeen seen;
+  const auto of = [&](std::uint64_t handle) -> const BodySeen* {
+    const auto end = seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n);
+    const auto it = std::find_if(seen.ones.begin(), end, [&](const BodySeen& o) { return o.handle == handle; });
+    return it == end ? nullptr : &*it;
+  };
+  const auto looks = [&](int n) {
+    for (int i = 0; i < n; ++i) r.backend->bodies_look(r.gt, *alone, seen);
+  };
+  // A job that names no row: nobody is gone after.
+  looks(40);
+  CHECK(of(invader) == nullptr);
+  CHECK(of(small) == nullptr);
+  const std::array<std::uint32_t, 1> rows{kRow};
+  r.backend->seek_bodies(rows);
+  looks(1);
+  REQUIRE(of(small) != nullptr);  // the small sets are looked through in every look
+  looks(40);
+  for (const std::uint64_t handle : {invader, typed, small}) {
+    REQUIRE(of(handle) != nullptr);
+    CHECK(of(handle)->how == BodySeen::kSought);
+    CHECK(of(handle)->state == BodySeen::kFound);
+    CHECK_FALSE(of(handle)->near_too);
+    CHECK(of(handle)->distance >= 0.0f);
+  }
+  CHECK(of(invader)->kind == kRow);
+  CHECK(of(invader)->type == 9);
+  CHECK(of(invader)->team == 27);
+  CHECK(of(invader)->at == r.w->npcs[1]);
+  CHECK(of(typed)->type == 9);
+  CHECK(of(small)->kind == kRow);
+  CHECK(of(small)->at == r.w->npcs[3]);
+  CHECK(std::count_if(seen.ones.begin(), seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n),
+                      [&](const BodySeen& o) { return o.handle == small; }) == 1);
+  CHECK(of(first) == nullptr);
+  // Whom the player's lock names is asked for too, near or not.
+  alone->lock_on = first;
+  looks(1);
+  REQUIRE(of(first) != nullptr);
+  CHECK(of(first)->how == BodySeen::kLocked);
+  CHECK(of(first)->near_too);
+  CHECK(of(first)->state == BodySeen::kFound);
+  alone->lock_on = 0;
+  // Once met they are asked for by the handle: one whose type goes is told on, and one who has gone as nobody.
+  r.stands(1, 6, true, 5);
+  looks(1);
+  CHECK(of(invader)->type == 5);
+  all.erase(all.begin() + 1);
+  r.pairs(all);
+  looks(1);
+  CHECK(of(invader)->state == BodySeen::kEmpty);
+  CHECK(of(invader)->at == 0);
+  CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: whoever invades is told from their coming to their going home, by one handle and once") {
+  constexpr std::int32_t kBefore = 5, kInvades = 21, kHome = 9;
+  const std::uint64_t near = kField | 0x1730'0040u, invader = (kField + (0x100ull << 32)) | 0x1730'0000u;
+  Sets r("confirmed", {}, "confirmed", "invaders = [20, 21]\n");
+  for (std::size_t i = 0; i < 3; ++i) r.rename(i, near + i);
+  r.rename(3, invader);
+  r.stands(3, 27, false, kBefore);
+  std::vector<std::array<std::uint64_t, 2>> all{{invader, r.w->npcs[3]}};
+  for (std::size_t i = 0; i < 3; ++i) all.push_back({near + i, r.w->npcs[i]});
+  // A hundred more bodies in five blocks, all of them that of the first: none carries its pair's handle.
+  for (std::uint32_t i = 0; i < 100; ++i) {
+    all.push_back({(kField + ((i % 5 * 0x100ull) << 32)) | (0x1730'0000u + 0x300 + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  const std::uint64_t whole = r.w->near + 0x10 * r.w->npcs.size(), without = whole - 0x10;
+  const auto list = [&](std::uint64_t end) { r.w->mem.put<std::uint64_t>(r.manager + 0x10028, end); };
+  const auto times = [&] {
+    return std::ranges::count_if(r.out->chars, [&](const auto& c) { return c.handle.raw == invader; });
+  };
+  // Before: loaded and switched off, and nobody's business wherever they stand.
+  list(without);
+  r.wait(kNearKeptMs + 100);
+  r.looks(30);
+  CHECK(r.look().chars.size() == 3);
+  CHECK(r.backend->odd_slots() == 0);
+  // They come: of an invader's type and switched on, and never on the near list.
+  r.stands(3, 16, true, kInvades);
+  r.looks(12);
+  REQUIRE(r.one(invader) != nullptr);
+  for (int i = 0; i < 20; ++i) {
+    (void)r.look();
+    REQUIRE(times() == 1);
+    CHECK(r.one(invader)->followed);
+    CHECK(r.one(invader)->kind == kInvades);
+    CHECK(r.one(invader)->team == 16);
+    CHECK_FALSE(r.one(invader)->dead);
+    CHECK(r.out->chars.size() == 4);
+  }
+  // On the near list all the same: told once, as one of those near; and off it again without a gap.
+  list(whole);
+  (void)r.look();
+  CHECK(times() == 1);
+  CHECK_FALSE(r.one(invader)->followed);
+  list(without);
+  (void)r.look();
+  CHECK(times() == 1);
+  CHECK(r.one(invader)->followed);
+  // They fall: dead, and told still, for the near list hasn't them yet.
+  const std::uint64_t vitals = r.w->mem.get<std::uint64_t>(r.w->mem.get<std::uint64_t>(r.w->npcs[3] + 0x30));
+  const auto health = r.w->mem.get<std::int32_t>(vitals);
+  const auto marks = r.w->mem.get<std::uint8_t>(r.w->npcs[3] + 0x21);
+  r.w->mem.put<std::int32_t>(vitals, 0);
+  r.w->mem.put<std::uint8_t>(r.w->npcs[3] + 0x21, static_cast<std::uint8_t>(marks | 0x20));
+  r.looks(10);
+  REQUIRE(times() == 1);
+  CHECK(r.one(invader)->dead);
+  r.w->mem.put<std::int32_t>(vitals, health);
+  r.w->mem.put<std::uint8_t>(r.w->npcs[3] + 0x21, marks);
+  // Switched off in the midst of it they are not there, and neither is one whose type is anybody's.
+  r.stands(3, 16, false, kInvades);
+  (void)r.look();
+  CHECK(times() == 0);
+  r.stands(3, 16, true, kInvades);
+  r.looks(12);
+  CHECK(times() == 1);
+  r.stands(3, 27, true, kBefore);
+  (void)r.look();
+  CHECK(times() == 0);
+  r.stands(3, 16, true, kInvades);
+  r.looks(12);
+  CHECK(times() == 1);
+  r.wait(kNearKeptMs + 100);
+  (void)r.look();
+  // Sent home: of another type, and told for the moment until the near list has them, the handle as it was.
+  r.stands(3, 27, true, kHome);
+  (void)r.look();
+  REQUIRE(times() == 1);
+  CHECK(r.one(invader)->kind == kHome);
+  (void)r.look();
+  CHECK(times() == 1);
+  list(whole);
+  (void)r.look();
+  CHECK(times() == 1);
+  CHECK_FALSE(r.one(invader)->followed);
+  // And once they are at home nobody asks for them any more.
+  r.wait(kNearKeptMs + 100);
+  r.looks(3);
+  list(without);
+  (void)r.look();  // (one the near list had a moment ago)
+  r.wait(kNearKeptMs + 100);
+  r.looks(30);
+  CHECK(times() == 0);
+  CHECK(r.out->chars.size() == 3);
+  CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: several who invade are told at once, none by a type the table doesn't name, and none by a lead") {
+  const std::uint64_t near = kField | 0x1730'0040u;
+  const auto who = [](std::size_t i) { return (kField + ((i * 0x100ull) << 32)) | 0x1730'0000u; };
+  const auto play = [&](Sets& r, std::int32_t type, bool on) {
+    std::vector<std::array<std::uint64_t, 2>> all{{near, r.w->npcs[0]}};
+    r.rename(0, near);
+    for (std::size_t i = 1; i < 4; ++i) {
+      r.rename(i, who(i));
+      r.stands(i, 16, on, type);
+      all.push_back({who(i), r.w->npcs[i]});
+    }
+    r.pairs(all);
+    r.leave_out(3);
+    r.looks(20);
+    return r.look().chars.size();
+  };
+  const char* const two = "invaders = [20, 21]\n";
+  Sets told("confirmed", {}, "confirmed", two);
+  CHECK(play(told, 20, true) == 4);
+  Sets off("confirmed", {}, "confirmed", two);
+  CHECK(play(off, 20, false) == 1);
+  Sets other("confirmed", {}, "confirmed", two);
+  CHECK(play(other, 18, true) == 1);
+  Sets none("confirmed", {}, "confirmed");
+  CHECK(play(none, 20, true) == 1);
+  Sets lead("confirmed", {}, "lead", two);  // whether they are switched on is a lead: nobody is looked for
+  CHECK(play(lead, 20, true) == 1);
+  Sets unplaced("confirmed", {}, nullptr, two);
+  CHECK(play(unplaced, 20, true) == 1);
+}
+
+TEST_CASE("bodies: of a crowd that invades four are told, by few copies and no slow snapshot") {
+  Sets r("confirmed", {}, "confirmed", "invaders = [20, 21]\n", 7);
+  const std::uint64_t near = kField | 0x1730'0040u;
+  const auto who = [](std::size_t i) { return (kField + ((i * 0x100ull) << 32)) | 0x1730'0000u; };
+  std::vector<std::array<std::uint64_t, 2>> all{{near, r.w->npcs[0]}};
+  r.rename(0, near);
+  for (std::size_t i = 1; i < 7; ++i) {
+    r.rename(i, who(i));
+    r.stands(i, 16, false);
+    all.push_back({who(i), r.w->npcs[i]});
+  }
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    all.push_back({(kField + ((i % 9 * 0x100ull) << 32)) | (0x1730'0100u + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  const auto copies = [&] {
+    (void)r.look();
+    return r.backend->reader().copies();
+  };
+  // What a reading takes with no body of the open field to look at, and the most with four hundred.
+  r.w->mem.put<std::uint32_t>(r.manager + kPairsLen, 0);
+  r.leave_out(6);
+  const std::uint32_t before = copies();
+  r.pairs(all);
+  std::uint32_t most = 0;
+  for (int i = 0; i < 60; ++i) most = std::max(most, copies());
+  CHECK(r.out->chars.size() == 1);
+  CHECK(most > before + 16);
+  // Where the last look ended, or the halving as well, the pairs, and the bodies; their number is read either way.
+  CHECK(most <= before + 1 + 9 + 1 + 16);
+  // In a reading that has taken long already nobody is looked for.
+  for (std::size_t i = 1; i < 7; ++i) r.stands(i, 16, true, i % 2 == 0 ? 20 : 21);
+  r.w->sys->clock_step_us = 400;
+  r.looks(60);
+  CHECK(r.out->chars.size() == 1);
+  r.w->sys->clock_step_us = 0;
+  // One of them on the near list: no more than one.
+  r.w->mem.put<std::uint64_t>(r.manager + 0x10028, r.w->near + 0x10 * 2);
+  r.looks(60);
+  CHECK(r.out->chars.size() == 5);
+  // One goes home, and another is told in their place.
+  const auto followed = std::ranges::find_if(r.out->chars, [](const auto& c) { return c.followed; });
+  REQUIRE(followed != r.out->chars.end());
+  const std::uint64_t gone = followed->handle.raw;
+  for (std::size_t i = 1; i < 7; ++i) {
+    if (who(i) == gone) r.stands(i, 27, true, 9);
+  }
+  r.wait(kNearKeptMs + 100);
+  r.looks(60);
+  CHECK(r.out->chars.size() == 5);
+  CHECK(r.one(gone) == nullptr);
+  CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: somebody who invades a place with slots of its own is told too, with nobody near and after a move") {
+  for (int more = 0; more < 8; ++more) {  // wherever the look's two passes of four stand as the place changes
+    CAPTURE(more);
+    Sets r("confirmed", {}, "confirmed", "invaders = [20, 21]\n");
+    const std::uint64_t first = kPlace | 0x1000'0003u, invader = kPlace | 0x1000'0030u;
+    const std::uint64_t other = 0x0B00'0000ull << 32 | 0x1000'0005u, there = 0x0B00'0000ull << 32 | 0x1000'0021u;
+    const std::uint64_t slots = r.record(kBlocks, 0, 0x0A00'0000u, 0x40);
+    const auto put = [&](std::uint64_t of, std::uint32_t slot, std::uint64_t at) {
+      r.w->mem.put<std::uint64_t>(of + slot * 0x10, at);
+    };
+    r.rename(0, first);
+    r.rename(3, invader);
+    put(slots, 0x3, r.w->npcs[0]);
+    put(slots, 0x30, r.w->npcs[3]);
+    r.stands(3, 16, true, 20);
+    r.leave_out(3);
+    r.looks(8);
+    CHECK(r.one(invader) != nullptr);
+    r.looks(more);
+    // Another place has the set's number by now: the look begins anew there, and tells who invades it.
+    const std::uint64_t anew = r.record(kBlocks, 0, 0x0B00'0000u, 0x40);
+    r.rename(0, other);
+    r.rename(3, there);
+    put(anew, 0x5, r.w->npcs[0]);
+    put(anew, 0x21, r.w->npcs[3]);
+    r.looks(12);
+    CHECK(r.one(invader) == nullptr);
+    CHECK(r.one(there) != nullptr);
+    CHECK(r.world_faults() == 0);
+  }
+}
+
+TEST_CASE("bodies: with nobody near, somebody who invades the open field is found all the same") {
+  Sets r("confirmed", {}, "confirmed", "invaders = [20, 21]\n");
+  const std::uint64_t invader = kField | 0x1730'0000u;
+  r.rename(3, invader);
+  r.stands(3, 16, true, 20);
+  r.pairs({{invader, r.w->npcs[3]}});
+  r.leave_out(4);
+  r.looks(6);
+  CHECK(r.out->chars.size() == 1);
+  CHECK(r.one(invader) != nullptr);
 }
 
 TEST_CASE("bodies: in the open field the search and the followed take few copies, and it waits in a slow snapshot") {

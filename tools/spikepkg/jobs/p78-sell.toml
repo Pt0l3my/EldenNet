@@ -1,0 +1,154 @@
+# Package 78, third job: a shop's page where the tester sells (the owner's wish to buy and sell from EldenNet's own
+# screen; Engine's K1433). Whether it is a kind of window of its own, which thing is lit, which kind of things is shown,
+# and the box that asks how many pieces. A reading alone: EldenNet changes nothing and presses no key; the tester sells
+# one cheap thing by hand, as in any game.
+# Two searches one after another ([[seek.marker]]), each behind the menus' pointer: the lit thing, first, second, third
+# and first again; then the kind of things that is shown, by the row of small pictures over them. No name of a thing is
+# read or told: only which, and how many.
+# Then, with the shop closed: which act the game offers, and which one the key takes, when a thing lies on the ground
+# beside somebody who would talk (Engine Support's ESR46; EldenNet is to begin a talk only where a talk is offered).
+# The windows' leads (rounds 66 and 71) are read beside them by EldenNet's own reader: whether one is up, and its kind.
+# Whom and where: round 66 met him there.
+schema = 1
+id = "p78-sell"
+what = "a shop, where you sell; a thing at his feet"
+
+[seek]
+fields = ["menus.open_kinds", "menus.npc_menu", "windows.up", "windows.choice", "window.kind", "window_list.count",
+          "window_list.lit", "window_question.count", "window_question.lit", "menus.screen_state"]
+
+[[seek.marker]]
+from = 2
+at = [1, 2, 3, 1]
+
+[[seek.marker]]
+from = 6
+at = [1, 2, 3, 1]
+
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[step]]
+do = "Travel to the Church of Elleh, to Merchant Kale"
+detail = "ABOUT 9 MINUTES, no fight. Take a character who carries things of several kinds, and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys or the controller. Then press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Open the page where you SELL"
+detail = "Talk to him, and choose the line for selling. Your things are up, and ONE is lit. It should be the FIRST, at the top left. If not, go to it. Choose nothing. Hands off, and press Pause."
+button = "Selling open, first thing lit"
+expect = ["field:5", "marker:1"]
+
+[[step]]
+wait = 30
+title = "Hands off: selling open, the first thing lit"
+detail = "Touch nothing. The program looks behind the page for the first time."
+
+[[step]]
+do = "ONE to the right, to the second thing"
+detail = "Press right ONCE. The second thing is lit. Choose nothing. Hands off, and press Pause."
+button = "The second thing is lit"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the second thing lit"
+
+[[step]]
+do = "ONE more to the right, to the third thing"
+detail = "Press right ONCE. The third thing is lit. Choose nothing. Hands off, and press Pause."
+button = "The third thing is lit"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the third thing lit"
+
+[[step]]
+do = "Back to the FIRST thing"
+detail = "Press left TWICE. The first thing is lit again. Choose nothing. Hands off, and press Pause."
+button = "The first thing is lit again"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the first thing lit"
+
+[[step]]
+do = "Go to the FIRST kind of things"
+detail = "Over your things stands a row of small pictures, one for each kind (the game shows the keys that change it at its ends). Go to the FIRST picture on the left. Choose nothing. Hands off, and press Pause. (If there is no such row, write NO KINDS in a note with Scroll Lock, and skip this row and the next three.)"
+button = "The first kind is shown"
+expect = ["marker:6"]
+
+[[step]]
+wait = 30
+title = "Hands off: the first kind is shown"
+detail = "Touch nothing. The program looks behind the page once more."
+
+[[step]]
+do = "ONE kind further, to the second"
+detail = "ONE press to the next picture on the right. Choose nothing. Hands off, and press Pause."
+button = "The second kind is shown"
+expect = ["marker:7"]
+
+[[step]]
+wait = 10
+title = "Hands off: the second kind is shown"
+
+[[step]]
+do = "ONE kind further, to the third"
+detail = "ONE press to the next picture on the right. Choose nothing. Hands off, and press Pause."
+button = "The third kind is shown"
+expect = ["marker:8"]
+
+[[step]]
+wait = 10
+title = "Hands off: the third kind is shown"
+
+[[step]]
+do = "Back to the FIRST kind"
+detail = "TWO presses to the left. The first picture is lit again. Choose nothing. Hands off, and press Pause."
+button = "The first kind is shown again"
+expect = ["marker:9"]
+
+[[step]]
+wait = 10
+title = "Hands off: the first kind is shown"
+
+[[step]]
+do = "Choose a cheap thing you hold three or more of"
+detail = "Go to it, in any kind, and choose it. A small box asks HOW MANY. Make the number 2, count to three, make it 1 again, count to three. Don't go on. Press Pause with the box still up."
+button = "The box is up, and says 1"
+expect = ["looks"]
+
+[[step]]
+do = "Sell this ONE, slowly"
+detail = "Go on with the key that chooses until you have sold one. Count to THREE before each press. Scroll Lock, type HOW MANY PRESSES it took and whether a question with yes and no came (such as 2 YES A QUESTION), Enter; then press Pause with the page still open."
+button = "I sold one"
+expect = ["looks"]
+
+[[step]]
+do = "Close the page, and leave him"
+detail = "First go once through ALL the kinds. Is one shown that you hold NOTHING of? Scroll Lock, type EMPTY KIND SHOWN, or ALL HAVE SOMETHING, Enter. Then go back ONCE, so that his list is up, and count to five. Leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+button = "The page and the list are gone"
+expect = ["looks"]
+
+[[step]]
+do = "Put a cheap thing down at Kale's feet"
+detail = "Stand close before him. Press Esc, open INVENTORY, choose a cheap thing, then LEAVE, and make it ONE. Not DISCARD: that destroys it. Close the menu. The thing lies on the ground beside him. It can't be left there? Press F8 for this row and the next two."
+button = "It lies at his feet"
+expect = ["looks"]
+
+[[step]]
+do = "Shift to and fro until the words change"
+detail = "Take small steps to each side, for about 20 seconds, pressing nothing else. Sometimes the game offers to TALK, sometimes to pick the thing UP. Stop where it says TALK, count to three, and press Pause. It never says talk? Press Pause all the same, and write NO TALK in a note (Scroll Lock)."
+button = "I saw which words stood there"
+expect = ["looks"]
+
+[[step]]
+do = "Press the key ONCE under each of the two"
+detail = "Under the words for TALK press the key once. He talks? Walk away. Then stand where it says pick UP, and press it once. Scroll Lock, type what came of each, such as TALK TALKED, UP PICKED UP, Enter; then press Pause."
+button = "I have tried both"
+expect = ["looks"]

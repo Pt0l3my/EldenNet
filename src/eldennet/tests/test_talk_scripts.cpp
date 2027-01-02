@@ -3,6 +3,8 @@
 // test's own. Every number is invented.
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -424,13 +426,42 @@ TEST_CASE("talk scripts: goods to buy are those of a shop that opens for sure, a
     REQUIRE(heard[0].rows);
     return std::pair(heard[0].rows->rows.at(0).leads, heard[0].rows->shops);
   };
-  CHECK(told({{46, 100, 120, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));   // what they buy
+  CHECK(told({{46, 100, 120, true}}) == std::pair(Leads::Sell, std::vector<ShopRows>{}));    // what they buy
   CHECK(told({{22, 100, 120, false}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));  // not known to open
   CHECK(told({{22, 120, 100, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));
   CHECK(told({{22, -1, 100, true}}) == std::pair(Leads::Other, std::vector<ShopRows>{}));
   CHECK(told({}) == std::pair(Leads::Other, std::vector<ShopRows>{}));
   CHECK(told({{46, 1, 2, true}, {22, 7, 7, true}, {22, 8, 9, true}}) ==
         std::pair(Leads::Shop, std::vector<ShopRows>{{1, 7, 7}}));
+}
+
+TEST_CASE("talk scripts: an entry leads to what the player has to sell where it opens that page for sure, and sells nothing") {
+  using Leads = en::core::TalkRow::Leads;
+  const auto told = [](std::vector<msg::ChoicesFound::Opens> opens, bool sure = true) -> std::optional<Leads> {
+    Rig r;
+    r.opened();
+    r.scripts.ask(rows_question());
+    r.step();
+    msg::ChoicesFound f = choices(1);
+    f.lists[1].rows[0].opens = {{22, 100, 120, true}};
+    f.lists[1].rows[1].opens = std::move(opens);
+    f.lists[1].rows[1].leads = msg::ChoicesFound::Leads::Calls;
+    f.lists[1].rows[1].sure = sure;
+    r.process.say(f);
+    r.step();
+    auto heard = r.scripts.take_rows();
+    REQUIRE(heard.size() == 1);
+    REQUIRE(heard[0].rows);
+    const auto& rows = heard[0].rows->rows;
+    const auto at = std::ranges::find(rows, 2, &en::core::TalkRow::entry);
+    return at == rows.end() ? std::nullopt : std::optional(at->leads);
+  };
+  CHECK(told({{46, -1, -1, true}}) == Leads::Sell);
+  CHECK_FALSE(told({{46, -1, -1, true}}, false));  // an entry that isn't told
+  CHECK(told({{46, -1, -1, false}}) == Leads::Other);
+  CHECK(told({{111, -1, -1, true}}) == Leads::Other);
+  CHECK(told({{46, -1, -1, true}, {22, 7, 8, true}}) == Leads::Shop);  // it leads to goods to buy
+  CHECK(told({}) == Leads::Other);
 }
 
 TEST_CASE("talk scripts: the lines go before a list, and each answer to its own asker") {

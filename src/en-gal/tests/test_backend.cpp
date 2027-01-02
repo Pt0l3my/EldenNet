@@ -1707,6 +1707,96 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   }
 }
 
+// The outline of the Tarnished, for a screen that stands in the world behind them (proposal 0024 §11): every rod of a
+// body of their build, in the layout's order, or none at all.
+TEST_CASE(
+    "backend: the Tarnished's own outline is told whole while it is asked for, and not at all where a part is off") {
+  WorldOptions wo;
+  wo.joints = true;
+  BackendOptions leads;
+  leads.joint_leads = true;
+  DiscoveryOptions dev;
+  dev.mode = LayoutMode::Dev;
+  Running r(wo, {}, leads, dev);
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  const auto gt = en::proto::GameThread::issue();
+  ErBackend& b = r.task.backend();
+  en::proto::RenderFeed feed;
+  std::string_view ended;
+  const auto rods = [&] {
+    const FigureCounts before = b.figure_looks();
+    REQUIRE(b.render_feed(gt, {}, feed).has_value());
+    REQUIRE(feed.self_ok);  // where they stand is told whatever becomes of the outline
+    ended = "none";
+    for (std::size_t i = 0; i < kFigureLooks; ++i) {
+      if (b.figure_looks()[i] != before[i]) ended = to_string(static_cast<FigureLook>(i));
+    }
+    return feed.figure.size();
+  };
+  REQUIRE(rods() == 0);
+  const float x = feed.self[0], y = feed.self[1], z = feed.self[2];
+  Joints j(r.w, r.w.player, x, y + 1.48f, z);
+  const auto pose = [&] {
+    j.row(0x00, x + 0.1f, y + 0.45f, z);  // a knee, the pelvis, the neck and the head
+    j.row(0x30, x, y + 0.9f, z);
+    j.row(0x60, x, y + 1.375f, z);
+    j.row(0x90, x, y + 1.48f, z);
+  };
+  pose();
+  CHECK(rods() == 0);  // nobody asked
+  CHECK(ended == "none");
+  GameCommand::SetTracked ask;
+  ask.figure = true;
+  REQUIRE(b.apply(gt, GameCommand{ask}).has_value());
+  REQUIRE(rods() == 3);
+  CHECK(ended == "good");
+  // From the neck to the head, and 50 mm on past it.
+  CHECK(feed.figure[0].a[1] == doctest::Approx(y + 1.375f));
+  CHECK(feed.figure[0].b[1] == doctest::Approx(y + 1.53f));
+  CHECK(feed.figure[0].radius == doctest::Approx(0.17f));
+  CHECK(feed.figure[1].a[1] == doctest::Approx(y + 0.9f));
+  CHECK(feed.figure[1].b[1] == doctest::Approx(y + 1.375f));
+  CHECK(feed.figure[2].b[1] < y + 0.25f);  // on from the knee, down to the ground
+
+  SUBCASE("a part longer than a body has one") {
+    j.row(0x90, x, y + 1.8f, z);
+    CHECK(rods() == 0);
+    CHECK(ended == "length");
+    pose();
+    CHECK(rods() == 3);
+  }
+  SUBCASE("a row that holds no place") {
+    for (std::size_t i = 0; i < 12; ++i) r.w.mem.put<float>(j.at + 4 * i, 0.0f);
+    CHECK(rods() == 0);
+    CHECK(ended == "no_place");
+  }
+  SUBCASE("somebody else's place") {
+    for (const std::uint64_t off : {0x00u, 0x30u, 0x60u, 0x90u}) {
+      const float up = off == 0x00 ? 0.45f : off == 0x30 ? 0.9f : off == 0x60 ? 1.375f : 1.48f;
+      j.row(off, x + 9.0f, y + up, z);
+    }
+    CHECK(rods() == 0);
+    CHECK(ended == "far");
+  }
+  SUBCASE("a body of another build has none") {
+    r.w.mem.put<std::uint32_t>(r.w.player + 0x14, 4711);
+    CHECK(rods() == 0);
+    CHECK(ended == "none");
+  }
+  SUBCASE("the table gone") {
+    r.w.mem.release(j.at);
+    CHECK(rods() == 0);
+    CHECK(ended == "no_place");
+    CHECK(b.book().breaker_total(Group::World) == 0);  // nobody's fault
+  }
+  SUBCASE("and no more once nobody asks") {
+    REQUIRE(b.apply(gt, GameCommand{GameCommand::SetTracked{}}).has_value());
+    CHECK(rods() == 0);
+  }
+}
+
 // The way a body faces, for the file that turns somebody (O261): where it stands, and the words that show it is theirs.
 TEST_CASE("backend: where a body's facing stands, with its guards, and nothing where it isn't a standing body's") {
   WorldOptions wo;
@@ -1740,6 +1830,8 @@ TEST_CASE("backend: where a body's facing stands, with its guards, and nothing w
   const en::proto::ChrHandle want[] = {handle};
   REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
   CHECK(f->feet == feed.heads[0].pos);
+  CHECK(feed.heads[0].way_known);  // which way they look, for what stands beside them
+  CHECK(feed.heads[0].way == doctest::Approx(2 * std::atan2(0.6f, 0.8f)));
   // How high the head is: of the common body, once it has a pose, and of no other.
   CHECK_FALSE(f->head_m.has_value());
   const float x = f->feet[0], y = f->feet[1], z = f->feet[2];
@@ -1756,6 +1848,9 @@ TEST_CASE("backend: where a body's facing stands, with its guards, and nothing w
 
   turn({0.5f, 0.5f, 0.5f, 0.5f});  // lying, or carried
   CHECK_FALSE(told().has_value());
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK(feed.heads[0].present);
+  CHECK_FALSE(feed.heads[0].way_known);
   turn({0, 0, 0, 0});  // nothing there
   CHECK_FALSE(told().has_value());
   turn({0, 1, 0, 0});

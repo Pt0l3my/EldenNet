@@ -48,7 +48,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   [[entry.part]]
   id      = "since_the_war"
   topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year", "everybody fighting", "everyone fighting", "been like this", "war going on", "winning the war", "won the war"]
-  text    = "The war of the Shattering is long past, and yet many of its soldiers still stand where it left them."
+  text    = "The war of the Shattering ended long ago. Even so, many of its soldiers still stand where it left them."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
 # the rot came. It waited for one Great Rune until B46 (O235).
@@ -58,7 +58,7 @@ audience = ["kind:learned", "kind:warrior~rumour", "home:caelid"]
 subjects = ["region:caelid", "boss:radahn"]
 when    = ["true"]
 spoiler = 0
-topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid", "greatest battle", "won the battle", "won that battle", "battle here"]
+topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid", "greatest battle", "won the battle", "won that battle", "battle here", "the battle", "that battle"]
 see     = ["lore.powers.rot.scarlet_rot", "lore.figures.redmane.radahn", "lore.places.caelid.rot_country"]
 src     = ["lore-note:history.shattering.caelid_battle"]
 lexicon = ["Radahn", "Malenia"]

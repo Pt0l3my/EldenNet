@@ -104,7 +104,7 @@ BoxStyle clamped(BoxStyle s) noexcept {
   s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
   s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
   s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
-  if (s.text != TextSize::Small && s.text != TextSize::Large) s.text = TextSize::Medium;
+  s.text = std::clamp(s.text, kBoxText.lo, kBoxText.hi);
   s.x = std::isfinite(s.x) ? std::clamp(s.x, 0.0f, 1.0f) : 0.5f;
   s.y = std::isfinite(s.y) ? std::clamp(s.y, 0.0f, 1.0f) : 0.5f;
   if (s.attach_x > AttachX::Right) s.attach_x = AttachX::Centre;
@@ -113,7 +113,11 @@ BoxStyle clamped(BoxStyle s) noexcept {
 }
 
 Display at_size(Display d, const BoxStyle& style) noexcept {
-  d.content_scale *= kBoxAtFirst * static_cast<float>(clamped(style).size_pct) / 100.0f;
+  const BoxStyle st = clamped(style);
+  d.content_scale *= kBoxAtFirst * static_cast<float>(st.size_pct) / 100.0f;
+  // Large letters, many rows and a large box together would be taller than the screen, the line to type on below it.
+  const float tall = box_height(st.rows, text_scale(st.text));
+  if (d.known() && tall * d.content_scale > d.height) d.content_scale = d.height / tall;
   return d;
 }
 
@@ -186,11 +190,11 @@ BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept {
   return style;
 }
 
-std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept {
+std::uint32_t rows_for(const Display& d, float height, std::uint32_t text) noexcept {
   std::uint32_t best = kBoxRowsRange.lo;
   float best_d = -1.0f;
   for (std::uint32_t n = kBoxRowsRange.lo; n <= kBoxRowsRange.hi; ++n) {
-    const float diff = std::abs(box_height(n, text_scale(t)) * d.content_scale - height);
+    const float diff = std::abs(box_height(n, text_scale(text)) * d.content_scale - height);
     if (best_d < 0 || diff < best_d) {
       best_d = diff;
       best = n;
@@ -319,18 +323,44 @@ Face Face::edge() const noexcept {
   Face f = *this;
   f.glyphs = edges;
   f.edges = {};
+  f.smaller = {};  // they are soft, and lose nothing when they are drawn small
   return f;
 }
 
+Face Face::with_smaller(std::size_t i, const GraceUiGlyphTable& table) const noexcept {
+  Face f = *this;
+  const Face small = of(table);
+  if (i < kCuts && small.usable() && small.atlas == atlas && small.generation == generation &&
+      small.pixel_height < pixel_height) {
+    f.smaller[i] = Cut{small.pixel_height, small.glyphs};
+  }
+  return f;
+}
+
+Face::Cut Face::nearest(float px) const noexcept {
+  Cut best{pixel_height, glyphs};
+  const auto off = [px](float baked) { return px > baked ? px / baked : baked / px; };
+  if (!(px > 0)) return best;
+  for (const Cut& c : smaller) {
+    if (!c.glyphs.empty() && c.pixel_height > 0 && off(c.pixel_height) < off(best.pixel_height)) best = c;
+  }
+  return best;
+}
+
+namespace {
+
+const GraceUiGlyph* glyph_of(std::span<const GraceUiGlyph> glyphs, char32_t c) noexcept {
+  const auto it = std::lower_bound(glyphs.begin(), glyphs.end(), c,
+                                   [](const GraceUiGlyph& g, char32_t v) { return g.code_point < v; });
+  return it != glyphs.end() && it->code_point == c ? &*it : nullptr;
+}
+
+}  // namespace
+
 const GraceUiGlyph* Face::find(char32_t cp) const noexcept {
-  const auto at = [&](char32_t c) -> const GraceUiGlyph* {
-    const auto it = std::lower_bound(glyphs.begin(), glyphs.end(), c,
-                                     [](const GraceUiGlyph& g, char32_t v) { return g.code_point < v; });
-    return it != glyphs.end() && it->code_point == c ? &*it : nullptr;
-  };
-  if (const GraceUiGlyph* g = at(cp)) return g;
-  if (const GraceUiGlyph* g = at(0xFFFD)) return g;
-  return at(U'?');
+  if (const GraceUiGlyph* g = glyph_of(glyphs, cp)) return g;
+  if (const GraceUiGlyph* g = glyph_of(glyphs, 0xFFFD)) return g;
+  return glyph_of(glyphs, U'?');
 }
 
 const GraceUiPair* Face::pair(char32_t first, char32_t second) const noexcept {
@@ -759,17 +789,22 @@ void Painter::diamond(float cx, float cy, float r, std::uint32_t colour) {
 float Painter::text(const Face& face, float px, float x, float y, std::u32string_view s, std::uint32_t colour,
                     float tracking) {
   if (!face.usable()) return x;
-  const float scale = px / face.pixel_height;
-  return x + walk(face, px, tracking, s, [&](const GraceUiGlyph& g, float pen) {
-    if (!(g.x1 > g.x0) || !(g.y1 > g.y0)) return;
-    const std::size_t before = vertices_.size();
-    const float at = x + pen;
-    quad(face.atlas, at + g.x0 * scale, y + g.y0 * scale, at + g.x1 * scale, y + g.y1 * scale, g.u0, g.v0, g.u1, g.v1,
-         colour);
-    if (vertices_.size() == before) return;
-    ++glyphs_;
-    generation_ = face.generation;
-  });
+  const Face::Cut cut = face.nearest(px);
+  return x + walk(face, px, tracking, s, [&](const GraceUiGlyph& whole, float pen) {
+           // The cut's own glyph, or the face's where the cut hasn't it.
+           const GraceUiGlyph* small =
+               cut.glyphs.data() != face.glyphs.data() ? glyph_of(cut.glyphs, whole.code_point) : nullptr;
+           const GraceUiGlyph& g = small != nullptr ? *small : whole;
+           const float scale = px / (small != nullptr ? cut.pixel_height : face.pixel_height);
+           if (!(g.x1 > g.x0) || !(g.y1 > g.y0)) return;
+           const std::size_t before = vertices_.size();
+           const float at = x + pen;
+           quad(face.atlas, at + g.x0 * scale, y + g.y0 * scale, at + g.x1 * scale, y + g.y1 * scale, g.u0, g.v0, g.u1,
+                g.v1, colour);
+           if (vertices_.size() == before) return;
+           ++glyphs_;
+           generation_ = face.generation;
+         });
 }
 
 GraceUiDrawList Painter::view() const noexcept {
@@ -784,6 +819,20 @@ GraceUiDrawList Painter::view() const noexcept {
   l.indices = indices_.data();
   l.commands = commands_.data();
   return l;
+}
+
+BoxButton box_button(float u) noexcept {
+  constexpr float kUnits = 16.0f;   // a sign's side
+  constexpr float kFramed = 22.0f;  // the least side on which a frame leaves two pixels round the sign
+  constexpr float kBare = 18.0f;    // without one: the sign, and a pixel on each side to point at
+  BoxButton b;
+  b.side = std::round(kBoxButtonPx * u);
+  b.unit = std::max(1.0f, std::round(u));
+  if (b.side >= kFramed) return b;
+  b.framed = false;
+  b.side = std::max(1.0f, std::min(kBare, std::floor(kInputRowPx * u)));  // never higher than its row
+  b.unit = std::min(1.0f, b.side / kUnits);
+  return b;
 }
 
 // ---- The surfaces ----
@@ -1418,11 +1467,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   float text_x1 = fx1;
   if (input) {
     // The gear (§3.6): a disc with eight teeth and a hole, of a round rectangle, rectangles and diamonds.
-    const float bw = std::round(kBoxButtonPx * u);
+    const BoxButton button = box_button(u);
+    const float bw = button.side;
     const float gx0 = fx1 - bw;
     const float gy0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
-    p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
-    const float q = std::max(1.0f, std::round(u));
+    if (button.framed) p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
+    const float q = button.unit;
     const float cx = std::round((gx0 + fx1) * 0.5f);
     const float cy = std::round(gy0 + bw * 0.5f);
     p.rect(cx - 1.5f * q, cy - 7.0f * q, cx + 1.5f * q, cy + 7.0f * q, kNameGold);
@@ -1436,21 +1486,27 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     text_x1 = gx0 - std::round(kBoxButtonGapPx * s);
   }
   if (input && !at_home(st)) {
-    const float bw = std::round(kBoxButtonPx * u);
+    const BoxButton button = box_button(u);
+    const float bw = button.side;
     const float gap_b = std::round(kBoxButtonGapPx * s);
     const float bx1 = fx1 - bw - gap_b;
     const float bx0 = bx1 - bw;
     const float by0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
     const float by1 = by0 + bw;
-    p.edge(bx0, by0, bx1, by1, hair, kNameGold);
-    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps.
-    const float q = std::max(1.0f, std::round(u));
+    if (button.framed) p.edge(bx0, by0, bx1, by1, hair, kNameGold);
+    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps. Each
+    // edge on a whole pixel, and none thinner than one.
+    const float q = button.unit;
     const float mx = std::round((bx0 + bx1) * 0.5f - 8.0f * q);
     const float my = std::round((by0 + by1) * 0.5f - 8.0f * q);
     const auto at = [&](float a0, float b0, float a1, float b1) {
-      p.rect(mx + a0 * q, my + b0 * q, mx + a1 * q, my + b1 * q, kNameGold);
+      const float x = std::round(a0 * q);
+      const float y = std::round(b0 * q);
+      p.rect(mx + x, my + y, mx + std::max(x + 1.0f, std::round(a1 * q)), my + std::max(y + 1.0f, std::round(b1 * q)),
+             kNameGold);
     };
-    p.edge(mx, my, mx + 16.0f * q, my + 16.0f * q, q, kNameGold);
+    const float mark = std::round(16.0f * q);
+    p.edge(mx, my, mx + mark, my + mark, std::max(1.0f, q), kNameGold);
     at(3, 11, 13, 13);
     at(7, 3, 9, 7);
     at(5, 7, 11, 8);
@@ -1622,10 +1678,13 @@ std::string_view to_string(HitKind k) noexcept {
   return "none";
 }
 
+// The sheet's own letters follow the text size only so far: it is where the size is put right again.
+static float sheet_scale(const BoxStyle& st) noexcept { return std::clamp(text_scale(st.text), 0.9f, 1.2f); }
+
 BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const float u = s * text_scale(st.text);
+  const float u = s * sheet_scale(st);
   const BoxRect box = box_rect(d, st);
   BoxRect r;
   r.width = std::min(d.width, std::round(kSheetWidthPx * u));
@@ -1662,7 +1721,7 @@ BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept {
     case 0: st.size_pct = moved(st.size_pct, kBoxSizePct, 5); break;
     case 1: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
     case 2: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
-    case 3: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
+    case 3: st.text = moved(st.text, kBoxText, 1); break;
     case 4: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
     case kSheetTimes: st.times = !st.times; break;
     case kSheetReset: st = homed(st); break;
@@ -1678,7 +1737,7 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
   hit.clear();
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const float u = s * text_scale(st.text);
+  const float u = s * sheet_scale(st);
   const BoxRect r = sheet_rect(d, st);
   const float w = r.width;
   const float h = r.height;
@@ -1727,15 +1786,15 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
         low = st.rows <= kBoxRowsRange.lo;
         high = st.rows >= kBoxRowsRange.hi;
       } else if (i == 3) {
-        value = st.text == TextSize::Small ? U"Small" : st.text == TextSize::Large ? U"Large" : U"Medium";
-        low = st.text == TextSize::Small;
-        high = st.text == TextSize::Large;
+        value = u32(std::to_string(st.text));
+        low = st.text <= kBoxText.lo;
+        high = st.text >= kBoxText.hi;
       } else {
         value = u32(std::to_string(st.opacity_pct)) + U"%";
         low = st.opacity_pct <= kBoxOpacityPct.lo;
         high = st.opacity_pct >= kBoxOpacityPct.hi;
       }
-      const float room = measure(f.ui, px, U"Medium") + 12.0f * s;
+      const float room = measure(f.ui, px, U"100%") + 16.0f * s;
       const float plus0 = x1 - bw;
       const float minus1 = plus0 - room;
       const float minus0 = minus1 - bw;

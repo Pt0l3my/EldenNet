@@ -1100,6 +1100,19 @@ void inject_mouse(LONG dx, LONG dy, DWORD flags, DWORD data = 0) {
 bool hit_point(const Options::PointerStep& st, float& x, float& y, long (&rect)[4]) {
   const std::string text = read_hits();
   if (text.empty()) return false;
+  // "entry" and "good": a row of the list that stands beside somebody in the world ("beside PANEL"), where GraceUI's test
+  // build drew its middle; its rectangle is told as that one point.
+  if (st.hit == "entry" || st.hit == "good") {
+    const auto get = export_of<uint32_t (*)(uint64_t, const char*, float*)>(reported_copy(), "GraceUI_Test_GetListBox");
+    const std::size_t at = text.rfind("beside ");
+    const std::string row = (st.hit == "entry" ? "e" : "g") + std::to_string(st.index);
+    float box[6] = {};
+    if (get == nullptr || at == std::string::npos) return false;
+    if (get(std::strtoull(text.c_str() + at + 7, nullptr, 10), row.c_str(), box) == 0) return false;
+    x = box[4], y = box[5];
+    rect[0] = rect[2] = std::lround(x), rect[1] = rect[3] = std::lround(y);
+    return true;
+  }
   // Lines "KIND INDEX X0 Y0 X1 Y1", and "box X0 Y0 X1 Y1", "sheet X0 Y0 X1 Y1" (index 0).
   const char* line = text.c_str();
   while (*line != '\0') {
@@ -1191,7 +1204,14 @@ void pointer_frame(std::uint64_t frame, HWND window) {
     const Options::PointerStep& st = o.pointer[g_pointer.step];
     float px = 0, py = 0;
     const bool read = grace_pointer(px, py);
-    const bool there = read && std::fabs(px - g_pointer.x) <= 1.5f && std::fabs(py - g_pointer.y) <= 1.5f;
+    // A mouse goes by the window's own pixels, each of which is several of a larger swap chain's: no nearer than half of one.
+    RECT client{};
+    GetClientRect(window, &client);
+    const auto near_by = [](std::uint32_t swap, long span) {
+      return std::max<float>(1.5f, span > 0 ? 0.5f + 0.5f * static_cast<float>(swap) / static_cast<float>(span) : 0.0f);
+    };
+    const bool there = read && std::fabs(px - g_pointer.x) <= near_by(o.swap_width, client.right - client.left) &&
+                       std::fabs(py - g_pointer.y) <= near_by(o.swap_height, client.bottom - client.top);
     if (!there && read && g_pointer.tries < 3) {
       ++g_pointer.tries;
       move_towards(window, px, py, g_pointer.x, g_pointer.y);

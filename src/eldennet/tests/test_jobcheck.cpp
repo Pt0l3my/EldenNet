@@ -256,6 +256,34 @@ TEST_CASE("job check: a list's marker: its stages are told as the view's are") {
   CHECK(of(6) == w::kNotGathered);
 }
 
+TEST_CASE("job check: a second marker's search: its stages come after the first's, whose unfinished ones stay so") {
+  std::string text = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n[[seek.marker]]\nfrom = 1\nat = [1, 2, 3, 1]\n"
+                     "[[seek.marker]]\nfrom = 5\nat = [1, 2, 3, 1]\n";
+  for (const char* asked : {"1", "2", "3", "4", "6", "7", "8", "9"}) text += press("\"marker:" + std::string(asked) + "\"");
+  auto r = job::read_job(text);
+  REQUIRE(r.has_value());
+  JobSigns signs;
+  JobFacts x;
+  x.marks = 8;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(*r, x), mark); };
+  std::array<std::uint32_t, kJobSpans> late{};
+  late.fill(30'000);  // each press is followed by a wait, which counts for its step
+  signs.late(late);
+  signs.turned(1, 1000, 1);
+  signs.turned(2, 20'000, 2);
+  signs.turned(4, 60'000, 3);  // the third line's pass came too late, and the fourth's never
+  signs.turned(5, 80'000, 5);  // the second search begins: none of its stages is there yet
+  x.stages = signs.stages();
+  for (const std::uint32_t m : {1u, 2u}) CHECK(of(m) == w::kGathered);
+  for (const std::uint32_t m : {3u, 4u, 5u, 6u}) CHECK(of(m) == w::kNotGathered);
+  signs.turned(5, 90'000, 6);
+  signs.turned(6, 99'000, 7);
+  x.stages = signs.stages();
+  CHECK(of(4) == w::kNotGathered);
+  for (const std::uint32_t m : {5u, 6u}) CHECK(of(m) == w::kGathered);
+  CHECK(of(7) == w::kNotGathered);
+}
+
 TEST_CASE("job check: a body's points: untold while the walk may still end, then yes or no") {
   const job::JobFile f = [&] {
     auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\npoints = true\n[[watch]]\nobject = \"near\"\nspan = 0x40\n" +

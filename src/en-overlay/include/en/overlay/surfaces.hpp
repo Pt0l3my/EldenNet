@@ -68,10 +68,9 @@ inline constexpr float kHintsRowPx = 22.0f;
 inline constexpr float kInputRowPx = 42.0f;
 inline constexpr float kNamesRowPx = 24.0f;
 inline constexpr float kFootPx = 15.0f;     // the names in hearing
-inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
+inline constexpr float kSessionPx = 14.0f;  // "THIS SESSION"
 inline constexpr float kBoxHintPx = 14.0f;  // the hints row
 // The box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*, settings.toml's [chat]), applied while it is open.
-enum class TextSize : std::uint8_t { Small, Medium, Large };
 // Proposal 0012 §3.9: the edge of the screen the box is attached to on each axis, or its centre line (across), or none
 // (free: placed by its centre's fraction of the screen), so that an attached box stays on its edge at another size.
 enum class AttachX : std::uint8_t { Free, Left, Centre, Right };
@@ -80,7 +79,7 @@ struct BoxStyle {
   std::uint32_t size_pct = 100;  // chat.size: the whole box, its letters and its width (kBoxSizePct)
   std::uint32_t width_pct = 35;  // chat.width: of the screen's width at that size (kBoxWidthPct, kBoxMinWidthPx)
   std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
-  TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
+  std::uint32_t text = 10;  // chat.text_size: the words, 10 at 20 px, the box's other sizes following (kBoxText)
   std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
   bool times = true;                 // chat.times: each line's time on the game's clock
   bool stay = false;                 // chat.stay: open after a line is sent, or gone with it until the talk key
@@ -101,6 +100,8 @@ inline constexpr WholeRange kBoxSizePct{50, 200};
 inline constexpr float kBoxAtFirst = 0.75f;  // of the sizes above, what 100 is: they were too large (the owner)
 inline constexpr WholeRange kBoxWidthPct{20, 70};
 inline constexpr WholeRange kBoxRowsRange{2, 16};
+inline constexpr WholeRange kBoxText{
+    5, 20};  // in numbers (the owner, 2027-01-01): 9, 10 and 12 were small, medium and large
 inline constexpr WholeRange kBoxOpacityPct{60, 95};
 inline constexpr float kBoxMinWidthPx = 360.0f;  // at 1080 lines and scale 1.0, as the sizes above
 // The style within its bounds: a value outside one is taken to its nearer end.
@@ -114,12 +115,10 @@ struct GroundAlphas {
   float low = 0;
 };
 [[nodiscard]] GroundAlphas ground_alphas(const BoxStyle& st) noexcept;
-// How the text size scales the box's sizes: its words at 18, 20 or 24 px, so 0.9, 1 or 1.2 of Medium's.
-[[nodiscard]] constexpr float text_scale(TextSize t) noexcept {
-  return t == TextSize::Small ? 0.9f : t == TextSize::Large ? 1.2f : 1.0f;
-}
+// How the text size scales the box's sizes: 10 is 1.
+[[nodiscard]] constexpr float text_scale(std::uint32_t text) noexcept { return static_cast<float>(text) / 10.0f; }
 // 10, then at the text's scale `t` the rows, 6, the hints, 6, the input, 6 and the names, then 10: 294 px with the
-// first 6 rows at Medium.
+// first 6 rows at 10.
 [[nodiscard]] constexpr float box_height(std::size_t rows, float t = 1.0f) noexcept {
   return 10.0f +
          (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
@@ -168,7 +167,7 @@ struct Display {
 };
 
 // The display as the box's own sizes take it: everything of the box, its sheet and the picture beside it is laid out
-// and drawn on this one, the other surfaces on the display as it is.
+// and drawn on this one, the other surfaces on the display as it is. Never so large that the box is taller than that.
 [[nodiscard]] Display at_size(Display d, const BoxStyle& style) noexcept;
 
 // The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
@@ -237,7 +236,7 @@ inline constexpr float kSnapPx = 16.0f;
 inline constexpr float kCornerPx = 14.0f;
 [[nodiscard]] BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept;
 [[nodiscard]] BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept;
-[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept;
+[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, std::uint32_t text) noexcept;
 [[nodiscard]] bool at_home(const BoxStyle& style) noexcept;
 [[nodiscard]] BoxStyle homed(BoxStyle style) noexcept;  // `style` with the first place and size
 
@@ -257,10 +256,23 @@ struct Face {
   // The pairs of characters whose ink would touch by their advances alone, with the room each needs, and the glyph a
   // font has for both (fi, fl); by GraceUI's measure (D493, ABI 1.26), sorted by first, then second. None with an older one.
   std::span<const GraceUiPair> pairs;
+  // The same face baked smaller, where GraceUI has it so: drawn far below the size it was baked at, a letter loses
+  // whole strokes between two of the display's lines. What is measured is this face's always, so that the layout is the
+  // same with them and without; only the glyph drawn is of the one nearest to the size.
+  struct Cut {
+    float pixel_height = 0;
+    std::span<const GraceUiGlyph> glyphs;  // the same code points, in proportion
+  };
+  static constexpr std::size_t kCuts = 3;
+  std::array<Cut, kCuts> smaller{};
 
   [[nodiscard]] static Face of(const GraceUiGlyphTable& table) noexcept;
   // This face with `edge`'s glyphs as its edges, if they are of its size, atlas and generation.
   [[nodiscard]] Face edged(const GraceUiGlyphTable& edge) const noexcept;
+  // This face with `table`'s glyphs as its `i`-th smaller cut, if they are of its atlas and generation, and smaller.
+  [[nodiscard]] Face with_smaller(std::size_t i, const GraceUiGlyphTable& table) const noexcept;
+  // The glyphs to draw `px` with: this face's own, or the cut's whose size is nearest to it (by ratio).
+  [[nodiscard]] Cut nearest(float px) const noexcept;
   // What the edges are drawn with: this face, its glyphs the edges.
   [[nodiscard]] Face edge() const noexcept;
   [[nodiscard]] bool usable() const noexcept { return !glyphs.empty() && pixel_height > 0; }
@@ -509,6 +521,15 @@ struct Addressed {
 inline constexpr float kAskPx = 15.0f;
 inline constexpr std::size_t kAskRowsShare = 2;
 inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
+// How such a button is drawn at a size of the box (`u`, its text's scale): its side, the size of the sign's unit (each
+// is 16 units wide), and whether the frame stands round it. A small box's row has no room for a sign and a frame both:
+// the sign has the button for itself there, and is made smaller only where the row itself is lower than the sign.
+struct BoxButton {
+  float side = 0;
+  float unit = 1;
+  bool framed = true;
+};
+[[nodiscard]] BoxButton box_button(float u) noexcept;
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
 inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)

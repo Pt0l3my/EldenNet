@@ -56,6 +56,24 @@ void Hushed::want(std::span<const core::Hush> list, std::uint64_t now_ms, std::u
   }
 }
 
+// What came of the orders for a row.
+void Hushed::look(Row& r, std::uint32_t said, std::uint64_t now_ms, HushCount& count) noexcept {
+  const RowHand::Now is = hand_.now(r.id);
+  if (is.at == RowHand::Now::At::Gone) {
+    // Refused, or taken back: what stands there now isn't ours to touch.
+    ++(r.has != 0 ? count.lost : count.refused);
+    r.id = -1;
+    r.has = 0;
+    r.again_ms = now_ms + kAgainMs;
+  } else if (r.has == 0 && r.line == said) {
+    hand_.let_go(std::exchange(r.id, -1));  // it was begun before we knew of it: the game's
+    r.again_ms = now_ms;
+  } else if (is.at == RowHand::Now::At::Held && is.sound != r.has) {
+    ++(r.has != 0 ? count.changed : count.held);
+    r.has = is.sound;
+  }
+}
+
 bool Hushed::step(std::uint32_t said, std::uint64_t now_ms) noexcept {
   HushTold is = told_;
   hand_.heard();
@@ -64,17 +82,12 @@ bool Hushed::step(std::uint32_t said, std::uint64_t now_ms) noexcept {
     for (Row& r : rows()) r.wanted = false;
   }
   for (Row& r : rows()) {
-    if (r.id >= 0 && !hand_.stands(r.id)) {
-      // Taken back by the game, or by the hand: what stands there now isn't ours to touch.
-      r.id = -1;
-      r.again_ms = now_ms + kAgainMs;
-      ++is.count.lost;
-    }
+    if (r.id >= 0) look(r, said, now_ms, is.count);
     if (!r.wanted && r.id >= 0) hand_.let_go(std::exchange(r.id, -1));
   }
   used_ = static_cast<std::size_t>(std::ranges::remove_if(rows(), [](const Row& r) { return !r.wanted; }).begin() -
                                    rows().begin());
-  std::size_t held = static_cast<std::size_t>(std::ranges::count_if(rows(), [](const Row& r) { return r.id >= 0; }));
+  auto asked = std::ranges::count_if(rows(), [](const Row& r) { return r.id >= 0; });
   for (Row& r : rows()) {
     const std::uint32_t sound = sound_of(r.ms);
     if (r.line == said) {
@@ -83,30 +96,31 @@ bool Hushed::step(std::uint32_t said, std::uint64_t now_ms) noexcept {
     }
     if (sound == 0) continue;
     if (r.id >= 0) {
-      if (r.has_ms != r.ms && hand_.change(r.id, sound)) {
-        r.has_ms = r.ms;
-        ++is.count.changed;
-      }
-      continue;
-    }
-    if (held >= kMostRows || now_ms < r.again_ms) continue;
-    r.id = hand_.hold(r.line, sound);
-    if (r.id < 0) {
+      const bool failed = r.has != 0 && r.has != sound && now_ms >= r.again_ms && !hand_.now(r.id).busy;
+      if (r.asked == sound && !failed) continue;
+      hand_.change(r.id, sound);
+      r.asked = sound;
       r.again_ms = now_ms + kAgainMs;
-      ++is.count.refused;
       continue;
     }
-    r.has_ms = r.ms;
-    ++held;
-    ++is.count.held;
+    if (asked >= static_cast<std::ptrdiff_t>(kMostRows) || now_ms < r.again_ms) continue;
+    r.id = hand_.hold(r.line, sound);
+    r.asked = sound;
+    r.has = 0;
+    r.again_ms = now_ms + kAgainMs;
+    if (r.id < 0) {
+      ++is.count.refused;
+    } else {
+      ++asked;
+    }
   }
-  is.count.most = std::max(is.count.most, static_cast<std::uint32_t>(held));
   is.lengths_ms = {sounds_[0].ms, sounds_[1].ms};
   is.held = {};
   is.rows = 0;
   for (const Row& r : rows()) {
-    if (r.id >= 0) is.held[is.rows++] = r.line;  // never more than kMostRows are held
+    if (r.id >= 0 && r.has != 0) is.held[is.rows++] = r.line;  // never more than kMostRows are asked for
   }
+  is.count.most = std::max(is.count.most, is.rows);
   if (is == told_) return false;
   told_ = is;
   return true;

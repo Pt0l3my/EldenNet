@@ -16,6 +16,9 @@ const std::optional<WindowSeen>& WindowLook::look(const proto::Ui& ui, std::uint
   } else if (same && chosen) {  // gone with the choice: its lines as they were last
     seen_->chosen = chosen;
     seen_->at = at_ms;
+  } else if (const bool next = seen_ && !seen_->chosen && ui.talk_window_number == seen_->id + 1;
+             next && chosen && at_ms < seen_->at + kGoneMs) {
+    seen_->after = chosen;
   } else if (seen_ && (!same || at_ms >= seen_->at + kGoneMs)) {
     seen_.reset();
   }
@@ -32,11 +35,12 @@ Tapped HeldBack::now(bool all, bool anew, std::uint64_t now, const Ask& ask) {
   if (all) return Tapped::Taken;
   if (from_ == 0 || now >= from_ + kHeldMs) {
     if (from_ != 0 && now < from_ + kAgainMs) return Tapped::Later;
-    if (anew && now + kDueMs < at_ + gap_) return Tapped::Later;  // the next look would come too late
+    // The next look would come too late, or too soon.
+    if (anew && (now + kDueMs < at_ + gap_ || now + kSettleMs > at_ + gap_)) return Tapped::Later;
     if (const Tapped said = ask(); said != Tapped::Taken) return said;
     from_ = now;
   }
-  return !anew || at_ > from_ ? Tapped::Taken : Tapped::Later;
+  return !anew || at_ >= from_ + kSettleMs ? Tapped::Taken : Tapped::Later;
 }
 
 void LineTaps::want(const core::ChosenAnswer& answer, std::uint32_t lines, std::uint64_t now) {
@@ -76,7 +80,7 @@ void LineTaps::take(const LinePick::In& in, const Ask& ask) {
     told.tapped = a.now;
     out = pick_.step(told);
   }
-  if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_};
+  if (out.end) end_ = End{id_, *out.end, pick_.taps(), in.now - since_, pick_.chose(), pick_.said()};
 }
 
 std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& seen, Hand hand, bool stands,
@@ -91,7 +95,7 @@ std::optional<LineTaps::End> LineTaps::step(const std::optional<WindowSeen>& see
   if (turned && !end_ && pick_.busy() && !chose_) {
     // A tap under way was let go, and nobody knows whether the game had read it: the next look at the light tells.
     pick_.stop();
-    (void)pick_.begin(wanted_, lines_, now);
+    (void)pick_.begin(wanted_, lines_, now, true);
     ticket_ = 0;
     later_ = hand.ours = false;
     news_.clear();

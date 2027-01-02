@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 
 namespace en::shell {
 
@@ -13,8 +14,24 @@ std::size_t held(const TalkList& l) {
   return static_cast<std::size_t>(std::ranges::count_if(l.rows, &TalkList::Row::sure));
 }
 
-// The same on the screen, whatever they lie behind: one list may stand among all of them once for each way there.
+// The same in all but what they lie behind: one list may stand among all of them once for each way there.
 bool alike(const TalkList& a, const TalkList& b) { return a.box == b.box && a.words == b.words && a.rows == b.rows; }
+
+// The entries that stand on the screen with so many lines: with as many as there are, all of them, and with as many as
+// hold, those. None with any other number: nobody can tell which of the open ones are there.
+std::vector<const TalkList::Row*> standing(const TalkList& l, std::size_t lines) {
+  const bool every = lines == l.rows.size();
+  std::vector<const TalkList::Row*> out;
+  if (!every && lines != held(l)) return out;
+  for (const TalkList::Row& r : l.rows) {
+    if (every || r.sure) out.push_back(&r);
+  }
+  return out;
+}
+
+bool same_line(const TalkList::Row* a, const TalkList::Row* b) {
+  return a->answer == b->answer && a->words == b->words && a->leads == b->leads;
+}
 
 }  // namespace
 
@@ -64,6 +81,7 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
       close(chosen);
     } else if (up) {
       open_->seen_ms = now_ms;
+      if (std::exchange(open_->at_ms, s.mono_ms) != s.mono_ms) seen_as(ui, now_ms);
     } else if (now_ms - open_->seen_ms >= kGoneMs) {
       close(std::nullopt);
       pending_ = true;
@@ -82,7 +100,8 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
     before_ = Before{};
     return;
   }
-  open_ = Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, {}};
+  open_ =
+      Open{now_ms, now_ms, number, ui.talk_list, ui.talk_question, ui.talk_kind, {}, false, false, 0, s.mono_ms, {}};
   open_->note.list = ui.talk_list ? ui.talk_list->count : 0;
   open_->note.question = ui.talk_question ? ui.talk_question->count : 0;
   open_->note.kind = ui.talk_class.value_or(0);
@@ -91,6 +110,38 @@ void OpenQuestion::look(const proto::WorldSnapshot& s, std::uint64_t now_ms) {
   now_->body = *body_;
   now_->id = number;
   now_->list = ui.talk_kind ? *ui.talk_kind == Ui::Window::List : ui.talk_list.has_value();
+}
+
+// The window that is up, at a later look. One with more lines than before is another thing to find, and so is one whose
+// kind can be read only now. Fewer are believed on the second look that has them: a window that is just going may lose
+// its lines before its choice is read, and what was told of it says which that was. A look that reads none says
+// nothing.
+void OpenQuestion::seen_as(const Ui& ui, std::uint64_t now_ms) {
+  const auto other = [&](Ui::Window kind, const std::optional<Ui::Lines>& now, const std::optional<Ui::Lines>& was) {
+    if (!now || (open_->kind && *open_->kind != kind)) return false;
+    return !was || now->count > was->count || (now->count < was->count && now->count == open_->fewer);
+  };
+  const auto fewer = [&](const std::optional<Ui::Lines>& now, const std::optional<Ui::Lines>& was) {
+    return now && was && now->count < was->count ? now->count : std::uint8_t{0};
+  };
+  const bool kind = ui.talk_kind && !open_->kind;
+  const bool anew = other(Ui::Window::List, ui.talk_list, open_->list) ||
+                    other(Ui::Window::Question, ui.talk_question, open_->question);
+  open_->fewer = std::max(fewer(ui.talk_list, open_->list), fewer(ui.talk_question, open_->question));
+  if (!kind && !anew) return;
+  if (ui.talk_list) open_->list = ui.talk_list;
+  if (ui.talk_question) open_->question = ui.talk_question;
+  if (kind) open_->kind = ui.talk_kind;
+  open_->fewer = 0;
+  open_->note.list = open_->list ? open_->list->count : 0;
+  open_->note.question = open_->question ? open_->question->count : 0;
+  open_->note.kind = ui.talk_class.value_or(open_->note.kind);
+  open_->note.box = false;
+  now_->says.clear();
+  now_->answers.clear();
+  now_->whole = false;
+  now_->list = open_->kind ? *open_->kind == Ui::Window::List : open_->list.has_value();
+  if (open_->fresh) find(now_ms);
 }
 
 std::optional<OpenQuestion::Question> OpenQuestion::news() {
@@ -265,26 +316,32 @@ void OpenQuestion::find(std::uint64_t now_ms) {
     n.how = "none";
     return;
   }
+  // Lists that differ in an entry alone which isn't on the screen, or only in what was known of one that is, are the same.
   const TalkList& l = lists_[way.front()];
-  const auto same = [&](std::size_t i) { return alike(l, lists_[i]); };
+  const auto shown = [&](std::size_t i) {
+    return standing(lists_[i], lists_[i].box && !boxed(i) ? open_->question->count : open_->list->count);
+  };
+  const std::vector<const TalkList::Row*> lines = shown(way.front());
+  const auto same = [&](std::size_t i) {
+    return lists_[i].box == l.box && lists_[i].words == l.words && std::ranges::equal(shown(i), lines, same_line);
+  };
   if (!std::ranges::all_of(way, same)) {
     n.how = "several";
     return;
   }
-  const std::size_t lines = l.box && !boxed(way.front()) ? open_->question->count : open_->list->count;
-  const bool every = lines == l.rows.size();
-  if (!every && lines != held(l)) {
+  if (lines.empty()) {
     n.how = "unsure";
     return;
   }
   now_->list = !l.box;
-  now_->says = l.words;
-  for (const TalkList::Row& r : l.rows) {
-    if (every || r.sure) now_->answers.push_back({r.answer, r.words, r.leads, r.sure});
+  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same);
+  // The number of lines tells of an entry that nobody can tell of otherwise: with as many as there are entries it stands
+  // there, with only as many as hold it doesn't. Its words are told only where that is certain, and a question's own too.
+  if (now_->whole || held(l) != 0) now_->says = l.words;
+  for (const TalkList::Row* r : lines) {
+    const bool sure = r->sure || now_->whole;
+    now_->answers.push_back({r->answer, sure ? r->words : std::string(), r->leads, sure});
   }
-  // As many lines as hold: an entry that nobody can tell of isn't among them, and takes nothing from the others.
-  now_->whole = open_->kind && whole_ && !maybe_box && !astray && std::ranges::all_of(open_->at, same) &&
-                std::ranges::all_of(now_->answers, &Answer::sure);
   n.box = l.box;
 }
 

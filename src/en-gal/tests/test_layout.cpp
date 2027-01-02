@@ -550,7 +550,13 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   CHECK(has_error(refusal(with(shop + goods, "slot = 2", "slot = 5")), "layout.toml: wares.shop.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(shop + goods, "icon = {", "image = {")), "layout.toml: wares.goods.sheet.fields",
-                  "must be icon and, where known, group and order (whole numbers)"));
+                  "must be icon and, where known, group, order and sell (i32; whole numbers)"));
+  const auto sums = load_layout(gated(), with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"i32\" } }"), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(sums.has_value());
+  CHECK(sums->wares()->things[static_cast<std::size_t>(en::proto::ItemKind::Goods)]->sheet.field("sell")->off == 0x14);
+  CHECK(has_error(refusal(with(shop + goods, "} }", "}, sell = { off = 0x14, ty = \"u32\" } }")),
+                  "layout.toml: wares.goods.sheet.fields", "must be icon and"));  // it has a mark below 0
   CHECK(has_error(refusal(with(shop + goods, "price = {", "cost = {")), "layout.toml: wares.shop.fields", "must be thing and kind"));
   std::string twice = goods;
   while (twice.find("goods") != std::string::npos) twice.replace(twice.find("goods"), 5, "ashes");
@@ -568,6 +574,56 @@ TEST_CASE("the wares keep to their form: the shops' table, and a table and words
   const auto leads = load_layout(gated(), with(shop + goods, "confirmed", "lead"), kNeeds, LayoutMode::Dev);
   REQUIRE(leads.has_value());
   CHECK(leads->has_leads());
+}
+
+TEST_CASE("where what the player carries stands keeps to its form, and is a lead until it says otherwise") {
+  const std::string shop = "[wares]\nstatus = \"confirmed\"\n[wares.shop]\nslot = 2\nrows = 9\nrow_size = 0x34\n"
+                           "type_mark = 9\nstatus = \"confirmed\"\nfields = { thing = { off = 0x0, ty = \"i32\" }, "
+                           "kind = { off = 0x17, ty = \"u8\" } }\n"
+                           "[wares.goods]\nkind = 3\ntab = \"tools\"\n[wares.goods.sheet]\nslot = 3\nrows = 9\nrow_size = 0xB0\n"
+                           "status = \"confirmed\"\nfields = { icon = { off = 0x30, ty = \"u16\" } }\n";
+  const std::string own = "[wares.own]\nlist = 0x418\nlen = 0x414\nused = 0x420\nstep = 24\none = 0\nthing = 4\nmany = 8\n"
+                          "kinds = [4, 0, 1, 2, 8]\nstatus = \"confirmed\"\n";
+  const auto with = [&](std::string_view from = "", std::string_view to = "") {
+    std::string words = shop + own;
+    if (!from.empty()) {
+      REQUIRE(words.rfind(from) != std::string::npos);
+      words.replace(words.rfind(from), from.size(), to);
+    }
+    return changed("[param_list]\n", words + "[param_list]\n");
+  };
+  const auto l = load_layout(gated(), with(), kNeeds, LayoutMode::Release);
+  REQUIRE(l.has_value());
+  REQUIRE(l->wares()->own.has_value());
+  const auto& of = *l->wares()->own;
+  CHECK(of.list == 0x418);
+  CHECK(of.len == 0x414);
+  CHECK(of.used == 0x420);
+  CHECK(of.step == 24);
+  CHECK(of.one == 0);
+  CHECK(of.thing == 4);
+  CHECK(of.many == 8);
+  CHECK(of.kinds == std::array<std::uint32_t, en::proto::kItemKinds>{4, 0, 1, 2, 8});
+  CHECK_FALSE(l->has_leads());
+  const auto lead = load_layout(gated(), with("\"confirmed\"", "\"lead\""), kNeeds, LayoutMode::Dev);
+  REQUIRE(lead.has_value());
+  CHECK(lead->has_leads());
+  CHECK(has_error(refusal(with("\"confirmed\"", "\"lead\"")), "layout.toml: wares.own", "is a lead, which a release build refuses"));
+  const auto refused = [&](std::string_view from, std::string_view to, std::string_view key, std::string_view why) {
+    CAPTURE(to);
+    CHECK(has_error(refusal(with(from, to)), key, why));
+  };
+  refused("list = 0x418", "list = 0x41C", "layout.toml: wares.own.list", "must be a multiple of 8");
+  refused("len = 0x414", "len = 0x415", "layout.toml: wares.own.len", "must be a multiple of 4");
+  refused("used = 0x420", "used = 0x520", "layout.toml: wares.own", "too far apart");
+  refused("step = 24", "step = 8", "layout.toml: wares.own.step", "is less than an entry needs");
+  refused("many = 8", "many = 4", "layout.toml: wares.own", "names one place of an entry twice");
+  refused("[4, 0, 1, 2, 8]", "[4, 0, 1, 2]", "layout.toml: wares.own.kinds", "must be five different numbers");
+  refused("[4, 0, 1, 2, 8]", "[4, 0, 1, 2, 16]", "layout.toml: wares.own.kinds", "must be five different numbers");
+  refused("[4, 0, 1, 2, 8]", "[4, 0, 1, 2, 0]", "layout.toml: wares.own.kinds", "must be five different numbers");
+  refused("kinds = [4, 0, 1, 2, 8]\n", "", "layout.toml: wares.own.kinds", "must be five different numbers");
+  refused("one = 0\n", "", "layout.toml: wares.own.one", "");
+  refused("one = 0\n", "one = 0\nsize = 3\n", "layout.toml: wares.own", "has an unknown key \"size\"");
 }
 
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
@@ -778,6 +834,27 @@ TEST_CASE("layout: whose joints are the neck and the head is told by body, each 
   CHECK(has_error(refusal(with("[95, 115]", "[115, 95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("[95, 115]", "[95]")), first + ".neck_mm", "the least and the most"));
   CHECK(has_error(refusal(with("row_size = 0x30", "row_size = 0x34")), "layout.toml: joints.row_size", "of 16"));
+  // And an outline, where one is known: its rods in their order, or a word on what is wrong with one.
+  CHECK(read->joints()->of(0)->rods.empty());
+  const auto rods = [&](const std::string& list) { return with("model = 0\n", "model = 0\nrods = " + list + "\n"); };
+  const auto drawn = load_layout(gated(), rods("[[78, 79, 170, 50, 60, 160], [18, 21, 240, 0, 120, 600]]"), kNeeds,
+                                 LayoutMode::Release);
+  REQUIRE(drawn.has_value());
+  const std::vector<JointRod>& two = drawn->joints()->of(0)->rods;
+  REQUIRE(two.size() == 2);
+  CHECK(two[0].from == 78);
+  CHECK(two[0].to == 79);
+  CHECK(two[0].radius_m == doctest::Approx(0.17f));
+  CHECK(two[0].past_m == doctest::Approx(0.05f));
+  CHECK(two[1].least_m == doctest::Approx(0.12f));
+  CHECK(two[1].most_m == doctest::Approx(0.6f));
+  CHECK(has_error(refusal(rods("[]")), first + ".rods", "must be 1 to 16 rods"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170]]")), first + ".rods[0]", "must be six numbers"));
+  CHECK(has_error(refusal(rods("[[78, 78, 170, 50, 60, 160]]")), first + ".rods[0]", "one joint for both its ends"));
+  CHECK(has_error(refusal(rods("[[78, 79, 170, 50, 160, 60]]")), first + ".rods[0]", "the least length before"));
+  CHECK(has_error(refusal(rods("[[78, 79, 9000, 50, 60, 160]]")), first + ".rods[0][2]", ""));
+  CHECK(has_error(refusal(with("model = 4711\n", "model = 4711\naxes = \"body\"\nrods = [[1, 2, 100, 0, 60, 160]]\n")),
+                  "layout.toml: joints.body[1].rods", "the world's axes"));
   for (const char* line : {"row_size = 0x30\n", "neck = 78\n", "up_mm = [250, 2200]\n", "crown_mm = 200\n"}) {
     CAPTURE(line);
     CHECK_FALSE(load_layout(gated(), with(line, ""), kNeeds, LayoutMode::Dev).has_value());
@@ -804,6 +881,18 @@ TEST_CASE("layout: the characters' sets are read whole, and a table that a reade
   CHECK(read->chr_sets()->block_step == 0x160);
   CHECK(read->chr_sets()->summoned == 0x71);
   CHECK(read->chr_sets()->most == 1500);
+  CHECK(read->chr_sets()->invaders.empty());
+  // The types of those who invade: up to four, each a type and told once.
+  const auto typed = [&](const std::string& list) {
+    return with("summoned = 0x71\n", "summoned = 0x71\ninvaders = " + list + "\n");
+  };
+  const auto two = load_layout(gated(), typed("[20, 21]"), kNeeds, LayoutMode::Release);
+  REQUIRE(two.has_value());
+  CHECK(two->chr_sets()->invaders == std::vector<std::uint8_t>{20, 21});
+  for (const char* list : {"[0]", "[256]", "[20, 20]", "[1, 2, 3, 4, 5]", "[\"20\"]", "20"}) {
+    CAPTURE(list);
+    CHECK_FALSE(refusal(typed(list)).empty());
+  }
   CHECK_FALSE(read->has_leads());
   CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: chr_sets",
                   "is a lead, which a release build refuses"));

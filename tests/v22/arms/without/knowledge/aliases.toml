@@ -110,12 +110,14 @@ topic = "erdtree"
 
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
-         "what war", "happened to this land", "happened to the land", "happened to this world", "war that broke",
-         "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore",
+         "was the ring broken", "was the elden ring broken"]
 topic = "shattering"
 
 [[alias]]
-says  = ["still fighting", "war still", "fighting still", "still a war"]
+says  = ["still fighting", "war still", "fighting still", "still a war", "long has the war", "long did the war",
+         "when was the war", "war lasted", "the war begin", "the war start", "war long ago", "war been over", "old is the war"]
 topic = "the war over"
 
 [[alias]]
@@ -204,7 +206,7 @@ says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "cr
 topic = "boggart"
 
 [[alias]]
-says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor", "smith by the lake", "smith in liurnia"]
 topic = "iji"
 
 [[alias]]
@@ -283,7 +285,8 @@ says  = ["who sells", "someone who sells", "where can I buy", "place to buy", "w
 topic = "trade"
 
 [[alias]]
-says  = ["troops", "guards", "knights"]
+says  = ["troops", "knights", "the guards", "these guards", "those guards", "any guards", "your guards",
+         "guards here", "guards there", "many guards", "guards and", "are guards", "who guards the", "who guards this"]
 topic = "soldiers"
 
 [[alias]]
@@ -414,7 +417,7 @@ topic = "the faith"
 
 [[alias]]
 says  = ["cemetery", "burying", "bury", "back to the roots", "to the roots", "the bodies", "the corpses",
-         "bury them", "bury the dead", "bury their dead", "dead bodies"]
+         "bury them", "bury the dead", "bury their dead", "dead bodies", "who buries", "buries the dead", "cares for the dead"]
 topic = "burial"
 
 [[alias]]
@@ -445,7 +448,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell"]
 topic = "who rules leyndell"
 
 [[alias]]
@@ -678,7 +681,9 @@ topic = "black smoke"
 
 [[alias]]
 says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe",
-         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
+         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath",
+         "place that is safe", "place that's safe", "anywhere that is safe", "somewhere that is safe",
+         "safe to stay", "am i safe", "i can hide", "can i hide", "to hide in", "any shelter", "shelter nearby", "take shelter"]
 topic = "place to rest"
 
 [[alias]]
@@ -765,7 +770,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]
@@ -793,7 +798,7 @@ says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"
 topic = "molten rock"
 
 [[alias]]
-says  = ["another great tree", "second great tree", "are there two trees"]
+says  = ["another great tree", "second great tree", "are there two trees", "tree in the snow"]
 topic = "haligtree"
 
 [[alias]]
@@ -822,7 +827,8 @@ says  = ["ash falling", "falling ash", "ash in the air", "ash from the sky", "ra
 topic = "burning tree"
 
 [[alias]]
-says  = ["before godfrey", "before marika"]
+says  = ["before godfrey", "before marika", "before the golden order", "first people", "first folk",
+         "lived here first", "were here first", "first to live here", "here before everyone", "are the oldest", "oldest people"]
 topic = "lord before the erdtree"
 
 [[alias]]
@@ -908,7 +914,7 @@ says  = ["the best thing you have", "that could help me", "what you brought", "r
 topic = "goods in stock"
 
 [[alias]]
-says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave", "ruled limgrave", "ruled over limgrave"]
 topic = "lord of stormveil"
 
 [[alias]]
@@ -1128,8 +1134,17 @@ says  = ["checkpoint", "save point", "where do i save", "save my game", "save th
 topic = "site of grace"
 
 [[alias]]
-says  = ["respawn", "respawned", "respawning"]
+says  = ["respawn", "respawned", "respawning", "do i wake", "will i wake", "woke up by", "woke up at", "woke up beside",
+         "waking up by", "waking up next to", "wake up again", "alive again", "if i fall", "when i fall", "keep coming back",
+         "it kills me", "thing kills me", "they kill me", "i get killed", "i am killed", "do i come back here",
+         "do i come back at", "will i come back if", "do i end up"]
 topic = "back to life"
+
+[[alias]]
+says  = ["we banished", "banished us", "people banished", "people were banished", "banished the tarnished",
+         "tarnished banished", "throw us out", "threw us out", "cast us out", "we cast out", "drove us out",
+         "were driven out"]
+topic = "why were we sent away"
 
 [[alias]]
 says  = ["backstab", "crouch", "crouching", "stealth", "stealthy"]

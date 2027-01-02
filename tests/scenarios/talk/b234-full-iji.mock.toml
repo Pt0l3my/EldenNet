@@ -1,0 +1,33 @@
+# The replies of b234-full-iji.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A blade for an old friend. My eyes aren't what they were, so I go slowly and let the hammer find the place by the sound of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "For a wolf with a bad temper and a good heart. He breaks more swords than any ten knights, and he's always sorry about it afterwards."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I've known him since he was a pup at his lady's heels. She was small herself then. A giant learns to love small things, if they stay long enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "In her tower, past the manor, where she doesn't care for visitors. If you go up there, go politely, and mind the dragon on the way."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A big one, with glintstone all over its hide. It was there before I set up my anvil on this road, and we've agreed to leave each other alone."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think about that. Ask me again when the fire is lit."
+first_token_ms = 600
+chunk_ms = 40

@@ -118,6 +118,8 @@ GraceUiPanelDesc box_on(const surfaces::Display& d, const surfaces::BoxStyle& st
 }
 constexpr int kBoxGap = 6;  // 8 px at that size: between the box and the portrait, and around the portrait in its place
 
+constexpr std::uint32_t kKeysMousePad = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_MOUSE | GRACEUI_WANT_PAD;
+
 // A connected overlay with its surfaces, warmed up, its display known, the box opened by the talk key.
 struct Session {
   fake::Grace g;
@@ -989,14 +991,185 @@ TEST_CASE("chat: the goods have a button where the game's page may be opened, an
   const auto buy = find<proto::UiEvent::Buy>(s.poll());
   REQUIRE(buy);
   CHECK(buy->ware == 7);
-  CHECK(sf.goods_holding());  // the goods stay until the page has opened
+  CHECK(sf.beside_holds() == kKeysMousePad);  // the goods stay until the page has opened
   // The camera: told by GraceUI, and nothing of it is a press.
   CHECK(sf.counts().looks == 0);
   s.g.look(true);
   s.g.look(false);
   CHECK(s.poll().empty());
   CHECK(sf.counts().looks == 1);
-  CHECK(sf.goods_holding());
+  CHECK(sf.beside_holds() == kKeysMousePad);
+}
+
+// The owner: "when the floating NPC menu is up, mouse cursor is also on screen and can click on the choice."
+TEST_CASE("chat: the mouse chooses on the screen beside somebody, and the keys stay the game's") {
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause",
+                            "list-press", "input-look", "pointer-list"}},
+            0, true, true);
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  sf.keys(true);
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    for (int i = 0; i < 2; ++i) {
+      s.now += 300;
+      (void)sf.show(m, s.now, barks::Camera{&feed, s.now, true});
+    }
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Sell"}, true, true};
+  show(m);
+  REQUIRE(s.g.holding);
+  CHECK(s.g.holder_panel == sf.beside_panel());
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+  CHECK((s.g.last_request.flags & GRACEUI_INPUT_LOOK) != 0);  // the right button turns the camera all the while
+  CHECK(sf.beside_holds() == GRACEUI_WANT_MOUSE);
+
+  s.g.choose(GRACEUI_LIST_ROW, "e1");
+  const auto ask = find<proto::UiEvent::Ask>(s.poll());
+  REQUIRE(ask);
+  CHECK(ask->body == proto::ChrHandle{0x500});
+  CHECK(ask->words == "Sell");
+  for (const char* no : {"e2", "e", "g1"}) {
+    CAPTURE(std::string(no));
+    s.g.choose(GRACEUI_LIST_ROW, no);
+    CHECK_FALSE(find<proto::UiEvent::Ask>(s.poll()));
+  }
+
+  // While the game's own page is opened for it, and while goods are on it, the keys as well; then the mouse again. The
+  // hold is one and the same.
+  const std::uint32_t changes = s.g.wants_changes;
+  m.person->leads = true;
+  show(m);
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  m.person->leads = false;
+  show(m);
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+  m.person->open = 1;
+  sf.goods(R"({"layout":"grid","rows":[{"id":"g7","label":"Brass lamp"}],"title":"Lantern-Keeper"})");
+  show(m);
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  CHECK(s.g.wants_changes == changes + 3);
+  CHECK(s.g.holding);
+
+  // Behind another window the goods stay, and have the input again; danger puts them away.
+  s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));
+  CHECK(sf.beside_holds() == 0);
+  show(m);
+  CHECK(sf.goods_shown());
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  s.g.end_input(GRACEUI_CLOSED_DANGER);
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+  m.person->open.reset();
+  show(m);
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+
+  // The player's own way out of any hold: the screen goes, or the mouse would be taken again at once.
+  s.g.end_input(GRACEUI_CLOSED_PLAYER);
+  CHECK(s.poll().empty());
+  show(m);
+  CHECK_FALSE(s.g.panels.at(sf.beside_panel()).shown);
+  CHECK_FALSE(s.g.holding);
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK(s.g.panels.at(sf.beside_panel()).shown);
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+
+  // Gone with the person, and the mouse with it.
+  m.person.reset();
+  show(m);
+  CHECK_FALSE(s.g.holding);
+}
+
+// "if the chatbox is also open, still allow mouse cursor to click on floating NPC menu."
+TEST_CASE(
+    "chat: the mouse chooses beside somebody while the chat box is open, and one hold goes from one to the other") {
+  Session s(Session::Extra{{"world-panels", "list-panels", "list-pictures", "hotkey-release", "hotkey-pause",
+                            "list-press", "input-look", "pointer-list"}},
+            0, true, true);
+  beside::Stand stand;
+  auto& sf = *s.o->surfaces();
+  sf.stand(&stand);
+  sf.keys(true);
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    std::vector<proto::UiEvent> out;
+    for (int i = 0; i < 2; ++i) {
+      s.now += 300;
+      for (auto& e : sf.show(m, s.now, barks::Camera{&feed, s.now, true})) out.push_back(std::move(e));
+    }
+    return out;
+  };
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Sell"}, true, true};
+  (void)show(m);
+  REQUIRE(s.g.holding);
+  CHECK(s.g.pointer_list == sf.beside_panel());
+  const std::uint32_t hold = s.g.generation;
+  s.g.press("talk");
+  REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()));
+  proto::UiModel both = open_box();
+  both.person = m.person;
+  CHECK(show(both).empty());
+  REQUIRE(s.g.holder() != nullptr);
+  CHECK(s.g.holder_panel != sf.beside_panel());
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  CHECK(s.g.generation == hold);  // one and the same: the mouse was never the game's in between
+  CHECK(sf.beside_holds() == 0);
+  s.g.click_beside("e0");
+  const std::vector<proto::UiEvent> got = s.poll();
+  const auto said = find<proto::UiEvent::Submit>(got);
+  const auto ask = find<proto::UiEvent::Ask>(got);
+  REQUIRE((said.has_value() || ask.has_value()));
+  CHECK((said ? said->text : ask->words) == "See the lamps");
+
+  // Written and left with Escape: back to the screen, with the mouse alone.
+  s.g.type("And the ferry");
+  s.g.key(VK_ESCAPE, true);
+  const auto shut = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(shut);
+  CHECK(shut->draft == "And the ferry");
+  CHECK(s.g.holder_panel == sf.beside_panel());
+  CHECK(s.g.holder_wants == GRACEUI_WANT_MOUSE);
+  (void)show(m);
+  CHECK(s.g.generation == hold);
+  CHECK(sf.beside_holds() == GRACEUI_WANT_MOUSE);
+  // The end of that hold is the screen's, once.
+  s.g.end_input(GRACEUI_CLOSED_MENU_KEY);
+  CHECK(s.poll().empty());
+  CHECK(sf.beside_holds() == 0);
+
+  // The box opened again and its talk over with the person gone: nothing is held on to.
+  (void)show(m);
+  s.g.press("talk");
+  (void)s.poll();
+  (void)show(both);
+  REQUIRE(s.g.holder_wants == kKeysMousePad);
+  both.chat.view = proto::BoxView::Closed;
+  both.person.reset();
+  (void)show(both);
+  CHECK_FALSE(s.g.holding);
 }
 
 TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {
@@ -2206,7 +2379,7 @@ TEST_CASE("chat: the box's settings changed while it holds: moved in place, draw
   surfaces::BoxStyle st;
   st.width_pct = 99;
   st.rows = 12;
-  st.text = surfaces::TextSize::Large;
+  st.text = 12;
   st.opacity_pct = 60;
   st.times = false;
   s.o->surfaces()->style(st);
@@ -2535,7 +2708,6 @@ TEST_CASE("chat: a line the core gives back is put in the input with its note; o
 namespace {
 
 constexpr std::uint32_t kKeysPad = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
-constexpr std::uint32_t kKeysMousePad = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_MOUSE | GRACEUI_WANT_PAD;
 
 // The box drawn again: a panel is submitted at most every 100 ms, and what the pointer can click is what was submitted.
 std::vector<proto::UiEvent> redraw(Session& s, const proto::UiModel& m) {
@@ -2907,6 +3079,34 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   CHECK_FALSE(s.o->surfaces()->mouse());
 }
 
+TEST_CASE(
+    "chat: what the box is written in is baked smaller too where GraceUI can, and its small words drawn from it") {
+  // Without the cap, with it, and with it in an atlas that had no room for them.
+  for (const int how : {0, 1, 2}) {
+    CAPTURE(how);
+    Session s(how == 0 ? Session::Extra{} : Session::Extra{{GRACEUI_CAP_FACE_SIZES}});
+    s.g.sizes_fit = how != 2;
+    REQUIRE(s.g.faces.size() == 7);
+    CHECK(s.r.surfaces.faces == 7);
+    CHECK(s.r.surfaces.sizes == (how == 0 ? 0 : 4));
+    for (std::size_t i = 0; i < 7; ++i) {
+      CAPTURE(i);
+      const bool of_box = i == 0 || i == 2 || i == 3 || i == 4;  // the text's, the ui's, the italic's and the label's
+      CHECK(((s.g.faces[i].flags & GRACEUI_FACE_SMALLER) != 0) == (how != 0 && of_box));
+    }
+    s.open();
+    surfaces::BoxStyle least;
+    least.size_pct = surfaces::kBoxSizePct.lo;
+    s.o->surfaces()->style(least);
+    REQUIRE(redraw(s, open_box()).empty());
+    const fake::Panel& box = s.g.panels.at(s.g.holder_panel);
+    REQUIRE(box.lists != 0);
+    REQUIRE(box.last_vertices != 0);
+    CHECK((box.last_u > 0.05f) == (how == 1));  // the face's own stand at the atlas's start
+    CHECK(s.g.refused_lists == 0);
+  }
+}
+
 // ---- Proposal 0012 §3.9 (part 3b): moved, resized, attached, kept and reset ----
 
 namespace {
@@ -3023,6 +3223,28 @@ TEST_CASE("chat: the box resized from a corner, the opposite one staying; Reset 
   CHECK(box_desc(s).height == first.height);
   CHECK(box_desc(s).x == 0);
   CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
+}
+
+TEST_CASE("chat: a box that the screen's height holds back follows the corner all the same") {
+  Session s(0, true, true);
+  surfaces::BoxStyle big;
+  big.size_pct = 200;
+  big.rows = 16;
+  big.text = 20;
+  s.o->surfaces()->style(big);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).height == doctest::Approx(1080.0f).epsilon(0.002));
+  s.g.button(3.0f, 3.0f, true);
+  s.g.pointer(3.0f, 3.0f + 400.0f);  // from the top-left corner down
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  const float once = box_desc(s).height;
+  CHECK(once == doctest::Approx(680.0f).epsilon(0.08));  // to the nearest whole row
+  s.g.pointer(3.0f, 3.0f + once - 680.0f);  // the pointer where it was, seen from the box that has moved under it
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).height == once);
 }
 
 TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was") {

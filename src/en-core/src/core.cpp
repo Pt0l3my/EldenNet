@@ -1730,7 +1730,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) {
     own_said(s, out);
-    if (s.to_tarnished) told_us_.emplace(s.speaker, at);
+    if (s.to_tarnished || !s.to_npc) told_us_.emplace(s.speaker, at);  // a thought said aloud beside them, too
   }
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
   if (!b.own.decided.empty()) {
@@ -2015,13 +2015,22 @@ void Core::want_rows(Outputs& out) {
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
+namespace {
+// The words of a line sent, or of an entry pressed on the screen beside somebody.
+const std::string* words_said(const proto::UiEvent& e) noexcept {
+  if (const auto* line = std::get_if<proto::UiEvent::Submit>(&e.event)) return &line->text;
+  if (const auto* ask = std::get_if<proto::UiEvent::Ask>(&e.event)) return &ask->words;
+  return nullptr;
+}
+}  // namespace
+
 // The Tarnished asked for goods, by the words of an entry that opens them, as the box's button says them, or in words of
 // their own (O285): they show once the line is the talk's. One that asks for something else leaves what is open as it
 // is: the player puts it away.
 void Core::ask_goods(const proto::UiEvent* ui) {
-  const auto* said = ui != nullptr ? std::get_if<proto::UiEvent::Submit>(&ui->event) : nullptr;
+  const std::string* said = ui != nullptr ? words_said(*ui) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  if (const TalkRow* row = goods_row(said->text, rows_->rows)) goods_ = row->entry;
+  if (const TalkRow* row = goods_row(*said, rows_->rows)) goods_ = row->entry;
 }
 
 // Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or an entry of
@@ -2029,9 +2038,12 @@ void Core::ask_goods(const proto::UiEvent* ui) {
 // to goods is the talk's, as ever, and so is all of it while nothing may be chosen for the player.
 bool Core::way_asked(const proto::UiEvent& e, Mono now) {
   const bool buy = std::holds_alternative<proto::UiEvent::Buy>(e.event);
-  const auto* said = std::get_if<proto::UiEvent::Submit>(&e.event);
+  const std::string* said = words_said(e);
   if (!buy && said == nullptr) return false;
-  if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || conversation_.body() != rows_->body) {
+  // An entry pressed beside somebody needs no talk of ours with them.
+  const auto* ask = std::get_if<proto::UiEvent::Ask>(&e.event);
+  const proto::ChrHandle with = ask != nullptr ? ask->body : conversation_.body();
+  if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || with != rows_->body) {
     return buy;  // a press that comes too late is nobody's
   }
   const TalkRow* row = nullptr;
@@ -2041,7 +2053,7 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
   } else {
     std::vector<std::string> words;
     for (const TalkRow& r : rows_->rows) words.push_back(r.words);
-    const auto at = words_meant(said->text, words, beside_);
+    const auto at = words_meant(*said, words, beside_);
     if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
   }
   if (row == nullptr) return buy;
@@ -2064,10 +2076,17 @@ void Core::person_menu(Outputs& out) {
   beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;
   m.way_in = behaviour_.features.game_answers;
+  m.leads = way_.body() == m.body;
   m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
+  m.turns = behaviour_.features.turns &&
+            std::any_of(last_->chars.begin(), last_->chars.end(),
+                        [&](const proto::Chr& c) { return c.handle == m.body && pose_of(c) == Pose::Free; });
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
-    if (m.talking && open && row.entry == *open && row.leads == TalkRow::Leads::Shop) goods_ = m.open = open;
+    const bool own = row.leads == TalkRow::Leads::Sell;
+    if (!m.talking || !open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
+    goods_ = m.open = open;
+    m.selling = own;
   }
   out.ui.person = std::move(m);
 }
@@ -2120,8 +2139,14 @@ void Core::run_turning(Mono at, bool fresh, Outputs& out) {
   if (talk != proto::ConvState::Closed && talk != proto::ConvState::Ending && conversation_.body().raw != 0) {
     in.partner = conversation_.body();
   }
-  if (told_us_ && out.ui.page && out.ui.page->kind == proto::PageKind::Speech) told_us_->second = at;  // still said
-  if (told_us_ && in.partner != told_us_->first && at >= told_us_->second + kTurnSaidMs) told_us_.reset();
+  if (told_us_) {
+    const proto::ChrHandle who = told_us_->first;
+    const bool said = (out.ui.page && out.ui.page->kind == proto::PageKind::Speech) ||
+                      std::any_of(out.ui.barks.begin(), out.ui.barks.end(),
+                                  [&](const proto::BarkView& v) { return v.speaker == who; });
+    if (said) told_us_->second = at;
+    if (at >= told_us_->second + kTurnSaidMs) told_us_.reset();
+  }
   if (!in.partner && told_us_)
     in.partner = told_us_->first;  // who spoke up by themselves, or has just had the last word
   in.spoke = told_us_ && in.partner == told_us_->first;
@@ -2950,7 +2975,10 @@ void Core::track_barks(Outputs& out) {
     (void)want.handles.try_push_back(h);
   };
   if (behaviour_.features.labels && state_.phase == Phase::InWorld) add(conversation_.body());
-  if (out.ui.person) add(out.ui.person->body);  // the screen beside them stands by the feed, labels or none
+  if (out.ui.person) {  // the screen beside them stands by the feed, labels or none, and behind the Tarnished
+    add(out.ui.person->body);
+    want.figure = true;
+  }
   if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) add(out.ui.page->body);
   for (const proto::BarkView& v : out.ui.barks) {
     if (v.surface != proto::BarkSurface::Label) continue;

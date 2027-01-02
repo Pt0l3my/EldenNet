@@ -1336,7 +1336,7 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   struct Chr {
     std::uint64_t at = 0, holder = 0, part = 0;
   };
-  std::array<Chr, 7> chrs{};
+  std::array<Chr, 10> chrs{};
   for (std::size_t i = 0; i < chrs.size(); ++i) {
     chrs[i] = {w.mem.alloc(0x400), w.mem.alloc(0x100), w.mem.alloc(0x100)};
     w.mem.put<std::uint64_t>(chrs[i].at + 0x30, chrs[i].holder);
@@ -1363,8 +1363,9 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
              {Tape::kNearPart, 0, 0, 0, 3, 0x100, 0, 0, hot},                                // 4
              {Tape::kNearOne, 0, 0, 1, 0, 0x400, 0, 0, hot},                                 // 5
              {Tape::kPlayer, 0, 0, 0, 0, 0x800, 0, 0, 0},                                    // 6
-             {Tape::kNearOne, 0, 0, 3, 0, 0x400, 0, 0, hot}};                                // 7
-  o.keep = {{0, 0x50, 4}, {1, 0x50, 8}, {9, 0, 4}};  // the last names no root: dropped
+             {Tape::kNearOne, 0, 0, 3, 0, 0x400, 0, 0, hot},                                 // 7
+             {Tape::kNearOne, 0, 0, 2, 0, 0x400, 0, 0, hot}};                                // 8
+  o.keep = {{0, 0x50, 4}, {1, 0x50, 8}, {19, 0, 4}};  // the last names no root: dropped
   o.spare_pointers = true;
   o.pay_always = true;
   o.every_us = 50'000;
@@ -1433,6 +1434,13 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   nears.push_back(near_of(6, 40.0f, 4));
   seek.nearby(nears);
   run(20);
+  // One that the job names comes, whom the near list leaves out: a slot is theirs too, within 100 m. Not one of the
+  // same row further off, nor one whose distance was not read.
+  nears.push_back(near_of(7, 60.0f, 8 | 16));
+  nears.push_back(near_of(8, -1.0f, 8 | 16));
+  nears.push_back(near_of(9, 300.0f, 8 | 16));
+  seek.nearby(nears);
+  run(20);
   seek.mark(now);
   // (The tape ends two seconds after its last mark: the numbers come to rest before that.)
   run(25);
@@ -1452,13 +1460,13 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   CHECK(f.copy_us > 0);
   CHECK(f.scrub_us > 0);
   CHECK(f.always_readings > f.looks * 6);
-  CHECK(f.slot_changes == 7);  // four slots filled, one filled again, one given up to the nearest, one to the summoned
+  CHECK(f.slot_changes == 8);  // four filled, one filled again, one given up to the nearest, to the summoned, to the named
   CHECK(f.tape_bytes == tape.size());
 
   const Replay r(tape);
   REQUIRE_FALSE(r.bad);
   REQUIRE(r.ended);
-  REQUIRE(r.roots.size() == 8);
+  REQUIRE(r.roots.size() == 9);
   CHECK(r.roots[0].hot == hot);
   CHECK(r.roots[6].hot == 0);
   REQUIRE(r.keeps.size() == 2);
@@ -1522,6 +1530,12 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   CHECK(r.targets[5].moves == 1);
   CHECK(r.targets[7].at == chrs[6].at);  // the summoned, 40 m off, in the place of the furthest
   CHECK(r.targets[7].moves == 2);
+  const auto followed = [&](std::size_t i) {
+    return std::count_if(r.targets.begin(), r.targets.end(), [&](const Replay::Target& t) { return t.at == chrs[i].at; });
+  };
+  CHECK(followed(7) == 1);
+  CHECK(followed(8) == 0);
+  CHECK(followed(9) == 0);
   CHECK_FALSE(r.targets[3].restless);
   CHECK(r.targets[4].at == chrs[5].part);
   float pos = 0;
@@ -1529,7 +1543,7 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   CHECK(pos == doctest::Approx(60.0f));
   CHECK(r.targets[3].fields[0x1C4 / 4] == 0x105);
   // The near record: all told, with the distance and the bits.
-  REQUIRE(r.nears.size() == 5);
+  REQUIRE(r.nears.size() == 6);
   REQUIRE(r.nears[0].size() == 5);
   CHECK(r.nears[0][2].distance == doctest::Approx(1.5f));
   CHECK(r.nears[0][2].flags == 1);
@@ -1538,6 +1552,8 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   CHECK(r.nears[3].size() == 5);
   REQUIRE(r.nears[4].size() == 6);
   CHECK(r.nears[4][5].flags == 4);
+  REQUIRE(r.nears[5].size() == 9);
+  CHECK(r.nears[5][6].flags == 24);
   // No text and no name anywhere.
   CHECK_FALSE(holds8(tape, "ghijklmn"));
   CHECK_FALSE(holds16(tape, u"Wander"));

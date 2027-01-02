@@ -44,6 +44,7 @@ TEST_CASE("a row of which one place is refused stays as the game made it") {
       CAPTURE(at - kData);
       CAPTURE(no(why));
       const std::uint64_t is = f.g.at[at];
+      f.now += kTalkRules.plain_us;  // the system is asked anew
       if (why == No::Failed) f.g.refuses = at;
       if (why == No::NotAtRest) f.g.at[at] = 12345;
       if (why == No::NotPlain) f.g.not_plain = at;

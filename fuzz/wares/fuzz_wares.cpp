@@ -1,10 +1,12 @@
-// en_fuzz_wares: a merchant's goods as a grid (the shell's wares.hpp), and the count that finds where their pictures'
-// numbers stand (wares_census.hpp), and the look whether they can be put in order (wares_order.hpp). What they are told
-// comes from the game's own tables, whose places may be wrong, and from the devkit's reader, a process that may answer
-// late, twice or never. The input is a run of doings, a byte each and what that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
+// en_fuzz_wares: a merchant's goods as a grid (the shell's wares.hpp), or the player's own (own_goods.hpp), and the count
+// that finds where their pictures' numbers stand (wares_census.hpp), and the look whether they can be put in order
+// (wares_order.hpp). What they are told comes from the game's own tables and memory, whose places may be wrong, and from
+// the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each and what
+// that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
 // (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
-// was not for sale, or not known to be; a picture's number that the sheet hasn't got, or a sheet too large; something
-// told of a shop that isn't shown, or its pictures left with GraceUI; a count that never ends though it is answered.
+// was not for sale, or not known to be; one of the player's own that they don't have, or that can't be sold; a picture's
+// number that the sheet hasn't got, or whose cell has another good's; a sheet too large; something told of goods that
+// aren't shown, or their pictures left with GraceUI; a count that never ends though it is answered.
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -20,6 +22,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/shell/own_goods.hpp"
 #include "en/shell/wares.hpp"
 #include "en/shell/wares_census.hpp"
 #include "en/shell/wares_order.hpp"
@@ -98,13 +101,14 @@ class Shop {
 
  private:
   void doing(In& in) {
-    switch (in.byte() % 16) {
+    switch (in.byte() % 20) {
       case 0: {
         const std::uint32_t first = in.two();
         const std::uint32_t last = first + in.byte();
         const std::string title = words(in, 400);
-        if (!open_ || first != first_ || last != last_) sale_.clear();
+        if (!open_ || own_ || first != first_ || last != last_) sale_.clear();
         open_ = true;
+        put_away();
         first_ = first;
         last_ = last;
         w_.open(first, last, title, now_);
@@ -115,6 +119,7 @@ class Shop {
       case 3:
         w_.close(now_);
         open_ = false;
+        put_away();
         sale_.clear();
         break;
       case 4:
@@ -146,7 +151,7 @@ class Shop {
           p.emplace();
           p->width = in.byte();
           p->height = in.byte();
-          p->rgba.assign(std::size_t{4} * p->width * p->height + (which % 4 == 3 ? 1 : 0), '\x7F');
+          p->rgba.assign(std::size_t{4} * p->width * p->height + (which % 4 == 3 ? 1 : 0), shade(icon_));
         }
         w_.drawn(which >= 128 ? which : picture_, std::move(p), now_);
         break;
@@ -154,7 +159,9 @@ class Shop {
       case 10: w_.held(in.byte() % 3 == 0 ? std::nullopt : std::optional(in.two() * 997)); break;
       case 11: {
         const std::uint32_t tab = in.byte();
-        w_.turn(tab < 192 ? kShelfIds[tab % kShelfIds.size()] : tab % 2 == 0 ? Wares::kAll : "no such tab");
+        std::string id(tab < 192 ? kShelfIds[tab % kShelfIds.size()] : tab % 2 == 0 ? Wares::kAll : "others");
+        if (tab >= 96 && tab < 192) id += "_" + std::to_string(tab / 16 - 4);
+        w_.turn(id);
         break;
       }
       case 12: {  // many goods alike
@@ -173,6 +180,7 @@ class Shop {
         for (std::uint32_t i = 0; i < many; ++i) {
           now_ += 60;
           look();
+          if (things_) things(in.left % 251);
           if (asked_ && asked_->kind == WaresAsk::Kind::Words) {
             WaresTold t;
             t.ref = asked_->ref;
@@ -185,7 +193,8 @@ class Shop {
           }
           if (picture_ != 0) {
             w_.drawn(std::exchange(picture_, 0),
-                     WarePicture{side % 129, side % 129, std::string(std::size_t{4} * (side % 129) * (side % 129), '\x60')}, now_);
+                     WarePicture{side % 129, side % 129, std::string(std::size_t{4} * (side % 129) * (side % 129), shade(icon_))},
+                     now_);
           }
         }
         break;
@@ -193,19 +202,140 @@ class Shop {
       case 14: {  // which kinds can be put in order
         const std::uint32_t is = in.byte();
         for (std::size_t k = 0; k < kinds_.size(); ++k) kinds_[k] = (is >> k & 1) != 0;
+        o_.valued(kinds_, now_);
         if (!w_.shown()) ordered_ = kinds_;
         w_.ordered(kinds_);
+        break;
+      }
+      case 15: {  // the player's own goods, in place of a shop's
+        const std::string title = words(in, 400);
+        open_ = own_ = true;
+        w_.open_own(title, now_);
+        o_.open(now_);
+        l_.open(now_);
+        l_.shown(w_.shown());
+        break;
+      }
+      case 16: {  // what they carry now
+        // A list as long as the longest four times at most: each later step goes through all of it.
+        std::uint32_t many = in.byte() * (1 + in.byte() % 12);
+        const std::uint32_t step = 1 + in.byte() % 50, twice = in.byte();
+        if (many > 300 && long_lists_++ >= 4) many %= 300;
+        std::vector<Carried> all;
+        for (std::uint32_t i = 0; i < many; ++i) {
+          Carried c;
+          c.ware = {static_cast<proto::ItemKind>(i / 16 % proto::kItemKinds), i * step};
+          c.one = twice != 0 && i % twice == 3 ? i / 2 : i;
+          c.many = i % 23 == 5 ? 0 : 1 + i % 99;
+          if (i % 29 != 1) c.worn = i % 31 == 0;
+          all.push_back(c);
+        }
+        if (listed_ && !list(all, twice)) break;
+        if (own_) has_ = all;
+        o_.carried(std::move(all), now_);
+        break;
+      }
+      case 17: things(in.byte()); break;
+      case 18: {  // the tables can't be read, or an answer that nobody waits for
+        WaresTold t;
+        t.ref = in.byte() % 2 == 0 || !things_ ? kOwnRefs | in.byte() : things_->ref;
+        t.got = WaresTold::Got::Unread;
+        o_.told(t, now_);
+        if (things_ && t.ref == things_->ref) things_.reset();
+        if (listed_ && in.byte() % 2 == 0) {
+          t.ref = listed_->ref;
+          t.number = in.byte() % 7;
+          l_.told(t, now_);
+          listed_.reset();
+          if (l_.list() || !l_.unread()) fail("a list that couldn't be read, read");
+        }
         break;
       }
       default: now_ += in.byte() * 40; break;
     }
   }
 
+  void put_away() {
+    own_ = false;
+    o_.close();
+    l_.close();
+    things_.reset();
+    listed_.reset();
+    has_.clear();
+  }
+
+  // The same, as the game's thread tells it to whoever asked, whole or not. Whether it was told whole.
+  bool list(const std::vector<Carried>& all, std::uint32_t how) {
+    const std::uint32_t ref = std::exchange(listed_, std::nullopt)->ref;
+    bool right = true;
+    std::uint32_t part = 0;
+    for (std::size_t at = 0; at < all.size(); ++part) {
+      WaresTold t;
+      t.what = WaresTold::What::Own;
+      t.got = WaresTold::Got::Read;
+      t.ref = ref;
+      t.row = static_cast<std::uint32_t>(at);
+      while (at < all.size() && proto::put_own(t, all[at])) ++at;
+      const bool lost = how % 11 == 3 && part == how / 11;
+      right = right && !lost;
+      if (!lost) l_.told(t, now_);
+      if (how % 11 == 5 && part == how / 11) {  // and once more
+        l_.told(t, now_);
+        right = false;
+      }
+    }
+    WaresTold end;
+    end.ref = ref;
+    end.got = WaresTold::Got::Read;
+    end.row = static_cast<std::uint32_t>(all.size());
+    l_.told(end, now_);
+    const auto got = l_.list();
+    if (got.has_value() != right) fail(right ? "a whole list that isn't told" : "a list told that isn't whole");
+    if (got && *got != all) fail("another list than was told");
+    return right;
+  }
+
+  // What the tables say of a thing, made of its number and its kind alone: the same every time.
+  static WaresTold table(const proto::WareThing& x, std::uint32_t seed) {
+    const std::uint32_t h = (x.number * 2'654'435'761u + static_cast<std::uint32_t>(x.kind) * 977u) >> 7;
+    WaresTold t;
+    t.what = WaresTold::What::Good;
+    t.thing = x.kind;
+    t.number = x.number;
+    t.got = h % 37 == 1 ? WaresTold::Got::Unread : WaresTold::Got::Read;
+    if (h % 41 != 1) t.tab = static_cast<proto::WareTab>(h % (1 + seed % proto::kWareTabs.size()));
+    if (h % 11 != 1) t.icon = 1 + h % 900;
+    if (h % 7 != 1) t.sell = static_cast<std::int32_t>(h % 13 == 1 ? -1 : h % 100'000);
+    if (h % 5 != 1) t.order = h % 4'000;
+    if (h % 43 != 1) (void)t.text.try_assign(h % 97 == 1 ? std::string(1'500, 'w') : "tin " + std::to_string(h % 1'000));
+    return t;
+  }
+
+  // An answer to the things asked for last, whole or with some left out.
+  void things(std::uint32_t how) {
+    if (!things_) return;
+    const WaresAsk a = *std::exchange(things_, std::nullopt);
+    if (a.how_many == 0 || a.how_many > a.some.size()) fail("a question for no thing, or for too many");
+    for (std::uint32_t i = 0; i < a.how_many; ++i) {
+      if (how % 9 == 4 && i % 5 == 2) continue;
+      WaresTold t = table(a.some[i], how / 64 + 4);
+      t.ref = a.ref;
+      t.row = how % 17 == 6 ? i + 20 : i;
+      o_.told(t, now_);
+    }
+    WaresTold end;
+    end.ref = a.ref;
+    o_.told(end, now_);
+  }
+
+  // What a picture is filled with, by the number it was asked by.
+  static char shade(std::uint32_t icon) { return static_cast<char>(icon * 31 % 251 + 1); }
+
   // Where a good stands: its tab, its number where its kind goes by that, and its row.
   [[nodiscard]] std::array<std::uint32_t, 3> place(const Wares::Good& g) const {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
     return {static_cast<std::uint32_t>(g.tab ? static_cast<std::size_t>(*g.tab) : proto::kWareTabs.size()),
-            by ? *g.order : ~0u, g.row};
+            by ? *g.order : ~0u, g.at};
   }
   std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
 
@@ -230,6 +360,7 @@ class Shop {
     if ((more & 64) != 0) t.stock_flag = 6;
     if ((more & 48) != 0) t.offered = (more & 48) != 16;
     if ((more & 8) != 0) t.order = 1 + t.number * 7 % 11;
+    if ((more & 16) != 0) t.sell = static_cast<std::int32_t>(in.byte()) * 100 - 100;
     (void)t.text.try_assign(words(in, proto::kWareText));
     if (asked_ && asked_->kind == WaresAsk::Kind::Goods && t.ref == asked_->ref) {
       if (told_n_++ >= proto::kWaresMost) return;  // more are never told
@@ -239,11 +370,30 @@ class Shop {
   }
 
   void look() {
+    l_.tick(now_);
+    if (const auto a = l_.ask()) {
+      if (!own_ || a->kind != WaresAsk::Kind::Own || (a->ref & kListRefs) == 0) fail("a question that isn't the list's");
+      listed_ = a;
+    }
+    if (const auto n = l_.note(); n && n->read && (n->lost != 0 || n->miss != proto::OwnMiss::None)) fail("a list read with a part lost");
+    o_.tick(now_);
+    if (auto n = o_.news()) {
+      if (n->goods.size() > n->carried) fail("more goods than the player carries");
+      w_.own(std::move(n->goods), n->carried, n->whole, now_);
+    }
+    if (const auto n = o_.note()) {
+      if (n->held + n->unread + n->nameless + n->kept + n->twice > n->carried || n->worn > n->held) fail("more counted than there are");
+    }
+    if (auto a = o_.ask()) {
+      if (!own_ || a->kind != WaresAsk::Kind::Things || (a->ref & kOwnRefs) == 0) fail("a question that isn't the own goods'");
+      things_ = a;
+    }
     w_.tick(now_);
     if (auto a = w_.ask()) {
       if (!open_) fail("something asked for no shop");
       asked_ = a;
       if (a->kind == WaresAsk::Kind::Goods) {
+        if (own_) fail("a shop's rows asked for, and there is no shop");
         coming_.clear();
         told_n_ = 0;
       }
@@ -251,6 +401,7 @@ class Shop {
     if (const auto p = w_.picture()) {
       if (p->ref == 0 || !w_.shown()) fail("a picture asked for that nobody sees");
       picture_ = p->ref;
+      icon_ = p->icon;
     }
     std::array<bool, proto::kWareTabs.size() + 1> been{};
     for (std::size_t i = 1; i < w_.goods().size(); ++i) {
@@ -260,6 +411,19 @@ class Shop {
       if (been[at[0]]) fail("a kind in two places");
     }
     for (const Wares::Good& g : w_.goods()) {
+      if (g.name.empty()) fail("a good without a name");
+      if (own_) {
+        if (g.at >= has_.size()) fail("a thing that the player hasn't got");
+        const Carried& c = has_[g.at];
+        if (g.row != c.one || g.number != c.ware.number || g.thing != c.ware.kind || g.many != c.many || g.many == 0) {
+          fail("another thing than the player has");
+        }
+        const WaresTold t = table(c.ware, 0);
+        if (g.price >= 0 && !kinds_[static_cast<std::size_t>(c.ware.kind)]) fail("a sum of a kind that has none");
+        if (t.sell && ((*t.sell < 0 && kinds_[static_cast<std::size_t>(c.ware.kind)]) || (g.price >= 0 && g.price != *t.sell))) fail("one that can't be sold, or not for that");
+        if (g.price >= 0 && (!t.sell || g.level != 0)) fail("a sum that nobody knows");
+        continue;
+      }
       const auto at = sale_.find(g.row);
       if (at == sale_.end()) fail("a good that was not told as for sale");
       if (g.name.empty()) fail("a good without a name");
@@ -272,6 +436,7 @@ class Shop {
       if (s->width % kWaresCell != 0 || s->height % kWaresCell != 0) fail("a sheet of no whole cells");
       if (s->width > kSide || s->height > kSide) fail("a sheet larger than GraceUI takes");
       cells_ = std::size_t{s->width / kWaresCell} * (s->height / kWaresCell);
+      sheet_ = std::move(*s);
     }
     if (cells_ != 0 && !w_.shown()) fail("pictures of a shop that isn't shown");  // new ones, or those it had
     if (const auto b = w_.body()) body(*b);
@@ -301,6 +466,14 @@ class Shop {
     const auto picture = [&](const nlohmann::json& one) {
       if (const auto p = one.find("picture"); p != one.end() && p->get<std::size_t>() >= cells_) fail("a picture that the sheet hasn't got");
     };
+    const auto its_own = [&](const nlohmann::json& one, const Wares::Good& good) {
+      const auto p = one.find("picture");
+      if (p == one.end()) return;
+      if (!good.icon) fail("a picture of a good that has none");
+      const std::size_t across = sheet_.width / kWaresCell, cell = p->get<std::size_t>(), middle = (kWaresCell - 1) / 2;
+      const std::size_t x = cell % across * kWaresCell + middle, y = cell / across * kWaresCell + middle;
+      if (sheet_.rgba[4 * (y * sheet_.width + x)] != static_cast<std::uint8_t>(shade(*good.icon))) fail("another good's picture");
+    };
     if (at.at("tabs").size() > kTabs || at.at("rows").size() > kRows) fail("more than GraceUI takes");
     for (const auto& one : at.at("tabs")) {
       id(one);
@@ -317,16 +490,25 @@ class Shop {
       text_of(one, "value_note", 40);
       text_of(one, "kind", 60);
       picture(one);
-      if (w_.chosen(one.at("id").get<std::string>()) == nullptr) fail("a row that is no good");
+      const Wares::Good* const good = w_.chosen(one.at("id").get<std::string>());
+      if (good == nullptr) fail("a row that is no good");
+      its_own(one, *good);
     }
   }
 
   Wares w_;
-  bool open_ = false;
+  OwnGoods o_;
+  OwnList l_;
+  std::optional<WaresAsk> listed_;   // its question
+  std::vector<Carried> has_;         // what the player carries, while their own goods are open
+  std::uint32_t long_lists_ = 0;
+  std::optional<WaresAsk> things_;   // the question for some of them
+  bool open_ = false, own_ = false;
   std::uint32_t first_ = 0, last_ = 0;
   std::uint64_t now_ = 1'000;
-  std::uint32_t row_ = 0, picture_ = 0;
+  std::uint32_t row_ = 0, picture_ = 0, icon_ = 0;
   std::size_t cells_ = 0, told_n_ = 0;
+  WareSheet sheet_;
   std::optional<WaresAsk> asked_;
   Wares::Kinds kinds_{}, ordered_{};  // as told last, and as told while nothing was shown
   std::map<std::uint32_t, WaresTold> coming_, sale_;  // told as for sale: of the reading at hand, and of those before
@@ -384,8 +566,14 @@ void order(In in) {
   for (auto& p : places) {
     if (const std::uint32_t at = in.byte(); at % 3 != 0) p = at;
   }
-  const bool search = in.byte() % 2 == 0;
-  WaresOrder o(places, search);
+  const std::uint32_t how = in.byte();
+  const bool search = how % 2 == 0;
+  WaresOrder::Places worths;
+  for (std::size_t k = 0; k < worths.size(); ++k) {
+    if (how >> (k + 1) & 1u) worths[k] = 4 * in.byte();
+  }
+  WaresOrder o(places, search, worths);
+  std::size_t own_worths = 0, valued = 0;
   std::size_t own = 0, held = 0;
   bool across = false;
   for (std::size_t turn = 0;; ++turn) {
@@ -405,6 +593,16 @@ void order(In in) {
     for (const auto& a : aparts) {
       if (a.sorts > a.runs || a.runs > a.rows || a.chance > a.rows) fail("more of a byte's than there are");
       if (a.place >= a.by && a.place - a.by < 4) fail("the number told as what stands beside it");
+    }
+    for (const auto& w : o.worths()) {
+      if (w.none + w.zero + w.some + w.odd != w.rows || w.sums > w.some || w.round > w.some) fail("more sums than there are things");
+      if (w.holds && (w.rows < kOrderLeast || w.odd != 0 || w.some == 0)) fail("sums where none can be");
+      if (!worths[static_cast<std::size_t>(w.thing)] || (!w.own && (!search || !w.holds))) fail("sums of a kind that has no place");
+      own_worths += w.own ? 1 : 0;
+      valued += w.own && w.holds ? 1 : 0;
+    }
+    for (const proto::ItemKind k : o.valued()) {
+      if (!worths[static_cast<std::size_t>(k)] || valued-- == 0) fail("a kind with sums that has none");
     }
     for (const proto::ItemKind k : o.held()) {
       if (!places[static_cast<std::size_t>(k)] || held-- == 0) fail("a kind in order that isn't");
@@ -429,11 +627,15 @@ void order(In in) {
         t.tab = is % 11 == 10 ? std::nullopt : std::optional(static_cast<proto::WareTab>(r % sorts % proto::kWareTabs.size()));
         t.bytes = in.byte() % 3 == 0 ? is : 40;
         for (std::uint32_t i = 0; i < t.bytes; ++i) t.raw[i] = static_cast<std::byte>(i % 4 == 0 ? r % sorts * by : i % 4 == 1 ? is : 0);
+        t.sell = is % 13 == 12 ? std::nullopt : std::optional(by % 5 == 0 ? static_cast<std::int32_t>(is) - 2 : 10 * static_cast<std::int32_t>(is % 9));
         o.told(t);
       }
       t.what = WaresTold::What::End;
       o.told(t);
     }
+  }
+  if (own_worths != static_cast<std::size_t>(std::ranges::count_if(worths, [](const auto& p) { return p.has_value(); }))) {
+    fail("not one count of sums for each kind");
   }
   if (own != static_cast<std::size_t>(std::ranges::count_if(places, [](const auto& p) { return p.has_value(); }))) {
     fail("not one note for each kind");

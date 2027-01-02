@@ -1,0 +1,33 @@
+# The replies of b234-full-d.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "One for me and one for my brother. We share a soul and a suit of armour, and we're never awake at the same time. Don't stare, it's rude."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Those Who Live in Death. They are a stain on the order that the Erdtree gave us, and I mean to see the last of them put under the ground for good."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "To me, nothing. It isn't a grudge, it's a calling. What is dead should go back to the roots. What gets up again offends everything I hold true."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "More each year. You'll find them round old graves and along the rivers, wherever the roots came up black. I've marked some of the places on my map."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A beast in the east, who eats what I bring him and is grateful in his way. Otherwise nobody. Most people would sooner not think about it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think about that. Ask me again when the fire is lit."
+first_token_ms = 600
+chunk_ms = 40

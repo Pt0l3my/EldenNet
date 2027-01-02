@@ -1,0 +1,13 @@
+# The replies of v128-caelid.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "By rights, good order and old families such as mine. In truth it's that grafted wretch up in Stormveil, who calls himself a lord and sews on other men's arms."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

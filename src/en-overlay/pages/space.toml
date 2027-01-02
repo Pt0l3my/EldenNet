@@ -721,8 +721,8 @@ type = "choice"
 default = "talk"
 choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. It goes while the game's own menu is open. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
-synonyms = ["menu", "goods", "wares", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
+help = "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It stays beside the person, on the side they can look to, and goes while the game's own menu is open. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "sell", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
 home = "settings.interface"
 effect = "now"
 availability = "live"
@@ -949,11 +949,13 @@ availability = "live"
 
 [[setting]]
 key = "chat.text_size"
-type = "choice"
-default = "medium"
-choices = [{ value = "small", label = "Small" }, { value = "medium", label = "Medium" }, { value = "large", label = "Large" }]
+type = "integer"
+default = 10
+min = 5
+max = 20
+step = 1
 label = "Text size"
-help = "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once."
+help = "The size of the chat box's words, from 5 to 20. Names and times follow, and the box grows or shrinks with them. Takes effect at once."
 synonyms = ["chat", "box", "text", "font", "size", "larger", "smaller"]
 home = "settings.interface"
 effect = "now"
@@ -1182,7 +1184,7 @@ key = "features.turns"
 type = "bool"
 default = false
 label = "People turn to you when they speak"
-help = "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them until the talk is over. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once."
+help = "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them. Ten seconds after their last word they turn back. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once."
 synonyms = ["turn", "face", "facing", "body", "attentive", "look at me", "while you talk", "features"]
 home = "behaviour.conversation"
 effect = "now"
@@ -2385,7 +2387,7 @@ description = "How EldenNet looks in game: its chat box, and the words over peop
 increment = "0.2"
 related = ["graceui/graceui.menu", "characters.journey"]
 help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Set too the words that stand over people's heads as they speak."
-help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
+help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, about a third of the screen wide with six lines."]
 
 [[page.actions]]
 id = "reset"

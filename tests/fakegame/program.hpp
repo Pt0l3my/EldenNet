@@ -259,6 +259,10 @@ struct Options {
   // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
   // goods (eleven of them), at T2 of its second (six).
   std::vector<std::uint32_t> bag;
+  // --sack S (with wide_sheet and shop): the sheet holds the same list, of 300 places: eight of the shop's goods with gaps
+  // between them, one of which has no name, and the weapon of its right hand. At the world's second S the first of the
+  // goods is gone: sold, or used up.
+  std::uint32_t sack_s = 0;
   // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
   // with it: how the weapons are held.
   std::vector<std::uint32_t> hands;
@@ -350,6 +354,13 @@ struct Options {
   // near_apart: the near list never has this one of the characters (from 1; 0: nobody), as the game's own never had the
   // great foe of the open field (round 53). With sets, so that the character is found by its handle.
   std::uint32_t near_apart = 0;
+  // near_left (type, team, back): that one is an invader's double: of this type and team throughout, and in the near list
+  // from the world's second `back` on, as the one seen was only once it had been sent home (round 71).
+  std::vector<std::uint32_t> near_left;
+  // near_visit (from, falls, back; seconds of the world): that one is an invader, as the three of round 72 were.
+  // Before, the body is loaded, of type 5 and switched off; from `from` on it is of type 21 and switched on; at `falls`
+  // it dies; at `back` it is of type 9, and a fifth of a second later in the near list, which never had it until then.
+  std::vector<std::uint32_t> near_visit;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it
@@ -478,6 +489,9 @@ struct Options {
   // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
   // chat box's foot case, with "+N more".
   bool near_ring = false;
+  // --ring-stops S: from the world's second S on they stand still on their circles, about a player who walks on: what
+  // stands beside one of them keeps its place on the display.
+  std::uint32_t ring_stops_s = 0;
   // --ring-from M: the characters near circle the player at M, M + 3, M + 6 m and on: from 9, three of them hear the
   // player and none is within the talk key's 8 m (the chat box opened with nobody in it).
   std::uint32_t ring_from = 4;

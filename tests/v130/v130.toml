@@ -1,0 +1,95 @@
+# V130: do the lines that B239 and B240 find reach the replies? docs/lore/reviews/V130 on docs/lore holds the plan and
+# its bars. The other half of the pack, `before`, is the same set exported by the engine and the content of B238.
+#   eldennet-engine eval --set tests/v130/v130.toml --jobpack <folder>
+schema = 1
+name = "v130"
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "rot"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-rot.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "dragons"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-dragons.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "fingers"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-fingers.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "rune"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-rune.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "order"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-order.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "war"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-war.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "sent"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-sent.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "wake"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-wake.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "lion"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-lion.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v130-own-past-and-new-lines"
+code = "boss"
+kind = "test_question"
+scenario = "../scenarios/talk/v130-boss.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
