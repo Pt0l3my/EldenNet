@@ -1504,7 +1504,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   const std::uint32_t wants = goods_up_ || (points && model.person->leads) ? kAll : points ? GRACEUI_WANT_MOUSE : 0u;
   if (wants == 0) release_beside();
   const bool buys = goods_up_ && press_cap_ && model.person->way_in;
-  std::string list = buys        ? beside::to_buy(goods_list_, model.person->selling)
+  std::string list = buys        ? beside::to_buy(goods_list_, model.person->selling, model.person->buys)
                      : goods_up_ ? goods_list_
                                  : beside::list_of(*model.person);
   if (list != beside_list_) {

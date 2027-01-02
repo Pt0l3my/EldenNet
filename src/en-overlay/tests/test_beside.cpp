@@ -141,11 +141,13 @@ TEST_CASE("beside: the goods get a button where the game's own page may be opene
   const auto own = nlohmann::json::parse(beside::to_buy(goods, true));
   CHECK(own["press"] == "Sell in the shop");  // the player's own
   CHECK(own["press"].get<std::string>().size() <= 24);
+  CHECK(nlohmann::json::parse(beside::to_buy(goods, false, true))["press"] == "Buy");  // where the press buys it
+  CHECK(nlohmann::json::parse(beside::to_buy(goods, true, true))["press"] == "Sell one");  // or sells one piece
   CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
   // Goods that fill a list whole keep it: without a button rather than refused.
   const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";
   REQUIRE(full.size() <= GRACEUI_LIST_BYTES_MAX);
-  CHECK(beside::to_buy(full) == full);
+  CHECK(beside::to_buy(full, true) == full);
   CHECK(beside::good_of("g105") == 105u);
   CHECK(beside::good_of("g0") == 0u);
   for (const char* no : {"", "g", "e1", "105", "g1x", "g-1", "g99999999999"}) {

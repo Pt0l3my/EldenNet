@@ -92,6 +92,18 @@ TEST_CASE("goods: a step of the light never goes over an end, nor where the last
   CHECK(page_step(1, 2, 0).tap == PageTap::None);
 }
 
+TEST_CASE("goods: along the rows a step is one place to the right or to the left, whatever row it ends in") {
+  for (std::uint32_t across = 1; across <= 6; ++across) {
+    for (std::uint32_t from = 0; from < 23; ++from) {
+      for (std::uint32_t to = 0; to < 23; ++to) {
+        const PageStep s = page_step(from, to, across, true);
+        CHECK(s.tap == (from < to ? PageTap::Right : from > to ? PageTap::Left : PageTap::None));
+        CHECK(s.to == (from < to ? from + 1 : from > to ? from - 1 : from));
+      }
+    }
+  }
+}
+
 TEST_CASE("goods: bought once, one piece, and out again") {
   for (const bool box : {true, false}) {
     for (const std::uint32_t at : {0u, 4u, 12u, 17u}) {

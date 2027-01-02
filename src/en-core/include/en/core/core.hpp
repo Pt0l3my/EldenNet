@@ -55,6 +55,7 @@
 #include "en/core/own_lines.hpp"
 #include "en/core/pool_path.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/purchase.hpp"
 #include "en/core/scene.hpp"
 #include "en/core/seen.hpp"
 #include "en/core/situation.hpp"
@@ -262,6 +263,17 @@ struct CoreInput {
     proto::ChrHandle body;
     TalkEnd end = TalkEnd::Opened;
   };
+  // The goods of the shop that is open beside somebody, whenever what is for sale changes (purchase.hpp); and how the
+  // purchase that Outputs::buy asked for ended.
+  struct WaresNow {
+    std::vector<WareNow> wares;
+    bool own = false;  // the player's own things that may be sold for them, and not a shop's goods
+  };
+  struct BuyOver {
+    std::uint32_t ware = 0;
+    BuyEnd end = BuyEnd::Untold;
+    bool selling = false;  // as the order said
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -277,9 +289,9 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
   // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
-               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows,
-               Question, Chosen, TalkOpened, proto::SpeechNow, Break>
+               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog, Forget,
+               ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow, Rows, Question,
+               Chosen, TalkOpened, WaresNow, BuyOver, proto::SpeechNow, Break>
       payload;
 };
 
@@ -378,6 +390,10 @@ struct Outputs {
   // CoreInput::TalkOpened says how that ended. And what came of the way in, for the log.
   std::optional<OpenTalk> open_talk;
   std::vector<WayNote> way;
+  // One good to be bought on the page that the way in has just opened, once (purchase.hpp); CoreInput::BuyOver says how
+  // that ended. And what came of "Buy", for the log.
+  std::optional<BuyGood> buy;
+  std::vector<BuyNote> bought;
   // Whom the game's body is turned for, for as long as it is said (O261; turning.hpp): told anew with every step.
   TurnOrder turn;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
@@ -869,6 +885,8 @@ class Core {
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
   std::string beside_;                 // the name on the screen beside them
   WayIn way_;                          // "Buy" and "Sell": into the game's own page
+  Purchase purchase_;                  // and "Buy" in one go
+  Purchase sale_{true};                // and "Sell"
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.

@@ -293,7 +293,6 @@ bool ErBackend::read_thing(const GameThread& gt, ItemKind of, std::uint32_t numb
     }
   }
   sort_out(t, number, own_row, out);
-  if (name != number && out.sell.value_or(-1) >= 0) out.sell.reset();  // of one made stronger it is not known
   const auto& names = d_.layout().fmg()->item_names[static_cast<std::size_t>(of)];
   return ware_text(gt, names, name, out.text) != WareText::Unread && whole;
 }

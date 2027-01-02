@@ -16,6 +16,7 @@ using nlohmann::json;
 constexpr const char* kTalks = "features.game_talks";
 constexpr const char* kTurns = "features.turns";
 constexpr const char* kAnswers = "features.game_answers";
+constexpr const char* kBuys = "features.buy_here";
 constexpr const char* kTries =
     "This build only tries it. When you talk to someone with the game's own key, EldenNet asks how they would say their "
     "lines in their own words, and notes in its log how long that took. You see and hear the game's talk as ever. The "
@@ -71,6 +72,7 @@ Described described(bool closed, const Does& does) {
   if (does.talk == GameTalk::None) gone.push_back(kTalks);
   if (!does.turns) gone.push_back(kTurns);
   if (!does.answers) gone.push_back(kAnswers);
+  if (!does.buys) gone.push_back(kBuys);
   if (gone.empty() && does.talk == GameTalk::Speaks) return out;
   json settings = json::parse(out.settings);
   json& rows = settings["settings"];

@@ -199,11 +199,13 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   CHECK_FALSE(Behaviour{}.features.game_answers);  // it presses the game's keys for the player (O286)
+  CHECK_FALSE(Behaviour{}.features.buy_here);      // and these buy something (O286's note of 2027-01-01)
   CHECK_FALSE(Behaviour{}.features.turns);         // it changes a place in the game (O261)
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true, turns = true }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false, game_talks = true, offers = false, game_answers = true, buy_here = true, turns = true }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
-)", false);
+)",
+                                    false);
   REQUIRE_FALSE(s.refused);
   const Behaviour& b = s.settings.behaviour;
   CHECK_FALSE(b.features.chat);
@@ -221,6 +223,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK(b.features.game_talks);
   CHECK_FALSE(b.features.offers);
   CHECK(b.features.game_answers);
+  CHECK(b.features.buy_here);
   CHECK(b.features.turns);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
@@ -450,9 +453,10 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, hi + step));
   }
   // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
-  // Conversation's six, Awareness's four, Interface's switches for the labels, a person's own menu, the game's answers and
-  // the game's own talks, and the fight lines' switch; the light check's switch has no row yet.
-  CHECK(seen == 72);
+  // Conversation's six, Awareness's four, Interface's switches for the labels, a person's own menu, the game's answers,
+  // buying on the screen beside them and the game's own talks, and the fight lines' switch; the light check's switch has
+  // no row yet.
+  CHECK(seen == 73);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {

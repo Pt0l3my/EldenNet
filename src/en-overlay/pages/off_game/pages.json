@@ -532,7 +532,8 @@
                 "offers.screen",
                 "offers.size",
                 "offers.faces_me",
-                "features.game_answers"
+                "features.game_answers",
+                "features.buy_here"
               ]
             }
           ]

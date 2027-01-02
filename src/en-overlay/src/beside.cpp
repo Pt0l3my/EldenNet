@@ -72,9 +72,11 @@ std::string list_of(const proto::PersonMenu& m) {
   return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
-std::string to_buy(std::string_view goods, bool selling) {
+std::string to_buy(std::string_view goods, bool selling, bool here) {
   constexpr std::string_view kLook = "\"choose\":false";
-  const std::string_view kPress = selling ? "\"press\":\"Sell in the shop\"" : "\"press\":\"Buy in the shop\"";
+  const std::string_view kPress = selling ? here ? "\"press\":\"Sell one\"" : "\"press\":\"Sell in the shop\""
+                                  : here  ? "\"press\":\"Buy\""
+                                          : "\"press\":\"Buy in the shop\"";
   std::string out(goods);
   const std::size_t at = out.find(kLook);
   if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;

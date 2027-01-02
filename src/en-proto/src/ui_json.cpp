@@ -263,8 +263,8 @@ void read(const json& j, const At& at, TalkHint& out) {
 void read(const json& j, const At& at, PersonMenu& out) {
   out = PersonMenu{};
   Fields(j, at)("body", out.body)("name", out.name)("entries", out.entries)("at_hand", out.at_hand)(
-      "talking", out.talking)("open", out.open)("selling", out.selling)("way_in", out.way_in)("covered", out.covered)(
-      "turns", out.turns)("leads", out.leads)
+      "talking", out.talking)("open", out.open)("selling", out.selling)("way_in", out.way_in)("buys", out.buys)(
+      "covered", out.covered)("turns", out.turns)("leads", out.leads)
       .done();
 }
 
@@ -479,6 +479,7 @@ json write(const PersonMenu& v) {
   if (v.open) out["open"] = *v.open;
   if (v.selling) out["selling"] = true;
   if (v.way_in) out["way_in"] = true;
+  if (v.buys) out["buys"] = true;
   if (v.covered) out["covered"] = true;
   if (v.turns) out["turns"] = true;
   if (v.leads) out["leads"] = true;

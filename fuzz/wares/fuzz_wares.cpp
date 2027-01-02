@@ -455,7 +455,7 @@ class Shop {
         if (sell && ((*sell < 0 && kind_has) || (g.price >= 0 && g.price != *sell))) {
           fail("one that can't be sold, or not for that");
         }
-        if (g.price >= 0 && (!sell || g.level != 0)) fail("a sum that nobody knows");
+        if (g.price >= 0 && !sell) fail("a sum that nobody knows");
         continue;
       }
       const auto at = sale_.find(g.row);
