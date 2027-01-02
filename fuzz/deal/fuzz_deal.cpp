@@ -43,7 +43,7 @@ struct In {
 
 constexpr std::uint64_t kStepMs = 16;
 constexpr std::uint64_t kHeldByGrace = 150;      // for so long GraceUI keeps the player's keys from the game
-constexpr std::uint64_t kEndsWithin = 40'000;    // the longest way: every kind of things, the page, and the choice
+constexpr std::uint64_t kEndsWithin = kDealMostMs + 500;  // or the core has given it up
 constexpr std::uint32_t kHandles = 0x5000'0000;
 
 struct Cell {
@@ -199,7 +199,8 @@ class Play {
     if (side == Side::Sell) what.tab = static_cast<proto::WareTab>(tab);
     const bool sells = side == Side::Sell;
     deal_.want({{}, sells ? wanted.one : 7'000 + wanted.number, wanted.price, sells}, what, now_);
-    opens_ = now_ + 16 * in_.byte();
+    led_ = now_ + 64 * in_.byte();  // their list takes its time, and the page a little more
+    opens_ = led_ + 16 * in_.below(64);
     const Side opened = in_.one_in(16) ? (side == Side::Buy ? Side::Sell : Side::Buy) : side;
     const std::uint32_t at_tab = in_.one_in(2) ? tab : in_.below(6);
     busy_ = true;
@@ -243,7 +244,7 @@ class Play {
         }
       }
     }
-    const auto end = deal_.step({&s.ui, s.side, s.runes, s.at, true}, {true, false}, peace_, now_,
+    const auto end = deal_.step({&s.ui, s.side, s.runes, s.at, true, now_ < led_}, {true, false}, peace_, now_,
                                 [&](PageTap t) { return ask(t); });
     now_ += kStepMs;
     return end;
@@ -261,7 +262,7 @@ class Play {
     }
     if (under_way_ != PageTap::None || in_.one_in(23)) return {Tapped::Later, 0};
     under_way_ = t;
-    pressed_ = pressed_ || t == PageTap::Choose;
+    if (t == PageTap::Choose && !std::exchange(pressed_, true)) before_ = game_.taken;
     read_ = now_ + 10 + 10 * in_.below(6);
     ends_ = read_ + 10 * in_.below(6);
     was_read_ = false;
@@ -291,7 +292,6 @@ class Play {
         if (game_.pieces != 1) fail("OK in a box with another number than 1");
       } else {
         if (!trusted_) fail("something chosen before the light was shown to go right");
-        before_ = game_.taken;
         if (++choices_ > 1) fail("more than one thing chosen");
       }
       const auto& page = game_.page();
@@ -311,7 +311,7 @@ class Play {
     }
     if (now_ < held_to_ || under_way_ == PageTap::Choose || under_way_ == PageTap::Back) return;
     if (under_way_ != PageTap::None) how_ = Tapped::Player;
-    if (choices_ > 0) hand_after_ = true;
+    if (pressed_) hand_after_ = true;
     if (what == 11) {  // another page, by hand
       game_.open(in_.one_in(2) ? Side::Sell : Side::Buy, in_.below(5));
     } else if (what == 10) {  // something dies of its wounds
@@ -385,7 +385,7 @@ class Play {
   Cell wanted_;
   bool busy_ = false, trusted_ = false, hand_after_ = false, pressed_ = false, shut_ = false, peace_ = true;
   std::uint32_t choices_ = 0, counts_ = 0, before_ = 0;
-  std::uint64_t opens_ = 0, held_to_ = 0;
+  std::uint64_t led_ = 0, opens_ = 0, held_to_ = 0;
 
   PageTap under_way_ = PageTap::None;
   std::uint64_t read_ = 0, ends_ = 0, ticket_ = 40;
