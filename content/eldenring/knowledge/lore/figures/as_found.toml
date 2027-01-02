@@ -48,16 +48,16 @@ audience = ["home:stormveil", "home:stormhill~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
 subjects = ["region:stormveil"]
-topics  = ["gostoc", "gatekeeper", "keeper of the gate", "man at the gate"]
+topics  = ["gostoc", "gatekeeper", "keeper of the gate", "man at the gate", "man with one hand", "missing a hand", "missing hand", "lost his hand", "one armed man", "man with one arm"]
 named   = "Gostoc"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
-looks   = ["thin", "skinny", "sly", "shifty", "arm", "one", "armed", "armless", "lame", "stooped", "watching", "hunched", "opening", "sneaky", "selling"]
+looks   = ["thin", "skinny", "sly", "shifty", "arm", "one", "armed", "armless", "handless", "lame", "stooped", "watching", "hunched", "opening", "sneaky", "selling"]
 src     = ["lore-note:figures.as_found.gostoc"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers of a side way in."
+text    = "Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner, who tells strangers of a side way in."
 
 [[entry]]
 id      = "lore.figures.as_found.kenneth"
@@ -242,7 +242,7 @@ lexicon = ["Caria", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
+text    = "A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor, often reading a book. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor."
 
   # B202: whoever knew him when he was the royal house's smith; `inside` is the old guest's.
   [[entry.part]]
@@ -364,7 +364,7 @@ lexicon = ["Church", "Elleh", "Limgrave"]
 content = "base"
 drafted = "assisted"
 review  = "B63-the-people-on-the-road"
-text    = "A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells plain goods to whoever stops there."
+text    = "A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells plain goods to whoever stops there."
 
 [[entry]]
 id      = "lore.figures.as_found.yura"
@@ -388,13 +388,13 @@ review  = "B173-gone-said-first"
 
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who kill their own kind, and warned travellers of the dragon there."
+    text    = "A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He was hunting Tarnished who kill their own kind, and warned travellers of the dragon there."
 
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
     left    = true
-    text    = "The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
+    text    = "The warrior of a far country in a wide iron hat, who camped under a ruined road by Agheel Lake and hunted Tarnished who kill their own kind, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.boc"

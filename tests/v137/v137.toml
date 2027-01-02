@@ -1,0 +1,153 @@
+# V137: does the look that finds a person do its work once it stands in their line, and are the lines on what a
+# stranger asks first told as they are? docs/lore/reviews/V137 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v137/v137.toml --jobpack <folder>
+schema = 1
+name = "v137"
+
+# The lines on people as V136 had them, no words near each other (B254), and no line on pastimes.
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "donkey"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-boc-donkey.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "beast"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-kenneth_haight-beast.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "book"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-miriel-book.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "reader"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-thops-reader.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "hand"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-roderika-hand.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "missing"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-kale-missing.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "hat"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-kenneth_haight-hat.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "sword"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-varre-sword.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "gold"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-roderika-gold.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "ring"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-boc-ring.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "whole"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-corhyn-whole.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "fun"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-kale-fun.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "empty"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-thops-empty.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "young"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-irina-young.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "hate"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-varre-hate.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v137-the-look-in-the-line"
+code = "peace"
+kind = "test_question"
+scenario = "../scenarios/talk/v137-kenneth_haight-peace.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10

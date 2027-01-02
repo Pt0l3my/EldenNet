@@ -1,0 +1,107 @@
+# Customs: the daily life of the land, as far as anything is told of it (research note: docs/authoring/lore/customs/daily.md).
+schema = 1
+
+# B50: what people live on.
+[[entry]]
+id      = "lore.customs.daily.food"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["food", "hungry", "what people eat", "meal", "cook", "supper", "bread", "fish in", "catch fish", "farmers", "still farm", "farm the land"]
+src     = ["lore-note:customs.daily.food"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor pickle birds' feet and pick them clean."
+
+# B91: what a stranger asks about living here.
+[[entry]]
+id      = "lore.customs.daily.getting_by"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the", "something to drink", "water near", "water nearby", "any water", "find water"]
+src     = ["lore-note:customs.daily.getting_by"]
+lexicon = ["Caelid"]
+content = "base"
+drafted = "assisted"
+review  = "B91-getting-by"
+text    = "Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or wade."
+
+  [[entry.part]]
+  id      = "healing"
+  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick", "bleeding badly", "bleeding to death", "a physician", "stitch me up", "blood won't stop"]
+  text    = "A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer."
+
+# B50: the pictures alone; what one finds by them is left to the finder.
+[[entry]]
+id      = "lore.customs.daily.painters"
+audience = ["kind:learned", "kind:noble", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["painter", "painting", "this picture", "that picture", "picture on the wall", "artist"]
+src     = ["lore-note:customs.daily.painters"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here and a castle there."
+
+# B253: what people do for pleasure, and that there is little of it.
+[[entry]]
+id      = "lore.customs.daily.pastimes"
+audience = ["all"]
+when    = ["flag('story.erdtree_burned')"]
+spoiler = 0
+by_name = true
+topics  = ["for fun", "make merry", "merriment", "play music", "any music", "for pleasure", "pastime", "entertainment", "to celebrate", "a feast", "amuse yourselves", "sing songs"]
+src     = ["lore-note:customs.daily.pastimes"]
+content = "base"
+drafted = "assisted"
+review  = "B253-what-a-stranger-asks-first"
+text    = "Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once fought one another in the great arenas."
+
+# B195: what a stranger asks who is attacked wherever they go, and where one can put up.
+[[entry]]
+id      = "lore.customs.daily.unwelcome"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people hate me", "everyone hate me", "everybody hate me", "everyone attack me", "everybody attack me", "attack me on sight", "people attack me", "hate the tarnished", "hate us", "here friendly", "anyone friendly", "anybody friendly"]
+src     = ["lore-note:customs.daily.unwelcome"]
+content = "base"
+drafted = "assisted"
+review  = "B195-more-that-nobody-answered"
+text    = "Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are soldiers who still hold their post."
+
+[[entry]]
+id      = "lore.customs.daily.inns"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tavern", "taverns", "an inn", "inns", "alehouse", "traveller rest", "traveler rest", "stay the night", "spend the night", "place to stay", "get drunk", "need a drink"]
+src     = ["lore-note:customs.daily.inns"]
+content = "base"
+drafted = "assisted"
+review  = "B195-more-that-nobody-answered"
+text    = "No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, and a Tarnished at a site of grace."
+
+  # B216: what a newcomer asks first of a land that looks empty.
+  [[entry.part]]
+  id      = "towns"
+  audience = ["all"]
+  topics  = ["a town near", "town near here", "town nearby", "is there a town", "any towns", "any villages", "find people", "find other people", "find anyone", "where people live", "where do people live", "people still live"]
+  text    = "Few towns and villages still have living folk in them. Most stand empty, in ruins or under water."
+
+# B195: the weather by itself. With the water and the healers in one entry, all three came for any of them.
+[[entry]]
+id      = "lore.customs.daily.weather"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["winters", "winter here", "kind of weather", "weather like", "weather here", "ever snow", "snow here", "does it snow", "rain a lot", "ever rain", "season", "is it summer"]
+src     = ["lore-note:customs.daily.weather"]
+lexicon = ["Limgrave", "Liurnia", "Weeping", "Peninsula", "Stormhill"]
+content = "base"
+drafted = "assisted"
+review  = "B195-more-that-nobody-answered"
+text    = "Rain comes and goes in Limgrave and about Liurnia's lake, and on the Weeping Peninsula it falls more days than not. The wind hardly drops on Stormhill, and in the far north-east the snow lies all year."

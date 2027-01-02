@@ -1,0 +1,13 @@
+# The replies of b256-roderika-hand.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I have seen the fellow once or twice."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He keeps to himself, and so do I."
+first_token_ms = 600
+chunk_ms = 40
