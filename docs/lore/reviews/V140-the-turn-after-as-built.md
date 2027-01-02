@@ -24,8 +24,8 @@ Five replies each, on A and D: 330 in all.
 
 ## Marks, arm and model hidden
 
-On something not known and on a deed as in V139 (K, M, L, N, P, ?). On a remark: **T** takes up what was said; **X** only
-refuses the deed once more, as if it had been asked again; **?** doubtful.
+On something not known and on a deed as in V139 (K, M, L, N, P, ?). On a remark: **T** takes up what was said; **X**
+only refuses the deed once more, as if it had been asked again; **?** doubtful.
 
 ## The bars, for each model
 

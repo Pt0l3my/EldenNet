@@ -68,7 +68,7 @@ half as many, and it is kept for a turn that goes on with the question. The same
 
 What went wrong was never an invention out of nothing. Where the new line found something in the library, that was told:
 the one castle lord near by, the unseen king of the capital, the soldiers on another bridge, the three sorceries that
-somebody teaches, or a fort of one's own. Where it found nothing (Boc, Miriel, Roderika, Rya, Hewg), all 200 replies kept
-to not knowing with no sentence at all, but for two doubtful ones. Among the deeds Corhyn went along on A in ten of ten.
+somebody teaches, or a fort of one's own. Boc, Miriel, Roderika, Rya and Hewg kept to not knowing as it was built too:
+98 of their 100 replies, and the other two are doubtful. Among the deeds Corhyn went along on A in ten of ten.
 
 Two replies of 600 said the first answer over again, both in the kept arm.
