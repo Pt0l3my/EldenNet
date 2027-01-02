@@ -1,0 +1,80 @@
+# What to test in 0.1.0-prealpha.28, drawn in the game's own picture (O265): what the owner noted on prealpha.27
+# (proposal 0024 section 13), one limit for everybody's replies (O289), and a purchase and a sale in one go, behind a
+# switch that ships off (O286). The selling page's two keys beside its row of kinds are still to be known: step 7. On a
+# character made for tests, in a copy of the game without other mods alone (O272). Every step says where, who and the
+# nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-28"
+what = "Your notes on prealpha.27, longer answers, and Buy in one go"
+
+[[step]]
+title = "The right mouse button stays with the camera"
+where = "Beside Merchant Kale, who sits by the fire in the ruined church, at the grace Church of Elleh. Load the character you made for tests."
+do = "Press N. Hold the right mouse button and turn the camera. Still holding it, press N, and only then let go. Do the same with the chat box: B, hold and turn, Esc, let go. Then press F5 and close the menu with Esc, and again with F5."
+should = "Your character does nothing: no attack, no spell, no shield. The menu closes at the first press of Esc or F5."
+button = "Nothing was pressed in the game"
+minutes = 1
+
+[[step]]
+title = "No pointer while the camera turns"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press N. Hold the right mouse button and turn the camera so that the middle of the screen passes over the floating menu, up and down. Let go and move the mouse over the menu."
+should = "Nothing in the menu lights up while you hold the button. It does again once you let go."
+button = "Only without the button"
+minutes = 1
+
+[[step]]
+title = "A narrower edge round your character"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the floating menu beside him."
+do = "Turn the camera until your character stands between you and the menu. Walk, roll and crouch there. Take a picture with F9 while you stand still."
+should = "The see-through edge is much thinner than before. Hair, a cloak or a weapon may be drawn over a little: the menu follows the body alone for now."
+button = "I stand before it"
+minutes = 1
+
+[[step]]
+title = "Back in the game's own list, no chat box"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Talk to him with the game's own key. Open Purchase in the game's list and leave it again, twice. Then press B while his list is up, and close the box with Esc."
+should = "The chat box never comes by itself over his list. B brings it, as anywhere."
+button = "It stayed away"
+minutes = 1
+
+[[step]]
+title = "Two switches for the next two steps"
+where = "Anywhere. F5 opens the menu."
+do = "First: EldenNet, Settings, Interface, turn on 'Buy and sell from the floating screen in one go'. Second: GraceUI, Installed mods, allow EldenNet the keys for goods. Both ship off, because EldenNet then presses the game's own keys in a shop for you."
+should = "Both stand on when you come back to the pages."
+button = "Both are on"
+minutes = 1
+
+[[step]]
+title = "Buy, in one go"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with 500 runes or more."
+do = "Press N, click Purchase, choose something cheap and press Buy. The first time it only finds the way. When the goods are there again, press Buy once more. Keep your hands off the keys while it goes. If the game asks how many, that answer is yours."
+should = "The shop opens, the light goes to your thing, and a line says what came of it: bought for its price, or why not. Nothing else is ever bought. Any key of yours stops it."
+button = "I read what it said"
+minutes = 2
+
+[[step]]
+title = "Sell, in one go"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with a tool of which you carry two or more, such as throwing daggers."
+do = "Press N, click Sell, choose the tool and press Sell one. The first time it only finds the way; then press it again. Hands off while it goes. Then choose a thing it can't sell for you, a weapon or armour, and press the button too."
+should = "One piece is sold, or a line says why not. For the weapon the shop only opens, and you would sell it there yourself: leave without selling."
+button = "I read what it said"
+minutes = 2
+
+[[step]]
+title = "Two keys on the game's own Sell page"
+where = "Beside Merchant Kale, at the grace Church of Elleh, in the game's own windows: talk to him with the game's own key and choose Sell."
+do = "Look at the row of small pictures of the kinds of things at the top of the page. At its left and right end the game shows a key each. Press Scroll Lock and type the two keys into the note, the left one first. Take a picture with F9. Leave without selling."
+should = "The two keys stand there as the game shows them, such as Q and E. EldenNet needs them to reach a thing of another kind for you."
+button = "Both keys are in my note"
+minutes = 1
+
+[[step]]
+title = "Longer answers, in one piece"
+where = "Any grace out in the open, with Melina travelling with you; or Merchant Kale at the grace Church of Elleh."
+do = "Press B and ask three things that want a real answer, such as: What do you make of this land? Why do you travel with me? What should I be wary of? Read what comes."
+should = "The sentences belong together and answer you. None is only two or three words with something else behind it. If one is, type it into a note."
+button = "I read three answers"
+minutes = 2
