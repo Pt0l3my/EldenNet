@@ -1,0 +1,80 @@
+# v145: four everyday lines, none of them on anything of theirs. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v145-rya-everyday"
+persona = "rya"
+overrides = "pilot-overrides"
+mock = "v145-rya-everyday.mock.toml"
+
+[world]
+param = 81430
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "hey, got a minute?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "what do you make of this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "say"
+text = "do you ever get bored out here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+
+[[step]]
+do = "say"
+text = "heard any good stories lately?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0

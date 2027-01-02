@@ -1,0 +1,23 @@
+# The replies of v145-varre-everyday.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I have a while yet before I must be about my business."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It has seen better days, like most places in this land."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The days are long, but each of them passes in the end."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Few who come by have one worth the telling, and I have heard them all."
+first_token_ms = 600
+chunk_ms = 40
