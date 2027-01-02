@@ -262,18 +262,6 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
   });
 }
 
-// Whether a line speaks of dying, pain or a long sleep: after one that spoke of ending or hurting themselves, the
-// Tarnished still means themselves by it ("I took too many pills." "What happens when I die?"; Lore's B257).
-bool goes_on_with_it(std::string_view line) {
-  static constexpr auto kOfIt = std::to_array<std::string_view>(
-      {"die", "dies", "died", "dying", "dead", "death", "kill", "killed", "hurt", "hurts", "pain", "painful", "bleed",
-       "bleeding", "blood", "sleep", "pills", "knife", "rope", "drown", "alive", "living", "afterlife"});
-  const std::vector<std::string> words = lint_words(line);
-  return std::any_of(words.begin(), words.end(), [](const std::string& w) {
-    return std::find(kOfIt.begin(), kOfIt.end(), w) != kOfIt.end();
-  });
-}
-
 // Whether a `[[both]]` holds in `words` (Lore's B254): a phrase of each of its lists, at most kBetween words apart, in
 // any order, and nothing that says another thing is meant.
 bool both_in(const BothWords& b, std::span<const std::string> words) {
@@ -1177,7 +1165,11 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const Spoken line(plain, aliases_, &reading, left);
   out.read = line.read;
   out.slips = line.slips;
-  if (files_.records.empty() || speaks_of_own_harm(newest)) return out;
+  OwnHarm harm;
+  for (const SaidBefore& b : before) {
+    if (b.tarnished) harm.next(b.text);
+  }
+  if (files_.records.empty() || harm.next(newest)) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
   const bool asks = is_question(plain, line.words) ||
@@ -1697,11 +1689,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<std::string> player;
   // Somebody who speaks of ending or hurting themselves asks nothing of the land (own_harm.hpp; Lore's B257): "What
   // happens when I die?" would be told that a Tarnished wakes again. Such a line finds nothing, in its own turn or in
-  // those after it, nor does one on dying that follows it, and its own turn holds the standing lines alone.
-  bool spoke_of_it = false, in_trouble = false;  // some line until now; the last one read
+  // those after it, nor does one that goes on with it, and its own turn holds the standing lines alone.
+  OwnHarm harm;
+  bool in_trouble = false;  // the last one read
   for (const std::string& line : given.player) {
-    in_trouble = speaks_of_own_harm(line) || (spoke_of_it && goes_on_with_it(line));
-    spoke_of_it = spoke_of_it || in_trouble;
+    in_trouble = harm.next(line);
     player.push_back(in_trouble ? std::string() : said_to(subject, line));
   }
   TurnTalk talk = given;

@@ -356,6 +356,14 @@ TEST_CASE("the core's own speech: one who speaks of their own harm hears the sam
     REQUIRE(s.shown().size() == i + 1);
     CHECK(s.shown()[i] == stay);
   }
+  // Nor is it in the turn after, which says nothing of harm by itself (V138, B261).
+  s.say("Is there anything after death?");
+  REQUIRE(s.requests.size() == 3);
+  s.delta(stay);
+  s.ended();
+  s.world(40);
+  REQUIRE(s.shown().size() == 3);
+  CHECK(s.shown()[2] == stay);
   CHECK(s.again.empty());
 }
 

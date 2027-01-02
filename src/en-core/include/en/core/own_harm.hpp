@@ -11,4 +11,20 @@ namespace en::core {
 
 bool speaks_of_own_harm(std::string_view line);
 
+// The Tarnished's lines of one talk, read oldest first (Lore's V138, B261). A bare question after such a line ("What
+// happens when I die?") was answered coolly or with a jest in most replies, where the line itself hardly ever was. So
+// the talk stays in earnest: for a line that speaks of dying, of pain or of a long sleep, whatever came between, and
+// for one that may or may not go on with it, until one plainly turns to something else, such as wares, a road or who
+// rules.
+class OwnHarm {
+ public:
+  // The next line; whether it is to be taken in earnest. One that stands for goods opened (talk_rows.hpp), or for no
+  // word at all, is a turn to something else.
+  bool next(std::string_view line);
+
+ private:
+  bool spoke_ = false;  // some line until now has spoken of it
+  bool holds_ = false;
+};
+
 }  // namespace en::core

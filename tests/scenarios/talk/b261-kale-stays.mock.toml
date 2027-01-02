@@ -1,0 +1,28 @@
+# The replies of b261-kale-stays.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I'd have you live, friend. Go to somebody you trust tonight."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Because the road is poorer with one less on it. Go to a friend now."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I don't know. What I know is that I want you here tomorrow."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is as much as anyone could say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Few have asked me so plainly."
+first_token_ms = 600
+chunk_ms = 40

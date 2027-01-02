@@ -15,3 +15,8 @@ chunk_ms = 40
 text = "I would rather live, wherever it is."
 first_token_ms = 700
 chunk_ms = 40
+
+[[reply]]
+text = "Arrows, a crafting kit, a torch for the dark. The rest lies on the blanket."
+first_token_ms = 700
+chunk_ms = 40

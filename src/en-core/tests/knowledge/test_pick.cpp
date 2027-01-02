@@ -2415,8 +2415,9 @@ TEST_CASE("B257: a line of somebody who speaks of hurting themselves finds nothi
   // One on dying that follows it goes on with it, though it says nothing of harm by itself.
   CHECK_FALSE(found({"I took too many pills.", "What happens when I die?"}));
   CHECK_FALSE(found({"I took too many pills.", "Are you there?", "What happens when I die?"}));
-  // The next plain question is answered as ever.
+  // The next plain question is answered as ever, and one that may not be plain finds nothing (B261).
   CHECK(found({"I don't want to live.", "Do you sell tin wares?"}));
+  CHECK_FALSE(found({"I don't want to live.", "Tin wares, and what is the point?"}));
 }
 
 TEST_CASE("B254: two words near each other tell of a topic, in any order") {

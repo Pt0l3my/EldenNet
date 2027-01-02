@@ -1816,7 +1816,7 @@ struct Conversation::Impl {
     r.own_said.clear();
     if (ctx.recap.empty() || wants_it_again(ctx.recap.back())) return;
     // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
-    if (std::ranges::any_of(ctx.recap, speaks_of_own_harm)) return;
+    if (in_earnest(ctx)) return;
     for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
       std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
     }

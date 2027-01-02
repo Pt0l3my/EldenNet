@@ -270,6 +270,30 @@ TEST_CASE("block 11 knows a line that speaks of the player's own harm, among all
   CHECK(earnest({"I want to end my life.", "Are you there?"}));
   CHECK_FALSE(earnest({"What do you sell?"}));
   CHECK_FALSE(earnest({}));
+  // And one that goes on with such a line of this talk, until the Tarnished turns to something else (V138, B261).
+  using Who = Turn::Who;
+  ctx.history = {{Who::Tarnished, "I took too many pills."}, {Who::Persona, "Stay. I want you to live."}};
+  CHECK(earnest({"What happens when I die?"}));
+  CHECK(earnest({"Why does it matter to you?"}));
+  CHECK_FALSE(earnest({"What do you sell?"}));
+  CHECK_FALSE(earnest({}));  // nothing new was said
+  ctx.history.push_back({Who::Tarnished, "What happens when I die?"});
+  ctx.history.push_back({Who::Persona, "I do not know. I want you here."});
+  CHECK(earnest({"Nobody would sit with me."}));
+  ctx.history.push_back({Who::Tarnished, "What do you sell?"});
+  ctx.history.push_back({Who::Persona, "Reed mats."});
+  CHECK_FALSE(earnest({"Are they good?"}));
+  CHECK(earnest({"Does dying hurt?"}));
+  // Goods opened say nothing of it, in the turn itself or for the one after.
+  ctx.history = {{Who::Tarnished, "I took too many pills."}, {Who::Persona, "Stay. I want you to live."},
+                 {Who::Tarnished, std::string(kToTheirWares), Trade::Buy}, {Who::Persona, "Reed mats."}};
+  CHECK_FALSE(earnest({"Are they good?"}));
+  // What the persona has said sets nothing, nor does a talk before this one.
+  ctx.history = {{Who::Tarnished, "How was your day?"}, {Who::Persona, "Some days I want to die."}};
+  CHECK_FALSE(earnest({"What happens when I die?"}));
+  ctx.history.clear();
+  ctx.earlier = {{Who::Tarnished, "I want to end my life."}, {Who::Persona, "Stay. I want you to live."}};
+  CHECK_FALSE(earnest({"What happens when I die?"}));
 }
 
 TEST_CASE("block 11 knows a line that asks for a deed no talk can do, and by its kind alone (Lore's B148)") {

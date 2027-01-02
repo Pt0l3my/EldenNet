@@ -51,4 +51,5 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
+prompt_has = ["take it in earnest"]
 prompt_lacks = ["seen walking the road again"]
