@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/address.hpp"
 #include "en/core/asked_deed.hpp"
 #include "en/core/courtesy.hpp"
 #include "en/core/dialogue_prompt.hpp"
@@ -450,8 +451,9 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts. A deed
   // the game itself has them do is none (the record's `does`).
   d["asked_deed"] = "";
+  const CalledBy called = called_by(std::vector<std::string>{std::string(context.name)});
   for (auto line = context.recap.rbegin(); line != context.recap.rend(); ++line) {
-    const std::string_view deed = name_of(asked_deed(*line));
+    const std::string_view deed = name_of(asked_deed(without_address(*line, called)));
     if (deed.empty()) continue;
     const bool its_own = std::any_of(does.begin(), does.end(), [&](const json& e) { return e == json(deed); });
     if (!its_own) d["asked_deed"] = deed;
@@ -462,7 +464,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
       !reply || context.recap.empty() || d["earnest"] == json(true) ||
               only_courtesy(context.recap.back(), context.name) || wants_it_again(context.recap.back())
           ? 0
-          : answered_before(context.recap.back(), context.history);
+          : answered_before(context.recap.back(), context.history, context.name);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
   // Whether this reply is the Tarnished's alone, since the last one offered or asked something (their_turn.hpp). Not
   // where another sentence already says what this turn is about.
