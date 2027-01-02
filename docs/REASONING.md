@@ -2273,6 +2273,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2255 | 2027-01-02 | One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more | DECIDED | `#engine` `#prompt` `#settings` |
 | 2256 | 2027-01-02 | What is left of a reply once repeats are taken out can be less than an answer | FACT | `#engine` `#dialogue` |
 | 2257 | 2027-01-02 | A button belongs to whoever its list is of, not to the talk that runs: "Buy" did nothing once our own talk had ended | FACT | `#engine` `#goods` |
+| 2258 | 2027-01-02 | A habit that a note names is carried out in nearly every reply | FACT | `#prompt` `#characters` |
+| 2259 | 2027-01-02 | A list of words is as good as the lines it was learnt from, and no better | METHOD | `#search` `#dialogue` |
 
 ## Entries
 
@@ -32192,3 +32194,27 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - It asks the list itself now. The goods stand again beside the game's own list once something has been bought or sold,
   so that the next purchase goes from there, and the walk presses there too.
 - Where a thing on the screen outlives what it was opened by, each of its buttons is pressed in that state once.
+
+### 2258. A habit that a note names is carried out in nearly every reply
+
+`2027-01-02` · FACT · `#prompt` `#characters` · refs: V145, WHY§2120
+
+- The owner hears NPCs as "a bit lobotomized". Counted over 7,643 replies of earlier runs, the speaker calls the
+  player by one of their forms of address in 43 of 100 on the smaller model and in 60 of 100 on the larger one, and
+  one speaker does it in every reply there.
+- The prompt says flatly what they call the player, and says it twice. One whose notes ask them to ask after the other
+  person ends three replies in four with a question; two whose notes turn a hard question back to one thing of theirs
+  name that thing in 46 and in 76 replies of 100.
+- So a note had better say how somebody is, and not what they do. Whether that is enough, V145 shows.
+
+### 2259. A list of words is as good as the lines it was learnt from, and no better
+
+`2027-01-02` · METHOD · `#search` `#dialogue` · refs: B265, B267, B268, B270, WHY§2236
+
+- Three rules by lists of words, each measured well on the lines at hand, were measured again on lines by somebody who
+  didn't know them. What presses on for a deed: 56 of 80 kept and 34 of 80 wrongly, where the first count had been 36
+  and 16 of 40.
+- A new list, learnt from half of those lines, kept 25 of 40 there and none wrongly, and 15 of 40 and 3 on the other
+  half. What goes on about a name nobody knows: 30 of 81.
+- Before a third list is written, ask whether the sentence that hangs on it can be worded so that it is true in both
+  cases; then no rule has to tell them apart (V142, V144).
