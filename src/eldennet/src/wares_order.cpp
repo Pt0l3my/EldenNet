@@ -150,8 +150,10 @@ WaresOrder::Worth WaresOrder::look_worth(std::uint32_t place, bool own) const {
   w.sums = static_cast<std::uint32_t>(std::ranges::unique(sums).begin() - sums.begin());
   // Of weapons nearly each has a sum. Of the goods few do, for the spells, the notes and each step of a spirit are rows
   // of their table too: then enough must have one, and most of the others the mark for none.
-  const bool enough = w.some * 4 >= w.rows || (w.some >= kOrderLeast && w.none * 2 >= w.rows - w.some);
-  w.holds = w.rows >= kOrderLeast && w.odd == 0 && enough && w.sums >= 2 && w.sums * 2 <= w.some &&
+  // That speaks for the place already, so it takes more different sums too: 7 of 9 in play (2027-01-02).
+  const bool marked = w.some >= kOrderLeast && w.none * 2 >= w.rows - w.some;
+  const bool again = w.sums * 2 <= w.some || (marked && w.sums * 4 <= w.some * 3);
+  w.holds = w.rows >= kOrderLeast && w.odd == 0 && (w.some * 4 >= w.rows || marked) && w.sums >= 2 && again &&
             w.round * 4 >= w.some * 3;
   return w;
 }

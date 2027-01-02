@@ -376,6 +376,9 @@ TEST_CASE("wares order: where few things of a kind are ever sold, more rows are 
   SUBCASE("one in seven") {
     g.sells = [](std::uint32_t i) { return i * 7919 % 7 == 0 ? std::array{10, 50, 100, 200, 100}[i * 31 % 5] : -1; };
   }
+  SUBCASE("with many different sums, two in three of them met once") {
+    g.sells = [](std::uint32_t i) { return i % 7 == 0 ? 10 * static_cast<std::int32_t>(1 + i / 7 * 37 % 60) : -1; };
+  }
   SUBCASE("one in fifty: not enough in all that are looked at") {
     g.sells = [](std::uint32_t i) { return i % 50 == 3 ? 100 * static_cast<std::int32_t>(1 + i % 3) : -1; };
     holds = false;
