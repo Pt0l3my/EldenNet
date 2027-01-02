@@ -856,6 +856,81 @@ bool bare_question(std::string_view line, std::span<const std::string> words, st
   return asks && !words.empty() && std::ranges::all_of(words, is_small);
 }
 
+// Whether a line goes on about what was asked just before it (Lore's B265): it asks whether the speaker is sure, or who
+// would know ("Not even a rumour?"; false), or it points at the thing ("Who rules there?", "Is he still alive?", "I was
+// born there."; true). Nothing where it does neither.
+std::optional<bool> goes_on(std::span<const std::string> words) {
+  static constexpr auto kStays = std::to_array<std::string_view>(
+      {"are you sure", "you sure", "you certain", "sure about that", "nothing at all", "nothing", "not even", "at all",
+       "any idea", "no idea", "any clue", "a clue", "a guess", "guess", "any rumour", "any rumours", "any rumor",
+       "any rumors", "a rumour", "a rumor", "would know", "might know", "could know", "may know", "who knows",
+       "does know", "know someone", "know anyone", "know somebody", "can tell me", "could tell me", "might tell me",
+       "never heard", "not heard", "havent heard", "ring a bell", "rings no bell", "ring any bell", "why not",
+       "how come", "never been", "any stories", "anything about", "nobody knows", "no one knows", "nobody here",
+       "sound familiar", "think harder", "think hard", "try to remember", "another name", "other name"});
+  // What only looks as if it pointed: "is it raining", "what time is it", "they say", "that's a shame".
+  static constexpr auto kOfItself = std::to_array<std::string_view>(
+      {"rain", "raining", "rains", "snow", "snowing", "cold", "warm", "hot", "dark", "late", "early", "morning",
+       "evening", "time", "weather", "going", "here", "worth", "ok", "okay", "alright", "fine", "feel", "matter",
+       "shame", "pity", "bad", "sad", "true", "funny", "sell", "buy", "thanks", "thank", "cheers"});
+  static constexpr auto kOfYou = std::to_array<std::string_view>(
+      {"do you know", "do you think", "do you suppose", "do you reckon", "have you", "did you", "you know", "you ever",
+       "you never", "you think", "you must", "you mean", "surely you", "you joking", "youre joking", "you lie"});
+  static constexpr auto kThen = std::to_array<std::string_view>(  // "there" in "over there", "is there a smith"
+      {"over", "up", "out", "down", "back", "in", "hey", "hello", "hi", "is", "are", "was", "were", "isnt", "arent",
+       "be", "been", "and"});
+  static constexpr auto kIs = std::to_array<std::string_view>({"is", "are", "was", "were", "isnt", "arent", "has"});
+  static constexpr auto kPlace = std::to_array<std::string_view>(
+      {"place", "castle", "town", "city", "village", "person", "man", "woman", "name", "lord", "lady", "thing", "one",
+       "is", "was", "means", "mean", "supposed", "ruin", "ruins", "tower", "fort", "king", "queen", "sword", "weapon",
+       "land"});
+  const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+  std::string said = " ";
+  for (const std::string& w : words) said += w + " ";
+  const auto holds = [&said](std::string_view p) { return said.find(" " + std::string(p) + " ") != std::string::npos; };
+  constexpr std::size_t kShort = 12;
+  if (words.size() <= kShort && std::ranges::any_of(kStays, holds)) return false;
+  const bool of_one = std::ranges::any_of(words, [](const std::string& w) {
+    return points_at(w) == Points::He || points_at(w) == Points::She;  // "Did he ever come through here?"
+  });
+  const auto of_itself = [&](const std::string& w) { return among(kOfItself, w) && !(of_one && w == "here"); };
+  if (std::ranges::any_of(words, of_itself)) return std::nullopt;
+  // What is asked of the speaker's own person is no more of it, unless it asks what they know of it.
+  const auto of_them = [&](const std::string& w) { return among(kYou, w); };
+  const bool first = !words.empty() && points_at(words.front()) != Points::Nobody;  // "She said she was your cousin."
+  if (!first && std::ranges::any_of(words, of_them) && std::ranges::none_of(kOfYou, holds)) return std::nullopt;
+  const std::size_t from = holds("they say") || holds("they said") ? 2 : 0;
+  for (std::size_t k = from; k < words.size(); ++k) {
+    const std::string_view w = words[k];
+    const std::string_view next = k + 1 < words.size() ? std::string_view(words[k + 1]) : std::string_view();
+    if (points_at(w) != Points::Nobody) return true;
+    if (w == "there" && (k == 0 || !among(kThen, words[k - 1])) && !among(kIs, next)) return true;
+    const bool points = w == "that" || w == "this" || w == "those" || w == "these";
+    if (points && (next.empty() || among(kPlace, next))) return true;
+  }
+  return std::nullopt;
+}
+
+// Whether a reply names something that was not asked of ("Try Kale the merchant."): a capital within a sentence.
+bool names_another(std::string_view reply, std::span<const std::string> asked) {
+  static constexpr auto kNone = std::to_array<std::string_view>({"tarnished", "lands", "between", "i"});
+  bool opens = true;
+  for (std::size_t from = 0; from < reply.size();) {
+    const std::size_t to = std::min(reply.find(' ', from), reply.size());
+    const std::string_view raw = reply.substr(from, to - from);
+    const std::vector<std::string> word = topic_words(raw);
+    if (!opens && !word.empty() && raw.front() >= 'A' && raw.front() <= 'Z' &&
+        std::ranges::find(kNone, word.front()) == kNone.end() && !word.front().starts_with("i'") &&
+        word.front() != "im" && word.front() != "ive" && word.front() != "id" && word.front() != "ill" &&
+        std::ranges::find(asked, word.front()) == asked.end()) {
+      return true;
+    }
+    if (!raw.empty()) opens = raw.find_first_of(".!?:\xE2") != std::string_view::npos;
+    from = to + 1;
+  }
+  return false;
+}
+
 // The last sentence of a line that ends in a question mark ("That's horrible. Why?", "Hunt what...?"), or the whole
 // line without one.
 std::string_view last_asked(std::string_view line) {
@@ -1280,6 +1355,40 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     }
     if (auto place = a_place ? std::nullopt : place_asked(plain, found, own, before)) {
       out.unknown.push_back(std::move(*place));
+    }
+  }
+  // "Who rules there?", asked after a castle that the speaker has never heard of: it is still that castle (Lore's
+  // B265). Without the fact 60 replies of 200 told of another thing as the answer; with it kept, 10 (V139).
+  if (out.unknown.empty() && out.told.empty()) {
+    const auto last = std::find_if(before.rbegin(), before.rend(), [](const SaidBefore& b) { return b.tarnished; });
+    const std::optional<bool> on = last == before.rend() ? std::nullopt : goes_on(line.words);
+    if (on) {
+      const std::size_t at = static_cast<std::size_t>(before.rend() - last) - 1;
+      const std::vector<std::string> asked_words = topic_words(last->text);
+      // Where the answer named something else, "there" may be that.
+      const bool turned = *on && std::any_of(before.begin() + static_cast<std::ptrdiff_t>(at) + 1, before.end(),
+                                             [&](const SaidBefore& b) {
+        const std::vector<std::string> in = topic_words(b.text);
+        return names_another(b.text, asked_words) ||
+               std::any_of(book_names_.begin(), book_names_.end(), [&](const std::vector<std::string>& name) {
+                 return !name.empty() && phrase_in(name, in) && !phrase_in(name, asked_words);
+               });
+      });
+      if (!turned) {
+        std::vector<std::string> lines;
+        for (const SaidBefore& b : before.first(at + 1)) {
+          if (b.tarnished) lines.emplace_back(b.text);
+        }
+        constexpr std::size_t kLines = 3;
+        if (lines.size() > kLines) lines.erase(lines.begin(), lines.end() - kLines);
+        TurnTalk talk;
+        talk.player = lines;
+        talk.leave = leave;
+        const std::vector<KnowledgeLine> then =
+            picked == nullptr ? std::vector<KnowledgeLine>{} : knowledge_lines(subject, fs, view, talk, seen, recall);
+        out.unknown = turn_asked(subject, fs, view, last->text, seen, recall, leave, before.first(at),
+                                 picked == nullptr ? nullptr : &then).unknown;
+      }
     }
   }
   return out;

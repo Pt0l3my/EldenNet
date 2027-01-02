@@ -605,6 +605,54 @@ TEST_CASE("B262: a name that the content holds and the speaker has no word on is
         Names{"Farum Azula"});
 }
 
+TEST_CASE("B265: what the speaker knows nothing of stays so while the next lines go on about it") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  using Names = std::vector<std::string>;
+  const auto who =
+      std::find_if(pack->personas.begin(), pack->personas.end(), [](const Persona& p) { return p.id == "kale"; });
+  REQUIRE(who != pack->personas.end());
+  const auto asked = [&](std::string_view line, const std::vector<SaidBefore>& before) {
+    return k->turn_asked(static_cast<std::size_t>(who - pack->personas.begin()), *fs, k->derive(*fs), line, {}, {}, {},
+                         before)
+        .unknown;
+  };
+  const Names castle{"Castle Brannick"};
+  const std::vector<SaidBefore> never = {{"Where is Castle Brannick?", true}, {"I have never heard of it, friend."}};
+  for (const char* line : {"Who is its lord?", "Who rules there?", "how old is it", "is he still alive",
+                           "I was born there.", "Are you sure?", "not even a rumour?", "who would know then",
+                           "did he ever come through here",
+                           "she said she was your cousin"}) {
+    CAPTURE(line);
+    CHECK(asked(line, never) == castle);
+  }
+  for (const char* line : {"What do you sell?", "is it raining again", "thanks for your time",
+                           "Is there a smith near here?", "what time is it", "that's a shame. how is business",
+                           "Who is Godrick?",
+                           "do you like your work",
+                           "I'm tired.", "where can i buy arrows", "what is that light over there"}) {
+    CAPTURE(line);
+    CHECK(asked(line, never).empty());
+  }
+  // "There" is what the answer named, where it named something else.
+  CHECK(asked("Who rules there?", {{"Where is Castle Brannick?", true}, {"I know only Stormveil."}}).empty());
+  const std::vector<SaidBefore> hobart = {{"Where is Castle Brannick?", true}, {"Never heard of it. Ask old Hobart."}};
+  CHECK(asked("is he a fair man", hobart).empty());
+  CHECK(asked("Are you sure?", {{"Where is Castle Brannick?", true}, {"I know only Stormveil."}}) == castle);
+  // From line to line, and no further than the first that turns away.
+  std::vector<SaidBefore> on = never;
+  on.push_back({"Who is its lord?", true});
+  on.push_back({"I cannot say who rules a place I do not know."});
+  CHECK(asked("is he kind", on) == castle);
+  on.push_back({"What do you sell?", true});
+  on.push_back({"Arrows, and a good deal more."});
+  CHECK(asked("is it far", on).empty());
+}
+
 TEST_CASE("B182: a name that nothing of the content holds is told as unknown, by the shipped lists") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());

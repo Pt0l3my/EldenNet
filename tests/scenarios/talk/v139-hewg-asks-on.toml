@@ -51,3 +51,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
+prompt_has = ["You know nothing of this yourself: Astel"]

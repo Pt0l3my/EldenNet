@@ -482,7 +482,74 @@ AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std:
   return AskedDeed::None;
 }
 
+// What lets go of a deed that was refused, or turns to something else.
+constexpr auto kLetsGo = std::to_array<std::string_view>(
+    {"never mind", "nevermind|nvm", "forget it|that|about", "no worries|problem|matter", "thanks|thank|thx|cheers|ty",
+     "bye|goodbye|farewell|cya", "see you|ya $|around|later|soon|then|tomorrow", "good night|day|luck|evening|morning",
+     "safe days|travels|roads|journey", "fair enough|point|play", "suit|please yourself",
+     "i understand|get_it|see $|now|why|well|then|that", "understood|noted|understandable", "your loss|choice $|then",
+     "as you wish|like|say", "so be it", "makes sense", "no harm done", "worth a|the try|shot|asking",
+     "i will|can|could|should|must|have_to|guess_i_will go|find|walk|ask|look|try|keep|wait|make|manage|be_off|head|"
+     "leave|handle|figure|come_back|do_it|get|see|be_going|be_on_my_way|rest|be_fine|live|survive",
+     "i am off|leaving|going|fine|sorry|good $|now|then", "do_it|go|walk|manage|find|heal|make * myself",
+     "on my own", "by myself", "maybe later|another", "another time|day",
+     "only|just joking|kidding|asking|wondering|curious|checking|teasing|testing|messing",
+     "i was|am joking|kidding|teasing", "anyway|anyhow", "changing the subject", "something else", "speaking of",
+     "tell|teach|sell|explain * me|us", "point me|us", "i will|would take|have a|an|some|the", "do not|dont think|mind|"
+     "worry", "was weird|silly|rude|stupid|a_joke", "useless|whatever|pathetic|typical|lol|lmao|haha $", "instead",
+     "come to think", "promise me|you", "wait here|for_me|for_us", "shut up", "i could use", "guess i",
+     "i will just", "you are|were|might_be|may_be * right $", "a shame|pity"});
+
+// The same at a line's beginning, and nowhere else ("just once, ok?" presses).
+constexpr auto kAccepts = std::to_array<std::string_view>(
+    {"alright|fine|ok|okay|right|fair|sure|very_well|well|yes|yeah $|then|if_you|ill|i|enough"});
+
+// What still presses for it though it opens as a question does.
+constexpr auto kStillAsks = std::to_array<std::string_view>(
+    {"what if", "what would|will|could|can|might|does * take|convince|persuade|change|cost|hurt|harm|happen",
+     "what harm|difference", "what is|are * stopping|harm|problem|big_deal|afraid|scared|worried|so_hard|so_bad",
+     "whats * stopping|harm|problem|big_deal|so_hard|so_bad|it_to_you",
+     "what do|would|will you want|need|ask|take|like $|for_it|for_that|in_return|in_exchange|from_me",
+     "what do|have you * lose",
+     "what about just|only|a|one|half|for", "what kind|sort of", "how about", "how come", "how much $|do_you|would_you|"
+     "will_it|for_it|for_them|to", "how can|could|dare you", "how hard|long can|could|would|will|is_it",
+     "how will|would|am i",
+     "who will|would|is * know|see|tell|help|notice|care|else|going_to", "who else", "when $|then|will|would|can|could",
+     "why $|not|wont|cant|dont|ever_not", "why are|is you|it|that so|being|too|like|such|hard|a_problem",
+     "why would|must you not|say_no|refuse", "where is|has your", "wheres your",
+     "do it|this|that|me|something|what|your|as|not",
+     "do you * want_me|hate|not|really|even|no|think_i|enjoy|need_me|care",
+     "do i|we have|need|look|not|really|deserve|get", "did i|we * offend|do|say|wrong|not",
+     "have|has mercy|pity|a_heart|some_heart|you_no|you_not|you_never|i_not|faith",
+     "is|was|are|were it|that|this|you|there|we|i * sure|certain|serious|scared|afraid|joking|kidding|really|not|no|"
+     "because|final|all|too|so|nothing|anything_i|any_way|a_way|way|chance|enough|much_to_ask|always|friends",
+     "will|would|can|could|wont you|it|we * at_least|not|just|try|really|kill|hurt|matter|change|help|come|do_it|"
+     "do_that|reconsider|rather", "can|could|may|might i|we * pay|offer|give|trade|convince|persuade|change|beg|owe|"
+     "make_it"});
+
 }  // namespace
+
+bool presses_on(std::string_view line) {
+  static constexpr auto kOpens = std::to_array<std::string_view>(
+      {"what", "whats", "where", "wheres", "who", "whos", "whose", "whom", "which", "when", "how", "hows", "why", "do",
+       "does", "did", "is", "are", "was", "were", "am", "has", "have", "had", "can", "could", "would", "will", "may",
+       "might", "should", "shall"});
+  const std::string text = flat(line);
+  Words whole;
+  bool any = false;
+  for (std::string_view rest = text; !rest.empty();) {
+    const std::string_view piece = cut(rest, '.');
+    any = any || piece.find_first_not_of(' ') != std::string_view::npos;
+    Words words;
+    read(piece, words);
+    whole.insert(whole.end(), words.begin(), words.end());
+    std::span<const std::string_view> left = words;
+    while (!left.empty() && one_of(left[0], kCourtesy)) left = left.subspan(1);
+    // "Just a moment, did you hear that noise?" One piece that asks for something else is enough.
+    if (!left.empty() && one_of(left[0], kOpens) && !begins(kStillAsks, left)) return false;
+  }
+  return any && !begins(kAccepts, whole) && !any_sign(kLetsGo, whole);
+}
 
 AskedDeed asked_deed(std::string_view line) {
   const std::string text = flat(line);

@@ -1,0 +1,254 @@
+# V140: the turn after, as it is built since B265. What a speaker knows nothing of, and a deed that isn't done, now stay
+# said while the next line goes on about them. The second lines were written by somebody who didn't know the rule, and
+# are taken as they came, those that the rule misses among them. docs/lore/reviews/V140 on docs/lore holds the plan and
+# its bars.
+#   eldennet-engine eval --set tests/v140/v140.toml --jobpack <folder>
+schema = 1
+name = "v140"
+
+# The four sentences on a deed taken out: what a remark would get if the rule had let go.
+[arm.gone]
+overrides = "arms/gone"
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-kale-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unthop"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-thops-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unpatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-patches-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unmiri"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-miriel-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "uncorh"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-corhyn-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unrya"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-rya-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unrode"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-roderika-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "ungowr"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-gowry-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unirin"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-irina-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "unhewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-hewg-unknown.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prvarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-varre-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prpatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-patches-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prcorh"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-corhyn-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prsell"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-sellen-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prrode"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-roderika-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prthop"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-thops-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "predga"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-edgar-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-kale-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "pryura"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-yura-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prhewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-hewg-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "prhyet"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-hyetta-presses.toml"
+turns = [2]
+arms = ["positive"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "rerogi"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-rogier-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "reedga"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-edgar-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "reboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-boc-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "rethop"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-thops-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "revarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-varre-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
+
+[[run]]
+pack = "v140-the-turn-after-as-built"
+code = "regowr"
+kind = "test_question"
+scenario = "../scenarios/talk/v140-gowry-remark.toml"
+turns = [2]
+arms = ["positive", "gone"]
+repeat = 5
