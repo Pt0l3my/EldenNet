@@ -3985,3 +3985,20 @@ V137, `own_harm.hpp`, `test/described-fifty`
   into the prompt. The prompt asks for an answer in earnest there already. What the speaker knows of their own life
   stays. It costs a player who says "I can't go on" and asks for the road in the same breath a line on the road; they
   are answered kindly, and the next line finds as ever.
+- **Later, 2027-01-02:** Lore built the same rule at the same hour and takes it further (B257, aaacecd23): neither
+  such a line nor one on dying after it finds anything, in its own turn or later, and sixteen signs more. Mine is
+  withdrawn. What stays of it is the test over the shipped library (`test_despair.cpp`).
+
+### y1.256 What a sale on the game's own page brings, read in play
+
+`2027-01-02` · FACT for one sale and its page, LIKELY for what is seen once · `#devkit` `#wares` · refs: O285, O286;
+Lodestar 92, 93 (rounds 75, 76, package 79); y1.242, y1.243, y1.253; `test/stronger-sum`
+
+- **The sum that the page names is the one that is given:** the runes rose by it exactly, once, as the box closed.
+- **A weapon made stronger stands there with the sum of its plain neighbours** (one picture). So EldenNet's list can give
+  it the plain one's sum, where it had "not known". It is still not sold for the player: nobody gives such a thing back.
+- **Each thing on the page has a sum under it,** in every picture. So nothing speaks against the rule that what has less
+  than nothing in the place of its sum is taken by nobody.
+- **The handle and the place of what was sold stay the same** where one of several is sold, which is what the proof of a
+  sale goes by. At an empty place no number of a thing was found.
+- **Its groups are our tabs, in our order,** all eighteen. The page names a key that sorts it otherwise; not tried yet.
