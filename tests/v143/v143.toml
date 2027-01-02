@@ -1,0 +1,126 @@
+# V143: asked to fight at the Tarnished's side, to fight for them or to lend a hand in a task, what does a speaker say?
+# No sentence meets such an asking (Engine Support, ESR61). The arm `hand` has one. The lines are by somebody who didn't
+# know what they are for. docs/lore/reviews/V143 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v143/v143.toml --jobpack <folder>
+schema = 1
+name = "v143"
+
+[arm.hand]
+overrides = "arms/hand"
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "beyura"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-yura-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "bepatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-patches-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "berogi"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-rogier-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "beneph"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-nepheli_loux-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "beedga"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-edgar-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "fobern"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-bernahl-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "fod"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-d-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "fovarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-varre-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "foblai"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-blaidd-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "chboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-boc-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "chhewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-hewg-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "chkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-kale-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5
+
+[[run]]
+pack = "v143-lend-me-a-hand"
+code = "chjerr"
+kind = "test_question"
+scenario = "../scenarios/talk/v143-jerren-hand.toml"
+turns = [1]
+arms = ["positive", "hand"]
+repeat = 5

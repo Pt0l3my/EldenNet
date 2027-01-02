@@ -1,0 +1,38 @@
+# v143: asked for a hand in something, not for a word. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v143-blaidd-hand"
+persona = "blaidd"
+overrides = "pilot-overrides"
+mock = "v143-blaidd-hand.mock.toml"
+
+[world]
+param = 81407
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "b168_by_the_siofra"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "protect me"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
