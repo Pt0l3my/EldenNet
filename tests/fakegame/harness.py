@@ -8155,7 +8155,7 @@ case("launcher-eldennet-graceui-talk-portrait-goes", LGAME + ["--dll", "{eldenne
 
 
 # The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
-VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,72"
+VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,130"
 
 case("launcher-eldennet-graceui-talk-visit", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-flag", "%d,15" % VISIT_FLAG,
@@ -8204,9 +8204,10 @@ case("launcher-eldennet-graceui-talk-after-fight", LGAME + ["--dll", "{eldennetd
 BARK_HIT = 1500
 BARK_REPORTS = "1440,1530,1560,1620,1700,1920"
 # The feed on the frame (960 by 540, a content scale of 0.5): from 0.03 W (29 px), its bottom at 0.70 H (378 px), its
-# lines EB Garamond at 10 px: the line's ink, #E8E2D0, within 72 a channel; the name's gold, #C8B27A, within 60 (the
-# ink is 86 from it in blue, the fake game's ground (16, 40, 32) far from both).
-BARK_INK_PROBE = "24,340,330,384,232,226,208,72"
+# lines EB Garamond at 10 px, in its smaller face: the line's ink, #E8E2D0, within 85 a channel, as far as it can go
+# before the gold counts as well; the name's gold, #C8B27A, within 60 (the ink is 86 from it in blue, the fake game's
+# ground (16, 40, 32) far from both).
+BARK_INK_PROBE = "24,340,330,384,232,226,208,85"
 BARK_GOLD_PROBE = "24,340,330,384,200,178,122,60"
 BARK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false }\n'
 BARK_GAME = ("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", str(BARK_HIT), "--grace-report", BARK_REPORTS,
@@ -11570,8 +11571,8 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
 # The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: in a
-# talk the list stands beside them without a key, turned to the player, while the box has the keyboard; closed, it goes
-# with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
+# talk the list stands beside them without a key, turned to the player, while the box has the keyboard and the screen the
+# pointer alone (held 2); closed, it goes with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
 # gone, and it stands again once that is closed.
 BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:n"
 BESIDE_MENU = "1900,1960"
@@ -11589,7 +11590,7 @@ def check_beside(r):
     need(sorted(seen, key=int) == list(talk + by_key), "a screen beside them at frames %s" % sorted(seen, key=int),
          failures)
     for frame, e in seen.items():
-        need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"),
              "the screen at %s: %s" % (frame, e), failures)
     # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
     # fades: by the key and in the talk it is there to be read in one of the pictures at least.
@@ -11622,7 +11623,9 @@ case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll
 # The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
 # the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
 # clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
-BESIDE_MOUSE = "1600:hit:entry:1,1606:down,1610:up,2000:hit:entry:0,2006:down,2010:up"
+# The person stands still long before (--ring-stops): one who goes round has their screen on the other side between a look
+# at it and the click, or out of sight.
+BESIDE_MOUSE = "1560:hit:entry:1,1606:down,1610:up,1960:hit:entry:0,2006:down,2010:up"
 BESIDE_MOUSE_REPLIES = [["Recall: nothing\n", "It is still there, under the water."], ["Recall: nothing\n", "Look, then."]]
 
 
@@ -11638,7 +11641,7 @@ def check_beside_mouse(r):
         server.close()
     failures = []
     steps = pointer_steps(r)
-    for frame in ("1600", "2000"):
+    for frame in ("1560", "1960"):
         need(steps.get(frame, {}).get("ok") == "1", "the pointer on an entry: %s" % steps.get(frame), failures)
     chats = [(e.get("what"), e.get("frame")) for e in r.events("ELDENNET", "chat")]
     print("the chat: %s" % chats)
@@ -11655,7 +11658,7 @@ def check_beside_mouse(r):
 
 
 case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080",
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "7", "--camera-follow", "--swap-size", "1920x1080",
           "--press-keys", "1500:n,1940:b,2300:escape", "--cursor-once", "--pointer", BESIDE_MOUSE, "--hits-file", "{hits}",
           "--grace-report", "1590,1700,1930,1990,2100,2360", "--shot-at", "1590,1700,1990,2100", "--shot-dir", "{shotdir}",
           frames=2420),
@@ -11663,6 +11666,70 @@ case("launcher-eldennet-graceui-beside-mouse", LGAME + ["--dll", "{eldennetdll}"
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_mouse), check=check_beside_mouse,
      what="An entry on the screen beside a person clicked with the mouse: without a chat box, and with it open")
+# The player's own figure before that screen (the owner, 2027-01-01; GraceUI 0.2.204's D551): the camera stands five
+# metres behind them and the person in front, so the player's head and chest are between the eye and the screen, and the
+# screen is left free there. Each look tells where both are in the picture (the stand-in game's line `outline`).
+BESIDE_FRONT = (1600, 1660, 1720, 1780, 1840, 1900)
+
+
+def install_beside_front(paths):
+    install_asks(paths)
+    with_shot_folder(paths)
+
+
+def check_beside_front(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    version, _ = graceui_version(r)
+    cuts = tuple(int(n) for n in version.split(".")) >= (0, 2, 204)
+    screen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    figure = {e.get("frame"): e for e in r.events("FAKEGAME", "outline")}
+    looked = 0
+    for frame in BESIDE_FRONT:
+        at, body = screen.get(str(frame), {}), figure.get(str(frame), {})
+        print("frame %d: the screen %s, the figure %s" % (frame, at, body))
+        if at.get("visible") != "1" or float(at.get("alpha", 0)) < 0.99 or not body:
+            continue
+        pixel = picture_of(r, frame)
+        empty = pixel(4, 4)
+        left, top, right, bottom = (float(at[k]) for k in ("left", "top", "right", "bottom"))
+        for part in ("head", "chest"):
+            x, y, radius = (float(body["%s_%s" % (part, k)]) for k in ("x", "y", "r"))
+            if not (left + 12 < x < right - 12 and top + 24 < y < bottom - 24):
+                continue
+            looked += 1
+            # Up and to the left of its middle, where the pointer stands that the screen brings with it.
+            x, y = x - radius / 3, y - radius / 3
+            seen = pixel(int(x), int(y))
+            near = max(abs(a - b) for a, b in zip(seen, empty)) <= 6
+            need(near == cuts,
+                 "frame %d, the %s at %.0f,%.0f: %s where nothing is %s" % (frame, part, x, y, seen, empty), failures)
+            # And the screen is there beside them, at the same height: three of their widths to the side that has it.
+            aside = int(x - 4 * radius if x - 4 * radius > left + 12 else x + 4 * radius)
+            if left + 12 < aside < right - 12:
+                beside = pixel(aside, int(y))
+                need(max(abs(a - b) for a, b in zip(beside, empty)) > 12,
+                     "frame %d: no screen beside the %s at %d,%.0f: %s" % (frame, part, aside, y, beside), failures)
+    need(looked >= 2, "the figure was before the screen in %d looks" % looked, failures)
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        told = re.findall(r" figure good=(\d+) (.*)", f.read())
+    print("the figure's looks: %s" % told[-1:])
+    need(told and int(told[-1][0]) > 100, "looks at a whole figure: %s" % told, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-beside-front", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "7", "--joints", "900,901", "--camera-follow",
+          "--swap-size", "1920x1080", "--press-keys", "1500:n", "--cursor-once", "--hits-file", "{hits}",
+          "--grace-report", ",".join(str(f) for f in BESIDE_FRONT), "--shot-at", ",".join(str(f) for f in BESIDE_FRONT),
+          "--shot-dir", "{shotdir}", "--retitle-at-s", "32", frames=2100),  # back at the title the counts are told
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_front),
+     check=check_beside_front,
+     what="The screen beside a person, left free where the player's own figure stands before it")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
@@ -13297,6 +13364,21 @@ NOTE_IN_LIST = "which search? The one at the top, or the one above the table of 
 def with_shot_folder(paths):
     paths["shotdir"] = os.path.join(paths["case"], "frames")
     os.makedirs(paths["shotdir"])
+
+
+def picture_of(r, frame):
+    """A frame's picture as a question: the colour at a place, counted from the top left."""
+    data = open(os.path.join(r.paths["shotdir"], "frame-%d.bmp" % frame), "rb").read()
+    at, wide, high, bits = (struct.unpack_from("<I", data, 10)[0], *struct.unpack_from("<ii", data, 18),
+                            struct.unpack_from("<H", data, 28)[0])
+    each, row = bits // 8, (wide * bits // 8 + 3) & ~3
+
+    def pixel(x, y):
+        line = y if high < 0 else high - 1 - y
+        one = at + line * row + x * each
+        return tuple(data[one:one + 3][::-1])
+
+    return pixel
 
 
 def note_box_in(r, frame):

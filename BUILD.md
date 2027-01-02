@@ -85,8 +85,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 01829fc (GraceUI 0.2.203, protocol 1.45, ABI 1.31). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 01829fc (GraceUI 0.2.203, protocol 1.45, ABI 1.31),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at f197b43 (GraceUI 0.2.204, protocol 1.45, ABI 1.32). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, f197b43 (GraceUI 0.2.204, protocol 1.45, ABI 1.32),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -218,7 +218,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (01829fc, GraceUI 0.2.203; third_party/graceui-sys holds its ABI 1.31 headers), so the space and the
+  (f197b43, GraceUI 0.2.204; third_party/graceui-sys holds its ABI 1.32 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.41's since a character is given one of the player's custom
   voices in a window to choose from (GraceUI D502 to D504), after 1.40's, by which files are added there (GraceUI D499,
@@ -300,9 +300,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 01829fc>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at f197b43>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 01829fc>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at f197b43>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
@@ -719,7 +719,7 @@ CTest replays each corpus once (`en_fuzz_<target>_corpus`), and `--target en_fuz
 | `en_fuzz_config` | Up to four texts split at NUL bytes: providers.toml, models.toml, settings.toml and secrets.toml, through en-llm's `parse_config` | Anything but a `ConfigError` leaving it; an abort (toml++'s assertions, which en-proto's pre-check must keep it from) |
 | `en_fuzz_content` | A byte for the file (from 224 on the cast's and the player's own), a byte for how its text is made, then the text: a file of the player's overrides folder (a persona, a layer, a character of their own, the Tarnished's bio, `disable.toml`, or any shipped file outside the cast and the lore), the text whole or put in place of a stretch of the shipped file's, through en-core's `make_content` with a cast of one | A refusal with no error, or one that says nothing; the shipped files themselves refused |
 | `en_fuzz_memory` | A byte for how the answer ended and which job it is of, then a model's answer to a memory job, through en-core's `validate_reply`, or to a lived one, through `validate_lived`, over invented evidence | A journal outside its bounds: no summary, a weight or a disposition out of range, a keepsake with no text, two of one id, or one that cites what the evidence does not hold; a lived entry with no words, with a banned one, or citing no keepsake; a record the store would not give back as written |
-| `en_fuzz_command` | A byte for the state, then up to eight texts split at NUL bytes: a view's command to EldenNet's space as `name arguments` or a whole frame, or a topic watched (`+topic`) or left (`-topic`), over the fixture states' facts, the space's frames made after each | An answer that is no result frame of the command's own id; a published frame that is no JSON; an address taken that is none |
+| `en_fuzz_command` | A byte for the state, then up to eight texts split at NUL bytes: a view's command to EldenNet's space as `name arguments` or a whole frame, or a topic watched (`+topic`) or left (`-topic`), over the fixture states' facts, the space's frames made after each, and what it hands to the DLL answered as the DLL does | An answer that is no result frame of the command's own id; a published frame that is no JSON; an address taken that is none; words, a file or an answer handed over that can't be |
 | `en_fuzz_archive` | A byte for the size of the pieces, then a text in which 0xFF stands for a run copied from what came before it: a `.7z`'s LZMA stream packed by our own writer and read back by the tests' strict decoder | A text that does not come back to the byte; a size that is not the stream's own |
 
 ```sh

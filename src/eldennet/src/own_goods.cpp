@@ -64,7 +64,8 @@ void OwnList::tick(std::uint64_t now_ms) {
     asked_ = false;  // nobody answered: a title, a loading
   }
   // Read once, it is looked at again only while it is to be seen.
-  if (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read)) return;
+  if (!again_ && (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read))) return;
+  again_ = false;
   WaresAsk a;
   a.kind = WaresAsk::Kind::Own;
   ref_ = (ref_ + 1) % kListRefs | kListRefs;
@@ -104,7 +105,10 @@ void OwnList::over(Note n, std::uint64_t now_ms) {
   asked_ = false;
   next_ms_ = now_ms + kWaresLookMs;
   never_ = n.miss == proto::OwnMiss::NoLayout;
-  if (n.read) list_ = std::move(coming_);
+  if (n.read) {
+    list_ = std::move(coming_);
+    begun_ms_ = asked_ms_;
+  }
   coming_ = {};
   if (!noted_ || noted_->read != n.read || noted_->miss != n.miss) note_ = n;
   noted_ = n;
@@ -227,12 +231,12 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       ++open;
       continue;
     }
-    const std::optional<std::int32_t> sell = valued_[static_cast<std::size_t>(c.ware.kind)] ? k->sell : std::nullopt;
+    const std::int32_t* const sell = valued_[static_cast<std::size_t>(c.ware.kind)] && k->sell ? &*k->sell : nullptr;
     if (!k->read) {
       ++n.unread;
     } else if (k->good.name.empty()) {
       ++n.nameless;
-    } else if (sell && *sell < 0) {
+    } else if (sell != nullptr && *sell < 0) {
       ++n.kept;
     } else if (!ones.insert(c.one).second) {
       ++n.twice;
@@ -244,7 +248,7 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       g.worn = c.worn;
       g.twin = numbers[key(c.ware)] > 1;
       // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
-      g.price = sell && g.level == 0 ? *sell : -1;
+      g.price = sell != nullptr && g.level == 0 ? *sell : -1;
       n.unsummed += g.price < 0 ? 1 : 0;
       n.worn += g.worn == true ? 1 : 0;
       n.may_be_worn += g.worn ? 0 : 1;

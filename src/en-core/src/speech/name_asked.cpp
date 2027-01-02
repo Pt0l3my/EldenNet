@@ -69,6 +69,25 @@ constexpr auto kGiven = std::to_array<std::string_view>({"am", "as", "im", "me",
 // Whose something is: the asker's own is no news to be asked for.
 constexpr auto kOwn = std::to_array<std::string_view>({"my", "our", "mine"});
 
+// What a place told by where it stands may be, and how the telling goes on.
+constexpr auto kPlaces = std::to_array<std::string_view>(
+    {"castle", "cathedral", "chapel", "church", "city", "fort", "fortress", "graveyard", "house", "hut", "inn", "manor",
+     "mill", "mine", "monastery", "palace", "prison", "ruin", "ruins", "shack", "temple", "tomb", "tower", "town",
+     "village", "windmill"});
+constexpr auto kStands = std::to_array<std::string_view>(
+    {"above", "across", "amid", "among", "at", "atop", "behind", "below", "beneath", "beside", "beyond", "by", "in",
+     "near", "on", "over", "past", "under", "within"});
+// Said of what both of them see; "there" but for "is there a ...".
+constexpr auto kInSight = std::to_array<std::string_view>(
+    {"distance", "here", "horizon", "that", "there", "these", "this", "those", "yonder"});
+constexpr auto kIsThere = std::to_array<std::string_view>({"are", "is", "was", "were"});
+// What may stand before the word that a place stands by ("the village on the red mountain").
+constexpr auto kSuch = std::to_array<std::string_view>(
+    {"big", "black", "blue", "burning", "burnt", "cold", "dark", "dead", "deep", "east", "eastern", "far", "frozen",
+     "golden", "great", "green", "grey", "high", "little", "long", "lost", "misty", "north", "northern", "old",
+     "poison", "poisoned", "red", "rotten", "rotting", "small", "south", "southern", "steep", "sunken", "tall", "west",
+     "western", "white", "wide"});
+
 struct Token {
   std::string raw;   // as it was typed
   std::string word;  // as topic_words gives it; empty where that is none, or more than one
@@ -157,6 +176,40 @@ class Finder {
  public:
   Finder(const WordsHeld& held, std::span<const std::string> leave) : held_(held), leave_(leave) {}
 
+  // The place a question tells by where it stands, and its two telling words: what it is, and what it stands by.
+  static std::optional<Found> place_in(std::string_view line) {
+    const std::vector<Piece> pieces = pieces_of(line);
+    for (auto p = pieces.rbegin(); p != pieces.rend(); ++p) {
+      const std::vector<Token>& t = p->tokens;
+      // "Who lives in the castle in the marsh, and is he kind?"
+      bool asks = p->asks || lead_of(t).first > 0;
+      for (auto next = p; !asks && next != pieces.rbegin() && (next - 1)->goes_on; --next) asks = (next - 1)->asks;
+      const auto own = [](const Token& w) { return w.word == "my" || w.word == "our"; };
+      if (!asks || std::any_of(t.begin(), t.end(), own)) continue;
+      for (std::size_t k = 1; k + 3 < t.size() + 1; ++k) {
+        if (!in(kPlaces, t[k].word) || !article(t[k - 1].word) || !in(kStands, t[k + 1].word)) continue;
+        std::size_t end = k + 2;
+        if (end < t.size() && article(t[end].word)) ++end;
+        if (end < t.size() && in(kSuch, t[end].word)) ++end;
+        if (end >= t.size() || t[end].word.empty() || in(kAfter, t[end].word)) continue;
+        ++end;
+        // "the tower on the hill over there"
+        for (std::size_t n = 0; n < t.size(); ++n) {
+          const bool is_there = t[n].word == "there" && ((n > 0 && in(kIsThere, t[n - 1].word)) ||
+                                                         (n + 1 < t.size() && in(kIsThere, t[n + 1].word)));
+          if (in(kInSight, t[n].word) && !is_there) return std::nullopt;
+        }
+        Found out;
+        out.name = t[k - 1].word;
+        for (std::size_t n = k; n < end; ++n) out.name += " " + t[n].raw;
+        out.fresh = {t[k].word, t[end - 1].word};
+        if (out.name.size() > kNameAskedMax) return std::nullopt;
+        return out;
+      }
+    }
+    return std::nullopt;
+  }
+
   std::optional<Found> in_line(std::string_view line) const {
     std::vector<Piece> pieces = pieces_of(line);
     // All in capitals, a capital says nothing.
@@ -181,6 +234,8 @@ class Finder {
   }
 
  private:
+  static bool article(const std::string& w) { return w == "the" || w == "a" || w == "an"; }
+
   bool left_out(const std::string& w) const { return std::find(leave_.begin(), leave_.end(), w) != leave_.end(); }
 
   // `w` alone: the content has no such word, nor a name that it may be meant for.
@@ -470,6 +525,35 @@ std::optional<std::string> name_asked(std::string_view line, const WordsHeld& he
     return std::nullopt;
   }
   return std::move(found->name);
+}
+
+std::optional<std::string> place_asked(std::string_view line, std::span<const std::string> found,
+                                       std::span<const std::string> own, std::span<const SaidBefore> before) {
+  auto place = Finder::place_in(line);
+  if (!place) return std::nullopt;
+  const std::string& what = place->fresh.front();
+  const std::string& by = place->fresh.back();
+  // "castles" and "snows" too.
+  const auto names = [](const Words& words, const std::string& w) {
+    return std::any_of(words.begin(), words.end(), [&w](const std::string& m) {
+      const auto forms = endings(m);
+      return std::find(forms.begin(), forms.end(), w) != forms.end();
+    });
+  };
+  for (const std::string& text : found) {
+    if (const Words words = topic_words(text); names(words, what) || names(words, by)) return std::nullopt;
+  }
+  for (const std::string& text : own) {
+    if (names(topic_words(text), what)) return std::nullopt;
+  }
+  // Told of before, by whoever. The answer that takes up a question tells nothing of it.
+  for (const SaidBefore& b : before) {
+    if (b.tarnished) {
+      if (const auto asked = Finder::place_in(b.text); asked && asked->fresh == place->fresh) break;
+    }
+    if (const Words words = topic_words(b.text); names(words, what) && names(words, by)) return std::nullopt;
+  }
+  return std::move(place->name);
 }
 
 }  // namespace en::core

@@ -58,8 +58,11 @@ class OwnList {
   [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
   void told(const proto::WaresTold& told, std::uint64_t now_ms);
   void tick(std::uint64_t now_ms);
-  // Each time that it was read whole.
+  // Each time that it was read whole; and when the reading of the last one began.
   [[nodiscard]] std::optional<std::vector<Carried>> list() { return std::exchange(list_, std::nullopt); }
+  [[nodiscard]] std::uint64_t begun_ms() const noexcept { return begun_ms_; }
+  // Once more as soon as may be, seen or not: a piece was sold. One that is under way is read to its end before.
+  void again() noexcept { again_ = true; }
   // It can't be read now: told once, until it can.
   [[nodiscard]] bool unread() const noexcept { return open_ && (never_ || (noted_ && !noted_->read)); }
   [[nodiscard]] std::optional<Note> note() { return std::exchange(note_, std::nullopt); }
@@ -72,7 +75,8 @@ class OwnList {
   std::uint32_t ref_ = kListRefs;
   std::optional<proto::WaresAsk> ask_;
   bool asked_ = false;
-  std::uint64_t asked_ms_ = 0, next_ms_ = 0;
+  bool again_ = false;
+  std::uint64_t asked_ms_ = 0, next_ms_ = 0, begun_ms_ = 0;
   std::vector<Carried> coming_;
   std::uint32_t lost_ = 0;
   std::optional<std::vector<Carried>> list_;

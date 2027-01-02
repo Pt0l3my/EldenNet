@@ -40,11 +40,14 @@ proto::RenderFeed feed_at(std::uint64_t seq) {
 }
 
 std::vector<GraceUiPlace> g_given;
+std::vector<GraceUiCapsule> g_front;  // what stood before the last one: copied within the call, as GraceUI does
 GraceUiStatus g_answer = GRACEUI_OK;
 GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiPlace* place) {
   CHECK(consumer == 3);
   CHECK(panel == 11);
   g_given.push_back(*place);
+  g_front.assign(place->front, place->front + place->front_count);
+  CHECK(place->front_size == sizeof(GraceUiCapsule));
   return g_answer;
 }
 
@@ -244,4 +247,25 @@ TEST_CASE("beside: each feed gives a place, and none for nobody") {
   s.frame(feed_at(5));
   CHECK(s.counts().placed == 2);
   CHECK(s.counts().refused == 1);
+}
+
+TEST_CASE("beside: the Tarnished stands before the screen with each place, as the feed has them") {
+  g_given.clear();
+  g_answer = GRACEUI_OK;
+  beside::Stand s;
+  s.through(take, 3);
+  s.who(Who{11, proto::ChrHandle{7}});
+  proto::RenderFeed f = feed_at(1);
+  s.frame(f);
+  CHECK(g_front.empty());  // not read, or not whole: the screen is drawn over them, as it always was
+  CHECK(g_given.back().front == nullptr);
+  REQUIRE(f.figure.try_push_back(proto::Rod{{0, 1, 1}, {0, 1.5f, 1}, 0.17f}));
+  REQUIRE(f.figure.try_push_back(proto::Rod{{0, 1.5f, 1}, {0.1f, 1.7f, 1}, 0.12f}));
+  f.seq = 2;
+  s.frame(f);
+  REQUIRE(g_front.size() == 2);
+  CHECK(g_front[0].a[1] == 1.0f);
+  CHECK(g_front[0].b[1] == 1.5f);
+  CHECK(g_front[0].radius == 0.17f);
+  CHECK(g_front[1].b[0] == 0.1f);  // in the feed's order: each rod is the same part of them from place to place
 }

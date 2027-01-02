@@ -573,6 +573,14 @@ struct TopicAlias {
   std::vector<std::string> topic_words{};
   std::vector<std::vector<std::string>> says_words{};
 };
+
+// The same file's `[[land]]` (B246): what tells of a land by its look, "in the snow". `here` names the other lands in
+// which the phrase means the land at hand.
+struct ToldLand {
+  std::vector<std::vector<std::string>> says;  // split by topic_words when the file is loaded
+  std::vector<std::string> regions;
+  std::vector<std::string> here;
+};
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kWordsPath = "knowledge/words.toml";  // everyday words, read as they stand (B200)
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -799,13 +807,15 @@ class Knowledge {
                                                            const Recall& recall = {}) const;
   // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
   // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
-  // has a topic that is the title or part of it.
+  // has a topic that is the title or part of it. `picked`: the turn's lines, where a place told by where it stands
+  // ("the castle in the marsh") counts as well: it is unknown when nothing that the newest line brought may tell of it.
   // A record's title as a sentence takes it, a leading "The" in lower case; empty for an id that is no record's.
   [[nodiscard]] std::string record_title(std::string_view id) const;
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
                                      const Recall& recall = {}, std::span<const std::string> leave = {},
-                                     std::span<const SaidBefore> before = {}) const;
+                                     std::span<const SaidBefore> before = {},
+                                     const std::vector<KnowledgeLine>* picked = nullptr) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
@@ -929,6 +939,7 @@ class Knowledge {
   std::vector<std::vector<std::string>> own_life_;    // a sentence of the Tarnished's own life: only names count (B225)
   std::vector<std::vector<std::string>> own_thing_;   // after these the next two words are of their own life (B225)
   std::vector<std::vector<std::string>> whole_names_;  // names read whole, whoever is asked (B228)
+  std::vector<ToldLand> told_lands_;                   // lands told by their look: "the village in the snow" (B246)
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.

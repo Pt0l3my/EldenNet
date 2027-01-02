@@ -1511,6 +1511,26 @@ std::size_t talk_window_now() { return g_windows.at + 1; }
 bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
+InPicture player_joint(std::uint32_t joint, float radius_m, float width, float height) {
+  const WorldState& w = state();
+  const auto* const eye = static_cast<const FG::EyeRigImp*>(fg_static_eye);
+  if (w.player == nullptr || w.player->a.figure == nullptr || w.player->a.figure->stance == nullptr || eye == nullptr ||
+      eye->view == nullptr || joint >= FG::kStanceJoints) {
+    return {};
+  }
+  const auto& row = w.player->a.figure->stance->joints[joint].row;
+  const float* const m = eye->view->matrix;  // to the right, up, ahead and where it is, four numbers each
+  const auto along = [&](int axis) {
+    float sum = 0.0f;
+    for (int i = 0; i < 3; ++i) sum += (row[i][3] - m[12 + i]) * m[4 * axis + i];
+    return sum;
+  };
+  const float ahead = along(2);
+  if (ahead <= 0.1f) return {};
+  const float pixels = height / 2.0f / std::tan(eye->view->fov / 2.0f) / ahead;  // a metre, at that distance
+  return {true, width / 2.0f + along(0) * pixels, height / 2.0f - along(1) * pixels, radius_m * pixels, ahead};
+}
+
 }  // namespace fakegame
 
 // --- The program's own tasks ------------------------------------------------------------------------------------------------
@@ -2302,7 +2322,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
+    const bool stopped = o.ring_stops_s != 0 && w.world_s >= static_cast<float>(o.ring_stops_s);
+    if (o.near_rig.empty() && !stopped) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell

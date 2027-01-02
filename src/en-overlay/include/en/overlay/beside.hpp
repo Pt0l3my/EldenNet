@@ -6,6 +6,7 @@
 // in each of its frames (Stand), so that the screen moves with the picture.
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <optional>
@@ -79,6 +80,12 @@ inline constexpr float kWideShare = 0.3f;  // and the screen stands clear of thi
 
 // Where it stands in this frame: by the camera, their feet and the Tarnished's. None where one of the three isn't there.
 [[nodiscard]] std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept;
+
+// What may stand before the screen: the Tarnished as the feed's rods, in its order, so that each is the same part of them
+// from place to place. GraceUI keeps the screen free where a rod is nearer to the camera (ABI 1.32, cap "world-front";
+// an older one passes them over). Answers how many; none where the feed has none.
+using Front = std::array<GraceUiCapsule, GRACEUI_FRONT_MAX>;
+[[nodiscard]] std::uint32_t front_of(const proto::RenderFeed& feed, Front& out) noexcept;
 
 // The place given with each feed, some thirty a second, from the reader's thread: it waits for nothing and allocates
 // nothing. GraceUI draws the panel between the last two of them, as we draw the words over a head (its D522).

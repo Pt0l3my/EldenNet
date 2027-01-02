@@ -16,21 +16,29 @@
 //   page is seen to stand, for elsewhere the same key does something else. After the choice the runes are looked at:
 //   fallen by the price, it is bought; by another sum, something else was, and nothing is bought for the player any
 //   more until the next start (`spoiled`).
+// - **A sale goes the same way** (`GoodWanted::sells`), and a few things are otherwise, for no trader gives a thing back:
+//   what proves it is the list of what the player carries, and not the runes (sale.hpp); empty places stand on that
+//   page, where the game has to say that nothing does; nothing begins there while anything of it is unknown to us; and
+//   it has to be shown there by itself that the light goes right.
 // - **One look decides nothing.** The page is read while the light moves, so a place may come with the number before
 //   it. What is chosen has been seen so twice, by two looks, and so has whatever ends it for not fitting. And after
 //   a step the number must have changed as well as the place, however late it comes: until then the light is still on
 //   its way.
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string_view>
 #include <vector>
 
+#include "en/proto/wares_read.hpp"
 #include "en/shell/line_pick.hpp"
+#include "en/shell/sale.hpp"
 
 namespace en::shell {
 
 inline constexpr std::uint64_t kGoodsMs = 10'000;    // from the first step to the choice on the page
 inline constexpr std::uint64_t kGoodsPaidMs = 2'000; // after a choice, for a box to come or the runes to fall
+inline constexpr std::uint64_t kGoodsProofMs = 4'000;  // for the word on a sale, which has its own time (kSaleMs)
 inline constexpr std::uint64_t kGoodsLeaveMs = 1'500;  // for the page to close
 inline constexpr std::uint64_t kGoodsTwiceMs = 60;     // between the two looks that say the same
 inline constexpr std::uint32_t kGoodsTaps = 36;      // GraceUI takes forty in ten seconds
@@ -42,7 +50,8 @@ enum class PageTap : std::uint8_t { None, Up, Down, Left, Right, Choose, Back };
 struct PageSeen {
   enum class Kind : std::uint8_t {
     Other,     // none of these, or nothing
-    Goods,     // the page of goods
+    Goods,     // the page of goods, where the trader's are bought
+    Own,       // and the one where the player's own are sold
     Pieces,    // the box that asks how many
     Question,  // a yes or no
   };
@@ -51,7 +60,7 @@ struct PageSeen {
   std::uint32_t across = 0;             // how many stand in one row of it
   std::optional<std::uint32_t> count;   // how many things it has
   std::optional<std::uint32_t> place;   // the lit one's, from 0, row by row
-  std::optional<std::uint32_t> number;  // the lit one's own number
+  std::optional<std::uint32_t> number;  // the lit one's own number; 0 where the game says that nothing stands there
   std::optional<std::uint32_t> pieces;  // what the box says
   std::uint64_t at = 0;                 // when it was looked at
 
@@ -61,16 +70,19 @@ struct PageSeen {
 // As our own screen has it. Each number is the good's own on the whole page: its row in the shops' table, or the
 // thing's together with its kind, for a weapon and a tool may have the same.
 struct GoodWanted {
-  std::vector<std::uint32_t> numbers;  // of all that we show, in the game's order, each one's own
+  std::vector<std::uint32_t> numbers;  // of all that we show, in the game's order, each one's own; to sell: of each
+                                       // place, 0 for an empty one (page_places)
   std::uint32_t place = 0;             // the wanted one's among them
   std::vector<std::uint32_t> left_out;  // what we don't show, for something of it isn't known: the page may have it
-  std::uint32_t price = 0;             // in runes
+  std::uint32_t price = 0;             // in runes; to sell: what one piece of it brings
   bool only_show = false;              // the first round's: to it and back again, and nothing is chosen
+  std::optional<proto::WareThing> sells = {};  // one piece of this is to be sold, and not bought
 };
 
 // For the log, and the line that our screen shows.
 enum class GoodsEnd : std::uint8_t {
   Bought,   // the runes have fallen by its price
+  Sold,     // one piece of it is gone, and nothing else
   Shown,    // the light was on it and is back where it stood (`only_show`)
   Gone,     // the page went before the choice
   Changed,  // it isn't the page that was there, or the runes aren't what they were
@@ -83,7 +95,8 @@ enum class GoodsEnd : std::uint8_t {
   Asks,     // a yes or no came, or a box with another number than 1: the player's
   Nothing,  // chosen, and the runes haven't moved
   Untold,   // chosen, and the runes can't be read: nobody can say whether it was bought
-  Wrong,    // the runes have fallen by another sum
+  Wrong,    // the runes have fallen by another sum; or something else was sold
+  Short,    // sold, for fewer runes than it should bring
 };
 [[nodiscard]] std::string_view to_string(GoodsEnd e) noexcept;
 
@@ -107,6 +120,7 @@ class GoodsPick {
     std::optional<std::uint32_t> runes;  // the player's, of the same look
     bool ours = false;                 // no key of the player's reaches the game
     Tapped tapped = Tapped::Nothing;
+    std::optional<SaleEnd> sale = {};  // what the list of the player's things says of a sale, once it says it
   };
   struct Out {
     PageTap tap = PageTap::None;
@@ -116,9 +130,13 @@ class GoodsPick {
   void stop() noexcept { want_.reset(); }
 
   [[nodiscard]] bool busy() const noexcept { return want_.has_value(); }
-  [[nodiscard]] bool paid() const noexcept { return stage_ == Stage::Leave; }  // bought already, and on its way out
-  [[nodiscard]] bool spoiled() const noexcept { return spoiled_; }
-  [[nodiscard]] bool trusted() const noexcept { return trusted_ && !spoiled_; }  // something may be bought
+  // Bought or sold already, and on its way out.
+  [[nodiscard]] bool paid() const noexcept { return stage_ == Stage::Leave; }
+  // Each page has its own: what was shown on the one proves nothing on the other. What went wrong shuts both.
+  [[nodiscard]] bool spoiled(bool sells = false) const noexcept { return spoiled_[sells ? 1 : 0]; }
+  [[nodiscard]] bool trusted(bool sells = false) const noexcept {  // something may be bought, or sold
+    return trusted_[sells ? 1 : 0] && !spoiled(sells);
+  }
   [[nodiscard]] std::uint32_t taps() const noexcept { return taps_; }
 
  private:
@@ -126,14 +144,18 @@ class GoodsPick {
     Go,     // to the good
     Chose,  // chosen on the page
     Count,  // accepted in the box
-    Leave,  // bought
+    Leave,  // bought, or sold
   };
   Out ended(GoodsEnd e);
   Out asked(PageTap tap);
   void taken(std::uint64_t now);
   Out go(const In& in);
   Out after(const In& in);
+  Out sold(const In& in);
+  Out accept(const In& in);
   Out leave(const In& in);
+  [[nodiscard]] PageSeen::Kind page() const noexcept;
+  [[nodiscard]] std::uint32_t places() const;
   [[nodiscard]] bool ours(std::uint32_t place, std::uint32_t number) const;
   bool twice(const In& in);
   [[nodiscard]] bool stands_once(std::uint32_t number) const;
@@ -153,7 +175,7 @@ class GoodsPick {
   std::optional<std::uint32_t> left_;  // the number of the place that the light was sent away from
   bool counted_ = false, moved_ = false, went_ = false, hands_off_ = false, back_ = false;
   std::uint32_t taps_ = 0;
-  bool spoiled_ = false, trusted_ = false;
+  std::array<bool, 2> spoiled_{}, trusted_{};  // to buy, to sell
 };
 
 }  // namespace en::shell

@@ -1,0 +1,33 @@
+# What to test in 0.1.0-prealpha.27, drawn in the game's own picture (O265): the second of the owner's five points on
+# prealpha.25, a screen with a place in the world (proposal 0024 section 11.2). The Tarnished stands before it now: it is
+# left free where their own body is nearer to the camera. For walls, trees and other people GraceUI listens once to how
+# the game keeps its picture of near and far, off until it is switched on (GraceUI's G59). On a character made for tests,
+# in a copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes
+# more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-27"
+what = "You stand before the screen beside them"
+
+[[step]]
+title = "Your own character before the screen"
+where = "Beside Merchant Kale, who sits by the fire in the ruined church, at the grace Church of Elleh. Load the character you made for tests."
+do = "Go up to him and press N, so that the screen stands beside him. Step back a few paces and turn the camera until your character stands between you and the screen. Take a picture with F9."
+should = "The screen is behind your character: head, shoulders, arms and legs are free of it. A cloak, a wide hat or a shield may still be drawn over a little, and a thin edge round the body is as we expect."
+button = "I stand before it"
+minutes = 1
+
+[[step]]
+title = "While you move"
+where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
+do = "Walk, run, roll and crouch between the camera and the screen, and turn the camera while you do. Then stand so that most of the screen is behind you, for three seconds."
+should = "The free part moves with your body and does not lag behind or flicker. With much of it hidden, the screen goes over to his other side if that is the better one to read."
+button = "It keeps up with me"
+minutes = 1
+
+[[step]]
+title = "A listening test for the floating menu"
+where = "Near houses, trees or ruins; the grace Church of Elleh will do, with Merchant Kale beside it. First the menu, F5: GraceUI, Compatibility."
+do = "Turn on 'Listen to the depth picture' and close the menu. Walk about for a minute, talk to somebody so that the floating menu shows, and turn the camera round both of you. Then press F5 and turn the switch off."
+should = "Nothing looks any different: GraceUI only writes down how the game keeps what is near and what is far. If the game stutters or the picture breaks, turn the switch off and say so in a note."
+button = "On, and off again"
+minutes = 2

@@ -20,7 +20,7 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | bge-small-en-v1.5 (search.model) | revision 5c38ec7 | MIT | Finds which of a character's memories a line is about |
 | libogg and libvorbis | 1.3.5, 1.3.7 | BSD, 3 clauses | Decode the voices in your own game |
 | dr_mp3, with minimp3 | 0.7.4 | Public domain | Reads the MP3 files you hand in for a voice |
-| GraceUI's connection files | GraceUI 0.2.203 | MIT | Connect EldenNet to GraceUI |
+| GraceUI's connection files | GraceUI 0.2.204 | MIT | Connect EldenNet to GraceUI |
 
 A bigger model that finds memories, Bekko Embedding v1 a25m by hotchpotch, under the MIT License, isn't part of
 EldenNet: it is fetched from its author's page if you pick it on Behaviour › Awareness.

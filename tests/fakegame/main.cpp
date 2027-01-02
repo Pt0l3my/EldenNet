@@ -724,6 +724,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
     else if (n == L"--near-ring") o.near_ring = true;
+    else if (n == L"--ring-stops") ok = p.number(o.ring_stops_s) && o.ring_stops_s != 0;
     else if (n == L"--ring-from") ok = p.number(o.ring_from);
     else if (n == L"--block-at-frame") ok = p.number(o.block_at_frame);
     else if (n == L"--pointer") {
@@ -853,7 +854,7 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
-      "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO  --near-left TYPE,TEAM,S",
+      "  --one-block  --near-ring  --ring-from M  --ring-stops S  --block-at-frame F  --near-apart WHO  --near-left TYPE,TEAM,S",
       "  --near-visit FROM,FALLS,BACK",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
