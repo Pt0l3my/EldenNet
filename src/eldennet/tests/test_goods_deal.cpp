@@ -32,6 +32,7 @@ struct Counter {
   std::uint64_t now = 10'000;
   bool stands = true;
   std::uint64_t comes = 0;          // when the page is up
+  std::uint64_t led = 0;            // and when the line that leads to it was chosen
   bool lists = true, boxes = true;  // the page tells all that stands on it, and the box its number
   std::optional<Side> side;         // another page than the one that was asked for
   std::uint8_t tab = 0;
@@ -112,7 +113,8 @@ struct Counter {
       deal.over({ticket, shop.end});
     }
     const Side is = side.value_or(shop.sells ? Side::Sell : Side::Buy);
-    const auto end = deal.step({&ui, is, shop.runes_seen, looked, knows_kinds}, {true, false}, stands, now, [&](PageTap t) {
+    const auto end = deal.step({&ui, is, shop.runes_seen, looked, knows_kinds, now < led},
+                               {true, false}, stands, now, [&](PageTap t) {
       ++asked;
       if (t == PageTap::Choose || t == PageTap::Back) {
         const Tapped free = held.now(false, true, now, [&] { return ++held_back, Tapped::Taken; });
@@ -378,6 +380,47 @@ TEST_CASE("a deal: many kinds away on a slow page, and it is left to the player 
   CHECK(end.ms < kDealFindMs + 200);
   CHECK(c.kinds.size() >= 6);
   CHECK(c.shop.chosen.size() == before);
+}
+
+TEST_CASE("a deal: the line that leads to the page takes its time, and the page is waited for from then") {
+  for (const bool sells : {false, true}) {
+    CAPTURE(sells);
+    {
+      Counter c = counter(sells);
+      c.shown();
+      c.led = c.now + 5'500;
+      c.comes = c.led + 1'500;
+      CHECK(told(c.done(11).how) == core::BuyEnd::Bought);
+    }
+    {  // chosen, and no page came of it
+      Counter c = counter(sells);
+      c.led = c.now + 5'500;
+      c.comes = c.now + 60'000;
+      const auto end = c.done(3);
+      CHECK(to_string(end.how) == "gone");
+      CHECK(end.ms >= 5'500 + kDealPageMs - 50);
+      CHECK(end.ms < 5'500 + kDealPageMs + 50);
+    }
+  }
+}
+
+TEST_CASE("a deal: nothing is chosen later than the core waits for it") {
+  Counter c = counter(false);
+  c.shown();
+  c.led = c.now + 12'000;
+  c.comes = c.led + 1'000;
+  c.says = [n = 0](Counter&, PageTap) mutable { return ++n % 20 == 0 ? std::nullopt : std::optional(Tapped::Later); };
+  const auto end = c.done(17);
+  CHECK(to_string(end.how) == "late");
+  CHECK(told(end.how) == core::BuyEnd::Unsure);
+  CHECK(end.ms >= kDealMs);
+  CHECK(end.ms < kDealMs + 50);
+  CHECK(end.taps > 0);
+  CHECK(c.asked > 0);
+  CHECK(c.shop.chosen.empty());
+  c.says = nullptr;
+  c.led = c.comes = 0;
+  CHECK(to_string(c.done(3).how) == "bought");  // and the next goes as ever
 }
 
 TEST_CASE("a deal: a second order while one is under way ends at once, and the first goes on") {

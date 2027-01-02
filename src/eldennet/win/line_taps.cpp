@@ -120,6 +120,8 @@ void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept {
   });
 }
 
+bool answer_busy() noexcept { return answers().wanted.has_value() || answers().taps.busy(); }
+
 std::optional<en::core::CoreInput::Chosen> answer_tick(Shell& s, const en::core::Core& core,
                                                        const en::proto::WorldSnapshot* snapshot,
                                                        std::uint64_t now) noexcept {

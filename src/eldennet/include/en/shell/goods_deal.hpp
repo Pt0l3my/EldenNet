@@ -31,10 +31,13 @@ namespace en::shell {
 
 // For the page to come, or a kind of things on it, and to be told whole.
 inline constexpr std::uint64_t kDealPageMs = 4'000;
-// For all of that together, until the light is sent to the thing: with what then follows (goods_pick.hpp) the core has its
-// word in time (core::Purchase waits 25 s for it).
+// For all of that together, until the light is sent to the thing. Both begin once the line of their list that leads to
+// the page has been chosen: the order comes as that begins, and it may take seconds (line_pick.hpp).
 inline constexpr std::uint64_t kDealFindMs = 6'000;
-inline constexpr std::uint64_t kDealMostMs = kDealFindMs + kGoodsMs + kGoodsPaidMs + kGoodsProofMs + kGoodsLeaveMs;
+// And from the order to the choice on the page, or nothing is chosen: with what then follows (goods_pick.hpp) the core
+// has its word in time (core::Purchase waits 25 s for it), and never says that it can't tell before the last press.
+inline constexpr std::uint64_t kDealMs = 15'000;
+inline constexpr std::uint64_t kDealMostMs = kDealMs + kGoodsPaidMs + kGoodsProofMs + kGoodsLeaveMs;
 static_assert(kDealMostMs < 25'000);
 
 // What the core is told.
@@ -49,6 +52,7 @@ class GoodsDeal {
     std::optional<std::uint32_t> runes;  // the player's
     std::uint64_t at = 0;                // when it was looked at
     bool kinds = false;                  // the keys that change the kind of things on the page are known
+    bool leading = false;                // the line of their list that leads to it is still being chosen
   };
   struct End {
     core::BuyGood good;
@@ -105,7 +109,7 @@ class GoodsDeal {
   std::uint8_t tab_ = proto::Ui::kNoTab;
 
   // On the way from kind to kind: the tap under way (0: none), how the last one ended and when, and where it leads.
-  std::uint64_t ticket_ = 0, from_ms_ = 0;
+  std::uint64_t ticket_ = 0, from_ms_ = 0, led_ms_ = 0;
   std::optional<Tapped> tapped_;
   std::optional<std::uint8_t> next_;
   std::uint64_t given_ms_ = 0;

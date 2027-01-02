@@ -655,6 +655,7 @@ void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::
                                                                      const en::proto::WorldSnapshot* snapshot,
                                                                      std::uint64_t now) noexcept;
 void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept;
+[[nodiscard]] bool answer_busy() noexcept;  // one is asked for, or on its way
 // Likewise the game's own talk with somebody, opened by one tap of its talk key: what the core asks for and the screens it
 // shows, after each of its steps, and each wake a step of it, with how it ended.
 void open_want(const std::optional<en::core::OpenTalk>& talk, const en::proto::UiModel& ui) noexcept;

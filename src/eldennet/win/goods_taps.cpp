@@ -145,7 +145,8 @@ std::optional<en::core::CoreInput::BuyOver> goods_tick(Shell& s, const en::core:
     }
     if (!g.deal.busy()) return;
     const bool stands = may_tap(s, core, snapshot);
-    const GoodsDeal::Look look = look_at(snapshot);  // once it is chosen, the runes tell how it ended, come what may
+    GoodsDeal::Look look = look_at(snapshot);  // once it is chosen, the runes tell how it ended, come what may
+    look.leading = answer_busy();
     if (look.at != 0) g.hand.look(look.at);
     if (g.deal.keeps_list()) {
       own_keep(true, g.deal.wants_list());

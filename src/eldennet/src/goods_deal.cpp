@@ -39,7 +39,7 @@ void GoodsDeal::want(const core::BuyGood& good, const std::optional<What>& what,
   cells_.clear();
   cells_at_ = 0;
   ticket_ = given_ms_ = 0;
-  from_ms_ = now;
+  from_ms_ = led_ms_ = now;
   tapped_.reset();
   next_.reset();
   kinds_ = 0;
@@ -173,9 +173,16 @@ std::optional<GoodsDeal::End> GoodsDeal::step(const Look& look, LineTaps::Hand h
   if (!order_) return std::nullopt;
   const bool up = look.ui != nullptr && look.ui->shop_page.has_value();
   const Side side = order_->good.selling ? Side::Sell : Side::Buy;
+  if (now >= order_->since + kDealMs && !taps_.chose()) {
+    End e = ended(GoodsEnd::Late, now);
+    if (taps_.busy()) e.taps += taps_.moves();
+    taps_.stop();
+    return e;
+  }
   if (!taps_.busy()) {
     if (!order_->what) return ended(GoodsEnd::Unsure, now);
     if (!stands) return ended(GoodsEnd::Player, now);
+    if (look.leading) from_ms_ = led_ms_ = now;
     if (look.at < order_->since) return std::nullopt;  // from before it
     if (up && look.side == side) {
       came_ = true;
@@ -184,7 +191,7 @@ std::optional<GoodsDeal::End> GoodsDeal::step(const Look& look, LineTaps::Hand h
       return ended(up ? GoodsEnd::Unsure : GoodsEnd::Gone, now);
     }
     if (!taps_.busy()) {
-      if (now < from_ms_ + kDealPageMs && now < order_->since + kDealFindMs) return std::nullopt;
+      if (now < from_ms_ + kDealPageMs && now < led_ms_ + kDealFindMs) return std::nullopt;
       return ended(up ? GoodsEnd::Unsure : GoodsEnd::Gone, now);
     }
   } else if (!taps_.chose() && up && !look.ui->page_things.empty() &&
