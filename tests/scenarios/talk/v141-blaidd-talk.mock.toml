@@ -1,0 +1,23 @@
+# The replies of v141-blaidd-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Quiet enough. I don't mind it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Mostly. Less to look after."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You've done nothing wrong so far."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not much that has a face."
+first_token_ms = 600
+chunk_ms = 40

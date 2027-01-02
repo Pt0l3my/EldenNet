@@ -1,0 +1,23 @@
+# The replies of v141-edgar-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Well enough. I'm still standing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's my post. I'll not leave it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My girl, somewhere on the road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No. It was quiet once."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,90 @@
+# V145: habits. Over 7,643 replies the player was called "friend", "Tarnished" and the like in 43 of 100 on the one model
+# and in 60 of 100 on the other, Corhyn in all of his there; he ended three in four with a question, for his notes say
+# "Ask after the other person". What a note names as a habit is done every time. The arm `seldom` says it otherwise.
+# docs/lore/reviews/V145 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v145/v145.toml --jobpack <folder>
+schema = 1
+name = "v145"
+
+[arm.seldom]
+overrides = "arms/seldom"
+
+[[run]]
+pack = "v145-habits"
+code = "corhyn"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-corhyn-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "patche"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-patches-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "rogier"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-rogier-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "gowry"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-gowry-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "boc"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-boc-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "varre"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-varre-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "iji"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-iji-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "hyetta"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-hyetta-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "rya"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-rya-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3
+
+[[run]]
+pack = "v145-habits"
+code = "thops"
+kind = "test_question"
+scenario = "../scenarios/talk/v145-thops-everyday.toml"
+arms = ["positive", "seldom"]
+repeat = 3

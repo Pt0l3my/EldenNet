@@ -1,0 +1,23 @@
+# The replies of v141-latenna-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Not so that you could mend it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your kind happened to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They all say so at first."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will stay, and wait."
+first_token_ms = 600
+chunk_ms = 40

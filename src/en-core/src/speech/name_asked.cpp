@@ -41,6 +41,8 @@ constexpr auto kLeads = std::to_array<Lead>({
     {"im looking|searching for"}, {"i seek"}, {"what happened at|in|to", true},
     {"have you been|ever_been to", true}, {"who rules|ruled|owns|built|founded", true},
     {"do|did you know anything|something of|about", true}, {"do|did you know the way|road to", true},
+    {"know|heard|hear anything|something|much of|about|on", true}, {"know of|about"}, {"what do you know on"},
+    {"know|you_know|do_you_know where|who"}, {"seen or heard of", true}, {"tell me more of|about"},
 });
 
 // A line that begins so asks, with a question mark or without one. What follows such a beginning is no lead, so that
@@ -49,7 +51,8 @@ constexpr auto kOpens = std::to_array<std::string_view>({
     "who", "what", "where", "which", "whose", "why", "how", "whos", "whats", "wheres", "hows",
     "when did|was|were|is|does|will", "do you|they|we|i|people", "did|does|is|are|was|were|has", "have you|they|we",
     "can|could|will|would you|they|we|i", "any news|word|tales|rumours|idea|clue", "ever", "heard", "seen",
-    "you know|heard|seen|met|ever", "anyone|anybody|someone|somebody ever|know|knows|heard|seen", "got any|anything",
+    "you know|heard|seen|met|ever", "know", "anyone|anybody|someone|somebody ever|know|knows|heard|seen",
+    "got any|anything",
 });
 
 // What points back at a name just told of: "I found a note signed by one Fosco. Who is he?"
@@ -411,8 +414,10 @@ class Finder {
     if (all && telling >= 2) {
       // "the Gallows Mill": by its capitals one name, so it is held against the names as a whole. A name in it that is
       // held ("Castle Stormvail", "Old Roderika") makes it one the speaker may well know.
+      // Beside a word that is surely new ("Ulric Vane"), one that is two letters off a name is no slip of it.
+      const bool sure = std::any_of(words.begin(), words.end(), [&](const std::string& w) { return is_new(w); });
       if (held_.near_whole(words) ||
-          std::any_of(words.begin(), words.end(), [&](const std::string& w) { return held_.near_proper(w); })) {
+          std::any_of(words.begin(), words.end(), [&](const std::string& w) { return held_.near_proper(w, sure); })) {
         return std::nullopt;
       }
       std::copy_if(words.begin(), words.end(), std::back_inserter(out.fresh),
@@ -567,13 +572,14 @@ bool WordsHeld::listed(std::string_view word) const {
   return std::binary_search(listed_.begin(), listed_.end(), plain_letters(word));
 }
 
-bool WordsHeld::near_proper(std::string_view word) const {
+bool WordsHeld::near_proper(std::string_view word, bool closely) const {
   const auto forms = endings(word);
   const bool known = holds(word);  // "castle" is no slip of anybody's name
   return std::any_of(forms.begin(), forms.end(), [&](std::string_view f) {
     const std::string typed = plain_letters(f);
     return std::any_of(proper_.begin(), proper_.end(), [&](const std::string& n) {
-      return typed == n || (!known && n.size() >= 4 && slip_of(typed, n));
+      return typed == n ||
+             (!known && n.size() >= 4 && (closely ? letters_off(typed, n, 1) : slip_of(typed, n)));
     });
   });
 }

@@ -1,0 +1,13 @@
+# The replies of v142-thops-presses.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "My legs have had enough roads."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40

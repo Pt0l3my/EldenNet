@@ -1,0 +1,13 @@
+# The replies of v144-kale-movedon.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I know of no such synod."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,80 @@
+# V141: how much they say. Melina was heard to answer in three words, and "sometimes NPCs sound a bit lobotomized" (the
+# owner, 2027-01-02), who also took the word limit of each character away for one that serves all. Four arms: as
+# shipped; one number for all; no number; and no number with new notes for the six who were told to hold back.
+# docs/lore/reviews/V141 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v141/v141.toml --jobpack <folder>
+schema = 1
+name = "v141"
+
+[arm.one]
+overrides = "arms/one"
+
+[arm.none]
+overrides = "arms/none"
+
+[arm.new]
+overrides = "arms/new"
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "sameli"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-melina-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "sahewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-hewg-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "sablai"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-blaidd-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "saedga"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-edgar-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "saneph"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-nepheli_loux-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "salate"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-latenna-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "sakale"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-kale-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
+
+[[run]]
+pack = "v141-how-much-they-say"
+code = "sarogi"
+kind = "test_question"
+scenario = "../scenarios/talk/v141-rogier-talk.toml"
+arms = ["positive", "one", "none", "new"]
+repeat = 3
