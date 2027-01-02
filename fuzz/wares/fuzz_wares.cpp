@@ -304,8 +304,16 @@ class Shop {
   }
 
   // What the tables say of a thing, made of its number and its kind alone: the same every time.
+  static std::uint32_t mixed(const proto::WareThing& x) {
+    return (x.number * 2'654'435'761u + static_cast<std::uint32_t>(x.kind) * 977u) >> 7;
+  }
+  static std::optional<std::int32_t> sum_of(const proto::WareThing& x) {
+    const std::uint32_t h = mixed(x);
+    if (h % 7 == 1) return std::nullopt;
+    return static_cast<std::int32_t>(h % 13 == 1 ? -1 : h % 100'000);
+  }
   static WaresTold table(const proto::WareThing& x, std::uint32_t seed) {
-    const std::uint32_t h = (x.number * 2'654'435'761u + static_cast<std::uint32_t>(x.kind) * 977u) >> 7;
+    const std::uint32_t h = mixed(x);
     WaresTold t;
     t.what = WaresTold::What::Good;
     t.thing = x.kind;
@@ -313,7 +321,7 @@ class Shop {
     t.got = h % 37 == 1 ? WaresTold::Got::Unread : WaresTold::Got::Read;
     if (h % 41 != 1) t.tab = static_cast<proto::WareTab>(h % (1 + seed % proto::kWareTabs.size()));
     if (h % 11 != 1) t.icon = 1 + h % 900;
-    if (h % 7 != 1) t.sell = static_cast<std::int32_t>(h % 13 == 1 ? -1 : h % 100'000);
+    t.sell = sum_of(x);
     if (h % 5 != 1) t.order = h % 4'000;
     if (h % 43 != 1) (void)t.text.try_assign(h % 97 == 1 ? std::string(1'500, 'w') : "tin " + std::to_string(h % 1'000));
     return t;
@@ -436,10 +444,13 @@ class Shop {
           fail("another thing than the player has");
         }
         if (!judged_[static_cast<std::size_t>(c.ware.kind)] && !waited_) fail("one of which nobody knows yet whether it can be sold");
-        const WaresTold t = table(c.ware, 0);
-        if (g.price >= 0 && !kinds_[static_cast<std::size_t>(c.ware.kind)]) fail("a sum of a kind that has none");
-        if (t.sell && ((*t.sell < 0 && kinds_[static_cast<std::size_t>(c.ware.kind)]) || (g.price >= 0 && g.price != *t.sell))) fail("one that can't be sold, or not for that");
-        if (g.price >= 0 && (!t.sell || g.level != 0)) fail("a sum that nobody knows");
+        const auto sell = sum_of(c.ware);
+        const bool kind_has = kinds_[static_cast<std::size_t>(c.ware.kind)];
+        if (g.price >= 0 && !kind_has) fail("a sum of a kind that has none");
+        if (sell && ((*sell < 0 && kind_has) || (g.price >= 0 && g.price != *sell))) {
+          fail("one that can't be sold, or not for that");
+        }
+        if (g.price >= 0 && (!sell || g.level != 0)) fail("a sum that nobody knows");
         continue;
       }
       const auto at = sale_.find(g.row);
