@@ -445,6 +445,43 @@ TEST_CASE("a deal: the box without its number, or with another than one, is the 
   }
 }
 
+TEST_CASE("a deal: a box that the player opened by hand over another thing isn't answered") {
+  for (const bool sells : {false, true}) {
+    for (const bool another_page : {false, true}) {
+      CAPTURE(sells);
+      CAPTURE(another_page);
+      Counter c = counter(sells);
+      c.shown();
+      c.want(3);
+      while (c.shop.chosen.empty()) REQUIRE_FALSE(c.wake());
+      // Ours shut, and a box over another thing before the next look; or over the one at that place of another page.
+      REQUIRE(c.shop.front == PageSeen::Kind::Pieces);
+      c.shop.lit = another_page ? 3 : 4;
+      if (another_page) ++c.window;
+      const auto end = c.run();
+      REQUIRE(end);
+      CHECK(to_string(end->how) == "asks");
+      CHECK(c.shop.front == PageSeen::Kind::Pieces);
+      CHECK(c.shop.bought + c.shop.sold == 0);
+    }
+  }
+}
+
+TEST_CASE("a deal: a thing sold by hand just before doesn't count as ours gone wrong") {
+  Counter c = counter(true);
+  c.shown();
+  c.want(11);
+  while (c.list.empty() || c.list_begun) REQUIRE_FALSE(c.wake());  // what they carry was read
+  REQUIRE(c.shop.chosen.empty());
+  --c.shop.many[2];
+  c.shop.runes += c.shop.prices[2];
+  const auto end = c.run();
+  REQUIRE(end);
+  CHECK(to_string(end->how) == "sold");
+  CHECK(c.shop.chosen == std::vector<std::uint32_t>{c.shop.goods[11]});
+  CHECK_FALSE(c.deal.spoiled(true));
+}
+
 TEST_CASE("a deal: after one that went wrong the page is shut until the next start") {
   Counter c = counter(true);
   c.shown();

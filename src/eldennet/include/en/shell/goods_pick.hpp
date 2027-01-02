@@ -60,10 +60,10 @@ struct PageSeen {
     Question,  // a yes or no
   };
   Kind kind = Kind::Other;
-  std::uint32_t id = 0;                 // the page's, the same for as long as it stands
+  std::uint32_t id = 0;                 // the page's, the same for as long as it stands, and that of the box over it
   std::uint32_t across = 0;             // how many stand in one row of it
   std::optional<std::uint32_t> count;   // how many things it has
-  std::optional<std::uint32_t> place;   // the lit one's, from 0, row by row
+  std::optional<std::uint32_t> place;   // the lit one's, from 0, row by row; with a box up, the one that it is for
   std::optional<std::uint32_t> number;  // the lit one's own number; 0 where the game says that nothing stands there
   std::optional<std::uint32_t> pieces;  // what the box says
   std::uint64_t at = 0;                 // when it was looked at
