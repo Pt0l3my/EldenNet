@@ -51,5 +51,6 @@ words and the rule stood, and rose by 9 of 86. That is the number to expect in p
 nothing. A row now holds two lists, and one word of each has to stand in the line, at most six words apart, in any
 order. On 84 questions written by somebody who had never seen the search words, put to four speakers, 167 of 336 found
 their line, against 110 with phrases alone and 58 before. Of 160 that use the same everyday words for something else
-none found one of the six matters. Half of a stranger's ways of asking still find nothing: they tell what happened and
-name the matter nowhere.
+none found one of the six matters. Eight matters more, all with a dozen search phrases of long standing, had 126 of 384
+before and 203 with their rows. About half of a stranger's ways of asking still find nothing: they tell what happened
+and name the matter nowhere.
