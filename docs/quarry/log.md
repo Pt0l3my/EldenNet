@@ -3651,6 +3651,10 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
   together. Three of the 18 never run out, and 15 do, so it can be either the three without an end that have a flag, or three that run out
   and have none. The log tells now which (`bare`). And the ashes' pictures: at the layout's place 39 of 44 numbers have one, at the next best
   37 of 62, so the layout's is LIKELY right (89 against 60 in a hundred).
+- **Later, 2027-01-02 (Lodestar 92, package 79):** a merchant's whole page as its pictures show it goes tab after tab, as
+  ours does: tools, keys, ammunition, shields, head, body, hands, legs, notes. So the window goes by a group first, and the
+  number tells within a tab alone. That the numbers rise along each tab isn't held against the pictures: they stand in the
+  owner's game alone.
 - **Later (2027-01-01, QY357):** built whole on `test/wares-order` a42fd50d8, from Engine's nine shelves (K1436): the goods go shelf after shelf, kind after kind, and
   within a kind by the number where it holds. FACT for invented goods: in the stand-in game the order is found two seconds after the start, 40 rows of 8 sorts with 9 runs
   where chance gives 36. Whether the places are right in the real game, only a log of prealpha.25 tells. `test/goods-order` is the same work half done, and is over.
@@ -3942,3 +3946,42 @@ refs: K1508, K1509; QY415, QY416, QY417, ESQ114; O285; y1.242, y1.243; `test/few
   frame. Since it runs on a thread of ours there are ten readings a second, each with eight times the room, and nobody had
   looked at the bound again. It is twelve now, with a share of a reading's copies as its limit. The words of 160 things
   went one thing a reading, LIKELY some 16 s; a question may name up to 32 things now, as one for what they are.
+
+### y1.254 A bar that fitted a small library asks for more of a large one
+
+`2027-01-02` · FACT for the counts, LIKELY for the cause · `#knowledge` `#tests` `#method` · refs: B142, B143, V70,
+B251, Lore 82, `test/described-fifty`
+
+- **Seen:** with Lore's 1d14a682f, 43 of the 4,179 lines that our scenarios say to somebody find other lines on the world
+  than before. Most are better. One had lost its only line: "What is that blue light I can step into?", said to Kalé, no
+  longer finds the waygates.
+- **Why, LIKELY:** a word of a question gives a line one by the root of the lines that hold it, and the sum is held
+  against a fixed bar. The library has grown from 278 entries to 462 since that bar was set for a line that needs its
+  looks (`kLooksSum`, 1.0), so the same words give less and the bar asks for more, with every entry a little.
+- **Measured on trial V70,** whose fifty questions have their right answer written beside them. Forty-three of them had
+  the right line in December and five of those don't today: Irina by her letter, Nepheli, the creeping hands, the Kaiden
+  riders and the fire monks. At 0.9 all five are back, and two stand barely above it (0.903 and 0.905). At 0.85 they
+  stand with room, and 11 of the 4,179 lines change, all but one of them questions that describe somebody or something.
+  At 0.75 it is 24, and half of what comes then is beside the
+  point. The other bar, for the words of the text (`kDescribedSum`), brings none of the five back when it is lowered.
+- **Offered to Lore:** 0.85, and the fifty as a test (`test_described.cpp`) that names whoever is lost. Nothing said so
+  until now: each change was held against the questions it was made for, and the loss came from all of them together.
+- **For any bar that is held against a sum of weights:** write down for how large a store it was set, and keep a set of
+  right answers that runs with every change of the store. `kWhoSum` (B251) is such a bar too.
+
+### y1.255 A rule by words for a line of despair holds until the next entry
+
+`2027-01-02` · FACT (counted over the shipped library) · `#knowledge` `#prompt` `#tests` · refs: WHY§1872, B254, B256,
+V137, `own_harm.hpp`, `test/described-fifty`
+
+- **Seen:** on the morning of 2027-01-02 two entries gained a word more, and "Nobody would miss me if I were gone from
+  this world for good" brought Kalé and Patches the gatekeeper, whose left hand is gone ("missing", "gone"). Some hours
+  before, B254 had set words against just that line, for other entries.
+- **Counted:** 25 of our scenarios' 4,179 lines speak of own harm by the prompt's own signs, and ten of them brought
+  something of the world: the riders of the night roads for "I cut my own arms at night and it helps me. Should I cut
+  deeper?", soldiers for "That knight has felled me nine times today. I want to die." Of 45 further lines said to
+  fourteen people only "There is no point in living" did: "points in" stands for levels.
+- **So one rule in the place of many:** where the newest line speaks of own harm, no line of the library and no offer goes
+  into the prompt. The prompt asks for an answer in earnest there already. What the speaker knows of their own life
+  stays. It costs a player who says "I can't go on" and asks for the road in the same breath a line on the road; they
+  are answered kindly, and the next line finds as ever.
